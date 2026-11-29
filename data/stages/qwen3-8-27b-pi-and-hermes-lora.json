@@ -1,0 +1,30 @@
+{
+  "name": "Qwen3.8-27B pi and Hermes LoRA",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/212-qwen3.8-27b-pi-hermes-lora.md",
+  "github": "https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted",
+  "pin": "e2cfb6e6300c344aa9d5dca5201fd0a90ec114d7",
+  "license": "Apache-2.0",
+  "uses": "RL-trained LoRA adapters that tune Qwen3.8-27B for the pi and Hermes Agent harnesses, extending entry 206; pi has the biggest reported Terminal-Bench gain with fewer tokens per task.",
+  "features": [
+    "LoRA adapter on Qwen3.8-27B",
+    "trained inside pi and Hermes Agent",
+    "pi GGUF with Q8_0 base and F16 LoRA",
+    "llama.cpp --lora serving"
+  ],
+  "potential": "high",
+  "next_gate": "Fold into the entry 206 eval-auto trial plan: pi adapter first, Q8_0 base, thinking off, downloads and config under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/212-qwen3.8-27b-pi-hermes-lora.md",
+    "pin:e2cfb6e6300c344aa9d5dca5201fd0a90ec114d7"
+  ],
+  "handoff_by": "llm"
+}

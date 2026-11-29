@@ -364,3 +364,11 @@ without downloading or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the 
 Entry 210 (`smoke_210.py`) is a metadata receipt for Council of High Intelligence. It reads the pinned GitHub commit of
 0xNyk/council-of-high-intelligence through `$COUNCIL_HI_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and
 exits 2 without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 211 (`smoke_211.py`) is a metadata receipt for the Deep Research skill. It reads the pinned GitHub commit of
+google-gemini/demolab through `$DEEP_RESEARCH_SKILL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
+without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 212 (`smoke_212.py`) is a metadata receipt for the Qwen3.8-27B pi adapter. It reads the pinned Hugging Face revision of
+harness-hub/Qwen3.8-27B-pi-adapted through `$QWEN38_PI_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
+without downloading or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.

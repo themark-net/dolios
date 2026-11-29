@@ -1,0 +1,30 @@
+{
+  "name": "Deep Research skill",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/211-deep-research-skill.md",
+  "github": "https://github.com/google-gemini/demolab",
+  "pin": "199811528de7dab339492ea05036cccbd73e27de",
+  "license": "Apache-2.0",
+  "uses": "Short lead-researcher skill that splits a topic into sub-questions for parallel, budget-capped subagents and returns a cited report, a candidate for Deanery and Build research tasks.",
+  "features": [
+    "3 to 5 non-overlapping sub-questions",
+    "subagents capped at 8 to 12 steps",
+    "primary sources over snippets",
+    "cancel stalled workers, one follow-up pass"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial: skill vs current research prompting on a few logged Deanery research tasks with local models, throwaway HOME under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/211-deep-research-skill.md",
+    "pin:199811528de7dab339492ea05036cccbd73e27de"
+  ],
+  "handoff_by": "llm"
+}
