@@ -1,0 +1,30 @@
+{
+  "name": "drawio-skill",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/214-drawio-skill.md",
+  "github": "https://github.com/Agents365-ai/drawio-skill",
+  "pin": "9c7ea4ad14b3b117d5fe85bc33d2e1eafe956042",
+  "license": "MIT",
+  "uses": "Agent skill that turns natural language, code, Terraform/K8s, SQL and API schemas into editable draw.io architecture diagrams, a candidate for handoff and architecture docs.",
+  "features": [
+    "editable .drawio output from code and IaC",
+    "drift diff and incremental sync",
+    "CI architecture tests",
+    "Mermaid, HTML and PPTX exports"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial: generate one architecture diagram for a Deanery repo handoff doc, throwaway HOME under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/214-drawio-skill.md",
+    "pin:9c7ea4ad14b3b117d5fe85bc33d2e1eafe956042"
+  ],
+  "handoff_by": "llm"
+}

@@ -372,3 +372,11 @@ without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the time
 Entry 212 (`smoke_212.py`) is a metadata receipt for the Qwen3.8-27B pi adapter. It reads the pinned Hugging Face revision of
 harness-hub/Qwen3.8-27B-pi-adapted through `$QWEN38_PI_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
 without downloading or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 213 (`smoke_213.py`) is a metadata receipt for MegaMemory. It reads the pinned GitHub commit of 0xK3vin/MegaMemory
+through `$MEGAMEMORY_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
+anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 214 (`smoke_214.py`) is a metadata receipt for drawio-skill. It reads the pinned GitHub commit of
+Agents365-ai/drawio-skill through `$DRAWIO_SKILL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
+without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.

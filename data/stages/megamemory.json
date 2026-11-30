@@ -1,0 +1,31 @@
+{
+  "name": "MegaMemory",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/213-megamemory.md",
+  "github": "https://github.com/0xK3vin/MegaMemory",
+  "pin": "e0bb3c270d7fb4f6f280ae4685e0c538eb225d93",
+  "license": "MIT",
+  "uses": "Per-project concept and decision knowledge graph for coding agents over MCP, in SQLite with in-process embeddings. Complements codebase-memory-mcp (symbol graph); does not replace it.",
+  "features": [
+    "LLM-written concepts and decisions, not code symbols",
+    "per-project .megamemory/knowledge.db (SQLite)",
+    "in-process embeddings for semantic search",
+    "web explorer; installer for opencode, Claude Code, Codex"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial: decision recall with vs without MegaMemory on one Deanery repo, alongside codebase-memory-mcp, throwaway HOME under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys",
+    "replace codebase-memory-mcp"
+  ],
+  "evidence": [
+    "entry:sources/entries/213-megamemory.md",
+    "pin:e0bb3c270d7fb4f6f280ae4685e0c538eb225d93"
+  ],
+  "handoff_by": "llm"
+}
