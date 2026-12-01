@@ -1,0 +1,31 @@
+{
+  "name": "nano-onto",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/215-nano-onto.md",
+  "github": "https://github.com/JayLZhou/nano-ontology",
+  "pin": "a584bf5a1c8275787a53bb58263f1ae448c989a3",
+  "license": "MIT",
+  "uses": "YAML ontology of typed agent actions with deterministic rules, multi-role approvals and an audit log, checked in Python outside the model and served over MCP.",
+  "features": [
+    "rules checked in code, not in the prompt",
+    "multi-role approvals with separation of duties",
+    "audit log including refused attempts",
+    "MCP stdio or HTTP; SQLite default, PostgreSQL and DuckDB optional"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial: one T3 landing rule as a nano-onto action, rule-in-prompt vs rule-in-code refusal rate on a local model, venv under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys",
+    "MCP registration in real agent configs"
+  ],
+  "evidence": [
+    "entry:sources/entries/215-nano-onto.md",
+    "pin:a584bf5a1c8275787a53bb58263f1ae448c989a3"
+  ],
+  "handoff_by": "llm"
+}

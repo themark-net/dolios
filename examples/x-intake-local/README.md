@@ -380,3 +380,11 @@ anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
 Entry 214 (`smoke_214.py`) is a metadata receipt for drawio-skill. It reads the pinned GitHub commit of
 Agents365-ai/drawio-skill through `$DRAWIO_SKILL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
 without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 215 (`smoke_215.py`) is a metadata receipt for nano-onto. It reads the pinned GitHub commit of JayLZhou/nano-ontology
+through `$NANO_ONTO_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
+anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 216 (`smoke_216.py`) is a metadata receipt for Hyper-Extract. It reads the pinned GitHub commit of
+yifanfeng97/Hyper-Extract through `$HYPER_EXTRACT_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
+without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.

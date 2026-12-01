@@ -1,0 +1,30 @@
+{
+  "name": "Hyper-Extract",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/216-hyper-extract.md",
+  "github": "https://github.com/yifanfeng97/Hyper-Extract",
+  "pin": "a85b4d13662a77fbaf2a34b204964e4bec7bd743",
+  "license": "Apache-2.0",
+  "uses": "CLI that extracts graphs, hypergraphs and timelines from documents with per-source provenance and update rollback, using any OpenAI-compatible LLM (local vLLM or llama.cpp here).",
+  "features": [
+    "templates for lists, sets, graphs, hypergraphs, timelines",
+    "semantic search over extracted knowledge (FAISS)",
+    "feed updates with rollback of old facts; source audit",
+    "Obsidian export; ships agent skills"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial: extract one repo's docs/ handoffs with the local model, answer five decision questions with vs without the store, throwaway HOME under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/216-hyper-extract.md",
+    "pin:a85b4d13662a77fbaf2a34b204964e4bec7bd743"
+  ],
+  "handoff_by": "llm"
+}
