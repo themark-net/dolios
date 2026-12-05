@@ -47,38 +47,100 @@
   "history_default": {
     "commits": 50,
     "compared": 50,
-    "pass": 9,
-    "fail": 41,
+    "pass": 10,
+    "fail": 40,
     "skip": 0,
     "error": 0,
     "real_catch": 0,
-    "false_positive": 41,
+    "false_positive": 40,
     "miss_path": 0,
     "miss_content": 0,
     "rule_fail_counts": {
-      "CC001": 39,
+      "CC001": 38,
       "CC004": 7
     }
   },
   "history_patterns": {
     "commits": 50,
     "compared": 50,
-    "pass": 9,
-    "fail": 41,
+    "pass": 10,
+    "fail": 40,
     "skip": 0,
     "error": 0,
     "real_catch": 0,
-    "false_positive": 41,
+    "false_positive": 40,
     "miss_path": 0,
     "miss_content": 0,
     "rule_fail_counts": {
-      "CC001": 39,
+      "CC001": 38,
       "CC004": 7,
       "CC303": 10
     }
   },
   "ai_tool_commits": {},
   "per_commit": [
+    {
+      "sha": "8daa40750f66",
+      "files": 3,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "other_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "other_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "a158644b6897",
+      "files": 5,
+      "public_kinds": [],
+      "default_status": "pass",
+      "default_failed": [],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "other_hit": [],
+        "real_catch": false,
+        "false_positive": false,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "pass",
+      "pattern_failed": [],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "other_hit": [],
+        "real_catch": false,
+        "false_positive": false,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
     {
       "sha": "bd27dab5e217",
       "files": 5,
@@ -1666,72 +1728,6 @@
         "miss_path": false,
         "miss_content": false
       }
-    },
-    {
-      "sha": "21d9fbc6a40d",
-      "files": 3,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "d74747a604b4",
-      "files": 18,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
     }
   ],
   "synthetic": [
@@ -1951,5 +1947,5 @@
       "skills/commit-check/SKILL.md"
     ]
   },
-  "elapsed_s": 2.673
+  "elapsed_s": 2.672
 }
