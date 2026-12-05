@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "High blast radius: kernel-level file, syscall and network enforcement constitutes runtime takeover and system configuration rewrite. This exceeds the safe scope of a local-first catalog tool.",
+  "slug": "openshell",
+  "verdict": "awareness"
+}

@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'account sign-up' and 'paid API keys' as non-goals, implying these are standard features or requirements of the upstream tool. The presence of account pools and potential paid dependencies constitutes a high blast radius for a local-first catalog that prioritizes offline, self-contained tools. Additionally, the tool is currently in a trial/report-only phase with no feature GO, indicating it is not yet stable enough for integration.",
+  "slug": "qwed",
+  "verdict": "awareness"
+}

@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts downloads/config to $PFY_TMP. It is an optional LoRA adapter for a specific harness (OpenCode) rather than filling a unique catalog gap with low blast radius. A safe default exists without installing this specific adapter.",
+  "slug": "qwen3-8-27b-opencode-lora",
+  "verdict": "skip_install"
+}
