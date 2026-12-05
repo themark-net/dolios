@@ -92,6 +92,62 @@ class CageArgvTest(unittest.TestCase):
         self.assertNotIn("write", tools)
         self.assertIn("run_terminal_cmd", argv[argv.index("--disallowed-tools") + 1].split(","))
 
+    def test_eval_tools_use_official_ids_and_allow_bash(self):
+        argv = cage_print("eval", self.wt, self.prompt)["argv"]
+        tools = argv[argv.index("--tools") + 1].split(",")
+        self.assertIn("run_terminal_cmd", tools)
+        for name in ("run_terminal_command", "get_command_or_subagent_output",
+                     "kill_command_or_subagent", "spawn_subagent", "wait_commands_or_subagents"):
+            self.assertNotIn(name, tools)
+        self.assertNotIn("get_task_output", tools)
+        self.assertNotIn("kill_task", tools)
+        self.assertNotIn("task", tools)
+        deny = argv[argv.index("--disallowed-tools") + 1].split(",")
+        self.assertIn("get_task_output", deny)
+        self.assertIn("kill_task", deny)
+        self.assertIn("task", deny)
+        allows = [argv[i + 1] for i, a in enumerate(argv) if a == "--allow"]
+        self.assertEqual(allows, list(dict.fromkeys(allows)))
+        self.assertIn("Bash", allows)
+        self.assertIn("Read", allows)
+        self.assertIn("Grep", allows)
+        self.assertIn("Glob", allows)
+        self.assertIn("Edit", allows)
+        self.assertIn("Write", allows)
+        # --allow takes permission prefixes, not --tools IDs or display names.
+        self.assertNotIn("run_terminal_cmd", allows)
+        self.assertNotIn("run_terminal_command", allows)
+        self.assertNotIn("--always-approve", argv)
+
+    def test_supersede_does_not_allow_bash(self):
+        argv = cage_print("supersede", self.wt, self.prompt)["argv"]
+        allows = [argv[i + 1] for i, a in enumerate(argv) if a == "--allow"]
+        self.assertNotIn("Bash", allows)
+        self.assertNotIn("Write", allows)
+        self.assertIn("Read", allows)
+
+    def test_unknown_tool_name_fails_loudly(self):
+        with self.assertRaises(lane_cage.CageError) as cm:
+            lane_cage.checked_tool_ids(["read_file", "run_terminal_command"], what="--tools")
+        msg = str(cm.exception)
+        self.assertIn("run_terminal_command", msg)
+        self.assertIn("display names", msg)
+        with self.assertRaises(lane_cage.CageError) as cm:
+            lane_cage.checked_tool_ids(["read_file", "not_a_real_tool"], what="--tools")
+        self.assertIn("not_a_real_tool", str(cm.exception))
+        saved = lane_cage.KIND_TOOLS["eval"]
+        try:
+            lane_cage.KIND_TOOLS["eval"] = saved + ("run_terminal_command",)
+            with self.assertRaises(lane_cage.CageError) as cm:
+                lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
+            self.assertIn("run_terminal_command", str(cm.exception))
+            lane_cage.KIND_TOOLS["eval"] = saved + ("invented_tool",)
+            with self.assertRaises(lane_cage.CageError) as cm:
+                lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
+            self.assertIn("invented_tool", str(cm.exception))
+        finally:
+            lane_cage.KIND_TOOLS["eval"] = saved
+
     def test_bypass_permission_mode_is_refused(self):
         env = dict(os.environ, PFY_LANE_PERMISSION_MODE="bypassPermissions")
         r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt), "--prompt",

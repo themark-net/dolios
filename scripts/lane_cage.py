@@ -18,8 +18,12 @@ text, so it runs as if that text were hostile:
   that allows TLS to PFY_LANE_EGRESS_ALLOW (default x.ai, grok.com). GitHub
   is not reachable, so the agent cannot push; only the driver pushes.
 - Tools: --always-approve is gone. The lane gets a per-kind --tools allowlist
-  with matching --allow rules, a denylist for everything else, web search off
-  for eval, integrate and build lanes, no subagents, no plan mode.
+  of official grok tool IDs (not model display names), --allow rules using
+  the documented permission prefixes (Bash, Read, Edit, Write, Grep, Glob)
+  that apply only inside this sandbox, a denylist for everything else, web
+  search off for eval, integrate and build lanes, no subagents, no plan
+  mode. An unknown --tools name fails closed instead of being dropped.
+  --allow Bash pre-approves shell in the cage; it is not host-wide yolo.
 
   lane_cage.py grok --kind eval --wt WT --prompt FILE [--grok BIN] [--max-turns N]
   lane_cage.py exec --wt WT -- CMD...      # driver checks that run lane code: no network
@@ -53,10 +57,18 @@ DEFAULT_IMAGE = "localhost/pfy-test:3.12"
 DEFAULT_ALLOW = "x.ai,grok.com"
 PROXY_PORT = 3128
 
+# Official grok 1.0.89 --tools / --disallowed-tools IDs (user-guide
+# 14-headless-mode.md). Five tools have a different display name that the
+# model sees: run_terminal_cmd as run_terminal_command, task as
+# spawn_subagent, get_task_output as get_command_or_subagent_output,
+# wait_tasks as wait_commands_or_subagents, kill_task as
+# kill_command_or_subagent. A --tools entry that is a display name "names
+# no tool, so other tools stay available" and the allowlist fails open.
 EDIT_TOOLS = ("read_file", "grep", "list_dir", "search_replace", "write", "todo_write",
               "hashline_read", "hashline_grep", "hashline_edit")
-SHELL_TOOLS = ("run_terminal_cmd", "run_terminal_command", "get_command_or_subagent_output",
-               "kill_command_or_subagent")
+# Shell for eval/integrate/build is the official ID only. get_task_output,
+# kill_task and task stay on the denylist (no subagents).
+SHELL_TOOLS = ("run_terminal_cmd",)
 READ_EDIT_TOOLS = ("read_file", "grep", "list_dir", "search_replace", "todo_write",
                    "hashline_read", "hashline_grep", "hashline_edit")
 ALWAYS_DENY = ("task", "get_task_output", "kill_task", "enter_plan_mode", "exit_plan_mode", "monitor",
@@ -71,6 +83,33 @@ KIND_TOOLS = {
     "supersede": READ_EDIT_TOOLS,
 }
 WEB_KINDS = frozenset({"supersede"})
+
+# Display names must never be passed to --tools. checked_tool_ids fails closed.
+DISPLAY_TOOL_NAMES = frozenset({
+    "run_terminal_command",
+    "get_command_or_subagent_output",
+    "kill_command_or_subagent",
+    "spawn_subagent",
+    "wait_commands_or_subagents",
+})
+# IDs this module may put on --tools / --disallowed-tools.
+KNOWN_TOOL_IDS = frozenset(EDIT_TOOLS + READ_EDIT_TOOLS + SHELL_TOOLS + ALWAYS_DENY)
+
+# --allow uses permission prefixes from 22-permissions-and-safety.md, not
+# --tools IDs. A rule naming an unrecognized tool is skipped with a warning,
+# so passing run_terminal_cmd here would not pre-approve shell. Bare Bash
+# auto-approves every shell command; that is scoped to the cage only.
+TOOL_ALLOW_RULES = {
+    "read_file": "Read",
+    "hashline_read": "Read",
+    "grep": "Grep",
+    "hashline_grep": "Grep",
+    "list_dir": "Glob",
+    "search_replace": "Edit",
+    "hashline_edit": "Edit",
+    "write": "Write",
+    "run_terminal_cmd": "Bash",
+}
 
 GROK_HOME_CONFIG = """# Throwaway GROK_HOME for one confined lane. Nothing persists.
 [memory]
@@ -1071,11 +1110,43 @@ def finalize_git_store(store: GitStore, *, cage_ok: bool = True) -> None:
             raise GitStoreError(f"failed to rebuild the host index: {r.stderr.strip()}")
 
 
+def checked_tool_ids(names: list[str] | tuple[str, ...], *, what: str) -> list[str]:
+    """Reject unknown or display-name --tools entries instead of dropping them.
+
+    grok 1.0.89 keeps the full toolset when a --tools allowlist has an
+    unmappable name, so a typo or a display name must fail here.
+    """
+    bad = [n for n in names if n not in KNOWN_TOOL_IDS]
+    if not bad:
+        return list(names)
+    display = [n for n in bad if n in DISPLAY_TOOL_NAMES]
+    hint = ""
+    if display:
+        hint = (" those are grok display names, not --tools IDs; "
+                "use run_terminal_cmd, get_task_output, kill_task, task, wait_tasks")
+    raise CageError(f"unknown grok {what} id(s): {', '.join(bad)}.{hint}")
+
+
+def allow_rules_for(tools: list[str]) -> list[str]:
+    """Map official --tools IDs to documented --allow prefixes, de-duplicated."""
+    rules: list[str] = []
+    seen: set[str] = set()
+    for t in tools:
+        rule = TOOL_ALLOW_RULES.get(t)
+        if rule and rule not in seen:
+            seen.add(rule)
+            rules.append(rule)
+    return rules
+
+
 def grok_args(kind: str, grok: str, wt: Path, prompt: Path, max_turns: int) -> list[str]:
-    tools = KIND_TOOLS[kind]
-    deny = [t for t in ALWAYS_DENY if t not in tools]
+    tools = checked_tool_ids(KIND_TOOLS[kind], what="--tools")
+    deny = checked_tool_ids([t for t in ALWAYS_DENY if t not in tools], what="--disallowed-tools")
     if kind == "supersede":
-        deny += [t for t in SHELL_TOOLS + ("write",) if t not in tools]
+        deny = checked_tool_ids(
+            deny + [t for t in SHELL_TOOLS + ("write",) if t not in tools and t not in deny],
+            what="--disallowed-tools",
+        )
     mode = os.environ.get("PFY_LANE_PERMISSION_MODE", "dontAsk")
     if mode in ("bypassPermissions",):
         raise CageError("PFY_LANE_PERMISSION_MODE=bypassPermissions is auto-approve; refused")
@@ -1083,8 +1154,8 @@ def grok_args(kind: str, grok: str, wt: Path, prompt: Path, max_turns: int) -> l
             "--max-turns", str(max_turns), "--permission-mode", mode,
             "--tools", ",".join(tools), "--disallowed-tools", ",".join(deny),
             "--no-subagents", "--no-plan"]
-    for t in tools:
-        argv += ["--allow", t]
+    for rule in allow_rules_for(tools):
+        argv += ["--allow", rule]
     if kind not in WEB_KINDS:
         argv.append("--disable-web-search")
     return argv
