@@ -595,11 +595,15 @@ def require_cloud_key(
 AUTH_GROK_CLI_SESSION = "grok-cli session"
 
 
-def grok_cli_home(env: Mapping[str, str] | None = None) -> Path:
-    """Return HOME from env, or Path.home()."""
+def grok_cli_home(env: Mapping[str, str] | None = None) -> Path | None:
+    """Return HOME from env when it is set and non-empty, else None.
+
+    Never falls back to Path.home(). An unset or empty HOME must fail
+    closed instead of using the operator's real home.
+    """
     src = os.environ if env is None else env
     home = str(src.get("HOME") or "").strip()
-    return Path(home) if home else Path.home()
+    return Path(home) if home else None
 
 
 def grok_cli_bin(env: Mapping[str, str] | None = None) -> str | None:
@@ -617,7 +621,10 @@ def grok_cli_bin(env: Mapping[str, str] | None = None) -> str | None:
     found = shutil.which("grok", path=search)
     if found:
         return found
-    fallback = grok_cli_home(src) / ".local" / "bin" / "grok"
+    home = grok_cli_home(src)
+    if home is None:
+        return None
+    fallback = home / ".local" / "bin" / "grok"
     try:
         if fallback.is_file() and os.access(fallback, os.X_OK):
             return str(fallback)
@@ -632,7 +639,10 @@ def grok_cli_auth_path(env: Mapping[str, str] | None = None) -> Path:
     raw = str(src.get("PFY_LANE_GROK_AUTH") or "").strip()
     if raw:
         return Path(raw)
-    return grok_cli_home(src) / ".grok" / "auth.json"
+    home = grok_cli_home(src)
+    if home is None:
+        raise ValueError("HOME is unset")
+    return home / ".grok" / "auth.json"
 
 
 def grok_cli_session_status(
@@ -642,12 +652,21 @@ def grok_cli_session_status(
 
     Checks that the grok binary resolves and that auth.json exists, is a
     regular file (not a symlink) owned by the current user, is mode 0600
-    or stricter, and is non-empty. Uses lstat only and never opens the
-    file, so an expired login still passes this check.
+    or 0400 exactly (no execute, setuid, setgid, or sticky bits), and has
+    a non-zero size. Uses lstat only and never opens the file, so an
+    expired login or a whitespace-only file still passes this check.
+    An unset or empty HOME fails closed (no Path.home() fallback).
     """
     if not grok_cli_bin(env):
         return False, "grok binary not found"
-    path = grok_cli_auth_path(env)
+    src = os.environ if env is None else env
+    override = str(src.get("PFY_LANE_GROK_AUTH") or "").strip()
+    if not override and grok_cli_home(src) is None:
+        return False, "HOME is unset"
+    try:
+        path = grok_cli_auth_path(env)
+    except ValueError as exc:
+        return False, str(exc)
     try:
         st = path.lstat()
     except OSError:
@@ -658,10 +677,10 @@ def grok_cli_session_status(
         return False, "auth.json is not a regular file"
     if st.st_uid != os.getuid():
         return False, "auth.json is not owned by the current user"
-    if st.st_mode & 0o077:
-        return False, "auth.json permissions are too open (need 0600 or stricter)"
-    if not (st.st_mode & stat.S_IRUSR):
-        return False, "auth.json is not readable by the owner"
+    special = st.st_mode & (stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX)
+    perm = st.st_mode & 0o777
+    if special or perm not in (0o600, 0o400):
+        return False, "auth.json permissions must be 0600 or 0400 exactly"
     if st.st_size <= 0:
         return False, "auth.json is empty"
     return True, AUTH_GROK_CLI_SESSION

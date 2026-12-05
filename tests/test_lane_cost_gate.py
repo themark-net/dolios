@@ -432,9 +432,9 @@ class GrokCliSessionGateTests(unittest.TestCase):
                 )
             self.assertFalse(verdict["allowed"], verdict)
             self.assertIn("$0 spend", verdict["reason"])
-            self.assertIn("too open", verdict["reason"])
-            self.assertIn("0600 or stricter", verdict["reason"])
+            self.assertIn("0600 or 0400 exactly", verdict["reason"])
             self.assertIn("No model was called", verdict["reason"])
+            self.assertIn("$0 spend", verdict["reason"])
 
     def test_empty_auth_fails_closed(self) -> None:
         """Fail: a 0600 empty auth.json counts as a session.
@@ -550,7 +550,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
                     env = _session_env(Path(tmp), mode=mode)
                     verdict, _err = _gate(env)
                     self._assert_fail_closed(
-                        verdict, "too open", "0600 or stricter"
+                        verdict, "0600 or 0400 exactly"
                     )
 
     def test_directory_auth_fails_closed(self) -> None:
@@ -641,12 +641,13 @@ class GrokCliSessionGateTests(unittest.TestCase):
             env = _session_env(Path(tmp), mode=0o200)
             verdict, _err = _gate(env)
             self._assert_fail_closed(
-                verdict, "not readable by the owner"
+                verdict, "0600 or 0400 exactly"
             )
 
     def test_grill_and_gate_share_grok_resolver(self) -> None:
-        """Fail: grill still hard-codes ~/.local/bin/grok and ignores PATH.
-        Recover: with no PFY_GROK_BIN, both resolve the same $HOME fallback.
+        """Fail: grill ignores grok_cli_bin and still uses ~/.local/bin/grok.
+        Recover: with grok only on PATH and no PFY_GROK_BIN, both pick the
+        PATH binary, not the fallback.
         """
         grill = _load_grill()
         from pfylib.model_choice import grok_cli_bin
@@ -655,11 +656,15 @@ class GrokCliSessionGateTests(unittest.TestCase):
             td = Path(tmp)
             env = _session_env(td)
             env.pop("PFY_GROK_BIN", None)
-            # Hide any host grok on PATH; keep a valid auth and fallback binary.
-            env["PATH"] = str(td / "empty-path")
+            on_path = td / "on-path"
+            on_path.mkdir()
+            path_grok = on_path / "grok"
+            path_grok.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            path_grok.chmod(0o755)
+            env["PATH"] = str(on_path)
             fallback = Path(env["HOME"]) / ".local" / "bin" / "grok"
             fallback.parent.mkdir(parents=True)
-            fallback.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            fallback.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
             fallback.chmod(0o755)
             verdict, err = _gate(env)
             self.assertTrue(verdict["allowed"], verdict)
@@ -669,12 +674,88 @@ class GrokCliSessionGateTests(unittest.TestCase):
             os.environ.clear()
             os.environ.update(env)
             try:
-                self.assertEqual(grok_cli_bin(), str(fallback))
-                self.assertEqual(grill.grok_bin(), str(fallback))
-                self.assertEqual(grill.grok_bin(), grok_cli_bin())
+                self.assertEqual(grok_cli_bin(), str(path_grok))
+                self.assertEqual(grill.grok_bin(), str(path_grok))
+                self.assertNotEqual(grill.grok_bin(), str(fallback))
             finally:
                 os.environ.clear()
                 os.environ.update(saved)
+
+    def test_mode_0400_allows(self) -> None:
+        """Fail: owner-read-only 0400 is refused as not 0600.
+        Recover: 0400 is accepted under a covering cap.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), mode=0o400)
+            verdict, err = _gate(env)
+            self.assertTrue(verdict["allowed"], verdict)
+            self.assertEqual(verdict["auth"], "grok-cli session")
+            self.assertIn("auth: grok-cli session", err)
+
+    def test_execute_or_special_bits_fail_closed(self) -> None:
+        """Fail: 0700 or setuid/setgid/sticky bits count as 0600-or-stricter.
+        Recover: only 0600 and 0400 are allowed; others skip with $0.
+        """
+        for mode in (0o700, 0o2600, 0o4600, 0o1600):
+            with self.subTest(mode=oct(mode)):
+                with tempfile.TemporaryDirectory() as tmp:
+                    env = _session_env(Path(tmp), mode=mode)
+                    verdict, _err = _gate(env)
+                    self._assert_fail_closed(
+                        verdict, "0600 or 0400 exactly"
+                    )
+
+    def test_unset_home_fails_closed(self) -> None:
+        """Fail: an unset HOME falls back to the operator's real home.
+        Recover: the gate skips with $0 and names the missing HOME.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp))
+            env.pop("HOME", None)
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict, "HOME is unset")
+            env["HOME"] = "   "
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict, "HOME is unset")
+
+    def test_grok_bin_outside_path_is_honoured(self) -> None:
+        """Fail: PFY_GROK_BIN is ignored when it is not on PATH.
+        Recover: an absolute executable outside PATH is used.
+        """
+        from pfylib.model_choice import grok_cli_bin
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            env = _session_env(td)
+            outside = td / "outside" / "grok"
+            outside.parent.mkdir()
+            outside.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            outside.chmod(0o755)
+            env["PFY_GROK_BIN"] = str(outside)
+            env["PATH"] = str(td / "empty-path")
+            (td / "empty-path").mkdir()
+            verdict, err = _gate(env)
+            self.assertTrue(verdict["allowed"], verdict)
+            self.assertEqual(verdict["auth"], "grok-cli session")
+            self.assertEqual(grok_cli_bin(env), str(outside))
+            self.assertIn("auth: grok-cli session", err)
+
+    def test_nonexecutable_fallback_is_skipped(self) -> None:
+        """Fail: a non-executable ~/.local/bin/grok still counts as resolved.
+        Recover: the gate skips with $0 and names the missing binary.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            env = _session_env(td)
+            env.pop("PFY_GROK_BIN", None)
+            env["PATH"] = str(td / "empty-path")
+            (td / "empty-path").mkdir()
+            fallback = Path(env["HOME"]) / ".local" / "bin" / "grok"
+            fallback.parent.mkdir(parents=True)
+            fallback.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            fallback.chmod(0o644)
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict, "grok binary not found")
 
 
 
