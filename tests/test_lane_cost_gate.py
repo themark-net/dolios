@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stderr
 from pathlib import Path
 
@@ -357,6 +358,16 @@ def _session_env(
     return env
 
 
+def _gate(env: dict, **kwargs):
+    """Run the lane cost gate. max_usd defaults to a covering $0.01 cap."""
+    buf = io.StringIO()
+    kw = {"isatty": False, "max_usd": 0.01, "env": env}
+    kw.update(kwargs)
+    with redirect_stderr(buf):
+        verdict = gate_cloud_prompt("price this parked lane prompt", **kw)
+    return verdict, buf.getvalue()
+
+
 class GrokCliSessionGateTests(unittest.TestCase):
     """Fail/recover: grok-cli lanes accept a host session; the API path does not."""
 
@@ -508,6 +519,162 @@ class GrokCliSessionGateTests(unittest.TestCase):
             self.assertEqual(verdict["auth"], "XAI_API_KEY")
             self.assertIn("auth: XAI_API_KEY", err)
             self.assertNotIn("test", err)
+
+
+    def _assert_fail_closed(self, verdict: dict, *needles: str) -> None:
+        self.assertFalse(verdict["allowed"], verdict)
+        self.assertIn("$0 spend", verdict["reason"])
+        self.assertIn("No model was called", verdict["reason"])
+        for needle in needles:
+            self.assertIn(needle, verdict["reason"])
+
+    def test_other_uid_fails_closed(self) -> None:
+        """Fail: a file owned by another uid is treated as this user's login.
+        Recover: the gate skips with $0 and names the owner check.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp))
+            with patch("pfylib.model_choice.os.getuid", return_value=os.getuid() + 1):
+                verdict, _err = _gate(env)
+            self._assert_fail_closed(
+                verdict, "not owned by the current user"
+            )
+
+    def test_group_or_other_mode_bits_fail_closed(self) -> None:
+        """Fail: 0640/0604/0660 are accepted if the mode mask only checks other.
+        Recover: any group or other bit fails closed with $0 and the mode rule.
+        """
+        for mode in (0o640, 0o604, 0o660):
+            with self.subTest(mode=oct(mode)):
+                with tempfile.TemporaryDirectory() as tmp:
+                    env = _session_env(Path(tmp), mode=mode)
+                    verdict, _err = _gate(env)
+                    self._assert_fail_closed(
+                        verdict, "too open", "0600 or stricter"
+                    )
+
+    def test_directory_auth_fails_closed(self) -> None:
+        """Fail: a 0600 directory at the auth path counts as a login.
+        Recover: the gate skips with $0 and names a non-regular file.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), with_auth=False)
+            auth = Path(env["HOME"]) / ".grok" / "auth.json"
+            auth.mkdir()
+            auth.chmod(0o600)
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict, "not a regular file")
+
+    def test_fifo_auth_fails_closed(self) -> None:
+        """Fail: a FIFO at the auth path counts as a login.
+        Recover: the gate skips with $0 and does not start a model.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), with_auth=False)
+            auth = Path(env["HOME"]) / ".grok" / "auth.json"
+            os.mkfifo(auth)
+            os.chmod(auth, 0o600)
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict)
+            self.assertTrue(
+                ("not a regular file" in verdict["reason"])
+                or ("auth.json is empty" in verdict["reason"]),
+                verdict["reason"],
+            )
+
+    def test_missing_grok_binary_fails_closed(self) -> None:
+        """Fail: a valid auth.json is enough when PFY_GROK_BIN is missing.
+        Recover: the gate skips with $0 and names the missing binary.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), with_bin=False)
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict, "grok binary not found")
+
+    def test_lane_grok_auth_override_allows(self) -> None:
+        """Fail: PFY_LANE_GROK_AUTH is ignored (default path missing).
+        Recover: a 0600 override file is accepted, matching lane_cage mount.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            env = _session_env(td, with_auth=False)
+            override = td / "override-auth.json"
+            override.write_bytes(b"placeholder-not-read\n")
+            override.chmod(0o600)
+            env["PFY_LANE_GROK_AUTH"] = str(override)
+            verdict, err = _gate(env)
+            self.assertTrue(verdict["allowed"], verdict)
+            self.assertEqual(verdict["auth"], "grok-cli session")
+            self.assertIn("auth: grok-cli session", err)
+
+    def test_lane_grok_auth_override_missing_fails_closed(self) -> None:
+        """Fail: a missing override is ignored when the default file is valid.
+        Recover: the override wins and the gate skips with $0.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            env = _session_env(td, with_auth=True)
+            env["PFY_LANE_GROK_AUTH"] = str(td / "missing-override-auth.json")
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict, "auth.json missing")
+
+    def test_symlink_auth_fails_closed(self) -> None:
+        """Fail: a symlink to a user-owned 0600 file counts as a login.
+        Recover: lstat refuses the symlink with $0 spend.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            env = _session_env(td, with_auth=False)
+            target = td / "real-auth.json"
+            target.write_bytes(b"placeholder-not-read\n")
+            target.chmod(0o600)
+            auth = Path(env["HOME"]) / ".grok" / "auth.json"
+            auth.symlink_to(target)
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(verdict, "auth.json is a symlink")
+
+    def test_owner_write_only_auth_fails_closed(self) -> None:
+        """Fail: a 0200 auth.json (owner write, no read) counts as a login.
+        Recover: the gate skips with $0 and names the owner-read check.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), mode=0o200)
+            verdict, _err = _gate(env)
+            self._assert_fail_closed(
+                verdict, "not readable by the owner"
+            )
+
+    def test_grill_and_gate_share_grok_resolver(self) -> None:
+        """Fail: grill still hard-codes ~/.local/bin/grok and ignores PATH.
+        Recover: with no PFY_GROK_BIN, both resolve the same $HOME fallback.
+        """
+        grill = _load_grill()
+        from pfylib.model_choice import grok_cli_bin
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            env = _session_env(td)
+            env.pop("PFY_GROK_BIN", None)
+            # Hide any host grok on PATH; keep a valid auth and fallback binary.
+            env["PATH"] = str(td / "empty-path")
+            fallback = Path(env["HOME"]) / ".local" / "bin" / "grok"
+            fallback.parent.mkdir(parents=True)
+            fallback.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            fallback.chmod(0o755)
+            verdict, err = _gate(env)
+            self.assertTrue(verdict["allowed"], verdict)
+            self.assertEqual(verdict["auth"], "grok-cli session")
+            self.assertIn("auth: grok-cli session", err)
+            saved = dict(os.environ)
+            os.environ.clear()
+            os.environ.update(env)
+            try:
+                self.assertEqual(grok_cli_bin(), str(fallback))
+                self.assertEqual(grill.grok_bin(), str(fallback))
+                self.assertEqual(grill.grok_bin(), grok_cli_bin())
+            finally:
+                os.environ.clear()
+                os.environ.update(saved)
 
 
 

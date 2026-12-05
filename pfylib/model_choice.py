@@ -595,12 +595,35 @@ def require_cloud_key(
 AUTH_GROK_CLI_SESSION = "grok-cli session"
 
 
-def grok_cli_bin(env: Mapping[str, str] | None = None) -> str | None:
-    """Return the resolved grok executable, or None if it is not on PATH."""
+def grok_cli_home(env: Mapping[str, str] | None = None) -> Path:
+    """Return HOME from env, or Path.home()."""
     src = os.environ if env is None else env
-    name = str(src.get("PFY_GROK_BIN") or "grok").strip() or "grok"
+    home = str(src.get("HOME") or "").strip()
+    return Path(home) if home else Path.home()
+
+
+def grok_cli_bin(env: Mapping[str, str] | None = None) -> str | None:
+    """Return the resolved grok executable, or None.
+
+    Shared by the cost gate and scripts/grill_ticket.py. Order: PFY_GROK_BIN
+    if set, else ``grok`` on PATH, else ``$HOME/.local/bin/grok`` when that
+    path is an executable file. Returns None when none of those resolve.
+    """
+    src = os.environ if env is None else env
     search = str(src.get("PATH") or os.environ.get("PATH") or "")
-    return shutil.which(name, path=search)
+    explicit = str(src.get("PFY_GROK_BIN") or "").strip()
+    if explicit:
+        return shutil.which(explicit, path=search)
+    found = shutil.which("grok", path=search)
+    if found:
+        return found
+    fallback = grok_cli_home(src) / ".local" / "bin" / "grok"
+    try:
+        if fallback.is_file() and os.access(fallback, os.X_OK):
+            return str(fallback)
+    except OSError:
+        return None
+    return None
 
 
 def grok_cli_auth_path(env: Mapping[str, str] | None = None) -> Path:
@@ -609,9 +632,7 @@ def grok_cli_auth_path(env: Mapping[str, str] | None = None) -> Path:
     raw = str(src.get("PFY_LANE_GROK_AUTH") or "").strip()
     if raw:
         return Path(raw)
-    home = str(src.get("HOME") or "").strip()
-    base = Path(home) if home else Path.home()
-    return base / ".grok" / "auth.json"
+    return grok_cli_home(src) / ".grok" / "auth.json"
 
 
 def grok_cli_session_status(
@@ -620,16 +641,19 @@ def grok_cli_session_status(
     """Return (ok, detail). Detail is the auth label or a fail reason.
 
     Checks that the grok binary resolves and that auth.json exists, is a
-    regular file owned by the current user, is mode 0600 or stricter, and
-    is non-empty. Uses stat only. Never opens the file.
+    regular file (not a symlink) owned by the current user, is mode 0600
+    or stricter, and is non-empty. Uses lstat only and never opens the
+    file, so an expired login still passes this check.
     """
     if not grok_cli_bin(env):
         return False, "grok binary not found"
     path = grok_cli_auth_path(env)
     try:
-        st = path.stat()
+        st = path.lstat()
     except OSError:
         return False, "auth.json missing"
+    if stat.S_ISLNK(st.st_mode):
+        return False, "auth.json is a symlink"
     if not stat.S_ISREG(st.st_mode):
         return False, "auth.json is not a regular file"
     if st.st_uid != os.getuid():
