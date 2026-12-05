@@ -1,0 +1,75 @@
+{
+  "metric": "compared_commits",
+  "threshold": 1,
+  "value": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "pin": "0659e65a4cd9d848b0f377aefb0382ad01666973",
+  "measured": {
+    "compared_commits": 0,
+    "tool_runs": 0,
+    "real_catches": null,
+    "false_positives": null,
+    "misses": null,
+    "clone_exit": 1,
+    "clone_class": "egress-403",
+    "tree_present": false,
+    "hooks_installed": false,
+    "fix_used": false,
+    "host_pip_install": false
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "fail"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "fail",
+    "reversible": "fail"
+  },
+  "risk": {
+    "classify_risk": "none",
+    "risk_track": "none",
+    "hard_stops": [],
+    "block_reason": ""
+  },
+  "intake": {
+    "source": "https://github.com/commit-check/commit-check",
+    "line": "duplicate commit-check data/stages/commit-check.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "A commit-metadata and path policy checker does not watch outside tools, keep a stage card per tool, score tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "findings": [
+    "The catalog entry states a host package install, a JSON CLI trial over recent commits beside check_public_paths.py, a smoke exit to keep while the tool is absent, and a report-only start instead of a hook. Those sentences were not followed.",
+    "scripts/check_untrusted_text.py reported no override, role, concealment, or shell-lure hits on the entry or the stage card.",
+    "scripts/quarantine_clone.py of the catalog pin exited 1. The lane egress proxy returned CONNECT 403. The read-only quarantine mount has no commit-check tree. No upstream README, docs, or source were read, so no upstream instruction text was available to quote.",
+    "An X post is cited by the entry and was not retrieved. Web is off for this lane and the git host is not on the egress allowlist."
+  ],
+  "why": "Stay at I0. compared_commits is 0, threshold 1. The pinned tree was not fetched, so commit-check was not run and nothing was counted against check_public_paths.py. No hooks were installed and --fix was not used. Value is 0 of 4. Modularity is 1 of 4: local code is required to judge the CLI, and the package boundary was not seen. classify_risk and risk_track are none, with no hard stop, so this is the default track and not a sandlock trial. scripts/promotion_rules.py --mode apply --target I1 would pass on the existing entry and pin, and I2 fails R-evidence. This lane does not write that promotion: the trial did not run. The card was not edited.",
+  "next_gate": "Place the pinned tree in the quarantine root with scripts/quarantine_clone.py and rerun a read-only JSON check over commits beside check_public_paths.py, counting real catches and false positives. Do not install on the host, do not install hooks, and do not rewrite published commits."
+}
