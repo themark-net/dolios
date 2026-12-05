@@ -1,6 +1,6 @@
 {
   "name": "Commit Check",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/183-commit-check.md",
   "github": "https://github.com/commit-check/commit-check",
@@ -61,6 +61,22 @@
       "by": "rules",
       "date": "2026-12-05",
       "verdict": "eval/evals/commit-check/VERDICT.json"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-05",
+      "verdict": "VERDICT.json"
     }
   ]
 }
