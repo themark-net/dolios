@@ -25,6 +25,8 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=lane_git_env.sh
 . "$SCRIPT_DIR/lane_git_env.sh"
 lane_git_scrub_env
+# shellcheck source=lane_prefetch.sh
+. "$SCRIPT_DIR/lane_prefetch.sh"
 DEFAULT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 GATE_CLOUD_ROOT="${GATE_CLOUD_ROOT:-$DEFAULT_ROOT}"
 # shellcheck source=gate_cloud_call.sh
@@ -335,13 +337,14 @@ run_grok() {
   return 1
 }
 
+lane_host_prefetch "$SLUG" "$WT/data/stages/${SLUG}.json"
 impl="$MARK_DIR/${SLUG}-implement.prompt"
 review="$MARK_DIR/${SLUG}-review.prompt"
 preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_exit "preamble failed"
 {
   printf '%s\n\n' "$preamble"
   printf '%s\n' "$skill_reads"
-  printf '%s\n' "Clone outside code only with scripts/quarantine_clone.py (never into this worktree). Install its deps only with scripts/quarantine_install.py."
+  printf '%s\n' "$PREFETCH_NOTE"
   printf '%s\n' "Follow those skills, then tmp/TICKET-${SLUG}.md."
   printf '%s\n' "Ticket path: $ticket"
   printf '%s\n' "Write notes, traces, and raw logs under tmp/ops/eval/integrate/${SLUG}/ (gitignored; the lane moves them to the private ops checkout). Commit only code, tests, VERDICT.json, and receipts, with no home paths or names."
@@ -351,6 +354,7 @@ preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_e
 {
   printf '%s\n\n' "$preamble"
   printf '%s\n' "Self-review the integration diff. Fix correctness, scope, secrets, and tests. Do not push."
+  printf '%s\n' "$PREFETCH_NOTE"
   printf '%s\n' "$skill_reads"
   printf '%s\n' "Follow those skills, then tmp/TICKET-${SLUG}.md."
   printf '%s\n' "Ticket path: $ticket"
@@ -361,7 +365,7 @@ run_grok implement "$impl" || {
   if [ "$rc" -eq 4 ]; then park_exit "cloud cost gate skipped (\$0 spend)"; fi
   if [ "$rc" -eq 6 ]; then park_exit "copy-back refused"; fi
   if [ "$rc" -eq 5 ]; then park_exit "lane cage unavailable (no unconfined fallback)"; fi
-  park_exit "grok implement failed"
+  park_exit "grok implement failed$(lane_permission_note "$SLUG")"
 }
 if [ -f "$ROOT/tmp/STOP" ] || [ -f "$WT/tmp/STOP" ]; then
   park_exit "STOP file" 0
@@ -371,7 +375,7 @@ run_grok review "$review" || {
   if [ "$rc" -eq 4 ]; then park_exit "cloud cost gate skipped (\$0 spend)"; fi
   if [ "$rc" -eq 6 ]; then park_exit "copy-back refused"; fi
   if [ "$rc" -eq 5 ]; then park_exit "lane cage unavailable (no unconfined fallback)"; fi
-  park_exit "grok self-review failed"
+  park_exit "grok self-review failed$(lane_permission_note "$SLUG")"
 }
 if [ -f "$ROOT/tmp/STOP" ] || [ -f "$WT/tmp/STOP" ]; then
   park_exit "STOP file" 0

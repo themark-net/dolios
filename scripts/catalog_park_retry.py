@@ -50,7 +50,9 @@ RETRYABLE = (
     "push failed",
 )
 # Prefixes a green main can also fix (the receipt reruns on the new main).
-RETRYABLE_PREFIXES = ("receipt run failed",)
+# "host prefetch failed" is a network or upstream hiccup before any model call:
+# retrying costs nothing, and the retry cap and backoff still bound it.
+RETRYABLE_PREFIXES = ("receipt run failed", "host prefetch failed")
 HISTORY_HEADER = "slug\tkind\treason\tparked_at\tretries\tmain_sha\n"
 
 

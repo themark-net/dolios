@@ -31,6 +31,8 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=lane_git_env.sh
 . "$SCRIPT_DIR/lane_git_env.sh"
 lane_git_scrub_env
+# shellcheck source=lane_prefetch.sh
+. "$SCRIPT_DIR/lane_prefetch.sh"
 DEFAULT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 # Cost gate uses this checkout's pfylib, not the fixture/worktree tree.
 GATE_CLOUD_ROOT="${GATE_CLOUD_ROOT:-$DEFAULT_ROOT}"
@@ -372,6 +374,7 @@ run_grok() {
   return 1
 }
 
+lane_host_prefetch "$SLUG" "$WT/data/stages/${SLUG}.json"
 impl="$MARK_DIR/${SLUG}-implement.prompt"
 review="$MARK_DIR/${SLUG}-review.prompt"
 preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_exit "preamble failed"
@@ -379,13 +382,14 @@ preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_e
   printf '%s\n\n' "$preamble"
   printf '%s\n' "$skill_reads"
   printf '%s\n' "Follow those skills, then tmp/TICKET-${SLUG}.md."
-  printf '%s\n' "Clone outside code only with scripts/quarantine_clone.py (never into this worktree). Install its deps only with scripts/quarantine_install.py."
+  printf '%s\n' "$PREFETCH_NOTE"
 } > "$impl"
 {
   printf '%s\n\n' "$preamble"
   printf '%s\n' "$skill_reads"
   printf '%s\n' "Follow those skills, then tmp/TICKET-${SLUG}.md."
   printf '%s\n' "Self-review the diff. Fix correctness, scope, secrets, and tests. Do not push."
+  printf '%s\n' "$PREFETCH_NOTE"
 } > "$review"
 
 run_grok implement "$impl" || {
@@ -393,7 +397,7 @@ run_grok implement "$impl" || {
   if [ "$rc" -eq 4 ]; then park_exit "cloud cost gate skipped (\$0 spend)"; fi
   if [ "$rc" -eq 6 ]; then park_exit "copy-back refused"; fi
   if [ "$rc" -eq 5 ]; then park_exit "lane cage unavailable (no unconfined fallback)"; fi
-  park_exit "grok implement failed"
+  park_exit "grok implement failed$(lane_permission_note "$SLUG")"
 }
 if stop_now; then
   park_exit "STOP file" 0
@@ -403,7 +407,7 @@ run_grok review "$review" || {
   if [ "$rc" -eq 4 ]; then park_exit "cloud cost gate skipped (\$0 spend)"; fi
   if [ "$rc" -eq 6 ]; then park_exit "copy-back refused"; fi
   if [ "$rc" -eq 5 ]; then park_exit "lane cage unavailable (no unconfined fallback)"; fi
-  park_exit "grok self-review failed"
+  park_exit "grok self-review failed$(lane_permission_note "$SLUG")"
 }
 if stop_now; then
   park_exit "STOP file" 0
@@ -575,7 +579,7 @@ verdict="$WT/eval/evals/${SLUG}/VERDICT.json"
 card="$WT/data/stages/${SLUG}.json"
 apply_ok=0
 if [ ! -f "$verdict" ]; then
-  park_exit "missing verdict"
+  park_exit "missing verdict$(lane_permission_note "$SLUG")"
 fi
 apply_log="$MARK_DIR/${SLUG}.apply"
 if python3 "$SCRIPT_DIR/catalog_apply_verdict.py" --card "$card" --verdict "$verdict" >"$apply_log" 2>&1; then

@@ -18,3 +18,13 @@ if _os.environ.get("PFY_TEST_REAL_PODMAN") != "1":
         "PFY_PODMAN",
         _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fixtures", "fake_podman.py"),
     )
+
+# Lane tests run the real drivers, which prefetch into the quarantine root and
+# mount it into the cage. Keep that root out of the operator's real cache.
+# Tests that need a specific root set PFY_QUARANTINE_DIR themselves.
+if _os.environ.get("PFY_TEST_REAL_QUARANTINE") != "1":
+    import tempfile as _tempfile
+    _os.environ.setdefault(
+        "PFY_QUARANTINE_DIR",
+        _os.path.join(_tempfile.gettempdir(), f"pfy-test-quarantine-{_os.getuid()}"),
+    )

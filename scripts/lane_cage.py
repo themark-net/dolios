@@ -36,7 +36,8 @@ text, so it runs as if that text were hostile:
 
 Exit 2 when the cage cannot start (podman or image missing): the caller parks.
 Env: PFY_PODMAN, PFY_LANE_IMAGE, PFY_LANE_EGRESS_ALLOW, PFY_LANE_PERMISSION_MODE,
-PFY_LANE_GROK_AUTH, PFY_QUARANTINE_DIR, PFY_LANE_CAGE_DIR.
+PFY_LANE_GROK_AUTH, PFY_QUARANTINE_DIR (mounted read-only and passed in when the
+directory exists), PFY_LANE_CAGE_DIR.
 """
 from __future__ import annotations
 
@@ -1342,6 +1343,25 @@ def grok_args(kind: str, grok: str, wt: Path, prompt: Path, max_turns: int) -> l
     return argv
 
 
+def quarantine_root() -> Path:
+    """Host quarantine root: PFY_QUARANTINE_DIR, else ~/.cache/pfy/quarantine.
+
+    Same rule as scripts/quarantine_clone.py default_root(). Must be absolute so
+    the in-container path equals the host path.
+    """
+    raw = os.environ.get("PFY_QUARANTINE_DIR")
+    if raw:
+        root = Path(raw).expanduser()
+    else:
+        root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "pfy" / "quarantine"
+    if not root.is_absolute():
+        raise CageError(f"PFY_QUARANTINE_DIR must be an absolute path, got {str(root)!r}")
+    home = Path.home()
+    if root == home or root in home.parents:
+        raise CageError(f"PFY_QUARANTINE_DIR {str(root)!r} would expose the operator home; use a dedicated directory")
+    return root
+
+
 def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
              store: GitStore | None = None) -> list[str]:
     # Rootless podman with --userns=keep-id. Processes run as the invoking
@@ -1372,10 +1392,14 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
         val = r.stdout.strip() if r.returncode == 0 else ("Deanery lane" if key == "user.name" else "lane@localhost")
         for env in envs:
             argv.append(f"--env={env}={val}")
-    qroot = os.environ.get("PFY_QUARANTINE_DIR") or str(
-        Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "pfy" / "quarantine")
-    if Path(qroot).is_dir():
+    qroot = quarantine_root()
+    if qroot.is_dir():
+        # The host prefetch (scripts/lane_prefetch.py) put the pinned upstream
+        # tree here before the cage started. Read-only, and the same path inside
+        # as outside, so PFY_QUARANTINE_DIR points at it. No git host is
+        # reachable from the cage, so a clone run inside cannot succeed.
         argv.append(f"--volume={qroot}:{qroot}:ro")
+        argv.append(f"--env=PFY_QUARANTINE_DIR={qroot}")
     if os.environ.get("PFY_CAGE_FAKE") == "1":
         argv.append("--env=PFY_CAGE_FAKE=1")
     return argv

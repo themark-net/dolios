@@ -10,6 +10,10 @@ CLIs as prompt if they sat near an agent's working dir. This tool:
    destination under the current directory or inside any git worktree
    (lane worktrees included).
 2. Clones shallow, no submodules, no LFS smudge, no hooks, file:// off.
+   With a full 40-hex --pin it instead fetches only that commit
+   (`git fetch --depth 1 --filter=blob:none origin <pin>`), checks it out,
+   verifies HEAD equals the pin, and deletes .git so the tree holds no
+   remote, config or hook directory.
 3. Checks out --pin when given and refuses a mismatch.
 4. Strips agent instruction files (STRIP_NAMES / STRIP_DIRS / STRIP_RELS)
    and writes QUARANTINE.json listing each one with its sha256.
@@ -17,6 +21,9 @@ CLIs as prompt if they sat near an agent's working dir. This tool:
 
   python3 scripts/quarantine_clone.py --slug foo --url https://github.com/o/foo [--pin SHA]
   python3 scripts/quarantine_clone.py --strip-only DIR   # strip an existing tree
+
+Lanes do not run this inside the cage (its egress is x.ai and grok.com only).
+scripts/lane_prefetch.py runs it on the host before the cage starts.
 
 Prints the quarantine path on success. Exit 2 on a refused destination or pin.
 """
@@ -47,6 +54,7 @@ STRIP_RELS = frozenset({".github/copilot-instructions.md", ".github/instructions
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
 URL_RE = re.compile(r"^https://(?:github\.com|gitlab\.com|codeberg\.org)/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+?(?:\.git)?/?$")
 PIN_RE = re.compile(r"^[0-9a-f]{7,40}$")
+FULL_PIN_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def default_root() -> Path:
@@ -140,10 +148,50 @@ def make_read_only(root: Path) -> None:
 def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "SSH_"))}
     env.update({"GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1", "GIT_CONFIG_NOSYSTEM": "1",
-                "GIT_ALLOW_PROTOCOL": "https"})
+                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_ALLOW_PROTOCOL": "https"})
     base = ["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
             "-c", "submodule.recurse=false", "-c", "core.symlinks=false"]
     return subprocess.run(base + list(args), cwd=cwd, env=env, text=True, capture_output=True, timeout=600)
+
+
+def discard(dest: Path) -> None:
+    """Remove a partial or replaced quarantine tree (it may be read-only)."""
+    if not dest.exists() and not dest.is_symlink():
+        return
+    if dest.is_symlink() or not dest.is_dir():
+        dest.unlink()
+        return
+    for dirpath, _d, _f in os.walk(dest):
+        try:
+            Path(dirpath).chmod(0o700)
+        except OSError:
+            pass
+    shutil.rmtree(dest, ignore_errors=True)
+
+
+def fetch_pinned(url: str, pin: str, dest: Path) -> tuple[int, str]:
+    """Fetch exactly one commit into dest. Returns (rc, message); rc 0 is success.
+
+    Shallow, blobless, no tags, no submodules, hooks off, file:// off, https only
+    (see git()). The empty --template keeps even the sample hooks out of .git,
+    and .git is deleted once HEAD is verified, so the tree is plain files.
+    """
+    dest.mkdir(parents=True)
+    steps = (
+        ("init", "-q", "--template="),
+        ("remote", "add", "origin", url),
+        ("fetch", "--depth", "1", "--filter=blob:none", "--no-tags", "--no-recurse-submodules", "origin", pin),
+        ("checkout", "--detach", "-q", "FETCH_HEAD"),
+    )
+    for step in steps:
+        r = git(*step, cwd=dest)
+        if r.returncode != 0:
+            return 1, f"git {step[0]} failed: {r.stderr.strip()[-400:]}"
+    head = git("rev-parse", "HEAD", cwd=dest).stdout.strip()
+    if head != pin:
+        return 2, f"HEAD {head or 'unknown'} does not match pin {pin}"
+    shutil.rmtree(dest / ".git", ignore_errors=True)
+    return 0, head
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -177,24 +225,33 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if dest.exists():
         # Prior quarantine is read-only; make writable to replace it.
-        for dirpath, _d, _f in os.walk(dest):
-            Path(dirpath).chmod(0o700)
-        shutil.rmtree(dest)
+        discard(dest)
     root.mkdir(parents=True, exist_ok=True)
-    depth = [] if args.pin else ["--depth", "1"]
-    r = git("clone", "--no-recurse-submodules", "--no-tags", *depth, args.url, str(dest))
-    if r.returncode != 0:
-        print(f"clone failed: {r.stderr.strip()[-400:]}", file=sys.stderr)
-        return 1
-    if args.pin:
-        r = git("checkout", "--detach", "-q", args.pin, cwd=dest)
+    if args.pin and FULL_PIN_RE.match(args.pin):
+        rc, msg = fetch_pinned(args.url, args.pin, dest)
+        if rc != 0:
+            discard(dest)
+            print(f"{'clone failed' if rc == 1 else 'refused'}: {msg}", file=sys.stderr)
+            return rc
+        head = msg
+    else:
+        depth = [] if args.pin else ["--depth", "1"]
+        r = git("clone", "--no-recurse-submodules", "--no-tags", *depth, args.url, str(dest))
         if r.returncode != 0:
-            print(f"refused: pin {args.pin} not found", file=sys.stderr)
+            discard(dest)
+            print(f"clone failed: {r.stderr.strip()[-400:]}", file=sys.stderr)
+            return 1
+        if args.pin:
+            r = git("checkout", "--detach", "-q", args.pin, cwd=dest)
+            if r.returncode != 0:
+                discard(dest)
+                print(f"refused: pin {args.pin} not found", file=sys.stderr)
+                return 2
+        head = git("rev-parse", "HEAD", cwd=dest).stdout.strip()
+        if args.pin and not head.startswith(args.pin):
+            discard(dest)
+            print(f"refused: HEAD {head} does not match pin {args.pin}", file=sys.stderr)
             return 2
-    head = git("rev-parse", "HEAD", cwd=dest).stdout.strip()
-    if args.pin and not head.startswith(args.pin):
-        print(f"refused: HEAD {head} does not match pin {args.pin}", file=sys.stderr)
-        return 2
     removed = strip_tree(dest)
     manifest = {
         "slug": args.slug,

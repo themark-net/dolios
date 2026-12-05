@@ -199,6 +199,7 @@ class EvalLaneTest(unittest.TestCase):
             script.chmod(script.stat().st_mode | stat.S_IEXEC)
             helper = script_dir / "lane_git_env.sh"
             shutil.copy2(ROOT / "scripts" / "lane_git_env.sh", helper)
+            shutil.copy2(ROOT / "scripts" / "lane_prefetch.sh", script_dir / "lane_prefetch.sh")
             self.assertFalse((script_dir / "integrations" / "dcg" / "guard.sh").exists())
             log = td / "git.log"
             bindir = td / "bin"
