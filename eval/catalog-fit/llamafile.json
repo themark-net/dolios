@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts usage to '$PFY_TMP'. Deanery's catalog mission requires tools that can be integrated into the local-first environment. Since installation is restricted to a temporary directory and no persistent integration or unique gap filling is indicated (and it overlaps with Ollama for comparison), it does not fit the catalog criteria for permanent inclusion. It serves as a trial component rather than a cataloged tool.",
+  "slug": "llamafile",
+  "verdict": "skip_install"
+}

@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The tool is explicitly constrained to run within $PFY_TMP with no account sign-up or paid API keys required. It functions as a specialized extraction utility (graphs/hypergraphs) that likely overlaps with general knowledge base or semantic search capabilities already present or easily simulated by existing local LLM tools in the Deanery catalog. Since it operates entirely within the temporary directory and does not rewrite system configs or take over runtime, it is safe to skip install if its specific output format (hypergraphs) is not a critical unique gap for the current stage. The 'non_goals' explicitly forbid installation outside $PFY_TMP, reinforcing its optional, experimental nature.",
+  "slug": "hyper-extract",
+  "verdict": "skip_install"
+}
