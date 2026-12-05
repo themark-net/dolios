@@ -854,6 +854,12 @@ lock_env=()
 if [ -n "${PFY_MODEL_LOCK:-}" ]; then
   lock_env=(--setenv=PFY_MODEL_LOCK="$PFY_MODEL_LOCK")
 fi
+# Pass a covering unattended cloud cap into systemd-run lanes. The parent
+# unit has EnvironmentFile, but child units only get explicit --setenv.
+cloud_env=()
+if [ -n "${PFY_CLOUD_MAX_USD:-}" ]; then
+  cloud_env=(--setenv=PFY_CLOUD_MAX_USD="$PFY_CLOUD_MAX_USD")
+fi
 
 queue_supersede_recheck() {
   local nnames stamp
@@ -892,6 +898,7 @@ PY
     --setenv=PFY_LOOP_REPO="$REPO" \
     --setenv=PFY_GROK_BIN="${PFY_GROK_BIN:-grok}" \
     "${lock_env[@]+"${lock_env[@]}"}" \
+    "${cloud_env[@]+"${cloud_env[@]}"}" \
     "${lane_trace_env[@]+"${lane_trace_env[@]}"}" \
     "$WT/scripts/supersede_recheck_lane.sh"; then
     fail "systemd-run failed for supersede recheck"
@@ -959,6 +966,7 @@ if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog
       --setenv=PFY_LOOP_REPO="$REPO" \
       --setenv=PFY_GROK_BIN="${PFY_GROK_BIN:-grok}" \
       "${lock_env[@]+"${lock_env[@]}"}" \
+      "${cloud_env[@]+"${cloud_env[@]}"}" \
       "${sandbox_env[@]+"${sandbox_env[@]}"}" \
       "${lane_trace_env[@]+"${lane_trace_env[@]}"}" \
       "${launch_cmd[@]}"; then

@@ -278,6 +278,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertIn("--unit=pfy-lane-eval-aa-raise", text)
             self.assertIn("--unit=pfy-lane-eval-zz-open", text)
             self.assertIn("--property=Nice=10", text)
+            self.assertNotIn("PFY_CLOUD_MAX_USD", text)
             self.assertEqual(text.count("--unit=pfy-lane-eval-zz-open"), 1)
             sec_line = [line for line in text.splitlines() if "pfy-lane-eval-aa-sec" in line]
             self.assertEqual(len(sec_line), 1, text)
@@ -578,3 +579,29 @@ class CatalogLoopTickTest(unittest.TestCase):
             fit_dir = wt2 / "eval" / "catalog-fit"
             written = list(fit_dir.glob("*.json")) if fit_dir.is_dir() else []
             self.assertEqual(written, [])
+
+    def test_launch_passes_cloud_max_usd_when_set(self):
+        """A covering cap in the tick env must reach systemd-run lanes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"zz-open": card("zz-open")})
+            proc, state, _wt, log = run_tick(
+                td, clone, extra={"PFY_CLOUD_MAX_USD": "0.01"},
+            )
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(status["status"], "ok", blob[-2000:])
+            self.assertIn("zz-open", status["launched"])
+            text = log.read_text(encoding="utf-8")
+            self.assertIn("--setenv=PFY_CLOUD_MAX_USD=0.01", text)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"zz-open": card("zz-open")})
+            proc, _state, _wt, log = run_tick(
+                td, clone, extra={"PFY_CLOUD_MAX_USD": ""},
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+            self.assertNotIn("PFY_CLOUD_MAX_USD", log.read_text(encoding="utf-8"))
+
