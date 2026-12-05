@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly defines 'install outside $PFY_TMP' as a non-goal and restricts scope to local indexes. A safe default exists (no search) for catalog fit-check lanes without requiring installation. The tool is optional and adds no unique gap that cannot be handled by existing local-first defaults or the specified trial lane.",
+  "slug": "rustxng",
+  "verdict": "skip_install"
+}

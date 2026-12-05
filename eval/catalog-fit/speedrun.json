@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "High blast radius: introduces runtime takeover via MCP mode for agents and potential autostart/system service implications. Off-mission for local-first catalog as it requires external account pools or production testing environments which are explicitly excluded in non_goals but imply dependency on external infrastructure not covered by local-first scope.",
+  "slug": "speedrun",
+  "verdict": "awareness"
+}
