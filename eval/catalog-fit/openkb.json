@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly defines non_goals including 'install outside $PFY_TMP' and mandates a trial under $PFY_TMP. The blast radius is low (local workbench on loopback only). A safe default exists for local-first cataloging tasks without requiring this specific tool installation, fitting the skip_install criteria.",
+  "slug": "openkb",
+  "verdict": "skip_install"
+}

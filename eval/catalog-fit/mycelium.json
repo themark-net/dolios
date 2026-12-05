@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject describes a 'room' with 'shared memory' and 'hub beyond localhost' explicitly listed as a non-goal, implying the standard tool requires external infrastructure or network connectivity. This contradicts the local-first catalog mission which forbids account sign-ups, paid API keys, and remote hubs. The blast radius is high due to potential secrets/account pool requirements and runtime takeover of agent workflows.",
+  "slug": "mycelium",
+  "verdict": "awareness"
+}
