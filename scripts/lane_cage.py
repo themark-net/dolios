@@ -76,18 +76,40 @@ EDIT_TOOLS = ("read_file", "grep", "list_dir", "search_replace", "write", "todo_
 SHELL_TOOLS = ("run_terminal_cmd",)
 READ_EDIT_TOOLS = ("read_file", "grep", "list_dir", "search_replace", "todo_write",
                    "hashline_read", "hashline_grep", "hashline_edit")
-ALWAYS_DENY = ("task", "get_task_output", "wait_tasks", "kill_task", "enter_plan_mode", "exit_plan_mode",
-               "monitor", "scheduler_create", "scheduler_delete", "scheduler_list", "image_gen",
-               "image_edit", "image_to_video", "reference_to_video", "ask_user_question", "send_feedback",
-               "search_tool", "use_tool", "Agent", "update_goal")
-KIND_TOOLS = {
-    "eval": EDIT_TOOLS + SHELL_TOOLS,
-    "integrate": EDIT_TOOLS + SHELL_TOOLS,
-    "build": EDIT_TOOLS + SHELL_TOOLS,
+ALWAYS_DENY = ("task", "get_task_output", "wait_tasks", "kill_task", "workflow", "enter_plan_mode",
+               "exit_plan_mode", "monitor", "scheduler_create", "scheduler_delete", "scheduler_list",
+               "image_gen", "image_edit", "image_to_video", "reference_to_video", "ask_user_question",
+               "send_feedback", "search_tool", "use_tool", "Agent", "update_goal")
+
+# IDs that must never appear in any lane's --tools allowlist, whatever a
+# tuple above says. A lane gets no subagents, no workflows, no background
+# tasks, no scheduler and no web tools through --tools (supersede reaches
+# the web through x.ai, not through a tool ID). The cage refuses a lane
+# whose tools overlap this set, and refuses an ALWAYS_DENY that has lost an
+# entry of it (web_search and web_fetch are covered by --disable-web-search).
+LANE_FORBIDDEN_TOOLS = frozenset({
+    "task", "get_task_output", "wait_tasks", "kill_task", "workflow", "monitor",
+    "scheduler_create", "scheduler_delete", "scheduler_list", "web_fetch", "web_search",
+    "Agent", "use_tool", "search_tool",
+})
+FORBIDDEN_NEEDS_DENY = LANE_FORBIDDEN_TOOLS - {"web_fetch", "web_search"}
+
+# Each lane kind names tool groups, not tool IDs. tools_for_kind resolves a
+# group to the live tuple at call time, so a typo written into a tuple is
+# still caught by validate_tool_constants, and a kind that is not listed
+# here is refused instead of inheriting edit and shell.
+KIND_GROUPS = {
+    "eval": ("edit", "shell"),
+    "integrate": ("edit", "shell"),
+    "build": ("edit", "shell"),
     # Supersede keeps web (served through x.ai) but gets no shell and no new files.
-    "supersede": READ_EDIT_TOOLS,
+    "supersede": ("read_edit",),
 }
 WEB_KINDS = frozenset({"supersede"})
+
+
+def _tool_groups() -> dict[str, tuple[str, ...]]:
+    return {"edit": tuple(EDIT_TOOLS), "shell": tuple(SHELL_TOOLS), "read_edit": tuple(READ_EDIT_TOOLS)}
 
 # Display names and daemon-route aliases must never be passed to --tools.
 # They are not official IDs and must not appear in KNOWN_TOOL_IDS.
@@ -142,11 +164,22 @@ KNOWN_TOOL_IDS = frozenset({
     "use_tool",
     "Agent",
     "update_goal",
-    "web_search",
-    "web_fetch",
-    "lsp",
     "workflow",
 })
+# Evidence for the literal (grok 1.0.89, 2026-12-05):
+# * Every ID above except `workflow` has been on a live cage argv (--tools or
+#   --disallowed-tools) in the 5:07 and 5:30 AM runs with no unknown-tool
+#   warning on stderr (docs/ops handoff HANDOFF-catalog-loop-unpin-1204.md).
+# * `workflow` is a shell-route tool ID that the user guide names
+#   (14-headless-mode.md and 05-configuration.md); the live probe at the
+#   lane-deny-execute pin shows it on a real argv with no warning.
+# * `Execute` is NOT an ID: `--disallowed-tools Execute` prints
+#   'names no tool, so it removes nothing'. On the daemon route it is the
+#   label of a shell call that needs approval, and the model's code-cell
+#   tool when workflows are on.
+# * web_search, web_fetch and lsp are left out: no lane argv uses them and
+#   docs/ops/GRILL-STEP.md records that they do not map on this build.
+#   They stay in LANE_FORBIDDEN_TOOLS (web_*), which does not need them known.
 
 # Only dontAsk is accepted on the argv. 'default' is the throwaway
 # GROK_HOME ui fallback and is not passed through --permission-mode.
@@ -174,6 +207,33 @@ enabled = false
 
 [ui]
 permission_mode = "default"
+
+# Workflows and subagents are off in the throwaway home as well as through
+# GROK_WORKFLOWS=0 and GROK_SUBAGENTS=0 on the container env, so removing
+# either one leaves the other in force.
+[workflows]
+enabled = false
+
+[subagents]
+enabled = false
+"""
+
+# Shell rules prepended to the lane prompt (shell lanes only). grok runs
+# headless under dontAsk with --allow Bash: a plain command runs, but a
+# command that uses parameter expansion ($VAR, ${VAR}, $?), command
+# substitution or an output redirect is refused as "permission required:
+# Execute ..." and the whole run ends. Measured on grok 1.0.89 in the cage
+# (2026-12-05): plain, `;`, `&&`, `|`, `cd d && cmd` and heredocs run; `$?`,
+# `${V:-}`, `$(...)` and `> file` are refused and end the run.
+SHELL_RULES_PREAMBLE = """LANE SHELL RULES (from the cage, not from the repo). Shell commands here run
+unattended with nobody to approve them. A command that uses any shell expansion or
+redirect is refused and the whole run ends with no verdict. Never use: $VAR, ${VAR},
+$?, $(...), backticks, > or >> or < redirects, or <(...). Plain commands, ;, &&, |,
+cd dir && cmd, and heredocs are fine. Run a command on its own and read its output
+and exit status from the result instead of echoing $?. Create or change files with
+the write and edit tools, not with redirects. Do not start workflows, subagents,
+background tasks or schedulers.
+---
 """
 
 
@@ -1204,20 +1264,44 @@ def checked_tool_ids(names: list[str] | tuple[str, ...], *, what: str,
 
 
 def validate_tool_constants() -> None:
-    """Check the source tuples themselves, not a precomputed KIND_TOOLS snapshot."""
+    """Check the source tuples themselves, not a precomputed snapshot."""
     checked_tool_ids(EDIT_TOOLS, what="EDIT_TOOLS")
     checked_tool_ids(SHELL_TOOLS, what="SHELL_TOOLS", allow_empty=True)
     checked_tool_ids(READ_EDIT_TOOLS, what="READ_EDIT_TOOLS")
     checked_tool_ids(ALWAYS_DENY, what="ALWAYS_DENY")
+    missing = sorted(FORBIDDEN_NEEDS_DENY - set(ALWAYS_DENY))
+    if missing:
+        raise CageError(f"ALWAYS_DENY lost forbidden tool id(s): {', '.join(missing)}")
+    groups = _tool_groups()
+    for kind, names in KIND_GROUPS.items():
+        for g in names:
+            if g not in groups:
+                raise CageError(f"lane kind {kind!r} names unknown tool group {g!r}")
+    stray = sorted(WEB_KINDS - set(KIND_GROUPS))
+    if stray:
+        raise CageError(f"WEB_KINDS names kind(s) with no KIND_GROUPS entry: {', '.join(stray)}")
+
+
+def refuse_forbidden_tools(tools: list[str] | tuple[str, ...], *, what: str) -> None:
+    """Fail closed: a lane allowlist must not hold a forbidden or always-denied ID."""
+    bad = sorted({t for t in tools if t in LANE_FORBIDDEN_TOOLS or t in ALWAYS_DENY})
+    if bad:
+        raise CageError(
+            f"{what} holds tool id(s) that no lane may have: {', '.join(bad)} "
+            "(LANE_FORBIDDEN_TOOLS / ALWAYS_DENY)")
 
 
 def tools_for_kind(kind: str) -> tuple[str, ...]:
-    """Compose the allowlist from the live module tuples (picks up test patches)."""
-    if kind == "supersede":
-        return tuple(READ_EDIT_TOOLS)
-    if kind in KIND_TOOLS:
-        return tuple(EDIT_TOOLS) + tuple(SHELL_TOOLS)
-    raise CageError(f"unknown lane kind: {kind}")
+    """Compose the allowlist from KIND_GROUPS and the live tuples. An unlisted kind is refused."""
+    if kind not in KIND_GROUPS:
+        raise CageError(f"unknown lane kind: {kind}")
+    groups = _tool_groups()
+    out: list[str] = []
+    for g in KIND_GROUPS[kind]:
+        if g not in groups:
+            raise CageError(f"lane kind {kind!r} names unknown tool group {g!r}")
+        out.extend(groups[g])
+    return tuple(out)
 
 
 def allow_rules_for(tools: list[str]) -> list[str]:
@@ -1235,7 +1319,8 @@ def allow_rules_for(tools: list[str]) -> list[str]:
 def grok_args(kind: str, grok: str, wt: Path, prompt: Path, max_turns: int) -> list[str]:
     validate_tool_constants()
     tools = checked_tool_ids(tools_for_kind(kind), what="--tools")
-    deny = checked_tool_ids([t for t in ALWAYS_DENY if t not in tools], what="--disallowed-tools")
+    refuse_forbidden_tools(tools, what="--tools")
+    deny = checked_tool_ids(list(ALWAYS_DENY), what="--disallowed-tools")
     if kind == "supersede":
         deny = checked_tool_ids(
             deny + [t for t in tuple(SHELL_TOOLS) + ("write",) if t not in tools and t not in deny],
@@ -1304,6 +1389,15 @@ def preflight(podman: str, image: str) -> None:
         raise CageError(f"lane cage unavailable: image {image} missing (make test-image)")
 
 
+def lane_prompt_with_shell_rules(prompt: Path, cage: Path) -> Path:
+    """Write SHELL_RULES_PREAMBLE + the lane prompt into the cage dir (the lane's own file is untouched)."""
+    out = cage / "lane-prompt.txt"
+    body = prompt.read_text(encoding="utf-8", errors="replace")
+    out.write_text(SHELL_RULES_PREAMBLE + body, encoding="utf-8")
+    out.chmod(0o600)
+    return out
+
+
 def build_grok_argv(args, cage: Path, store: GitStore | None = None) -> tuple[list[str], dict]:
     podman = os.environ.get("PFY_PODMAN", "podman")
     image = os.environ.get("PFY_LANE_IMAGE", DEFAULT_IMAGE)
@@ -1335,7 +1429,12 @@ def build_grok_argv(args, cage: Path, store: GitStore | None = None) -> tuple[li
             argv.append(f"--volume={auth}:{grok_home / 'auth.json'}:ro")
             cred = "auth-file-ro"
     entry = str(SCRIPT_DIR / "lane_cage_entry.sh")
-    argv += [image, entry] + grok_args(args.kind, str(grok_real), wt, prompt, args.max_turns)
+    gargs = grok_args(args.kind, str(grok_real), wt, prompt, args.max_turns)
+    if SHELL_TOOLS and "run_terminal_cmd" in tools_for_kind(args.kind):
+        prompt = lane_prompt_with_shell_rules(prompt, cage)
+        gargs[gargs.index("--prompt-file") + 1] = str(prompt)
+        argv += [f"--volume={prompt}:{prompt}:ro"]
+    argv += [image, entry] + gargs
     return argv, {"credential": cred, "image": image}
 
 
@@ -1451,7 +1550,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Confined lane runner (rootless podman).")
     sub = ap.add_subparsers(dest="cmd_name", required=True)
     g = sub.add_parser("grok")
-    g.add_argument("--kind", required=True, choices=sorted(KIND_TOOLS))
+    g.add_argument("--kind", required=True, choices=sorted(KIND_GROUPS))
     g.add_argument("--wt", required=True)
     g.add_argument("--prompt", required=True)
     g.add_argument("--grok", default=os.environ.get("PFY_GROK_BIN", "grok"))

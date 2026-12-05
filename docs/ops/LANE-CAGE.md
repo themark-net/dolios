@@ -122,3 +122,16 @@ Lane drivers source `scripts/lane_git_env.sh`.
 - Do not take commit identity from global or system gitconfig.
 - Do not weaken the loose-object inflate check.
 - Do not treat `harness/agent-cage/` as this runner.
+
+## Grok tools, permissions and shell rules
+
+Facts measured on grok 1.0.89 in the cage (2026-12-05). Evidence: `HANDOFF-catalog-loop-unpin-1204.md` in pfy-mentat-ops.
+
+- `--tools` and `--disallowed-tools` take tool IDs. `Execute` is not an ID: `--disallowed-tools Execute` prints "names no tool". "permission required: Execute ..." is the label for a shell call that needed approval.
+- Shell is `run_terminal_cmd`, allowed by `--allow Bash`. That rule is safe only because the lane runs in this cage (no network but x.ai, caps dropped, `.git` read-only, throwaway HOME).
+- Under `dontAsk` with `--allow Bash`, a plain command, `;`, `&&`, `|`, `cd d && cmd` and a heredoc run. `$VAR`, `${VAR}`, `$?`, `$(...)` and `> file` are refused, and the refusal ends the run. `Bash(*)` and removing the file-tool rules do not change that.
+- So shell lanes get `SHELL_RULES_PREAMBLE` ahead of their prompt. The lane's own prompt file is not edited; the cage writes `lane-prompt.txt` in the cage dir.
+- Workflows and subagents are off twice: `GROK_WORKFLOWS=0` / `GROK_SUBAGENTS=0` in the container env, and `[workflows]` / `[subagents]` `enabled = false` in the throwaway `GROK_HOME`.
+- `KNOWN_TOOL_IDS` is a literal; the evidence for it is in the comment above it. Re-check it on any grok upgrade.
+- `LANE_FORBIDDEN_TOOLS` lists IDs no lane `--tools` may hold. A lane tool that is also in `ALWAYS_DENY`, an unlisted lane kind, or an `ALWAYS_DENY` missing a forbidden ID is refused before launch.
+- Do not add `--always-approve`, `bypassPermissions` or `yolo` to lane argv. Widening shell approval is a T3 decision for the owner.

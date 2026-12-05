@@ -182,6 +182,126 @@ class CageArgvTest(unittest.TestCase):
                     self.assertNotIn('"argv"', out)
                     self.assertIn(needle, err)
 
+    # ---- Execute is not a tool ID; forbidden set; kind groups; shell rules ----
+
+    def test_execute_is_not_a_tool_id_and_workflow_is_denied(self):
+        # grok 1.0.89 prints 'names no tool, so it removes nothing' for
+        # --disallowed-tools Execute, so it can never be in the literal.
+        self.assertNotIn("Execute", lane_cage.KNOWN_TOOL_IDS)
+        with self.assertRaises(lane_cage.CageError):
+            lane_cage.checked_tool_ids(["read_file", "Execute"], what="--disallowed-tools")
+        for kind in ("eval", "integrate", "build", "supersede"):
+            argv = cage_print(kind, self.wt, self.prompt)["argv"]
+            tools = argv[argv.index("--tools") + 1].split(",")
+            deny = argv[argv.index("--disallowed-tools") + 1].split(",")
+            self.assertIn("workflow", deny, kind)
+            self.assertNotIn("workflow", tools, kind)
+            self.assertNotIn("Execute", tools + deny, kind)
+            self.assertFalse(set(tools) & set(deny), kind)
+            self.assertFalse(set(tools) & lane_cage.LANE_FORBIDDEN_TOOLS, kind)
+
+    def test_unevidenced_ids_are_not_in_the_known_literal(self):
+        for name in ("web_search", "web_fetch", "lsp"):
+            self.assertNotIn(name, lane_cage.KNOWN_TOOL_IDS)
+            with self.assertRaises(lane_cage.CageError):
+                lane_cage.checked_tool_ids(["read_file", name], what="--tools")
+        # but web tools stay forbidden in any lane allowlist, known or not
+        self.assertLessEqual({"web_fetch", "web_search", "workflow"}, lane_cage.LANE_FORBIDDEN_TOOLS)
+
+    def test_lane_tools_overlapping_deny_or_forbidden_fail_closed(self):
+        forbidden = sorted((lane_cage.LANE_FORBIDDEN_TOOLS | set(lane_cage.ALWAYS_DENY)) & lane_cage.KNOWN_TOOL_IDS)
+        self.assertIn("workflow", forbidden)
+        self.assertIn("task", forbidden)
+        for name in forbidden:
+            for attr, kind in (("SHELL_TOOLS", "eval"), ("EDIT_TOOLS", "build"), ("READ_EDIT_TOOLS", "supersede")):
+                with self.subTest(tool=name, attr=attr):
+                    with patch.object(lane_cage, attr, tuple(getattr(lane_cage, attr)) + (name,)):
+                        with self.assertRaises(lane_cage.CageError) as cm:
+                            lane_cage.grok_args(kind, "grok", self.wt, self.prompt, 8)
+                        self.assertIn(name, str(cm.exception))
+                        rc, out, err = self._cli_print(kind)
+                        self.assertEqual(rc, 2, err)
+                        self.assertNotIn('"argv"', out)
+
+    def test_always_deny_must_keep_every_forbidden_id(self):
+        for name in sorted(lane_cage.FORBIDDEN_NEEDS_DENY):
+            with self.subTest(dropped=name):
+                kept = tuple(t for t in lane_cage.ALWAYS_DENY if t != name)
+                with patch.object(lane_cage, "ALWAYS_DENY", kept):
+                    with self.assertRaises(lane_cage.CageError) as cm:
+                        lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
+                    self.assertIn(name, str(cm.exception))
+
+    def test_kind_tools_derive_from_kind_groups_and_refuse_unlisted_kinds(self):
+        with self.assertRaises(lane_cage.CageError) as cm:
+            lane_cage.tools_for_kind("newkind")
+        self.assertIn("unknown lane kind", str(cm.exception))
+        with self.assertRaises(lane_cage.CageError):
+            lane_cage.grok_args("newkind", "grok", self.wt, self.prompt, 8)
+        # a kind's tools follow KIND_GROUPS, not a hard-coded edit+shell default
+        groups = dict(lane_cage.KIND_GROUPS, eval=("read_edit",))
+        with patch.object(lane_cage, "KIND_GROUPS", groups):
+            self.assertNotIn("run_terminal_cmd", lane_cage.tools_for_kind("eval"))
+            argv = lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
+            self.assertNotIn("run_terminal_cmd", argv[argv.index("--tools") + 1].split(","))
+            self.assertNotIn("Bash", [argv[i + 1] for i, a in enumerate(argv) if a == "--allow"])
+        # an unknown group, or a web kind with no groups, is refused
+        with patch.object(lane_cage, "KIND_GROUPS", dict(lane_cage.KIND_GROUPS, eval=("edit", "nope"))):
+            with self.assertRaises(lane_cage.CageError) as cm:
+                lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
+            self.assertIn("nope", str(cm.exception))
+        only_eval = {k: v for k, v in lane_cage.KIND_GROUPS.items() if k != "supersede"}
+        with patch.object(lane_cage, "KIND_GROUPS", only_eval):
+            with self.assertRaises(lane_cage.CageError) as cm:
+                lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
+            self.assertIn("supersede", str(cm.exception))
+        r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "newkind", "--wt", str(self.wt),
+                            "--prompt", str(self.prompt), "--grok", str(PROBE), "--print"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_throwaway_grok_home_turns_workflows_and_subagents_off(self):
+        import tomllib
+        cfg = tomllib.loads(lane_cage.GROK_HOME_CONFIG)
+        self.assertIs(cfg["workflows"]["enabled"], False)
+        self.assertIs(cfg["subagents"]["enabled"], False)
+        self.assertIs(cfg["memory"]["enabled"], False)
+        self.assertEqual(cfg["ui"]["permission_mode"], "default")
+        argv = cage_print("eval", self.wt, self.prompt)["argv"]
+        self.assertIn("--env=GROK_WORKFLOWS=0", argv)
+        self.assertIn("--env=GROK_SUBAGENTS=0", argv)
+
+    def _build(self, kind: str):
+        cage = self.td / f"cage-{kind}"
+        (cage / "home" / ".grok").mkdir(parents=True)
+        (cage / "sock").mkdir()
+        args = types.SimpleNamespace(kind=kind, wt=str(self.wt), prompt=str(self.prompt), grok=str(PROBE),
+                                     max_turns=8)
+        with patch.dict(os.environ, {"PFY_LANE_GROK_AUTH": str(self.td / "no-auth.json")}):
+            os.environ.pop("XAI_API_KEY", None)
+            argv, _ = lane_cage.build_grok_argv(args, cage, None)
+        return argv, cage
+
+    def test_shell_lanes_get_the_shell_rules_and_the_lane_prompt_is_untouched(self):
+        for kind in ("eval", "integrate", "build"):
+            with self.subTest(kind=kind):
+                argv, cage = self._build(kind)
+                pf = Path(argv[argv.index("--prompt-file") + 1])
+                self.assertEqual(pf, cage / "lane-prompt.txt")
+                text = pf.read_text(encoding="utf-8")
+                self.assertTrue(text.startswith(lane_cage.SHELL_RULES_PREAMBLE))
+                self.assertTrue(text.endswith("Follow the ticket.\n"))
+                self.assertIn(f"--volume={pf}:{pf}:ro", argv)
+                self.assertEqual(stat.S_IMODE(pf.stat().st_mode), 0o600)
+                for needle in ("$?", "${VAR}", "$(...)", "> or >>", "heredocs"):
+                    self.assertIn(needle, text)
+        self.assertEqual(self.prompt.read_text(encoding="utf-8"), "Follow the ticket.\n")
+
+    def test_supersede_prompt_has_no_shell_rules(self):
+        argv, cage = self._build("supersede")
+        self.assertEqual(Path(argv[argv.index("--prompt-file") + 1]), self.prompt.resolve())
+        self.assertFalse((cage / "lane-prompt.txt").exists())
+
     def test_permission_mode_is_an_allowlist(self):
         env = dict(os.environ, PFY_LANE_PERMISSION_MODE="dontAsk")
         r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt), "--prompt",
