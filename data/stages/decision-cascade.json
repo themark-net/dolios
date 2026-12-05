@@ -62,6 +62,42 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-11-19"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable"
+      ],
+      "failed": [
+        {
+          "rule": "HS-gpu-unapproved",
+          "detail": "card text names a GPU run; no gpu row in approvals.tsv"
+        },
+        {
+          "rule": "R-modularity-gate",
+          "detail": "no verdict"
+        },
+        {
+          "rule": "R-value-gate",
+          "detail": "no verdict"
+        },
+        {
+          "rule": "R-catalog-fit",
+          "detail": "catalog-fit skip_install caps I1"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-04"
     }
   ]
 }

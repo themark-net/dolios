@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts usage to local heads with optional escalation. It adds no unique gap for the local-first catalog mission as it operates within the temporary scope ($PFY_TMP) and does not integrate into the persistent catalog or agent configuration. A safe default exists (local LLM decider) without needing this specific tool installed.",
+  "slug": "decision-cascade",
+  "verdict": "skip_install"
+}

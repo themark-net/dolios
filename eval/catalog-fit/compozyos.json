@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject requires 'account sign-up' and implies a cloud-based control plane ('always-on agent sessions', 'self check-in'), which violates the local-first mission. The blast radius is high due to potential runtime takeover and secrets management. It is tracked for awareness only.",
+  "slug": "compozyos",
+  "verdict": "awareness"
+}
