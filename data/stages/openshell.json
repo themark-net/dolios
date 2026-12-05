@@ -1,0 +1,30 @@
+{
+  "name": "OpenShell",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/219-openshell.md",
+  "github": "https://github.com/ai-openshell/openshell",
+  "pin": "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2",
+  "license": "Apache-2.0",
+  "uses": "Policy-enforced sandbox runtime for agents: kernel-level file, syscall and network policy, placeholder credentials, and a prover for policy changes.",
+  "features": [
+    "kernel-level file, syscall and network enforcement",
+    "credentials injected only for approved endpoints",
+    "formal-verification prover for policy diffs",
+    "agent skills and Python/TS/Go SDKs"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial: one catalog smoke inside an OpenShell sandbox with network denied, release binary under $PFY_TMP, no nimo system changes. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/219-openshell.md",
+    "pin:2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2"
+  ],
+  "handoff_by": "llm"
+}

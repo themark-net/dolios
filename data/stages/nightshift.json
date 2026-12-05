@@ -1,0 +1,30 @@
+{
+  "name": "Nightshift",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/218-nightshift.md",
+  "github": "https://github.com/orwa-mahmoud/nightshift",
+  "pin": "4ac5d00fa4b2aae702301212a5771c6f64642902",
+  "license": "MIT",
+  "uses": "Plan-room plus autonomous shift plugin (Claude Code, Codex, Cursor, Antigravity) that records default decisions in a parking lot and leaves a receipt per item.",
+  "features": [
+    "read-only plan room with evidence per item",
+    "autonomous punch-list shift with recovery",
+    "parking lot for defaulted decisions",
+    "per-item receipts with checks, evidence, tokens"
+  ],
+  "potential": "medium",
+  "next_gate": "Compare one receipt and parking-lot entry with our HANDOFF/DECISIONS format; Cursor-only trial under a throwaway HOME. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/218-nightshift.md",
+    "pin:4ac5d00fa4b2aae702301212a5771c6f64642902"
+  ],
+  "handoff_by": "llm"
+}

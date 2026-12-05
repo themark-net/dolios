@@ -388,3 +388,15 @@ anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
 Entry 216 (`smoke_216.py`) is a metadata receipt for Hyper-Extract. It reads the pinned GitHub commit of
 yifanfeng97/Hyper-Extract through `$HYPER_EXTRACT_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
 without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 217 (`smoke_217.py`) is a metadata receipt for Qwen4-35B-A3B. It reads the pinned Hugging Face revision of
+Qwen/Qwen4-35B-A3B through `$QWEN4_35B_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2 without
+downloading anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 218 (`smoke_218.py`) is a metadata receipt for Nightshift. It reads the pinned GitHub commit of orwa-mahmoud/nightshift
+through `$NIGHTSHIFT_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
+anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 219 (`smoke_219.py`) is a metadata receipt for OpenShell. It reads the pinned GitHub commit of ai-openshell/openshell
+(tag v0.1.11) through `$OPENSHELL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning
+or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.

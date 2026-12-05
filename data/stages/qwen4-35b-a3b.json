@@ -1,0 +1,30 @@
+{
+  "name": "Qwen4-35B-A3B",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/217-qwen4-35b-a3b.md",
+  "github": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+  "pin": "849378c8db0d4537b7c6731738147378729d8920",
+  "license": "Apache-2.0",
+  "uses": "Open-weight multimodal MoE (35B total, 3B active, 1M native context); successor candidate for the local qwen3.6:35b OpenCode lane default.",
+  "features": [
+    "35B total / 3B active MoE",
+    "hybrid linear plus sparse attention, n-gram embeddings",
+    "1M-token native context, image and video input",
+    "ggml-org GGUF: Q4_K_M ~32.9 GB, Q8_0 ~49.0 GB"
+  ],
+  "potential": "high",
+  "next_gate": "Eval-auto trial in the OpenCode lane: Q4_K_M vs qwen3.6:35b on the same small task set, downloads and config under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/217-qwen4-35b-a3b.md",
+    "pin:849378c8db0d4537b7c6731738147378729d8920"
+  ],
+  "handoff_by": "llm"
+}
