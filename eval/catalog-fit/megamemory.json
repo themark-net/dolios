@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly states 'non_goals' include 'replace codebase-memory-mcp' and 'install outside $PFY_TMP'. It is designed to complement an existing tool (codebase-memory-mcp) rather than fill a unique gap requiring installation. The non-goal of not replacing the existing tool implies redundancy or optional nature, and the restriction on installation location suggests it is not intended for permanent catalog integration. A safe default exists via the complementary tool.",
+  "slug": "megamemory",
+  "verdict": "skip_install"
+}

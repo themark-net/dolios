@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts usage to local trial paths with no paid API keys or account sign-up. It adds no unique gap to the cataloged tools for local-first evaluation, and a safe default (local LiteLLM/Ollama) exists without installation.",
+  "slug": "multi-agents",
+  "verdict": "skip_install"
+}

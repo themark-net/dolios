@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is an LLM-driven software factory (spec-to-PR) that requires paid API keys or external backends (Claude Code, Codex), which violates the local-first mission. It also involves high blast radius through potential config rewrites and runtime takeover in OCI containers.",
+  "slug": "miniforge",
+  "verdict": "awareness"
+}
