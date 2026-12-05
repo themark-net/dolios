@@ -160,6 +160,7 @@ def run_tick(td: Path, clone: Path, code: int = 0, ops: Path | None = None, extr
         "GIT_TERMINAL_PROMPT": "0",
     })
     env.pop("PFY_OPS_ROOT", None)
+    env.pop("PFY_CLOUD_MAX_USD", None)
     env["PFY_MODEL_NO_PAID"] = "1"
     env["PFY_MODEL_CHOICE_PATH"] = str(td / "model-choice.json")
     env["PFY_COMPARE_STATE_PATH"] = str(td / "model-compare.json")
@@ -605,3 +606,90 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
             self.assertNotIn("PFY_CLOUD_MAX_USD", log.read_text(encoding="utf-8"))
 
+
+    def test_launch_from_home_uses_worktree_working_directory(self):
+        """A tick started with cwd=$HOME must still systemd-run lanes in $WT.
+
+        Failure: catalog-loop.service uses WorkingDirectory=%h, systemd-run
+        inherits that, and quarantine_clone refuses the default root under
+        $HOME/.cache. Recovery: every systemd-run lane start passes
+        --working-directory=$WT.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            fake_home = td / "home"
+            fake_home.mkdir()
+            clone = build_repo(td, {"zz-open": card("zz-open")})
+            state = td / "state"
+            wt = td / "wt"
+            for name in ("integrate", "integrate2", "evq"):
+                (td / name).mkdir()
+            state.mkdir()
+            log = td / "systemd.log"
+            stub = td / "bin" / "systemd-run"
+            write_stub(stub, log, 0)
+            env = os.environ.copy()
+            env.update({
+                "HOME": str(fake_home),
+                "PFY_LOOP_STATE": str(state),
+                "PFY_LOOP_REPO": str(clone),
+                "PFY_LOOP_WT": str(wt),
+                "PFY_LOOP_NO_PUSH": "1",
+                "PFY_SYSTEMD_RUN": str(stub),
+                "PFY_INTEGRATE_ROOT": str(td / "integrate"),
+                "PFY_INTEGRATE2_ROOT": str(td / "integrate2"),
+                "PFY_EVQ_ROOT": str(td / "evq"),
+                "PFY_GROK_BIN": str(td / "bin" / "grok"),
+                "PFY_DCG_DISABLE": "1",
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "GIT_TERMINAL_PROMPT": "0",
+                "PFY_MODEL_NO_PAID": "1",
+                "PFY_MODEL_CHOICE_PATH": str(td / "model-choice.json"),
+                "PFY_COMPARE_STATE_PATH": str(td / "model-compare.json"),
+                "XDG_CONFIG_HOME": str(td / "xdg-config"),
+                "XDG_STATE_HOME": str(td / "xdg-state"),
+            })
+            env.pop("PFY_OPS_ROOT", None)
+            env.pop("PFY_CLOUD_MAX_USD", None)
+            for key in (
+                "PFY_MODEL_CATALOG_FIT", "PFY_MODEL_EVAL_SUITE", "PFY_MODEL_MATRIX",
+                "PFY_MODEL_DECISION_ROUTE", "PFY_MODEL_BUILD_LANE", "PFY_CATFIT_MODEL",
+                "PFY_JEV_MODEL", "PFY_CATFIT_MOCK", "PFY_CATFIT_FALLBACK_MODEL",
+                "PFY_CATFIT_HOST", "PFY_CATFIT_TIMEOUT", "PFY_CATFIT_PER_TICK",
+            ):
+                env.pop(key, None)
+            proc = subprocess.run(
+                ["bash", str(LOOP)],
+                cwd=str(fake_home),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(status["status"], "ok", blob[-2000:])
+            self.assertIn("zz-open", status["launched"])
+            text = log.read_text(encoding="utf-8")
+            self.assertIn("--working-directory=%s" % wt, text)
+            self.assertNotIn("--working-directory=%s" % fake_home, text)
+
+    def test_launch_passes_ops_root_when_set(self):
+        """The parent has PFY_OPS_ROOT; child units only get explicit --setenv."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            ops = td / "ops"
+            ops.mkdir()
+            clone = build_repo(td, {"zz-open": card("zz-open")})
+            proc, state, _wt, log = run_tick(td, clone, ops=ops)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            self.assertIn("zz-open", json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))["launched"])
+            self.assertIn("--setenv=PFY_OPS_ROOT=%s" % ops, log.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"zz-open": card("zz-open")})
+            proc, _state, _wt, log = run_tick(td, clone)
+            self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+            self.assertNotIn("PFY_OPS_ROOT", log.read_text(encoding="utf-8"))

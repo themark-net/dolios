@@ -860,6 +860,13 @@ cloud_env=()
 if [ -n "${PFY_CLOUD_MAX_USD:-}" ]; then
   cloud_env=(--setenv=PFY_CLOUD_MAX_USD="$PFY_CLOUD_MAX_USD")
 fi
+ops_env=()
+if [ -n "${PFY_OPS_ROOT:-}" ]; then
+  ops_env=(--setenv=PFY_OPS_ROOT="$PFY_OPS_ROOT")
+fi
+# catalog-loop.service uses WorkingDirectory=%h. systemd-run inherits that,
+# and quarantine_clone then refuses the default root under $HOME/.cache.
+# Always start the lane in the loop worktree.
 
 queue_supersede_recheck() {
   local nnames stamp
@@ -893,12 +900,14 @@ PY
     lane_trace_env=("${OTEL_LAUNCH_ENV[@]+"${OTEL_LAUNCH_ENV[@]}"}")
   fi
   if ! "$SYSTEMD_RUN" --user --collect --unit="pfy-lane-supersede-recheck" --property=Nice=10 \
+    --working-directory="$WT" \
     --setenv=PFY_LANE_FROM_LOOP=1 \
     --setenv=PFY_LOOP_STATE="$STATE" \
     --setenv=PFY_LOOP_REPO="$REPO" \
     --setenv=PFY_GROK_BIN="${PFY_GROK_BIN:-grok}" \
     "${lock_env[@]+"${lock_env[@]}"}" \
     "${cloud_env[@]+"${cloud_env[@]}"}" \
+    "${ops_env[@]+"${ops_env[@]}"}" \
     "${lane_trace_env[@]+"${lane_trace_env[@]}"}" \
     "$WT/scripts/supersede_recheck_lane.sh"; then
     fail "systemd-run failed for supersede recheck"
@@ -961,12 +970,14 @@ if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog
       lane_trace_env=("${OTEL_LAUNCH_ENV[@]+"${OTEL_LAUNCH_ENV[@]}"}")
     fi
     if ! "$SYSTEMD_RUN" --user --collect --unit="$unit" --property=Nice=10 \
+      --working-directory="$WT" \
       --setenv=PFY_LANE_FROM_LOOP=1 \
       --setenv=PFY_LOOP_STATE="$STATE" \
       --setenv=PFY_LOOP_REPO="$REPO" \
       --setenv=PFY_GROK_BIN="${PFY_GROK_BIN:-grok}" \
       "${lock_env[@]+"${lock_env[@]}"}" \
       "${cloud_env[@]+"${cloud_env[@]}"}" \
+      "${ops_env[@]+"${ops_env[@]}"}" \
       "${sandbox_env[@]+"${sandbox_env[@]}"}" \
       "${lane_trace_env[@]+"${lane_trace_env[@]}"}" \
       "${launch_cmd[@]}"; then

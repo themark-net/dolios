@@ -374,7 +374,13 @@ run_grok() {
   return 1
 }
 
+# systemd-run used to inherit catalog-loop WorkingDirectory=%h, and
+# quarantine_clone refuses a default root under $HOME. Always prefetch
+# from the worktree, even when started elsewhere.
+prefetch_cwd=$PWD
+cd "$WT" || park_exit "worktree missing"
 lane_host_prefetch "$SLUG" "$WT/data/stages/${SLUG}.json"
+cd "$prefetch_cwd" || park_exit "restore cwd failed"
 impl="$MARK_DIR/${SLUG}-implement.prompt"
 review="$MARK_DIR/${SLUG}-review.prompt"
 preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_exit "preamble failed"
