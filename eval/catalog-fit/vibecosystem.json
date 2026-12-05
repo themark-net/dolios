@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'feature_go' and 'catalog_hold_70_75' as non-goals. It is a profile-based package for Claude Code/Codex with no unique gap filling Deanery's local-first catalog mission, and safe defaults exist.",
+  "slug": "vibecosystem",
+  "verdict": "skip_install"
+}
