@@ -24,6 +24,8 @@ import importlib.util
 import ipaddress
 import json
 import os
+import shutil
+import stat
 import sys
 import time
 import urllib.error
@@ -587,6 +589,94 @@ def require_cloud_key(
         )
 
 
+# Host grok CLI session: metadata only. Never read, copy, log, or pass
+# auth.json contents. The CLI has no status/whoami command; grok usage
+# talks to a background service and is not used here.
+AUTH_GROK_CLI_SESSION = "grok-cli session"
+
+
+def grok_cli_bin(env: Mapping[str, str] | None = None) -> str | None:
+    """Return the resolved grok executable, or None if it is not on PATH."""
+    src = os.environ if env is None else env
+    name = str(src.get("PFY_GROK_BIN") or "grok").strip() or "grok"
+    search = str(src.get("PATH") or os.environ.get("PATH") or "")
+    return shutil.which(name, path=search)
+
+
+def grok_cli_auth_path(env: Mapping[str, str] | None = None) -> Path:
+    """Return the auth.json path. PFY_LANE_GROK_AUTH overrides the default."""
+    src = os.environ if env is None else env
+    raw = str(src.get("PFY_LANE_GROK_AUTH") or "").strip()
+    if raw:
+        return Path(raw)
+    home = str(src.get("HOME") or "").strip()
+    base = Path(home) if home else Path.home()
+    return base / ".grok" / "auth.json"
+
+
+def grok_cli_session_status(
+    env: Mapping[str, str] | None = None,
+) -> tuple[bool, str]:
+    """Return (ok, detail). Detail is the auth label or a fail reason.
+
+    Checks that the grok binary resolves and that auth.json exists, is a
+    regular file owned by the current user, is mode 0600 or stricter, and
+    is non-empty. Uses stat only. Never opens the file.
+    """
+    if not grok_cli_bin(env):
+        return False, "grok binary not found"
+    path = grok_cli_auth_path(env)
+    try:
+        st = path.stat()
+    except OSError:
+        return False, "auth.json missing"
+    if not stat.S_ISREG(st.st_mode):
+        return False, "auth.json is not a regular file"
+    if st.st_uid != os.getuid():
+        return False, "auth.json is not owned by the current user"
+    if st.st_mode & 0o077:
+        return False, "auth.json permissions are too open (need 0600 or stricter)"
+    if not (st.st_mode & stat.S_IRUSR):
+        return False, "auth.json is not readable by the owner"
+    if st.st_size <= 0:
+        return False, "auth.json is empty"
+    return True, AUTH_GROK_CLI_SESSION
+
+
+def require_cloud_credentials(
+    model: str,
+    *,
+    runner: str = "api",
+    root: Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> str:
+    """Return an auth label, or raise ModelCallError. Never logs secret values.
+
+    runner ``api`` is the LiteLLM / direct-API path and still requires the
+    provider env var (XAI_API_KEY for grok). runner ``grok-cli`` is the
+    host grok CLI path used by eval lanes: a valid CLI session is enough,
+    and a provider env var remains an alternate. Fail closed if neither
+    is present.
+    """
+    kind = (runner or "api").strip().lower() or "api"
+    if kind == "grok-cli":
+        ok, detail = grok_cli_session_status(env)
+        if ok:
+            return detail
+        try:
+            require_cloud_key(model, root=root, env=env)
+        except ModelCallError:
+            var = cloud_key_var(model, root) or "the provider API key"
+            raise ModelCallError(
+                "no grok CLI session (%s) and no %s. No model was called."
+                % (detail, var)
+            ) from None
+        var = cloud_key_var(model, root)
+        return var or "provider key"
+    require_cloud_key(model, root=root, env=env)
+    return cloud_key_var(model, root) or "provider key"
+
+
 def _gate_unapproved_cloud(
     prompt: str,
     model: str,
@@ -596,8 +686,14 @@ def _gate_unapproved_cloud(
     max_usd: float | None,
     isatty: bool | None,
     answer: str | None,
-) -> None:
-    """Print the price line. Raise ModelCallError when the call must not start."""
+    runner: str = "api",
+    env: Mapping[str, str] | None = None,
+) -> str:
+    """Print the price line. Raise ModelCallError when the call must not start.
+
+    Returns the credential label that allowed the call. runner defaults to
+    ``api`` so LiteLLM call_model still requires the provider key.
+    """
     prompt_tokens, method = count_tokens(prompt)
     completion_tokens = CLOUD_COMPLETION_ALLOWANCE
     try:
@@ -643,7 +739,9 @@ def _gate_unapproved_cloud(
     )
     if block:
         raise ModelCallError("%s. No model was called." % block)
-    require_cloud_key(model, root=root)
+    auth = require_cloud_credentials(model, runner=runner, root=root, env=env)
+    print("auth: %s" % auth, file=sys.stderr)
+    return auth
 
 
 def _call_cloud(

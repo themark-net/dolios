@@ -75,8 +75,13 @@ def gate_cloud_prompt(
     root: Path | None = None,
     input_fn=None,
     env: Mapping[str, str] | None = None,
+    runner: str = "grok-cli",
 ) -> dict:
-    """Print the estimate. Return ``{allowed, reason, model}``. Never starts grok."""
+    """Print the estimate. Return ``{allowed, reason, model, auth}``. Never starts grok.
+
+    Lanes and grill run the host grok CLI, so this gate accepts a grok CLI
+    session (or a provider key as an alternate). It does not start grok.
+    """
     src = os.environ if env is None else env
     chosen = (model or env_model(src)).strip() or DEFAULT_MODEL
     approved_yes = bool(yes) or env_flag("PFY_CLOUD_YES", src)
@@ -93,7 +98,7 @@ def gate_cloud_prompt(
             except EOFError:
                 reply = ""
     try:
-        _gate_unapproved_cloud(
+        auth = _gate_unapproved_cloud(
             prompt,
             chosen,
             root=root or package_root(),
@@ -101,11 +106,13 @@ def gate_cloud_prompt(
             max_usd=cap,
             isatty=tty,
             answer=reply,
+            runner=runner,
+            env=src,
         )
-        return {"allowed": True, "reason": "", "model": chosen}
+        return {"allowed": True, "reason": "", "model": chosen, "auth": auth}
     except (ModelCallError, ValueError) as exc:
         reason = skip_line(str(exc))
-        return {"allowed": False, "reason": reason, "model": chosen}
+        return {"allowed": False, "reason": reason, "model": chosen, "auth": ""}
 
 
 def main(argv: list[str] | None = None) -> int:

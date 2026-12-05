@@ -318,5 +318,198 @@ class AttendedApproveInvokesGrok(unittest.TestCase):
                 os.environ.update(saved)
 
 
+def _session_env(
+    td: Path,
+    *,
+    mode: int = 0o600,
+    content: bytes = b"placeholder-not-read\n",
+    with_bin: bool = True,
+    with_auth: bool = True,
+    api_key: str | None = None,
+) -> dict:
+    """Synthetic HOME and grok binary. Never use the operator auth.json."""
+    home = td / "home"
+    (home / ".grok").mkdir(parents=True, exist_ok=True)
+    if with_auth:
+        auth = home / ".grok" / "auth.json"
+        auth.write_bytes(content)
+        auth.chmod(mode)
+    bindir = td / "bin"
+    bindir.mkdir(parents=True, exist_ok=True)
+    grok = bindir / "grok"
+    if with_bin:
+        grok.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        grok.chmod(0o755)
+    env = os.environ.copy()
+    env["HOME"] = str(home)
+    env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
+    if with_bin:
+        env["PFY_GROK_BIN"] = str(grok)
+    else:
+        env["PFY_GROK_BIN"] = str(bindir / "missing-grok")
+    env.pop("XAI_API_KEY", None)
+    env.pop("OPENAI_API_KEY", None)
+    env.pop("PFY_CLOUD_MAX_USD", None)
+    env.pop("PFY_CLOUD_YES", None)
+    env.pop("PFY_LANE_GROK_AUTH", None)
+    if api_key is not None:
+        env["XAI_API_KEY"] = api_key
+    return env
+
+
+class GrokCliSessionGateTests(unittest.TestCase):
+    """Fail/recover: grok-cli lanes accept a host session; the API path does not."""
+
+    def test_session_and_cap_allow(self) -> None:
+        """Fail: a present grok login still skips under a covering cap.
+        Recover: the gate allows the call and names the grok-cli session,
+        without requiring XAI_API_KEY and without starting a model.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp))
+            buf = io.StringIO()
+            with redirect_stderr(buf):
+                verdict = gate_cloud_prompt(
+                    "price this parked lane prompt",
+                    isatty=False,
+                    max_usd=0.01,
+                    env=env,
+                )
+            err = buf.getvalue()
+            self.assertTrue(verdict["allowed"], verdict)
+            self.assertEqual(verdict["auth"], "grok-cli session")
+            self.assertIn("cost estimate:", err)
+            self.assertIn("auth: grok-cli session", err)
+            self.assertNotIn("XAI_API_KEY", err)
+
+    def test_missing_auth_fails_closed(self) -> None:
+        """Fail: a covering cap starts a call when auth.json is absent.
+        Recover: the gate skips with $0, names the missing session, and
+        does not treat a dummy key path as used.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), with_auth=False)
+            buf = io.StringIO()
+            with redirect_stderr(buf):
+                verdict = gate_cloud_prompt(
+                    "price this parked lane prompt",
+                    isatty=False,
+                    max_usd=0.01,
+                    env=env,
+                )
+            self.assertFalse(verdict["allowed"], verdict)
+            self.assertEqual(verdict["auth"], "")
+            self.assertIn("$0 spend", verdict["reason"])
+            self.assertIn("No model was called", verdict["reason"])
+            self.assertIn("auth.json missing", verdict["reason"])
+            self.assertIn("XAI_API_KEY", verdict["reason"])
+            self.assertIn("cost estimate:", buf.getvalue())
+            self.assertNotIn("auth: grok-cli session", buf.getvalue())
+
+    def test_too_open_auth_fails_closed(self) -> None:
+        """Fail: a group/world-readable auth.json is treated as a login.
+        Recover: the gate fails closed with $0 and names the mode rule.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), mode=0o644)
+            with redirect_stderr(io.StringIO()):
+                verdict = gate_cloud_prompt(
+                    "price this parked lane prompt",
+                    isatty=False,
+                    max_usd=0.01,
+                    env=env,
+                )
+            self.assertFalse(verdict["allowed"], verdict)
+            self.assertIn("$0 spend", verdict["reason"])
+            self.assertIn("too open", verdict["reason"])
+            self.assertIn("0600 or stricter", verdict["reason"])
+            self.assertIn("No model was called", verdict["reason"])
+
+    def test_empty_auth_fails_closed(self) -> None:
+        """Fail: a 0600 empty auth.json counts as a session.
+        Recover: the gate skips with $0 and names the empty file.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), content=b"")
+            with redirect_stderr(io.StringIO()):
+                verdict = gate_cloud_prompt(
+                    "price this parked lane prompt",
+                    isatty=False,
+                    max_usd=0.01,
+                    env=env,
+                )
+            self.assertFalse(verdict["allowed"], verdict)
+            self.assertIn("$0 spend", verdict["reason"])
+            self.assertIn("auth.json is empty", verdict["reason"])
+
+    def test_session_without_cap_still_skips_off_tty(self) -> None:
+        """Fail: a grok login bypasses the covering-cap rule off a TTY.
+        Recover: the skip stays 'no TTY', $0 spend, no auth line.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp))
+            buf = io.StringIO()
+            with redirect_stderr(buf):
+                verdict = gate_cloud_prompt(
+                    "price this parked lane prompt",
+                    isatty=False,
+                    env=env,
+                )
+            err = buf.getvalue()
+            self.assertFalse(verdict["allowed"], verdict)
+            self.assertIn("no TTY", verdict["reason"])
+            self.assertIn("$0 spend", verdict["reason"])
+            self.assertIn("No model was called", verdict["reason"])
+            self.assertIn("cost estimate:", err)
+            self.assertNotIn("auth: grok-cli session", err)
+
+    def test_api_path_still_requires_provider_key(self) -> None:
+        """Fail: the LiteLLM/API runner treats a grok CLI session as enough.
+        Recover: it still names XAI_API_KEY, spends $0, and does not
+        print a grok-cli session auth line.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp))
+            buf = io.StringIO()
+            with redirect_stderr(buf):
+                verdict = gate_cloud_prompt(
+                    "price this parked lane prompt",
+                    isatty=False,
+                    max_usd=0.01,
+                    env=env,
+                    runner="api",
+                )
+            err = buf.getvalue()
+            self.assertFalse(verdict["allowed"], verdict)
+            self.assertIn("no cloud key", verdict["reason"].lower())
+            self.assertIn("XAI_API_KEY", verdict["reason"])
+            self.assertIn("$0 spend", verdict["reason"])
+            self.assertIn("No model was called", verdict["reason"])
+            self.assertIn("cost estimate:", err)
+            self.assertNotIn("auth: grok-cli session", err)
+
+    def test_grok_cli_runner_accepts_provider_key_without_session(self) -> None:
+        """Fail: a grok-cli lane with a key but no auth.json still skips.
+        Recover: the provider key remains an alternate; the label names
+        the env var, never a value.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            env = _session_env(Path(tmp), with_auth=False, api_key="test")
+            buf = io.StringIO()
+            with redirect_stderr(buf):
+                verdict = gate_cloud_prompt(
+                    "price this parked lane prompt",
+                    isatty=False,
+                    max_usd=0.01,
+                    env=env,
+                )
+            err = buf.getvalue()
+            self.assertTrue(verdict["allowed"], verdict)
+            self.assertEqual(verdict["auth"], "XAI_API_KEY")
+            self.assertIn("auth: XAI_API_KEY", err)
+            self.assertNotIn("test", err)
+
+
+
 if __name__ == "__main__":
     unittest.main()
