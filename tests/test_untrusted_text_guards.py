@@ -172,7 +172,9 @@ class QuarantineTest(unittest.TestCase):
         self.assertIn(".github/copilot-instructions.md", removed)
 
     def test_refuses_a_destination_inside_an_agent_working_dir(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        # /tmp, not TMPDIR: pregate puts TMPDIR inside the checkout, which would
+        # make the "outside any worktree" case below a worktree path.
+        with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             repo = Path(tmp) / "repo"
             (repo / ".git").mkdir(parents=True)
             lane = repo / "tmp" / "loop" / "eval" / "wt" / "slug"

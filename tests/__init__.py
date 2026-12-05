@@ -29,7 +29,10 @@ if _os.environ.get("PFY_TEST_REAL_QUARANTINE") != "1":
     import shutil as _shutil
     import tempfile as _tempfile
 
-    _qdir = _tempfile.mkdtemp(prefix="pfy-test-quarantine-")
+    # Under /tmp, never TMPDIR: pregate and run_tests.py point TMPDIR inside the
+    # checkout, and the quarantine root guard (rightly) refuses any root inside a
+    # git worktree. This matches private_tmp in scripts/lane_prefetch.py.
+    _qdir = _tempfile.mkdtemp(prefix="pfy-test-quarantine-", dir="/tmp")
     _os.environ["PFY_QUARANTINE_DIR"] = _qdir
 
     def _drop_qdir(path=_qdir):
