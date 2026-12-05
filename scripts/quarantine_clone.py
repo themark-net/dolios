@@ -226,7 +226,19 @@ def main(argv: list[str] | None = None) -> int:
     if dest.exists():
         # Prior quarantine is read-only; make writable to replace it.
         discard(dest)
-    root.mkdir(parents=True, exist_ok=True)
+        if dest.exists():
+            print(f"refused: cannot replace the existing tree at {dest} (read-only mount or no permission)",
+                  file=sys.stderr)
+            return 2
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        probe_writable = os.access(root, os.W_OK)
+    except OSError as exc:
+        print(f"refused: quarantine root {root} is not usable: {exc.strerror or exc}", file=sys.stderr)
+        return 2
+    if not probe_writable:
+        print(f"refused: quarantine root {root} is not writable (read-only mount?)", file=sys.stderr)
+        return 2
     if args.pin and FULL_PIN_RE.match(args.pin):
         rc, msg = fetch_pinned(args.url, args.pin, dest)
         if rc != 0:

@@ -183,6 +183,30 @@ class QuarantinePinnedFetchTest(TempCase):
         self.assertEqual(rc, 1)
         self.assertFalse((self.td / "q" / "widget").exists())
 
+    def test_unwritable_root_and_unremovable_tree_are_clean_refusals_not_tracebacks(self):
+        """In the cage the quarantine root is a read-only mount: a clone there must say so, rc 2, no git call."""
+        q = self.td / "q"
+        (q / "widget").mkdir(parents=True)
+        (q / "widget" / "f").write_text("x", encoding="utf-8")
+        rec: list = []
+        err = io.StringIO()
+        # An existing tree that cannot be removed (what a read-only mount does).
+        with patch.object(qc, "git", self._recording_git(rec)), patch.object(qc, "discard", lambda d: None), \
+                contextlib.redirect_stderr(err):
+            rc = qc.main(["--slug", "widget", "--url", URL, "--pin", PIN, "--root", str(q)])
+        self.assertEqual(rc, 2)
+        self.assertIn("cannot replace the existing tree", err.getvalue())
+        self.assertEqual(rec, [])
+        # A root that cannot be written.
+        err = io.StringIO()
+        with patch.object(qc, "git", self._recording_git(rec)), patch.object(qc.os, "access", lambda *a: False), \
+                contextlib.redirect_stderr(err):
+            rc = qc.main(["--slug", "other", "--url", URL, "--pin", PIN, "--root", str(q)])
+        self.assertEqual(rc, 2)
+        self.assertIn("not writable", err.getvalue())
+        self.assertEqual(rec, [])
+        self.assertFalse((q / "other").exists())
+
     def test_short_pin_keeps_the_old_full_clone_path(self):
         rec: list = []
         with patch.object(qc, "git", self._recording_git(rec)), contextlib.redirect_stdout(io.StringIO()):
