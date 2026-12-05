@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'goat service install' and 'account sign-up' as non-goals, but its core function involves running a per-machine server that owns provider sign-ins (secrets/account pools) and manages runtime state. This constitutes high blast radius due to secrets management and potential runtime takeover, fitting the 'awareness' verdict criteria for tracking without installation.",
+  "slug": "goat",
+  "verdict": "awareness"
+}

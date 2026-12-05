@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $PFY_TMP' and 'account sign-up' as non-goals, indicating it is designed to run within a temporary, disposable environment without persistent installation or external dependencies. This aligns with the skip_install criteria where a safe default (ephemeral execution) exists without needing to install the tool into the local catalog.",
+  "slug": "deep-research-skill",
+  "verdict": "skip_install"
+}
