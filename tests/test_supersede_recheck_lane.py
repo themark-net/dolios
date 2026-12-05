@@ -92,6 +92,7 @@ def make_repo(td: Path):
         "scripts/gate_cloud_call.sh",
         "pfylib/untrusted_text.py",
         "scripts/lane_cage.py",
+        "scripts/quarantine_clone.py",  # lane_cage imports root_refusal / SLUG_RE from it
         "scripts/lane_cage_entry.sh",
         "scripts/lane_uds_forward.py",
     ):
