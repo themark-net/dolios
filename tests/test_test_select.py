@@ -271,5 +271,40 @@ class TestSelectTests(unittest.TestCase):
         self.assertEqual(data["modules"], [])
 
 
+    def test_lane_probe_fixture_and_results_select_only_tests_naming_the_full_path(self) -> None:
+        # Fail (dry run 2026-12-05): a commit-check eval lane committed
+        # probe.py, results.json and fixtures/path-mirror.toml next to its
+        # VERDICT.json. probe.py matched 42 other tools' tests by basename and
+        # the unnamed fixture forced mode full (476 modules), so the lane ran
+        # the whole suite in the cage and parked. Recovery: everything under
+        # eval/evals/<slug>/ and eval/integrate/<slug>/ is a per-tool artifact.
+        _write(
+            self.tmp / "tests" / "test_other_probe.py",
+            'PATH = "eval/evals/other/probe.py"\nBASE = "probe.py results.json path-mirror.toml"\n\ndef test_other():\n    assert PATH\n',
+        )
+        _write(
+            self.tmp / "tests" / "test_gum_probe.py",
+            'PATH = "eval/evals/gum/probe.py"\n\ndef test_gum():\n    assert PATH\n',
+        )
+        _commit_all(self.tmp, "probe tests")
+        for rel in ("eval/evals/zed/probe.py", "eval/evals/zed/results.json",
+                    "eval/evals/zed/fixtures/path-mirror.toml", "eval/integrate/zed/notes.bin"):
+            _write(self.tmp / rel, "x = 1\n")
+        _commit_all(self.tmp, "zed artifacts")
+        data = _select(self.tmp)
+        self.assertEqual(data["mode"], "structural", data["reason"])
+        self.assertEqual(data["modules"], [])
+        _write(self.tmp / "eval" / "evals" / "gum" / "probe.py", "x = 2\n")
+        _commit_all(self.tmp, "gum probe")
+        data = _select(self.tmp)
+        self.assertEqual(data["mode"], "affected", data["reason"])
+        self.assertEqual(data["modules"], ["tests.test_gum_probe"])
+        # Shared eval code outside a tool dir keeps the old rules.
+        _write(self.tmp / "eval" / "results.json", "{}\n")
+        _commit_all(self.tmp, "shared eval file")
+        data = _select(self.tmp)
+        self.assertNotEqual(data["mode"], "structural", data["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()

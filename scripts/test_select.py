@@ -52,6 +52,25 @@ PER_TOOL_ARTIFACTS = {
     "receipt.json",
 }
 STRUCTURAL_SKIP_PREFIXES = ("tests/",)
+# Everything a lane writes for one tool lives under eval/evals/<slug>/ or
+# eval/integrate/<slug>/ (verdict, receipts, probes, fixtures, results). Those
+# basenames (probe.py, results.json, fixtures/*.toml) repeat across tools, so a
+# basename match would pull in every other tool's tests, and an unnamed fixture
+# forced mode full. Only a test that names the full path is selected; an
+# artifact nobody names stays structural.
+PER_TOOL_DIR_PREFIXES = ("eval/evals/", "eval/integrate/")
+
+
+def is_per_tool_artifact(rel: str) -> bool:
+    for prefix in PER_TOOL_DIR_PREFIXES:
+        if rel.startswith(prefix):
+            rest = rel[len(prefix):].split("/")
+            return len(rest) >= 2 and all(part not in ("", ".", "..") for part in rest)
+    return False
+
+
+def full_path_refs(path: str, sources: dict[str, str]) -> set[str]:
+    return {rel for rel, text in sources.items() if path in text}
 
 
 def script_repo() -> Path:
@@ -426,6 +445,12 @@ def select(root: Path, changes: list[dict[str, str]], config: dict, graph: Graph
         if status == "U":
             force.append(f"unmerged: {rel}")
             structural_only = False
+            continue
+        if is_per_tool_artifact(rel):
+            refs = full_path_refs(rel, graph.sources)
+            if refs:
+                structural_only = False
+                selected |= refs
             continue
         if rel.endswith(".py"):
             structural_only = False

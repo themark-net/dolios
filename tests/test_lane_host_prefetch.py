@@ -550,6 +550,16 @@ class CageMountTest(TempCase):
         shutil.rmtree(cage, ignore_errors=True)
 
 
+class InCageTestRunTest(unittest.TestCase):
+    def test_in_cage_test_runs_drop_the_private_object_store_env(self):
+        """Dry run 2026-12-05: 36 of 92 in-cage module failures were test repos made under GIT_OBJECT_DIRECTORY."""
+        for name in ("eval_lane.sh", "integrate_lane.sh"):
+            text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+            runs = [ln for ln in text.splitlines() if "scripts/run_tests.py" in ln and "lane_cage.py" in ln]
+            self.assertEqual(len(runs), 1, name)
+            self.assertIn("env -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES python3 scripts/run_tests.py", runs[0], name)
+
+
 class ParkRetryTest(unittest.TestCase):
     def test_a_prefetch_failure_is_retryable_but_other_new_reasons_are_not(self):
         pre = catalog_park_retry.RETRYABLE_PREFIXES

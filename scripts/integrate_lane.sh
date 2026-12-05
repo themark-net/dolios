@@ -505,7 +505,10 @@ progress "$SLUG test_select mode=$mode modules=${#modules[@]}"
 if [ "${#modules[@]}" -gt 0 ]; then
   (
     cd "$WT"
-    python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$WT" -- python3 scripts/run_tests.py "${modules[@]}"
+    # The cage's private object store env would leak into every repo a test
+    # creates: `git init --bare` then has no objects dir and pushes fail. The
+    # lane commit is already copied to the common store, so plain reads work.
+    python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$WT" -- env -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES python3 scripts/run_tests.py "${modules[@]}"
   ) || park_exit "run_tests failed"
 fi
 
