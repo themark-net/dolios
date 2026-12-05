@@ -128,17 +128,22 @@ Lane drivers source `scripts/lane_git_env.sh`.
 The cage reaches only x.ai and grok.com, so a lane agent cannot clone upstream code. The driver does it on the host, before any `lane_cage.py` call:
 
 1. `eval_lane.sh` and `integrate_lane.sh` run `scripts/lane_prefetch.py --slug S --card data/stages/S.json` (sourced via `scripts/lane_prefetch.sh`). It reads `github` and `pin` from the card.
-2. With an https GitHub, GitLab or Codeberg url and a full 40-hex pin it runs `scripts/quarantine_clone.py`, which fetches only that commit (`git fetch --depth 1 --filter=blob:none`), with no submodules, no hooks, file:// off and https only. It verifies HEAD equals the pin, deletes `.git`, strips agent instruction files, writes `QUARANTINE.json` and makes the tree read-only. A tree over `PFY_PREFETCH_MAX_BYTES` (default 512 MiB) is removed and counts as a failure.
-3. A fetch that was tried and failed parks the lane as `host prefetch failed: <reason>` and grok is never started. A card with no allowed git url (for example Hugging Face), no pin or a short pin is not fetched: the lane runs card-only and its prompt says so.
-4. `lane_cage.py` mounts the quarantine root read-only at the same path and passes `--env=PFY_QUARANTINE_DIR=<that path>`, only when the directory exists. A root that equals the operator home or one of its parents is refused. Egress stays `x.ai,grok.com`; no git host is added.
+2. With an https GitHub, GitLab or Codeberg url and a full 40-hex pin it runs `scripts/quarantine_clone.py`, which fetches only that commit (`git fetch --depth 1 --filter=blob:none`), with no submodules, no hooks, file:// off, https only and `http.followRedirects=false` (a redirect to another host is an error). It verifies HEAD equals the pin, deletes `.git`, strips agent instruction files (case-insensitive, any depth: `AGENTS.md`, `claude.md`, `GROK.md`, `.cursor/`, `.github/instructions/`, `SKILL.md`, `.grokrules` and the rest of the list in `quarantine_clone.py`), writes `QUARANTINE.json` and makes the tree read-only.
+
+   The fetch runs in its own process group with a watchdog. It polls the bytes on disk under the destination every 0.1 s and kills the whole group once they pass `PFY_PREFETCH_MAX_BYTES` (default 512 MiB), and after `PFY_PREFETCH_TIMEOUT_SECS` (default 900); `RLIMIT_FSIZE` is set to the cap as a backstop for one huge file. The cap bounds the peak on disk during the fetch (pack plus checkout), so an incompressible tree can only be about half the cap, and the overshoot is what git writes in one poll. A tree that is over the cap after checkout is refused too.
+3. A fetch that was tried and failed or timed out parks the lane as `host prefetch failed: <reason>` (retryable) and grok is never started; a timeout never falls back to card-only. An oversize tree parks as `host prefetch refused (oversize, not retried): ...`, which `catalog_park_retry.py` does not retry, so the same oversize tree is not downloaded again. A card with no allowed git url (for example Hugging Face), no pin or a short pin is not fetched: the lane runs card-only and its prompt says so.
+4. `lane_cage.py grok --quarantine-slug S` mounts only `<root>/S` read-only at the same path (never the root and never a sibling tree) and passes `--env=PFY_QUARANTINE_DIR=<root>`, only when that directory exists and is a real directory, not a link. `exec` mounts none. The root is resolved through symlinks first and refused when it is, or contains, the operator home, or is inside `~/.ssh`, `~/.grok`, `~/.config`, `~/.gnupg` and similar, a system directory (`/etc`, `/usr`, `/var`, ...) or a shared one (`/tmp`, `/`). `quarantine_clone.py` and `lane_prefetch.py` apply the same rule before they write or delete anything. Egress stays `x.ai,grok.com`; no git host is added.
 5. The lane prompt names the tree path and says: data only, do not clone, write the path as `quarantine/<slug>` in committed files.
+
+Pin provenance rests on the card. A fetch by commit SHA can return a commit that exists only in a fork of the repo (GitHub serves fork objects under the parent's name), so the host verifies that HEAD equals the pin, not that the pin is on the upstream's own branches. Whoever writes the card's `github` and `pin` decides which code the lane sees; review card changes accordingly.
 
 A clone run inside the cage fails twice over: the quarantine root is read-only and no git host is reachable. Do not add a git host to `PFY_LANE_EGRESS_ALLOW` to make a lane work; fix the host prefetch instead.
 
 | Name | Where | Purpose |
 |------|-------|---------|
 | `PFY_QUARANTINE_DIR` | host env | Quarantine root. Default `~/.cache/pfy/quarantine`. Must be absolute. |
-| `PFY_PREFETCH_MAX_BYTES` | host env | Size cap for a prefetched tree. |
+| `PFY_PREFETCH_MAX_BYTES` | host env | Cap on bytes on disk during a prefetch and on the final tree. Default 512 MiB. |
+| `PFY_PREFETCH_TIMEOUT_SECS` | host env | Total time for one prefetch; the git process group is killed after it. Default 900. |
 
 When a grok log shows `permission required: ...` the park reason carries it (`missing verdict: permission required: ...`), so a refused command is visible without opening the log.
 

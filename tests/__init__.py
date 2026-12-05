@@ -20,11 +20,24 @@ if _os.environ.get("PFY_TEST_REAL_PODMAN") != "1":
     )
 
 # Lane tests run the real drivers, which prefetch into the quarantine root and
-# mount it into the cage. Keep that root out of the operator's real cache.
-# Tests that need a specific root set PFY_QUARANTINE_DIR themselves.
+# mount a tree from it into the cage. Keep that root out of the operator's real
+# cache: ALWAYS use a fresh private temp dir, even when PFY_QUARANTINE_DIR is
+# exported in the shell running the tests. Tests that need a specific root set
+# PFY_QUARANTINE_DIR themselves. PFY_TEST_REAL_QUARANTINE=1 opts out.
 if _os.environ.get("PFY_TEST_REAL_QUARANTINE") != "1":
+    import atexit as _atexit
+    import shutil as _shutil
     import tempfile as _tempfile
-    _os.environ.setdefault(
-        "PFY_QUARANTINE_DIR",
-        _os.path.join(_tempfile.gettempdir(), f"pfy-test-quarantine-{_os.getuid()}"),
-    )
+
+    _qdir = _tempfile.mkdtemp(prefix="pfy-test-quarantine-")
+    _os.environ["PFY_QUARANTINE_DIR"] = _qdir
+
+    def _drop_qdir(path=_qdir):
+        for _d, _s, _f in _os.walk(path):  # prefetched trees are read-only
+            try:
+                _os.chmod(_d, 0o700)
+            except OSError:
+                pass
+        _shutil.rmtree(path, ignore_errors=True)
+
+    _atexit.register(_drop_qdir)

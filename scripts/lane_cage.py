@@ -31,13 +31,16 @@ text, so it runs as if that text were hostile:
   it may still be refused if grok gates it.
 
   lane_cage.py grok --kind eval --wt WT --prompt FILE [--grok BIN] [--max-turns N]
+                    [--quarantine-slug SLUG]   # mount only <root>/SLUG read-only
   lane_cage.py exec --wt WT -- CMD...      # driver checks that run lane code: no network
   lane_cage.py grok ... --print            # print the podman argv as JSON, run nothing
 
 Exit 2 when the cage cannot start (podman or image missing): the caller parks.
 Env: PFY_PODMAN, PFY_LANE_IMAGE, PFY_LANE_EGRESS_ALLOW, PFY_LANE_PERMISSION_MODE,
-PFY_LANE_GROK_AUTH, PFY_QUARANTINE_DIR (mounted read-only and passed in when the
-directory exists), PFY_LANE_CAGE_DIR.
+PFY_LANE_GROK_AUTH, PFY_QUARANTINE_DIR (the root; only <root>/<slug> is mounted,
+read-only, and only when --quarantine-slug is given and that directory exists; the
+root is resolved through symlinks and refused if it is or holds the home, ~/.ssh,
+~/.grok, ~/.config or a system directory), PFY_LANE_CAGE_DIR.
 """
 from __future__ import annotations
 
@@ -57,6 +60,9 @@ import tempfile
 import threading
 import zlib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quarantine_clone as _qc  # noqa: E402  root_refusal / SLUG_RE shared with the prefetch
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_IMAGE = "localhost/pfy-test:3.12"
@@ -1354,16 +1360,29 @@ def quarantine_root() -> Path:
         root = Path(raw).expanduser()
     else:
         root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "pfy" / "quarantine"
-    if not root.is_absolute():
-        raise CageError(f"PFY_QUARANTINE_DIR must be an absolute path, got {str(root)!r}")
-    home = Path.home()
-    if root == home or root in home.parents:
-        raise CageError(f"PFY_QUARANTINE_DIR {str(root)!r} would expose the operator home; use a dedicated directory")
-    return root
+    why = _qc.root_refusal(root)
+    if why:
+        raise CageError(f"PFY_QUARANTINE_DIR: {why}")
+    # Resolved through symlinks, so a link to the home directory is judged by
+    # where it points, and the mount below uses the real path.
+    return Path(os.path.realpath(root))
+
+
+def quarantine_tree(qroot: Path, slug: str) -> Path | None:
+    """The one directory the cage may see: <qroot>/<slug>, a real directory
+    (not a link) holding this lane's prefetched tree. None when there is none."""
+    if not slug or not _qc.SLUG_RE.match(slug):
+        return None
+    tree = qroot / slug
+    if tree.is_symlink() or not tree.is_dir():
+        return None
+    if Path(os.path.realpath(tree)) != tree:
+        return None
+    return tree
 
 
 def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
-             store: GitStore | None = None) -> list[str]:
+             store: GitStore | None = None, quarantine_slug: str = "") -> list[str]:
     # Rootless podman with --userns=keep-id. Processes run as the invoking
     # operator's uid and gid, mapped into a user namespace, with every
     # capability dropped and no-new-privileges set. The network is limited
@@ -1392,14 +1411,17 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
         val = r.stdout.strip() if r.returncode == 0 else ("Deanery lane" if key == "user.name" else "lane@localhost")
         for env in envs:
             argv.append(f"--env={env}={val}")
-    qroot = quarantine_root()
-    if qroot.is_dir():
-        # The host prefetch (scripts/lane_prefetch.py) put the pinned upstream
-        # tree here before the cage started. Read-only, and the same path inside
-        # as outside, so PFY_QUARANTINE_DIR points at it. No git host is
-        # reachable from the cage, so a clone run inside cannot succeed.
-        argv.append(f"--volume={qroot}:{qroot}:ro")
-        argv.append(f"--env=PFY_QUARANTINE_DIR={qroot}")
+    if quarantine_slug:
+        qroot = quarantine_root()
+        tree = quarantine_tree(qroot, quarantine_slug)
+        if tree is not None:
+            # The host prefetch (scripts/lane_prefetch.py) put this lane's pinned
+            # upstream tree here before the cage started. Only this slug's tree is
+            # mounted, read-only, at the same path inside as outside; no sibling
+            # tree and not the root. PFY_QUARANTINE_DIR names its parent. No git
+            # host is reachable from the cage, so a clone run inside cannot succeed.
+            argv.append(f"--volume={tree}:{tree}:ro")
+            argv.append(f"--env=PFY_QUARANTINE_DIR={qroot}")
     if os.environ.get("PFY_CAGE_FAKE") == "1":
         argv.append("--env=PFY_CAGE_FAKE=1")
     return argv
@@ -1433,7 +1455,7 @@ def build_grok_argv(args, cage: Path, store: GitStore | None = None) -> tuple[li
     home = cage / "home"
     grok_home = home / ".grok"
     sock_dir = cage / "sock"
-    argv = base_run(podman, image, wt, cage, "none", store)
+    argv = base_run(podman, image, wt, cage, "none", store, getattr(args, "quarantine_slug", "") or "")
     argv += [f"--volume={prompt}:{prompt}:ro", f"--volume={grok_real}:{grok_real}:ro",
              f"--volume={SCRIPT_DIR / 'lane_uds_forward.py'}:{SCRIPT_DIR / 'lane_uds_forward.py'}:ro",
              f"--volume={sock_dir}:{sock_dir}:rw",
@@ -1576,6 +1598,8 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("grok")
     g.add_argument("--kind", required=True, choices=sorted(KIND_GROUPS))
     g.add_argument("--wt", required=True)
+    g.add_argument("--quarantine-slug", default="",
+                   help="mount only <quarantine root>/<slug> read-only (the lane's prefetched tree)")
     g.add_argument("--prompt", required=True)
     g.add_argument("--grok", default=os.environ.get("PFY_GROK_BIN", "grok"))
     g.add_argument("--max-turns", type=int, default=250)

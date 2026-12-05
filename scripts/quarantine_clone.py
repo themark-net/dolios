@@ -19,13 +19,24 @@ CLIs as prompt if they sat near an agent's working dir. This tool:
    and writes QUARANTINE.json listing each one with its sha256.
 5. Makes the tree read-only.
 
+The fetch runs in its own process group with a watchdog. It polls the bytes on
+disk under the destination (pack plus checkout) and kills the whole group once
+they pass --max-bytes (exit 6), or once --timeout-secs have passed (exit 7).
+RLIMIT_FSIZE is set to the same cap as a backstop for one huge file. The cap
+bounds the PEAK on disk during the fetch, so an incompressible tree can only be
+about half the cap; the watchdog polls every 0.1 s, so the overshoot is the
+bytes git writes in that time. The root must be a dedicated directory: it is
+resolved through symlinks and refused when it is, or contains, the home
+directory, ~/.ssh, ~/.grok, ~/.config or a system directory.
+
   python3 scripts/quarantine_clone.py --slug foo --url https://github.com/o/foo [--pin SHA]
   python3 scripts/quarantine_clone.py --strip-only DIR   # strip an existing tree
 
 Lanes do not run this inside the cage (its egress is x.ai and grok.com only).
 scripts/lane_prefetch.py runs it on the host before the cage starts.
 
-Prints the quarantine path on success. Exit 2 on a refused destination or pin.
+Prints the quarantine path on success. Exit 1 clone failed, 2 refused destination
+or pin, 6 over the size cap, 7 timed out.
 """
 from __future__ import annotations
 
@@ -35,22 +46,36 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
+try:
+    import resource
+except ImportError:  # pragma: no cover - not on Linux
+    resource = None
+
+# Matching is case-insensitive (names are compared lower-cased) and applies at
+# any depth. STRIP_RELS entries match a path suffix, so nested
+# sub/.github/instructions is caught too.
 STRIP_NAMES = frozenset({
-    "AGENTS.md", "AGENT.md", "CLAUDE.md", "CLAUDE.local.md", "GEMINI.md", "SKILL.md",
-    ".cursorrules", ".windsurfrules", ".clinerules", ".roorules", ".goosehints",
-    "copilot-instructions.md", ".aider.conf.yml", "CONVENTIONS.md", ".mcp.json",
+    "agents.md", "agent.md", "agents.override.md", "claude.md", "claude.local.md", "gemini.md",
+    "grok.md", "qwen.md", "skill.md",
+    ".cursorrules", ".windsurfrules", ".clinerules", ".roorules", ".goosehints", ".grokrules",
+    "copilot-instructions.md", ".aider.conf.yml", "conventions.md", ".mcp.json",
 })
 STRIP_DIRS = frozenset({
     ".cursor", ".claude", ".grok", ".codex", ".gemini", ".opencode", ".windsurf",
     ".clinerules", ".roo", ".continue", ".kiro", ".agents", ".augment", ".junie",
+    ".kilocode", ".trae", ".amazonq",
 })
 STRIP_RELS = frozenset({".github/copilot-instructions.md", ".github/instructions", ".github/prompts",
-                        ".github/chatmodes", ".vscode/mcp.json"})
+                        ".github/chatmodes", ".github/agents", ".vscode/mcp.json"})
+STRIP_SUFFIXES = (".prompt.md", ".instructions.md", ".chatmode.md")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
 URL_RE = re.compile(r"^https://(?:github\.com|gitlab\.com|codeberg\.org)/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+?(?:\.git)?/?$")
 PIN_RE = re.compile(r"^[0-9a-f]{7,40}$")
@@ -106,8 +131,13 @@ def _rm(path: Path) -> None:
         path.unlink()
 
 
+def _rel_match(rel: str) -> bool:
+    low = rel.lower()
+    return any(low == r or low.endswith("/" + r) for r in STRIP_RELS)
+
+
 def strip_tree(root: Path) -> list[dict]:
-    """Remove agent instruction files. Returns what was removed."""
+    """Remove agent instruction files, any case, any depth. Returns what was removed."""
     removed: list[dict] = []
     root = root.resolve()
     for dirpath, dirnames, filenames in os.walk(root, topdown=True):
@@ -118,7 +148,7 @@ def strip_tree(root: Path) -> list[dict]:
             continue
         for d in list(dirnames):
             rel = (rel_here / d).as_posix()
-            if d in STRIP_DIRS or rel in STRIP_RELS:
+            if d.lower() in STRIP_DIRS or _rel_match(rel):
                 target = here / d
                 files = sum(1 for _ in target.rglob("*")) if not target.is_symlink() else 0
                 removed.append({"path": rel + "/", "kind": "dir", "entries": files})
@@ -126,7 +156,8 @@ def strip_tree(root: Path) -> list[dict]:
                 dirnames.remove(d)
         for f in filenames:
             rel = (rel_here / f).as_posix()
-            if f in STRIP_NAMES or rel in STRIP_RELS or f.lower().endswith((".prompt.md", ".instructions.md", ".chatmode.md")):
+            low = f.lower()
+            if low in STRIP_NAMES or _rel_match(rel) or low.endswith(STRIP_SUFFIXES):
                 target = here / f
                 digest = _sha256(target) if target.is_file() and not target.is_symlink() else "symlink"
                 removed.append({"path": rel, "kind": "file", "sha256": digest})
@@ -145,13 +176,117 @@ def make_read_only(root: Path) -> None:
         p.chmod(p.stat().st_mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
 
 
-def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+ALLOW_PROTOCOL = "https"  # tests patch this to reach a loopback server; nothing else may
+DEFAULT_TIMEOUT_SECS = 900
+POLL_SECS = 0.1
+RC_OVERSIZE = 6
+RC_TIMEOUT = 7
+
+
+class RunResult:
+    """What run_group saw. reason is "", "oversize" or "timeout"."""
+
+    def __init__(self, args, returncode, stdout, stderr, reason="", peak=0):
+        self.args, self.returncode, self.stdout, self.stderr = args, returncode, stdout, stderr
+        self.reason, self.peak = reason, peak
+
+
+def _disk_bytes(st: os.stat_result) -> int:
+    return max(st.st_size, getattr(st, "st_blocks", 0) * 512)
+
+
+def tree_bytes(root: Path) -> int:
+    """Bytes on disk under root (allocated blocks or length, whichever is larger), links not followed."""
+    total = 0
+    for dirpath, _dirs, files in os.walk(root):
+        try:
+            total += _disk_bytes(os.lstat(dirpath))
+        except OSError:
+            pass
+        for name in files:
+            try:
+                total += _disk_bytes(os.lstat(os.path.join(dirpath, name)))
+            except OSError:
+                pass
+    return total
+
+
+def _kill_group(pid: int) -> None:
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def run_group(argv, *, env=None, cwd=None, timeout: float = 600.0, watch: Path | None = None,
+              cap: int = 0, poll: float | None = None) -> RunResult:
+    """Run argv in its own process group and kill the whole group on a timeout,
+    or once the bytes under `watch` pass `cap` (0 means no cap). Output goes to
+    temp files, so a chatty child cannot block on a full pipe while we poll."""
+    def limits() -> None:
+        if cap > 0 and resource is not None:
+            resource.setrlimit(resource.RLIMIT_FSIZE, (cap, cap))
+
+    poll = POLL_SECS if poll is None else poll
+    with tempfile.TemporaryFile("w+") as out, tempfile.TemporaryFile("w+") as err:
+        proc = subprocess.Popen(list(argv), cwd=cwd, env=env, text=True, stdin=subprocess.DEVNULL,
+                                stdout=out, stderr=err, start_new_session=True,
+                                preexec_fn=limits if cap > 0 else None)
+        started = time.monotonic()
+        reason = ""
+        peak = 0
+        try:
+            while True:
+                rc = proc.poll()
+                if watch is not None and cap > 0:
+                    peak = max(peak, tree_bytes(watch))
+                    if peak > cap:
+                        reason = "oversize"
+                        break
+                if rc is not None:
+                    break
+                if time.monotonic() - started > timeout:
+                    reason = "timeout"
+                    break
+                try:
+                    proc.wait(timeout=poll)  # wakes at once when the child exits
+                except subprocess.TimeoutExpired:
+                    pass
+        finally:
+            # Always sweep the group: git helpers (remote-https, index-pack) can
+            # outlive the leader, and on any exit path nothing may keep writing.
+            _kill_group(proc.pid)
+            proc.wait()
+        if not reason and cap > 0 and proc.returncode == -signal.SIGXFSZ:
+            reason = "oversize"
+        out.seek(0)
+        err.seek(0)
+        return RunResult(list(argv), proc.returncode, out.read(), err.read(), reason, peak)
+
+
+def git_env() -> dict:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "SSH_"))}
     env.update({"GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1", "GIT_CONFIG_NOSYSTEM": "1",
-                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_ALLOW_PROTOCOL": "https"})
+                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_ALLOW_PROTOCOL": ALLOW_PROTOCOL})
+    return env
+
+
+def git(*args: str, cwd: Path | None = None, timeout: float = 600.0, watch: Path | None = None,
+        cap: int = 0) -> RunResult:
+    # followRedirects=false: a redirect from the allowed host to another host
+    # is an error, not a hop to somewhere the allowlist never saw.
     base = ["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
-            "-c", "submodule.recurse=false", "-c", "core.symlinks=false"]
-    return subprocess.run(base + list(args), cwd=cwd, env=env, text=True, capture_output=True, timeout=600)
+            "-c", "submodule.recurse=false", "-c", "core.symlinks=false",
+            "-c", "http.followRedirects=false"]
+    return run_group(base + list(args), env=git_env(), cwd=cwd, timeout=timeout, watch=watch, cap=cap)
+
+
+def _failure(r: RunResult, what: str, cap: int, timeout: float) -> tuple[int, str]:
+    if r.reason == "oversize":
+        return RC_OVERSIZE, f"over the {cap} byte cap during {what} (peak seen {r.peak} bytes); fetch killed"
+    if r.reason == "timeout":
+        return RC_TIMEOUT, f"{what} timed out after {int(timeout)} s; fetch killed"
+    return 1, f"git {what} failed: {r.stderr.strip()[-400:]}"
 
 
 def discard(dest: Path) -> None:
@@ -169,12 +304,16 @@ def discard(dest: Path) -> None:
     shutil.rmtree(dest, ignore_errors=True)
 
 
-def fetch_pinned(url: str, pin: str, dest: Path) -> tuple[int, str]:
+def fetch_pinned(url: str, pin: str, dest: Path, cap: int = 0,
+                 timeout: float = DEFAULT_TIMEOUT_SECS) -> tuple[int, str]:
     """Fetch exactly one commit into dest. Returns (rc, message); rc 0 is success.
 
-    Shallow, blobless, no tags, no submodules, hooks off, file:// off, https only
-    (see git()). The empty --template keeps even the sample hooks out of .git,
-    and .git is deleted once HEAD is verified, so the tree is plain files.
+    Shallow, blobless, no tags, no submodules, hooks off, file:// off, https only,
+    no redirects (see git()). The empty --template keeps even the sample hooks out
+    of .git, and .git is deleted once HEAD is verified, so the tree is plain files.
+    `timeout` is the total for all steps. With a cap, every step runs under the
+    watchdog: rc 6 means the bytes on disk passed the cap and the group was
+    killed, rc 7 means the timeout.
     """
     dest.mkdir(parents=True)
     steps = (
@@ -183,15 +322,56 @@ def fetch_pinned(url: str, pin: str, dest: Path) -> tuple[int, str]:
         ("fetch", "--depth", "1", "--filter=blob:none", "--no-tags", "--no-recurse-submodules", "origin", pin),
         ("checkout", "--detach", "-q", "FETCH_HEAD"),
     )
+    deadline = time.monotonic() + timeout
     for step in steps:
-        r = git(*step, cwd=dest)
-        if r.returncode != 0:
-            return 1, f"git {step[0]} failed: {r.stderr.strip()[-400:]}"
-    head = git("rev-parse", "HEAD", cwd=dest).stdout.strip()
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return RC_TIMEOUT, f"{step[0]} timed out after {int(timeout)} s; fetch killed"
+        r = git(*step, cwd=dest, timeout=left, watch=dest if cap else None, cap=cap)
+        if r.returncode != 0 or r.reason:
+            return _failure(r, step[0], cap, timeout)
+    r = git("rev-parse", "HEAD", cwd=dest, timeout=60)
+    head = r.stdout.strip()
     if head != pin:
         return 2, f"HEAD {head or 'unknown'} does not match pin {pin}"
     shutil.rmtree(dest / ".git", ignore_errors=True)
+    if cap and tree_bytes(dest) > cap:
+        return RC_OVERSIZE, f"tree is over the {cap} byte cap after checkout"
     return 0, head
+
+
+# Places a quarantine root must never be, or sit inside: the operator's secrets
+# and config, and system directories. The root is resolved through symlinks first.
+HOME_SECRET_DIRS = (".ssh", ".grok", ".config", ".gnupg", ".aws", ".kube", ".docker", ".codex",
+                    ".claude", ".cursor", ".local/share/keyrings")
+SYSTEM_DIRS = ("/etc", "/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32", "/boot", "/dev",
+               "/proc", "/sys", "/run", "/root", "/var", "/opt", "/srv", "/snap", "/mnt", "/media", "/home")
+SYSTEM_OK = ("/var/tmp", "/var/cache")
+SHARED_DIRS = ("/", "/tmp", "/var/tmp", "/var/cache", "/dev/shm")
+
+
+def root_refusal(root: Path) -> str:
+    """Why `root` may not be a quarantine root, or "" when it may. Symlinks are resolved."""
+    if not root.is_absolute():
+        return f"quarantine root {str(root)!r} must be an absolute path"
+    real = Path(os.path.realpath(root))
+    home = Path(os.path.realpath(Path.home()))
+    if real == home or real in home.parents:
+        return f"quarantine root {str(real)!r} is or contains the operator home; use a dedicated directory"
+    for sub in HOME_SECRET_DIRS:
+        d = home / sub
+        if real == d or d in real.parents:
+            return f"quarantine root {str(real)!r} is inside {str(d)!r}; use a dedicated directory"
+    s = str(real)
+    if s in SHARED_DIRS or home / ".cache" == real or home / ".local" == real:
+        return f"quarantine root {s!r} is a shared directory; use a dedicated one such as ~/.cache/pfy/quarantine"
+    if not (real == home or home in real.parents):
+        for sysdir in SYSTEM_DIRS:
+            if real == Path(sysdir) or Path(sysdir) in real.parents:
+                if any(real == Path(ok) or Path(ok) in real.parents for ok in SYSTEM_OK):
+                    break
+                return f"quarantine root {s!r} is under the system directory {sysdir}"
+    return ""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -201,6 +381,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pin", default="")
     ap.add_argument("--root", default="", help="quarantine root (default PFY_QUARANTINE_DIR or ~/.cache/pfy/quarantine)")
     ap.add_argument("--strip-only", default="", help="strip agent files from an existing tree and exit")
+    ap.add_argument("--max-bytes", type=int, default=0,
+                    help="kill the fetch once the bytes on disk pass this (0 means no cap); exit 6")
+    ap.add_argument("--timeout-secs", type=float, default=DEFAULT_TIMEOUT_SECS,
+                    help="total time for the fetch; the process group is killed after it; exit 7")
     args = ap.parse_args(argv)
 
     if args.strip_only:
@@ -218,6 +402,10 @@ def main(argv: list[str] | None = None) -> int:
         print("refused: --pin must be a hex commit", file=sys.stderr)
         return 2
     root = Path(args.root).expanduser() if args.root else default_root()
+    bad_root = root_refusal(root)
+    if bad_root:
+        print(f"refused: {bad_root}", file=sys.stderr)
+        return 2
     dest = root / args.slug
     why = refuse_reason(dest, Path.cwd())
     if why:
@@ -240,19 +428,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"refused: quarantine root {root} is not writable (read-only mount?)", file=sys.stderr)
         return 2
     if args.pin and FULL_PIN_RE.match(args.pin):
-        rc, msg = fetch_pinned(args.url, args.pin, dest)
+        rc, msg = fetch_pinned(args.url, args.pin, dest, cap=max(args.max_bytes, 0), timeout=args.timeout_secs)
         if rc != 0:
             discard(dest)
-            print(f"{'clone failed' if rc == 1 else 'refused'}: {msg}", file=sys.stderr)
+            label = {1: "clone failed", RC_OVERSIZE: "oversize", RC_TIMEOUT: "timeout"}.get(rc, "refused")
+            print(f"{label}: {msg}", file=sys.stderr)
             return rc
         head = msg
     else:
         depth = [] if args.pin else ["--depth", "1"]
-        r = git("clone", "--no-recurse-submodules", "--no-tags", *depth, args.url, str(dest))
-        if r.returncode != 0:
+        r = git("clone", "--no-recurse-submodules", "--no-tags", *depth, args.url, str(dest),
+                timeout=args.timeout_secs, watch=dest if args.max_bytes > 0 else None, cap=max(args.max_bytes, 0))
+        if r.returncode != 0 or r.reason:
             discard(dest)
-            print(f"clone failed: {r.stderr.strip()[-400:]}", file=sys.stderr)
-            return 1
+            rc, msg = _failure(r, "clone", args.max_bytes, args.timeout_secs)
+            print(f"{'oversize' if rc == RC_OVERSIZE else 'timeout' if rc == RC_TIMEOUT else 'clone failed'}: {msg}",
+                  file=sys.stderr)
+            return rc
         if args.pin:
             r = git("checkout", "--detach", "-q", args.pin, cwd=dest)
             if r.returncode != 0:

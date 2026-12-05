@@ -343,7 +343,7 @@ run_grok() {
     set +e
     (
       cd "$WT"
-      run_checked bash "$SCRIPT_DIR/model_lock.sh" python3 "$SCRIPT_DIR/lane_cage.py" grok --kind eval --wt "$WT" --prompt "$prompt" --grok "${PFY_GROK_BIN:-grok}"
+      run_checked bash "$SCRIPT_DIR/model_lock.sh" python3 "$SCRIPT_DIR/lane_cage.py" grok --kind eval --wt "$WT" --quarantine-slug "$SLUG" --prompt "$prompt" --grok "${PFY_GROK_BIN:-grok}"
     ) >"$log" 2>&1
     rc=$?
     set -e

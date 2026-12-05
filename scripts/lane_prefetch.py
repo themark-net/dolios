@@ -18,10 +18,16 @@ of it. Card strings are shown only after they pass a strict pattern.
 One line on stdout, and the exit code:
   0  prefetch=ok slug=SLUG head=SHA path=DIR   tree is at DIR = <root>/<slug>
   3  prefetch=skip reason=...              no fetchable git pin: run card-only
-  1  prefetch=fail reason=...              fetch was tried and failed: park
+  1  prefetch=fail reason=...              fetch was tried and failed or timed out: park (retryable)
+  4  prefetch=oversize reason=...          fetch killed over the size cap: park, NOT retryable
   2  bad arguments
-A skip or fail also removes any older tree at <root>/<slug>, so the cage never
-shows a tree for a different pin.
+A skip, fail or oversize also removes any older tree at <root>/<slug>, so the
+cage never shows a tree for a different pin.
+
+The size cap (PFY_PREFETCH_MAX_BYTES, default 512 MiB) is enforced DURING the
+fetch: quarantine_clone runs git in its own process group and kills the whole
+group once the bytes on disk pass the cap, or after PFY_PREFETCH_TIMEOUT_SECS
+(default 900). A timeout parks (exit 1); it never falls back to card-only.
 """
 from __future__ import annotations
 
@@ -29,34 +35,25 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import quarantine_clone as qc  # noqa: E402
 
-HOST_RE = re.compile(r"^https://([a-z0-9.-]{1,80})(?:[:/]|$)", re.IGNORECASE)
 DEFAULT_MAX_BYTES = 512 * 1024 * 1024
 TIMEOUT_SECS = 900
+BACKSTOP_SLACK_SECS = 60
+ALLOWED_HOSTS = ("github.com", "gitlab.com", "codeberg.org")
+HOST_OK = re.compile(r"^[a-z0-9.-]{1,80}$")
 
 
 def _clean(text: str, limit: int = 160) -> str:
     """One printable ASCII line, so card or git text cannot inject prompt lines."""
     out = "".join(c if 32 <= ord(c) < 127 else "?" for c in str(text))
     return out.strip()[:limit]
-
-
-def tree_bytes(root: Path) -> int:
-    total = 0
-    for dirpath, _dirs, files in os.walk(root):
-        for name in files:
-            try:
-                total += os.lstat(os.path.join(dirpath, name)).st_size
-            except OSError:
-                pass
-    return total
 
 
 def max_bytes() -> int:
@@ -66,6 +63,24 @@ def max_bytes() -> int:
     except ValueError:
         return DEFAULT_MAX_BYTES
     return value if value > 0 else DEFAULT_MAX_BYTES
+
+
+def timeout_secs() -> float:
+    raw = os.environ.get("PFY_PREFETCH_TIMEOUT_SECS", "")
+    try:
+        value = float(raw)
+    except ValueError:
+        return float(TIMEOUT_SECS)
+    return value if value > 0 else float(TIMEOUT_SECS)
+
+
+def describe_host(url: str) -> str:
+    """The host of a card url for a message: lower-case, no userinfo, no port, printable."""
+    try:
+        host = (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        host = ""
+    return host if HOST_OK.match(host) else "unparseable"
 
 
 def classify(card_path: Path) -> tuple[str, str, str]:
@@ -82,8 +97,12 @@ def classify(card_path: Path) -> tuple[str, str, str]:
         return "skip", "card has no git url", ""
     url = url.strip()
     if not qc.URL_RE.match(url):
-        m = HOST_RE.match(url)
-        host = m.group(1).lower() if m else "unparseable"
+        host = describe_host(url)
+        if not url.lower().startswith("https://"):
+            return "skip", "git url not allowed (not https); only https github.com, gitlab.com, codeberg.org", ""
+        if host in ALLOWED_HOSTS:
+            return ("skip", f"git url form not allowed (host {host}); need a plain lower-case "
+                    "https://<host>/<owner>/<repo> with no userinfo, port, query or extra path", "")
         return "skip", f"git host not allowed ({host}); only github.com, gitlab.com, codeberg.org", ""
     if not isinstance(pin, str) or not pin.strip():
         return "skip", "card has no pin", ""
@@ -102,11 +121,21 @@ def run(slug: str, card_path: Path, root: Path) -> tuple[int, str]:
         qc.discard(dest)
         return 3, f"prefetch=skip reason={a}"
     url, pin = a, b
+    cap = max_bytes()
+    limit = timeout_secs()
     cmd = [sys.executable, str(SCRIPT_DIR / "quarantine_clone.py"), "--slug", slug, "--url", url,
-           "--pin", pin, "--root", str(root)]
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_SECS, stdin=subprocess.DEVNULL)
-    except subprocess.TimeoutExpired:
+           "--pin", pin, "--root", str(root), "--max-bytes", str(cap), "--timeout-secs", str(limit)]
+    # Backstop: quarantine_clone enforces the cap and the timeout itself, and
+    # kills git's process group. This outer deadline only matters if quarantine_clone
+    # itself hangs; it kills that process group.
+    r = qc.run_group(cmd, env=dict(os.environ), timeout=limit + BACKSTOP_SLACK_SECS)
+    if r.reason == "timeout":
+        qc.discard(dest)
+        return 1, "prefetch=fail reason=fetch timed out"
+    if r.returncode == qc.RC_OVERSIZE:
+        qc.discard(dest)
+        return 4, f"prefetch=oversize reason=over the {cap} byte cap"
+    if r.returncode == qc.RC_TIMEOUT:
         qc.discard(dest)
         return 1, "prefetch=fail reason=fetch timed out"
     if r.returncode != 0:
@@ -121,10 +150,10 @@ def run(slug: str, card_path: Path, root: Path) -> tuple[int, str]:
     if head != pin:
         qc.discard(dest)
         return 1, "prefetch=fail reason=manifest head does not match the pin"
-    size = tree_bytes(dest)
-    if size > max_bytes():
+    size = qc.tree_bytes(dest)
+    if size > cap:
         qc.discard(dest)
-        return 1, f"prefetch=fail reason=tree is {size} bytes, over the {max_bytes()} byte cap"
+        return 4, f"prefetch=oversize reason=tree is {size} bytes, over the {cap} byte cap"
     return 0, f"prefetch=ok slug={slug} head={head} path={dest}"
 
 
@@ -135,12 +164,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", default="", help="quarantine root (default PFY_QUARANTINE_DIR or ~/.cache/pfy/quarantine)")
     args = ap.parse_args(argv)
     root = Path(args.root).expanduser() if args.root else qc.default_root()
-    if not root.is_absolute():
-        print("prefetch=fail reason=quarantine root must be an absolute path")
+    bad = qc.root_refusal(root)
+    if bad:
+        print(f"prefetch=fail reason={_clean(bad)}")
         return 2
     rc, line = run(args.slug, Path(args.card), root)
     print(line)
-    if rc in (1, 2):
+    if rc in (1, 2, 4):
         print(line, file=sys.stderr)
     return rc
 

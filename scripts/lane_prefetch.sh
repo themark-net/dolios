@@ -6,6 +6,9 @@
 #
 #   lane_host_prefetch SLUG CARD_FILE
 #
+# Exit codes of lane_prefetch.py: 0 fetched, 3 card-only, 4 oversize (park, not
+# retried), anything else a failed or timed-out fetch (park, retryable).
+#
 # Sets PREFETCH_NOTE (the prompt paragraph, one line per paragraph). Parks the
 # lane, without starting grok, when a fetch was tried and failed. When the card
 # has no allowed https git url or no full pin, nothing is fetched and the note
@@ -29,6 +32,12 @@ lane_host_prefetch() {
       reason="${out#prefetch=skip reason=}"
       progress "$slug prefetch skipped: $reason"
       PREFETCH_NOTE="No upstream tree was fetched for this card (${reason}). Run card-only: judge from the card, the catalog entry and other files in this worktree. Do not clone or download anything: this lane has no access to GitHub or any git host. Say in the verdict that the eval was card-only."
+      ;;
+    4)
+      # Over the size cap: the fetch was killed. Not retryable, so a loop does
+      # not download the same oversize tree again. "refused", not "failed".
+      reason="${out#prefetch=oversize reason=}"
+      park_exit "host prefetch refused (oversize, not retried): ${reason}"
       ;;
     *)
       reason="${out#prefetch=fail reason=}"
