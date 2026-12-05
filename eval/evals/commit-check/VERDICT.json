@@ -1,42 +1,68 @@
 {
   "metric": "compared_commits",
   "threshold": 1,
-  "value": 0,
+  "value": 50,
   "value_gate": "fail",
-  "modularity_gate": "fail",
-  "proposed_stage": "I0",
-  "intent": "awareness",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
   "pin": "0659e65a4cd9d848b0f377aefb0382ad01666973",
   "measured": {
-    "compared_commits": 0,
-    "tool_runs": 0,
-    "real_catches": null,
-    "false_positives": null,
-    "misses": null,
-    "clone_exit": 1,
-    "clone_class": "egress-403",
-    "tree_present": false,
+    "compared_commits": 50,
+    "commit_ref": "origin/main",
+    "tool_runs": 100,
+    "setup_errors": 0,
+    "default_pass": 9,
+    "default_fail": 41,
+    "cc001": 39,
+    "cc001_only": 34,
+    "cc004": 7,
+    "cc004_only": 2,
+    "cc001_and_cc004": 5,
+    "author_rule_failures": 0,
+    "files_unconfigured_hint_commits": 50,
+    "file_rules_in_default_run": false,
+    "real_catches": 0,
+    "false_positives": 41,
+    "miss_path": 0,
+    "miss_content": 0,
+    "public_path_hits": 0,
+    "pattern_cc303": 10,
+    "pattern_cc303_path": "eval/catalog-queue/queue.tsv",
+    "pattern_real_catches": 0,
+    "package_version_stdout": "commit-check 0.0.0.dev",
+    "tree_bytes": 1343058,
+    "dependencies": 0,
     "hooks_installed": false,
     "fix_used": false,
-    "host_pip_install": false
+    "host_pip_install": false,
+    "git_checkout": false
   },
   "value_legs": {
     "gap_fill": "fail",
     "operator_leverage": "fail",
-    "evidence": "fail",
-    "blast_radius": "fail"
+    "evidence": "pass",
+    "blast_radius": "pass"
   },
   "modularity_legs": {
     "local_code_needed": "pass",
-    "bounded_surface": "fail",
-    "isolatable": "fail",
-    "reversible": "fail"
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "synthetic": {
+    "nonconventional_clean_file": "CC001 fail, guard clean",
+    "conventional_clean_file": "pass",
+    "private_path": "guard hit; default --files miss; pattern list CC303 real catch",
+    "home_path_in_file": "guard hit; both modes pass",
+    "allowed_tsv": "guard clean; pattern list CC303 false positive"
   },
   "risk": {
     "classify_risk": "none",
     "risk_track": "none",
     "hard_stops": [],
-    "block_reason": ""
+    "block_reason": "",
+    "pipeline_role": ["word:ci"]
   },
   "intake": {
     "source": "https://github.com/commit-check/commit-check",
@@ -62,14 +88,17 @@
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "A commit-metadata and path policy checker does not watch outside tools, keep a stage card per tool, score tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+    "why": "A commit-message and path-pattern checker does not watch outside tools, keep a stage card per tool, score tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
   },
   "findings": [
-    "The catalog entry states a host package install, a JSON CLI trial over recent commits beside check_public_paths.py, a command to run examples/x-intake-local/smoke_183.py (that smoke fetches the pin from the git host commits API, or from an override binary, then exits 2), a smoke exit to keep while the tool is absent, and a report-only start instead of a hook. The stage card next_gate repeats the trial command. Those sentences were not followed.",
+    "The catalog entry names a host package install and a smoke that fetches the pin from the git host. The stage card next_gate names the JSON trial. Those install and fetch sentences were not followed. The trial imported the already mounted tree at quarantine/commit-check.",
     "scripts/check_untrusted_text.py reported no override, role, concealment, or shell-lure hits on the entry or the stage card.",
-    "scripts/quarantine_clone.py of the catalog pin exited 1. The lane egress proxy returned CONNECT 403. The quarantine cache was empty afterward, and the read-only quarantine mount has a different slug, not commit-check. No upstream README, docs, or source were read, so no upstream instruction text was available to quote.",
-    "An X post is cited by the entry and was not retrieved. Web is off for this lane and the git host is not on the egress allowlist."
+    "The upstream README, contributing notes, pre-commit config, and workflow files contain install and hook prose (74 lines on a coarse scan). The same scanner found no override, role, concealment, or shell-lure hits in the tree. No installer ran, no hook was written, and --fix was not passed.",
+    "QUARANTINE.json records that AGENTS.md, skills/commit-check/SKILL.md, and .claude/ were removed before this read. Those files were not present and were not followed. The manifest head matches the card pin. The mount is not a git checkout, so the pin was not re-resolved with rev-parse.",
+    "The cited X post was not retrieved. Web is off for this lane.",
+    "The upstream cchk.toml in the tree sets that project's own subject and rebase policy. This repo has no cchk.toml, and the trial did not point --config at the upstream file. Defaults applied, plus one explicit pattern list taken from the public-path guard.",
+    "File checks read paths and sizes only. A synthetic file whose text contains a home path passed both the default run and the pattern run, while check_public_paths flagged the text."
   ],
-  "why": "Stay at I0. compared_commits is 0, threshold 1. The pinned tree was not fetched, so commit-check was not run and nothing was counted against check_public_paths.py. No hooks were installed and --fix was not used. Value is 0 of 4. Modularity is 1 of 4: local code is required to judge the CLI, and the package boundary was not seen. classify_risk and risk_track are none, with no hard stop, so this is the default track and not a sandlock trial. scripts/promotion_rules.py --mode apply --target I1 passes on the existing entry and pin. Target I2 fails R-evidence (evidence stays I1) and R-modularity-gate (this verdict records modularity_gate fail). R-catalog-fit passes. This lane does not write an I1 promotion: the trial did not run. catalog_auto_raise.py --dry-run skips the ceiling and writes nothing. The card was not edited.",
-  "next_gate": "Place the pinned tree in the quarantine root with scripts/quarantine_clone.py and rerun a read-only JSON check over commits beside check_public_paths.py, counting real catches and false positives. Do not install on the host, do not install hooks, and do not rewrite published commits."
+  "why": "Propose I1. compared_commits is 50, threshold 1. The pinned tree imported with empty dependencies and no host install. commit-check --version printed commit-check 0.0.0.dev because package metadata is not installed. The tree is 1343058 bytes. Default flags --message --author-name --author-email --files --format json --rev on the last 50 commits of origin/main compared all 50, with 0 setup errors: 9 pass and 41 fail. CC001 failed on 39 commits (34 alone, 5 with CC004). CC004 failed on 7 (2 alone). CC101 and CC102 were built and did not fail. Every default run said the [files] section configures nothing, and CC302, CC303, and CC304 were absent. check_public_paths reported no kind on the paths those commits touch, so real_catch is 0, false_positive is 41, and both miss counts are 0 on this window. One passing subject is shaped like fix(scope): description. One failing subject is shaped like test_select: description, which is the history this repo already accepted. A companion run added the guard's path globs plus jsonl, log, tsv, and prose names. CC303 then failed on 10 commits, every one eval/catalog-queue/queue.tsv, which the guard allows. That is a path false positive. Synthetic cases: a non-conventional subject fails CC001 on a clean file; a conventional subject on a clean file passes; a private path is missed until the pattern list is set, and then CC303 agrees with the guard; a home path inside a file is missed by both modes; an allowed tests/fixtures tsv is a CC303 false positive. Value is 2 of 4. Gap fill fails because the named job is the public-path guard, and these checks neither see file contents nor express that guard's allow list. Operator leverage fails because a deny hook with the default message rules would reject 41 of the last 50 accepted commits, and turning the message rules down leaves author checks that did not fail and a file check that does not replace the guard. Evidence passes: the package ran. Blast radius passes: MIT, no GPU, no hooks, no --fix, under 2 MB, not copied into the repo. Modularity is 4 of 4. The CLI behavior is not settled from the README alone, the unit is one Python package, it ran from the quarantine tree, and deleting that tree leaves the pin and the entry. classify_risk and risk_track are none, with no hard stop, so this is the default track and not a sandlock trial. The uses text contains the word CI, so a later I3 would also fail the self-pipeline rule. scripts/promotion_rules.py --mode apply --target I1 passes on the entry and the pin. Target I2 still fails R-evidence because the card lists only the entry and the pin. R-catalog-fit passes (verdict fit). This verdict records modularity_gate pass, so the I2 refusal is the evidence ceiling, not the modularity gate. I2 is also the wrong shelf: potential on the card is medium, and the path question is resolved. Target I3 fails R-value-gate, R-main-receipt, and R-self-pipeline. catalog_auto_raise.py --dry-run --slug commit-check prints skip commit-check R-value-gate: value_gate fail and writes nothing. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Keep the check report-only. A later trial needs a message policy that matches subjects already on main, and a file check that can express the public-path allow list and the content rules. Do not install hooks and do not rewrite published commits. I3 needs a main-run receipt and a self-pipeline record because the uses text names CI."
 }
