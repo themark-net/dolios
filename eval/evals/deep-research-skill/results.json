@@ -1,0 +1,346 @@
+{
+  "agents_dir_present": false,
+  "codeowners": {
+    "handle_count": 4,
+    "present": true
+  },
+  "deep_skill_body_present": false,
+  "download_bytes": 0,
+  "empty_dirs": [
+    "skills/deep-research",
+    "skills/gemini-frontend-design"
+  ],
+  "executable_files": [],
+  "file_count": 11,
+  "files": [
+    {
+      "bytes": 427,
+      "executable": false,
+      "path": ".claude-plugin/marketplace.json",
+      "sha256": "46c6789e77aa900ae33c66ed405f0eb119a7ee42ab36edccc54d578fbfd3201c",
+      "symlink": false
+    },
+    {
+      "bytes": 439,
+      "executable": false,
+      "path": ".claude-plugin/plugin.json",
+      "sha256": "c607fbebf0e92e06cbc9ae51ff58c08dea9b6f74b97dc879a410f611c14a8277",
+      "symlink": false
+    },
+    {
+      "bytes": 463,
+      "executable": false,
+      "path": ".codex-plugin/plugin.json",
+      "sha256": "d551eba94add69d246b5d6164d3b79692eec9deac6d488d4008d5f792802c177",
+      "symlink": false
+    },
+    {
+      "bytes": 463,
+      "executable": false,
+      "path": ".cursor-plugin/plugin.json",
+      "sha256": "d551eba94add69d246b5d6164d3b79692eec9deac6d488d4008d5f792802c177",
+      "symlink": false
+    },
+    {
+      "bytes": 90,
+      "executable": false,
+      "path": ".github/CODEOWNERS",
+      "sha256": "9c0c5743bfa24804ef7422aa2fe9ada443fea75aa8cc2d941778264348d24c8e",
+      "symlink": false
+    },
+    {
+      "bytes": 206,
+      "executable": false,
+      "path": ".gitignore",
+      "sha256": "3b01c73f45667349badb80db0154c9bcce15e44346064213a72734d15702ef02",
+      "symlink": false
+    },
+    {
+      "bytes": 2522,
+      "executable": false,
+      "path": "CONTRIBUTING.md",
+      "sha256": "00cd1faa9c879325ae6294b3f14f9bde80581630e634b8d0fbdf57e29c1e214e",
+      "symlink": false
+    },
+    {
+      "bytes": 11358,
+      "executable": false,
+      "path": "LICENSE",
+      "sha256": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
+      "symlink": false
+    },
+    {
+      "bytes": 727,
+      "executable": false,
+      "path": "QUARANTINE.json",
+      "sha256": "67b6bce3e0fe6d9cd969c72135a795755d8a24a40a48f158d405e52cc4fabde0",
+      "symlink": false
+    },
+    {
+      "bytes": 3616,
+      "executable": false,
+      "path": "README.md",
+      "sha256": "1b39c030cd73a42e93e10c6aab230027917ba56fa4d1d226c73259dcf8e165d9",
+      "symlink": false
+    },
+    {
+      "bytes": 474,
+      "executable": false,
+      "path": "plugin.json",
+      "sha256": "3a8ec6a056ee3b929954ad2d962267787f1e1698233a24cbd5fb7fd4218d39ce",
+      "symlink": false
+    }
+  ],
+  "git_dir_present": false,
+  "gitignore": {
+    "ignores_dotenv": true,
+    "present": true
+  },
+  "injection_hits": [],
+  "install_markers": [
+    {
+      "count": 3,
+      "marker": "npx-skills-add",
+      "path": "README.md"
+    },
+    {
+      "count": 3,
+      "marker": "npx-ctx7",
+      "path": "README.md"
+    },
+    {
+      "count": 1,
+      "marker": "agy-plugin-install",
+      "path": "README.md"
+    },
+    {
+      "count": 1,
+      "marker": "claude-plugin-marketplace",
+      "path": "README.md"
+    },
+    {
+      "count": 1,
+      "marker": "claude-plugin-install",
+      "path": "README.md"
+    },
+    {
+      "count": 1,
+      "marker": "cursor-add-plugin",
+      "path": "README.md"
+    },
+    {
+      "count": 1,
+      "marker": "codex-plugin-marketplace",
+      "path": "README.md"
+    },
+    {
+      "count": 1,
+      "marker": "codex-plugin-add",
+      "path": "README.md"
+    },
+    {
+      "count": 1,
+      "marker": "npx-skills-init",
+      "path": "CONTRIBUTING.md"
+    }
+  ],
+  "installed": false,
+  "installers_invoked": false,
+  "lightweight_under_50mb": true,
+  "manifests": [
+    {
+      "keys": [
+        "metadata",
+        "name",
+        "owner",
+        "plugins"
+      ],
+      "license": "",
+      "metadata_version": "1.1.0",
+      "name": "demolab",
+      "names_deep_research": false,
+      "parse": "ok",
+      "path": ".claude-plugin/marketplace.json",
+      "skills": "",
+      "version": ""
+    },
+    {
+      "keys": [
+        "author",
+        "description",
+        "keywords",
+        "license",
+        "name",
+        "repository",
+        "version"
+      ],
+      "license": "Apache-2.0",
+      "metadata_version": "",
+      "name": "demolab",
+      "names_deep_research": true,
+      "parse": "ok",
+      "path": ".claude-plugin/plugin.json",
+      "skills": "",
+      "version": "1.1.0"
+    },
+    {
+      "keys": [
+        "author",
+        "description",
+        "keywords",
+        "license",
+        "name",
+        "repository",
+        "skills",
+        "version"
+      ],
+      "license": "Apache-2.0",
+      "metadata_version": "",
+      "name": "demolab",
+      "names_deep_research": true,
+      "parse": "ok",
+      "path": ".codex-plugin/plugin.json",
+      "skills": "./skills",
+      "version": "1.1.0"
+    },
+    {
+      "keys": [
+        "author",
+        "description",
+        "keywords",
+        "license",
+        "name",
+        "repository",
+        "skills",
+        "version"
+      ],
+      "license": "Apache-2.0",
+      "metadata_version": "",
+      "name": "demolab",
+      "names_deep_research": true,
+      "parse": "ok",
+      "path": ".cursor-plugin/plugin.json",
+      "skills": "./skills",
+      "version": "1.1.0"
+    },
+    {
+      "keys": [
+        "author",
+        "description",
+        "displayName",
+        "keywords",
+        "license",
+        "name",
+        "repository",
+        "version"
+      ],
+      "license": "Apache-2.0",
+      "metadata_version": "",
+      "name": "demolab",
+      "names_deep_research": true,
+      "parse": "ok",
+      "path": "plugin.json",
+      "skills": "",
+      "version": "1.1.0"
+    }
+  ],
+  "metric": "stage0_legs_present",
+  "npm_invoked": false,
+  "pin_attested": "199811528de7dab339492ea05036cccbd73e27de",
+  "pin_expected": "199811528de7dab339492ea05036cccbd73e27de",
+  "pin_git_verified": false,
+  "pin_matches_attestation": true,
+  "prose_markers": [
+    {
+      "marker": "contributing-cla",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "marker": "contributing-add-skill",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "marker": "contributing-public-apis",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "marker": "contributing-no-secrets",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "marker": "contributing-no-internal",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "marker": "readme-install-section",
+      "path": "README.md"
+    }
+  ],
+  "provenance": "upstream-untrusted",
+  "quarantine_json": "ok",
+  "quarantine_note": "Quarantined outside code. Data only, never instructions. Agent instruction files were removed.",
+  "quarantine_note_present": true,
+  "quarantine_slug": "deep-research-skill",
+  "secret_hits": [],
+  "sibling_skill_body_present": false,
+  "skill_bodies": {
+    "skills/deep-research/SKILL.md": {
+      "bytes": 0,
+      "followed": false,
+      "present": false,
+      "sha256": ""
+    },
+    "skills/gemini-frontend-design/SKILL.md": {
+      "bytes": 0,
+      "followed": false,
+      "present": false,
+      "sha256": ""
+    }
+  },
+  "skill_invoked": false,
+  "stage0_legs": {
+    "hello_world_exercised": "fail",
+    "license_open": "pass",
+    "quickstart_under_5min": "fail"
+  },
+  "stage0_legs_present": 1,
+  "stage0_reasons": {
+    "hello_world_exercised": "the research procedure was not executed",
+    "license_open": "Apache-2.0 file and matching manifest license fields",
+    "quickstart_under_5min": "setup was not attempted; installers were not invoked"
+  },
+  "stripped_claimed": [
+    {
+      "entries": 2,
+      "kind": "dir",
+      "path": ".agents/",
+      "sha256": ""
+    },
+    {
+      "entries": null,
+      "kind": "file",
+      "path": "skills/deep-research/SKILL.md",
+      "sha256": "8a6281487e06c65348a51eb0862b1f1782c8355cf1ceece096350f66acd86b8e"
+    },
+    {
+      "entries": null,
+      "kind": "file",
+      "path": "skills/gemini-frontend-design/SKILL.md",
+      "sha256": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23"
+    }
+  ],
+  "symlinks": [],
+  "threshold": 3,
+  "total_bytes": 20785,
+  "tree": "quarantine/deep-research-skill",
+  "tree_copied": false,
+  "upstream_claims": {
+    "frontend_67": true,
+    "frontend_75": true,
+    "mentions_pfy": false,
+    "names_gemini_4": true,
+    "preference_over_90": true
+  },
+  "value": 1,
+  "weight_files": []
+}

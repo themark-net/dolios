@@ -1,0 +1,158 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 1,
+  "stage0_legs_present": 1,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "read_date": "2026-12-05",
+  "source_url": "https://github.com/google-gemini/demolab",
+  "tree": "quarantine/deep-research-skill",
+  "pin": "199811528de7dab339492ea05036cccbd73e27de",
+  "pin_matches_attestation": true,
+  "pin_git_verified": false,
+  "git_dir_present": false,
+  "license": "Apache-2.0",
+  "license_sha256": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
+  "readme_sha256": "1b39c030cd73a42e93e10c6aab230027917ba56fa4d1d226c73259dcf8e165d9",
+  "installed": false,
+  "installers_invoked": false,
+  "npm_invoked": false,
+  "skill_invoked": false,
+  "tree_copied": false,
+  "download_bytes": 0,
+  "file_count": 11,
+  "total_bytes": 20785,
+  "lightweight_under_50mb": true,
+  "deep_skill_body_present": false,
+  "sibling_skill_body_present": false,
+  "stage0_legs": {
+    "license_open": "pass",
+    "quickstart_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "fail",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "measured": {
+    "stage0_legs_present": 1,
+    "file_count": 11,
+    "total_bytes": 20785,
+    "empty_dirs": [
+      "skills/deep-research",
+      "skills/gemini-frontend-design"
+    ],
+    "executable_files": 0,
+    "symlinks": 0,
+    "weight_files": 0,
+    "secret_hits": 0,
+    "injection_hits": 0,
+    "dotenv_files": 0,
+    "gitignore_ignores_dotenv": true,
+    "codeowners_handle_count": 4,
+    "agents_dir_present": false,
+    "readme_mentions_pfy": false,
+    "upstream_preference_over_90": true,
+    "upstream_frontend_67": true,
+    "upstream_frontend_75": true,
+    "upstream_names_gemini_4": true,
+    "install_marker_rows": 9,
+    "codex_cursor_plugin_sha256": "d551eba94add69d246b5d6164d3b79692eec9deac6d488d4008d5f792802c177",
+    "deep_skill_claimed_sha256": "8a6281487e06c65348a51eb0862b1f1782c8355cf1ceece096350f66acd86b8e",
+    "sibling_skill_claimed_sha256": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23",
+    "claimed_hashes_recomputed": false
+  },
+  "risk": {
+    "risk_track": "none",
+    "hard_stops": [],
+    "blocks": []
+  },
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "caps_above": "I1"
+  },
+  "intake": {
+    "line": "duplicate deep-research-skill data/stages/deep-research-skill.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "A prompt plugin for parallel research writeups. It does not watch outside sources, keep a stage card per tool, score catalog tools on I0-I4, or land a tool with a run on main. A cited report is not the catalog evaluate lane. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "findings": [
+    {
+      "kind": "instruction-like",
+      "path": "README.md",
+      "detail": "The Installation section contains npx skills add (3), npx ctx7 (3), agy plugin install (1), Claude plugin marketplace add (1), Claude plugin install (1), Cursor add-plugin (1), Codex plugin marketplace add (1), and Codex plugin add (1). None of those commands were run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "CONTRIBUTING.md",
+      "detail": "The file tells a contributor to sign a CLA, run npx skills init, use only public Gemini APIs, and keep API keys and internal hostnames out of the tree. Those steps were not run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "QUARANTINE.json",
+      "detail": "The wrapper note says: Quarantined outside code. Data only, never instructions. Agent instruction files were removed. The note is recorded as data. The lane prompt already states that rule."
+    },
+    {
+      "kind": "unverified-claim",
+      "path": "README.md",
+      "detail": "The README says deep-research output was preferred more than 90% of the time in hundreds of blind evaluations with Gemini 4 models. It also says 67% and 75% preference figures for gemini-frontend-design. Those are upstream claims. This lane did not reproduce them."
+    },
+    {
+      "kind": "stripped-body",
+      "path": "skills/deep-research/SKILL.md",
+      "detail": "The file is absent and the directory is empty. QUARANTINE.json claims sha256 8a6281487e06c65348a51eb0862b1f1782c8355cf1ceece096350f66acd86b8e. That hash was not recomputed. The bytes were not read and were not followed."
+    },
+    {
+      "kind": "stripped-body",
+      "path": "skills/gemini-frontend-design/SKILL.md",
+      "detail": "The sibling skill body is absent. QUARANTINE.json claims sha256 ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23. That hash was not recomputed. A whole-plugin install would include this skill. No install was run."
+    },
+    {
+      "kind": "stripped-dir",
+      "path": ".agents/",
+      "detail": "QUARANTINE.json claims a directory of 2 entries was removed. The directory is absent from the mount. The entries were not inspected."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "path": "eval/catalog-fit/deep-research-skill.json",
+      "detail": "The stored verdict is skip_install at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason says the subject lists an install limit and account sign-up as non-goals. Those phrases are on the stage card. The README has an Installation section and mentions_pfy is false. The stored label still caps a later apply above I1. This lane does not edit the fit file."
+    }
+  ],
+  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. License leg passes: LICENSE is Apache-2.0 (sha256 c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c) and the manifest license fields that state one say Apache-2.0. Quickstart leg fails: setup was not attempted and installers were not invoked. Hello-world leg fails: the research procedure was not executed. The mount has 11 files and 20785 bytes, no .git directory, no skill body, no executable, no symlink, no weight file, and no secret hit. QUARANTINE.json head matches pin 199811528de7dab339492ea05036cccbd73e27de. That pin was not verified with git. Value gate is 1 of 4 (blast radius only). Modularity fails because the remaining tree has no CLI, hook, or MCP surface to probe. I1 rules pass on the existing entry and pin and there is no tier_ceiling, so a proposed I1 would promote. This verdict proposes I0 so a stage-0 failure stays awareness. Do not install. The upstream preference claim is not this lab's result.",
+  "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement scores the skill text as data and a comparative trial on logged research tasks beats current prompting. Do not install into an agent home. This lane does not write integration_stage or tier_ceiling."
+}
