@@ -20,6 +20,7 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,6 +106,7 @@ class CageArgvTest(unittest.TestCase):
         deny = argv[argv.index("--disallowed-tools") + 1].split(",")
         self.assertIn("get_task_output", deny)
         self.assertIn("kill_task", deny)
+        self.assertIn("wait_tasks", deny)
         self.assertIn("task", deny)
         allows = [argv[i + 1] for i, a in enumerate(argv) if a == "--allow"]
         self.assertEqual(allows, list(dict.fromkeys(allows)))
@@ -126,6 +128,23 @@ class CageArgvTest(unittest.TestCase):
         self.assertNotIn("Write", allows)
         self.assertIn("Read", allows)
 
+    def _cli_print(self, kind: str):
+        """In-process --print so monkeypatched constants are visible.
+
+        --print never starts podman. A refused run must exit 2 and print no argv JSON.
+        """
+        argv = ["grok", "--kind", kind, "--wt", str(self.wt), "--prompt", str(self.prompt),
+                "--grok", str(PROBE), "--print"]
+        buf_out = __import__("io").StringIO()
+        buf_err = __import__("io").StringIO()
+        old_out, old_err = sys.stdout, sys.stderr
+        try:
+            sys.stdout, sys.stderr = buf_out, buf_err
+            rc = lane_cage.main(argv)
+        finally:
+            sys.stdout, sys.stderr = old_out, old_err
+        return rc, buf_out.getvalue(), buf_err.getvalue()
+
     def test_unknown_tool_name_fails_loudly(self):
         with self.assertRaises(lane_cage.CageError) as cm:
             lane_cage.checked_tool_ids(["read_file", "run_terminal_command"], what="--tools")
@@ -135,18 +154,51 @@ class CageArgvTest(unittest.TestCase):
         with self.assertRaises(lane_cage.CageError) as cm:
             lane_cage.checked_tool_ids(["read_file", "not_a_real_tool"], what="--tools")
         self.assertIn("not_a_real_tool", str(cm.exception))
-        saved = lane_cage.KIND_TOOLS["eval"]
-        try:
-            lane_cage.KIND_TOOLS["eval"] = saved + ("run_terminal_command",)
-            with self.assertRaises(lane_cage.CageError) as cm:
-                lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
-            self.assertIn("run_terminal_command", str(cm.exception))
-            lane_cage.KIND_TOOLS["eval"] = saved + ("invented_tool",)
-            with self.assertRaises(lane_cage.CageError) as cm:
-                lane_cage.grok_args("eval", "grok", self.wt, self.prompt, 8)
-            self.assertIn("invented_tool", str(cm.exception))
-        finally:
-            lane_cage.KIND_TOOLS["eval"] = saved
+        with self.assertRaises(lane_cage.CageError) as cm:
+            lane_cage.checked_tool_ids([], what="--tools")
+        self.assertIn("empty", str(cm.exception))
+
+        # Patch the source tuples themselves (the old KIND_TOOLS-only
+        # mutation missed typos written into SHELL_TOOLS / READ_EDIT_TOOLS).
+        cases = [
+            ("SHELL_TOOLS", ("Bash",), "eval", "Bash"),
+            ("SHELL_TOOLS", ("Execute",), "eval", "Execute"),
+            ("SHELL_TOOLS", ("run_terminal_cmd ",), "eval", "run_terminal_cmd "),
+            ("READ_EDIT_TOOLS", tuple(
+                ("Grep" if t == "grep" else t) for t in lane_cage.READ_EDIT_TOOLS
+            ), "supersede", "Grep"),
+            ("EDIT_TOOLS", lane_cage.EDIT_TOOLS + ("Execute",), "eval", "Execute"),
+            ("SHELL_TOOLS", ("run_terminal_cmd", "run_terminal_cmd"), "eval", "duplicate"),
+            ("READ_EDIT_TOOLS", (), "supersede", "empty"),
+        ]
+        for attr, value, kind, needle in cases:
+            with self.subTest(attr=attr, value=value, kind=kind):
+                with patch.object(lane_cage, attr, value):
+                    with self.assertRaises(lane_cage.CageError) as cm:
+                        lane_cage.grok_args(kind, "grok", self.wt, self.prompt, 8)
+                    self.assertIn(needle, str(cm.exception))
+                    rc, out, err = self._cli_print(kind)
+                    self.assertEqual(rc, 2, err)
+                    self.assertNotIn('"argv"', out)
+                    self.assertIn(needle, err)
+
+    def test_permission_mode_is_an_allowlist(self):
+        env = dict(os.environ, PFY_LANE_PERMISSION_MODE="dontAsk")
+        r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt), "--prompt",
+                            str(self.prompt), "--grok", str(PROBE), "--print"], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout)["argv"][json.loads(r.stdout)["argv"].index("--permission-mode") + 1],
+                         "dontAsk")
+        for bad in ("bypassPermissions", "BypassPermissions", "bypasspermissions",
+                    "yolo", "acceptEdits", "always-approve", "dangerously-skip-permissions",
+                    "default", "", "dontAsk ", " dontAsk"):
+            with self.subTest(mode=bad):
+                env = dict(os.environ, PFY_LANE_PERMISSION_MODE=bad)
+                r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt),
+                                    "--prompt", str(self.prompt), "--grok", str(PROBE), "--print"],
+                                   capture_output=True, text=True, env=env)
+                self.assertEqual(r.returncode, 2, (bad, r.stdout, r.stderr))
+                self.assertNotIn('"argv"', r.stdout)
 
     def test_bypass_permission_mode_is_refused(self):
         env = dict(os.environ, PFY_LANE_PERMISSION_MODE="bypassPermissions")

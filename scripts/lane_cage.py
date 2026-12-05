@@ -22,8 +22,13 @@ text, so it runs as if that text were hostile:
   the documented permission prefixes (Bash, Read, Edit, Write, Grep, Glob)
   that apply only inside this sandbox, a denylist for everything else, web
   search off for eval, integrate and build lanes, no subagents, no plan
-  mode. An unknown --tools name fails closed instead of being dropped.
-  --allow Bash pre-approves shell in the cage; it is not host-wide yolo.
+  mode. An unknown, empty, duplicate, or misspelt --tools name fails closed
+  against an independent list of official IDs, not against these tuples.
+  --allow Bash pre-approves every shell command only inside this cage
+  (rootless podman, network=none, x.ai/grok.com egress, worktree-only
+  writes); it is not host-wide yolo and must not be used if the cage is
+  bypassed. todo_write has no documented --allow prefix, so under dontAsk
+  it may still be refused if grok gates it.
 
   lane_cage.py grok --kind eval --wt WT --prompt FILE [--grok BIN] [--max-turns N]
   lane_cage.py exec --wt WT -- CMD...      # driver checks that run lane code: no network
@@ -71,9 +76,9 @@ EDIT_TOOLS = ("read_file", "grep", "list_dir", "search_replace", "write", "todo_
 SHELL_TOOLS = ("run_terminal_cmd",)
 READ_EDIT_TOOLS = ("read_file", "grep", "list_dir", "search_replace", "todo_write",
                    "hashline_read", "hashline_grep", "hashline_edit")
-ALWAYS_DENY = ("task", "get_task_output", "kill_task", "enter_plan_mode", "exit_plan_mode", "monitor",
-               "scheduler_create", "scheduler_delete", "scheduler_list", "image_gen", "image_edit",
-               "image_to_video", "reference_to_video", "ask_user_question", "send_feedback",
+ALWAYS_DENY = ("task", "get_task_output", "wait_tasks", "kill_task", "enter_plan_mode", "exit_plan_mode",
+               "monitor", "scheduler_create", "scheduler_delete", "scheduler_list", "image_gen",
+               "image_edit", "image_to_video", "reference_to_video", "ask_user_question", "send_feedback",
                "search_tool", "use_tool", "Agent", "update_goal")
 KIND_TOOLS = {
     "eval": EDIT_TOOLS + SHELL_TOOLS,
@@ -84,16 +89,68 @@ KIND_TOOLS = {
 }
 WEB_KINDS = frozenset({"supersede"})
 
-# Display names must never be passed to --tools. checked_tool_ids fails closed.
+# Display names and daemon-route aliases must never be passed to --tools.
+# They are not official IDs and must not appear in KNOWN_TOOL_IDS.
 DISPLAY_TOOL_NAMES = frozenset({
     "run_terminal_command",
     "get_command_or_subagent_output",
     "kill_command_or_subagent",
     "spawn_subagent",
     "wait_commands_or_subagents",
+    "Bash",
+    "Execute",
+    "Shell",
+    "Grep",
+    "Write",
+    "Read",
+    "Glob",
+    "Edit",
 })
-# IDs this module may put on --tools / --disallowed-tools.
-KNOWN_TOOL_IDS = frozenset(EDIT_TOOLS + READ_EDIT_TOOLS + SHELL_TOOLS + ALWAYS_DENY)
+
+# Official grok 1.0.89 internal IDs from user-guide 14-headless-mode.md.
+# This is an independent literal, not derived from EDIT_TOOLS / SHELL_TOOLS
+# / READ_EDIT_TOOLS / ALWAYS_DENY, so a typo or display name written into
+# those tuples is not automatically treated as known.
+KNOWN_TOOL_IDS = frozenset({
+    "read_file",
+    "hashline_read",
+    "grep",
+    "hashline_grep",
+    "list_dir",
+    "search_replace",
+    "hashline_edit",
+    "write",
+    "todo_write",
+    "run_terminal_cmd",
+    "task",
+    "get_task_output",
+    "wait_tasks",
+    "kill_task",
+    "enter_plan_mode",
+    "exit_plan_mode",
+    "monitor",
+    "scheduler_create",
+    "scheduler_delete",
+    "scheduler_list",
+    "image_gen",
+    "image_edit",
+    "image_to_video",
+    "reference_to_video",
+    "ask_user_question",
+    "send_feedback",
+    "search_tool",
+    "use_tool",
+    "Agent",
+    "update_goal",
+    "web_search",
+    "web_fetch",
+    "lsp",
+    "workflow",
+})
+
+# Only dontAsk is accepted on the argv. 'default' is the throwaway
+# GROK_HOME ui fallback and is not passed through --permission-mode.
+ALLOWED_PERMISSION_MODES = frozenset({"dontAsk"})
 
 # --allow uses permission prefixes from 22-permissions-and-safety.md, not
 # --tools IDs. A rule naming an unrecognized tool is skipped with a warning,
@@ -1110,21 +1167,57 @@ def finalize_git_store(store: GitStore, *, cage_ok: bool = True) -> None:
             raise GitStoreError(f"failed to rebuild the host index: {r.stderr.strip()}")
 
 
-def checked_tool_ids(names: list[str] | tuple[str, ...], *, what: str) -> list[str]:
-    """Reject unknown or display-name --tools entries instead of dropping them.
+def checked_tool_ids(names: list[str] | tuple[str, ...], *, what: str,
+                     allow_empty: bool = False) -> list[str]:
+    """Reject unknown, empty, duplicate, or misspelt --tools entries.
 
-    grok 1.0.89 keeps the full toolset when a --tools allowlist has an
-    unmappable name, so a typo or a display name must fail here.
+    The allowlist is KNOWN_TOOL_IDS, an independent literal of official
+    grok 1.0.89 IDs, not the EDIT_TOOLS / SHELL_TOOLS / ALWAYS_DENY tuples.
+    A typo such as Grep, a display name, or a trailing space is refused.
+    grok keeps the full toolset when a --tools allowlist is empty or has
+    an unmappable name, so those cases must fail here.
     """
-    bad = [n for n in names if n not in KNOWN_TOOL_IDS]
+    items = list(names)
+    if not items and not allow_empty:
+        raise CageError(
+            f"empty grok {what} list is refused (an empty --tools allowlist keeps every tool)")
+    seen: set[str] = set()
+    dups: list[str] = []
+    bad: list[str] = []
+    for n in items:
+        if n in seen:
+            dups.append(n)
+        seen.add(n)
+        if n not in KNOWN_TOOL_IDS:
+            bad.append(n)
+    if dups:
+        raise CageError(f"duplicate grok {what} id(s): {', '.join(dups)}")
     if not bad:
-        return list(names)
-    display = [n for n in bad if n in DISPLAY_TOOL_NAMES]
+        return items
+    display = [n for n in bad if n in DISPLAY_TOOL_NAMES or n.strip() in DISPLAY_TOOL_NAMES]
     hint = ""
     if display:
-        hint = (" those are grok display names, not --tools IDs; "
-                "use run_terminal_cmd, get_task_output, kill_task, task, wait_tasks")
-    raise CageError(f"unknown grok {what} id(s): {', '.join(bad)}.{hint}")
+        hint = (" those are grok display names or aliases, not --tools IDs; "
+                "use official IDs such as run_terminal_cmd, get_task_output, "
+                "kill_task, task, wait_tasks")
+    raise CageError(f"unknown grok {what} id(s): {', '.join(repr(n) for n in bad)}.{hint}")
+
+
+def validate_tool_constants() -> None:
+    """Check the source tuples themselves, not a precomputed KIND_TOOLS snapshot."""
+    checked_tool_ids(EDIT_TOOLS, what="EDIT_TOOLS")
+    checked_tool_ids(SHELL_TOOLS, what="SHELL_TOOLS", allow_empty=True)
+    checked_tool_ids(READ_EDIT_TOOLS, what="READ_EDIT_TOOLS")
+    checked_tool_ids(ALWAYS_DENY, what="ALWAYS_DENY")
+
+
+def tools_for_kind(kind: str) -> tuple[str, ...]:
+    """Compose the allowlist from the live module tuples (picks up test patches)."""
+    if kind == "supersede":
+        return tuple(READ_EDIT_TOOLS)
+    if kind in KIND_TOOLS:
+        return tuple(EDIT_TOOLS) + tuple(SHELL_TOOLS)
+    raise CageError(f"unknown lane kind: {kind}")
 
 
 def allow_rules_for(tools: list[str]) -> list[str]:
@@ -1140,16 +1233,19 @@ def allow_rules_for(tools: list[str]) -> list[str]:
 
 
 def grok_args(kind: str, grok: str, wt: Path, prompt: Path, max_turns: int) -> list[str]:
-    tools = checked_tool_ids(KIND_TOOLS[kind], what="--tools")
+    validate_tool_constants()
+    tools = checked_tool_ids(tools_for_kind(kind), what="--tools")
     deny = checked_tool_ids([t for t in ALWAYS_DENY if t not in tools], what="--disallowed-tools")
     if kind == "supersede":
         deny = checked_tool_ids(
-            deny + [t for t in SHELL_TOOLS + ("write",) if t not in tools and t not in deny],
+            deny + [t for t in tuple(SHELL_TOOLS) + ("write",) if t not in tools and t not in deny],
             what="--disallowed-tools",
         )
     mode = os.environ.get("PFY_LANE_PERMISSION_MODE", "dontAsk")
-    if mode in ("bypassPermissions",):
-        raise CageError("PFY_LANE_PERMISSION_MODE=bypassPermissions is auto-approve; refused")
+    if mode not in ALLOWED_PERMISSION_MODES:
+        raise CageError(
+            f"PFY_LANE_PERMISSION_MODE={mode!r} is not allowed; "
+            f"use one of {', '.join(sorted(ALLOWED_PERMISSION_MODES))}")
     argv = [grok, "--cwd", str(wt), "--output-format", "plain", "--prompt-file", str(prompt),
             "--max-turns", str(max_turns), "--permission-mode", mode,
             "--tools", ",".join(tools), "--disallowed-tools", ",".join(deny),
@@ -1283,7 +1379,7 @@ def cmd_grok(args) -> int:
             proxy = EgressProxy(cage / "sock" / "egress.sock", allow, egress_log)
             proxy.start()
             print(f"lane-cage: kind={args.kind} image={meta['image']} network=none egress={','.join(allow)} "
-                  f"credential={meta['credential']} tools={','.join(KIND_TOOLS[args.kind])}", file=sys.stderr)
+                  f"credential={meta['credential']} tools={','.join(tools_for_kind(args.kind))}", file=sys.stderr)
             try:
                 rc = subprocess.run(argv, timeout=args.timeout).returncode
             except subprocess.TimeoutExpired:
