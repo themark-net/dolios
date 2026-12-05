@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly defines 'install outside $PFY_TMP' and 'integrations install into real agent homes' as non-goals. It operates within a temporary scope ($PFY_TMP) for evaluation/trial purposes without persisting changes to the local-first catalog or agent configurations. Since it does not fill a persistent stage gap in the local-first track and is confined to a trial lane, it should skip install.",
+  "slug": "ai-session-search",
+  "verdict": "skip_install"
+}

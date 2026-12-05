@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $PFY_TMP' and 'brain init in this repo' as non-goals. It is designed for trial in a scratch environment ($PFY_TMP) rather than integration into the Deanery catalog. A safe default (standard Markdown files) exists without installing the tool.",
+  "slug": "brain-md",
+  "verdict": "skip_install"
+}
