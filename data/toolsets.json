@@ -239,6 +239,7 @@
           {"name": "one-shot", "from": "bootstrap/grok-cli/skills/one-shot"},
           {"name": "open-questions", "from": "bootstrap/grok-cli/skills/open-questions"},
           {"name": "prefer-behavior-and-fail-recover-tests", "from": "bootstrap/grok-cli/skills/prefer-behavior-and-fail-recover-tests"},
+          {"name": "tests-in-main-evals-in-ops", "from": "bootstrap/grok-cli/skills/tests-in-main-evals-in-ops"},
           {"name": "ui-is-the-app-design-in-loop", "from": "bootstrap/grok-cli/skills/ui-is-the-app-design-in-loop"},
           {"name": "worker-monitor", "from": "bootstrap/grok-cli/skills/worker-monitor"}
         ],
