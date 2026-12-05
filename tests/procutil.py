@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import pwd
 import tempfile
 import time
 from pathlib import Path
@@ -29,16 +28,20 @@ def private_tmp(case, prefix: str) -> Path:
     Under one-process `unittest discover`, another module can leave TMPDIR, tempfile.tempdir or HOME
     pointing inside a worktree. That makes the quarantine's own refusals (destination inside a git
     worktree or the current directory, root under a system dir) fire on a perfectly good test root.
-    So: no TMPDIR, the default temp dir, the account's real HOME, and no exported quarantine dir, all
-    restored at cleanup. The dir itself is removed at cleanup (prefetched trees are read-only).
+    So: no TMPDIR, the default temp dir, a fake HOME under the temp dir, and no exported quarantine
+    dir, all restored at cleanup. The dir itself is removed at cleanup (prefetched trees are read-only).
     """
-    for p in (patch.dict(os.environ, {"HOME": pwd.getpwuid(os.getuid()).pw_dir}),
-              patch.object(tempfile, "tempdir", None)):
-        p.start()
-        case.addCleanup(p.stop)
     for var in ("TMPDIR", "PFY_QUARANTINE_DIR"):
         os.environ.pop(var, None)
+    p_tmp = patch.object(tempfile, "tempdir", None)
+    p_tmp.start()
+    case.addCleanup(p_tmp.stop)
     td = Path(tempfile.mkdtemp(prefix=prefix, dir="/tmp"))
+    home = td / "fake-home"
+    home.mkdir()
+    p_home = patch.dict(os.environ, {"HOME": str(home)})
+    p_home.start()
+    case.addCleanup(p_home.stop)
     case.addCleanup(rm_tree, td)
     return td
 

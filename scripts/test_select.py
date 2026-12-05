@@ -52,16 +52,24 @@ PER_TOOL_ARTIFACTS = {
     "receipt.json",
 }
 STRUCTURAL_SKIP_PREFIXES = ("tests/",)
-# Everything a lane writes for one tool lives under eval/evals/<slug>/ or
-# eval/integrate/<slug>/ (verdict, receipts, probes, fixtures, results). Those
-# basenames (probe.py, results.json, fixtures/*.toml) repeat across tools, so a
-# basename match would pull in every other tool's tests, and an unnamed fixture
-# forced mode full. Only a test that names the full path is selected; an
-# artifact nobody names stays structural.
+# Data and record files a lane writes for one tool live under
+# eval/evals/<slug>/ or eval/integrate/<slug>/ (VERDICT.json, receipt.json,
+# results.json, trace.json, *.md, *.log, *.txt, fixtures/*.toml|json|yaml).
+# Those basenames repeat across tools, so a basename match would pull in
+# every other tool's tests, and an unnamed fixture forced mode full. Only a
+# test that names the full path is selected; an unnamed record stays
+# structural. Runnable files (.py, .sh, other executables) and unknown
+# types keep the ordinary selection rules.
 PER_TOOL_DIR_PREFIXES = ("eval/evals/", "eval/integrate/")
+PER_TOOL_DATA_SUFFIXES = {
+    ".json", ".jsonl", ".md", ".log", ".txt", ".toml", ".yaml", ".yml", ".csv",
+}
 
 
-def is_per_tool_artifact(rel: str) -> bool:
+def is_per_tool_data(rel: str) -> bool:
+    suffix = Path(rel).suffix.lower()
+    if suffix not in PER_TOOL_DATA_SUFFIXES:
+        return False
     for prefix in PER_TOOL_DIR_PREFIXES:
         if rel.startswith(prefix):
             rest = rel[len(prefix):].split("/")
@@ -446,7 +454,7 @@ def select(root: Path, changes: list[dict[str, str]], config: dict, graph: Graph
             force.append(f"unmerged: {rel}")
             structural_only = False
             continue
-        if is_per_tool_artifact(rel):
+        if is_per_tool_data(rel):
             refs = full_path_refs(rel, graph.sources)
             if refs:
                 structural_only = False
