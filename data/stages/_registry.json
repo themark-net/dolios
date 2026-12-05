@@ -3,6 +3,6 @@
   "policy": "docs/ops/integration-stages.md",
   "default_stage": "I1",
   "probe_path": "tools/_probe/",
-  "coverage": "163 tools registered",
+  "coverage": "177 tools registered",
   "handoff": "data/catalog_stage_handoff.json"
 }

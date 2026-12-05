@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 163 tools registered.
+Coverage: 177 tools registered.
 
-Cards: 163. I2+: 23.
+Cards: 177. I2+: 23.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 71 |
+| I0 | 85 |
 | I1 | 69 |
 | I2 | 3 |
 | I3 | 20 |
@@ -23,7 +23,7 @@ Cards: 163. I2+: 23.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 58 |
+| awareness | 72 |
 | awareness_fit_gate_failed | 1 |
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
@@ -62,7 +62,7 @@ Cards: 163. I2+: 23.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 30 |
+| tier_ceiling | 44 |
 
 ## Tools
 
@@ -116,9 +116,12 @@ Cards: 163. I2+: 23.
 | Commit Check | I0 | awareness |
 | CompozyOS | I0 | awareness |
 | Continue.dev | I1 | catalog_default |
+| Council of High Intelligence | I0 | awareness |
 | decision-cascade | I0 | awareness |
+| Deep Research skill | I0 | awareness |
 | DeepSeek-V4.1-Flash-1017 GGUF | I0 | awareness_fit_gate_failed |
 | destructive_command_guard | I3 | adhoc_probe |
+| drawio-skill | I0 | awareness |
 | dsh-superagent | I0 | design_reference |
 | DSPy | I1 | catalog_default |
 | Elephant-Goldfish Model | I1 | staged_eval |
@@ -145,8 +148,10 @@ Cards: 163. I2+: 23.
 | Hermes Agent (feedback loops) | I1 | catalog_default |
 | Hermes Teammates | I0 | blocked_on_hermes_wiring |
 | HiRoute | I3 | adhoc_probe |
+| Hyper-Extract | I0 | awareness |
 | Hyperframes | I1 | catalog_default |
 | imcodes | I0 | awareness |
+| Inkling 2 Mini | I0 | awareness |
 | Jamon Holmgren agentic setup | I1 | catalog_default |
 | jcode | I1 | (missing) |
 | JevAgentHarness | I1 | staged_evaluation |
@@ -165,6 +170,7 @@ Cards: 163. I2+: 23.
 | LiveKit | I0 | ref_only |
 | llama.cpp (server mode) | I1 | catalog_default |
 | llama.cpp ngram-mod | I3 | speed_probe |
+| llamafile | I0 | awareness |
 | llm-router | I0 | awareness |
 | LocalHarness | I1 | staged_evaluation |
 | LoopForge | I0 | awareness |
@@ -172,6 +178,7 @@ Cards: 163. I2+: 23.
 | marketing-skills (marketing-council) | I1 | catalog_default |
 | mattpocock/skills | I1 | catalog_default |
 | MCO | I1 | staged_evaluation |
+| MegaMemory | I0 | awareness |
 | MemPalace | I1 | staged_evaluation |
 | Memvid | I1 | catalog_default |
 | Miniforge | I0 | awareness |
@@ -183,8 +190,10 @@ Cards: 163. I2+: 23.
 | Multica | I1 | reference |
 | Muxin | I0 | awareness |
 | Mycelium | I0 | awareness |
+| nano-onto | I0 | awareness |
 | neatroots | I3 | ad_hoc_probe |
 | Neuronto ARD Registry | I1 | (missing) |
+| Nightshift | I0 | awareness |
 | odai | I0 | design_reference |
 | Ollama | I3 | host_runtime |
 | Open Steps | I0 | awareness |
@@ -196,12 +205,16 @@ Cards: 163. I2+: 23.
 | OpenKB | I0 | awareness |
 | OpenLore | I1 | staged_evaluation |
 | OpenQodex | I1 | staged_eval |
+| OpenShell | I0 | awareness |
 | Overtime | I0 | awareness |
 | Pi-Harness | I0 | awareness |
 | Pipecat | I0 | ref_only |
 | ponytail (skills pack) | I1 | catalog_default |
 | project-process bootstrap | I3 | first_party |
 | QWED | I0 | awareness |
+| Qwen3.8-27B OpenCode LoRA | I0 | awareness |
+| Qwen3.8-27B pi and Hermes LoRA | I0 | awareness |
+| Qwen4-35B-A3B | I0 | awareness |
 | Reasonix | I0 | awareness |
 | repository-harness | I0 | awareness |
 | repowise | I3 | smoke_path |
@@ -225,6 +238,7 @@ Cards: 163. I2+: 23.
 | SysKnife | I0 | awareness |
 | taste-skill | I3 | ad_hoc_probe |
 | TeaQL Agent Kit | I0 | awareness |
+| Ternary Bonsai 2.5 27B | I0 | awareness |
 | Thermite | I0 | awareness |
 | Tracekit | I0 | awareness |
 | trailofbits-skills | I0 | awareness |
