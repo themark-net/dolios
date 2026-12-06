@@ -1477,10 +1477,11 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     stored = [by_slug[key] for key in sorted(by_slug)]
     if state is not None:
         try:
+            # Last gate before the committed file: free text cannot pass.
             report = {
                 "week": week,
-                "results": stored,
-                "slugs": slug_state,
+                "results": [_coerce_prior_result(row) for row in stored],
+                "slugs": {key: _coerce_prior_slug(value) for key, value in slug_state.items()},
                 "outage": outage_n,
                 "outage_runs": outage_runs,
             }

@@ -324,6 +324,33 @@ class ProbeGuardTest(unittest.TestCase):
             card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
 
+    def test_outage_reason_cannot_publish_free_text(self):
+        marker = "FAKEMARKER_OUTAGE_0123456789"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            probe = root / "scripts" / "i3_probes.py"
+            probe.parent.mkdir(parents=True)
+            probe.write_text(
+                "import sys\n"
+                "if __name__ == '__main__':\n"
+                "    sys.stderr.write('docker-cli error: down\\n')\n"
+                "    raise SystemExit(1)\n",
+                encoding="utf-8",
+            )
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "checks": {"drop": {"argv": ["python3", "scripts/i3_probes.py", "drop"], "cage": False}},
+            }), encoding="utf-8")
+            _stage(root, "drop")
+            state = root / "state"
+            with mock.patch.object(recheck, "_outage_code", return_value=marker):
+                recheck.recheck(root, state, False, NOW)
+            text = (state / "i3-recheck.json").read_text(encoding="utf-8")
+            self.assertNotIn(marker, text)
+            report = json.loads(text)
+            _assert_codes(self, report)
+
     def test_shell_env_off_spellings(self):
         text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
         start = text.index("env_off() {")
