@@ -25,7 +25,9 @@ are never started. No state dir means inspect only. A proxy that lost
 agent-cage_external is detect-only. The reason includes
 `docker network connect agent-cage_external agent-cage-proxy`.
 The egress check is a read-only `docker exec` of wget/curl to example.com
-as the default user (no `-u root`).
+as the default user (no `-u root`). A success is cached for one hour in
+`$STATE/cage-proxy-egress.stamp`. A directory, a future stamp, or any
+text other than `ok` is not a cache, and a failure is never cached.
 The usual cause is host port 127.0.0.1:9090 already bound, so compose
 never reattached the network and egress fails with "Network is unreachable"
 or HTTP 502. That compose change is outside this repo.
@@ -60,6 +62,8 @@ ALLOW_RECOVER = (AGENT, MCP_HOST)
 RECOVER_WINDOW_S = 6 * 3600
 STAMP_SKEW_S = 120
 STAMP_NAME = "cage-auto-recover.stamp"
+EGRESS_WINDOW_S = 3600
+EGRESS_STAMP = "cage-proxy-egress.stamp"
 _OFF_VALUES = {"0", "false", "no", "off"}
 
 
@@ -192,6 +196,53 @@ def _touch_stamp(state: Path) -> str:
     return ""
 
 
+def _egress_fresh(state: Path, now: float | None = None) -> bool:
+    """True only for a regular `ok` stamp inside the hour. A bad stamp is not cached."""
+    stamp = state / EGRESS_STAMP
+    current = time.time() if now is None else now
+    try:
+        info = os.lstat(stamp)
+    except OSError:
+        return False
+    if not stat.S_ISREG(info.st_mode):
+        return False
+    if info.st_mtime > current + STAMP_SKEW_S:
+        return False
+    if current - info.st_mtime >= EGRESS_WINDOW_S:
+        return False
+    try:
+        text = stamp.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    return text.strip() == "ok"
+
+
+def _remember_egress(state: Path) -> None:
+    """Record a successful egress check. A directory stamp is left in place."""
+    stamp = state / EGRESS_STAMP
+    try:
+        state.mkdir(parents=True, exist_ok=True)
+        try:
+            info = os.lstat(stamp)
+        except FileNotFoundError:
+            info = None
+        if info is not None and not stat.S_ISREG(info.st_mode):
+            return
+        stamp.write_text("ok\n", encoding="utf-8")
+    except OSError:
+        return
+
+
+def _upstream_unreachable_cached(state: Path | None) -> bool:
+    """Run the egress exec unless a fresh success is cached. Failures are not stored."""
+    if state is not None and _egress_fresh(state):
+        return False
+    unreachable = _upstream_unreachable()
+    if state is not None and not unreachable:
+        _remember_egress(state)
+    return unreachable
+
+
 def inspect_cage(state: Path | None = None) -> tuple[int, str]:
     """Return (0, 'ok') or (1, reason). Starts only the allowlist, and only with a state dir.
 
@@ -244,7 +295,7 @@ def inspect_cage(state: Path | None = None) -> tuple[int, str]:
                 f"{PROXY} has no {EXTERNAL} network; "
                 f"docker network connect {EXTERNAL} {PROXY}"
             )
-        if _upstream_unreachable():
+        if _upstream_unreachable_cached(state):
             reasons.append(f"{PROXY} upstream unreachable")
     # A docker-cli error plus a not-running line is fine. Dedup, keep order.
     seen: list[str] = []

@@ -752,6 +752,122 @@ class CageRowDerivationTest(unittest.TestCase):
         self.assertTrue(touched)
 
 
+def _egress_docker(directory: Path, log: Path) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    binary = directory / "docker"
+    binary.write_text(
+        "#!" + sys.executable + "\n"
+        + textwrap.dedent(f"""\
+            import os, sys
+            from pathlib import Path
+            path = Path({str(log)!r})
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(" ".join(sys.argv[1:]) + "\\n")
+            args = sys.argv[1:]
+            if args[:1] == ["exec"]:
+                if os.environ.get("EGRESS_FAIL") == "1":
+                    sys.stderr.write("Network is unreachable\\n")
+                    raise SystemExit(1)
+                raise SystemExit(0)
+            if len(args) >= 3 and args[0] == "inspect" and "Network" in args[2]:
+                sys.stdout.write('{{"agent-cage_external": {{}}}}\\n')
+                raise SystemExit(0)
+            if args[:1] == ["inspect"]:
+                sys.stdout.write("running\\n")
+                raise SystemExit(0)
+            raise SystemExit(0)
+        """),
+        encoding="utf-8",
+    )
+    binary.chmod(0o755)
+    return binary
+
+
+def _exec_lines(log: Path) -> int:
+    if not log.is_file():
+        return 0
+    return sum(1 for line in log.read_text(encoding="utf-8").splitlines() if line.startswith("exec "))
+
+
+class ProxyEgressCacheTest(unittest.TestCase):
+    def _bind(self, binary: Path):
+        self._saved = {
+            "PFY_DOCKER_BIN": os.environ.get("PFY_DOCKER_BIN"),
+            "PFY_CAGE_AUTO_RECOVER": os.environ.get("PFY_CAGE_AUTO_RECOVER"),
+            "EGRESS_FAIL": os.environ.get("EGRESS_FAIL"),
+        }
+        os.environ["PFY_DOCKER_BIN"] = str(binary)
+        os.environ["PFY_CAGE_AUTO_RECOVER"] = "0"
+        os.environ.pop("EGRESS_FAIL", None)
+
+    def _unbind(self):
+        for key, value in self._saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+    def test_success_is_cached_for_one_hour_and_not_without_a_state_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "docker.log"
+            binary = _egress_docker(root / "bin", log)
+            state = root / "state"
+            self._bind(binary)
+            try:
+                for _ in range(3):
+                    code, reason = cage.inspect_cage(state)
+                    self.assertEqual((code, reason), (0, "ok"), reason)
+                self.assertEqual(_exec_lines(log), 1)
+                stamp = state / cage.EGRESS_STAMP
+                self.assertEqual(stamp.read_text(encoding="utf-8").strip(), "ok")
+                aged = time.time() - 61 * 60
+                os.utime(stamp, (aged, aged))
+                code, reason = cage.inspect_cage(state)
+                self.assertEqual((code, reason), (0, "ok"), reason)
+                self.assertEqual(_exec_lines(log), 2)
+                log.write_text("", encoding="utf-8")
+                self.assertEqual(cage.inspect_cage(None), (0, "ok"))
+                self.assertEqual(cage.inspect_cage(None), (0, "ok"))
+                self.assertEqual(_exec_lines(log), 2)
+            finally:
+                self._unbind()
+
+    def test_failure_and_bad_stamps_are_not_a_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "docker.log"
+            binary = _egress_docker(root / "bin", log)
+            state = root / "state"
+            self._bind(binary)
+            try:
+                os.environ["EGRESS_FAIL"] = "1"
+                first = cage.inspect_cage(state)
+                second = cage.inspect_cage(state)
+                self.assertIn("upstream unreachable", first[1])
+                self.assertIn("upstream unreachable", second[1])
+                self.assertEqual(_exec_lines(log), 2)
+                stamp = state / cage.EGRESS_STAMP
+                self.assertFalse(stamp.is_file())
+                os.environ.pop("EGRESS_FAIL", None)
+                log.write_text("", encoding="utf-8")
+                state.mkdir(parents=True, exist_ok=True)
+                stamp.mkdir()
+                self.assertEqual(cage.inspect_cage(state)[0], 0)
+                self.assertEqual(cage.inspect_cage(state)[0], 0)
+                self.assertEqual(_exec_lines(log), 2)
+                log.write_text("", encoding="utf-8")
+                stamp.rmdir()
+                stamp.write_text("nope\n", encoding="utf-8")
+                future = time.time() + 3600
+                os.utime(stamp, (future, future))
+                self.assertEqual(cage.inspect_cage(state)[0], 0)
+                self.assertEqual(_exec_lines(log), 1)
+            finally:
+                self._unbind()
+
+
 class DockerExecAllowlistTest(unittest.TestCase):
     def test_refused_exec_shapes_never_invoke_docker(self):
         self.assertGreaterEqual(len(REFUSED_DOCKER), 25)
