@@ -552,6 +552,25 @@ class PathGuardTest(unittest.TestCase):
             )
             self.assertEqual(still.returncode, 0)
 
+    def test_commit_allowlist_parks_a_scripts_symlink(self):
+        for name, target in (
+            ("x", "/etc/hostname"),
+            ("xdir", "/tmp"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                r = self.repo(Path(tmp))
+                (r / "scripts").mkdir()
+                os.symlink(target, r / "scripts" / name)
+                head = git(r, "rev-parse", "HEAD")
+                parked = self.run_commit(r)
+                self.assertEqual(parked.returncode, 3, parked.stdout + parked.stderr)
+                self.assertIn("symlink", parked.stdout)
+                self.assertEqual(git(r, "rev-parse", "HEAD"), head)
+                listed = subprocess.run(
+                    ["git", "ls-files", "-z"], cwd=r, capture_output=True, check=True,
+                ).stdout
+                self.assertNotIn(name.encode(), listed)
+
     def test_commit_allowlist_parks_a_symlink(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = self.repo(Path(tmp))
