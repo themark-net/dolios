@@ -12,11 +12,11 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRATCH = ROOT / "tmp" / "review-ci-parity"
 
 
 def _path_without_bwrap(dest: Path) -> None:
@@ -38,12 +38,14 @@ def _path_without_bwrap(dest: Path) -> None:
 
 
 class ReviewCiParityTests(unittest.TestCase):
+    def setUp(self):
+        self.scratch = Path(tempfile.mkdtemp(prefix="review-ci-parity-"))
+        self.addCleanup(shutil.rmtree, self.scratch, True)
+
     def test_review_module_runs_with_bwrap_hidden_and_skips_nothing(self):
-        SCRATCH.mkdir(parents=True, exist_ok=True)
-        path_dir = SCRATCH / "nobwrap-path"
-        work = SCRATCH / "tmp"
+        path_dir = self.scratch / "nobwrap-path"
+        work = self.scratch / "tmp"
         work.mkdir(parents=True, exist_ok=True)
-        self.addCleanup(shutil.rmtree, path_dir, True)
         _path_without_bwrap(path_dir)
         probe = subprocess.run(
             ["python3", "-c", "import shutil; raise SystemExit(0 if shutil.which('bwrap') else 1)"],
@@ -79,7 +81,7 @@ class ReviewCiParityTests(unittest.TestCase):
         self.assertNotIn("bwrap-missing", proc.stderr or "")
         lines = [line.strip() for line in (proc.stderr or "").splitlines() if line.strip()]
         self.assertEqual(lines[-1], "OK", tail)
-        (SCRATCH / "result.txt").write_text("ran=%s skipped=0\n" % ran, encoding="utf-8")
+        (self.scratch / "result.txt").write_text("ran=%s skipped=0\n" % ran, encoding="utf-8")
 
 
 if __name__ == "__main__":
