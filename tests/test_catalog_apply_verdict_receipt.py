@@ -187,3 +187,30 @@ class TypedEvidenceTest(unittest.TestCase):
             self.assertEqual(mod._retype_one("eval/not-a-root.py", repo), "eval/not-a-root.py")
             self.assertEqual(mod._retype_one("scripts/escape.py", repo), "scripts/escape.py")
             self.assertEqual(mod._retype_one("scripts/missing.py", repo), "scripts/missing.py")
+
+class BadReceiptTest(unittest.TestCase):
+    def test_bad_receipt_item_is_not_replaced_by_the_on_disk_file(self):
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo, main_sha, _side = make_repo(td)
+            write_receipt(repo, "tool", main_sha)
+            dotted = {
+                "name": "tool",
+                "integration_stage": "I2",
+                "evidence": ["receipt:../receipt.json"],
+            }
+            updated, linked, note = mod.link_main_receipt(dotted, repo, "tool")
+            self.assertIsNone(linked)
+            self.assertNotEqual(note, "linked")
+            self.assertEqual(updated["evidence"], ["receipt:../receipt.json"])
+            self.assertEqual(mod.receipt_problem(dotted, repo, "tool"), "receipt-malformed")
+            missing = {
+                "name": "tool",
+                "integration_stage": "I2",
+                "evidence": ["receipt:elsewhere/receipt.json"],
+            }
+            updated, linked, note = mod.link_main_receipt(missing, repo, "tool")
+            self.assertIsNone(linked)
+            self.assertNotIn("receipt:eval/integrate/tool/receipt.json", updated["evidence"])
+            self.assertNotEqual(note, "linked")
