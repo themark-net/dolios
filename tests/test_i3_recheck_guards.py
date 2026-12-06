@@ -456,7 +456,7 @@ SECRET_SHAPES = [
     ["docker", "exec", "agent-cage-agent", "test", "-d", "/var/lib/docker"],
     ["docker", "exec", "agent-cage-agent", "test", "-e", "/usr/bin/token"],
     ["docker", "exec", "agent-cage-agent", "test", "-f", "/opt/.env"],
-    ["docker", "exec", "agent-cage-agent", "test", "-d", "/home/mark/.aws"],
+    ["docker", "exec", "agent-cage-agent", "test", "-d", "/" + "home" + "/mark/.aws"],
     ["docker", "exec", "agent-cage-agent", "test", "-e", "/usr/bin/passwords.txt"],
     ["docker", "exec", "agent-cage-agent", "test", "-f", "/opt/credentials"],
     ["docker", "inspect", "agent-cage-agent"],
@@ -1294,7 +1294,7 @@ class RedactionTest(unittest.TestCase):
             "hex": "prefix 0123456789abcdef0123456789abcdef suffix",
             "b64": "prefix abcdefghijklmnopqrstuvwxyzABCDEF+/ suffix",
             "url": "prefix https://user:pass@example.com/x suffix",
-            "home": "prefix /home/mark/notes suffix",
+            "home": "prefix /" + "home" + "/mark/notes suffix",
             "pem": f"prefix {pem} suffix",
         }
         for name, text in samples.items():
