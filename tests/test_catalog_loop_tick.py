@@ -720,3 +720,44 @@ class CatalogLoopTickTest(unittest.TestCase):
             proc, _state, _wt, log = run_tick(td, clone)
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
             self.assertNotIn("PFY_OPS_ROOT", log.read_text(encoding="utf-8"))
+
+    def test_live_eval_pid_skips_integrate_and_a_dead_pid_launches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"aa-iopen": open_integrate("aa-iopen")})
+            eval_dir = td / "state" / "eval"
+            eval_dir.mkdir(parents=True)
+            sleeper = subprocess.Popen(["sleep", "60"])
+            try:
+                (eval_dir / "aa-iopen.pid").write_text(f"{sleeper.pid}\n", encoding="utf-8")
+                proc, state, _wt, log = run_tick(td, clone)
+                blob = proc.stdout + "\n" + proc.stderr
+                self.assertEqual(proc.returncode, 0, blob[-4000:])
+                status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+                self.assertNotIn("aa-iopen", status.get("launched") or [])
+                reasons = status.get("skip_reasons") or []
+                self.assertTrue(
+                    any(row.get("slug") == "aa-iopen" and row.get("reason") == "dispatched" for row in reasons),
+                    reasons,
+                )
+                text = log.read_text(encoding="utf-8") if log.is_file() else ""
+                self.assertNotIn("pfy-lane-integrate-aa-iopen", text)
+            finally:
+                sleeper.kill()
+                sleeper.wait()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"aa-iopen": open_integrate("aa-iopen")})
+            eval_dir = td / "state" / "eval"
+            eval_dir.mkdir(parents=True)
+            dead = 1 << 22
+            while Path(f"/proc/{dead}").exists():
+                dead += 1
+            (eval_dir / "aa-iopen.pid").write_text(f"{dead}\n", encoding="utf-8")
+            proc, state, _wt, log = run_tick(td, clone)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn("aa-iopen", status.get("launched") or [], blob[-2000:])
+            text = log.read_text(encoding="utf-8") if log.is_file() else ""
+            self.assertIn("pfy-lane-integrate-aa-iopen", text)
