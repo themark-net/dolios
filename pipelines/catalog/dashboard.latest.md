@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 177 tools registered.
+Coverage: 178 tools registered.
 
-Cards: 177. I2+: 23.
+Cards: 178. I2+: 23.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 84 |
+| I0 | 85 |
 | I1 | 70 |
 | I2 | 3 |
 | I3 | 20 |
@@ -23,7 +23,7 @@ Cards: 177. I2+: 23.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 72 |
+| awareness | 73 |
 | awareness_fit_gate_failed | 1 |
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
@@ -62,7 +62,7 @@ Cards: 177. I2+: 23.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 44 |
+| tier_ceiling | 45 |
 
 ## Tools
 
@@ -181,6 +181,7 @@ Cards: 177. I2+: 23.
 | MegaMemory | I0 | awareness |
 | MemPalace | I1 | staged_evaluation |
 | Memvid | I1 | catalog_default |
+| MiniCPM5-15B-A2.5B | I0 | awareness |
 | Miniforge | I0 | awareness |
 | MLX + MLX-LM | I1 | catalog_default |
 | Moira | I1 | staged_evaluation |
