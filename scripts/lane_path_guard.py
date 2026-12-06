@@ -16,7 +16,9 @@ worktree on the host, and before land.
 Always parked, whatever the kind: scripts/, pfylib/, bootstrap/, harness/,
 ci/, .github/, ops/, tests/, Makefile, install.sh, pyproject.toml, pfy,
 any SKILL.md, AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/, .grok/, .claude/;
-symlinks; executable-bit or type changes, including on an allowlisted file.
+symlinks; a new file with the executable bit; a mode or type change,
+including on an allowlisted file. A plain delete of an allowlisted file
+is committed. So is a rename that stays inside the allowlist.
 
   python3 scripts/lane_path_guard.py --kind eval --slug foo --wt WT [--base origin/main]
 
@@ -206,8 +208,28 @@ def _diff_modes(wt: Path) -> list[tuple[str, str, list[str]]]:
     return out
 
 
+def _git_exec(mode: str) -> bool:
+    try:
+        return bool(int(mode, 8) & 0o111)
+    except ValueError:
+        return False
+
+
+def _head_has(wt: Path, rel: str) -> bool:
+    proc = subprocess.run(
+        ["git", "-C", str(wt), "cat-file", "-e", f"HEAD:{rel}"],
+        capture_output=True,
+    )
+    return proc.returncode == 0
+
+
 def _mode_reasons(wt: Path, paths: list[str]) -> list[str]:
-    """Symlinks and mode or type changes on the paths about to be committed."""
+    """Symlinks and mode or type changes on the paths about to be committed.
+
+    A deletion (new mode 000000) is not a mode change. A new file with an
+    executable bit is parked. A mode change on a file already in HEAD stays
+    a mode change.
+    """
     wanted = {path for path in paths if not _is_scratch(path)}
     reasons: list[str] = []
     seen: set[str] = set()
@@ -225,6 +247,10 @@ def _mode_reasons(wt: Path, paths: list[str]) -> list[str]:
         target = interesting[-1]
         if old_mode == "120000" or new_mode == "120000":
             add(target, "symlink (full gate)")
+        elif new_mode == "000000":
+            continue
+        elif old_mode == "000000" and _git_exec(new_mode):
+            add(target, "executable bit (full gate)")
         elif old_mode not in {"000000", new_mode}:
             add(target, "mode change (full gate)")
     for rel in wanted:
@@ -234,7 +260,35 @@ def _mode_reasons(wt: Path, paths: list[str]) -> list[str]:
             continue
         if stat.S_ISLNK(info.st_mode):
             add(rel, "symlink (full gate)")
+        elif stat.S_ISREG(info.st_mode) and (info.st_mode & 0o111) and not _head_has(wt, rel):
+            add(rel, "executable bit (full gate)")
     return reasons
+
+
+def _stage_paths(wt: Path, paths: list[str]) -> tuple[int, str]:
+    """Stage allowlisted paths. A missing source of a staged rename is not an error."""
+    existing: list[str] = []
+    missing: list[str] = []
+    for rel in paths:
+        if os.path.lexists(wt / rel):
+            existing.append(rel)
+        else:
+            missing.append(rel)
+    if existing:
+        add = subprocess.run(
+            ["git", "-C", str(wt), "add", "-A", "--", *existing],
+            capture_output=True, text=True,
+        )
+        if add.returncode != 0:
+            return 2, add.stderr.strip()
+    if missing:
+        add = subprocess.run(
+            ["git", "-C", str(wt), "add", "-u", "--", *missing],
+            capture_output=True, text=True,
+        )
+        if add.returncode != 0 and "did not match" not in add.stderr:
+            return 2, add.stderr.strip()
+    return 0, ""
 
 
 def commit_allowlist(kind: str, slug: str, wt: Path) -> tuple[int, list[str]]:
@@ -242,9 +296,11 @@ def commit_allowlist(kind: str, slug: str, wt: Path) -> tuple[int, list[str]]:
 
     Returns (0, ["clean"]) or (0, ["committed"]) when the worktree is clean
     or every dirty path was committed. (3, reasons) when any path is outside
-    the allowlist, is a symlink, or changes mode or type: nothing is committed.
-    (2, [error]) on git failure. Renames and copies are parked unless both
-    the source and the destination are allowlisted.
+    the allowlist, is a symlink, is a new executable, or changes mode or type:
+    nothing is committed. A deletion is not a mode change. (2, [error]) on
+    git failure. Renames and copies are parked unless both the source and
+    the destination are allowlisted. A source that git mv already removed
+    is staged with git add -u, and a pathspec that does not match is ignored.
     """
     try:
         records = porcelain_records(wt)
@@ -268,9 +324,9 @@ def commit_allowlist(kind: str, slug: str, wt: Path) -> tuple[int, list[str]]:
         lines = list(reasons)
         lines.append(f"park: {len(reasons)} path(s) need the full Tester + Reviewer gate")
         return 3, lines
-    add = subprocess.run(["git", "-C", str(wt), "add", "-A", "--", *paths], capture_output=True, text=True)
-    if add.returncode != 0:
-        return 2, [f"path guard: git add failed: {add.stderr.strip()}"]
+    code, err = _stage_paths(wt, paths)
+    if code != 0:
+        return 2, [f"path guard: git add failed: {err}"]
     commit = subprocess.run(
         ["git", "-C", str(wt), "commit", "-m", "lane: commit verdict artifacts"],
         capture_output=True, text=True,

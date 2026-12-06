@@ -583,6 +583,67 @@ class PathGuardTest(unittest.TestCase):
             listed = git(r, "ls-files", "-s", "--", "eval/evals/foo/note.txt")
             self.assertTrue(listed.startswith("100644"), listed)
 
+    def test_commit_allowlist_commits_a_plain_delete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            note = r / "eval" / "evals" / "foo" / "note.txt"
+            note.parent.mkdir(parents=True)
+            note.write_text("a\n", encoding="utf-8")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "note")
+            note.unlink()
+            head = git(r, "rev-parse", "HEAD")
+            done = self.run_commit(r)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertNotIn("mode change", done.stdout)
+            self.assertNotEqual(git(r, "rev-parse", "HEAD"), head)
+            missing = subprocess.run(
+                ["git", "cat-file", "-e", "HEAD:eval/evals/foo/note.txt"],
+                cwd=r, capture_output=True,
+            )
+            self.assertNotEqual(missing.returncode, 0)
+
+    def test_commit_allowlist_commits_an_in_allowlist_rename(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            note = r / "eval" / "evals" / "foo" / "note.txt"
+            note.parent.mkdir(parents=True)
+            note.write_text("a\n", encoding="utf-8")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "note")
+            git(r, "mv", "eval/evals/foo/note.txt", "eval/evals/foo/renamed.txt")
+            done = self.run_commit(r)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertNotIn("mode change", done.stdout)
+            renamed = subprocess.run(
+                ["git", "cat-file", "-e", "HEAD:eval/evals/foo/renamed.txt"],
+                cwd=r, capture_output=True,
+            )
+            self.assertEqual(renamed.returncode, 0)
+            gone = subprocess.run(
+                ["git", "cat-file", "-e", "HEAD:eval/evals/foo/note.txt"],
+                cwd=r, capture_output=True,
+            )
+            self.assertNotEqual(gone.returncode, 0)
+
+    def test_commit_allowlist_parks_a_new_executable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            note = r / "eval" / "evals" / "foo" / "run.sh"
+            note.parent.mkdir(parents=True)
+            note.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            os.chmod(note, 0o755)
+            head = git(r, "rev-parse", "HEAD")
+            parked = self.run_commit(r)
+            self.assertEqual(parked.returncode, 3, parked.stdout + parked.stderr)
+            self.assertIn("executable bit", parked.stdout)
+            self.assertNotIn("mode change", parked.stdout)
+            self.assertEqual(git(r, "rev-parse", "HEAD"), head)
+            listed = subprocess.run(
+                ["git", "ls-files", "-z"], cwd=r, capture_output=True, check=True,
+            ).stdout
+            self.assertNotIn(b"run.sh", listed)
+
     def test_disallowed_paths_are_parked(self):
         cases = [
             {"scripts/eval_lane.sh": "evil"},
