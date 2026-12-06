@@ -10,12 +10,14 @@ proposed_stage.
   python3 scripts/catalog_apply_verdict.py --scan
   python3 scripts/catalog_apply_verdict.py --scan --report eval/catalog-verdicts/CEILING-MISMATCHES.md
 
-Apply writes integration_stage only when proposed_stage is within the allowed
-ceiling. Otherwise it exits nonzero, names the reason, and does not write the
-card. A slug listed in eval/catalog-queue/exclusions.tsv is refused before
-any ceiling check, including a stay at the current stage. The same legal
-verdict applied twice leaves the card bytes unchanged the second time. Scan
-never writes a card.
+Apply writes integration_stage when proposed_stage is within the allowed
+ceiling. When a higher stage fails and a stage strictly above the current
+stage still passes, apply clamps to that stage, prints
+"clamped I3 -> I2", and writes the clamped stage. A proposal where no higher
+stage passes still exits nonzero, names the reason, and leaves the evidence
+list unchanged (a refusal ledger may still be appended). An excluded slug is
+never clamped. The same legal verdict applied twice leaves the card bytes
+unchanged the second time. Scan never writes a card.
 
 Ceiling rule (same I0-I4 scale as docs/ops/integration-stages.md):
 
@@ -58,10 +60,15 @@ overrides, as in catalog_park_retry.py). The catalog loop calls it each tick.
 
 Receipt link: when a verdict proposes I3 or I4 and the card lists no valid
 main-run receipt, apply checks the conventional eval/integrate/<slug>/receipt.json.
-If that file is a valid main-run receipt on origin/main and the card has no
-hard stop (scripts/catalog_auto_raise.py hard_stops), apply adds
+If that file is a valid main-run receipt on origin/main, apply adds
 receipt:eval/integrate/<slug>/receipt.json to the evidence before the rules
-run, and writes it with the stage. A refusal does not write the link.
+run, and writes it with the stage. A hard stop does not block the link.
+Stage rules still refuse I3, and the refusal names the HS-* rule. A refusal
+does not write the link.
+
+Clamp: when the proposed stage fails and a stage strictly above the current
+stage still passes, apply writes that stage and prints "clamped I3 -> I2"
+before the PROMOTE line. Nothing higher, or an excluded slug, still refuses.
 
 I3 and I4 also need that receipt when applying a stage. A missing file is
 missing-main-receipt. Bad JSON or a run_kind other than pipeline or gate is
@@ -166,17 +173,22 @@ def link_main_receipt(card: dict, repo: Path, slug: str) -> tuple[dict, str | No
 
     linked_rel is the receipt: item added to a copy of the card, or None when
     the card is unchanged. note names why nothing was linked.
+
+    A hard stop does not block the link. Stage rules still refuse I3. A
+    receipt: item that is already present and valid is left alone. A bad
+    receipt: item is not replaced by the on-disk file.
     """
-    if receipt_problem(card, repo, slug) is None:
-        return card, None, "already-linked"
+    rels = _receipt_rels(card)
+    if rels:
+        problem = receipt_problem(card, repo, slug)
+        if problem is None:
+            return card, None, "already-linked"
+        return card, None, problem
     rel = f"eval/integrate/{slug}/receipt.json"
     problem = _one_receipt(card, repo, rel, slug)
     if problem is not None:
         return card, None, problem
     raiser = _auto_raise()
-    stops = raiser.hard_stops(card, _approved(repo, slug))
-    if stops:
-        return card, None, f"hard stop {stops[0][0]}"
     if raiser.risk_track(card) == "unknown":
         return card, None, "risk-class unknown"
     updated = dict(card)
@@ -402,13 +414,16 @@ def _ctx(name: str, card: dict, verdict: dict | None, repo: Path, slug: str, mod
 
 
 def receipt_problem(card: dict, repo: Path, slug: str = "") -> str | None:
-    """None when any receipt: evidence item is a valid main-run receipt.
+    """None when a receipt: item, or eval/integrate/<slug>/receipt.json, is valid.
 
-    Otherwise the first named reason. No receipt: item is missing-main-receipt.
+    Otherwise the first named reason. A bad receipt: item is not ignored in
+    favor of the on-disk file. No item and no file is missing-main-receipt.
     """
     rels = _receipt_rels(card)
     if not rels:
-        return "missing-main-receipt"
+        if not slug:
+            return "missing-main-receipt"
+        return _one_receipt(card, repo, f"eval/integrate/{slug}/receipt.json", slug)
     first = "missing-main-receipt"
     for rel in rels:
         problem = _one_receipt(card, repo, rel, slug)
@@ -636,11 +651,108 @@ def _today() -> str:
     return _auto_raise().pt_today()
 
 
+def _files_root(card_path: Path, root: Path) -> Path:
+    """Repo that holds the card's evidence files. Rules may use a different root."""
+    parent = card_path.parent
+    if parent.name == "stages" and parent.parent.name == "data":
+        return parent.parent.parent
+    return root
+
+
 def _rel(root: Path, path: Path) -> str:
     try:
         return path.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
         return path.name
+
+
+# Bare evidence that already names a type. Never retitle these, or URLs.
+_TYPED_PREFIXES = (
+    "path:",
+    "probe:",
+    "make:",
+    "receipt:",
+    "pin:",
+    "entry:",
+    "license:",
+    "notes:",
+    "notes_doc:",
+    "submodule:",
+    "subtree:",
+    "scored:",
+    "shadow:",
+    "release:",
+    "version:",
+    "npm:",
+    "tarball_sha256:",
+    "binary_sha256:",
+    "readme:",
+)
+_RETYPE_ROOTS = ("scripts/", "harness/", "bootstrap/", "examples/", "docs/")
+
+
+def _retype_one(item: str, repo: Path) -> str:
+    """Turn one existing repo-relative path into path:<rel>. Otherwise return item."""
+    text = item.strip()
+    low = text.lower().replace("\\", "/")
+    if "://" in low or low.startswith(_TYPED_PREFIXES):
+        return item
+    name = low.rsplit("/", 1)[-1]
+    if name.startswith("notes"):
+        return item
+    rel = text.replace("\\", "/").strip()
+    if rel.startswith("./"):
+        rel = rel[2:]
+    if not rel or rel.startswith("/") or any(part == ".." for part in Path(rel).parts):
+        return item
+    rel_low = rel.lower()
+    if not rel_low.startswith(_RETYPE_ROOTS):
+        return item
+    path = repo / rel
+    if not path.is_file():
+        return item
+    return f"path:{rel}"
+
+
+def retype_evidence(card: dict, repo: Path, slug: str) -> dict:
+    """Copy card, retyping bare existing paths and appending probe: artifacts.
+
+    Only an evidence item that is an existing file under scripts/, harness/,
+    bootstrap/, examples/, or docs/ becomes path:. URLs, pin:, entry:,
+    license:, and notes stay as written. When eval/evals/<slug>/results.json
+    or probe.py exists, the matching probe: item is appended if missing.
+    """
+    raw = card.get("evidence")
+    items = list(raw) if isinstance(raw, list) else []
+    out: list = []
+    changed = False
+    for item in items:
+        if not isinstance(item, str):
+            out.append(item)
+            continue
+        new = _retype_one(item, repo)
+        if new != item:
+            changed = True
+        out.append(new)
+    if slug:
+        for rel in (f"eval/evals/{slug}/results.json", f"eval/evals/{slug}/probe.py"):
+            probe = f"probe:{rel}"
+            if probe in out:
+                continue
+            if (repo / rel).is_file():
+                out.append(probe)
+                changed = True
+    if not changed:
+        return card
+    updated = dict(card)
+    updated["evidence"] = out
+    return updated
+
+
+def _emit(one_line_path: Path | None, line: str) -> None:
+    if one_line_path is not None:
+        _write_text(one_line_path, line)
+    sys.stdout.write(line)
 
 
 def apply_verdict(
@@ -650,14 +762,16 @@ def apply_verdict(
     repo: Path | None = None,
 ) -> int:
     root = repo if repo is not None else ROOT
-    card = _read_object(card_path, "card")
-    original = card
+    original = _read_object(card_path, "card")
     slug = card_path.stem
     verdict = parse_verdict(verdict_path)
-    name = card.get("name") if isinstance(card.get("name"), str) and card.get("name").strip() else card_path.stem
+    name = original.get("name") if isinstance(original.get("name"), str) and original.get("name").strip() else card_path.stem
     proposed = verdict["proposed_stage"]
     pr = _rules()
     rules = _load_rules(root)
+    # Retype and link on a copy. A refusal ledger is written from original.
+    # Evidence files live next to the card (the lane worktree). Rules use root.
+    card = retype_evidence(original, _files_root(card_path, root), slug)
     linked: str | None = None
     if RANK[proposed] >= RANK["I3"]:
         card, linked, _note = link_main_receipt(card, root, slug)
@@ -665,7 +779,9 @@ def apply_verdict(
     failed = [(rid, detail) for rid, ok, detail in results if not ok]
     verdict_rel = _rel(root, verdict_path)
     old = original.get("integration_stage")
-    if failed:
+    old_stage = _stage(old)
+
+    def _refuse() -> None:
         ledgered = dict(original)
         if pr.append_ledger(ledgered, pr.ledger_entry(rules, "stage", old, proposed, "refuse", results, _today(), verdict_rel)):
             _write_json(card_path, ledgered)
@@ -673,6 +789,32 @@ def apply_verdict(
             raise Refuse(f"excluded: {slug}")
         allowed, _evidence, _tier, reason = decide_ceiling(name, card, verdict, root, slug)
         raise Refuse(f"above-ceiling: proposed {proposed} is above allowed {allowed} ({reason})")
+
+    if failed:
+        if any(rid == "R-not-excluded" for rid, _d in failed):
+            _refuse()
+        allowed, _evidence, _tier, reason = decide_ceiling(name, card, verdict, root, slug)
+        if (
+            old_stage is not None
+            and allowed in RANK
+            and RANK[allowed] > RANK[old_stage]
+            and RANK[allowed] < RANK[proposed]
+        ):
+            target_results = rule_results(name, card, verdict, root, slug, allowed)
+            if target_results and all(ok for _rid, ok, _d in target_results):
+                updated = dict(card)
+                updated["integration_stage"] = allowed
+                pr.append_ledger(
+                    updated,
+                    pr.ledger_entry(rules, "stage", old, allowed, "promote", target_results, _today(), verdict_rel),
+                )
+                _write_json(card_path, updated)
+                if linked is not None:
+                    sys.stdout.write(f"linked {linked}\n")
+                sys.stdout.write(f"clamped {proposed} -> {allowed}\n")
+                _emit(one_line_path, render_one_line("PROMOTE", allowed, verdict))
+                return 0
+        _refuse()
     action = movement(old, proposed)
     updated = dict(card)
     updated["integration_stage"] = proposed
@@ -683,10 +825,7 @@ def apply_verdict(
         _write_json(card_path, updated)
     if linked is not None:
         sys.stdout.write(f"linked {linked}\n")
-    line = render_one_line(action, proposed, verdict)
-    if one_line_path is not None:
-        _write_text(one_line_path, line)
-    sys.stdout.write(line)
+    _emit(one_line_path, render_one_line(action, proposed, verdict))
     return 0
 
 

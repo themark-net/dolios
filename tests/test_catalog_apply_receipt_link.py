@@ -105,6 +105,8 @@ class ReceiptLinkTest(unittest.TestCase):
                 rc, msg = self._apply(slug, path)
                 self.assertIsNone(rc, msg)
                 self.assertIn("above-ceiling", msg)
+                if slug == "gputool":
+                    self.assertIn("HS-gpu-unapproved", msg)
                 assert_only_ledger(self, path, before)
 
 

@@ -15,7 +15,6 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from tests._ledger import assert_only_ledger
 
 ROOT = Path(__file__).resolve().parents[1]
 INTAKE = ROOT / "scripts" / "catalog_intake_dedupe.py"
@@ -167,28 +166,30 @@ class FakeToolE2ETest(unittest.TestCase):
             self.assertNotIn("adr-tools", listed.stdout)
 
             verdict = root / "eval" / "evals" / SLUG / "VERDICT.json"
-            before = card_path.read_bytes()
             write_verdict(verdict, "I2")
-            refused = run(
+            clamped = run(
                 ["python3", str(APPLY), "--card", str(card_path), "--verdict", str(verdict)],
                 env,
                 root,
             )
-            self.assertEqual(refused.returncode, 1, refused.stdout)
-            self.assertIn("above-ceiling", refused.stderr)
-            self.assertIn("proposed I2", refused.stderr)
-            assert_only_ledger(self, card_path, before)
+            self.assertEqual(clamped.returncode, 0, clamped.stderr)
+            self.assertIn("clamped I2 -> I1", clamped.stdout)
+            self.assertIn("PROMOTE I1", clamped.stdout)
+            promoted = json.loads(card_path.read_text(encoding="utf-8"))
+            self.assertEqual(promoted["integration_stage"], "I1")
+            self.assertEqual(promoted["tier_ceiling"], "I1")
+            self.assertEqual(promoted["evidence"], card["evidence"])
             still = run([str(PFY), "catalog"], env, root)
-            self.assertEqual(catalog_rows(still.stdout)[SLUG][1], "I0")
+            self.assertEqual(catalog_rows(still.stdout)[SLUG][1], "I1")
 
             write_verdict(verdict, "I1")
-            allowed = run(
+            stayed = run(
                 ["python3", str(APPLY), "--card", str(card_path), "--verdict", str(verdict)],
                 env,
                 root,
             )
-            self.assertEqual(allowed.returncode, 0, allowed.stderr)
-            self.assertIn("PROMOTE I1", allowed.stdout)
+            self.assertEqual(stayed.returncode, 0, stayed.stderr)
+            self.assertIn("STAY I1", stayed.stdout)
             promoted = json.loads(card_path.read_text(encoding="utf-8"))
             self.assertEqual(promoted["integration_stage"], "I1")
             self.assertEqual(promoted["tier_ceiling"], "I1")

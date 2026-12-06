@@ -122,7 +122,7 @@ class IntakeDedupeTest(unittest.TestCase):
             self.assertEqual(proc.stderr, "empty slug\n")
             self.assertEqual(list((root / "data" / "stages").glob("*.json")), [])
 
-    def test_repo_url_evidence_can_reach_i1_and_i2_stays_refused(self):
+    def test_repo_url_evidence_clamps_an_i2_proposal_to_i1(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = catalog_root(tmp)
             source = "https://github.com/example/widget/commit/0123456789abcdef"
@@ -138,21 +138,22 @@ class IntakeDedupeTest(unittest.TestCase):
             self.assertIn("https://github.com/example/widget", card["evidence"])
             self.assertIn("pin:0123456789abcdef", card["evidence"])
             verdict = Path(tmp) / "VERDICT.json"
-            before = path.read_bytes()
             write_verdict(verdict, "I2")
-            refused = apply(path, verdict)
-            self.assertEqual(refused.returncode, 1, refused.stdout)
-            self.assertIn("above-ceiling", refused.stderr)
-            self.assertIn("proposed I2", refused.stderr)
-            assert_only_ledger(self, path, before)
-            write_verdict(verdict, "I1")
-            allowed = apply(path, verdict)
-            self.assertEqual(allowed.returncode, 0, allowed.stderr)
-            self.assertIn("PROMOTE I1", allowed.stdout)
+            clamped = apply(path, verdict)
+            self.assertEqual(clamped.returncode, 0, clamped.stderr)
+            self.assertIn("clamped I2 -> I1", clamped.stdout)
+            self.assertIn("PROMOTE I1", clamped.stdout)
             promoted = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(promoted["integration_stage"], "I1")
-            self.assertEqual(promoted["tier_ceiling"], "I1")
             self.assertEqual(promoted["evidence"], card["evidence"])
+            write_verdict(verdict, "I1")
+            stayed = apply(path, verdict)
+            self.assertEqual(stayed.returncode, 0, stayed.stderr)
+            self.assertIn("STAY I1", stayed.stdout)
+            stayed_card = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(stayed_card["integration_stage"], "I1")
+            self.assertEqual(stayed_card["tier_ceiling"], "I1")
+            self.assertEqual(stayed_card["evidence"], card["evidence"])
 
     def test_name_without_facts_cannot_reach_i1(self):
         with tempfile.TemporaryDirectory() as tmp:
