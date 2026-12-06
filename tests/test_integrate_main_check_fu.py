@@ -255,6 +255,17 @@ class SandboxSurfaceTest(unittest.TestCase):
                 code, why = self._run(sub, "print(1)\n", extra)
                 self.assertEqual(why, "check-net-spec-refused", extra)
 
+    def test_fu_net_missing_pasta_fails_closed(self):
+        mod = _imc()
+        orig = mod.pasta_path
+        mod.pasta_path = lambda: None
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                code, why = self._run(Path(tmp), "print(1)\n", {"net": "loopback", "ports": [6006]})
+        finally:
+            mod.pasta_path = orig
+        self.assertEqual((code, why), (2, "sandbox-unavailable"))
+
 
 class RecheckPinResetTest(unittest.TestCase):
     def test_s5_a_new_pin_resets_the_sticky_cap(self):

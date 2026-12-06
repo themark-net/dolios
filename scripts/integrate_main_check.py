@@ -294,13 +294,7 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
         return 2, "check-script-refused"
     if hashlib.sha256(body).hexdigest() != pin:
         return 2, "check-script-hash-mismatch"
-    bwrap = bwrap or bwrap_path()
-    if bwrap is None or not sandbox_ok(bwrap):
-        return 2, "sandbox-unavailable"
-    try:
-        timeout = max(1, min(int(spec.get("timeout", 60)), 300))
-    except (TypeError, ValueError):
-        timeout = 60
+    # The net spec is refused on its own, before any sandbox probe.
     prefix: list[str] = []
     net = "none"
     if spec.get("net") is not None:
@@ -311,6 +305,13 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
         if pasta is None:
             return 2, "sandbox-unavailable"
         prefix, net = net_wrap(pasta, ports), "loopback"
+    bwrap = bwrap or bwrap_path()
+    if bwrap is None or not sandbox_ok(bwrap):
+        return 2, "sandbox-unavailable"
+    try:
+        timeout = max(1, min(int(spec.get("timeout", 60)), 300))
+    except (TypeError, ValueError):
+        timeout = 60
     argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", "-c", STDIN_RUNNER, str(script)]
     try:
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
