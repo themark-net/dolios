@@ -157,7 +157,7 @@ State at land:
 - The loop service has no `PFY_LOOP_REF` pin. Each hourly tick runs `git fetch`, then `loop_worktree.sh` resets its detached worktree to `origin/main`. The new code runs on the first tick after land. No sync step to run by hand.
 - Recheck, cage check and cage auto-recover are on by default. Opt-outs: `PFY_I3_RECHECK=0`, `PFY_CAGE_CHECK=0`, `PFY_CAGE_AUTO_RECOVER=0` (also `false`, `no`, `off`).
 - `ops/systemd/catalog-i3-recheck.timer` stays uninstalled. The tick owns the schedule.
-- Live recheck counts and the arize-phoenix proof status are in the next section.
+- Live recheck counts and the arize-phoenix proof status go in "Live results" below once the first tick on this code has run. Until that section exists, the first live tick has not run yet.
 
 Mutation evidence (each guard broken alone, named test fails; Reviewer got 17/26 and Tester 12/14 on their own sets):
 
