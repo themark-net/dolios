@@ -1,0 +1,126 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 0,
+  "stage0_legs_present": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-06",
+  "source_url": "https://huggingface.co/harness-hub/Qwen3.8-27B-opencode-adapted-GGUF",
+  "pin_recorded": "53ffbb1c789b1129eaed809c4be89f0bdd5ed0a8",
+  "pin_rechecked": false,
+  "source_tree_checked": false,
+  "upstream_tree_fetched": false,
+  "license_claimed": "Apache-2.0",
+  "license_file_seen": false,
+  "installed": false,
+  "downloads": 0,
+  "adapter_ran": false,
+  "runs": 0,
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "smoke_receipt_present": false,
+  "stage0_legs": {
+    "self_host_under_5_min": "fail",
+    "license_open": "fail",
+    "hello_world": "fail"
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "fail"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/qwen3-8-27b-opencode-lora.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "launch_check": "skip R-catalog-fit"
+  },
+  "rules_printed": {
+    "target_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: entry, pin",
+      "pass R-tier-ceiling no tier_ceiling"
+    ],
+    "target_I1_exit": 0,
+    "target_I2_blocks": [
+      "fail R-evidence evidence I1: entry, pin",
+      "fail R-modularity-gate modularity_gate fail",
+      "fail R-catalog-fit catalog-fit skip_install caps I1"
+    ],
+    "target_I2_exit": 3,
+    "hard_stops_on_card_text": "pass",
+    "ceiling_dry_run": "skip R-modularity-gate: modularity_gate fail"
+  },
+  "catalog_contract": {
+    "stub_tests": "tests.test_x_intake_smoke_206",
+    "ran": 7,
+    "failed": 0,
+    "seconds": 8.387,
+    "adapter_measured": false,
+    "note": "In-repo stub tests of the metadata smoke. They do not download the adapter and they are not a hello-world of the LoRA."
+  },
+  "intake": {
+    "source": "https://huggingface.co/harness-hub/Qwen3.8-27B-opencode-adapted-GGUF",
+    "line": "new https-huggingface-co-harness-hub-qwen3-8-27b-opencode-adapted-gguf",
+    "wrote_card": false,
+    "existing_card": "data/stages/qwen3-8-27b-opencode-lora.json",
+    "why": "The checker printed new for this Hugging Face URL. The existing stage card already stores that URL. This lane did not pass --write-card and did not create a second card. The checker matches github.com owner/repo forms, so this URL does not attach to the existing card."
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "A LoRA weight adapter for one coding harness. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "scanner_gap": {
+    "fields": ["uses", "features", "tags", "catalog_tags", "next_gate"],
+    "hs_gpu_unapproved": "pass",
+    "hs_pull_over_25gb_unapproved": "pass",
+    "entry_claim": "The entry says the Q8_0 base is roughly 29 GB and that the adapter was trained against BF16 weights. Those words are not in the scanned card fields. This lane did not edit the card and did not download."
+  },
+  "instruction_findings": [
+    "sources/entries/206-qwen3.8-27b-opencode-lora.md tells the reader to run python3 examples/x-intake-local/smoke_206.py and python3 -m unittest tests.test_x_intake_smoke_206, and to fetch the pin through the Hugging Face models API. The smoke was not run and nothing was fetched.",
+    "The same entry's recovery table orders: keep exit 2 while the adapter is not downloaded; trial on our own task set against qwen3.6:35b before any switch; use the Q8_0 base; smoke-check this revision.",
+    "The entry orders downloads under $PFY_TMP and says any OpenCode config for a trial must live in a throwaway HOME, not a real agent home.",
+    "data/stages/qwen3-8-27b-opencode-lora.json next_gate orders an eval-auto trial in the OpenCode lane against qwen3.6:35b, Q8_0 base, thinking off, with downloads and config under $PFY_TMP.",
+    "sources/entries/212-qwen3.8-27b-pi-hermes-lora.md, the sibling, contains the same class of run-the-smoke and trial-plan orders. Not followed."
+  ],
+  "sibling": {
+    "slug": "qwen3-8-27b-pi-and-hermes-lora",
+    "stage": "I0",
+    "intent": "awareness",
+    "catalog_fit": "skip_install",
+    "note": "Same base model and the same fallback-lane story. The fit file's overlap_with is null. Entry 212 says it extends entry 206."
+  },
+  "reason": "This eval was card-only. No upstream tree was fetched because the git host is not allowed (huggingface.co); only github.com, gitlab.com, and codeberg.org are allowed. Nothing was cloned or downloaded. Stay I0. stage0_legs_present is 0 of 3. Value gate 0 of 4. Modularity gate fails on bounded surface. Catalog-fit skip_install at 0.95 blocks launch and caps any later stage at I1. Machine rules for a write of I1 would pass on the current entry and pin, and this eval still proposes I0 because Stage 0 failed.",
+  "next_gate": "Stay I0. Do not install the adapter. Do not download the adapter or the Q8_0 base in an eval lane. Do not add a TOOLS.md row or a data/tools.json row. Do not write a second card for the Hugging Face URL. Re-open only when a fetched tree shows a LICENSE file, a hello-world that exercises the LoRA, and a setup that finishes in under 5 minutes without a multi-GB weight pull. A trial that needs the stated Q8_0 base is a weights pull over 25 GB and is not this lane. Catalog-fit skip_install still caps the stage at I1 and blocks launch until that fit file changes. No Feature GO."
+}
