@@ -173,11 +173,14 @@ def ollama() -> tuple[int, str]:
     try:
         with opener.open(request, timeout=5) as response:
             status = int(response.getcode())
-            raw = response.read(4096)
+            # /api/tags lists every local model. A 4 KiB cut is not valid JSON.
+            raw = response.read(1_000_001)
     except (urllib.error.URLError, TimeoutError, OSError):
         return 1, "ollama /api/tags unreachable"
     if status != 200:
         return 1, f"ollama /api/tags HTTP {status}"
+    if len(raw) > 1_000_000:
+        return 1, "ollama /api/tags response too large"
     try:
         body = json.loads(raw.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError):

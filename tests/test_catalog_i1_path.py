@@ -1039,7 +1039,7 @@ class ProbeRegistryTest(unittest.TestCase):
     def test_ollama_loopback_passes_and_a_closed_port_fails(self):
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):  # noqa: N802 - stdlib name
-                body = b'{"models":[]}'
+                body = b'{"models":[],"pad":"' + (b"x" * 5000) + b'"}'
                 if self.path != "/api/tags":
                     self.send_response(404)
                     self.end_headers()
