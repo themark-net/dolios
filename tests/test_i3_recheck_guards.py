@@ -2377,5 +2377,116 @@ class CommitGuardTest(unittest.TestCase):
             self.assertTrue(self._unsafe(wt, "data"), "a directory is not a generated file")
 
 
+class TickCommitGuardTest(unittest.TestCase):
+    """Real ticks. The planted links appear after the spill, so only the tick's own guards stop them."""
+
+    def _clone(self, td: Path):
+        from tests.test_catalog_loop_tick import build_repo
+        return build_repo(td, {
+            "stay": {
+                "name": "stay",
+                "integration_stage": "I3",
+                "tier_ceiling": "I3",
+                "evidence": ["probe:local"],
+                "risk_class": "none",
+            },
+        })
+
+    def _wt_commits_ahead(self, wt: Path) -> str:
+        return subprocess.run(
+            ["git", "log", "--oneline", "origin/main..HEAD"], cwd=wt, capture_output=True, text=True,
+        ).stdout.strip()
+
+    def test_a_symlinked_allowlisted_data_file_stops_the_tick_and_names_the_path(self):
+        from tests.test_catalog_loop_tick import git, run_tick
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = self._clone(td)
+            (clone / "scripts" / "model_prices_refresh.py").write_text(
+                "import os, sys\nfrom pathlib import Path\n\ndef main():\n"
+                "    root = Path(sys.argv[sys.argv.index('--root') + 1])\n"
+                "    target = root / 'data' / 'model-prices.json'\n"
+                "    target.unlink()\n"
+                "    os.symlink(root / 'data' / 'promotion-rules.json', target)\n\n"
+                "if __name__ == '__main__':\n    main()\n",
+                encoding="utf-8",
+            )
+            git(clone, "add", "scripts/model_prices_refresh.py")
+            git(clone, "commit", "-m", "fixture: swap the prices file for a link")
+            git(clone, "push", "origin", "HEAD:main")
+            proc, _state, wt, _log = run_tick(td, clone, extra={"PFY_I3_RECHECK": "0"})
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertNotEqual(proc.returncode, 0, blob[-3000:])
+            self.assertIn("unsafe generated path: data/model-prices.json", proc.stderr)
+            self.assertIn("stray generated paths: data/model-prices.json", blob)
+            self.assertEqual(self._wt_commits_ahead(wt), "", "the tick committed the link")
+
+    def test_a_symlinked_state_report_is_not_copied_into_the_worktree(self):
+        from tests.test_catalog_loop_tick import git, run_tick
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = self._clone(td)
+            (clone / "scripts" / "catalog_i3_recheck.py").write_text(
+                "import os, sys\nfrom pathlib import Path\n\ndef main():\n"
+                "    state = Path(sys.argv[sys.argv.index('--state') + 1])\n"
+                "    state.mkdir(parents=True, exist_ok=True)\n"
+                "    evil = state / 'evil.json'\n"
+                "    evil.write_text('{\"EVIL_MARKER_KEY\": 1}\\n', encoding='utf-8')\n"
+                "    link = state / 'i3-recheck.json'\n"
+                "    if link.exists() or link.is_symlink():\n"
+                "        link.unlink()\n"
+                "    os.symlink(evil, link)\n"
+                "    print('skipped week')\n\n"
+                "if __name__ == '__main__':\n    main()\n",
+                encoding="utf-8",
+            )
+            git(clone, "add", "scripts/catalog_i3_recheck.py")
+            git(clone, "commit", "-m", "fixture: a recheck that leaves a linked report")
+            git(clone, "push", "origin", "HEAD:main")
+            proc, state, wt, _log = run_tick(td, clone)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-3000:])
+            self.assertTrue((state / "i3-recheck.json").is_symlink())
+            self.assertIn(f"refused recheck report {state / 'i3-recheck.json'}", proc.stderr)
+            report = wt / "data" / "i3-recheck.json"
+            if report.exists():
+                self.assertNotIn("EVIL_MARKER_KEY", report.read_text(encoding="utf-8"))
+            self.assertEqual(self._wt_commits_ahead(wt), "")
+
+    def test_a_plain_state_report_is_still_copied(self):
+        """The guard must not break the normal copy: a real report reaches data/i3-recheck.json."""
+        from tests.test_catalog_loop_tick import run_tick
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = self._clone(td)
+            proc, state, wt, _log = run_tick(td, clone)
+            self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
+            copied = wt / "data" / "i3-recheck.json"
+            self.assertTrue(copied.is_file() and not copied.is_symlink())
+            self.assertEqual(
+                json.loads(copied.read_text(encoding="utf-8")),
+                json.loads((state / "i3-recheck.json").read_text(encoding="utf-8")),
+            )
+
+    def test_cage_health_fails_closed_when_timeout_is_missing(self):
+        text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
+        start = text.index("cage_health_run() {")
+        end = text.index("\n}\n", start) + 3
+        with tempfile.TemporaryDirectory() as tmp:
+            empty = Path(tmp) / "bin"
+            empty.mkdir()
+            for tool in ("bash", "python3"):
+                os.symlink(shutil.which(tool), empty / tool)
+            proc = subprocess.run(
+                [str(empty / "bash"), "-c", f'SCRIPT_DIR=/nonexistent\n{text[start:end]}\ncage_health_run --root x; echo "rc=$?"'],
+                capture_output=True, text=True, env={"PATH": str(empty)},
+            )
+        self.assertIn("rc=124", proc.stdout)
+        self.assertIn("cage health failed", proc.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

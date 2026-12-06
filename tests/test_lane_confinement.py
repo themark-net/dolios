@@ -1512,9 +1512,14 @@ class GitStoreIsolationTest(unittest.TestCase):
         target = self.td / "outside-objects"
         (target / "aa").mkdir(parents=True)
         (target / "aa" / ("dd" * 19)).write_bytes(secret.read_bytes())
-        link = store.objects / "ee"
-        if link.exists() or link.is_symlink():
-            link.unlink()
+        # The commit above may have created any two-hex fan-out dir. Link at one
+        # that is guaranteed absent so there is never a real dir to remove.
+        free = next(
+            f"{n:02x}" for n in range(256)
+            if not (store.objects / f"{n:02x}").exists()
+            and not (store.objects / f"{n:02x}").is_symlink()
+        )
+        link = store.objects / free
         os.symlink(target, link)
         seen = []
         real_walk = os.walk

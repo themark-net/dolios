@@ -217,6 +217,10 @@ Done on `bot/i3-followups-2` (base `25373ef1`, which contains the landed I1 to I
 - An allowlisted delete or in-allowlist rename commits. A new executable is parked. A `scripts/` symlink is parked.
 - A lane pid matches on start time. A bare pid needs a lane cmdline. A reused pid does not block.
 - Each bad egress stamp (wrong text, future date, directory, symlink, unreadable) runs the check.
+- The tick copies the state report with an `O_NOFOLLOW` read, a regular-file check and a JSON check, then renames it into place. A link or bad file is refused and the path is named on stderr.
+- A stray or unsafe generated path fails the tick with the path in the message (`stray generated paths: <path>`).
+- With no `timeout` binary, `cage_health_run` returns 124 and the cage counts as down.
+- Real tick tests plant a linked `data/model-prices.json` and a linked state report. Each was shown to fail when its guard is removed.
 - A bad receipt with `risk_class: none` is not replaced from disk. A path outside the typed-evidence roots stays untyped.
 
 Remains, operator only:

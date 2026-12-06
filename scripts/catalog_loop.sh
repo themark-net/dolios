@@ -582,6 +582,57 @@ needs_count=$(printf '%s\n' "$needs_line" | awk '{print $2}')
 PFY_NEEDS_COUNT=${needs_count:-0}
 export PFY_NEEDS_CHANGED PFY_NEEDS_COUNT
 
+# Copy the recheck report into the worktree without following a link. The
+# source is opened O_NOFOLLOW and must be a regular file that parses as JSON.
+# The destination is written to a temp file and renamed, so a link planted at
+# the destination is replaced, never written through. A refused source is not
+# copied and the path is named on stderr. Missing source: nothing to do.
+copy_recheck_report() {
+  python3 - "$1" "$2" <<'PY'
+import json
+import os
+import stat
+import sys
+
+src, dst = sys.argv[1:]
+try:
+    info = os.lstat(src)
+except FileNotFoundError:
+    sys.exit(0)
+except OSError as exc:
+    sys.stderr.write(f"refused recheck report {src}: {exc.__class__.__name__}\n")
+    sys.exit(0)
+try:
+    fd = os.open(src, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+except OSError as exc:
+    sys.stderr.write(f"refused recheck report {src}: not a plain file ({exc.__class__.__name__})\n")
+    sys.exit(0)
+try:
+    opened = os.fstat(fd)
+    if not stat.S_ISREG(opened.st_mode):
+        sys.stderr.write(f"refused recheck report {src}: not a regular file\n")
+        sys.exit(0)
+    data = os.read(fd, 8 * 1024 * 1024 + 1)
+finally:
+    os.close(fd)
+if len(data) > 8 * 1024 * 1024:
+    sys.stderr.write(f"refused recheck report {src}: too large\n")
+    sys.exit(0)
+try:
+    json.loads(data.decode("utf-8"))
+except (UnicodeDecodeError, json.JSONDecodeError):
+    sys.stderr.write(f"refused recheck report {src}: not json\n")
+    sys.exit(0)
+tmp = f"{dst}.tmp.{os.getpid()}"
+fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+try:
+    os.write(fd, data)
+finally:
+    os.close(fd)
+os.replace(tmp, dst)
+PY
+}
+
 # Weekly I3 recheck. On by default. PFY_I3_RECHECK=0 opts out.
 # The report week lives in data/i3-recheck.json, which this tick commits
 # with the same fetch/rebase retries as the other generated files.
@@ -593,9 +644,7 @@ if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
     export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"outage":0,"total":0,"lines":["opt-out"]}'
   else
     recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
-    if [ -f "$STATE/i3-recheck.json" ] && [ ! -L "$STATE/i3-recheck.json" ]; then
-      cp --remove-destination "$STATE/i3-recheck.json" data/i3-recheck.json
-    fi
+    copy_recheck_report "$STATE/i3-recheck.json" data/i3-recheck.json
     while IFS=$'\t' read -r action slug _rest; do
       [ -n "${action:-}" ] || continue
       if [ "$action" = "demote" ] || [ "$action" = "promote" ]; then
@@ -678,6 +727,7 @@ generated_path_unsafe() {
   return 1
 }
 
+STRAY_GENERATED=""
 commit_generated() {
   local paths=()
   local bad=0
@@ -692,9 +742,11 @@ commit_generated() {
     paths+=("$path")
     if ! path_allowed "$path"; then
       bad=1
+      STRAY_GENERATED+="${STRAY_GENERATED:+ }$path"
     elif generated_path_unsafe "$path"; then
       printf 'unsafe generated path: %s\n' "$path" >&2
       bad=1
+      STRAY_GENERATED+="${STRAY_GENERATED:+ }$path"
     fi
   done < <(git status --porcelain -uall)
   if [ "${#paths[@]}" -eq 0 ]; then
@@ -784,7 +836,7 @@ commit_generated
 commit_rc=$?
 set -e
 if [ "$commit_rc" -eq 3 ]; then
-  fail "stray generated paths" 3
+  fail "stray generated paths: ${STRAY_GENERATED:-unknown}" 3
 elif [ "$commit_rc" -ne 0 ]; then
   fail "loop commit failed"
 fi
@@ -931,7 +983,10 @@ cage_health_run() {
   if command -v timeout >/dev/null 2>&1; then
     timeout -k 5 "${PFY_CAGE_HEALTH_TIMEOUT:-120}" python3 "$SCRIPT_DIR/cage_health.py" "$@"
   else
-    python3 "$SCRIPT_DIR/cage_health.py" "$@"
+    # Without timeout a hung check could stall the tick. Fail closed: 124 is
+    # neither 0 nor 1, so the caller reads it as cage down.
+    printf '%s\n' "cage health failed: timeout command missing"
+    return 124
   fi
 }
 
