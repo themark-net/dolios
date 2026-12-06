@@ -612,11 +612,16 @@ def _argv0_allowed(argv0: str) -> bool:
     real_dir = os.path.dirname(real)
     if not _basename_matches(requested, os.path.basename(real)):
         return False
+    self_python = os.path.realpath(sys.executable)
+    # The interpreter already running this code is trusted even when its
+    # directory is world-writable (hosted runners keep it under a 0777 tree).
+    if real == self_python and requested in {"python", "python3"}:
+        return True
     if _world_writable(real_dir):
         return False
     if real_dir in _hook_dirs():
         return True
-    py_dir = os.path.dirname(os.path.realpath(sys.executable))
+    py_dir = os.path.dirname(self_python)
     if real_dir not in _default_trusted_dirs():
         return False
     if real_dir != py_dir and _outside_default_roots(real):
@@ -917,11 +922,16 @@ def _which_trusted(name: str, *basenames: str) -> bool:
         _basename_matches(wanted, base) for wanted in basenames
     ):
         return False
+    self_python = os.path.realpath(sys.executable)
+    # The interpreter already running this code is trusted even when its
+    # directory is world-writable (hosted runners keep it under a 0777 tree).
+    if real == self_python and name in {"python", "python3"}:
+        return True
     if _world_writable(real_dir):
         return False
     if real_dir in _hook_dirs():
         return True
-    py_dir = os.path.dirname(os.path.realpath(sys.executable))
+    py_dir = os.path.dirname(self_python)
     if real_dir not in _default_trusted_dirs():
         return False
     if real_dir != py_dir and _outside_default_roots(real):

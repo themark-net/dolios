@@ -1206,6 +1206,32 @@ class BinaryAllowlistTest(unittest.TestCase):
             finally:
                 self._unbind()
 
+    def test_running_interpreter_is_trusted_in_a_world_writable_dir_but_docker_is_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bindir = Path(tmp) / "x64" / "bin"
+            bindir.mkdir(parents=True)
+            python = bindir / "python3.12"
+            python.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            python.chmod(0o755)
+            (bindir / "python3").symlink_to("python3.12")
+            docker = bindir / "docker"
+            docker.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            docker.chmod(0o755)
+            other = bindir / "python3.11"
+            other.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            other.chmod(0o755)
+            bindir.chmod(0o777)
+            self._bind(str(bindir), None, None)
+            try:
+                with mock.patch.object(sys, "executable", str(python)):
+                    self.assertTrue(recheck._argv0_allowed("python3"))
+                    self.assertFalse(recheck._argv0_allowed("docker"))
+                    self.assertFalse(recheck._argv0_allowed(str(other)))
+                with mock.patch.object(sys, "executable", str(other)):
+                    self.assertFalse(recheck._argv0_allowed("python3"))
+            finally:
+                self._unbind()
+
     def test_symlinked_docker_and_world_writable_dir_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
