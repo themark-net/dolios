@@ -729,7 +729,11 @@ class CatalogLoopTickTest(unittest.TestCase):
             eval_dir.mkdir(parents=True)
             sleeper = subprocess.Popen(["sleep", "60"])
             try:
-                (eval_dir / "aa-iopen.pid").write_text(f"{sleeper.pid}\n", encoding="utf-8")
+                raw = Path(f"/proc/{sleeper.pid}/stat").read_text(encoding="utf-8")
+                start = raw[raw.rfind(")") + 1:].split()[19]
+                (eval_dir / "aa-iopen.pid").write_text(
+                    f"{sleeper.pid} {start}\n", encoding="utf-8",
+                )
                 proc, state, _wt, log = run_tick(td, clone)
                 blob = proc.stdout + "\n" + proc.stderr
                 self.assertEqual(proc.returncode, 0, blob[-4000:])
