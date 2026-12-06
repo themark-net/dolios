@@ -21,6 +21,11 @@ def _exe(path: Path, body: str) -> None:
     path.chmod(path.stat().st_mode | stat.S_IEXEC)
 
 
+def _start_time(pid: int) -> str:
+    stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    return stat.rsplit(")", 1)[1].split()[19]
+
+
 class RunningCountTest(unittest.TestCase):
     def test_scheduler_pids_do_not_count_and_one_pid_counts_once(self) -> None:
         scheduler = None
@@ -37,9 +42,10 @@ class RunningCountTest(unittest.TestCase):
                     f"{scheduler.pid}\n",
                     encoding="utf-8",
                 )
-                (integrate2 / "lane-one.pid").write_text(f"{lane.pid}\n", encoding="utf-8")
+                stamp = f"{lane.pid} {_start_time(lane.pid)}\n"
+                (integrate2 / "lane-one.pid").write_text(stamp, encoding="utf-8")
                 (integrate2 / "lane-one.dispatched").write_text("lane\n", encoding="utf-8")
-                (integrate2 / "lane-one-again.pid").write_text(f"{lane.pid}\n", encoding="utf-8")
+                (integrate2 / "lane-one-again.pid").write_text(stamp, encoding="utf-8")
                 (integrate2 / "lane-one-again.dispatched").write_text(
                     "lane\n",
                     encoding="utf-8",
