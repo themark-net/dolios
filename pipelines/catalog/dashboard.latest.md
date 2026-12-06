@@ -4,15 +4,15 @@ Stage cards are the source of truth.
 
 Coverage: 178 tools registered.
 
-Cards: 178. I2+: 23.
+Cards: 178. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
 | I0 | 85 |
-| I1 | 70 |
-| I2 | 3 |
+| I1 | 69 |
+| I2 | 4 |
 | I3 | 20 |
 
 ## Intent counts
@@ -87,7 +87,7 @@ Cards: 178. I2+: 23.
 | anti-slop | I0 | awareness |
 | Antigravity-Manager | I1 | skip_install |
 | Argus | I0 | awareness |
-| Arize Phoenix | I1 | (missing) |
+| Arize Phoenix | I2 | (missing) |
 | asm (agent-skill-manager) | I1 | evq1107_probe |
 | assay | I1 | staged_evaluation |
 | Atomic Task Graph (ATG) | I2 | submodule_later |

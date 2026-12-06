@@ -1,8 +1,8 @@
 {
   "card_count": 178,
-  "cards_sha256": "ac3a4ea3fa53ad030e69fb94376d40740768ca6fe2a216cdf5b6b0c2e6583d6d",
+  "cards_sha256": "bc5dee267b5ca5d3902d7fddc7e3326d65f4aaa95d41e07588b6a57b5c544c0e",
   "coverage": "178 tools registered",
-  "i2_plus": 23,
+  "i2_plus": 24,
   "missing_fields": {
     "evidence": 3,
     "features": 5,
@@ -48,8 +48,8 @@
   },
   "per_stage": {
     "I0": 85,
-    "I1": 70,
-    "I2": 3,
+    "I1": 69,
+    "I2": 4,
     "I3": 20
   }
 }
