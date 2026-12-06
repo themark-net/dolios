@@ -201,14 +201,23 @@ class SandboxSurfaceTest(unittest.TestCase):
             (fake_home / "secret").write_text("x")
             body = textwrap.dedent(f"""\
                 import json, os
-                seen = [p for p in ({str(fake_home)!r}, {str(Path.home())!r}, "/root", "/opt", "/srv", "/var/lib",
-                                    "/var/log", "/etc/shadow", "/etc/ssh") if os.path.exists(p)]
+                # Contents, not dirs: the repo or tool cache may sit under HOME,
+                # which then exists as an empty mount point.
+                homes = ({str(fake_home)!r}, {str(Path.home())!r}, "/root")
+                seen = [os.path.join(h, n) for h in homes for n in ("secret", ".ssh", ".bashrc", ".gitconfig", ".config")
+                        if os.path.exists(os.path.join(h, n))]
+                seen += [p for p in ("/opt", "/srv", "/var/lib", "/var/log", "/etc/shadow", "/etc/ssh") if os.path.exists(p)]
                 seen += [d for d in ("/run", "/var/tmp") if os.listdir(d)]
                 if sorted(os.listdir("/var")) != ["run", "tmp"]:
                     seen.append("/var:" + ",".join(sorted(os.listdir("/var"))))
                 print(json.dumps({{"outcome": "pass" if not seen else "fail", "seen": seen}}))
             """)
             self.assertEqual(self._run(td, body, env={"HOME": str(fake_home)}), (0, "check-pass"))
+            # And with the repo and cache under the planted HOME (F8).
+            nested = fake_home / "work"
+            nested.mkdir()
+            self.assertEqual(self._run(nested, body, env={"HOME": str(fake_home), "PFY_TOOL_CACHE": str(fake_home / "c")}),
+                             (0, "check-pass"))
 
     @needs_sandbox
     def test_fu_net_loopback_reaches_only_the_declared_port(self):
