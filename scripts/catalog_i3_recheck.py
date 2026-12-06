@@ -375,25 +375,85 @@ def _truncate_raw(text: str) -> bytes:
     return raw[:RAW_LIMIT]
 
 
-def _spill_raw(state: Path | None, slug: str, text: str) -> None:
-    """Write redacted probe text under the state dir, mode 0600. Nowhere else."""
+_SPILL_REFUSED: list[str] = []
+
+
+def _spill_refuse(code: str) -> str:
+    _SPILL_REFUSED.append(code)
+    return code
+
+
+def _spill_raw(state: Path | None, slug: str, text: str) -> str:
+    """Write redacted probe text under the state dir, mode 0600. Nowhere else.
+
+    Returns "" on success, else a short refusal code (also counted for the
+    run's ALERT line). The write never follows a link: the spill dir is opened
+    with O_NOFOLLOW|O_DIRECTORY and must be ours, the file is created O_EXCL
+    with O_NOFOLLOW under a temp name, fchmod 0600 on the fd, then renamed over
+    the destination. A planted symlink or hardlink at the destination is
+    replaced, never written through. Nothing is chmod'ed by path.
+    """
     if state is None:
-        return
+        return ""
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", slug)[:80] or "probe"
+    blob = _truncate_raw(text)
+    flags_dir = os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_CLOEXEC", 0)
+    state_fd = dir_fd = -1
+    tmp_name = ""
     try:
-        dest_dir = state / "i3-recheck"
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        os.chmod(dest_dir, 0o700)
-        path = dest_dir / f"{safe}.last.txt"
-        blob = _truncate_raw(text)
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         try:
-            os.write(fd, blob)
+            state_fd = os.open(state, flags_dir)
+        except OSError:
+            return _spill_refuse("spill-state-unusable")
+        try:
+            os.mkdir("i3-recheck", 0o700, dir_fd=state_fd)
+        except FileExistsError:
+            pass
+        except OSError:
+            return _spill_refuse("spill-dir-unusable")
+        try:
+            dir_fd = os.open("i3-recheck", flags_dir | os.O_NOFOLLOW, dir_fd=state_fd)
+        except OSError:
+            return _spill_refuse("spill-dir-not-a-real-dir")
+        info = os.fstat(dir_fd)
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid():
+            return _spill_refuse("spill-dir-not-ours")
+        if stat.S_IMODE(info.st_mode) != 0o700:
+            os.fchmod(dir_fd, 0o700)
+        tmp_name = f".{safe}.{os.getpid()}.{os.urandom(6).hex()}.tmp"
+        fd = os.open(
+            tmp_name,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0),
+            0o600,
+            dir_fd=dir_fd,
+        )
+        try:
+            os.fchmod(fd, 0o600)
+            view = memoryview(blob)
+            while view:
+                view = view[os.write(fd, view):]
         finally:
             os.close(fd)
-        os.chmod(path, 0o600)
+        try:
+            os.rename(tmp_name, f"{safe}.last.txt", src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+        except OSError:
+            return _spill_refuse("spill-dest-unusable")
+        tmp_name = ""
+        return ""
     except OSError:
-        return
+        return _spill_refuse("spill-write-failed")
+    finally:
+        if tmp_name and dir_fd >= 0:
+            try:
+                os.unlink(tmp_name, dir_fd=dir_fd)
+            except OSError:
+                pass
+        for handle in (dir_fd, state_fd):
+            if handle >= 0:
+                try:
+                    os.close(handle)
+                except OSError:
+                    pass
 
 
 def _path_secret(token: str) -> bool:
@@ -589,44 +649,66 @@ def _outside_default_roots(real: str) -> bool:
     return False
 
 
-def _argv0_allowed(argv0: str) -> bool:
-    """True when argv[0] resolves to a trusted docker, python3, or systemctl.
+def _symlink_in_world_writable_dir(candidate: str) -> bool:
+    """True when any symlink component of candidate sits in a world-writable dir."""
+    parts = Path(candidate).parts
+    here = Path(parts[0])
+    for part in parts[1:]:
+        nxt = here / part
+        if os.path.islink(nxt) and _world_writable(str(here)):
+            return True
+        here = nxt
+    return False
+
+
+def _resolve_argv0(argv0: str) -> str | None:
+    """The validated absolute real path for argv[0], or None when refused.
 
     Bare names are resolved with shutil.which on PATH. An absolute path is
-    used as given. Relative paths are refused. Symlinks are resolved with
-    realpath, and the real directory plus the real basename must match.
+    used as given. Relative paths are refused. Callers exec the returned real
+    path, never the name they checked, so a link swapped after the check cannot
+    change what runs. A symlink component in a world-writable directory is
+    refused unless it resolves to the interpreter already running this code.
     """
     if "/" in argv0:
         if not os.path.isabs(argv0):
-            return False
+            return None
         requested = os.path.basename(argv0)
         candidate = argv0
     else:
         requested = argv0
         if requested not in _BARE_BIN:
-            return False
-        candidate = shutil.which(requested)
-        if not candidate:
-            return False
+            return None
+        found = shutil.which(requested)
+        if not found:
+            return None
+        candidate = found
     real = os.path.realpath(candidate)
     real_dir = os.path.dirname(real)
     if not _basename_matches(requested, os.path.basename(real)):
-        return False
+        return None
     self_python = os.path.realpath(sys.executable)
     # The interpreter already running this code is trusted even when its
     # directory is world-writable (hosted runners keep it under a 0777 tree).
     if real == self_python and requested in {"python", "python3"}:
-        return True
+        return real
+    if _symlink_in_world_writable_dir(candidate):
+        return None
     if _world_writable(real_dir):
-        return False
+        return None
     if real_dir in _hook_dirs():
-        return True
+        return real
     py_dir = os.path.dirname(self_python)
     if real_dir not in _default_trusted_dirs():
-        return False
+        return None
     if real_dir != py_dir and _outside_default_roots(real):
-        return False
-    return True
+        return None
+    return real
+
+
+def _argv0_allowed(argv0: str) -> bool:
+    """True when argv[0] resolves to a trusted docker, python3, or systemctl."""
+    return _resolve_argv0(argv0) is not None
 
 
 def command_refusal(argv: object) -> str | None:
@@ -776,6 +858,11 @@ def _run_argv(argv: list[str], root: Path, timeout: int, env: dict | None = None
     On timeout, kill the whole process group. The raw blob is for the local
     state file only. Callers publish a reason code, never this text.
     """
+    real = _resolve_argv0(argv[0]) if argv else None
+    if real is None:
+        raw = "refused: argv0 did not resolve to a trusted binary"
+        return 126, raw, raw
+    argv = [real, *argv[1:]]
     try:
         proc = subprocess.Popen(
             argv,
@@ -1177,6 +1264,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     """Run one recheck. Return lines for the loop log. Writes the state report."""
     if env_off("PFY_I3_RECHECK"):
         return ["opt-out"]
+    del _SPILL_REFUSED[:]
     current = _as_pt(now)
     week = week_id(current)
     prior = _prior(root, state)
@@ -1464,6 +1552,8 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     prior_runs = prior.get("outage_runs")
     outage_runs = (prior_runs if isinstance(prior_runs, int) and prior_runs > 0 else 0)
     outage_runs = outage_runs + 1 if breaker else 0
+    if _SPILL_REFUSED:
+        lines.append(f"ALERT i3-recheck spill-refused n={len(_SPILL_REFUSED)} first={_SPILL_REFUSED[0]}")
     alert = "alert-persistent-mass-outage" if outage_runs >= 2 else ""
     if alert:
         lines.append(f"ALERT i3-recheck persistent-mass-outage runs={outage_runs}")

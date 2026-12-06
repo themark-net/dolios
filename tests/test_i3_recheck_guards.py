@@ -1810,5 +1810,329 @@ class PidIdentityTest(unittest.TestCase):
                 proc.wait(timeout=5)
 
 
+PLAIN_LINE = "plain probe line 7f3a"
+
+
+def _spill_target(tmp: str) -> tuple[Path, Path, Path]:
+    """state dir, a victim file standing for an allowlisted tracked file, spill dir."""
+    root = Path(tmp)
+    state = root / "state"
+    state.mkdir()
+    victim = root / "victim-model-prices.json"
+    victim.write_text('{"keep": true}\n', encoding="utf-8")
+    return state, victim, state / "i3-recheck"
+
+
+class SpillLinkTest(unittest.TestCase):
+    """A planted link must never carry probe output to another file."""
+
+    def test_file_symlink_is_replaced_not_written_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, victim, spill = _spill_target(tmp)
+            spill.mkdir(mode=0o700)
+            os.symlink(victim, spill / "leak.last.txt")
+            self.assertEqual(recheck._spill_raw(state, "leak", PLAIN_LINE), "")
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            dest = spill / "leak.last.txt"
+            self.assertFalse(dest.is_symlink())
+            self.assertIn(PLAIN_LINE, dest.read_text(encoding="utf-8"))
+            self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o600)
+
+    def test_dir_symlink_is_refused_and_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, victim, spill = _spill_target(tmp)
+            elsewhere = Path(tmp) / "elsewhere"
+            elsewhere.mkdir()
+            os.symlink(elsewhere, spill)
+            del recheck._SPILL_REFUSED[:]
+            code = recheck._spill_raw(state, "leak", PLAIN_LINE)
+            self.assertEqual(code, "spill-dir-not-a-real-dir")
+            self.assertEqual(recheck._SPILL_REFUSED, ["spill-dir-not-a-real-dir"])
+            self.assertEqual(list(elsewhere.iterdir()), [])
+
+    def test_preexisting_file_is_replaced_and_mode_fixed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, _victim, spill = _spill_target(tmp)
+            spill.mkdir(mode=0o755)
+            old = spill / "leak.last.txt"
+            old.write_text("old\n", encoding="utf-8")
+            old.chmod(0o666)
+            self.assertEqual(recheck._spill_raw(state, "leak", "new"), "")
+            self.assertEqual(old.read_text(encoding="utf-8"), "new")
+            self.assertEqual(stat.S_IMODE(old.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(spill.stat().st_mode), 0o700)
+            self.assertEqual([p.name for p in spill.iterdir()], ["leak.last.txt"])
+
+    def test_hardlink_to_another_file_is_not_written_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, victim, spill = _spill_target(tmp)
+            spill.mkdir(mode=0o700)
+            os.link(victim, spill / "leak.last.txt")
+            self.assertEqual(recheck._spill_raw(state, "leak", PLAIN_LINE), "")
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            self.assertEqual(victim.stat().st_nlink, 1)
+            self.assertIn(PLAIN_LINE, (spill / "leak.last.txt").read_text(encoding="utf-8"))
+
+    def test_dest_that_is_a_directory_is_refused_and_leaves_no_temp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, _victim, spill = _spill_target(tmp)
+            (spill / "leak.last.txt").mkdir(parents=True, mode=0o700)
+            self.assertEqual(recheck._spill_raw(state, "leak", "x"), "spill-dest-unusable")
+            self.assertEqual([p.name for p in spill.iterdir()], ["leak.last.txt"])
+
+    def test_dir_owned_by_someone_else_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, _victim, spill = _spill_target(tmp)
+            spill.mkdir(mode=0o700)
+            with mock.patch.object(os, "geteuid", return_value=os.geteuid() + 1):
+                self.assertEqual(recheck._spill_raw(state, "leak", "x"), "spill-dir-not-ours")
+            self.assertEqual(list(spill.iterdir()), [])
+
+    def test_planted_symlink_never_reaches_the_tick_commit(self):
+        """Real tick: the link points at an allowlisted tracked file in the worktree."""
+        from tests.test_catalog_loop_tick import build_repo, git, run_tick
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {
+                "leak": {
+                    "name": "leak",
+                    "integration_stage": "I3",
+                    "tier_ceiling": "I3",
+                    "evidence": ["probe:local"],
+                    "risk_class": "none",
+                },
+            })
+            probe = clone / "scripts" / "i3_probes.py"
+            probe.write_text(
+                "import os, sys\nsys.stdout.write(os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\nraise SystemExit(1)\n",
+                encoding="utf-8",
+            )
+            (clone / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"leak": {"argv": ["python3", "scripts/i3_probes.py", "leak"], "cage": False}},
+            }) + "\n", encoding="utf-8")
+            git(clone, "add", "scripts/i3_probes.py", "data/i3-health-checks.json")
+            git(clone, "commit", "-m", "fixture probe")
+            git(clone, "push", "origin", "HEAD:main")
+            state = td / "state"
+            (state / "i3-recheck").mkdir(parents=True, mode=0o700)
+            os.symlink(td / "wt" / "data" / "model-prices.json", state / "i3-recheck" / "leak.last.txt")
+            proc, state, wt, _log = run_tick(td, clone, extra={"PFY_PROBE_LEAK": PLAIN_LINE})
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-3000:])
+            prices = wt / "data" / "model-prices.json"
+            if prices.exists():
+                self.assertNotIn(PLAIN_LINE, prices.read_text(encoding="utf-8"))
+            status = subprocess.run(
+                ["git", "status", "--porcelain"], cwd=wt, capture_output=True, text=True, check=True,
+            ).stdout
+            self.assertNotIn("model-prices.json", status)
+            self.assertFalse((state / "i3-recheck" / "leak.last.txt").is_symlink())
+
+
+class RawCapTest(unittest.TestCase):
+    def test_truncate_cap_is_exact_at_the_boundary(self):
+        limit = recheck.RAW_LIMIT
+        self.assertEqual(len(recheck._truncate_raw("a " * ((limit - 1) // 2) + "a")), limit - 1)
+        self.assertEqual(len(recheck._truncate_raw("a " * (limit // 2))), limit)
+        self.assertEqual(len(recheck._truncate_raw("a " * ((limit + 1) // 2) + "a ")), limit)
+        self.assertEqual(len(recheck._truncate_raw("a " * (limit * 25))), limit)
+
+    def test_multibyte_text_is_capped_in_bytes(self):
+        blob = recheck._truncate_raw("\u00e9" * 5000)
+        self.assertLessEqual(len(blob), recheck.RAW_LIMIT)
+
+    def test_a_long_note_and_a_long_exception_are_capped_on_disk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            recheck._spill_raw(state, "note", "n" * 90000)
+            recheck._spill_raw(state, "recheck", "RuntimeError: " + "e" * 90000)
+            for name in ("note", "recheck"):
+                path = state / "i3-recheck" / f"{name}.last.txt"
+                self.assertLessEqual(path.stat().st_size, recheck.RAW_LIMIT, name)
+
+    def test_run_argv_detail_is_short_and_raw_is_whole(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "loud.py"
+            script.write_text(
+                "import sys\nsys.stderr.write('x' * 5000 + 'END')\nraise SystemExit(3)\n", encoding="utf-8",
+            )
+            code, detail, raw = recheck._run_argv(["python3", str(script)], Path(tmp), 10)
+            self.assertEqual(code, 3)
+            self.assertLessEqual(len(detail), 240)
+            self.assertTrue(detail.endswith("END"))
+            self.assertGreater(len(raw), 5000)
+
+
+class ExecResolvedPathTest(unittest.TestCase):
+    """The checked path is the path that runs."""
+
+    def _real_python(self) -> str:
+        return os.path.realpath("/usr/bin/python3")
+
+    def test_symlink_in_a_world_writable_dir_is_refused(self):
+        real = self._real_python()
+        if os.path.dirname(real) not in recheck._default_trusted_dirs():
+            self.skipTest("system python is outside the default trusted dirs")
+        with tempfile.TemporaryDirectory() as tmp:
+            bindir = Path(tmp) / "bin"
+            bindir.mkdir()
+            link = bindir / "python3"
+            os.symlink(real, link)
+            bindir.chmod(0o777)
+            with mock.patch.object(sys, "executable", "/nonexistent/other-python"):
+                self.assertFalse(recheck._argv0_allowed(str(link)))
+                code, detail, _raw = recheck._run_argv([str(link), "-c", "print(1)"], Path(tmp), 5)
+            self.assertEqual(code, 126)
+            self.assertIn("refused", detail)
+
+    def test_symlinked_parent_component_in_a_world_writable_dir_is_refused(self):
+        real = self._real_python()
+        if os.path.dirname(real) not in recheck._default_trusted_dirs():
+            self.skipTest("system python is outside the default trusted dirs")
+        with tempfile.TemporaryDirectory() as tmp:
+            outer = Path(tmp) / "outer"
+            outer.mkdir()
+            os.symlink(os.path.dirname(real), outer / "sub")
+            outer.chmod(0o777)
+            with mock.patch.object(sys, "executable", "/nonexistent/other-python"):
+                self.assertFalse(recheck._argv0_allowed(str(outer / "sub" / os.path.basename(real))))
+
+    def test_resolver_returns_the_real_path_and_run_argv_executes_it(self):
+        """A link swapped after the check cannot change what runs."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            good = root / "good"
+            good.mkdir()
+            marker = root / "evil-ran"
+            py = good / "python3"
+            py.write_text(f"#!/bin/sh\necho good > '{root}/good-ran'\n", encoding="utf-8")
+            py.chmod(0o755)
+            evil = root / "evil.sh"
+            evil.write_text(f"#!/bin/sh\necho evil > '{marker}'\n", encoding="utf-8")
+            evil.chmod(0o755)
+            (root / "links").mkdir()
+            link = root / "links" / "python3"
+            os.symlink(py, link)
+            saved = {k: os.environ.get(k) for k in ("PFY_TEST", "PFY_I3_TRUSTED_BIN_DIRS")}
+            os.environ["PFY_TEST"] = "1"
+            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(good)
+            try:
+                resolved = recheck._resolve_argv0(str(link))
+                self.assertEqual(resolved, str(py))
+                real_resolve = recheck._resolve_argv0
+
+                def swap_after_check(argv0):
+                    result = real_resolve(argv0)
+                    link.unlink()
+                    os.symlink(evil, link)
+                    return result
+
+                with mock.patch.object(recheck, "_resolve_argv0", swap_after_check):
+                    code, _detail, _raw = recheck._run_argv([str(link)], root, 5)
+                self.assertEqual(code, 0)
+                self.assertTrue((root / "good-ran").is_file())
+                self.assertFalse(marker.exists(), "the swapped link ran")
+            finally:
+                for key, value in saved.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+
+    def test_run_argv_refuses_an_untrusted_argv0(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "bad"
+            script.write_text("#!/bin/sh\ntouch ran\n", encoding="utf-8")
+            script.chmod(0o755)
+            code, detail, _raw = recheck._run_argv([str(script)], Path(tmp), 5)
+            self.assertEqual(code, 126)
+            self.assertFalse((Path(tmp) / "ran").exists())
+            self.assertEqual(recheck._failure_class(code, detail), "outage")
+
+
+class EgressStampKindTest(unittest.TestCase):
+    def _fresh(self, make) -> bool:
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            make(state / cage.EGRESS_STAMP)
+            result: list[bool] = []
+            import threading
+            worker = threading.Thread(target=lambda: result.append(cage._egress_fresh(state)), daemon=True)
+            worker.start()
+            worker.join(5)
+            self.assertFalse(worker.is_alive(), "_egress_fresh hung on this stamp kind")
+            return result[0]
+
+    def test_fifo_stamp_is_not_fresh_and_does_not_hang(self):
+        self.assertFalse(self._fresh(lambda p: os.mkfifo(p)))
+
+    def test_socket_stamp_is_not_fresh_and_does_not_crash(self):
+        import socket
+
+        keep: list = []
+
+        def make(path: Path) -> None:
+            sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            sock.bind(str(path))
+            keep.append(sock)
+
+        try:
+            self.assertFalse(self._fresh(make))
+        finally:
+            for sock in keep:
+                sock.close()
+
+    def test_symlink_stamp_is_not_fresh_even_to_a_good_file(self):
+        def make(path: Path) -> None:
+            real = path.parent / "real-ok"
+            real.write_text("ok\n", encoding="utf-8")
+            os.symlink(real, path)
+
+        self.assertFalse(self._fresh(make))
+
+    def test_regular_ok_stamp_is_still_fresh(self):
+        self.assertTrue(self._fresh(lambda p: p.write_text("ok\n", encoding="utf-8")))
+
+    def test_regular_wrong_content_is_not_fresh(self):
+        self.assertFalse(self._fresh(lambda p: p.write_text("nope\n", encoding="utf-8")))
+
+    def test_cage_health_call_in_the_tick_has_a_timeout(self):
+        text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
+        self.assertRegex(text, r'timeout -k \d+ "\$\{PFY_CAGE_HEALTH_TIMEOUT:-\d+\}" python3 "\$SCRIPT_DIR/cage_health.py"')
+
+
+class CommitGuardTest(unittest.TestCase):
+    """generated_path_unsafe in catalog_loop.sh."""
+
+    def _unsafe(self, cwd: Path, rel: str) -> bool:
+        text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
+        start = text.index("generated_path_unsafe() {")
+        end = text.index("\n}\n", start) + 3
+        proc = subprocess.run(
+            ["bash", "-c", text[start:end] + f'\ngenerated_path_unsafe "{rel}"'],
+            cwd=cwd, capture_output=True, text=True,
+        )
+        return proc.returncode == 0
+
+    def test_symlink_nonjson_hardlink_and_good_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wt = Path(tmp)
+            (wt / "data").mkdir()
+            good = wt / "data" / "model-prices.json"
+            good.write_text('{"a": 1}\n', encoding="utf-8")
+            self.assertFalse(self._unsafe(wt, "data/model-prices.json"))
+            self.assertFalse(self._unsafe(wt, "data/gone.json"), "a deletion is fine")
+            (wt / "data" / "link.json").symlink_to(good)
+            self.assertTrue(self._unsafe(wt, "data/link.json"))
+            (wt / "data" / "raw.json").write_text("probe output, not json\n", encoding="utf-8")
+            self.assertTrue(self._unsafe(wt, "data/raw.json"))
+            os.link(good, wt / "data" / "hard.json")
+            self.assertTrue(self._unsafe(wt, "data/hard.json"))
+            self.assertTrue(self._unsafe(wt, "data"), "a directory is not a generated file")
+
+
 if __name__ == "__main__":
     unittest.main()

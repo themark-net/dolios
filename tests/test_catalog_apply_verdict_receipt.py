@@ -201,6 +201,32 @@ class TypedEvidenceTest(unittest.TestCase):
             self.assertEqual(mod._retype_one("eval/not-a-root.py", repo), "eval/not-a-root.py")
             self.assertFalse(mod._retype_one("eval/not-a-root.py", repo).startswith("path:"))
 
+    def test_retype_refuses_a_symlink_that_stays_in_the_repo_but_leaves_the_roots(self):
+        """scripts/link.py -> eval/target.py resolves inside the repo, outside the roots."""
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            (repo / "scripts").mkdir(parents=True)
+            (repo / "eval").mkdir()
+            (repo / "eval" / "target.py").write_text("print(1)\n", encoding="utf-8")
+            os.symlink(repo / "eval" / "target.py", repo / "scripts" / "link.py")
+            self.assertEqual(mod._retype_one("scripts/link.py", repo), "scripts/link.py")
+
+    def test_retype_types_each_allowed_root_and_only_those(self):
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            for root in ("scripts", "harness", "bootstrap", "examples", "docs", "tools", "data"):
+                (repo / root).mkdir(parents=True)
+                (repo / root / "f.txt").write_text("x\n", encoding="utf-8")
+            for root in ("scripts", "harness", "bootstrap", "examples", "docs"):
+                self.assertEqual(mod._retype_one(f"{root}/f.txt", repo), f"path:{root}/f.txt")
+            for root in ("tools", "data"):
+                self.assertEqual(mod._retype_one(f"{root}/f.txt", repo), f"{root}/f.txt")
+            (repo / "docs" / "sub").mkdir()
+            os.symlink(repo / "docs" / "f.txt", repo / "docs" / "sub" / "inside.txt")
+            self.assertEqual(mod._retype_one("docs/sub/inside.txt", repo), "path:docs/sub/inside.txt")
+
 
 class BadReceiptTest(unittest.TestCase):
     def test_bad_receipt_item_is_not_replaced_by_the_on_disk_file(self):

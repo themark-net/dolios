@@ -1651,6 +1651,27 @@ class TickLivePathTest(unittest.TestCase):
             self.assertTrue(_reasons(status)["cage-tool"].startswith("cage-down:"))
             self.assertNotIn("pfy-lane-eval-cage-tool", _systemd_log(log))
 
+    def test_hung_cage_health_is_killed_by_the_timeout_and_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"cage-tool": card("cage-tool")})
+            (clone / "scripts" / "cage_health.py").write_text("import time\ntime.sleep(300)\n", encoding="utf-8")
+            git(clone, "add", "-A")
+            git(clone, "commit", "-m", "hang the cage check")
+            git(clone, "push", "origin", "HEAD:main")
+            started = time.time()
+            proc, state, _wt, log = run_tick(td, clone, extra={
+                "PFY_CAGE_CHECK": "1",
+                "PFY_I3_RECHECK": "0",
+                "PFY_CAGE_HEALTH_TIMEOUT": "2",
+            })
+            self.assertLess(time.time() - started, 100)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-3000:])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(status["cage"], "cage health failed")
+            self.assertNotIn("pfy-lane-eval-cage-tool", _systemd_log(log))
+
     def test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3(self):
         """No manual apply. The tick retries the refuse, then the next tick launches."""
         with tempfile.TemporaryDirectory() as tmp:

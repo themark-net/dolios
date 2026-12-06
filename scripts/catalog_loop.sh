@@ -593,8 +593,8 @@ if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
     export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"outage":0,"total":0,"lines":["opt-out"]}'
   else
     recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
-    if [ -f "$STATE/i3-recheck.json" ]; then
-      cp "$STATE/i3-recheck.json" data/i3-recheck.json
+    if [ -f "$STATE/i3-recheck.json" ] && [ ! -L "$STATE/i3-recheck.json" ]; then
+      cp --remove-destination "$STATE/i3-recheck.json" data/i3-recheck.json
     fi
     while IFS=$'\t' read -r action slug _rest; do
       [ -n "${action:-}" ] || continue
@@ -661,6 +661,23 @@ path_allowed() {
   return 1
 }
 
+# A generated path must be a plain regular file with one link, and a .json
+# path must parse. A deletion (path gone) is fine. This keeps a planted
+# symlink or hardlink from smuggling other bytes into an allowlisted file.
+generated_path_unsafe() {
+  local p="$1"
+  [ -L "$p" ] && return 0
+  [ -e "$p" ] || return 1
+  [ -f "$p" ] || return 0
+  [ "$(stat -c %h -- "$p" 2>/dev/null || echo 2)" = "1" ] || return 0
+  case "$p" in
+    *.json)
+      python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$p" >/dev/null 2>&1 || return 0
+      ;;
+  esac
+  return 1
+}
+
 commit_generated() {
   local paths=()
   local bad=0
@@ -674,6 +691,9 @@ commit_generated() {
     fi
     paths+=("$path")
     if ! path_allowed "$path"; then
+      bad=1
+    elif generated_path_unsafe "$path"; then
+      printf 'unsafe generated path: %s\n' "$path" >&2
       bad=1
     fi
   done < <(git status --porcelain -uall)
@@ -1162,7 +1182,13 @@ CAGE_REASON=""
 if [ "$OFFLINE" -eq 0 ] && ! env_off "${PFY_CAGE_CHECK:-1}"; then
   if [ -f "$SCRIPT_DIR/cage_health.py" ]; then
     cage_rc=0
-    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
+    # A hung health check must not stall the tick. Timeout (124) and any other
+    # nonzero code other than a plain down report (1) fail closed below.
+    if command -v timeout >/dev/null 2>&1; then
+      timeout -k 5 "${PFY_CAGE_HEALTH_TIMEOUT:-120}" python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
+    else
+      python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
+    fi
     if [ "$cage_rc" -eq 0 ]; then
       CAGE_REASON=$(head -n 1 "$STATE/cage.reason" 2>/dev/null || true)
       if [ -z "$CAGE_REASON" ]; then

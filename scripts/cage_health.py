@@ -209,19 +209,30 @@ def _egress_fresh(state: Path, now: float | None = None) -> bool:
         info = os.lstat(stamp)
     except OSError:
         return False
-    if stat.S_ISLNK(info.st_mode):
-        return False
-    if stat.S_ISDIR(info.st_mode):
+    # Only a plain regular file counts. A FIFO would block a read forever and a
+    # socket would raise, so neither is ever opened.
+    if not stat.S_ISREG(info.st_mode):
         return False
     if info.st_mtime > current + STAMP_SKEW_S:
         return False
     if current - info.st_mtime >= EGRESS_WINDOW_S:
         return False
+    fd = -1
     try:
-        text = stamp.read_text(encoding="utf-8")
-    except PermissionError:
+        fd = os.open(stamp, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or (opened.st_ino, opened.st_dev) != (info.st_ino, info.st_dev):
+            return False
+        data = os.read(fd, 64)
+    except (OSError, ValueError):
         return False
-    return text.strip() == "ok"
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    return data.decode("utf-8", "replace").strip() == "ok"
 
 
 def _remember_egress(state: Path) -> None:
