@@ -10,8 +10,8 @@ Cards: 177. I2+: 23.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 85 |
-| I1 | 69 |
+| I0 | 84 |
+| I1 | 70 |
 | I2 | 3 |
 | I3 | 20 |
 
@@ -113,7 +113,7 @@ Cards: 177. I2+: 23.
 | codebase-memory-mcp | I3 | smoke_path |
 | CodeGuard | I0 | awareness |
 | colibri | I1 | local_probe_stayed_i1 |
-| Commit Check | I0 | awareness |
+| Commit Check | I1 | awareness |
 | CompozyOS | I0 | awareness |
 | Continue.dev | I1 | catalog_default |
 | Council of High Intelligence | I0 | awareness |
