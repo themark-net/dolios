@@ -400,3 +400,7 @@ anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
 Entry 219 (`smoke_219.py`) is a metadata receipt for OpenShell. It reads the pinned GitHub commit of ai-openshell/openshell
 (tag v0.1.11) through `$OPENSHELL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning
 or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 220 (`smoke_220.py`) is a metadata receipt for MiniCPM5-15B-A2.5B. It reads the pinned Hugging Face revision of
+openbmb/MiniCPM5-15B-A2.5B through `$MINICPM5_15B_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
+without downloading anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.

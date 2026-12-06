@@ -1,0 +1,30 @@
+{
+  "name": "MiniCPM5-15B-A2.5B",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/220-minicpm5-15b-a2-5b.md",
+  "github": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+  "pin": "7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6",
+  "license": "Apache-2.0",
+  "uses": "Open-weight on-device agent MoE (15B total, 2.5B active, 512K context, tool calling); small trial candidate against the local qwen3.6:35b OpenCode lane default.",
+  "features": [
+    "15B total / ~2.5B active MoE (160 routed experts, 16+1 active)",
+    "524,288-token context, tool calling",
+    "openbmb GGUF: Q4_K_M ~9.1 GB, Q8_0 ~16.0 GB, BF16 ~30.0 GB",
+    "Apache-2.0, not gated"
+  ],
+  "potential": "high",
+  "next_gate": "Eval-auto trial in the OpenCode lane: Q8_0 vs qwen3.6:35b on the same small task set, downloads and config under $PFY_TMP. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $PFY_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/220-minicpm5-15b-a2-5b.md",
+    "pin:7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6"
+  ],
+  "handoff_by": "llm"
+}
