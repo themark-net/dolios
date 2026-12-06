@@ -281,6 +281,9 @@ class IntegrateLandCardConflictTest(unittest.TestCase):
             self.assertNotEqual(first.returncode, 0, first.stdout)
             loop_park = td / "loopstate" / "integrate" / f"{SLUG}.parked"
             self.assertEqual(loop_park.read_text(encoding="utf-8").strip(), "land failed")
+            # FU3: park-retry relaunches it; no phantom main recheck 2h later.
+            self.assertFalse((td / "loopstate" / "integrate" / f"{SLUG}.main-check-pending").exists(),
+                             "a land-failed park left the pending marker")
             progress = (clone / "tmp" / "integrate" / "progress.md").read_text(encoding="utf-8")
             self.assertIn("land retry on fresh main", progress)
             blocked = _run(clone, env)

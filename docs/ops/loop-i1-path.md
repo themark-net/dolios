@@ -266,4 +266,9 @@ Remains, operator only:
 - Loop-state mirrors go through `scripts/state_write.py` (no-follow temp + rename).
 - CI hides bwrap, so the I3-reaching tests skip there. On a host with bwrap on PATH outside GitHub Actions (nimo, pregate's host-PATH re-run) a broken sandbox fails those tests instead of skipping them.
 - FU-NET: closed by the loopback mode above (`tests/test_integrate_main_check_fu.py`).
+- pasta runs with `-t none -u none`: no inbound forward, so a listener inside the check is not reachable from the host. A park before the first land, or a `land failed` park (park-retry relaunches it), clears the pending marker.
+- Next milestone (logged, not in this batch):
+  - FU1: bind only `cache/tools/<needed>` (the tools the check uses), not the whole tool cache, and narrow the repo bind; a unix socket planted there is connectable today.
+  - FU4: per-lane script snapshot. Lanes are detached units and the tick resets the loop worktree, so one lane run can mix old lane logic with new `$SCRIPT_DIR/*.py` helpers (the traced skews fail closed). Fix: at lane start, `git archive` the launch commit's `scripts/` to a private dir and run from there. Stopgap: the tick skips the reset while any `pfy-lane-integrate-*` unit is active.
+  - FU6: a real tick test for the integrate LANDED skip and apply wiring (mutants P15/P16 are killed only by a text-anchor test).
 

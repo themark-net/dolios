@@ -339,10 +339,12 @@ class TrustedScriptGuardTest(unittest.TestCase):
 
     @needs_sandbox
     def test_timeout_kills_the_whole_group(self):
-        body = textwrap.dedent("""\
+        # A per-run marker, so pgrep never sees another run's sleeps.
+        mark = f"61.{os.getpid()}{time.monotonic_ns() % 100000:05d}"
+        body = textwrap.dedent(f"""\
             import subprocess, time
-            subprocess.Popen(["sleep", "61.4243"], start_new_session=True)
-            subprocess.Popen(["sh", "-c", "sleep 61.4243 & sleep 61.4243"])
+            subprocess.Popen(["sleep", "{mark}"], start_new_session=True)
+            subprocess.Popen(["sh", "-c", "sleep {mark} & sleep {mark}"])
             time.sleep(60)
         """)
         mod = _imc()
@@ -354,7 +356,7 @@ class TrustedScriptGuardTest(unittest.TestCase):
             self.assertEqual(mod.run_check(root, "t", spec), (124, "check-timeout"))
             self.assertLess(time.monotonic() - t0, 15)
             time.sleep(0.5)
-            left = subprocess.run(["pgrep", "-f", "sleep 61.4243"], capture_output=True, text=True).stdout.split()
+            left = subprocess.run(["pgrep", "-f", f"sleep {mark}"], capture_output=True, text=True).stdout.split()
             self.assertEqual(left, [], "check processes survived the timeout")
 
 

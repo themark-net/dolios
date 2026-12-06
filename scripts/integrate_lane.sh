@@ -267,6 +267,11 @@ park_exit() {
   local reason="$1"
   local code="${2:-1}"
   printf '%s\n' "$reason" > "$PARKED"
+  # Nothing landed yet, or a land failure park-retry will relaunch: no main
+  # check is owed, so no phantom recheck from a stale pending marker.
+  if [ -n "${PFY_LOOP_STATE:-}" ] && { [ "${MAIN_LANDED:-0}" -eq 0 ] || [ "$reason" = "land failed" ]; }; then
+    rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"
+  fi
   # Mirror a land failure where catalog_park_retry.py looks, so the loop's
   # capped, backed-off retry can re-open it (it never saw lane-root parks).
   if [ "$reason" = "land failed" ] && [ -n "${PFY_LOOP_STATE:-}" ]; then
@@ -304,6 +309,7 @@ run_checked git -C "$ROOT" fetch origin >&2 || park_exit "git fetch failed"
 # this copy. LAND_NONCE binds the main-check receipt to this land.
 PRE_MAIN=$(lane_git_checked -C "$ROOT" rev-parse origin/main) || park_exit "git fetch failed"
 LAND_NONCE=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+MAIN_LANDED=0
 BOUND_SHA=none
 mkdir -p "$MARK_DIR/wt"
 if [ -e "$WT" ]; then
@@ -721,6 +727,7 @@ if [ -n "${PFY_LOOP_STATE:-}" ]; then
     || park_exit "main-check pending marker refused"
 fi
 sha=$(land_or_retry) || park_exit "land failed"
+MAIN_LANDED=1
 
 # After the land, a trusted check writes this land's receipt at the landed
 # SHA. eval/integrate/<slug>/run-on-main.sh runs (in the cage) only when it

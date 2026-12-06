@@ -167,8 +167,10 @@ def venv_base_ok(base: str) -> bool:
     another broad dir. Elsewhere: an install dir with bin/, not / or a top dir."""
     if not os.path.isdir(base) or base.count("/") < 2:
         return False
-    if base == "/home" or base.startswith(("/home/", "/root")) or base == os.path.realpath(Path.home()):
-        return UV_PYTHON_RE.search(base) is not None and base.startswith(("/home/", "/root/"))
+    home = os.path.realpath(Path.home())
+    under_home = home not in ("", "/") and (base == home or base.startswith(home.rstrip("/") + "/"))
+    if base == "/home" or base.startswith(("/home/", "/root")) or under_home:
+        return UV_PYTHON_RE.search(base) is not None and base != home
     return os.path.isdir(os.path.join(base, "bin"))
 
 
@@ -213,7 +215,9 @@ def loopback_ports(spec: dict) -> list[int] | None:
 def net_wrap(pasta: str, ports: list[int]) -> list[str]:
     """pasta in its own netns with no --config-net: only lo, plus a forward of
     each declared port to the host's 127.0.0.1. No route out, no UDP/ICMP."""
-    argv = [pasta, "-q", "--no-udp", "--no-icmp"]
+    # -t none: no inbound forward, so a listener inside is not reachable
+    # from the host (pasta's default would auto-forward it).
+    argv = [pasta, "-q", "--no-udp", "--no-icmp", "-t", "none", "-u", "none"]
     for port in ports:
         argv += ["-T", str(port)]
     return argv + ["--"]

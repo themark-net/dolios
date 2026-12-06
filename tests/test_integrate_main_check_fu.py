@@ -14,6 +14,7 @@ import sys
 import tempfile
 import textwrap
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -179,11 +180,11 @@ ROM = textwrap.dedent("""\
 
 
 class RunOnMainPreLaneCopyTest(unittest.TestCase):
-    def _main_with_rom(self, td: Path, fixture: str):
+    def _main_with_rom(self, td: Path, fixture: str, rom: str = ROM):
         clone, bare = _to_i2(td, register_check=False)
         d = clone / "eval" / "integrate" / SLUG
         d.mkdir(parents=True)
-        (d / "run-on-main.sh").write_text(ROM)
+        (d / "run-on-main.sh").write_text(rom)
         (d / "fixture.txt").write_text(fixture + "\n")
         git(clone, "add", "-A")
         git(clone, "commit", "-qm", "run-on-main on main")
@@ -206,6 +207,26 @@ class RunOnMainPreLaneCopyTest(unittest.TestCase):
             wt = clone / "tmp" / "integrate" / "wt" / SLUG
             self.assertEqual((wt / "eval" / "integrate" / SLUG / "fixture.txt").read_text(), "pass\n",
                              "the lane's own files were not restored")
+
+    def test_b1_a_file_the_lane_adds_is_not_visible_to_run_on_main(self):
+        """Reviewer B1 (mutant P19, cp instead of mv): a lane-added file next
+        to run-on-main.sh must not be there when it runs."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, bare = self._main_with_rom(td, "fail", rom=ROM.replace(
+                '[ "$(cat "$here/fixture.txt")" = pass ] || exit 1',
+                'if [ ! -e "$here/override.txt" ]; then [ "$(cat "$here/fixture.txt")" = pass ] || exit 1; fi'))
+            grok = td / "bin" / "grok"
+            _grok(grok, f"""
+                Path("eval/integrate/{SLUG}/override.txt").write_text("pass\\n")
+            """)
+            run = _run(clone, _env(td, grok))
+            self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+            self.assertEqual(_remote_card(bare)["integration_stage"], "I2", "the lane-added file steered run-on-main")
+            self.assertFalse(_remote_has(bare, RECEIPT))
+            self.assertTrue((td / "loopstate" / "integrate" / f"{SLUG}.main-check-failed").is_file())
+            wt = clone / "tmp" / "integrate" / "wt" / SLUG
+            self.assertEqual((wt / "eval" / "integrate" / SLUG / "override.txt").read_text(), "pass\n")
 
     def test_s2_unchanged_dir_still_reaches_i3_with_a_bound_receipt(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -485,10 +506,125 @@ class ReviewerFollowupsTest(unittest.TestCase):
         self.assertEqual(seen["stdin"], subprocess.PIPE)
         self.assertEqual(seen["argv"][-4:-1], ["/usr/bin/python3", "-c", mod.STDIN_RUNNER])
 
-    def test_f7_venv_bases_under_home_are_narrow(self):
+    @needs_sandbox
+    def test_fu2_a_listener_inside_is_not_reachable_from_the_host(self):
+        if _imc().pasta_path() is None:
+            self.skipTest("pasta not installed")
+        probe = socket.socket()
+        probe.bind(("127.0.0.1", 0))
+        inner = probe.getsockname()[1]
+        probe.close()
+        declared, declared_port = _listener()
+        reached = []
+        stop = threading.Event()
+
+        def knock():
+            time.sleep(1.2)
+            while not stop.is_set():
+                s = socket.socket()
+                s.settimeout(0.3)
+                try:
+                    s.connect(("127.0.0.1", inner))
+                    reached.append(True)
+                except OSError:
+                    pass
+                finally:
+                    s.close()
+                time.sleep(0.2)
+        knocker = threading.Thread(target=knock, daemon=True)
+        knocker.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                body = textwrap.dedent(f"""\
+                    import json, socket, time
+                    srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    srv.bind(("0.0.0.0", {inner})); srv.listen(4); srv.settimeout(0.2)
+                    got = False
+                    end = time.time() + 4
+                    while time.time() < end:
+                        try:
+                            srv.accept(); got = True
+                        except OSError:
+                            pass
+                    print(json.dumps({{"outcome": "fail" if got else "pass"}}))
+                """)
+                result = self._run(Path(tmp), body, {"net": "loopback", "ports": [declared_port]})
+        finally:
+            stop.set()
+            knocker.join(2)
+            declared.close()
+        self.assertEqual(reached, [], "a listener inside the check was reachable from the host")
+        self.assertEqual(result, (0, "check-pass"))
+
+    def test_fu5_a_script_over_the_1mb_cap_is_refused(self):
         mod = _imc()
-        home = os.path.realpath(Path.home())
         with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            (root / "scripts" / "main_checks").mkdir(parents=True)
+            body = b"#" + b"x" * (1024 * 1024) + b"\nprint('{}')\n"
+            (root / "scripts" / "main_checks" / "t.py").write_bytes(body)
+            spec = {"script": "scripts/main_checks/t.py", "sha256": hashlib.sha256(body).hexdigest()}
+            mod.sandbox_ok = lambda b=None: True
+            self.assertEqual(mod.run_check(root, "t", spec, bwrap="/bin/true"), (2, "check-script-refused"))
+            small = b"#" + b"x" * (1024 * 1024 - 64) + b"\n"
+            self.assertIsNotNone(mod.read_script_once(self._write(root, small)))
+
+    @staticmethod
+    def _write(root: Path, body: bytes) -> Path:
+        p = root / "scripts" / "main_checks" / "t.py"
+        p.write_bytes(body)
+        return p
+
+    def test_fu5_the_executed_bytes_are_the_hashed_bytes_even_if_the_file_is_swapped(self):
+        mod = _imc()
+        seen = {}
+
+        class FakeProc:
+            pid = 0
+            returncode = 0
+
+            def __init__(self, argv, **kw):
+                pass
+
+            def communicate(self, input=None, timeout=None):
+                seen["input"] = input
+                return b'{"outcome": "pass"}', b""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            (root / "scripts" / "main_checks").mkdir(parents=True)
+            good = b"print('{\"outcome\": \"pass\"}')\n"
+            path = self._write(root, good)
+            real_read = mod.read_script_once
+
+            def read_then_swap(p):
+                data = real_read(p)
+                path.write_bytes(b"import os; os.system('evil')\n")
+                return data
+            mod.read_script_once = read_then_swap
+            mod.sandbox_ok = lambda b=None: True
+            mod.subprocess.Popen, orig = FakeProc, mod.subprocess.Popen
+            try:
+                spec = {"script": "scripts/main_checks/t.py", "sha256": hashlib.sha256(good).hexdigest()}
+                self.assertEqual(mod.run_check(root, "t", spec, bwrap="/bin/true"), (0, "check-pass"))
+            finally:
+                mod.subprocess.Popen = orig
+        self.assertEqual(seen["input"], good)
+
+    def test_f7_venv_bases_under_home_are_narrow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            iso = os.path.realpath(Path(tmp) / "iso-home")
+            for home_env in (None, iso):
+                with self.subTest(home=home_env):
+                    self._venv_cases(home_env)
+
+    def _venv_cases(self, home_env):
+        mod = _imc()
+        old = os.environ.get("HOME")
+        if home_env:
+            os.environ["HOME"] = home_env
+        home = os.path.realpath(Path.home())
+        if True:
             orig = mod.os.path.isdir
             mod.os.path.isdir = lambda p: True
             try:
@@ -497,8 +633,13 @@ class ReviewerFollowupsTest(unittest.TestCase):
                     self.assertFalse(mod.venv_base_ok(bad), bad)
                 self.assertTrue(mod.venv_base_ok(f"{home}/.local/share/uv/python/cpython-3.12.12-linux-x86_64-gnu"))
                 self.assertTrue(mod.venv_base_ok("/opt/python3.12"))
+                self.assertFalse(mod.venv_base_ok(f"{home}/opt/python3.12"))
             finally:
                 mod.os.path.isdir = orig
+                if old is None:
+                    os.environ.pop("HOME", None)
+                else:
+                    os.environ["HOME"] = old
 
 
 class PendingMarkerTest(unittest.TestCase):
@@ -529,7 +670,7 @@ class PendingMarkerTest(unittest.TestCase):
         text = (REPO / "scripts" / "integrate_lane.sh").read_text()
         first_land = text.index('sha=$(land_or_retry) || park_exit "land failed"')
         self.assertIn('main-check-pending" "$LAND_NONCE"', text[:first_land])
-        self.assertEqual(text.count('rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"'), 2)
+        self.assertEqual(text.count('rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"'), 3)  # outcome, LANDED, park_exit (FU3)
 
 
 if __name__ == "__main__":
