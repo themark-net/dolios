@@ -451,6 +451,8 @@ ACCEPTED_DOCKER = [
     ["docker", "inspect", "--format={{.State.Health.Status}}", "agent-cage-agent"],
     ["docker", "ps"],
     ["docker", "version"],
+    ["docker", "ps", "-a", "--format", "{{.Names}}"],
+    ["docker", "version", "--format", "{{.Server.Version}}"],
 ]
 
 
@@ -498,6 +500,21 @@ SECRET_SHAPES = [
     ["docker", "inspect", "--format", "{{.State.Status}}", "--format", "{{.Config.Env}}", "agent-cage-agent"],
     ["docker", "inspect", "--format={{.Config.Env}}", "agent-cage-agent"],
     ["docker", "inspect", "--format", "{{.State.Status}}{{.Config.Env}}", "agent-cage-agent"],
+    ["docker", "inspect", "-f", "{{.State.Status}}", "-f", "{{.Config.Env}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format={{.State.Status}}", "--format={{.Config.Env}}", "agent-cage-agent"],
+    ["docker", "exec", "agent-cage-agent", "ls", "/var/log"],
+    ["docker", "exec", "agent-cage-agent", "ls", "/usr/share"],
+    ["docker", "exec", "agent-cage-agent", "ls", "-l", "/home"],
+    ["docker", "exec", "agent-cage-agent", "test", "-e", "/etc/hostname"],
+    ["docker", "exec", "agent-cage-agent", "test", "-d", "/var/tmp"],
+    ["docker", "exec", "agent-cage-agent", "test", "-f", "/usr/lib/libc.so"],
+    ["docker", "exec", "agent-cage-agent", "test", "-e", "/opt/../etc/hostname"],
+    ["docker", "ps", "--format", "{{json .}}"],
+    ["docker", "ps", "--format", "{{.Names}}", "--format", "{{json .}}"],
+    ["docker", "ps", "--filter", "name=x"],
+    ["docker", "ps", "--no-trunc"],
+    ["docker", "version", "--format", "{{json .}}"],
+    ["docker", "version", "--format={{.Client}}"],
 ]
 
 
@@ -1127,6 +1144,9 @@ class DockerExecAllowlistTest(unittest.TestCase):
         self.assertEqual(refused, {})
 
     def test_secret_and_inspect_shapes_never_invoke_docker(self):
+        """With a trusted fake docker in place, each shape is refused by its own
+        rule, and a safe inspect still runs. Without the hook every shape would
+        be refused at argv0 and this test would prove nothing."""
         self.assertGreaterEqual(len(SECRET_SHAPES), 20)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1134,25 +1154,37 @@ class DockerExecAllowlistTest(unittest.TestCase):
             log = root / "docker.log"
             binary = _docker_binary(root / "bin", log)
             rows = [(f"s{index:02d}", argv) for index, argv in enumerate(SECRET_SHAPES)]
+            safe = ["docker", "inspect", "--format", "{{.State.Status}}", "agent-cage-agent"]
+            rows.append(("safe", safe))
             _registry(root, rows)
-            for _slug, argv in rows:
-                self.assertEqual(recheck.command_refusal(argv), recheck.REFUSED, argv)
-            old = os.environ.get("PATH")
+            saved = {key: os.environ.get(key) for key in ("PATH", "PFY_TEST", "PFY_I3_TRUSTED_BIN_DIRS")}
             os.environ["PATH"] = str(binary.parent)
+            os.environ["PFY_TEST"] = "1"
+            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(binary.parent)
             try:
+                self.assertTrue(recheck._argv0_allowed("docker"), "the fake docker is not trusted: the test is vacuous")
+                self.assertIsNone(recheck.command_refusal(safe))
+                for _slug, argv in rows[:-1]:
+                    self.assertEqual(recheck.command_refusal(argv), recheck.REFUSED, argv)
+                    self.assertTrue(
+                        recheck._docker_refusal(argv) == recheck.REFUSED,
+                        f"refused by argv0, not by its own rule: {argv}",
+                    )
                 with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
                     lines = recheck.recheck(root, root / "state", True, NOW)
             finally:
-                if old is None:
-                    os.environ.pop("PATH", None)
-                else:
-                    os.environ["PATH"] = old
-            for slug, _argv in rows:
+                for key, value in saved.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+            for slug, _argv in rows[:-1]:
                 self.assertTrue(
                     any(line.startswith(f"flag\t{slug}\tflag-refused") for line in lines),
                     lines,
                 )
-            self.assertFalse(log.exists(), "a refused argv invoked docker")
+            invoked = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+            self.assertEqual(invoked, ["inspect --format {{.State.Status}} agent-cage-agent"], invoked)
             report = json.loads((root / "state" / "i3-recheck.json").read_text(encoding="utf-8"))
             blob = json.dumps(report)
             for banned in ("Config.Env", "/etc/shadow", ".ssh", "id_rsa", "non-read-only"):
@@ -1250,12 +1282,26 @@ class BinaryAllowlistTest(unittest.TestCase):
             bindir.chmod(0o777)
             self._bind(str(bindir), None, None)
             try:
-                with mock.patch.object(sys, "executable", str(python)):
+                with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+                        mock.patch.object(sys, "executable", str(python)):
                     self.assertTrue(recheck._argv0_allowed("python3"))
                     self.assertFalse(recheck._argv0_allowed("docker"))
                     self.assertFalse(recheck._argv0_allowed(str(other)))
-                with mock.patch.object(sys, "executable", str(other)):
+                with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+                        mock.patch.object(sys, "executable", str(other)):
                     self.assertFalse(recheck._argv0_allowed("python3"))
+                # Off CI a plain 0777 dir is not enough, even for the running interpreter.
+                with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}), \
+                        mock.patch.object(sys, "executable", str(python)):
+                    self.assertFalse(recheck._argv0_allowed("python3"))
+                    self.assertFalse(recheck._which_trusted("python3", "python3"))
+                # A sticky world-writable dir (like /tmp) is trusted for the running interpreter.
+                bindir.chmod(0o1777)
+                with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}), \
+                        mock.patch.object(sys, "executable", str(python)):
+                    self.assertTrue(recheck._argv0_allowed("python3"))
+                    self.assertTrue(recheck._which_trusted("python3", "python3"))
+                    self.assertFalse(recheck._argv0_allowed("docker"))
             finally:
                 self._unbind()
 

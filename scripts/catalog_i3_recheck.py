@@ -187,6 +187,10 @@ _REDACT_SK = re.compile(r"\bsk-[A-Za-z0-9_\-]{8,}")
 _REDACT_GHP = re.compile(r"\bghp_[A-Za-z0-9]{8,}")
 _REDACT_XAI = re.compile(r"\bxai-[A-Za-z0-9_\-]{8,}")
 _REDACT_BEARER = re.compile(r"(?i)\bBearer\s+\S+")
+_REDACT_AWS = re.compile(r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[A-Z0-9]{12,}\b")
+_REDACT_LABELED = re.compile(
+    r"(?i)\b(pass(?:word|wd|phrase)?|secret|token|api[_ -]?key|credential)s?\s*[:=]\s*(?!\[REDACTED\])\S+"
+)
 _REDACT_PEM = re.compile(
     r"-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----",
     re.DOTALL,
@@ -359,7 +363,9 @@ def redact_probe_output(text: str) -> str:
     out = _REDACT_SK.sub("[REDACTED]", out)
     out = _REDACT_GHP.sub("[REDACTED]", out)
     out = _REDACT_XAI.sub("[REDACTED]", out)
+    out = _REDACT_AWS.sub("[REDACTED]", out)
     out = _REDACT_ASSIGN.sub(r"\1=[REDACTED]", out)
+    out = _REDACT_LABELED.sub(r"\1: [REDACTED]", out)
     out = _REDACT_WORD.sub("[REDACTED]", out)
     out = _REDACT_HEX.sub("[REDACTED]", out)
     out = _REDACT_B64.sub("[REDACTED]", out)
@@ -402,6 +408,7 @@ def _spill_raw(state: Path | None, slug: str, text: str) -> str:
     tmp_name = ""
     try:
         try:
+            state.mkdir(parents=True, exist_ok=True)
             state_fd = os.open(state, flags_dir)
         except OSError:
             return _spill_refuse("spill-state-unusable")
@@ -574,6 +581,37 @@ def _exec_cmd_ok(cmd: list[str]) -> bool:
     return _ls_ok(cmd)
 
 
+_PS_TEMPLATES = frozenset({"{{.Names}}", "{{.Status}}", "{{.State}}"})
+_VERSION_TEMPLATES = frozenset({"{{.Server.Version}}", "{{.Client.Version}}"})
+
+
+def _ps_version_refusal(sub: str, args: list[str]) -> str | None:
+    """docker ps / version: at most -a/--all (ps) and one --format from a short list."""
+    allowed = _PS_TEMPLATES if sub == "ps" else _VERSION_TEMPLATES
+    templates: list[str] = []
+    index = 0
+    while index < len(args):
+        part = args[index]
+        low = part.lower()
+        if low == "--format":
+            if index + 1 >= len(args):
+                return REFUSED
+            templates.append(args[index + 1])
+            index += 2
+            continue
+        if low.startswith("--format="):
+            templates.append(part.split("=", 1)[1])
+            index += 1
+            continue
+        if sub == "ps" and low in {"-a", "--all"}:
+            index += 1
+            continue
+        return REFUSED
+    if len(templates) > 1 or any(item not in allowed for item in templates):
+        return REFUSED
+    return None
+
+
 def _docker_refusal(argv: list[str]) -> str | None:
     if len(argv) < 2 or any(_shell_meta(part) for part in argv[1:]):
         return REFUSED
@@ -585,7 +623,7 @@ def _docker_refusal(argv: list[str]) -> str | None:
     if sub in {"ps", "version"}:
         if any(_docker_option_forbidden(part) for part in argv[2:]):
             return REFUSED
-        return None
+        return _ps_version_refusal(sub, argv[2:])
     if sub != "exec":
         return REFUSED
     rest = argv[2:]
@@ -649,6 +687,22 @@ def _outside_default_roots(real: str) -> bool:
     return False
 
 
+def _running_interpreter_ok(real: str, name: str, real_dir: str) -> bool:
+    """The exact running interpreter, trusted in a world-writable dir only when
+    that dir is sticky (like /tmp) or this is a hosted CI runner, which keeps the
+    toolcache in a 0777 tree. Anywhere else a world-writable dir is refused.
+    """
+    if name not in {"python", "python3"} or real != os.path.realpath(sys.executable):
+        return False
+    try:
+        mode = os.stat(real_dir).st_mode
+    except OSError:
+        return False
+    if not mode & stat.S_IWOTH:
+        return False
+    return bool(mode & stat.S_ISVTX) or os.environ.get("GITHUB_ACTIONS") == "true"
+
+
 def _symlink_in_world_writable_dir(candidate: str) -> bool:
     """True when any symlink component of candidate sits in a world-writable dir."""
     parts = Path(candidate).parts
@@ -690,7 +744,7 @@ def _resolve_argv0(argv0: str) -> str | None:
     self_python = os.path.realpath(sys.executable)
     # The interpreter already running this code is trusted even when its
     # directory is world-writable (hosted runners keep it under a 0777 tree).
-    if real == self_python and requested in {"python", "python3"}:
+    if _running_interpreter_ok(real, requested, real_dir):
         return real
     if _symlink_in_world_writable_dir(candidate):
         return None
@@ -1012,7 +1066,7 @@ def _which_trusted(name: str, *basenames: str) -> bool:
     self_python = os.path.realpath(sys.executable)
     # The interpreter already running this code is trusted even when its
     # directory is world-writable (hosted runners keep it under a 0777 tree).
-    if real == self_python and name in {"python", "python3"}:
+    if _running_interpreter_ok(real, name, real_dir):
         return True
     if _world_writable(real_dir):
         return False
