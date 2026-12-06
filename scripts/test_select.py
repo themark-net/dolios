@@ -66,15 +66,31 @@ PER_TOOL_DATA_SUFFIXES = {
 }
 
 
-def is_per_tool_data(rel: str) -> bool:
-    suffix = Path(rel).suffix.lower()
-    if suffix not in PER_TOOL_DATA_SUFFIXES:
-        return False
+# A lane's own probe.py or run-on-main.sh is one tool's runner. A basename
+# match would select every other tool's tests. Full-path refs only; otherwise
+# the change stays structural, same as VERDICT.json and receipt.json.
+PER_TOOL_SCRIPTS = frozenset({"probe.py", "run-on-main.sh"})
+
+
+def _under_per_tool_dir(rel: str) -> bool:
     for prefix in PER_TOOL_DIR_PREFIXES:
         if rel.startswith(prefix):
             rest = rel[len(prefix):].split("/")
             return len(rest) >= 2 and all(part not in ("", ".", "..") for part in rest)
     return False
+
+
+def is_per_tool_data(rel: str) -> bool:
+    suffix = Path(rel).suffix.lower()
+    if suffix not in PER_TOOL_DATA_SUFFIXES:
+        return False
+    return _under_per_tool_dir(rel)
+
+
+def is_per_tool_script(rel: str) -> bool:
+    if rel.rsplit("/", 1)[-1] not in PER_TOOL_SCRIPTS:
+        return False
+    return _under_per_tool_dir(rel)
 
 
 def full_path_refs(path: str, sources: dict[str, str]) -> set[str]:
@@ -454,7 +470,7 @@ def select(root: Path, changes: list[dict[str, str]], config: dict, graph: Graph
             force.append(f"unmerged: {rel}")
             structural_only = False
             continue
-        if is_per_tool_data(rel):
+        if is_per_tool_data(rel) or is_per_tool_script(rel):
             refs = full_path_refs(rel, graph.sources)
             if refs:
                 structural_only = False

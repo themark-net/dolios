@@ -106,16 +106,75 @@ def changed(wt: Path, base: str) -> list[tuple[str, str, str]]:
     return out
 
 
+def _is_scratch(rel: str) -> bool:
+    """Lane tickets and ops notes live under tmp/ and are not verdict dirt."""
+    return rel == "tmp" or rel.startswith("tmp/")
+
+
+def porcelain_paths(wt: Path) -> list[str]:
+    """Uncommitted and untracked paths. Renames keep the destination."""
+    st = subprocess.run(
+        ["git", "-C", str(wt), "status", "--porcelain", "-uall"],
+        capture_output=True, text=True, check=True,
+    )
+    paths: list[str] = []
+    for line in st.stdout.splitlines():
+        if len(line) < 4:
+            continue
+        path = line[3:]
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        paths.append(path)
+    return paths
+
+
+def commit_allowlist(kind: str, slug: str, wt: Path) -> tuple[int, list[str]]:
+    """Commit dirt that is entirely on the lane allowlist.
+
+    Returns (0, ["clean"]) or (0, ["committed"]) when the worktree is clean
+    or every dirty path was committed. (3, reasons) when any path is outside
+    the allowlist: nothing is committed. (2, [error]) on git failure.
+    """
+    try:
+        paths = [path for path in porcelain_paths(wt) if not _is_scratch(path)]
+    except subprocess.CalledProcessError as exc:
+        return 2, [f"path guard: git error: {exc}"]
+    if not paths:
+        return 0, ["clean"]
+    reasons = classify(kind, slug, [("W", "", path) for path in paths])
+    if reasons:
+        lines = list(reasons)
+        lines.append(f"park: {len(reasons)} path(s) need the full Tester + Reviewer gate")
+        return 3, lines
+    add = subprocess.run(["git", "-C", str(wt), "add", "--", *paths], capture_output=True, text=True)
+    if add.returncode != 0:
+        return 2, [f"path guard: git add failed: {add.stderr.strip()}"]
+    commit = subprocess.run(
+        ["git", "-C", str(wt), "commit", "-m", "lane: commit verdict artifacts"],
+        capture_output=True, text=True,
+    )
+    if commit.returncode != 0:
+        return 2, [f"path guard: git commit failed: {commit.stderr.strip()}"]
+    return 0, ["committed"]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Lane landing path allowlist.")
     ap.add_argument("--kind", required=True, choices=("eval", "integrate", "supersede"))
     ap.add_argument("--slug", required=True)
     ap.add_argument("--wt", required=True)
     ap.add_argument("--base", default="origin/main")
+    ap.add_argument("--commit-allowlist", action="store_true",
+                    help="Commit dirty paths that are all on the allowlist. Park when any path is not.")
     args = ap.parse_args(argv)
     if args.kind != "supersede" and not SLUG_RE.match(args.slug):
         print(f"bad slug: {args.slug!r}", file=sys.stderr)
         return 2
+    if args.commit_allowlist:
+        code, lines = commit_allowlist(args.kind, args.slug, Path(args.wt))
+        for line in lines:
+            print(line)
+        return code
     try:
         changes = changed(Path(args.wt), args.base)
     except (RuntimeError, subprocess.CalledProcessError) as exc:

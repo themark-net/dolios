@@ -28,6 +28,7 @@ The agent runs in `scripts/lane_cage.py` (rootless podman, `--network=none`, egr
 ## Outputs
 
 - `eval/evals/<slug>/VERDICT.json` matching `docs/ops/VERDICT.schema.json`
+- Evidence items for measured artifacts use a typed prefix: `path:`, `probe:`, `make:`, or `receipt:`. A bare repo path is rank 1 and caps the card at I1.
 - `eval/evals/<slug>/REPORT.md` is not public. Write it, traces, and raw logs under `tmp/ops/eval/evals/<slug>/`. `scripts/lane_ops_sync.py` copies them to `$PFY_OPS_ROOT` and commits them there, moves any committed record out, scrubs home paths and names from public outputs, and parks the lane if `scripts/check_public_paths.py` still fails.
 - The driver, not the Build, runs `scripts/catalog_apply_verdict.py` before land.
 - A missing card is created at I0 by `pfylib.stage_registry.write_tool`.
@@ -57,7 +58,7 @@ A rule refusal writes only a `promotion_history` entry on the card. The lane com
 
 - `STOP` under the loop state dir, the repo `tmp/STOP`, the state dir, or the worktree `tmp/STOP`: park and exit 0.
 - Grok implement or review fails three times: park.
-- Dirty worktree after Grok: park.
+- Dirty worktree after Grok: the driver commits allowlisted verdict artifacts (`eval/evals/<slug>/` and the stage card). It parks only when unexpected dirt remains (`scripts/`, `pfylib/`, and the other protected prefixes).
 - Missing verdict: park.
 - Apply refusal that changes card bytes: park. A refusal that leaves the card bytes unchanged is recorded and is not a hand edit.
 - Do not push with force. Do not open a pull request.

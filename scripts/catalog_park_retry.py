@@ -18,8 +18,12 @@ For each <dir>/<slug>.parked:
        retries so far are under --max-retries (default 2)        cap
        now >= parked_at + backoff * 2**retries (default 2 h)     backoff
        the lane worktree <dir>/wt/<slug>, if any, is clean       dirty-worktree
-       today's branch bot/<kind>-<slug>-<mmdd> does not exist    branch-exists
        eval-structural on origin/main's SHA concluded success    main-not-green
+  Allowlisted dirt (eval/evals/<slug>/ or eval/integrate/<slug>/ and the
+  stage card) is committed first. "dirty worktree after grok" and
+  "worktree path exists" then retry. Unexpected dirt on those reasons
+  is not-retryable. A clean tree with today's branch still retries: the
+  worktree is removed and the branch is kept so the lane can reuse it.
   3. Re-open: remove the clean worktree (its branch and commits stay),
      rename <slug>.parked to <slug>.parked.<n>, drop <slug>.dispatched,
      write <slug>.retry-count n. The loop's normal launch path then picks
@@ -48,6 +52,12 @@ RETRYABLE = (
     "rebase failed",
     "land failed",
     "push failed",
+)
+# These parks are the lane stopping on dirt or a leftover worktree. They retry
+# only after the leftover is allowlist-clean. Unexpected dirt stays not-retryable.
+DIRT_RETRY = (
+    "dirty worktree after grok",
+    "worktree path exists",
 )
 # Prefixes a green main can also fix (the receipt reruns on the new main).
 # "host prefetch failed" is a network or upstream hiccup before any model call:
@@ -113,11 +123,30 @@ def record(history: Path, row: tuple[str, ...]) -> None:
         fh.write("\t".join(row) + "\n")
 
 
+def _tree_state(kind: str, slug: str, wt: Path) -> str:
+    """clean, unexpected, or error. Commits allowlisted dirt in place."""
+    if not wt.exists():
+        return "clean"
+    try:
+        import lane_path_guard
+    except ImportError:
+        return "error"
+    code, _lines = lane_path_guard.commit_allowlist(kind, slug, wt)
+    if code == 0:
+        return "clean"
+    if code == 3:
+        return "unexpected"
+    return "error"
+
+
+def _retryable(reason: str) -> bool:
+    return reason in RETRYABLE or reason in DIRT_RETRY or reason.startswith(RETRYABLE_PREFIXES)
+
+
 def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap: int, backoff_h: float) -> list[str]:
     out: list[str] = []
     sha = main_sha(repo)
     green: bool | None = None
-    today = time.strftime("%m%d", time.gmtime(now))
     for kind, base in dirs:
         if not base.is_dir():
             continue
@@ -134,21 +163,27 @@ def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap
             record(history, (slug, kind, reason or "-", parked_at, str(n), sha or "-"))
             why = ""
             wt = base / "wt" / slug
-            if reason not in RETRYABLE and not reason.startswith(RETRYABLE_PREFIXES):
+            if not _retryable(reason):
                 why = "not-retryable"
             elif n >= cap:
                 why = "cap"
             elif now < mtime + backoff_h * 3600 * (2 ** n):
                 why = "backoff"
-            elif wt.exists() and git(wt, "status", "--porcelain").stdout.strip():
-                why = "dirty-worktree"
-            elif git(repo, "rev-parse", "--verify", "-q", f"refs/heads/bot/{kind}-{slug}-{today}").returncode == 0:
-                why = "branch-exists"
             else:
-                if green is None:
-                    green = main_green(repo, sha)
-                if not green:
-                    why = "main-not-green"
+                state = _tree_state(kind, slug, wt)
+                if state == "unexpected":
+                    why = "not-retryable" if reason in DIRT_RETRY else "dirty-worktree"
+                elif state == "error":
+                    why = "dirty-worktree"
+                else:
+                    # Allowlist-clean, including a committed leftover and a
+                    # tree whose branch already exists. The lane reuses that
+                    # branch. Hold branch-exists only for unexpected dirt,
+                    # which is already classified above.
+                    if green is None:
+                        green = main_green(repo, sha)
+                    if not green:
+                        why = "main-not-green"
             if why:
                 out.append(f"hold {kind} {slug} {why}")
                 continue

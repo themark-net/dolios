@@ -211,11 +211,20 @@ fi
 progress "$SLUG start"
 
 run_checked git -C "$ROOT" fetch origin >&2 || park_exit "git fetch failed"
-if [ -e "$WT" ]; then
-  park_exit "worktree path exists"
-fi
 mkdir -p "$MARK_DIR/wt"
-run_checked git -C "$ROOT" worktree add -b "$BRANCH" "$WT" origin/main >&2 || park_exit "worktree add failed"
+if [ -e "$WT" ]; then
+  head=$(git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+  if [ "$head" != "$BRANCH" ]; then
+    park_exit "worktree path exists"
+  fi
+  if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind eval --slug "$SLUG" --wt "$WT" > "$MARK_DIR/${SLUG}.allow" 2>&1; then
+    park_exit "worktree path exists"
+  fi
+elif git -C "$ROOT" rev-parse --verify -q "refs/heads/$BRANCH" >/dev/null 2>&1; then
+  run_checked git -C "$ROOT" worktree add "$WT" "$BRANCH" >&2 || park_exit "worktree add failed"
+else
+  run_checked git -C "$ROOT" worktree add -b "$BRANCH" "$WT" origin/main >&2 || park_exit "worktree add failed"
+fi
 progress "$SLUG worktree $BRANCH"
 skill_reads=""
 for skill_name in catalog-intake-dedupe catalog-eval-lane catalog-integrate-lane catalog-apply-and-ceiling catalog-loop-operator; do
@@ -249,6 +258,8 @@ Write the prose report to tmp/ops/eval/evals/${SLUG}/REPORT.md. Put traces and r
 under tmp/ops/eval/evals/${SLUG}/ too. tmp/ is gitignored; the lane moves them to the
 private ops checkout. Commit only VERDICT.json, receipts, probes, and fixtures, with no
 home paths or names in them.
+Evidence items for measured artifacts must use typed prefixes path:, probe:, make:, or receipt:.
+A bare repo path is rank 1 and caps the card at I1.
 Do not hand-edit integration_stage or tier_ceiling.
 ${skill_reads}Follow those skills, then tmp/TICKET-${SLUG}.md.
 EOF
@@ -419,7 +430,11 @@ if stop_now; then
   park_exit "STOP file" 0
 fi
 
-if [ -n "$(lane_git -C "$WT" status --porcelain)" ]; then
+# Expected verdict artifacts are committed here. Park only when something
+# outside the allowlist is still dirty (scripts/, pfylib/, and the other
+# protected prefixes).
+if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind eval --slug "$SLUG" --wt "$WT" > "$MARK_DIR/${SLUG}.allow" 2>&1; then
+  cat "$MARK_DIR/${SLUG}.allow" >&2 || true
   park_exit "dirty worktree after grok"
 fi
 

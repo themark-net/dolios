@@ -248,11 +248,20 @@ if [ ! -f "$ticket" ]; then
 fi
 
 run_checked git -C "$ROOT" fetch origin >&2 || park_exit "git fetch failed"
-if [ -e "$WT" ]; then
-  park_exit "worktree path exists"
-fi
 mkdir -p "$MARK_DIR/wt"
-run_checked git -C "$ROOT" worktree add -b "$BRANCH" "$WT" origin/main >&2 || park_exit "worktree add failed"
+if [ -e "$WT" ]; then
+  head=$(git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+  if [ "$head" != "$BRANCH" ]; then
+    park_exit "worktree path exists"
+  fi
+  if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind integrate --slug "$SLUG" --wt "$WT" > "$MARK_DIR/${SLUG}.allow" 2>&1; then
+    park_exit "worktree path exists"
+  fi
+elif git -C "$ROOT" rev-parse --verify -q "refs/heads/$BRANCH" >/dev/null 2>&1; then
+  run_checked git -C "$ROOT" worktree add "$WT" "$BRANCH" >&2 || park_exit "worktree add failed"
+else
+  run_checked git -C "$ROOT" worktree add -b "$BRANCH" "$WT" origin/main >&2 || park_exit "worktree add failed"
+fi
 progress "$SLUG worktree $BRANCH"
 skill_reads=""
 for skill_name in catalog-intake-dedupe catalog-eval-lane catalog-integrate-lane catalog-apply-and-ceiling catalog-loop-operator; do
@@ -353,7 +362,7 @@ preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_e
   printf '%s\n' "$PREFETCH_NOTE"
   printf '%s\n' "Follow those skills, then tmp/TICKET-${SLUG}.md."
   printf '%s\n' "Ticket path: $ticket"
-  printf '%s\n' "Write notes, traces, and raw logs under tmp/ops/eval/integrate/${SLUG}/ (gitignored; the lane moves them to the private ops checkout). Commit only code, tests, VERDICT.json, and receipts, with no home paths or names."
+  printf '%s\n' "Write notes, traces, and raw logs under tmp/ops/eval/integrate/${SLUG}/ (gitignored; the lane moves them to the private ops checkout). Commit JSON (VERDICT.json, receipt.json, wiring.json) and the stage card. Do not add new shell or python runners. Evidence items use typed prefixes path:, probe:, make:, or receipt:. No home paths or names."
   printf '\n'
   cat "$ticket"
 } > "$impl"
@@ -387,7 +396,9 @@ if [ -f "$ROOT/tmp/STOP" ] || [ -f "$WT/tmp/STOP" ]; then
   park_exit "STOP file" 0
 fi
 
-if [ -n "$(lane_git -C "$WT" status --porcelain)" ]; then
+# Expected integrate artifacts are committed here. Park only unexpected dirt.
+if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind integrate --slug "$SLUG" --wt "$WT" > "$MARK_DIR/${SLUG}.allow" 2>&1; then
+  cat "$MARK_DIR/${SLUG}.allow" >&2 || true
   park_exit "dirty worktree after grok"
 fi
 
@@ -545,30 +556,43 @@ land() {
 
 sha=$(land) || park_exit "land failed"
 
-# After the fast-forward, run the slug receipt once and apply the verdict.
-# A missing script keeps today's behavior. Apply refusal does not rewrite a card.
+# After the fast-forward, run a slug receipt script when one exists. A JSON
+# receipt the lane already wrote is enough: apply links it and writes the
+# stage, then the driver commits and pushes those before LANDED so the next
+# loop worktree reset does not drop them.
 receipt_script="$WT/eval/integrate/${SLUG}/run-on-main.sh"
+receipt_path="$WT/eval/integrate/${SLUG}/receipt.json"
 if [ -f "$receipt_script" ]; then
   run_checked git -C "$WT" fetch origin >&2 || progress "$SLUG receipt fetch failed"
-  receipt_path="$WT/eval/integrate/${SLUG}/receipt.json"
   if python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$WT" -- bash "$receipt_script" "$receipt_path"; then
     progress "$SLUG receipt wrote"
   else
     progress "$SLUG receipt refused"
   fi
-  verdict="$WT/eval/integrate/${SLUG}/VERDICT.json"
-  card="$WT/data/stages/${SLUG}.json"
-  if [ -f "$verdict" ] && [ -f "$card" ]; then
-    apply_log="$MARK_DIR/${SLUG}.apply"
-    if python3 "$WT/scripts/catalog_apply_verdict.py" --card "$card" --verdict "$verdict" >"$apply_log" 2>&1; then
-      progress "$SLUG apply ok"
-    else
-      progress "$SLUG apply refused"
+fi
+verdict="$WT/eval/integrate/${SLUG}/VERDICT.json"
+card="$WT/data/stages/${SLUG}.json"
+if [ -f "$verdict" ] && [ -f "$card" ] && { [ -f "$receipt_path" ] || [ -f "$receipt_script" ]; }; then
+  apply_log="$MARK_DIR/${SLUG}.apply"
+  if python3 "$SCRIPT_DIR/catalog_apply_verdict.py" --root "$WT" --card "$card" --verdict "$verdict" >"$apply_log" 2>&1; then
+    progress "$SLUG apply ok"
+  else
+    progress "$SLUG apply refused"
+  fi
+  if [ -n "$(lane_git -C "$WT" status --porcelain)" ]; then
+    if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind integrate --slug "$SLUG" --wt "$WT" >"$MARK_DIR/${SLUG}.allow2" 2>&1; then
+      cat "$MARK_DIR/${SLUG}.allow2" >&2 || true
+      park_exit "dirty worktree after grok"
     fi
+    sha=$(land) || park_exit "land failed"
   fi
 fi
 
 printf '%s\n' "$sha" > "$LANDED"
 printf '%s\n' "$sha" > "$DONE"
+if [ -n "${PFY_LOOP_STATE:-}" ]; then
+  mkdir -p "$PFY_LOOP_STATE/integrate"
+  printf '%s\n' "$sha" > "$PFY_LOOP_STATE/integrate/LANDED_${SLUG}"
+fi
 progress "$SLUG landed $sha"
 printf '%s\n' "landed $SLUG $sha"

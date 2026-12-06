@@ -37,6 +37,7 @@ Under `<root>/tmp/integrate/`:
 
 - `<slug>.dispatched` with noclobber. Content starts as `pid`. A second start exits 2 before git or Grok. Before that write, the driver refuses a card whose `integration_stage` is not I2, a slug listed in `eval/catalog-queue/exclusions.tsv`, or an existing `<slug>.parked` file. When `PFY_LOOP_STATE` is set, `$PFY_LOOP_STATE/integrate/<slug>.parked` counts. A refusal writes no marker and deletes none. `--dry-run` still exits before this check.
 - `<slug>.parked`, `<slug>.done`, `LANDED_<slug>`
+- The same `LANDED_<slug>` is also written to `$PFY_LOOP_STATE/integrate/` when that variable is set, which is where the loop scans.
 - `progress.md` with `skill=catalog-integrate-lane sha=<git hash-object of this file>`
 
 Worktree: `tmp/integrate/wt/<slug>`. Branch: `bot/integrate-<slug>-<date>`.
@@ -51,7 +52,7 @@ Noclobber on `tmp/integrate/<slug>.dispatched` is the guard. Exit 2 on a second 
 
 - `<root>/tmp/STOP` before git: park and exit 0.
 - `STOP` during implement or review, in the repo tmp or the worktree tmp: park before push.
-- Grok fails three times, or the worktree is dirty after Grok: park.
+- Grok fails three times: park. After Grok, the driver commits allowlisted JSON (`VERDICT.json`, `receipt.json`, `wiring.json`) and the stage card. It parks only when unexpected dirt remains. Do not add a new `probe.py` or `run-on-main.sh`; those are per-tool runners and a basename match would select every other tool's tests.
 - Apply refusal: record it and do not hand-edit the card.
 - Do not force-push. Do not open a pull request.
 

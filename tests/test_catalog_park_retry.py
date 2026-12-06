@@ -102,8 +102,9 @@ class ParkRetryTest(unittest.TestCase):
             (wt / "junk").unlink()
             today = time.strftime("%m%d", time.gmtime(now))
             git(repo, "branch", f"bot/eval-red-{today}")
-            self.assertEqual(run(repo, state, now), ["hold eval red branch-exists"])
-            self.assertTrue(wt.exists())
+            self.assertEqual(run(repo, state, now), ["retry eval red 1"])
+            self.assertFalse(wt.exists())
+            git(repo, "rev-parse", "--verify", f"bot/eval-red-{today}")
 
     def test_no_parks_no_network_and_bad_dir_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
