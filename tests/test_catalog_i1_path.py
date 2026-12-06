@@ -249,6 +249,8 @@ class ClampAndIntegrateTest(unittest.TestCase):
             self.assertEqual(still.returncode, 1, still.stdout + still.stderr)
             self.assertIn("missing-main-receipt", still.stderr)
             self.assertEqual(json.loads(card_path.read_text(encoding="utf-8"))["integration_stage"], "I2")
+            from tests.test_integrate_land_card_conflict import install_main_check
+            install_main_check(clone, "arize-shape")
             git(clone, "add", "-A")
             git(clone, "commit", "-m", "clamp arize-shape to I2")
             git(clone, "push", "origin", "HEAD:main")
@@ -268,6 +270,7 @@ class ClampAndIntegrateTest(unittest.TestCase):
                 "PFY_LOOP_STATE": str(td / "loopstate"),
                 "PFY_DCG_DISABLE": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
+                "PFY_TOOL_CACHE": str(td / "cache"),
             })
             (clone / "tmp").mkdir(exist_ok=True)
             (clone / "tmp" / "TICKET-arize-shape.md").write_text("arize-shape ticket\n", encoding="utf-8")
@@ -285,7 +288,8 @@ class ClampAndIntegrateTest(unittest.TestCase):
                 ["git", "--git-dir", str(bare), "show", "main:eval/integrate/arize-shape/receipt.json"],
                 text=True,
             ))
-            self.assertEqual(receipt["main_sha"], pre_land)
+            self.assertNotEqual(receipt["main_sha"], pre_land, "the lane-written receipt landed")
+            self.assertEqual(receipt["main_sha"], (td / "cache" / "ran-at").read_text().strip())
             self.assertEqual(receipt["run_kind"], "pipeline")
             ancestor = subprocess.run(
                 ["git", "--git-dir", str(bare), "merge-base", "--is-ancestor", pre_land, "main"],
@@ -1739,6 +1743,8 @@ class TickLivePathTest(unittest.TestCase):
                 "proposed_stage": "I3",
             }) + "\n", encoding="utf-8")
             git(clone, "config", "commit.gpgsign", "false")
+            from tests.test_integrate_land_card_conflict import install_main_check
+            install_main_check(clone, "arize-shape")
             git(clone, "add", "-A")
             git(clone, "commit", "-m", "refused arize-shape")
             git(clone, "push", "origin", "HEAD:main")
@@ -1794,6 +1800,7 @@ class TickLivePathTest(unittest.TestCase):
                 "PFY_DCG_DISABLE": "1",
                 "PFY_MAIN_GREEN": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
+                "PFY_TOOL_CACHE": str(td / "cache"),
             })
             (clone / "tmp").mkdir(exist_ok=True)
             (clone / "tmp" / "TICKET-arize-shape.md").write_text("arize-shape ticket\n", encoding="utf-8")
@@ -1813,7 +1820,8 @@ class TickLivePathTest(unittest.TestCase):
                 ["git", "--git-dir", str(bare), "show", "main:eval/integrate/arize-shape/receipt.json"],
                 text=True,
             ))
-            self.assertEqual(receipt["main_sha"], pre_land)
+            self.assertNotEqual(receipt["main_sha"], pre_land, "the lane-written receipt landed")
+            self.assertEqual(receipt["main_sha"], (td / "cache" / "ran-at").read_text().strip())
             self.assertEqual(receipt["run_kind"], "pipeline")
             marker = (td / "loopstate" / "integrate" / "LANDED_arize-shape").read_text(encoding="utf-8").strip()
             self.assertTrue(marker)
