@@ -2858,6 +2858,21 @@ class PublishRefusalTest(unittest.TestCase):
             self.assertFalse(dst.is_symlink())
             self.assertEqual([p.name for p in dst.parent.iterdir() if p.name.endswith(".tmp")], [])
 
+    def test_a_link_at_the_publish_temp_name_is_refused_and_nothing_is_written_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._root(tmp)
+            src = Path(tmp) / "report.json"
+            src.write_text(json.dumps(self.GOOD), encoding="utf-8")
+            victim = Path(tmp) / "victim.json"
+            victim.write_text('{"keep": true}\n', encoding="utf-8")
+            dst = root / "data" / "i3-recheck.json"
+            with mock.patch.object(schema, "_tmp_token", return_value="fixedtoken"):
+                os.symlink(victim, dst.parent / f".i3-recheck.json.{os.getpid()}.fixedtoken.tmp")
+                why = schema.publish(str(src), str(dst), root)
+            self.assertIn("cannot write destination", why)
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            self.assertFalse(dst.exists())
+
     def test_rebuild_enforces_each_field_rule(self):
         slugs = frozenset({"stay", "bumblebee"})
         argv = {"bumblebee": ["python3", "scripts/i3_probes.py", "bumblebee"]}

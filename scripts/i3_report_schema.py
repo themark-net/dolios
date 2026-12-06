@@ -254,7 +254,10 @@ def read_source(path: str) -> bytes:
             raise Refused("not owned by this user")
         if info.st_size > MAX_BYTES:
             raise Refused("too large")
-        data = os.read(fd, MAX_BYTES + 1)
+        try:
+            data = os.read(fd, MAX_BYTES + 1)
+        except OSError as exc:
+            raise Refused(f"cannot read ({exc.__class__.__name__})")
     finally:
         os.close(fd)
     if len(data) > MAX_BYTES:
@@ -262,10 +265,14 @@ def read_source(path: str) -> bytes:
     return data
 
 
+def _tmp_token() -> str:
+    return os.urandom(6).hex()
+
+
 def write_atomic(dst: str, payload: bytes) -> None:
     """Write payload to an O_EXCL|O_NOFOLLOW random temp name, fsync, rename."""
     directory = os.path.dirname(os.path.abspath(dst))
-    tmp = os.path.join(directory, f".{os.path.basename(dst)}.{os.getpid()}.{os.urandom(6).hex()}.tmp")
+    tmp = os.path.join(directory, f".{os.path.basename(dst)}.{os.getpid()}.{_tmp_token()}.tmp")
     fd = os.open(
         tmp,
         os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0),
