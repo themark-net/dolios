@@ -48,7 +48,7 @@ uv run --offline --no-project --with pytest python -m pytest -q \
   tests/test_test_select.py
 ```
 
-`uv.lock` from that command is not part of the change. Delete it if a run creates it. The full pregate was not run here.
+`uv.lock` from that command is not part of the change. Delete it if a run creates it.
 
 `tests/test_catalog_i1_path.py` covers: legacy evq launch and the distinct skip reasons; integrate slot reserve under a trial backlog and under a daily cap of 19; arize-shape refuse, clamp to I2, then integrate lane to I3 with a stub receipt; I3 still refused without a receipt; allowlisted dirt committed and unexpected dirt parked and not retried; park-retry on the two dirt shapes and on `worktree path exists`; recheck demote, re-promote, missing-receipt flag, and cage-down flag; fake docker agent-down, auto-recover, and proxy without `agent-cage_external`.
 
@@ -64,10 +64,14 @@ A docker daemon restart left containers whose restart policy was `no` stopped, i
 - A live tick with the cage up will run the registry commands, including `make smoke-repowise` (in-cage pip, 30s timeout), `make smoke-codebase-memory`, `make smoke-litellm-ollama`, `make smoke-write-guard`, `bootstrap/grok-cli/scripts/verify_skills.py`, and the hiroute `routing list` check. A missing hiroute binary prints `hiroute binary missing` and demotes. Do not enable `ops/systemd/catalog-i3-recheck.timer`.
 - `docs/ops/INTEGRATE.md` still says the integrate process does not demote. Demotion is the recheck driver, a separate command.
 
+## Enable at land (not applied yet)
+
+- `PFY_CAGE_CHECK=1` for the live loop. `ops/systemd/catalog-loop.service` loads `EnvironmentFile=-%h/.config/pfy/loop.env` (line 16). Add this line to that file: `PFY_CAGE_CHECK=1`.
+- The `catalog-i3-recheck` timer is not needed. The loop tick runs `scripts/catalog_i3_recheck.py` on every online tick. The script skips when `data/i3-recheck.json` already names this America/Los_Angeles week. `PFY_I3_RECHECK_FORCE=1` runs it again the same week.
+- `PFY_CAGE_AUTO_RECOVER` stays unset.
+
 ## Limits
 
 - Cage-down does not demote an I3 card. A real check failure does.
 - Grandfathered I3 cards whose registry command is `none` stay I3 and are flagged `receipt missing`. No main-run receipt is invented.
 - The recheck report is the week stamp. A tick with `PFY_LOOP_NO_PUSH=1` rewrites it in a fresh worktree and does not push it.
-- This session did not push, did not install units, and did not touch docker, systemd, `main`, or any other worktree.
-- This file matches `.gitignore` `docs/ops/HANDOFF-*`. `scripts/check_public_paths.py` rejects a commit that adds it. It stays in the worktree. The mechanism is in the commits on `bot/loop-i1-path`.
