@@ -10,12 +10,14 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import time
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 import scripts.catalog_i3_recheck as recheck
 import scripts.cage_health as cage
@@ -333,6 +335,181 @@ class ProbeGuardTest(unittest.TestCase):
                 capture_output=True, text=True, timeout=10,
             )
             self.assertEqual(proc.returncode, expect, value)
+
+
+REFUSED_DOCKER = [
+    ["docker", "exec", "agent-cage-agent", "sh", "-c", "id"],
+    ["docker", "exec", "agent-cage-agent", "bash", "-c", "id"],
+    ["docker", "exec", "agent-cage-agent", "zsh", "-c", "id"],
+    ["docker", "exec", "agent-cage-agent", "dash", "-c", "id"],
+    ["docker", "exec", "agent-cage-agent", "env", "-c", "id"],
+    ["docker", "exec", "agent-cage-agent", "python", "-c", "print(1)"],
+    ["docker", "exec", "agent-cage-agent", "python3", "-c", "print(1)"],
+    ["docker", "exec", "agent-cage-agent", "eval", "id"],
+    ["docker", "exec", "--privileged", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-u", "root", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-uroot", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--user", "root", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--user=root", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-u", "0", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-u=0", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-u0", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-e", "FOO=1", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--env", "FOO=1", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--env=FOO=1", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--env-file", "/tmp/env", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--env-file=/tmp/env", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-it", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-i", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-t", "agent-cage-agent", "ls"],
+    ["docker", "exec", "-w", "/tmp", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--workdir", "/tmp", "agent-cage-agent", "ls"],
+    ["docker", "exec", "--workdir=/tmp", "agent-cage-agent", "ls"],
+    ["docker", "exec", "agent-cage-agent", "rm", "/usr/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "touch", "/usr/bin/x"],
+    ["docker", "exec", "agent-cage-agent", "tee", "/usr/bin/x"],
+    ["docker", "exec", "agent-cage-agent", "mv", "/usr/bin/a", "/usr/bin/b"],
+    ["docker", "exec", "agent-cage-agent", "cp", "/usr/bin/a", "/usr/bin/b"],
+    ["docker", "exec", "agent-cage-agent", "ln", "-s", "/usr/bin/a", "/usr/bin/b"],
+    ["docker", "exec", "agent-cage-agent", "chmod", "755", "/usr/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "chown", "root", "/usr/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "dd", "if=/dev/zero"],
+    ["docker", "exec", "agent-cage-agent", "pip", "install", "x"],
+    ["docker", "exec", "agent-cage-agent", "pip3", "install", "x"],
+    ["docker", "exec", "agent-cage-agent", "apt", "install", "x"],
+    ["docker", "exec", "agent-cage-agent", "apt-get", "install", "x"],
+    ["docker", "exec", "agent-cage-agent", "npm", "install", "x"],
+    ["docker", "exec", "agent-cage-agent", "curl", "http://example.com"],
+    ["docker", "exec", "agent-cage-agent", "wget", "http://example.com"],
+    ["docker", "exec", "agent-cage-agent", "curl", "http://127.0.0.1/"],
+    ["docker", "exec", "agent-cage-agent", "ls;id"],
+    ["docker", "exec", "agent-cage-agent", "ls", "&&", "id"],
+    ["docker", "exec", "agent-cage-agent", "ls", "|", "id"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/etc/passwd"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/usr/bin/../../etc/passwd"],
+    ["docker", "exec", "other-container", "ls"],
+    ["docker", "exec", "agent-cage-agent", "echo", "hi"],
+    ["docker", "run", "--rm", "agent-cage-agent", "ls"],
+    ["docker", "exec", "agent-cage-agent", "bash"],
+    ["docker", "cp", "/tmp/a", "agent-cage-agent:/tmp/b"],
+    ["docker", "exec", "-ui", "agent-cage-agent", "ls"],
+    ["docker", "exec", "agent-cage-agent", "command", "-v", "sh"],
+]
+
+
+ACCEPTED_DOCKER = [
+    ["docker", "exec", "agent-cage-agent", "command", "-v", "git"],
+    ["docker", "exec", "agent-cage-agent", "git", "--version"],
+    ["docker", "exec", "agent-cage-proxy", "/usr/bin/git", "-V"],
+    ["docker", "exec", "agent-cage-agent", "test", "-e", "/usr/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "test", "-f", "/usr/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "test", "-d", "/usr/bin"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/usr/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "ls"],
+    ["docker", "exec", "agent-cage-agent", "ls", "-l", "/usr/bin"],
+    ["docker", "exec", "agent-cage-agent", "ls", "-la", "/bin/ls"],
+    ["docker", "inspect", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.State.Status}}", "agent-cage-agent"],
+    ["docker", "ps"],
+    ["docker", "version"],
+]
+
+
+def _docker_binary(directory: Path, log: Path) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    binary = directory / "docker"
+    binary.write_text(
+        "#!" + sys.executable + "\n"
+        + textwrap.dedent(f"""\
+            import sys
+            from pathlib import Path
+            path = Path({str(log)!r})
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(" ".join(sys.argv[1:]) + "\\n")
+            raise SystemExit(0)
+        """),
+        encoding="utf-8",
+    )
+    binary.chmod(0o755)
+    return binary
+
+
+def _registry(root: Path, rows: list[tuple[str, list[str]]]) -> None:
+    checks = {
+        slug: {"argv": argv, "cage": False}
+        for slug, argv in rows
+    }
+    (root / "data").mkdir(parents=True, exist_ok=True)
+    (root / "data" / "i3-health-checks.json").write_text(
+        json.dumps({"version": 1, "checks": checks}),
+        encoding="utf-8",
+    )
+    for slug, _argv in rows:
+        _stage(root, slug)
+
+
+class DockerExecAllowlistTest(unittest.TestCase):
+    def test_refused_exec_shapes_never_invoke_docker(self):
+        self.assertGreaterEqual(len(REFUSED_DOCKER), 25)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            log = root / "docker.log"
+            binary = _docker_binary(root / "bin", log)
+            rows = [(f"r{index:02d}", argv) for index, argv in enumerate(REFUSED_DOCKER)]
+            _registry(root, rows)
+            for _slug, argv in rows:
+                self.assertEqual(recheck.command_refusal(argv), recheck.REFUSED, argv)
+            old = os.environ.get("PATH")
+            os.environ["PATH"] = str(binary.parent)
+            try:
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    lines = recheck.recheck(root, root / "state", True, NOW)
+            finally:
+                if old is None:
+                    os.environ.pop("PATH", None)
+                else:
+                    os.environ["PATH"] = old
+            for slug, _argv in rows:
+                self.assertTrue(
+                    any(line.startswith(f"flag\t{slug}\trefused:") for line in lines),
+                    lines,
+                )
+            self.assertFalse(log.exists(), "a refused argv invoked docker")
+            self.assertFalse(any(line.startswith("demote\t") for line in lines), lines)
+
+    def test_accepted_exec_shapes_run_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            log = root / "docker.log"
+            binary = _docker_binary(root / "bin", log)
+            rows = [(f"a{index:02d}", argv) for index, argv in enumerate(ACCEPTED_DOCKER)]
+            _registry(root, rows)
+            for _slug, argv in rows:
+                self.assertIsNone(recheck.command_refusal(argv), argv)
+            old = os.environ.get("PATH")
+            os.environ["PATH"] = str(binary.parent)
+            try:
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    lines = recheck.recheck(root, root / "state", True, NOW)
+            finally:
+                if old is None:
+                    os.environ.pop("PATH", None)
+                else:
+                    os.environ["PATH"] = old
+            self.assertTrue(log.is_file(), lines)
+            got = log.read_text(encoding="utf-8").splitlines()
+            expect = [" ".join(argv[1:]) for _slug, argv in rows]
+            self.assertEqual(sorted(got), sorted(expect), lines)
+            for slug, _argv in rows:
+                self.assertTrue(any(line.startswith(f"working\t{slug}\t") for line in lines), lines)
+
+    def test_real_registry_load_refuses_nothing(self):
+        _checks, _timeout, top, refused = recheck._load_registry(ROOT)
+        self.assertIsNone(top)
+        self.assertEqual(refused, {})
 
 
 if __name__ == "__main__":

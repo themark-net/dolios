@@ -16,8 +16,15 @@ resets the count and re-promotes only a card this recheck demoted. A
 dependency outage (cage down, container not running, timeout, docker CLI
 error, lock held, cage check off) flags and does not count as a strike.
 
-Every argv is checked against an allowlist before it runs. Anything else
-is `flag` / `refused: non-read-only command` and is not executed. A row
+Every argv is checked against an allowlist at registry load, before it
+runs. python3 or python may run only scripts/i3_probes.py or
+bootstrap/grok-cli/scripts/verify_skills.py. docker may inspect, ps, or
+version. docker exec is allowed only when the container matches
+agent-cage-[a-z0-9-]+ and the command is exactly one read-only shape:
+command -v BIN, BIN --version, BIN -V, test -e/-f/-d PATH, cat PATH, or
+ls with read-only flags. No -u/--user, -e/--env, -w/--workdir, -i/-t, or
+--privileged, in any spelling. Anything else is `flag` /
+`refused: non-read-only command` and is not executed. A row
 whose probe touches docker is a cage row even when the registry says
 cage false. PFY_CAGE_CHECK=0 flags those rows `cage check off` and does
 not call docker. A row with no command does not demote.
@@ -32,6 +39,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -49,6 +57,18 @@ from scripts.promotion_rules import append_ledger, ledger_entry, load_rules  # n
 PT = ZoneInfo("America/Los_Angeles")
 BACKOFF_S = 24 * 3600
 STRIKE_LIMIT = 2
+_CONTAINER_RE = re.compile(r"^agent-cage-[a-z0-9-]+$")
+_BIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,64}$")
+_ABS_PATH_RE = re.compile(r"^/(?:usr|bin|sbin|opt|app|home|var)(?:/[A-Za-z0-9._+-]+)+$")
+_LS_SHORT_RE = re.compile(r"^-[1aAFhl]+$")
+_LS_LONG = frozenset({"--all", "--almost-all", "--human-readable", "--classify"})
+_SHELL_META_RE = re.compile(r"[;&|<>`$\\*?!'\"()\n]")
+_EXEC_DENY = frozenset({
+    "sh", "bash", "zsh", "dash", "env", "eval",
+    "rm", "touch", "tee", "mv", "cp", "ln", "chmod", "chown", "dd",
+    "pip", "pip3", "apt", "apt-get", "npm", "curl", "wget",
+    "python", "python3", "sudo", "make",
+})
 KNOWN_TOP = {"version", "timeout_s", "checks"}
 KNOWN_ENTRY = {"argv", "cage", "timeout_s", "none"}
 PY_SCRIPTS = {
@@ -124,60 +144,154 @@ def _lane_busy(state: Path | None, slug: str) -> bool:
     return _pid_alive(state / "eval" / f"{slug}.pid") or _pid_alive(state / "integrate" / f"{slug}.pid")
 
 
+def _shell_meta(part: str) -> bool:
+    """True for whitespace, '..', or a shell metacharacter."""
+    if any(ch.isspace() for ch in part) or ".." in part:
+        return True
+    return _SHELL_META_RE.search(part) is not None
+
+
+def _docker_option_forbidden(part: str) -> bool:
+    """True for -u/--user, -e/--env, -w/--workdir, -i/-t, --privileged, including combined shorts."""
+    low = part.lower()
+    if low in {
+        "-u", "--user", "--privileged", "-e", "--env", "--env-file",
+        "-w", "--workdir", "-i", "-t", "-it", "-ti",
+    }:
+        return True
+    if low.startswith((
+        "--user=", "--env=", "--env-file=", "--workdir=", "--privileged",
+        "-u=", "-w=", "-e=",
+    )):
+        return True
+    if low.startswith("-") and not low.startswith("--"):
+        flags = low[1:].split("=", 1)[0]
+        if any(ch in flags for ch in "ueitw"):
+            return True
+    return False
+
+
+def _bin_ok(token: str) -> bool:
+    if token.lower() in _EXEC_DENY or _shell_meta(token):
+        return False
+    if "/" in token:
+        return _path_ok(token)
+    return _BIN_RE.fullmatch(token) is not None
+
+
+def _path_ok(token: str) -> bool:
+    if _shell_meta(token):
+        return False
+    return _ABS_PATH_RE.fullmatch(token) is not None
+
+
+def _ls_ok(cmd: list[str]) -> bool:
+    if not cmd or cmd[0] != "ls":
+        return False
+    for part in cmd[1:]:
+        if part.startswith("-"):
+            if _LS_SHORT_RE.fullmatch(part) is None and part not in _LS_LONG:
+                return False
+        elif not _path_ok(part):
+            return False
+    return True
+
+
+def _exec_cmd_ok(cmd: list[str]) -> bool:
+    """True when cmd is one explicit read-only argv shape. Default deny."""
+    if not cmd or any(_shell_meta(part) for part in cmd):
+        return False
+    if len(cmd) == 3 and cmd[0] == "command" and cmd[1] == "-v" and _bin_ok(cmd[2]):
+        return True
+    if len(cmd) == 2 and cmd[1] in {"--version", "-V"} and _bin_ok(cmd[0]):
+        return True
+    if len(cmd) == 3 and cmd[0] == "test" and cmd[1] in {"-e", "-f", "-d"} and _path_ok(cmd[2]):
+        return True
+    if len(cmd) == 2 and cmd[0] == "cat" and _path_ok(cmd[1]):
+        return True
+    return _ls_ok(cmd)
+
+
+def _docker_refusal(argv: list[str]) -> str | None:
+    if len(argv) < 2 or any(_shell_meta(part) for part in argv[1:]):
+        return REFUSED
+    sub = argv[1].lower()
+    if sub in {"inspect", "ps", "version"}:
+        if any(_docker_option_forbidden(part) for part in argv[2:]):
+            return REFUSED
+        return None
+    if sub != "exec":
+        return REFUSED
+    rest = argv[2:]
+    # No docker flags before the container. -u, -uroot, --user=root, -e, -it, -w all start with '-'.
+    if len(rest) < 2 or rest[0].startswith("-") or _docker_option_forbidden(rest[0]):
+        return REFUSED
+    if _CONTAINER_RE.fullmatch(rest[0]) is None:
+        return REFUSED
+    if not _exec_cmd_ok(rest[1:]):
+        return REFUSED
+    return None
+
+
 def command_refusal(argv: object) -> str | None:
     """None when argv is a read-only allowlisted command."""
     if not isinstance(argv, list) or not argv or not all(isinstance(part, str) and part for part in argv):
         return REFUSED
     base = Path(argv[0]).name
-    if base in {"make", "sudo", "pip", "pip3", "bash", "sh", "dash"}:
+    if base in {"make", "sudo", "pip", "pip3", "bash", "sh", "dash", "zsh"}:
         return REFUSED
     lowered = [part.lower() for part in argv]
-    for index, part in enumerate(lowered):
-        if part in {"-u", "--user"}:
-            user = lowered[index + 1] if index + 1 < len(lowered) else ""
-            if user in {"root", "0"}:
-                return REFUSED
-        if part.startswith("--user=") and part.split("=", 1)[1] in {"root", "0"}:
-            return REFUSED
     if base in {"python3", "python"}:
         if len(argv) < 2:
             return REFUSED
         script = argv[1].replace("\\", "/")
-        if script not in PY_SCRIPTS:
+        if script not in PY_SCRIPTS or _shell_meta(script):
             return REFUSED
         for part in lowered[2:]:
-            if part in MUTATING or part in {"-c", "--user", "-u"} or part.startswith("--user="):
+            if (
+                part in MUTATING
+                or part in {"-c", "--user", "-u"}
+                or part.startswith("--user=")
+                or part.startswith("-u")
+                or _shell_meta(part)
+            ):
                 return REFUSED
         return None
     if base == "docker":
-        if len(argv) < 2 or lowered[1] not in {"inspect", "ps", "version", "exec"}:
-            return REFUSED
-        if lowered[1] == "exec":
-            for part in lowered[2:]:
-                if part in MUTATING or part in {"-u", "--user"} or part.startswith("--user="):
-                    return REFUSED
-        return None
+        return _docker_refusal(argv)
     if base == "systemctl":
         if "--user" not in argv:
             return REFUSED
         if not any(part in {"is-active", "is-enabled"} for part in argv):
             return REFUSED
-        if any(part in MUTATING or part in {"enable", "disable", "mask"} for part in argv):
+        if any(part in MUTATING or part in {"enable", "disable", "mask"} or _shell_meta(part) for part in argv):
             return REFUSED
         return None
     return REFUSED
 
 
-def _load_registry(root: Path) -> tuple[dict, int, str | None]:
+def _load_registry(root: Path) -> tuple[dict, int, str | None, dict[str, str]]:
+    """Return checks, timeout, top-level refusal, and per-slug command refusals.
+
+    Every argv is checked here, before any probe runs.
+    """
     path = root / "data" / "i3-health-checks.json"
     data = _read_json(path) or {}
     if not isinstance(data, dict):
-        return {}, 20, "refused: unknown registry key"
+        return {}, 20, "refused: unknown registry key", {}
     extra = sorted(str(key) for key in data if str(key) not in KNOWN_TOP)
     top = ("refused: unknown registry key " + ",".join(extra)) if extra else None
     checks = data.get("checks") if isinstance(data.get("checks"), dict) else {}
     timeout = data.get("timeout_s") if isinstance(data.get("timeout_s"), int) else 20
-    return checks, timeout, top
+    refused: dict[str, str] = {}
+    if isinstance(checks, dict):
+        for slug, raw in checks.items():
+            argv = raw.get("argv") if isinstance(raw, dict) else None
+            if isinstance(argv, list):
+                reason = command_refusal(argv)
+                if reason:
+                    refused[str(slug)] = reason
+    return checks, timeout, top, refused
 
 
 def _unknown_entry(raw: object) -> str | None:
@@ -445,7 +559,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             due.append((path, card))
     if not force and not due and prior.get("week") == week:
         return ["skipped week"]
-    checks, default_timeout, top_refusal = _load_registry(root)
+    checks, default_timeout, top_refusal, refused_argv = _load_registry(root)
     lines: list[str] = []
     results: list[dict] = []
     slug_state = {key: dict(value) for key, value in prior_slugs.items() if isinstance(value, dict)}
@@ -520,7 +634,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         if argv is None:
             flag(no_probe or "no probe: no command registered")
             continue
-        refusal = command_refusal(argv)
+        refusal = refused_argv.get(slug)
         if refusal:
             flag(refusal)
             continue
