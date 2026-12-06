@@ -23,7 +23,8 @@
     "eval/evq1107/aider/results.json",
     "pin:aider-chat==0.86.2",
     "wheel sha256 64f6a0c66c9f4633ad9f479bca3e64ebcba02b9da03c6b604b74a44736b2416e",
-    "tag v0.86.2 253f0368b873ba30d8ee26e463718f0c03614ddf"
+    "tag v0.86.2 253f0368b873ba30d8ee26e463718f0c03614ddf",
+    "probe:eval/evals/aider/results.json"
   ],
   "tier_ceiling": "I1",
   "uses": "Git-native terminal editor with a local model. The 2026-11-07 probe committed 1 of 1 edits on a 2-line fixture in 7.6536 s. Overlaps OpenCode and ./pfy build --local. The pfy build timeout stayed open.",
