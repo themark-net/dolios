@@ -189,4 +189,4 @@ From the T3 reviews at `9dbcfded`. None blocks the land.
 5. Test that a pass resets the strike count (branch test; only the Tester's probes catch it now).
 6. Test that kills removing the docker-derived cage-row rule.
 7. Carried: `commit_allowlist` handling of `-z`, file modes and park renames; typed-evidence tests for `..`, absolute and out-of-prefix roots; a `bad receipt:` must not be replaced by an on-disk file; integrate must skip when a live eval pid exists; an excluded slug never clamps; the cage proxy egress exec to example.com runs every tick.
-8. Outside this repo: reattach `agent-cage-proxy` to `agent-cage_external` (`docker network connect agent-cage_external agent-cage-proxy`). It needs Mark's go.
+8. Outside this repo: reattach `agent-cage-proxy` to `agent-cage_external` (`docker network connect agent-cage_external agent-cage-proxy`). It needs the operator's go.
