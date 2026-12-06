@@ -2305,8 +2305,14 @@ class EgressStampKindTest(unittest.TestCase):
         keep: list = []
 
         def make(path: Path) -> None:
+            # AF_UNIX paths are short (108 bytes). Bind by a relative name.
+            here = os.getcwd()
             sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            sock.bind(str(path))
+            os.chdir(path.parent)
+            try:
+                sock.bind(path.name)
+            finally:
+                os.chdir(here)
             keep.append(sock)
 
         try:
@@ -2329,9 +2335,16 @@ class EgressStampKindTest(unittest.TestCase):
     def test_regular_wrong_content_is_not_fresh(self):
         self.assertFalse(self._fresh(lambda p: p.write_text("nope\n", encoding="utf-8")))
 
-    def test_cage_health_call_in_the_tick_has_a_timeout(self):
+    def test_every_cage_health_call_in_the_tick_goes_through_the_timeout_wrapper(self):
         text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
         self.assertRegex(text, r'timeout -k \d+ "\$\{PFY_CAGE_HEALTH_TIMEOUT:-\d+\}" python3 "\$SCRIPT_DIR/cage_health.py"')
+        raw_calls = [
+            line for line in text.splitlines()
+            if "cage_health.py" in line and "cage_health_run" not in line
+            and "timeout -k" not in line and not line.strip().startswith(("#", "python3 \"$SCRIPT_DIR/cage_health.py\" \"$@\""))
+            and "[ -f" not in line
+        ]
+        self.assertEqual(raw_calls, [])
 
 
 class CommitGuardTest(unittest.TestCase):

@@ -926,6 +926,15 @@ elif [ "$SUPERSEDE_ACTION" = "error" ]; then
   status_name=error
 fi
 
+# Every cage_health.py call goes through here so none can hang the tick.
+cage_health_run() {
+  if command -v timeout >/dev/null 2>&1; then
+    timeout -k 5 "${PFY_CAGE_HEALTH_TIMEOUT:-120}" python3 "$SCRIPT_DIR/cage_health.py" "$@"
+  else
+    python3 "$SCRIPT_DIR/cage_health.py" "$@"
+  fi
+}
+
 # pid_alive-begin
 # pid starttime matches field 22. A bare pid matches only a lane cmdline.
 pid_alive() {
@@ -1029,7 +1038,7 @@ launch_block_reason() {
   fi
   if [ -n "$why" ] && [ "$why" != "ok" ] && [ "$why" != "unchecked" ]; then
     slug_rc=0
-    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --cage-slug "$slug" >/dev/null 2>&1 || slug_rc=$?
+    cage_health_run --root "$PWD" --cage-slug "$slug" >/dev/null 2>&1 || slug_rc=$?
     # Exit 0 is a cage slug. Exit 1 is not. Anything else fails closed.
     if [ "$slug_rc" -eq 0 ] || [ "$slug_rc" -gt 1 ]; then
       printf 'cage-down:%s\n' "$why"
@@ -1182,13 +1191,9 @@ CAGE_REASON=""
 if [ "$OFFLINE" -eq 0 ] && ! env_off "${PFY_CAGE_CHECK:-1}"; then
   if [ -f "$SCRIPT_DIR/cage_health.py" ]; then
     cage_rc=0
-    # A hung health check must not stall the tick. Timeout (124) and any other
-    # nonzero code other than a plain down report (1) fail closed below.
-    if command -v timeout >/dev/null 2>&1; then
-      timeout -k 5 "${PFY_CAGE_HEALTH_TIMEOUT:-120}" python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
-    else
-      python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
-    fi
+    # A hung health check must not stall the tick: cage_health_run kills it
+    # after PFY_CAGE_HEALTH_TIMEOUT seconds and the nonzero code fails closed.
+    cage_health_run --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
     if [ "$cage_rc" -eq 0 ]; then
       CAGE_REASON=$(head -n 1 "$STATE/cage.reason" 2>/dev/null || true)
       if [ -z "$CAGE_REASON" ]; then
