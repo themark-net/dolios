@@ -28,7 +28,9 @@
   ],
   "evidence": [
     "pipelines/dogfood/harness2-local/receipt.json",
-    "notes_doc:sources/entries/136-harness2.md"
+    "notes_doc:sources/entries/136-harness2.md",
+    "probe:eval/evals/harness2/results.json",
+    "probe:eval/evals/harness2/probe.py"
   ],
   "tier_ceiling": "I1",
   "uses": "Local harness edit trial on the 48-case decision set, sandboxed OpenCode, own llama-server.",

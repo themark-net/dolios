@@ -24,7 +24,9 @@
     "eval/evq1107/leann/VERDICT",
     "eval/evq1107/leann/results.json",
     "pin v0.3.9 07796bd7e40f2d5f3a4be9e45adf1f62a68481fd",
-    "wheel_sha256:3784706ec4a0a2b5da299437a01627c77ca3911c116828e2b2d1287957fe4615"
+    "wheel_sha256:3784706ec4a0a2b5da299437a01627c77ca3911c116828e2b2d1287957fe4615",
+    "probe:eval/evals/leann/results.json",
+    "probe:eval/evals/leann/probe.py"
   ],
   "tier_ceiling": "I1",
   "uses": "Compressed RAG for local text. The 2026-11-07 probe stored a 16582-byte HNSW graph against a 331776-byte float32 matrix, and the full index was 620548 bytes on 190529 bytes of passages. The CPU cache install is about 1.63 GB. Not our code memory.",

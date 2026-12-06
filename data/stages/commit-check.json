@@ -27,7 +27,8 @@
   ],
   "evidence": [
     "entry:sources/entries/183-commit-check.md",
-    "pin:0659e65a4cd9d848b0f377aefb0382ad01666973"
+    "pin:0659e65a4cd9d848b0f377aefb0382ad01666973",
+    "probe:eval/evals/commit-check/results.json"
   ],
   "handoff_by": "llm",
   "promotion_history": [

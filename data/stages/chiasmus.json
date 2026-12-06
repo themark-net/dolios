@@ -20,7 +20,9 @@
   ],
   "evidence": [
     "entry:sources/entries/140-chiasmus.md",
-    "ops:eval/ev1107/chiasmus/REPORT.md"
+    "ops:eval/ev1107/chiasmus/REPORT.md",
+    "probe:eval/evals/chiasmus/results.json",
+    "probe:eval/evals/chiasmus/probe.py"
   ],
   "handoff_by": "llm",
   "self_pipeline": {

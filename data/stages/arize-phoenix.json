@@ -1,6 +1,6 @@
 {
   "name": "Arize Phoenix",
-  "integration_stage": "I1",
+  "integration_stage": "I2",
   "uses": "Keep lane spans in one loopback process and show them in its UI. Deanery adds only a thin lane-graph view on this store.",
   "features": [
     "UI, OTLP/HTTP, and GraphQL on one loopback port",
@@ -20,8 +20,10 @@
     "license:Elastic-2.0",
     "entry:sources/entries/180-arize-phoenix.md",
     "pin:21.0.0",
-    "scripts/phoenix_service.sh",
-    "docs/ops/phoenix.md"
+    "path:scripts/phoenix_service.sh",
+    "path:docs/ops/phoenix.md",
+    "probe:eval/evals/arize-phoenix/results.json",
+    "probe:eval/evals/arize-phoenix/probe.py"
   ],
   "tier_ceiling": "I3",
   "risk_class": "none",
@@ -168,6 +170,30 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-11-11",
+      "verdict": "eval/evals/arize-phoenix/VERDICT.json"
+    },
+    {
+      "kind": "stage",
+      "from": "I1",
+      "to": "I2",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-modularity-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-06",
       "verdict": "eval/evals/arize-phoenix/VERDICT.json"
     }
   ],

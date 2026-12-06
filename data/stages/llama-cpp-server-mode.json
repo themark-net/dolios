@@ -106,6 +106,26 @@
       "by": "rules",
       "date": "2026-11-11",
       "verdict": "eval/evals/llama-cpp-server-mode/VERDICT.json"
+    },
+    {
+      "kind": "stage",
+      "from": "I1",
+      "to": "I1",
+      "result": "refuse",
+      "passed": [
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [
+        {
+          "rule": "R-not-excluded",
+          "detail": "excluded: Card is the bring-up record; in use."
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-06",
+      "verdict": "eval/evals/llama-cpp-server-mode/VERDICT.json"
     }
   ]
 }

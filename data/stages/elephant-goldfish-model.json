@@ -27,7 +27,8 @@
     "ops:eval/ev1107/egm/runs/fix.json",
     "ops:eval/ev1107/egm/runs/handoff.json",
     "ops:eval/ev1107/egm/runs/slice1.json",
-    "pin 7bd119c plugin 0.1.1; three reviews in 135.2s parallel; STAY I1"
+    "pin 7bd119c plugin 0.1.1; three reviews in 135.2s parallel; STAY I1",
+    "probe:eval/evals/elephant-goldfish-model/results.json"
   ],
   "handoff_by": "llm",
   "promotion_history": [

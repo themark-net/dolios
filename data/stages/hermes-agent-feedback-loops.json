@@ -18,7 +18,9 @@
     "pattern_only"
   ],
   "evidence": [
-    "path:bootstrap/grok-cli/skills/hermes-feedback"
+    "path:bootstrap/grok-cli/skills/hermes-feedback",
+    "probe:eval/evals/hermes-agent-feedback-loops/results.json",
+    "probe:eval/evals/hermes-agent-feedback-loops/probe.py"
   ],
   "tier_ceiling": "I1",
   "uses": "Feedback-loop pattern ported as a skill. Not the Hermes runtime.",

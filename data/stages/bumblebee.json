@@ -20,9 +20,11 @@
     "pin:cc57710eeaf685e7b89924a36c8583cad0a378fe",
     "ops:eval/ev1107/bumblebee/REPORT.md",
     "eval/ev1107/bumblebee/VERDICT",
-    "scripts/pfy_mcp_scan.py",
+    "path:scripts/pfy_mcp_scan.py",
     "receipt:eval/integrate/bumblebee/receipt.json",
-    "eval/integrate/bumblebee/sandbox-trial.json"
+    "eval/integrate/bumblebee/sandbox-trial.json",
+    "probe:eval/evals/bumblebee/results.json",
+    "probe:eval/evals/bumblebee/probe.py"
   ],
   "tier_ceiling": "I3",
   "uses": "Advisory read-only check for package lockfiles and MCP host configs.",

@@ -11,7 +11,9 @@
   "evidence": [
     "https://github.com/1jehuang/jcode",
     "pin:9c9003b18da0506739988bec461c1760014effcf",
-    "entry:sources/entries/174-jcode.md"
+    "entry:sources/entries/174-jcode.md",
+    "probe:eval/evals/jcode/results.json",
+    "probe:eval/evals/jcode/probe.py"
   ],
   "tier_ceiling": "I3",
   "risk_class": "none",

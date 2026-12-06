@@ -11,7 +11,9 @@
   "evidence": [
     "https://github.com/neuronto/agentic-resource-discovery",
     "pin:09d4fa8b0576981d93ae608ff4509ded4ef2df2e",
-    "entry:sources/entries/175-neuronto-ard.md"
+    "entry:sources/entries/175-neuronto-ard.md",
+    "probe:eval/evals/neuronto-ard-registry/results.json",
+    "probe:eval/evals/neuronto-ard-registry/probe.py"
   ],
   "tier_ceiling": "I1",
   "risk_class": "none",

@@ -1,0 +1,468 @@
+{
+  "results": [
+    {
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "receipt": null,
+      "slug": "agent-cage-pnnl",
+      "status": "flagged"
+    },
+    {
+      "reason": "bumblebee v0.1.2",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "bumblebee"
+        ],
+        "detail": "bumblebee v0.1.2",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "bumblebee",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "bumblebee",
+      "status": "working"
+    },
+    {
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "receipt": null,
+      "slug": "codebase-memory-mcp",
+      "status": "flagged"
+    },
+    {
+      "reason": "0.16.0",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "destructive-command-guard"
+        ],
+        "detail": "0.16.0",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "destructive-command-guard",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "destructive-command-guard",
+      "status": "working"
+    },
+    {
+      "reason": "working; no main-run receipt",
+      "receipt": {
+        "command": [
+          "python3",
+          "bootstrap/grok-cli/scripts/verify_skills.py"
+        ],
+        "detail": "t-triage\n  OK source catalog-integrate-lane\n  OK source catalog-apply-and-ceiling\n  OK source catalog-loop-operator\nPASS: all first-party skill checks ok\nnote: pass --installed (or make smoke-grok-skills INSTALLED=1) to check ~/.grok/skills",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "grok-cli-bootstrap",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "grok-cli-bootstrap",
+      "status": "working"
+    },
+    {
+      "reason": "hson 0.17.1",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "headson"
+        ],
+        "detail": "hson 0.17.1",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "headson",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "headson",
+      "status": "working"
+    },
+    {
+      "reason": "{\"schema_version\":{\"major\":2,\"minor\":0},\"request_id\":\"req_3449124_1\",\"status\":\"unavailable\",\"warnings\":[],\"next_actions\"",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "hiroute"
+        ],
+        "detail": "{\"schema_version\":{\"major\":2,\"minor\":0},\"request_id\":\"req_3449124_1\",\"status\":\"unavailable\",\"warnings\":[],\"next_actions\"",
+        "exit": 6,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "fail",
+        "slug": "hiroute",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "hiroute",
+      "status": "flagged"
+    },
+    {
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "receipt": null,
+      "slug": "litellm",
+      "status": "flagged"
+    },
+    {
+      "reason": "version: 8681 (Debian)",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "llama-cpp-ngram-mod"
+        ],
+        "detail": "version: 8681 (Debian)",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "llama-cpp-ngram-mod",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "llama-cpp-ngram-mod",
+      "status": "working"
+    },
+    {
+      "reason": "0.2.9",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "neatroots"
+        ],
+        "detail": "0.2.9",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "neatroots",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "neatroots",
+      "status": "working"
+    },
+    {
+      "reason": "GET /api/tags HTTP 200",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "ollama"
+        ],
+        "detail": "GET /api/tags HTTP 200",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "ollama",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "ollama",
+      "status": "working"
+    },
+    {
+      "reason": "2.41.1",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "opencode-mem"
+        ],
+        "detail": "2.41.1",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "opencode-mem",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "opencode-mem",
+      "status": "working"
+    },
+    {
+      "reason": "working; no main-run receipt",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "project-process-bootstrap"
+        ],
+        "detail": "ok",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "project-process-bootstrap",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "project-process-bootstrap",
+      "status": "working"
+    },
+    {
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "receipt": null,
+      "slug": "repowise",
+      "status": "flagged"
+    },
+    {
+      "reason": "sandlock 0.8.9",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "sandlock"
+        ],
+        "detail": "sandlock 0.8.9",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "sandlock",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "sandlock",
+      "status": "working"
+    },
+    {
+      "reason": "no probe: catch-up report and entry only, no host binary or service",
+      "receipt": null,
+      "slug": "skill-up",
+      "status": "flagged"
+    },
+    {
+      "reason": "working; no main-run receipt",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "skillspector"
+        ],
+        "detail": "SkillSpector v2.12.0",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "skillspector",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "skillspector",
+      "status": "working"
+    },
+    {
+      "reason": "sponsio, version 0.2.0a17",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "sponsio"
+        ],
+        "detail": "sponsio, version 0.2.0a17",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "sponsio",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "sponsio",
+      "status": "working"
+    },
+    {
+      "reason": "taste-skill lint exit 0",
+      "receipt": {
+        "command": [
+          "python3",
+          "scripts/i3_probes.py",
+          "taste-skill"
+        ],
+        "detail": "taste-skill lint exit 0",
+        "exit": 0,
+        "finished": "2026-12-06T03:02:00-0800",
+        "outcome": "pass",
+        "slug": "taste-skill",
+        "started": "2026-12-06T03:02:00-0800",
+        "week": "2026-W49"
+      },
+      "slug": "taste-skill",
+      "status": "working"
+    },
+    {
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "receipt": null,
+      "slug": "write-guard-mcp",
+      "status": "flagged"
+    }
+  ],
+  "slugs": {
+    "agent-cage-pnnl": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "status": "flagged"
+    },
+    "bumblebee": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "bumblebee v0.1.2",
+      "status": "working"
+    },
+    "codebase-memory-mcp": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "status": "flagged"
+    },
+    "destructive-command-guard": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "0.16.0",
+      "status": "working"
+    },
+    "grok-cli-bootstrap": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "working; no main-run receipt",
+      "status": "working"
+    },
+    "headson": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "hson 0.17.1",
+      "status": "working"
+    },
+    "hiroute": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "{\"schema_version\":{\"major\":2,\"minor\":0},\"request_id\":\"req_3449124_1\",\"status\":\"unavailable\",\"warnings\":[],\"next_actions\"",
+      "status": "flagged"
+    },
+    "litellm": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "status": "flagged"
+    },
+    "llama-cpp-ngram-mod": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "version: 8681 (Debian)",
+      "status": "working"
+    },
+    "neatroots": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "0.2.9",
+      "status": "working"
+    },
+    "ollama": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "GET /api/tags HTTP 200",
+      "status": "working"
+    },
+    "opencode-mem": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "2.41.1",
+      "status": "working"
+    },
+    "project-process-bootstrap": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "working; no main-run receipt",
+      "status": "working"
+    },
+    "repowise": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "status": "flagged"
+    },
+    "sandlock": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "sandlock 0.8.9",
+      "status": "working"
+    },
+    "skill-up": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "no probe: catch-up report and entry only, no host binary or service",
+      "status": "flagged"
+    },
+    "skillspector": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "working; no main-run receipt",
+      "status": "working"
+    },
+    "sponsio": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "sponsio, version 0.2.0a17",
+      "status": "working"
+    },
+    "taste-skill": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "taste-skill lint exit 0",
+      "status": "working"
+    },
+    "write-guard-mcp": {
+      "checked_week": "2026-W49",
+      "demoted_by_recheck": false,
+      "failures": 0,
+      "last_checked": "2026-12-06T03:02:00-0800",
+      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "status": "flagged"
+    }
+  },
+  "week": "2026-W49"
+}

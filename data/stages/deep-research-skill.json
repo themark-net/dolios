@@ -24,7 +24,8 @@
   ],
   "evidence": [
     "entry:sources/entries/211-deep-research-skill.md",
-    "pin:199811528de7dab339492ea05036cccbd73e27de"
+    "pin:199811528de7dab339492ea05036cccbd73e27de",
+    "probe:eval/evals/deep-research-skill/results.json"
   ],
   "handoff_by": "llm",
   "promotion_history": [
