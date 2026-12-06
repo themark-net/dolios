@@ -126,6 +126,18 @@ class ReceiptRuleTest(unittest.TestCase):
             before = low.read_bytes()
             self.assertEqual(mod.apply_stage(low, "I3", repo), "tier_ceiling")
             self.assertEqual(low.read_bytes(), before)
+            write_receipt(repo, "failed", main_sha)
+            failed_path = repo / "eval" / "integrate" / "failed" / "receipt.json"
+            body = json.loads(failed_path.read_text(encoding="utf-8"))
+            body["outcome"] = "fail"
+            failed_path.write_text(json.dumps(body), encoding="utf-8")
+            failed = write_card(td, "failed", "I3", ["receipt:eval/integrate/failed/receipt.json"])
+            before = failed.read_bytes()
+            self.assertEqual(mod.apply_stage(failed, "I3", repo), "receipt-malformed")
+            self.assertEqual(failed.read_bytes(), before)
+            body["outcome"] = "Pass"
+            failed_path.write_text(json.dumps(body), encoding="utf-8")
+            self.assertIsNone(mod.apply_stage(failed, "I3", repo))
             write_receipt(repo, "goodtool", main_sha)
             good = write_card(td, "goodtool", "I3", ["receipt:eval/integrate/goodtool/receipt.json"])
             self.assertIsNone(mod.apply_stage(good, "I3", repo))

@@ -381,6 +381,9 @@ def _one_receipt(card: dict, repo: Path, rel: str, slug: str) -> str | None:
             return "receipt-malformed"
     if not (_nonempty(data, "run_id") or _nonempty(data, "log") or _nonempty(data, "log_path")):
         return "receipt-malformed"
+    outcome = data.get("outcome")
+    if not isinstance(outcome, str) or outcome.strip().lower() not in {"ok", "pass"}:
+        return "receipt-malformed"
     if slug and data["slug"] != slug:
         return "receipt-malformed"
     if _SHA.fullmatch(data["main_sha"]) is None:
