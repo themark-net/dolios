@@ -199,19 +199,31 @@ class BadReceiptTest(unittest.TestCase):
             td = Path(tmp)
             repo, main_sha, _side = make_repo(td)
             write_receipt(repo, "tool", main_sha)
+            clean = {
+                "name": "tool",
+                "integration_stage": "I2",
+                "risk_class": "none",
+                "evidence": [],
+            }
+            _updated, linked, note = mod.link_main_receipt(clean, repo, "tool")
+            self.assertEqual(note, "linked", note)
+            self.assertEqual(linked, "receipt:eval/integrate/tool/receipt.json")
             dotted = {
                 "name": "tool",
                 "integration_stage": "I2",
+                "risk_class": "none",
                 "evidence": ["receipt:../receipt.json"],
             }
             updated, linked, note = mod.link_main_receipt(dotted, repo, "tool")
             self.assertIsNone(linked)
             self.assertNotEqual(note, "linked")
             self.assertEqual(updated["evidence"], ["receipt:../receipt.json"])
+            self.assertNotIn("receipt:eval/integrate/tool/receipt.json", updated["evidence"])
             self.assertEqual(mod.receipt_problem(dotted, repo, "tool"), "receipt-malformed")
             missing = {
                 "name": "tool",
                 "integration_stage": "I2",
+                "risk_class": "none",
                 "evidence": ["receipt:elsewhere/receipt.json"],
             }
             updated, linked, note = mod.link_main_receipt(missing, repo, "tool")
