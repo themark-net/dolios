@@ -485,6 +485,101 @@ class PathGuardTest(unittest.TestCase):
             allowed = self.run_guard(r, "eval", "foo")
             self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
 
+    def run_commit(self, r: Path, kind: str = "eval", slug: str = "foo"):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "lane_path_guard.py"),
+             "--commit-allowlist", "--kind", kind, "--slug", slug, "--wt", str(r)],
+            capture_output=True, text=True,
+        )
+
+    def test_commit_allowlist_accepts_spaces_newline_and_quote(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            base = r / "eval" / "evals" / "foo"
+            base.mkdir(parents=True)
+            (base / 'a b"q.txt').write_text("q\n", encoding="utf-8")
+            (base / "line\nname.txt").write_text("n\n", encoding="utf-8")
+            parked = self.run_commit(r)
+            self.assertEqual(parked.returncode, 0, parked.stdout + parked.stderr)
+            status = subprocess.run(
+                ["git", "status", "--porcelain=v1", "-z"], cwd=r, capture_output=True, check=True,
+            ).stdout
+            self.assertEqual(status, b"")
+            files = subprocess.run(["git", "ls-files", "-z"], cwd=r, capture_output=True, check=True).stdout
+            self.assertIn(b'eval/evals/foo/a b"q.txt', files)
+            self.assertIn(b"eval/evals/foo/line\nname.txt", files)
+
+    def test_commit_allowlist_parks_a_rename_onto_a_protected_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            note = r / "eval" / "evals" / "foo" / "note.txt"
+            note.parent.mkdir(parents=True)
+            note.write_text("a\n", encoding="utf-8")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "note")
+            (r / "scripts").mkdir()
+            git(r, "mv", "eval/evals/foo/note.txt", "scripts/note.txt")
+            head = git(r, "rev-parse", "HEAD")
+            parked = self.run_commit(r)
+            self.assertEqual(parked.returncode, 3, parked.stdout + parked.stderr)
+            self.assertIn("scripts/note.txt", parked.stdout)
+            self.assertEqual(git(r, "rev-parse", "HEAD"), head)
+            missing = subprocess.run(
+                ["git", "cat-file", "-e", "HEAD:scripts/note.txt"], cwd=r, capture_output=True,
+            )
+            self.assertNotEqual(missing.returncode, 0)
+
+    def test_commit_allowlist_parks_a_rename_from_a_protected_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            src = r / "scripts" / "note.txt"
+            src.parent.mkdir(parents=True)
+            src.write_text("a\n", encoding="utf-8")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "script")
+            (r / "eval" / "evals" / "foo").mkdir(parents=True)
+            git(r, "mv", "scripts/note.txt", "eval/evals/foo/note.txt")
+            head = git(r, "rev-parse", "HEAD")
+            parked = self.run_commit(r)
+            self.assertEqual(parked.returncode, 3, parked.stdout + parked.stderr)
+            self.assertIn("scripts/note.txt", parked.stdout)
+            self.assertEqual(git(r, "rev-parse", "HEAD"), head)
+            still = subprocess.run(
+                ["git", "cat-file", "-e", "HEAD:scripts/note.txt"], cwd=r, capture_output=True,
+            )
+            self.assertEqual(still.returncode, 0)
+
+    def test_commit_allowlist_parks_a_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            base = r / "eval" / "evals" / "foo"
+            base.mkdir(parents=True)
+            os.symlink("note.txt", base / "link.txt")
+            head = git(r, "rev-parse", "HEAD")
+            parked = self.run_commit(r)
+            self.assertEqual(parked.returncode, 3, parked.stdout + parked.stderr)
+            self.assertIn("symlink", parked.stdout)
+            self.assertEqual(git(r, "rev-parse", "HEAD"), head)
+            listed = subprocess.run(["git", "ls-files", "-z"], cwd=r, capture_output=True, check=True).stdout
+            self.assertNotIn(b"link.txt", listed)
+
+    def test_commit_allowlist_parks_an_executable_bit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            note = r / "eval" / "evals" / "foo" / "note.txt"
+            note.parent.mkdir(parents=True)
+            note.write_text("a\n", encoding="utf-8")
+            git(r, "add", "-A")
+            git(r, "commit", "-qm", "note")
+            os.chmod(note, 0o755)
+            head = git(r, "rev-parse", "HEAD")
+            parked = self.run_commit(r)
+            self.assertEqual(parked.returncode, 3, parked.stdout + parked.stderr)
+            self.assertIn("mode change", parked.stdout)
+            self.assertEqual(git(r, "rev-parse", "HEAD"), head)
+            listed = git(r, "ls-files", "-s", "--", "eval/evals/foo/note.txt")
+            self.assertTrue(listed.startswith("100644"), listed)
+
     def test_disallowed_paths_are_parked(self):
         cases = [
             {"scripts/eval_lane.sh": "evil"},

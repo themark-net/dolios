@@ -16,7 +16,7 @@ worktree on the host, and before land.
 Always parked, whatever the kind: scripts/, pfylib/, bootstrap/, harness/,
 ci/, .github/, ops/, tests/, Makefile, install.sh, pyproject.toml, pfy,
 any SKILL.md, AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/, .grok/, .claude/;
-symlinks; executable-bit changes outside the allowlist.
+symlinks; executable-bit or type changes, including on an allowlisted file.
 
   python3 scripts/lane_path_guard.py --kind eval --slug foo --wt WT [--base origin/main]
 
@@ -27,7 +27,9 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import os
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -129,21 +131,109 @@ def _is_scratch(rel: str) -> bool:
     return rel == "tmp" or rel.startswith("tmp/")
 
 
-def porcelain_paths(wt: Path) -> list[str]:
-    """Uncommitted and untracked paths. Renames keep the destination."""
-    st = subprocess.run(
-        ["git", "-C", str(wt), "status", "--porcelain", "-uall"],
-        capture_output=True, text=True, check=True,
-    )
-    paths: list[str] = []
-    for line in st.stdout.splitlines():
-        if len(line) < 4:
+def porcelain_records(wt: Path) -> list[tuple[str, str, str]]:
+    """porcelain=v1 -z rows: (XY, path, other).
+
+    other is the source path of a rename or copy. The header path is the
+    destination. Both sides are kept so neither can hide a protected path.
+    """
+    raw = subprocess.run(
+        ["git", "-C", str(wt), "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+        capture_output=True, check=True,
+    ).stdout
+    parts = raw.split(b"\0")
+    records: list[tuple[str, str, str]] = []
+    index = 0
+    while index < len(parts):
+        entry = parts[index]
+        index += 1
+        if len(entry) < 4:
             continue
-        path = line[3:]
-        if " -> " in path:
-            path = path.split(" -> ", 1)[1]
-        paths.append(path)
+        xy = entry[:2].decode("ascii", "replace")
+        path = entry[3:].decode("utf-8", "surrogateescape")
+        other = ""
+        if "R" in xy or "C" in xy:
+            if index >= len(parts):
+                break
+            other = parts[index].decode("utf-8", "surrogateescape")
+            index += 1
+        records.append((xy, path, other))
+    return records
+
+
+def porcelain_paths(wt: Path) -> list[str]:
+    """Uncommitted and untracked paths. Renames and copies include both sides."""
+    paths: list[str] = []
+    for _xy, path, other in porcelain_records(wt):
+        for rel in (path, other):
+            if rel:
+                paths.append(rel)
     return paths
+
+
+def _diff_modes(wt: Path) -> list[tuple[str, str, list[str]]]:
+    """(old_mode, new_mode, paths) from git diff --raw -z HEAD. Rename order is old then new."""
+    proc = subprocess.run(
+        ["git", "-C", str(wt), "diff", "--raw", "-z", "HEAD"],
+        capture_output=True, check=True,
+    )
+    parts = proc.stdout.split(b"\0")
+    out: list[tuple[str, str, list[str]]] = []
+    index = 0
+    while index < len(parts) and parts[index]:
+        meta = parts[index]
+        index += 1
+        if not meta.startswith(b":"):
+            continue
+        fields = meta[1:].decode("utf-8", "surrogateescape").split()
+        if len(fields) < 5:
+            continue
+        old_mode, new_mode, status = fields[0], fields[1], fields[4]
+        if status[:1] in {"R", "C"}:
+            if index + 1 >= len(parts):
+                break
+            old = parts[index].decode("utf-8", "surrogateescape")
+            new = parts[index + 1].decode("utf-8", "surrogateescape")
+            index += 2
+            out.append((old_mode, new_mode, [old, new]))
+            continue
+        if index >= len(parts):
+            break
+        path = parts[index].decode("utf-8", "surrogateescape")
+        index += 1
+        out.append((old_mode, new_mode, [path]))
+    return out
+
+
+def _mode_reasons(wt: Path, paths: list[str]) -> list[str]:
+    """Symlinks and mode or type changes on the paths about to be committed."""
+    wanted = {path for path in paths if not _is_scratch(path)}
+    reasons: list[str] = []
+    seen: set[str] = set()
+
+    def add(rel: str, text: str) -> None:
+        line = f"{rel}: {text}"
+        if line not in seen:
+            seen.add(line)
+            reasons.append(line)
+
+    for old_mode, new_mode, rels in _diff_modes(wt):
+        interesting = [rel for rel in rels if rel in wanted]
+        if not interesting:
+            continue
+        target = interesting[-1]
+        if old_mode == "120000" or new_mode == "120000":
+            add(target, "symlink (full gate)")
+        elif old_mode not in {"000000", new_mode}:
+            add(target, "mode change (full gate)")
+    for rel in wanted:
+        try:
+            info = os.lstat(wt / rel)
+        except OSError:
+            continue
+        if stat.S_ISLNK(info.st_mode):
+            add(rel, "symlink (full gate)")
+    return reasons
 
 
 def commit_allowlist(kind: str, slug: str, wt: Path) -> tuple[int, list[str]]:
@@ -151,20 +241,33 @@ def commit_allowlist(kind: str, slug: str, wt: Path) -> tuple[int, list[str]]:
 
     Returns (0, ["clean"]) or (0, ["committed"]) when the worktree is clean
     or every dirty path was committed. (3, reasons) when any path is outside
-    the allowlist: nothing is committed. (2, [error]) on git failure.
+    the allowlist, is a symlink, or changes mode or type: nothing is committed.
+    (2, [error]) on git failure. Renames and copies are parked unless both
+    the source and the destination are allowlisted.
     """
     try:
-        paths = [path for path in porcelain_paths(wt) if not _is_scratch(path)]
+        records = porcelain_records(wt)
     except subprocess.CalledProcessError as exc:
         return 2, [f"path guard: git error: {exc}"]
+    paths: list[str] = []
+    seen_paths: set[str] = set()
+    for _xy, path, other in records:
+        for rel in (path, other):
+            if rel and not _is_scratch(rel) and rel not in seen_paths:
+                seen_paths.add(rel)
+                paths.append(rel)
     if not paths:
         return 0, ["clean"]
-    reasons = classify(kind, slug, [("W", "", path) for path in paths])
+    try:
+        reasons = classify(kind, slug, [("W", "", path) for path in paths])
+        reasons.extend(_mode_reasons(wt, paths))
+    except subprocess.CalledProcessError as exc:
+        return 2, [f"path guard: git error: {exc}"]
     if reasons:
         lines = list(reasons)
         lines.append(f"park: {len(reasons)} path(s) need the full Tester + Reviewer gate")
         return 3, lines
-    add = subprocess.run(["git", "-C", str(wt), "add", "--", *paths], capture_output=True, text=True)
+    add = subprocess.run(["git", "-C", str(wt), "add", "-A", "--", *paths], capture_output=True, text=True)
     if add.returncode != 0:
         return 2, [f"path guard: git add failed: {add.stderr.strip()}"]
     commit = subprocess.run(
