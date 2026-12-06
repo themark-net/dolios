@@ -2119,6 +2119,49 @@ class RawTextStaysLocalTest(unittest.TestCase):
             self.assertIn(PLAIN_LINE, spill.read_text(encoding="utf-8"))
 
 
+class SpillAlertAndRedactionTest(unittest.TestCase):
+    def test_a_refused_spill_is_flagged_in_the_run_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            probe = root / "scripts" / "i3_probes.py"
+            probe.parent.mkdir(parents=True)
+            probe.write_text("print('pass')\n", encoding="utf-8")
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "checks": {"stay": {"argv": ["python3", "scripts/i3_probes.py", "stay"], "cage": False}},
+            }), encoding="utf-8")
+            _stage(root, "stay")
+            state = root / "state"
+            state.mkdir()
+            elsewhere = root / "elsewhere"
+            elsewhere.mkdir()
+            os.symlink(elsewhere, state / "i3-recheck")
+            lines = recheck.recheck(root, state, True, NOW)
+            self.assertTrue(any(line.startswith("ALERT i3-recheck spill-refused") for line in lines), lines)
+            self.assertEqual(list(elsewhere.iterdir()), [])
+            clean = root / "state2"
+            lines = recheck.recheck(root, clean, True, NOW)
+            self.assertFalse(any("spill-refused" in line for line in lines), lines)
+
+    def test_aws_keys_and_labeled_secrets_are_redacted(self):
+        samples = {
+            "AKIAIOSFODNN7EXAMPLE": "AKIAIOSFODNN7EXAMPLE",
+            "ASIAABCDEFGHIJKLMNOP": "ASIAABCDEFGHIJKLMNOP",
+            "password: hunter2": "hunter2",
+            "Password = hunter3": "hunter3",
+            "passwd=hunter4": "hunter4",
+            "secret: s3cr3t": "s3cr3t",
+            "api key: zzz999": "zzz999",
+            "Token: abc123": "abc123",
+        }
+        for text, needle in samples.items():
+            out = recheck.redact_probe_output("line " + text + " end")
+            self.assertNotIn(needle, out, text)
+            self.assertIn("[REDACTED]", out, text)
+        self.assertEqual(recheck.redact_probe_output("status: running"), "status: running")
+
+
 class RawCapTest(unittest.TestCase):
     def test_truncate_cap_is_exact_at_the_boundary(self):
         limit = recheck.RAW_LIMIT
