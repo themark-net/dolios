@@ -160,10 +160,38 @@ class MidLaneReceiptTest(unittest.TestCase):
                                      "--verdict", str(td / "v.json")], capture_output=True, text=True)
                 self.assertEqual(at.returncode, 3, bad)
 
-    def test_s1_tick_wiring_binds_both_apply_paths(self):
+    def test_s1_tick_apply_paths_pass_the_nonce_file(self):
+        """Behavior (T5): run the tick's own apply_verdict function and its
+        --retry-refused step with a recording python3; both must carry
+        PFY_APPLY_NONCES=$STATE/integrate/land-nonces."""
         text = (REPO / "scripts" / "catalog_loop.sh").read_text()
-        self.assertIn('PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --card', text)
-        self.assertIn('PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --retry-refused', text)
+        func = text[text.index("apply_verdict() {"):]
+        func = func[: func.index("\n}\n") + 3]
+        start = text.index("if retry_rules=$(")
+        retry = text[start: text.index("\nfi\n", start) + 4]
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            (td / "bin").mkdir()
+            log = td / "calls"
+            (td / "bin" / "python3").write_text(
+                f"#!/bin/sh\nprintf '%s|%s\\n' \"${{PFY_APPLY_NONCES:-unset}}\" \"$*\" >> {log}\nexit 0\n")
+            (td / "bin" / "python3").chmod(0o755)
+            (td / "data" / "stages").mkdir(parents=True)
+            (td / "data" / "stages" / "s.json").write_text("{}")
+            (td / "v.json").write_text("{}")
+            (td / "state").mkdir()
+            script = ("set -u\nSTATE=" + str(td / "state") + "\napplied=(); refused=(); apply_refused=(); rule_retry=()\n"
+                      + func + "\napply_verdict s " + str(td / "v.json") + "\n" + retry + "\n")
+            subprocess.run(["bash", "-c", script], cwd=td, check=True,
+                           env=dict(os.environ, PATH=f"{td / 'bin'}:/usr/bin:/bin"))
+            calls = log.read_text().splitlines()
+        want = f"{td / 'state'}/integrate/land-nonces"
+        self.assertTrue(any(c.startswith(want + "|") and "--card" in c for c in calls), calls)
+        self.assertTrue(any(c.startswith(want + "|") and "--retry-refused" in c for c in calls), calls)
+        self.assertFalse(any(c.startswith("unset|") for c in calls), calls)
+
+    def test_compat_skip_runs_before_the_landed_apply(self):
+        text = (REPO / "scripts" / "catalog_loop.sh").read_text()
         skip = text.index('catalog_apply_verdict.py --at-stage --card "data/stages/${slug}.json" --verdict "$verdict"')
         self.assertLess(skip, text.index('apply_verdict "$slug" "$verdict"', skip))
 
@@ -180,12 +208,19 @@ ROM = textwrap.dedent("""\
 
 
 class RunOnMainPreLaneCopyTest(unittest.TestCase):
-    def _main_with_rom(self, td: Path, fixture: str, rom: str = ROM):
+    def _main_with_rom(self, td: Path, fixture: str, rom: str = ROM, extra: dict | None = None):
         clone, bare = _to_i2(td, register_check=False)
         d = clone / "eval" / "integrate" / SLUG
         d.mkdir(parents=True)
         (d / "run-on-main.sh").write_text(rom)
         (d / "fixture.txt").write_text(fixture + "\n")
+        for rel, body in (extra or {}).items():
+            (clone / rel).parent.mkdir(parents=True, exist_ok=True)
+            (clone / rel).write_text(body)
+        if extra:
+            # The lane's sanity step runs smoke files; their bytecode is not a lane path.
+            ign = clone / ".gitignore"
+            ign.write_text((ign.read_text() if ign.exists() else "") + "__pycache__/\n")
         git(clone, "add", "-A")
         git(clone, "commit", "-qm", "run-on-main on main")
         git(clone, "push", "-q", "origin", "HEAD:main")
@@ -227,6 +262,30 @@ class RunOnMainPreLaneCopyTest(unittest.TestCase):
             self.assertTrue((td / "loopstate" / "integrate" / f"{SLUG}.main-check-failed").is_file())
             wt = clone / "tmp" / "integrate" / "wt" / SLUG
             self.assertEqual((wt / "eval" / "integrate" / SLUG / "override.txt").read_text(), "pass\n")
+
+    def test_t1_a_lane_edit_outside_the_slug_dir_cannot_steer_run_on_main(self):
+        """Tester T1: a smoke_<slug>.py edit (allowed by the guard) must not be
+        visible to main's run-on-main.sh; it runs on PRE_MAIN's whole tree."""
+        smoke = f"examples/x-intake-local/smoke_{SLUG.replace('-', '_')}.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, bare = self._main_with_rom(td, "fail", rom=ROM.replace(
+                '[ "$(cat "$here/fixture.txt")" = pass ] || exit 1',
+                f'grep -q PASS-MARK "$here/../../../{smoke}" || exit 1'), extra={smoke: "print('smoke')\n"})
+            grok = td / "bin" / "grok"
+            _grok(grok, f"""
+                p = Path("{smoke}")
+                p.write_text(p.read_text() + "# PASS-MARK\\n")
+            """)
+            run = _run(clone, _env(td, grok))
+            prog = clone / "tmp" / "integrate" / "progress.md"
+            paths = clone / "tmp" / "integrate" / f"{SLUG}.paths"
+            self.assertEqual(run.returncode, 0, (paths.read_text() if paths.exists() else "") + "\n".join(
+                l for l in run.stderr.splitlines() if "dcg-disabled" not in l)[-2500:])
+            self.assertEqual(_remote_card(bare)["integration_stage"], "I2", "a smoke edit steered run-on-main")
+            self.assertFalse(_remote_has(bare, RECEIPT))
+            wt = clone / "tmp" / "integrate" / "wt" / SLUG
+            self.assertIn("PASS-MARK", (wt / smoke).read_text(), "the lane's tree was not restored")
 
     def test_s2_unchanged_dir_still_reaches_i3_with_a_bound_receipt(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -396,6 +455,11 @@ class StateAppendTest(unittest.TestCase):
             with self.assertRaises(OSError):
                 safe_append(td / "land-nonces", "s n")
             self.assertEqual(victim.read_text(), "keep\n")
+            hard = td / "hard"
+            os.link(victim, hard)
+            with self.assertRaises(OSError):
+                safe_append(hard, "s n")
+            self.assertEqual(victim.read_text(), "keep\n", "append followed a hardlink")
             safe_append(td / "real", "a 1")
             safe_append(td / "real", "b 2")
             self.assertEqual((td / "real").read_text(), "a 1\nb 2\n")
@@ -667,10 +731,26 @@ class PendingMarkerTest(unittest.TestCase):
             self.assertTrue((state / f"{SLUG}.main-check-failed").is_file())
 
     def test_f6_lane_writes_pending_before_the_land_and_clears_it(self):
-        text = (REPO / "scripts" / "integrate_lane.sh").read_text()
-        first_land = text.index('sha=$(land_or_retry) || park_exit "land failed"')
-        self.assertIn('main-check-pending" "$LAND_NONCE"', text[:first_land])
-        self.assertEqual(text.count('rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"'), 3)  # outcome, LANDED, park_exit (FU3)
+        """Behavior (T5, kills U11): the remote's pre-receive hook sees the
+        pending marker at push time; the outcome clears it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, bare = _to_i2(td)
+            (td / "cache").mkdir(exist_ok=True)
+            (td / "cache" / "gate").write_text("fail\n")
+            pending = td / "loopstate" / "integrate" / f"{SLUG}.main-check-pending"
+            seen = td / "seen-at-push"
+            hook = bare / "hooks" / "pre-receive"
+            hook.write_text(f"#!/bin/sh\ncat >/dev/null\n[ -s '{pending}' ] && cat '{pending}' >> '{seen}'\nexit 0\n")
+            hook.chmod(0o755)
+            grok = td / "bin" / "grok"
+            _grok(grok, "")
+            run = _run(clone, _env(td, grok))
+            self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+            self.assertTrue(seen.is_file(), "no pending marker when the land was pushed")
+            self.assertRegex(seen.read_text().splitlines()[0], r"^[0-9a-f]{32}$")
+            self.assertFalse(pending.exists(), "the outcome did not clear the pending marker")
+            self.assertTrue((td / "loopstate" / "integrate" / f"{SLUG}.main-check-failed").is_file())
 
 
 if __name__ == "__main__":

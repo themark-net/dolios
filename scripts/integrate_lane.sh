@@ -756,14 +756,20 @@ mc_rc=0
 mc_out=""
 if [ "$ros_trusted" -eq 1 ]; then
   run_checked git -C "$WT" fetch origin >&2 || progress "$SLUG receipt fetch failed"
-  # The script runs against PRE_MAIN's copy of its whole slug dir: the
-  # lane's version is moved aside and restored after, so lane edits to
-  # fixtures next to the script cannot steer it (fix-3 FU S2).
-  slug_dir="$WT/eval/integrate/${SLUG}"
+  # The script runs against PRE_MAIN's copy of the whole tracked tree, with
+  # HEAD still the landed SHA: lane dirt is stashed, the index and files are
+  # reset to PRE_MAIN, and the land's tree comes back after. Nothing the lane
+  # added or edited anywhere (fixtures, smoke files) is there during the run
+  # (fix-3 FU S2, T1). Ignored files (tmp/) are not touched.
   rom_aside=$(mktemp -d "$MARK_DIR/.rom-aside.XXXXXX")
-  mv -- "$slug_dir" "$rom_aside/lane"
-  if ! lane_git -C "$WT" archive --format=tar "$PRE_MAIN" -- "eval/integrate/${SLUG}" | tar -x -C "$WT"; then
-    rm -rf -- "$slug_dir"; mv -- "$rom_aside/lane" "$slug_dir"; rmdir -- "$rom_aside"
+  rom_stashed=0
+  if [ -n "$(lane_git -C "$WT" status --porcelain --untracked-files=all 2>/dev/null)" ]; then
+    run_checked git -C "$WT" stash push -q --include-untracked >&2 || park_exit "run-on-main lane stash failed"
+    rom_stashed=1
+  fi
+  if ! run_checked git -C "$WT" read-tree -u --reset "$PRE_MAIN" >&2; then
+    run_checked git -C "$WT" read-tree -u --reset HEAD >&2 || true
+    [ "$rom_stashed" -eq 0 ] || run_checked git -C "$WT" stash pop -q >&2 || true
     park_exit "run-on-main pre-lane copy failed"
   fi
   rm -f -- "$receipt_path"
@@ -772,9 +778,12 @@ if [ "$ros_trusted" -eq 1 ]; then
   if [ -f "$receipt_path" ] && [ ! -L "$receipt_path" ]; then
     mv -- "$receipt_path" "$rom_aside/receipt.json"
   fi
-  rm -rf -- "$slug_dir"
-  mv -- "$rom_aside/lane" "$slug_dir"
   rm -f -- "$receipt_path"
+  run_checked git -C "$WT" read-tree -u --reset HEAD >&2 || park_exit "run-on-main restore failed"
+  run_checked git -C "$WT" clean -q -f -d >&2 || park_exit "run-on-main restore failed"
+  if [ "$rom_stashed" -eq 1 ]; then
+    run_checked git -C "$WT" stash pop -q >&2 || park_exit "run-on-main restore failed"
+  fi
   if [ -f "$rom_aside/receipt.json" ]; then
     mv -- "$rom_aside/receipt.json" "$receipt_path"
   fi
