@@ -77,3 +77,4 @@ docs/ops/voice-remote-android.md
 docs/ops/voice-stack-stage0-ref.md
 docs/ops/worker-monitor.md
 docs/ops/write-guard-mcp-design.md
+docs/ops/loop-i1-path.md
