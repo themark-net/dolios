@@ -1631,5 +1631,61 @@ class BreakerPopulationTest(unittest.TestCase):
         self.assertEqual(status["outage"], 6)
 
 
+def _proc_start(pid: int) -> str:
+    raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    return raw[raw.rfind(")") + 1:].split()[19]
+
+
+def _shell_pid_alive(path: Path) -> bool:
+    text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
+    start = text.index("# pid_alive-begin\n")
+    end = text.index("# pid_alive-end", start)
+    body = text[start:end]
+    proc = subprocess.run(
+        ["bash", "-c", body + '\npid_alive "$1"', "pid_alive", str(path)],
+        capture_output=True, text=True,
+    )
+    return proc.returncode == 0
+
+
+class PidIdentityTest(unittest.TestCase):
+    def _both(self, path: Path) -> tuple[bool, bool]:
+        return recheck._pid_alive(path), _shell_pid_alive(path)
+
+    def test_matching_process_blocks_and_stale_unrelated_dead_and_garbage_do_not(self):
+        sleeper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        marked = subprocess.Popen(
+            [sys.executable, "-c", "import time; time.sleep(60)", "lane-eval-marker"],
+        )
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                start = _proc_start(sleeper.pid)
+                match = root / "match.pid"
+                match.write_text(f"{sleeper.pid} {start}\n", encoding="utf-8")
+                self.assertEqual(self._both(match), (True, True))
+                stale = root / "stale.pid"
+                stale.write_text(f"{sleeper.pid} {int(start) + 1}\n", encoding="utf-8")
+                self.assertEqual(self._both(stale), (False, False))
+                bare = root / "bare.pid"
+                bare.write_text(f"{sleeper.pid}\n", encoding="utf-8")
+                self.assertEqual(self._both(bare), (False, False))
+                marker = root / "marker.pid"
+                marker.write_text(f"{marked.pid}\n", encoding="utf-8")
+                self.assertEqual(self._both(marker), (True, True))
+                finished = subprocess.Popen([sys.executable, "-c", "import sys; sys.exit(0)"])
+                finished.wait(timeout=5)
+                dead = root / "dead.pid"
+                dead.write_text(f"{finished.pid} {start}\n", encoding="utf-8")
+                self.assertEqual(self._both(dead), (False, False))
+                garbage = root / "garbage.pid"
+                garbage.write_text("not-a-pid\n", encoding="utf-8")
+                self.assertEqual(self._both(garbage), (False, False))
+        finally:
+            for proc in (sleeper, marked):
+                proc.kill()
+                proc.wait(timeout=5)
+
+
 if __name__ == "__main__":
     unittest.main()

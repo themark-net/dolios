@@ -183,9 +183,16 @@ if [ ! -f "$MARKER" ]; then
   fi
 fi
 
-# The loop counts a running lane by <slug>.pid naming a live process (the
-# 4-at-once cap). Without this file every eval lane looked idle.
-printf '%s\n' "$$" > "$MARK_DIR/${SLUG}.pid"
+# The loop counts a running lane by <slug>.pid naming this process (the
+# 4-at-once cap). The second field is the start time, field 22 of
+# /proc/self/stat, so a reused pid does not look like this lane.
+_stat=$(cat "/proc/$$/stat" 2>/dev/null || true)
+_rest=${_stat##*)}
+_lane_start=$(printf '%s\n' "$_rest" | awk '{ print $20 }')
+case "$_lane_start" in
+  ''|*[!0-9]*) printf '%s\n' "$$" > "$MARK_DIR/${SLUG}.pid" ;;
+  *) printf '%s %s\n' "$$" "$_lane_start" > "$MARK_DIR/${SLUG}.pid" ;;
+esac
 
 progress() {
   printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >> "$PROGRESS"

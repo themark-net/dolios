@@ -34,7 +34,10 @@ docker is a cage row even when the registry says cage false.
 PFY_CAGE_CHECK=0 flags those rows `cage-check-off` and does not call
 docker. A row with no command does not demote. A live eval or
 integrate pid skips that slug for this tick only and does not stamp
-checked_week, so the next tick evaluates it again.
+checked_week, so the next tick evaluates it again. The pid file is
+`pid starttime` (field 22 of /proc/<pid>/stat). A bare pid matches
+only when the process cmdline contains a lane marker. A reused pid
+does not match.
 
 Committed fields (the state report the tick copies to data/i3-recheck.json,
 card recheck_failed, ledger detail, and the printed reason) are codes from
@@ -243,16 +246,54 @@ def _write_json(path: Path, data: dict) -> None:
     os.replace(tmp, path)
 
 
+_LANE_CMDLINE_MARKERS = ("eval_lane", "integrate_lane", "catalog_loop", "lane-eval-marker")
+
+
+def _proc_start(pid: str) -> str | None:
+    """Start ticks: the 20th field after the comm's closing paren."""
+    try:
+        raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    end = raw.rfind(")")
+    if end < 0:
+        return None
+    fields = raw[end + 1:].split()
+    if len(fields) < 20 or not fields[19].isdigit():
+        return None
+    return fields[19]
+
+
+def _cmdline_is_lane(pid: str) -> bool:
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return False
+    text = raw.replace(b"\x00", b" ").decode("utf-8", "replace")
+    return any(marker in text for marker in _LANE_CMDLINE_MARKERS)
+
+
 def _pid_alive(path: Path) -> bool:
+    """True when this pid file still names the same lane process.
+
+    `pid starttime` must match field 22. A bare pid is unknown identity
+    and matches only a cmdline that contains a lane marker. A dead pid,
+    a reused pid, or garbage does not match.
+    """
     if not path.is_file():
         return False
     try:
-        first = path.read_text(encoding="utf-8").split()
+        parts = path.read_text(encoding="utf-8").split()
     except OSError:
         return False
-    if not first or not first[0].isdigit():
+    if not parts or not parts[0].isdigit():
         return False
-    return Path(f"/proc/{first[0]}").is_dir()
+    pid = parts[0]
+    if not Path(f"/proc/{pid}").is_dir():
+        return False
+    if len(parts) >= 2 and parts[1].isdigit():
+        return _proc_start(pid) == parts[1]
+    return _cmdline_is_lane(pid)
 
 
 def _lane_busy(state: Path | None, slug: str) -> bool:

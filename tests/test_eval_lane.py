@@ -178,9 +178,11 @@ class EvalLaneTest(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
             self.assertEqual((state / "widget.parked").read_text(encoding="utf-8").strip(), "STOP file")
-            pid = (state / "widget.pid").read_text(encoding="utf-8").strip()
-            self.assertTrue(pid.isdigit(), pid)
-            self.assertFalse(Path(f"/proc/{pid}").exists())
+            parts = (state / "widget.pid").read_text(encoding="utf-8").split()
+            self.assertEqual(len(parts), 2, parts)
+            self.assertTrue(parts[0].isdigit(), parts)
+            self.assertTrue(parts[1].isdigit(), parts)
+            self.assertFalse(Path(f"/proc/{parts[0]}").exists())
 
     def test_missing_guard_script_names_fall_open_and_still_runs_git(self):
         """A missing guard.sh used to return with no line.

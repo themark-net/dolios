@@ -888,14 +888,32 @@ elif [ "$SUPERSEDE_ACTION" = "error" ]; then
   status_name=error
 fi
 
+# pid_alive-begin
+# pid starttime matches field 22. A bare pid matches only a lane cmdline.
 pid_alive() {
-  local file="$1"
+  local file="$1" pid recorded stat rest now cmd
   [ -f "$file" ] || return 1
-  local pid
-  pid=$(awk 'NR==1 {print $1; exit}' "$file" 2>/dev/null || true)
-  [[ "$pid" =~ ^[0-9]+$ ]] || return 1
-  [ -d "/proc/$pid" ]
+  pid=$(awk 'NR==1 { print $1; exit }' "$file" 2>/dev/null || true)
+  recorded=$(awk 'NR==1 { print $2; exit }' "$file" 2>/dev/null || true)
+  case "$pid" in
+    ''|*[!0-9]*) return 1 ;;
+  esac
+  [ -d "/proc/$pid" ] || return 1
+  case "$recorded" in
+    ''|*[!0-9]*)
+      cmd=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)
+      case "$cmd" in
+        *eval_lane*|*integrate_lane*|*catalog_loop*|*lane-eval-marker*) return 0 ;;
+      esac
+      return 1
+      ;;
+  esac
+  stat=$(cat "/proc/$pid/stat" 2>/dev/null) || return 1
+  rest=${stat##*)}
+  now=$(printf '%s\n' "$rest" | awk '{ print $20 }')
+  [ -n "$now" ] && [ "$now" = "$recorded" ]
 }
+# pid_alive-end
 
 # Print a short reason and return 0 when a marker in dir holds slug.
 marker_reason() {
