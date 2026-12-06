@@ -1,0 +1,15 @@
+# NOT INSTALLED. Do not systemctl enable this unit.
+# The catalog loop tick runs scripts/catalog_i3_recheck.py itself, on the
+# week stamp in data/i3-recheck.json, and commits that report with the same
+# fetch/rebase retries as the other generated files. A second timer would
+# race a lane push. This file documents the command an operator can run by
+# hand. PFY_CAGE_CHECK=1 makes the tick inspect docker. PFY_CAGE_AUTO_RECOVER=1
+# (default off) docker-starts a stopped agent or mcp-host. The proxy's lost
+# agent-cage_external network is detect-only.
+[Unit]
+Description=Weekly I3 recheck (documentation only; the loop tick owns this)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 scripts/catalog_i3_recheck.py
+WorkingDirectory=%h

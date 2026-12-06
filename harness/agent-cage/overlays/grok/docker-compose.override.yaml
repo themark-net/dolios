@@ -10,6 +10,11 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
   agent:
+    # A docker daemon restart left restart=no containers stopped. unless-stopped
+    # brings the agent back. The proxy's lost agent-cage_external attachment
+    # (host port 127.0.0.1:9090 already bound) is detected by scripts/cage_health.py
+    # and needs a compose change outside this repo.
+    restart: unless-stopped
     image: pfy-mentat/agent-cage-grok:0.1.0
     build:
       context: ./overlays-grok
@@ -28,3 +33,8 @@ services:
       - ../grok-home/auth.json:/home/agent/.grok/auth.json
       # Directory mount: Grok sessions survive cage recreate; keyed by cage cwd
       - ../grok-state/sessions:/home/agent/.grok/sessions
+  # Merges into the base mcp-host service. No image here: the live compose
+  # that defines the service is outside this repo. restart=no on that service
+  # is why a daemon restart left agent-cage-mcp-host stopped.
+  mcp-host:
+    restart: unless-stopped

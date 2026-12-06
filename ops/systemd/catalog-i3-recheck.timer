@@ -1,0 +1,12 @@
+# NOT INSTALLED. Do not systemctl enable this timer.
+# The loop tick owns the weekly I3 recheck. Enabling this would run it twice.
+[Unit]
+Description=Weekly I3 recheck (documentation only; not installed)
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

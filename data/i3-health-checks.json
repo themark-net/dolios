@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "timeout_s": 20,
+  "checks": {
+    "agent-cage-pnnl": "none",
+    "bumblebee": "none",
+    "codebase-memory-mcp": {
+      "argv": ["make", "smoke-codebase-memory"],
+      "cage": true,
+      "timeout_s": 30
+    },
+    "destructive-command-guard": "none",
+    "grok-cli-bootstrap": {
+      "argv": ["python3", "bootstrap/grok-cli/scripts/verify_skills.py"],
+      "cage": false,
+      "timeout_s": 30
+    },
+    "headson": "none",
+    "hiroute": {
+      "argv": [
+        "bash",
+        "-c",
+        "bin=\"${HIROUTE_BIN:-${HOME:-/nonexistent}/.cache/pfy/tools/hiroute/home/.local/bin/hiroute}\"; if [ ! -x \"$bin\" ]; then echo \"hiroute binary missing\" >&2; exit 1; fi; \"$bin\" routing list --output json"
+      ],
+      "cage": false,
+      "timeout_s": 20
+    },
+    "litellm": {
+      "argv": ["make", "smoke-litellm-ollama"],
+      "cage": true,
+      "timeout_s": 30
+    },
+    "llama-cpp-ngram-mod": "none",
+    "neatroots": "none",
+    "ollama": "none",
+    "opencode-mem": "none",
+    "project-process-bootstrap": "none",
+    "repowise": {
+      "argv": ["make", "smoke-repowise"],
+      "cage": true,
+      "timeout_s": 30
+    },
+    "sandlock": "none",
+    "skill-up": "none",
+    "skillspector": "none",
+    "sponsio": "none",
+    "taste-skill": "none",
+    "write-guard-mcp": {
+      "argv": ["make", "smoke-write-guard"],
+      "cage": true,
+      "timeout_s": 30
+    }
+  }
+}

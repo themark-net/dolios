@@ -33,6 +33,10 @@ COPY_REL = (
     "data/promotion-rules.json",
     "scripts/catalog_needs_mark.py",
     "scripts/catalog_park_retry.py",
+    "scripts/lane_path_guard.py",
+    "scripts/catalog_i3_recheck.py",
+    "scripts/cage_health.py",
+    "data/i3-health-checks.json",
     "scripts/ops_paths.py",
     "scripts/catalog_card_guard.py",
     "scripts/integrate_intake.py",
@@ -258,6 +262,14 @@ class CatalogLoopTickTest(unittest.TestCase):
                 "zz-open": card("zz-open"),
             }
             clone = build_repo(td, cards)
+            # A real VERDICT.json keeps the legacy evq marker as "done". Without
+            # it the marker is ignored and aa-evq would take zz-open's slot.
+            taken = clone / "eval" / "evals" / "aa-evq" / "VERDICT.json"
+            taken.parent.mkdir(parents=True, exist_ok=True)
+            taken.write_text('{"metric": "probe_score", "threshold": 1, "value_gate": "pass", "modularity_gate": "pass", "proposed_stage": "I1"}\n', encoding="utf-8")
+            git(clone, "add", "eval/evals/aa-evq/VERDICT.json")
+            git(clone, "commit", "-m", "aa-evq verdict")
+            git(clone, "push", "origin", "HEAD:main")
             (td / "integrate2").mkdir()
             (td / "integrate2" / "aa-int.dispatched").write_text("pid 1\n", encoding="utf-8")
             (td / "integrate2" / "LANDED_aa-landed").write_text("abc\n", encoding="utf-8")

@@ -100,6 +100,8 @@ export PFY_ERRORS="[]"
 export PFY_SUPERSEDE=""
 export PFY_SUPERSEDE_STALE="[]"
 export PFY_PARK_RETRY="[]"
+export PFY_SKIP_REASONS="[]"
+export PFY_CAGE=""
 
 write_status() {
   local status="$1"
@@ -145,6 +147,8 @@ doc = {
     "supersede_stale": grab("PFY_SUPERSEDE_STALE", []),
     "park_retry": grab("PFY_PARK_RETRY", []),
     "rule_retry": grab("PFY_RULE_RETRY", []),
+    "skip_reasons": grab("PFY_SKIP_REASONS", []),
+    "cage": os.environ.get("PFY_CAGE", ""),
 }
 text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
 for dest in (state_path, repo_path):
@@ -434,6 +438,8 @@ applied=()
 refused=()
 apply_refused=()
 raised=()
+retry_lines=()
+RETRIED_SLUGS=" "
 SUPERSEDE_ACTION=continue
 if [ "$OFFLINE" -eq 1 ]; then
   run_supersede_check
@@ -444,9 +450,21 @@ catalog_fit_pending
 python3 scripts/catalog_eval_queue.py || fail "catalog_eval_queue failed"
 python3 scripts/catalog_apply_verdict.py --scan || fail "ceiling scan failed"
 
+# Ceiling raise before LANDED apply, so a card that just gained an I3 ceiling
+# is an integrate lane in the same tick the verdict lands.
+today_iso=$(TZ=America/Los_Angeles date +%Y-%m-%d)
+raised=()
+raise_out=$(python3 scripts/catalog_auto_raise.py --root "$PWD" --date "$today_iso") || fail "auto-raise failed"
+while IFS=$'\t' read -r action slug reason; do
+  [ -n "${action:-}" ] || continue
+  if [ "$action" = "raise" ]; then
+    raised+=("$slug")
+  elif [ "$action" = "refuse" ]; then
+    refused+=("$slug")
+  fi
+done <<< "$raise_out"
+
 applied=()
-refused=()
-apply_refused=()
 apply_verdict() {
   local slug="$1"
   local verdict="$2"
@@ -505,18 +523,6 @@ if [ "${#rule_retry[@]}" -gt 0 ]; then
   export PFY_RULE_RETRY
 fi
 
-today_iso=$(TZ=America/Los_Angeles date +%Y-%m-%d)
-raised=()
-raise_out=$(python3 scripts/catalog_auto_raise.py --root "$PWD" --date "$today_iso") || fail "auto-raise failed"
-while IFS=$'\t' read -r action slug reason; do
-  [ -n "${action:-}" ] || continue
-  if [ "$action" = "raise" ]; then
-    raised+=("$slug")
-  elif [ "$action" = "refuse" ]; then
-    refused+=("$slug")
-  fi
-done <<< "$raise_out"
-
 # Re-open parked eval/integrate lanes once main is green (cap 2, backoff
 # 2h doubling). Runs before needs-mark so a re-opened slug is not listed
 # there, and before launch so the daily and running caps still apply.
@@ -537,6 +543,12 @@ fi
 if [ "${#retry_lines[@]}" -gt 0 ]; then
   PFY_PARK_RETRY=$(json_list "${retry_lines[@]}")
   export PFY_PARK_RETRY
+  for line in "${retry_lines[@]}"; do
+    set -- $line
+    if [ "${1:-}" = "retry" ] && [ -n "${3:-}" ]; then
+      RETRIED_SLUGS="${RETRIED_SLUGS}${3} "
+    fi
+  done
 fi
 
 parked_args=()
@@ -555,6 +567,20 @@ needs_count=$(printf '%s\n' "$needs_line" | awk '{print $2}')
 PFY_NEEDS_COUNT=${needs_count:-0}
 export PFY_NEEDS_CHANGED PFY_NEEDS_COUNT
 
+# Weekly I3 recheck. The report week lives in data/i3-recheck.json, which this
+# tick commits with the same fetch/rebase retries as the other generated files.
+# A live lane pid is skipped inside the script. Cage-down flags, it does not
+# demote. PFY_I3_RECHECK_FORCE=1 runs even when this week's report is present.
+if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
+  recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
+  while IFS=$'\t' read -r action slug _rest; do
+    [ -n "${action:-}" ] || continue
+    if [ "$action" = "demote" ] || [ "$action" = "promote" ]; then
+      applied+=("$slug")
+    fi
+  done <<< "$recheck_out"
+fi
+
 run_supersede_check
 
 allow_args=()
@@ -567,7 +593,7 @@ done
 
 path_allowed() {
   case "$1" in
-    data/stages/_registry.json|pipelines/catalog/dashboard.latest.md|pipelines/catalog/counts.latest.json|eval/catalog-queue/queue.tsv|eval/catalog-verdicts/CEILING-MISMATCHES.md|eval/catalog-fit/*.json|data/model-prices.json)
+    data/stages/_registry.json|pipelines/catalog/dashboard.latest.md|pipelines/catalog/counts.latest.json|eval/catalog-queue/queue.tsv|eval/catalog-verdicts/CEILING-MISMATCHES.md|eval/catalog-fit/*.json|data/model-prices.json|data/i3-recheck.json)
       return 0
       ;;
     data/stages/*.json)
@@ -816,23 +842,97 @@ pid_alive() {
   [ -d "/proc/$pid" ]
 }
 
+# Print a short reason and return 0 when a marker in dir holds slug.
+marker_reason() {
+  local dir="$1"
+  local slug="$2"
+  [ -d "$dir" ] || return 1
+  if [ -f "$dir/${slug}.dispatched" ]; then printf '%s' dispatched; return 0; fi
+  if [ -f "$dir/${slug}.done" ]; then printf '%s' done; return 0; fi
+  if [ -f "$dir/${slug}.parked" ]; then printf '%s' parked; return 0; fi
+  if [ -f "$dir/LANDED_${slug}" ]; then printf '%s' landed; return 0; fi
+  if pid_alive "$dir/${slug}.pid"; then printf '%s' dispatched; return 0; fi
+  return 1
+}
+
+# Print a reason and return 0 when the slug is taken for this lane kind.
+# Integrate ignores eval and legacy evq markers except a live eval pid.
+# A legacy evq marker without eval/evals/<slug>/VERDICT.json does not count
+# for an eval lane (the caller logs legacy-evq-no-verdict when it launches).
 is_taken() {
   local slug="$1"
   local kind="$2"
-  local dir
-  local dirs=("$STATE/eval" "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT")
-  if [ "$kind" != "integrate" ]; then
-    dirs+=("$EVQ_ROOT")
+  local dir reason
+  if [ "$kind" = "integrate" ]; then
+    for dir in "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT"; do
+      if reason=$(marker_reason "$dir" "$slug"); then
+        printf '%s\n' "$reason"
+        return 0
+      fi
+    done
+    if pid_alive "$STATE/eval/${slug}.pid"; then
+      printf '%s\n' dispatched
+      return 0
+    fi
+    return 1
   fi
-  for dir in "${dirs[@]}"; do
-    [ -d "$dir" ] || continue
-    [ -f "$dir/${slug}.dispatched" ] && return 0
-    [ -f "$dir/${slug}.done" ] && return 0
-    [ -f "$dir/${slug}.parked" ] && return 0
-    [ -f "$dir/LANDED_${slug}" ] && return 0
-    pid_alive "$dir/${slug}.pid" && return 0
+  for dir in "$STATE/eval" "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT"; do
+    if reason=$(marker_reason "$dir" "$slug"); then
+      printf '%s\n' "$reason"
+      return 0
+    fi
   done
+  if reason=$(marker_reason "$EVQ_ROOT" "$slug"); then
+    if [ -f "eval/evals/${slug}/VERDICT.json" ]; then
+      printf '%s\n' "$reason"
+      return 0
+    fi
+  fi
   return 1
+}
+
+evq_legacy_open() {
+  local slug="$1"
+  marker_reason "$EVQ_ROOT" "$slug" >/dev/null || return 1
+  [ -f "eval/evals/${slug}/VERDICT.json" ] && return 1
+  return 0
+}
+
+# Print the launch-check line and return 0 when the slug may launch.
+# Print a skip reason and return 1 when it may not. needs-mark does not
+# block a slug whose launch-check says launch (same tick as a park retry).
+launch_block_reason() {
+  local slug="$1"
+  local kind="$2"
+  local reason check check_action why
+  if reason=$(is_taken "$slug" "$kind"); then
+    printf '%s\n' "$reason"
+    return 1
+  fi
+  if [ -f "$STATE/cage.reason" ]; then
+    why=$(head -n 1 "$STATE/cage.reason" || true)
+    if [ -n "$why" ] && [ "$why" != "ok" ] && [ "$why" != "unchecked" ]; then
+      if python3 "$SCRIPT_DIR/cage_health.py" --cage-slug "$slug" --root "$PWD"; then
+        printf '%s\n' "cage-down:${why}"
+        return 1
+      fi
+    fi
+  fi
+  check=$(python3 scripts/catalog_auto_raise.py --root "$PWD" --launch-check "$slug" | tail -n 1)
+  check_action=${check%%$'\t'*}
+  if [ "$check_action" != "launch" ]; then
+    case " ${RETRIED_SLUGS} " in
+      *" ${slug} "*) printf '%s\n' "launch-check"; return 1 ;;
+    esac
+    if needs_skip "$slug"; then
+      printf '%s\n' "needs-mark"
+    else
+      printf '%s\n' "launch-check"
+    fi
+    return 1
+  fi
+  printf '%s\n' "$check"
+  return 0
 }
 
 needs_skip() {
@@ -924,25 +1024,52 @@ PY
 
 launched=()
 skipped=()
+skip_notes=()
 queue_supersede_recheck
+# Inspect docker only when a test or the operator asked. Offline ticks and
+# the default test env do not call the real docker CLI.
+if [ -n "${PFY_DOCKER_BIN:-}" ] || [ "${PFY_CAGE_CHECK:-}" = "1" ]; then
+  if [ -f "$SCRIPT_DIR/cage_health.py" ]; then
+    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" > "$STATE/cage.reason" || true
+  fi
+fi
+reserve=0
+eval_budget=$slots
+integrate_launched=0
+eval_launched=0
+if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog-queue/queue.tsv ] && [ "$slots" -gt "${#launched[@]}" ]; then
+  while IFS=$'\t' read -r n slug mode gap entry card why; do
+    [ "${n:-}" = "n" ] && continue
+    [ -n "${slug:-}" ] || continue
+    kind=$(python3 scripts/catalog_auto_raise.py --root "$PWD" --kind "$slug" | tail -n 1)
+    [ "$kind" = "integrate" ] || continue
+    if launch_block_reason "$slug" "$kind" >/dev/null; then
+      reserve=1
+      break
+    fi
+  done < eval/catalog-queue/queue.tsv
+fi
+remaining=$((slots - ${#launched[@]}))
+if [ "$remaining" -lt 0 ]; then
+  remaining=0
+fi
+eval_budget=$remaining
+if [ "$reserve" -eq 1 ] && [ "$remaining" -gt 0 ]; then
+  eval_budget=$((remaining - 1))
+fi
 if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog-queue/queue.tsv ]; then
   while IFS=$'\t' read -r n slug mode gap entry card why; do
     [ "${n:-}" = "n" ] && continue
     [ -n "${slug:-}" ] || continue
     [ "${#launched[@]}" -ge "$slots" ] && break
     kind=$(python3 scripts/catalog_auto_raise.py --root "$PWD" --kind "$slug" | tail -n 1)
-    if is_taken "$slug" "$kind"; then
+    if ! check=$(launch_block_reason "$slug" "$kind"); then
       skipped+=("$slug")
+      skip_notes+=("$slug"$'\t'"$check")
       continue
     fi
-    if needs_skip "$slug"; then
-      skipped+=("$slug")
-      continue
-    fi
-    check=$(python3 scripts/catalog_auto_raise.py --root "$PWD" --launch-check "$slug" | tail -n 1)
-    check_action=${check%%$'\t'*}
-    if [ "$check_action" != "launch" ]; then
-      skipped+=("$slug")
+    # Hold one slot for a launchable integrate so a trial backlog cannot starve it.
+    if [ "$kind" != "integrate" ] && [ "$reserve" -eq 1 ] && [ "$integrate_launched" -eq 0 ] && [ "$eval_launched" -ge "$eval_budget" ]; then
       continue
     fi
     marker_dir="$STATE/$kind"
@@ -950,6 +1077,7 @@ if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog
     marker="$marker_dir/${slug}.dispatched"
     if ! (set -o noclobber; printf '%s\n' "loop-parent $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$marker") 2>/dev/null; then
       skipped+=("$slug")
+      skip_notes+=("$slug"$'\t'"dispatched")
       continue
     fi
     sandbox_env=()
@@ -984,6 +1112,14 @@ if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog
       fail "systemd-run failed for $slug"
     fi
     launched+=("$slug")
+    if [ "$kind" = "integrate" ]; then
+      integrate_launched=1
+    else
+      eval_launched=$((eval_launched + 1))
+      if evq_legacy_open "$slug"; then
+        skip_notes+=("$slug"$'\t'"legacy-evq-no-verdict")
+      fi
+    fi
     started=$((started + 1))
     printf '%s\n' "$started" > "$counter"
     if [ "$started" -ge 20 ]; then
@@ -1004,6 +1140,42 @@ if [ "${#skipped[@]}" -gt 0 ]; then
 else
   PFY_SKIPPED="[]"
 fi
+if [ "${#skip_notes[@]}" -gt 0 ]; then
+  PFY_SKIP_REASONS=$(printf '%s\n' "${skip_notes[@]}" | python3 -c '
+import json, sys
+rows = []
+for line in sys.stdin:
+    line = line.rstrip("\n")
+    if not line or "\t" not in line:
+        continue
+    slug, reason = line.split("\t", 1)
+    rows.append({"slug": slug, "reason": reason})
+print(json.dumps(rows))
+')
+  needs=$(needs_file)
+  if [ -f "$needs" ]; then
+    appended=0
+    for note in "${skip_notes[@]}"; do
+      slug=${note%%$'\t'*}
+      reason=${note#*$'\t'}
+      case "$reason" in
+        cage-down:*)
+          if ! awk -F '\t' -v slug="$slug" 'NR > 1 && $1 == slug && $2 == "cage-down" { found=1 } END { exit found ? 0 : 1 }' "$needs"; then
+            printf '%s\tcage-down\t%s\t-\t-\n' "$slug" "$reason" >> "$needs"
+            appended=1
+          fi
+          ;;
+      esac
+    done
+    if [ "$appended" -eq 1 ]; then
+      PFY_NEEDS_CHANGED=1
+    fi
+  fi
+fi
+if [ -f "$STATE/cage.reason" ]; then
+  PFY_CAGE=$(head -n 1 "$STATE/cage.reason" || true)
+fi
+export PFY_SKIP_REASONS PFY_CAGE
 if [ "${#applied[@]}" -gt 0 ]; then
   PFY_APPLIED=$(json_list "${applied[@]}")
 else

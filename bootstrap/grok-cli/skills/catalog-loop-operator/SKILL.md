@@ -34,9 +34,9 @@ Path: `$PFY_OPS_ROOT/eval/catalog-queue/needs-mark.tsv`, in the private ops chec
 
 Columns: `slug`, `kind`, `reason`, `evidence`, `since`.
 
-`kind` is `hard-stop` (reason starts with the rule ID from `data/promotion-rules.json`: `HS-live-money`, `HS-release-deploy`, `HS-secrets`, `HS-runtime-takeover`, `HS-gpu-unapproved`, `HS-pull-over-25gb-unapproved`) or `supersede-stop`. Since the rules decision of 2026-11-10 nothing else is a row: ceiling flags, demotion flags, parked lanes, unknown risk, and exclusions are failed rules in the card's `promotion_history` (and park-history.tsv for parks), re-checked by the loop.
+`kind` is `hard-stop` (reason starts with the rule ID from `data/promotion-rules.json`: `HS-live-money`, `HS-release-deploy`, `HS-secrets`, `HS-runtime-takeover`, `HS-gpu-unapproved`, `HS-pull-over-25gb-unapproved`) or `supersede-stop`. The tick may also append a `cage-down` row after that rewrite; the next tick's rewrite drops it. Ceiling flags, demotion flags, parked lanes, unknown risk, and exclusions are failed rules in the card's `promotion_history` (and park-history.tsv for parks), re-checked by the loop.
 
-The loop skips every slug in that file. Do not launch them by hand from the loop.
+The loop skips a slug in that file when `--launch-check` does not say launch. A slug launch-check allows is launched the same tick, including one `catalog_park_retry.py` just reopened. A `cage-down` row is a flag, not a launch by itself: `scripts/cage_health.py` decides, and the next tick drops the row when the cage is back.
 
 ## Rule retry
 
@@ -47,7 +47,9 @@ Each tick runs `catalog_apply_verdict.py --retry-refused` after the landed-lane 
 Taken, so the tick will not launch the slug:
 
 - `.dispatched`, live `.pid`, `LANDED_<slug>`, `.done`, `.parked`
-- Look in `$PFY_LOOP_STATE/eval`, `$PFY_LOOP_STATE/integrate`, `$PFY_INTEGRATE_ROOT`, and `$PFY_INTEGRATE2_ROOT` for every kind. `$PFY_EVQ_ROOT` is also checked for eval. An integrate2 marker skips that slug.
+- Look in `$PFY_LOOP_STATE/eval`, `$PFY_LOOP_STATE/integrate`, `$PFY_INTEGRATE_ROOT`, and `$PFY_INTEGRATE2_ROOT`. An integrate lane ignores eval `.dispatched`, `.done`, `.parked`, and `LANDED_`, and ignores `$PFY_EVQ_ROOT`. A live eval `.pid` still holds it.
+- `$PFY_EVQ_ROOT` counts for an eval lane only when `eval/evals/<slug>/VERDICT.json` exists. A legacy marker without that file does not count. The launch is logged in `loop.latest.json` `skip_reasons` as `legacy-evq-no-verdict`. Other skip reasons there are `dispatched`, `done`, `parked`, `landed`, `launch-check`, `needs-mark`, and `cage-down:<what>`.
+- One of the 4 running slots and one of the daily 20 is held for a launchable `kind=integrate` so a trial backlog cannot starve it. Ref-mode stays last. The held evals are not marked skipped.
 
 `integrate2` is another worker. Read its marker files only. Do not edit that directory and do not signal its processes. A pid file there counts toward the 4 running lanes only when `<slug>.dispatched` is beside it and the pid is alive. The same pid counts once. `scheduler.pid` and `scheduler.launch.pid` do not count.
 
