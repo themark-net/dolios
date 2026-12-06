@@ -714,6 +714,12 @@ land_or_retry() {
   printf '%s\n' "$sha"
 }
 
+# A crash between this land and its main check would leave no flag: mark it
+# pending first; the tick's main recheck picks up a stale pending marker.
+if [ -n "${PFY_LOOP_STATE:-}" ]; then
+  state_write "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending" "$LAND_NONCE" \
+    || park_exit "main-check pending marker refused"
+fi
 sha=$(land_or_retry) || park_exit "land failed"
 
 # After the land, a trusted check writes this land's receipt at the landed
@@ -795,7 +801,8 @@ else
   progress "$SLUG $mc_flag: $mc_line"
   printf '%s %s\n' "$sha" "$mc_line" > "$MARK_DIR/${SLUG}.${mc_flag}"
   if [ -n "${PFY_LOOP_STATE:-}" ]; then
-    state_write "$PFY_LOOP_STATE/integrate/${SLUG}.${mc_flag}" "$sha $mc_line" || true
+    state_write "$PFY_LOOP_STATE/integrate/${SLUG}.${mc_flag}" "$sha $mc_line" \
+      && rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"
   fi
 fi
 verdict="$WT/eval/integrate/${SLUG}/VERDICT.json"
@@ -823,6 +830,7 @@ printf '%s\n' "$sha" > "$LANDED"
 printf '%s\n' "$sha" > "$DONE"
 if [ -n "${PFY_LOOP_STATE:-}" ]; then
   state_write "$PFY_LOOP_STATE/integrate/LANDED_${SLUG}" "$sha" || progress "$SLUG LANDED mirror refused"
+  rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"
 fi
 progress "$SLUG landed $sha"
 printf '%s\n' "landed $SLUG $sha"

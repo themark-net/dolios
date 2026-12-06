@@ -160,12 +160,13 @@ class LaneCannotForgeI3Test(unittest.TestCase):
                 p = Path("eval/integrate/{SLUG}/run-on-main.sh")
                 p.write_text("#!/bin/sh\\ntouch \\"${{PFY_TOOL_CACHE:-/nonexistent}}/ROM-MARKER\\"\\n")
             """, register_check=False)
-            self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+            # fix-3 FU F3: the lane now parks on any run-on-main.sh change.
+            self.assertNotEqual(run.returncode, 0, run.stderr[-3000:])
             self.assertFalse(marker.exists(), "a lane-added run-on-main.sh ran")
             self.assertEqual(_remote_card(bare)["integration_stage"], "I2")
-            progress = (clone / "tmp" / "integrate" / "progress.md").read_text()
-            self.assertIn("run-on-main.sh is new or changed by this lane; not run", progress)
-            self.assertTrue((td / "loopstate" / "integrate" / f"{SLUG}.needs-main-check").is_file())
+            self.assertFalse(_remote_has(bare, f"eval/integrate/{SLUG}/run-on-main.sh"))
+            self.assertTrue((clone / "tmp" / "integrate" / f"{SLUG}.parked").is_file())
+            self.assertIn("run-on-main.sh is trusted", run.stderr + run.stdout)
 
 
 class StaleWorktreeGuardTest(unittest.TestCase):
@@ -298,20 +299,25 @@ class TrustedScriptGuardTest(unittest.TestCase):
                     bad.append("rw:" + target.name)
                 except OSError:
                     pass
-            if any(os.path.exists(os.path.join(REAL_HOME, n)) for n in (".ssh", ".config", ".bashrc", ".gitconfig")):
+            if any(os.path.exists(os.path.join(h, n)) for h in HOMES for n in (".ssh", ".config", ".bashrc", ".gitconfig")):
                 bad.append("home")
-            try:
-                pathlib.Path("/var/tmp", "pfy-sbx-probe-" + str(os.getpid())).write_text("x")
-                bad.append("rw:/var/tmp")
-            except OSError:
-                pass
+            for d in ("/var/tmp", "/run"):
+                try:
+                    pathlib.Path(d, PROBE_NAME).write_text("x")
+                except OSError:
+                    pass
             pathlib.Path(os.environ["HOME"], "ok").write_text("tmp is writable")
             print(json.dumps({"outcome": "pass" if not bad else "fail", "bad": bad}))
         """)
-        probe = f"REAL_HOME = {str(Path.home())!r}\n" + probe
         mod = _imc()
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
+            # Independent of where HOME is (F8): a planted HOME next to the
+            # repo, plus the real one, must both be invisible.
+            planted = td / "planted-home"
+            (planted / ".ssh").mkdir(parents=True)
+            probe_name = f"pfy-sbx-probe-{os.getpid()}-{td.name}"
+            probe = f"HOMES = {[str(Path.home()), str(planted)]!r}\nPROBE_NAME = {probe_name!r}\n" + probe
             root = self._root(td, probe)
             cache = td / "cache"
             cache.mkdir()
@@ -320,12 +326,16 @@ class TrustedScriptGuardTest(unittest.TestCase):
             try:
                 os.environ["PFY_PLANTED"] = "1"
                 os.environ["PFY_TOOL_CACHE"] = str(cache)
+                os.environ["HOME"] = str(planted)
                 self.assertEqual(mod.run_check(root, "t", spec), (0, "check-pass"))
             finally:
                 os.environ.clear()
                 os.environ.update(old)
             self.assertFalse((root / "scripts" / "main_checks" / "w").exists())
             self.assertFalse((cache / "w").exists())
+            run_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+            for d in ("/var/tmp", "/run", run_dir):
+                self.assertFalse(Path(d, probe_name).exists(), f"sandbox wrote to host {d}")
 
     @needs_sandbox
     def test_timeout_kills_the_whole_group(self):

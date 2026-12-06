@@ -120,11 +120,56 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def read_script_once(path: Path) -> bytes | None:
+    """The script bytes, read once through an O_NOFOLLOW fd: a regular file
+    with one link (no hardlink alias), at most 1 MB. The runner hashes and
+    executes exactly these bytes, never the path again."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return None
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size > 1024 * 1024:
+            return None
+        chunks = []
+        while True:
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            if sum(map(len, chunks)) > 1024 * 1024:
+                return None
+        return b"".join(chunks)
+    finally:
+        os.close(fd)
+
+
+# Runs the hashed bytes from stdin with __file__ set to the trusted path.
+STDIN_RUNNER = ("import sys; p = sys.argv[1]; src = sys.stdin.buffer.read(); sys.argv = [p]; "
+                "exec(compile(src, p, 'exec'), {'__name__': '__main__', '__file__': p, "
+                "'__builtins__': __builtins__})")
+
+
 def bwrap_path() -> str | None:
     for cand in BWRAP_PATHS:
         if os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
     return None
+
+
+UV_PYTHON_RE = re.compile(r"/uv/python/cpython-[0-9][0-9A-Za-z.+_-]*$")
+
+
+def venv_base_ok(base: str) -> bool:
+    """A venv interpreter base to bind. Under /home or /root only a single uv
+    python install dir (.../uv/python/cpython-X); never a home, ~/.local or
+    another broad dir. Elsewhere: an install dir with bin/, not / or a top dir."""
+    if not os.path.isdir(base) or base.count("/") < 2:
+        return False
+    if base == "/home" or base.startswith(("/home/", "/root")) or base == os.path.realpath(Path.home()):
+        return UV_PYTHON_RE.search(base) is not None and base.startswith(("/home/", "/root/"))
+    return os.path.isdir(os.path.join(base, "bin"))
 
 
 def venv_homes(cache_real: str) -> list[str]:
@@ -140,7 +185,7 @@ def venv_homes(cache_real: str) -> list[str]:
             key, _, value = line.partition("=")
             if key.strip() == "home" and value.strip():
                 base = os.path.realpath(os.path.dirname(value.strip()))
-                if os.path.isdir(base) and base != "/" and base not in out:
+                if venv_base_ok(base) and base not in out:
                     out.append(base)
     return out
 
@@ -180,7 +225,10 @@ def sandbox_argv(bwrap: str, root: Path, cache: str, net: str) -> list[str]:
         # The netns is pasta's (see net_wrap); bwrap must not replace it.
         argv.append("--share-net")
     argv += ["--die-with-parent", "--new-session", "--clearenv",
-             "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]
+             "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+             # Empty runtime and spool dirs: no host unix socket (docker.sock,
+             # /run/user, /var/tmp) is reachable even if a bind below held one.
+             "--tmpfs", "/run", "--tmpfs", "/var/tmp", "--symlink", "../run", "/var/run"]
     # Not the whole /: only the system dirs a python check needs, a few /etc
     # files, then the repo, the tool cache and the venv interpreter below.
     # $HOME (wherever it is), /root, /var, /opt, /srv and /run are absent.
@@ -241,7 +289,10 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
     pin = spec.get("sha256")
     if not isinstance(pin, str) or re.fullmatch(r"[0-9a-f]{64}", pin) is None:
         return 2, "check-script-unpinned"
-    if sha256_file(script) != pin:
+    body = read_script_once(script)
+    if body is None:
+        return 2, "check-script-refused"
+    if hashlib.sha256(body).hexdigest() != pin:
         return 2, "check-script-hash-mismatch"
     bwrap = bwrap or bwrap_path()
     if bwrap is None or not sandbox_ok(bwrap):
@@ -260,15 +311,15 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
         if pasta is None:
             return 2, "sandbox-unavailable"
         prefix, net = net_wrap(pasta, ports), "loopback"
-    argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", str(script)]
+    argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", "-c", STDIN_RUNNER, str(script)]
     try:
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                stdin=subprocess.DEVNULL, env=dict(SAFE_ENV), start_new_session=True,
+                                stdin=subprocess.PIPE, env=dict(SAFE_ENV), start_new_session=True,
                                 cwd="/")
     except OSError:
         return 127, "check-not-runnable"
     try:
-        out, _ = proc.communicate(timeout=timeout)
+        out, _ = proc.communicate(input=body, timeout=timeout)
     except subprocess.TimeoutExpired:
         try:
             os.killpg(proc.pid, signal.SIGKILL)

@@ -201,8 +201,11 @@ class SandboxSurfaceTest(unittest.TestCase):
             (fake_home / "secret").write_text("x")
             body = textwrap.dedent(f"""\
                 import json, os
-                seen = [p for p in ({str(fake_home)!r}, {str(Path.home())!r}, "/root", "/var", "/opt", "/srv", "/run",
-                                    "/etc/shadow", "/etc/ssh") if os.path.exists(p)]
+                seen = [p for p in ({str(fake_home)!r}, {str(Path.home())!r}, "/root", "/opt", "/srv", "/var/lib",
+                                    "/var/log", "/etc/shadow", "/etc/ssh") if os.path.exists(p)]
+                seen += [d for d in ("/run", "/var/tmp") if os.listdir(d)]
+                if sorted(os.listdir("/var")) != ["run", "tmp"]:
+                    seen.append("/var:" + ",".join(sorted(os.listdir("/var"))))
                 print(json.dumps({{"outcome": "pass" if not seen else "fail", "seen": seen}}))
             """)
             self.assertEqual(self._run(td, body, env={"HOME": str(fake_home)}), (0, "check-pass"))
@@ -301,6 +304,158 @@ class StateAppendTest(unittest.TestCase):
             safe_append(td / "real", "a 1")
             safe_append(td / "real", "b 2")
             self.assertEqual((td / "real").read_text(), "a 1\nb 2\n")
+
+
+
+def _unix_listener(path: Path) -> socket.socket:
+    s = socket.socket(socket.AF_UNIX)
+    s.bind(str(path))
+    s.listen(4)
+    threading.Thread(target=lambda: [s.accept() for _ in range(4)], daemon=True).start()
+    return s
+
+
+class ReviewerFollowupsTest(unittest.TestCase):
+    _run = SandboxSurfaceTest._run
+
+    @needs_sandbox
+    def test_f1_f2_host_sockets_and_loopback_are_unreachable(self):
+        """F1: host unix sockets under /var/tmp and /run; F2: a loopback TCP
+        listener with net none. Both net modes for the sockets."""
+        run_dir = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+        socks = []
+        for base in (Path("/var/tmp"), run_dir):
+            if base.is_dir() and os.access(base, os.W_OK):
+                path = base / f"pfy-f1-{os.getpid()}.sock"
+                path.unlink(missing_ok=True)
+                socks.append((path, _unix_listener(path)))
+        self.assertTrue(socks, "no writable /var/tmp or /run dir to plant a socket")
+        tcp, tcp_port = _listener()
+        try:
+            for net in ({}, {"net": "loopback", "ports": [tcp_port]}):
+                with tempfile.TemporaryDirectory() as tmp:
+                    body = textwrap.dedent(f"""\
+                        import json, socket
+                        hit = []
+                        for p in {[str(p) for p, _ in socks]!r}:
+                            s = socket.socket(socket.AF_UNIX); s.settimeout(2)
+                            try:
+                                s.connect(p); hit.append(p)
+                            except OSError:
+                                pass
+                        if {not net!r}:
+                            s = socket.socket(); s.settimeout(2)
+                            try:
+                                s.connect(("127.0.0.1", {tcp_port})); hit.append("tcp")
+                            except OSError:
+                                pass
+                        print(json.dumps({{"outcome": "pass" if not hit else "fail", "hit": hit}}))
+                    """)
+                    self.assertEqual(self._run(Path(tmp), body, net), (0, "check-pass"), net)
+        finally:
+            tcp.close()
+            for path, s in socks:
+                s.close()
+                path.unlink(missing_ok=True)
+
+    def test_f3_lane_changes_to_run_on_main_park(self):
+        sys.path.insert(0, str(REPO / "scripts"))
+        import lane_path_guard as g
+        rel = f"eval/integrate/{SLUG}/run-on-main.sh"
+        for kind in ("integrate", "eval", "supersede"):
+            for status in ("A", "M", "D", "R100"):
+                reasons = g.classify(kind, SLUG, [(status, "100755", rel)])
+                self.assertTrue(any("run-on-main.sh is trusted" in r for r in reasons), (kind, status, reasons))
+        self.assertEqual(g.classify("integrate", SLUG, [("M", "100644", f"eval/integrate/{SLUG}/fixture.txt")]), [])
+
+    @needs_sandbox
+    def test_f5_hardlinked_script_is_refused_and_the_hashed_bytes_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            body = 'import json; print(json.dumps({"outcome": "pass", "f": __file__}))\n'
+            self.assertEqual(self._run(td / "a", body) if (td / "a").mkdir() is None else None, (0, "check-pass"))
+            script = td / "a" / "repo" / "scripts" / "main_checks" / "t.py"
+            os.link(script, td / "alias.py")
+            spec = {"script": "scripts/main_checks/t.py", "timeout": 30,
+                    "sha256": hashlib.sha256(body.encode()).hexdigest()}
+            self.assertEqual(_imc().run_check(td / "a" / "repo", "t", spec), (2, "check-script-refused"))
+
+    def test_f5_runner_executes_stdin_bytes_not_the_path(self):
+        mod = _imc()
+        seen = {}
+
+        class FakeProc:
+            pid = 0
+            returncode = 0
+
+            def __init__(self, argv, **kw):
+                seen["argv"], seen["stdin"] = argv, kw.get("stdin")
+
+            def communicate(self, input=None, timeout=None):
+                seen["input"] = input
+                return b'{"outcome": "pass"}', b""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            (root / "scripts" / "main_checks").mkdir(parents=True)
+            body = b"print('{}')\n"
+            (root / "scripts" / "main_checks" / "t.py").write_bytes(body)
+            spec = {"script": "scripts/main_checks/t.py", "sha256": hashlib.sha256(body).hexdigest()}
+            orig_popen, orig_ok = mod.subprocess.Popen, mod.sandbox_ok
+            mod.subprocess.Popen, mod.sandbox_ok = FakeProc, (lambda b=None: True)
+            try:
+                self.assertEqual(mod.run_check(root, "t", spec, bwrap="/bin/true"), (0, "check-pass"))
+            finally:
+                mod.subprocess.Popen, mod.sandbox_ok = orig_popen, orig_ok
+        self.assertEqual(seen["input"], body)
+        self.assertEqual(seen["stdin"], subprocess.PIPE)
+        self.assertEqual(seen["argv"][-4:-1], ["/usr/bin/python3", "-c", mod.STDIN_RUNNER])
+
+    def test_f7_venv_bases_under_home_are_narrow(self):
+        mod = _imc()
+        home = os.path.realpath(Path.home())
+        with tempfile.TemporaryDirectory() as tmp:
+            orig = mod.os.path.isdir
+            mod.os.path.isdir = lambda p: True
+            try:
+                for bad in ("/home", home, f"{home}/.local", f"{home}/.local/share/uv", "/root",
+                            "/root/.local", f"{home}/.local/share/uv/python/cpython-3.12/../..", "/", "/usr"):
+                    self.assertFalse(mod.venv_base_ok(bad), bad)
+                self.assertTrue(mod.venv_base_ok(f"{home}/.local/share/uv/python/cpython-3.12.12-linux-x86_64-gnu"))
+                self.assertTrue(mod.venv_base_ok("/opt/python3.12"))
+            finally:
+                mod.os.path.isdir = orig
+
+
+class PendingMarkerTest(unittest.TestCase):
+    def test_f6_a_stale_pending_marker_is_rechecked_and_a_fresh_one_held(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare = _to_i2(td)
+            state = td / "state"
+            state.mkdir()
+            pending = state / f"{SLUG}.main-check-pending"
+            pending.write_text("n\n")
+            (td / "cache").mkdir()
+            (td / "cache" / "gate").write_text("fail\n")
+            env = dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"))
+            tool = REPO / "scripts" / "integrate_main_recheck.py"
+            mtime = pending.stat().st_mtime
+
+            def tick(now: float) -> str:
+                return subprocess.run(["python3", str(tool), "--repo", str(clone), "--state", str(state),
+                                       "--now", str(now)], capture_output=True, text=True, check=True, env=env).stdout
+            self.assertEqual(tick(mtime + 60).strip(), "", "a fresh pending marker (lane running) was rechecked")
+            out = tick(mtime + 3 * 3600)
+            self.assertIn(f"ALERT main-check {SLUG} main-check-failed try 1/3", out)
+            self.assertFalse(pending.exists())
+            self.assertTrue((state / f"{SLUG}.main-check-failed").is_file())
+
+    def test_f6_lane_writes_pending_before_the_land_and_clears_it(self):
+        text = (REPO / "scripts" / "integrate_lane.sh").read_text()
+        first_land = text.index('sha=$(land_or_retry) || park_exit "land failed"')
+        self.assertIn('main-check-pending" "$LAND_NONCE"', text[:first_land])
+        self.assertEqual(text.count('rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"'), 2)
 
 
 if __name__ == "__main__":

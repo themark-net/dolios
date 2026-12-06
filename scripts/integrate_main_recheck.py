@@ -22,6 +22,7 @@ import json
 import os
 import re
 import secrets
+import stat
 import subprocess
 import sys
 import time
@@ -31,6 +32,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from state_write import safe_append, safe_write  # noqa: E402
 
 FLAGS = ("needs-main-check", "main-check-failed")
+# Written by the lane before its land, cleared once the check outcome (or the
+# LANDED mirror) is recorded. One older than this means the lane died between
+# land and check (fix-3 FU F6).
+PENDING = "main-check-pending"
+PENDING_STALE_S = 2 * 3600
 SLUG = re.compile(r"[a-z0-9][a-z0-9._-]{0,80}")
 
 
@@ -55,8 +61,16 @@ def run(repo: Path, state: Path, now: float, cap: int, backoff_h: float) -> list
     out: list[str] = []
     if not state.is_dir():
         return out
-    slugs = sorted({p.name.rsplit(".", 1)[0] for flag in FLAGS for p in state.glob(f"*.{flag}")
-                    if not p.is_symlink()})
+    slugs = {p.name.rsplit(".", 1)[0] for flag in FLAGS for p in state.glob(f"*.{flag}")
+             if not p.is_symlink()}
+    for p in state.glob(f"*.{PENDING}"):
+        try:
+            st = p.lstat()
+        except OSError:
+            continue
+        if stat.S_ISREG(st.st_mode) and st.st_mtime + PENDING_STALE_S <= now:
+            slugs.add(p.name[: -len(PENDING) - 1])
+    slugs = sorted(slugs)
     head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
                           capture_output=True, text=True).stdout.strip()
     for slug in slugs:
@@ -79,7 +93,7 @@ def run(repo: Path, state: Path, now: float, cap: int, backoff_h: float) -> list
             safe_write(pin_path, pin + "\n")
         tries = _read_int(tries_path)
         last = _read_int(last_path)
-        flag = next(f for f in FLAGS if (state / f"{slug}.{f}").is_file())
+        flag = next((f for f in FLAGS if (state / f"{slug}.{f}").is_file()), PENDING)
         if tries >= cap:
             if not capped.exists():
                 safe_write(capped, f"{int(now)}\n")
@@ -104,14 +118,14 @@ def run(repo: Path, state: Path, now: float, cap: int, backoff_h: float) -> list
         why = line[-1] if line else f"exit-{proc.returncode}"
         if proc.returncode == 0:
             safe_append(state / "land-nonces", f"{slug} {nonce}")
-            for f in FLAGS:
+            for f in (*FLAGS, PENDING):
                 (state / f"{slug}.{f}").unlink(missing_ok=True)
             for p in (tries_path, last_path, capped, pin_path):
                 p.unlink(missing_ok=True)
             out.append(f"main-check-pass {slug} {head}")
             continue
         new_flag = "needs-main-check" if proc.returncode == 3 else "main-check-failed"
-        for f in FLAGS:
+        for f in (*FLAGS, PENDING):
             if f != new_flag:
                 (state / f"{slug}.{f}").unlink(missing_ok=True)
         safe_write(state / f"{slug}.{new_flag}", f"{head} {why}\n")

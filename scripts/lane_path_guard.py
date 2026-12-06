@@ -113,6 +113,11 @@ def classify(kind: str, slug: str, changes: list[tuple[str, str, str]]) -> list[
         if rel.startswith(PARK_PREFIXES) or rel in PARK_FILES:
             reasons.append(f"{rel}: protected path (full gate)")
             continue
+        if base == "run-on-main.sh":
+            # It writes the main-run receipt once on main, so a lane never
+            # adds, edits, renames or deletes one (fix-3 FU F3).
+            reasons.append(f"{rel}: run-on-main.sh is trusted (full gate)")
+            continue
         if base in PARK_BASENAMES:
             reasons.append(f"{rel}: agent instruction file (full gate)")
             continue
