@@ -107,7 +107,31 @@ class ReceiptLinkTest(unittest.TestCase):
                 self.assertIn("above-ceiling", msg)
                 if slug == "gputool":
                     self.assertIn("HS-gpu-unapproved", msg)
+                    self.assertNotIn("missing-main-receipt", msg)
                 assert_only_ledger(self, path, before)
+
+    def test_hard_stop_receipt_is_valid_and_i3_still_refuses(self) -> None:
+        """A valid on-disk receipt stays valid on a hard-stop card.
+
+        Fail: link_main_receipt reports missing-main-receipt because
+        HS-gpu-unapproved blocks the link. Recover: the link names the
+        receipt, and apply still refuses I3 with that HS-* id. The stage
+        stays I2.
+        """
+        write_receipt(self.repo, "gputool", self.main_sha)
+        path = card(self.repo, "gputool", risk_class="none", uses="Runs a ROCm gpu kernel.")
+        body = json.loads(path.read_text(encoding="utf-8"))
+        updated, linked, note = self.mod.link_main_receipt(body, self.repo, "gputool")
+        self.assertEqual(note, "linked")
+        self.assertEqual(linked, "receipt:eval/integrate/gputool/receipt.json")
+        self.assertIsNone(self.mod.receipt_problem(updated, self.repo, "gputool"))
+        rc, msg = self._apply("gputool", path)
+        self.assertIsNone(rc, msg)
+        self.assertIn("HS-gpu-unapproved", msg)
+        self.assertNotIn("missing-main-receipt", msg)
+        written = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(written["integration_stage"], "I2")
+        self.assertNotIn("receipt:eval/integrate/gputool/receipt.json", written["evidence"])
 
 
 if __name__ == "__main__":

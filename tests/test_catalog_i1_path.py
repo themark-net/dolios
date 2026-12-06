@@ -162,6 +162,37 @@ class LegacyAndSlotsTest(unittest.TestCase):
             status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertEqual(status2["launched"], ["zz-integrate"])
 
+    def test_integrate_ignores_an_eval_marker_and_a_live_integrate_marker_takes_it(self):
+        """An eval .dispatched does not take an integrate lane.
+
+        Fail: the tick skips the I2 card because $STATE/eval/<slug>.dispatched
+        exists, so integrate_lane.sh never starts. Recover: that tick launches
+        the integrate lane. A marker already under $STATE/integrate still skips.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            cards = {
+                "aa-held": open_integrate("aa-held"),
+                "zz-openint": open_integrate("zz-openint"),
+            }
+            clone = build_repo(td, cards)
+            (td / "state" / "eval").mkdir(parents=True)
+            (td / "state" / "eval" / "zz-openint.dispatched").write_text("stale eval\n", encoding="utf-8")
+            (td / "state" / "eval" / "zz-openint.done").write_text("stale eval\n", encoding="utf-8")
+            (td / "state" / "integrate").mkdir(parents=True)
+            (td / "state" / "integrate" / "aa-held.dispatched").write_text("live integrate\n", encoding="utf-8")
+            proc, state, _wt, log = run_tick(td, clone)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn("zz-openint", status["launched"])
+            self.assertNotIn("aa-held", status["launched"])
+            self.assertEqual(_reasons(status)["aa-held"], "dispatched")
+            text = log.read_text(encoding="utf-8")
+            self.assertIn("integrate_lane.sh", text)
+            self.assertIn("--slug zz-openint", text)
+            self.assertNotIn("--slug aa-held", text)
+
 
 class ClampAndIntegrateTest(unittest.TestCase):
     def test_arize_shape_refuses_then_clamps_then_the_integrate_lane_reaches_i3(self):
@@ -261,6 +292,57 @@ class ClampAndIntegrateTest(unittest.TestCase):
             self.assertIn("lane: commit verdict artifacts", messages)
             progress = (clone / "tmp" / "integrate" / "progress.md").read_text(encoding="utf-8")
             self.assertIn("test_select mode=none", progress)
+
+    def test_raise_before_apply_clamps_in_the_same_tick(self):
+        """A landed I3 verdict on a ceiling-I1 card raises, then clamps.
+
+        Fail: apply runs on the old ceiling and refuses above-ceiling, and
+        the raise shows up only afterwards. Recover: this tick's card is
+        ceiling I3 and stage I2, and the slug is applied, not apply-refused.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            slug = "raise-i1"
+            clone = build_repo(td, {
+                slug: card(
+                    slug,
+                    integration_stage="I1",
+                    tier_ceiling="I1",
+                    evidence=["probe:eval/evals/raise-i1/results.json"],
+                    potential="medium",
+                ),
+            })
+            probed = clone / "eval" / "evals" / slug
+            probed.mkdir(parents=True)
+            (probed / "results.json").write_text('{"ok": 1}\n', encoding="utf-8")
+            (probed / "VERDICT.json").write_text(json.dumps({
+                "metric": "probe_score",
+                "threshold": 1,
+                "value_gate": "pass",
+                "modularity_gate": "pass",
+                "proposed_stage": "I3",
+            }, indent=2) + "\n", encoding="utf-8")
+            git(clone, "add", "eval/evals")
+            git(clone, "commit", "-m", "raise-i1 verdict")
+            git(clone, "push", "origin", "HEAD:main")
+            (td / "state" / "eval").mkdir(parents=True)
+            (td / "state" / "eval" / f"LANDED_{slug}").write_text("landed\n", encoding="utf-8")
+            proc, state, wt, _log = run_tick(td, clone)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            self.assertNotIn("above-ceiling", blob)
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn(slug, status["auto_raised"])
+            self.assertIn(slug, status["applied"])
+            self.assertNotIn(slug, status["apply_refused"])
+            apply_log = (state / f"apply-{slug}.log").read_text(encoding="utf-8")
+            self.assertIn("clamped I3 -> I2", apply_log)
+            self.assertNotIn("above-ceiling", apply_log)
+            updated = json.loads((wt / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated["tier_ceiling"], "I3")
+            self.assertEqual(updated["integration_stage"], "I2")
+            self.assertEqual(updated["ceiling_history"][-1]["from"], "I1")
+            self.assertEqual(updated["ceiling_history"][-1]["to"], "I3")
 
 
 class DirtyAfterGrokTest(unittest.TestCase):
@@ -496,6 +578,49 @@ class RecheckTest(unittest.TestCase):
             card = json.loads((root / "data" / "stages" / "caged.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
             self.assertNotIn("recheck_failed", card)
+
+    def test_tick_accepts_the_recheck_report_and_the_demotion(self):
+        """A demote plus data/i3-recheck.json is not a stray generated path.
+
+        Fail: commit_generated exits 3 and the tick dies with
+        'stray generated paths'. Recover: the tick exits 0, the report is
+        on disk, and the I3 card is I2.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {
+                "drop-i3": card(
+                    "drop-i3",
+                    integration_stage="I3",
+                    tier_ceiling="I3",
+                    evidence=["probe:local"],
+                    potential="medium",
+                ),
+            })
+            registry = clone / "data" / "i3-health-checks.json"
+            registry.write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"drop-i3": {"argv": ["false"], "cage": False}},
+            }) + "\n", encoding="utf-8")
+            git(clone, "add", "data/i3-health-checks.json")
+            git(clone, "commit", "-m", "fixture recheck")
+            git(clone, "push", "origin", "HEAD:main")
+            proc, state, wt, _log = run_tick(td, clone)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            self.assertNotIn("stray generated paths", blob)
+            report = json.loads((wt / "data" / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertTrue(report["week"])
+            row = next(item for item in report["results"] if item["slug"] == "drop-i3")
+            self.assertEqual(row["status"], "fail")
+            updated = json.loads((wt / "data" / "stages" / "drop-i3.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated["integration_stage"], "I2")
+            self.assertTrue(updated["recheck_failed"])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn("drop-i3", status["applied"])
+            self.assertIn("data/i3-recheck.json", blob)
+            self.assertIn("data/stages/drop-i3.json", blob)
 
 
 class CageHealthTest(unittest.TestCase):
