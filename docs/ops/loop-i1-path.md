@@ -247,5 +247,20 @@ Remains, operator only:
 - The lane no longer lands its own `eval/integrate/<slug>/receipt.json`; it is dropped before the land (main's copy, if any, is kept).
 - After the land, `eval/integrate/<slug>/run-on-main.sh` runs in the cage as before. Without one, `scripts/integrate_main_check.py` runs the registry check at the landed SHA: `data/main-checks.json` first, then `scripts/i3_probes.py`. Scrubbed env and temp HOME, as in the I3 recheck. Scripts under `eval/integrate/` are refused.
 - Pass: a `pipeline` receipt with `main_sha` = the landed commit, then the normal apply lifts I2 to I3. Fail: no receipt, stage stays, `<slug>.main-check-failed` records the coded reason once. No check: `<slug>.needs-main-check`, stage stays. Both flags are mirrored to `$STATE/integrate`.
-- arize-phoenix: registry entry runs `eval/evals/arize-phoenix/probe.py` (span_roundtrip) and passes only on `{"ok": true, "value": 1}`.
+- arize-phoenix: registry entry runs `scripts/main_checks/arize-phoenix.py` (trusted copy of the span_roundtrip probe) and passes only on `{"ok": true, "value": 1}`. See fix-3 below.
 - A later-day retry removes a clean leftover worktree from the old date-suffixed branch (the branch ref stays). A dirty one still parks.
+
+## Main check trust (fix-3, 2026-12-06)
+
+- Trusted code only: `scripts/main_checks/<slug>.py`, pinned by `sha256` in `data/main-checks.json`. `lane_path_guard` parks every lane kind on `scripts/`, `data/main-checks.json`, and any non-canonical path (`eval//integrate`, `./`, `..`, absolute). The `i3_probes` fallback is gone.
+- The runner takes the exact path string (no normalising), refuses a symlink in any component, and refuses a hash mismatch or a missing pin.
+- Sandbox: bwrap with read-only `/`, `/home` `/root` `/run/user` masked, tmpfs `/tmp` as HOME (the only writable place), repo and tool cache read-only, clean env, new session. `"net": "host"` keeps the host network for loopback Phoenix; otherwise no network. No working bwrap: fail closed (`sandbox-unavailable`). A timeout kills the process group.
+- Pass rule: registry `pass` fields match with exact type; default is `outcome == "pass"` exactly.
+- Receipt bound to the land: `main_sha` = landed SHA and `land_nonce` = the lane's per-run nonce; apply runs with `--bind-land SHA:NONCE`. The land commit removes any receipt on main, so a failed or missing check leaves none.
+- `run-on-main.sh` runs only when byte-identical to pre-lane origin/main; its receipt must name the landed SHA, then gets the nonce.
+- The landed card is always rebuilt from main's card plus apply, main moved or not (a lane's own card edit never lands).
+- Tick: `integrate_main_recheck.py` re-runs `needs-main-check` / `main-check-failed` with 24h backoff, cap 3, an `ALERT main-check ...` line per failure and at the cap.
+- Stale worktree: removed only if not a link, realpath is `<lane root>/wt/<slug>`, git lists it, branch is `bot/integrate-<slug>-<MMDD>`, and no untracked or ignored files. Park-retry looks at `<loop wt>/tmp/integrate/wt` and holds on the same dirt.
+- Loop-state mirrors go through `scripts/state_write.py` (no-follow temp + rename).
+- CI hides bwrap, so the I3-reaching tests skip there; nimo runs them.
+

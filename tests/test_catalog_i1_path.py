@@ -205,6 +205,9 @@ class LegacyAndSlotsTest(unittest.TestCase):
 
 class ClampAndIntegrateTest(unittest.TestCase):
     def test_arize_shape_refuses_then_clamps_then_the_integrate_lane_reaches_i3(self):
+        from tests.test_integrate_land_card_conflict import SANDBOX
+        if not SANDBOX:
+            self.skipTest("bwrap sandbox unavailable; the main check fails closed")
         """Missing files refuse. Typed files clamp to I2. A JSON receipt reaches I3."""
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
@@ -289,7 +292,8 @@ class ClampAndIntegrateTest(unittest.TestCase):
                 text=True,
             ))
             self.assertNotEqual(receipt["main_sha"], pre_land, "the lane-written receipt landed")
-            self.assertEqual(receipt["main_sha"], (td / "cache" / "ran-at").read_text().strip())
+            from tests.test_integrate_land_card_conflict import landed_receipt
+            self.assertEqual(landed_receipt(self, bare, "arize-shape")["main_sha"], receipt["main_sha"])
             self.assertEqual(receipt["run_kind"], "pipeline")
             ancestor = subprocess.run(
                 ["git", "--git-dir", str(bare), "merge-base", "--is-ancestor", pre_land, "main"],
@@ -1677,6 +1681,9 @@ class TickLivePathTest(unittest.TestCase):
             self.assertNotIn("pfy-lane-eval-cage-tool", _systemd_log(log))
 
     def test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3(self):
+        from tests.test_integrate_land_card_conflict import SANDBOX
+        if not SANDBOX:
+            self.skipTest("bwrap sandbox unavailable; the main check fails closed")
         """No manual apply. The tick retries the refuse, then the next tick launches."""
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
@@ -1821,7 +1828,8 @@ class TickLivePathTest(unittest.TestCase):
                 text=True,
             ))
             self.assertNotEqual(receipt["main_sha"], pre_land, "the lane-written receipt landed")
-            self.assertEqual(receipt["main_sha"], (td / "cache" / "ran-at").read_text().strip())
+            from tests.test_integrate_land_card_conflict import landed_receipt
+            self.assertEqual(landed_receipt(self, bare, "arize-shape")["main_sha"], receipt["main_sha"])
             self.assertEqual(receipt["run_kind"], "pipeline")
             marker = (td / "loopstate" / "integrate" / "LANDED_arize-shape").read_text(encoding="utf-8").strip()
             self.assertTrue(marker)

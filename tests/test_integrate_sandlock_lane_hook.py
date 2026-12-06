@@ -101,7 +101,9 @@ class SandlockLaneHookTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
             progress = (clone / "tmp" / "integrate" / "progress.md").read_text(encoding="utf-8")
             self.assertIn("hookslug receipt wrote", progress)
-            self.assertIn("hookslug apply refused", progress)
+            # Its receipt names a SHA that is not this land: bound out before apply (fix-3).
+            self.assertIn("run-on-main-receipt-not-this-land", progress)
+            self.assertNotIn("hookslug apply ok", progress)
             self.assertIn("hookslug landed", progress)
             sha = (clone / "tmp" / "integrate" / "LANDED_hookslug").read_text(encoding="utf-8").strip()
             remote = subprocess.check_output(
@@ -118,20 +120,16 @@ class SandlockLaneHookTest(unittest.TestCase):
                 text=True,
             )
             self.assertNotEqual(missing.returncode, 0)
+            # fix-3: a receipt that does not name the landed SHA is removed,
+            # not left for a later apply, and apply never runs on it.
             wt = clone / "tmp" / "integrate" / "wt" / "hookslug"
-            body = json.loads((wt / "eval" / "integrate" / "hookslug" / "receipt.json").read_text(encoding="utf-8"))
-            self.assertEqual(body["slug"], "hookslug")
-            self.assertEqual(body["outcome"], "ok")
+            self.assertFalse((wt / "eval" / "integrate" / "hookslug" / "receipt.json").exists())
             card_remote = subprocess.check_output(
                 ["git", "--git-dir", str(bare), "show", "main:data/stages/hookslug.json"],
                 text=True,
             )
             self.assertEqual(json.loads(card_remote)["integration_stage"], "I2")
-            # The driver applies with the checkout script, not a copy planted
-            # in the worktree. This verdict is missing its metric, so that
-            # script refuses and the receipt stays uncommitted.
-            apply_log = (clone / "tmp" / "integrate" / "hookslug.apply").read_text(encoding="utf-8")
-            self.assertIn("refused:", apply_log)
+            self.assertFalse((clone / "tmp" / "integrate" / "hookslug.apply").exists())
 
 
 if __name__ == "__main__":

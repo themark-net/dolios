@@ -39,26 +39,54 @@ def _card(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# The check runs sandboxed (read-only FS), so it reports through stdout only.
 CHECK = """\
-import json, os, pathlib, subprocess
-cache = pathlib.Path(os.environ["PFY_TOOL_CACHE"])
-cache.mkdir(parents=True, exist_ok=True)
-head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-(cache / "ran-at").write_text(head)
-gate = cache / "gate"
+import json, os, pathlib
+gate = pathlib.Path(os.environ["PFY_TOOL_CACHE"]) / "gate"
 print(json.dumps({"outcome": gate.read_text().strip() if gate.exists() else "pass"}))
 """
 
+_IMC_PATH = Path(__file__).resolve().parents[1] / "scripts" / "integrate_main_check.py"
 
-def install_main_check(repo: Path, slug: str = SLUG) -> None:
-    """A registry main check, like data/main-checks.json arize-phoenix."""
-    script = repo / "eval" / "evals" / slug / "main_check.py"
+
+def _imc():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("imc_test", _IMC_PATH)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+SANDBOX = _imc().sandbox_ok()
+needs_sandbox = unittest.skipUnless(SANDBOX, "bwrap sandbox unavailable here (CI hides bwrap); the check fails closed")
+
+
+def install_main_check(repo: Path, slug: str = SLUG, body: str = CHECK) -> None:
+    """A pinned registry main check, like data/main-checks.json arize-phoenix."""
+    import hashlib
+    script = repo / "scripts" / "main_checks" / f"{slug}.py"
     script.parent.mkdir(parents=True, exist_ok=True)
-    script.write_text(CHECK, encoding="utf-8")
+    script.write_text(body, encoding="utf-8")
     (repo / "data" / "main-checks.json").write_text(json.dumps({
         "schema": "pfy.main-checks.v1",
-        "checks": {slug: {"script": f"eval/evals/{slug}/main_check.py", "timeout": 30}},
+        "checks": {slug: {"script": f"scripts/main_checks/{slug}.py", "timeout": 30,
+                          "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest()}},
     }, indent=2) + "\n", encoding="utf-8")
+
+
+def landed_receipt(test: unittest.TestCase, bare: Path, slug: str = SLUG) -> dict:
+    """The receipt on main, checked to be the main check's, at the landed integration commit."""
+    receipt = json.loads(subprocess.check_output(
+        ["git", "--git-dir", str(bare), "show", f"main:eval/integrate/{slug}/receipt.json"], text=True))
+    test.assertEqual(receipt["run_kind"], "pipeline")
+    test.assertIn("main-check", receipt["run_id"])
+    test.assertRegex(receipt.get("land_nonce", ""), r"^[0-9a-f]{32}$")
+    test.assertEqual(subprocess.run(["git", "--git-dir", str(bare), "merge-base", "--is-ancestor",
+                                     receipt["main_sha"], "main"]).returncode, 0)
+    subject = subprocess.check_output(["git", "--git-dir", str(bare), "log", "-1", "--format=%s",
+                                       receipt["main_sha"]], text=True).strip()
+    test.assertEqual(subject, "lane: commit verdict artifacts", "the check did not run at the landed integration commit")
+    return receipt
 
 
 def _to_i2(td: Path, register_check: bool = True) -> tuple[Path, Path]:
@@ -170,6 +198,7 @@ def _remote_card(bare: Path) -> dict:
 
 
 class IntegrateLandCardConflictTest(unittest.TestCase):
+    @needs_sandbox
     def test_main_moves_the_card_during_the_lane_and_the_land_still_reaches_i3(self):
         """Fail: rebase conflicts in the card and the lane parks "land failed".
         Recover: the land rebuilds on fresh main, keeps main's row, drops the
@@ -190,23 +219,13 @@ class IntegrateLandCardConflictTest(unittest.TestCase):
             self.assertNotIn("2026-12-01", dates, "the lane's text edit of the card landed")
             self.assertTrue(any(r.get("result") == "promote" and r.get("to") == "I3"
                                 for r in remote["promotion_history"]))
-            receipt = json.loads(subprocess.check_output(
-                ["git", "--git-dir", str(bare), "show", f"main:eval/integrate/{SLUG}/receipt.json"], text=True))
-            self.assertEqual(receipt["run_kind"], "pipeline")
-            ran_at = (td / "cache" / "ran-at").read_text().strip()
-            self.assertEqual(receipt["main_sha"], ran_at, "receipt SHA is not where the main check ran")
-            self.assertIn("main-check", receipt["run_id"])
-            self.assertEqual(subprocess.run(["git", "--git-dir", str(bare), "merge-base", "--is-ancestor",
-                                             ran_at, "main"]).returncode, 0)
-            landed_msgs = subprocess.check_output(
-                ["git", "--git-dir", str(bare), "log", "--format=%H %s", "main"], text=True)
-            self.assertIn(ran_at + " lane: commit verdict artifacts", landed_msgs,
-                          "the check did not run at the landed integration commit")
+            landed_receipt(self, bare)
             progress = (clone / "tmp" / "integrate" / "progress.md").read_text(encoding="utf-8")
             self.assertIn("card re-applied on main", progress)
             self.assertIn(f"{SLUG} landed", progress)
             self.assertFalse((clone / "tmp" / "integrate" / f"{SLUG}.parked").exists())
 
+    @needs_sandbox
     def test_arize_card_only_receipt_lands_with_the_refusal_re_applied_on_mains_card(self):
         """The exact arize-phoenix shape: the lane writes a card-only receipt.
         Fail: the conflict parks, or the card-only receipt keeps it at I2.
@@ -230,6 +249,7 @@ class IntegrateLandCardConflictTest(unittest.TestCase):
                                 and r.get("verdict") == f"eval/integrate/{SLUG}/VERDICT.json" for r in hist),
                             "the lane's verdict was not re-applied on main's card")
 
+    @needs_sandbox
     def test_land_failure_is_mirrored_to_loop_state_and_a_loop_retry_relaunches(self):
         """Fail: the park lived only under the lane root, park-retry never saw
         it, and the stale marker made every relaunch exit 2. Recover: the
@@ -268,6 +288,7 @@ def _remote_has(bare: Path, rel: str) -> bool:
 class MainCheckTest(unittest.TestCase):
     """After the land, the main check (not the lane) writes the receipt."""
 
+    @needs_sandbox
     def test_failing_main_check_lands_but_stays_i2_and_records_why(self):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
@@ -299,53 +320,59 @@ class MainCheckTest(unittest.TestCase):
             self.assertIn("needs-main-check", (clone / "tmp" / "integrate" / "progress.md").read_text())
 
     def test_runner_refuses_a_non_landed_sha_and_a_lane_written_script(self):
-        runner = Path(__file__).resolve().parents[1] / "scripts" / "integrate_main_check.py"
+        runner = _IMC_PATH
+        nonce = "ab" * 16
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             clone, _bare = _to_i2(td)
             env = dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"))
             out = td / "r.json"
-            wrong = subprocess.run(["python3", str(runner), "--root", str(clone), "--slug", SLUG,
-                                    "--receipt", str(out), "--expect-sha", "0" * 40],
-                                   capture_output=True, text=True, env=env, timeout=60)
+
+            def runner_rc(sha: str) -> subprocess.CompletedProcess:
+                return subprocess.run(["python3", str(runner), "--root", str(clone), "--slug", SLUG,
+                                       "--receipt", str(out), "--expect-sha", sha, "--nonce", nonce],
+                                      capture_output=True, text=True, env=env, timeout=60)
+
+            out.write_text("{}")
+            wrong = runner_rc("0" * 40)
             self.assertEqual(wrong.returncode, 1)
-            self.assertFalse(out.exists())
+            self.assertFalse(out.exists(), "a stale receipt survived a refused run")
             git(clone, "commit", "-q", "--allow-empty", "-m", "local only")
-            local = subprocess.run(["python3", str(runner), "--root", str(clone), "--slug", SLUG,
-                                    "--receipt", str(out)], capture_output=True, text=True, env=env, timeout=60)
+            head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+            local = runner_rc(head)
             self.assertEqual(local.returncode, 1, "a commit not on origin/main got a receipt")
             self.assertIn("head-not-on-origin-main", local.stderr)
             self.assertFalse(out.exists())
             git(clone, "reset", "-q", "--hard", "origin/main")
+            head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
             reg = clone / "data" / "main-checks.json"
             body = json.loads(reg.read_text())
             body["checks"][SLUG]["script"] = f"eval/integrate/{SLUG}/check.py"
             (clone / "eval" / "integrate" / SLUG).mkdir(parents=True)
             (clone / "eval" / "integrate" / SLUG / "check.py").write_text(CHECK)
             reg.write_text(json.dumps(body))
-            lane_written = subprocess.run(["python3", str(runner), "--root", str(clone), "--slug", SLUG,
-                                           "--receipt", str(out)], capture_output=True, text=True, env=env, timeout=60)
+            lane_written = runner_rc(head)
             self.assertEqual(lane_written.returncode, 1)
             self.assertIn("check-script-refused", lane_written.stderr)
             self.assertFalse(out.exists())
 
+    @needs_sandbox
     def test_registry_pass_fields_must_match_exactly(self):
         """arize-phoenix's entry passes on {"ok": true, "value": 1}. A string
         "true" or a 0 value is a failure, and exit 0 alone is never a pass."""
-        import importlib.util
-        spec = importlib.util.spec_from_file_location(
-            "imc", Path(__file__).resolve().parents[1] / "scripts" / "integrate_main_check.py")
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
+        import hashlib
+        mod = _imc()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            script = root / "eval" / "evals" / "t" / "probe.py"
+            script = root / "scripts" / "main_checks" / "t.py"
             script.parent.mkdir(parents=True)
-            entry = {"script": "eval/evals/t/probe.py", "timeout": 20, "pass": {"ok": True, "value": 1}}
             for body, want in (('{"ok": true, "value": 1}', 0), ('{"ok": "true", "value": 1}', 1),
+                               ('{"ok": 1, "value": 1}', 1), ('{"ok": true, "value": true}', 1),
                                ('{"ok": true, "value": 0}', 1), ('{"ok": true}', 1), ('not json', 1)):
                 script.write_text(f"print({body!r})\n", encoding="utf-8")
-                code, _why = mod.run_check(root, "script", entry)
+                entry = {"script": "scripts/main_checks/t.py", "timeout": 20, "pass": {"ok": True, "value": 1},
+                         "sha256": hashlib.sha256(script.read_bytes()).hexdigest()}
+                code, _why = mod.run_check(root, "t", entry)
                 self.assertEqual(code, want, body)
 
     def test_a_receipt_whose_sha_is_not_on_main_is_still_refused(self):
@@ -381,6 +408,7 @@ class StaleWorktreeTest(unittest.TestCase):
         _write_grok(grok, move_main=False)
         return clone, bare, _run(clone, _env(td, grok))
 
+    @needs_sandbox
     def test_a_later_day_retry_removes_a_clean_old_worktree_and_lands(self):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
