@@ -1,36 +1,38 @@
 #!/usr/bin/env python3
-"""Weekly I3 recheck. Demote on a real check failure. Re-promote when it passes.
+"""Weekly I3 recheck. Probes are read-only. Demote only on a second definite failure.
 
-Reads data/i3-health-checks.json. Writes data/i3-recheck.json (a recheck
-receipt, not a main-run receipt). The week id is the America/Los_Angeles
-ISO week. When that file already names the week and no I2 card still
-carries recheck_failed, the run prints "skipped week" and does not write.
-PFY_I3_RECHECK_FORCE=1 or --force runs the full scan anyway. The catalog
-loop commits the report with the same
-fetch/rebase retries as the other generated files, so a lane push during
-the tick is rebased rather than raced at :00.
+Reads data/i3-health-checks.json. Writes the report under the loop state
+dir ($PFY_LOOP_STATE / --state), at i3-recheck.json. The tick copies that
+file to data/i3-recheck.json. The week id is the America/Los_Angeles ISO
+week. When nothing is due and that file already names the week, the run
+prints "skipped week" and does not write. PFY_I3_RECHECK_FORCE=1 or
+--force runs the full scan anyway.
 
-A row with no command does not demote. Its reason is "no probe: ..." (a
-bare "none" is "no probe: no command registered") and the line is flag.
-A passing probe with no valid main-run receipt stays working. The reason
-is "working; no main-run receipt". cage-down is flagged and does not demote.
-A live lane pid is skipped so a lane push is left alone. A later pass
-re-promotes only a card this recheck demoted (recheck_failed set, stage I2).
-The same week still prints exactly "skipped week" unless one of those cards
-is waiting, or --force / PFY_I3_RECHECK_FORCE=1.
+A passing tool is due once per week. A flagged or demoted tool is due at
+most once per 24 hours. The first definite failure flags `failing 1/2` and
+leaves the card at I3. The second consecutive definite failure demotes
+I3 to I2, sets recheck_failed, and records demoted_by_recheck. A pass
+resets the count and re-promotes only a card this recheck demoted. A
+dependency outage (cage down, container not running, timeout, docker CLI
+error, lock held, cage check off) flags and does not count as a strike.
 
-Prints one tab-separated line per checked I3 card:
-working, flag, or demote, then the slug and the reason. A demoted card
-that returns to I3 also prints promote and the slug. The last line is
-summary with working, flagged, demoted, and total counts. Status values
-are working, flagged, demoted, or skipped. Exit 0 after a report. Exit 2
-on a bad argument.
+Every argv is checked against an allowlist before it runs. Anything else
+is `flag` / `refused: non-read-only command` and is not executed. A row
+whose probe touches docker is a cage row even when the registry says
+cage false. PFY_CAGE_CHECK=0 flags those rows `cage check off` and does
+not call docker. A row with no command does not demote.
+
+Prints one tab-separated line per checked card: working, flag, or demote,
+then the slug and the reason. A re-promoted card also prints promote.
+The last line is summary with working, flagged, demoted, and total counts
+for this run. Exit 0 after a report. Exit 2 on a bad argument.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 from datetime import datetime
@@ -40,19 +42,52 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts.cage_health import env_off, row_is_cage  # noqa: E402
 from scripts.catalog_apply_verdict import receipt_problem  # noqa: E402
 from scripts.promotion_rules import append_ledger, ledger_entry, load_rules  # noqa: E402
 
 PT = ZoneInfo("America/Los_Angeles")
+BACKOFF_S = 24 * 3600
+STRIKE_LIMIT = 2
+KNOWN_TOP = {"version", "timeout_s", "checks"}
+KNOWN_ENTRY = {"argv", "cage", "timeout_s", "none"}
+PY_SCRIPTS = {
+    "scripts/i3_probes.py",
+    "bootstrap/grok-cli/scripts/verify_skills.py",
+}
+MUTATING = {
+    "make", "compose", "cp", "pip", "pip3", "install", "sudo",
+    "up", "start", "stop", "restart", "rm", "build", "pull", "push",
+}
+MODEL_SLUGS = {"litellm", "ollama", "llama-cpp-ngram-mod"}
+REFUSED = "refused: non-read-only command"
 
 
 def week_id(now: datetime | None = None) -> str:
+    return _as_pt(now).strftime("%G-W%V")
+
+
+def _as_pt(now: datetime | None) -> datetime:
     current = now or datetime.now(PT)
     if current.tzinfo is None:
         current = current.replace(tzinfo=PT)
     else:
         current = current.astimezone(PT)
-    return current.strftime("%G-W%V")
+    return current
+
+
+def _stamp(now: datetime | None) -> str:
+    return _as_pt(now).strftime("%Y-%m-%dT%H:%M:%S%z")
+
+
+def _parse_stamp(text: object) -> datetime | None:
+    if not isinstance(text, str) or not text:
+        return None
+    try:
+        parsed = datetime.strptime(text, "%Y-%m-%dT%H:%M:%S%z")
+    except ValueError:
+        return None
+    return parsed.astimezone(PT)
 
 
 def _read_json(path: Path) -> dict | None:
@@ -89,31 +124,89 @@ def _lane_busy(state: Path | None, slug: str) -> bool:
     return _pid_alive(state / "eval" / f"{slug}.pid") or _pid_alive(state / "integrate" / f"{slug}.pid")
 
 
-def _load_registry(root: Path) -> tuple[dict, int]:
+def command_refusal(argv: object) -> str | None:
+    """None when argv is a read-only allowlisted command."""
+    if not isinstance(argv, list) or not argv or not all(isinstance(part, str) and part for part in argv):
+        return REFUSED
+    base = Path(argv[0]).name
+    if base in {"make", "sudo", "pip", "pip3", "bash", "sh", "dash"}:
+        return REFUSED
+    lowered = [part.lower() for part in argv]
+    for index, part in enumerate(lowered):
+        if part in {"-u", "--user"}:
+            user = lowered[index + 1] if index + 1 < len(lowered) else ""
+            if user in {"root", "0"}:
+                return REFUSED
+        if part.startswith("--user=") and part.split("=", 1)[1] in {"root", "0"}:
+            return REFUSED
+    if base in {"python3", "python"}:
+        if len(argv) < 2:
+            return REFUSED
+        script = argv[1].replace("\\", "/")
+        if script not in PY_SCRIPTS:
+            return REFUSED
+        for part in lowered[2:]:
+            if part in MUTATING or part in {"-c", "--user", "-u"} or part.startswith("--user="):
+                return REFUSED
+        return None
+    if base == "docker":
+        if len(argv) < 2 or lowered[1] not in {"inspect", "ps", "version", "exec"}:
+            return REFUSED
+        if lowered[1] == "exec":
+            for part in lowered[2:]:
+                if part in MUTATING or part in {"-u", "--user"} or part.startswith("--user="):
+                    return REFUSED
+        return None
+    if base == "systemctl":
+        if "--user" not in argv:
+            return REFUSED
+        if not any(part in {"is-active", "is-enabled"} for part in argv):
+            return REFUSED
+        if any(part in MUTATING or part in {"enable", "disable", "mask"} for part in argv):
+            return REFUSED
+        return None
+    return REFUSED
+
+
+def _load_registry(root: Path) -> tuple[dict, int, str | None]:
     path = root / "data" / "i3-health-checks.json"
     data = _read_json(path) or {}
+    if not isinstance(data, dict):
+        return {}, 20, "refused: unknown registry key"
+    extra = sorted(str(key) for key in data if str(key) not in KNOWN_TOP)
+    top = ("refused: unknown registry key " + ",".join(extra)) if extra else None
     checks = data.get("checks") if isinstance(data.get("checks"), dict) else {}
     timeout = data.get("timeout_s") if isinstance(data.get("timeout_s"), int) else 20
-    return checks, timeout
+    return checks, timeout, top
+
+
+def _unknown_entry(raw: object) -> str | None:
+    if not isinstance(raw, dict):
+        return None
+    extra = sorted(
+        str(key) for key in raw
+        if str(key) not in KNOWN_ENTRY and not str(key).startswith("_")
+    )
+    if not extra:
+        return None
+    return "refused: unknown registry key " + ",".join(extra)
 
 
 def _entry(checks: dict, slug: str) -> tuple[list[str] | None, bool, int | None, str | None]:
-    """Return (argv or None, cage, timeout, no-probe reason).
-
-    A no-probe reason is set only when there is no command. A real argv
-    returns None for that field.
-    """
+    """Return (argv or None, cage flag, timeout, no-probe reason)."""
     raw = checks.get(slug, "none")
     if isinstance(raw, dict):
         argv = raw.get("argv")
         cage = raw.get("cage") is True
         timeout = raw.get("timeout_s") if isinstance(raw.get("timeout_s"), int) else None
-        if isinstance(argv, list) and argv and all(isinstance(part, str) for part in argv):
+        if isinstance(argv, list) and argv and all(isinstance(part, str) and part for part in argv):
             return argv, cage, timeout, None
         text = raw.get("none")
-        if isinstance(text, str) and text.startswith("no probe:"):
-            return None, cage, timeout, text
+        if isinstance(text, str) and text.strip():
+            return None, cage, timeout, text.strip()
         return None, cage, timeout, "no probe: no command registered"
+    if isinstance(raw, str) and raw.strip() and raw != "none":
+        return None, False, None, raw.strip()
     return None, False, None, "no probe: no command registered"
 
 
@@ -129,24 +222,122 @@ def _cage_reason(root: Path, state: Path | None) -> str:
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"cage health failed: {exc}"
     text = (result.stdout or "").strip() or (result.stderr or "").strip() or "cage health failed"
+    if result.returncode not in (0, 1) or not text:
+        return "cage health failed"
     if result.returncode == 0 and text == "ok":
         return "ok"
     return text
 
 
-def _run_argv(argv: list[str], root: Path, timeout: int) -> tuple[int, str]:
+def _kill_group(proc: subprocess.Popen) -> None:
     try:
-        result = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=timeout)
+        os.killpg(proc.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+    try:
+        proc.communicate(timeout=1)
+        return
     except subprocess.TimeoutExpired:
-        return 124, "timeout"
+        pass
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+    try:
+        proc.communicate(timeout=1)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        try:
+            proc.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def _run_argv(argv: list[str], root: Path, timeout: int, env: dict | None = None) -> tuple[int, str]:
+    """Run argv in its own session. On timeout, kill the whole process group."""
+    try:
+        proc = subprocess.Popen(
+            argv,
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+            env=env,
+        )
     except OSError as exc:
         return 127, str(exc)
-    err = (result.stderr or result.stdout or "").strip()
-    if len(err) > 240:
-        err = err[-240:]
-    if result.returncode == 0:
-        return 0, err or "pass"
-    return result.returncode, err or f"exit {result.returncode}"
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _kill_group(proc)
+        return 124, "timeout"
+    text = (err or out or "").strip()
+    if len(text) > 240:
+        text = text[-240:]
+    if proc.returncode == 0:
+        return 0, text or "pass"
+    return proc.returncode or 1, text or f"exit {proc.returncode}"
+
+
+def _failure_class(code: int, detail: str) -> str:
+    """pass, definite, or outage. Unknown failures are outages so they cannot demote."""
+    if code == 0:
+        return "pass"
+    text = (detail or "").lower()
+    definite = ("binary missing", "file missing", "mismatch", "wrong version", "not json")
+    if any(bit in text for bit in definite):
+        return "definite"
+    outage = (
+        "timeout", "docker-cli", "not running", "unreachable", "lock held",
+        "cage check off", "cage-down", "refused:", "http ",
+    )
+    if code == 124 or any(bit in text for bit in outage):
+        return "outage"
+    if "missing" in text:
+        return "definite"
+    return "outage"
+
+
+def _lock_held() -> bool:
+    """True when PFY_MODEL_LOCK is set and another process holds it.
+
+    Does not create the lock and does not call flock in a blocking way.
+    Unset means the recheck does not look at the lock.
+    """
+    import fcntl
+
+    path = os.environ.get("PFY_MODEL_LOCK", "").strip()
+    if not path:
+        return False
+    try:
+        fd = os.open(path, os.O_RDWR)
+    except OSError:
+        return False
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    finally:
+        os.close(fd)
+
+
+def _probe_env(state: Path | None) -> dict[str, str]:
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    if state is None:
+        return env
+    scratch = state / "probe-scratch"
+    try:
+        scratch.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return env
+    env["PFY_LOOP_STATE"] = str(state)
+    env["TMPDIR"] = str(scratch)
+    return env
 
 
 def _today() -> str:
@@ -190,68 +381,152 @@ def _summary(results: list[dict]) -> str:
     )
 
 
+def _prior(root: Path, state: Path | None) -> dict:
+    if state is not None:
+        path = state / "i3-recheck.json"
+        data = _read_json(path) if path.is_file() else None
+        if data:
+            return data
+    fallback = root / "data" / "i3-recheck.json"
+    if fallback.is_file():
+        data = _read_json(fallback)
+        if data:
+            return data
+    return {}
+
+
+def _is_due(record: dict, week: str, now: datetime) -> bool:
+    if not record:
+        return True
+    status = record.get("status")
+    last = _parse_stamp(record.get("last_checked"))
+    current = _as_pt(now)
+    if status in {"flagged", "demoted"}:
+        if last is None:
+            return True
+        return (current - last).total_seconds() >= BACKOFF_S
+    if status in {"working", "skipped"} and record.get("checked_week") == week:
+        return False
+    return True
+
+
+def _remember(slug_state: dict, slug: str, record: dict) -> None:
+    slug_state[slug] = record
+
+
 def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = None) -> list[str]:
-    """Run one recheck. Return lines for the loop log. Writes the report."""
-    week = week_id(now)
-    report_path = root / "data" / "i3-recheck.json"
-    old_report = _read_json(report_path) if report_path.is_file() else None
-    same_week = bool(old_report and old_report.get("week") == week)
+    """Run one recheck. Return lines for the loop log. Writes the state report."""
+    if env_off("PFY_I3_RECHECK"):
+        return ["opt-out"]
+    current = _as_pt(now)
+    week = week_id(current)
+    prior = _prior(root, state)
+    prior_slugs = prior.get("slugs") if isinstance(prior.get("slugs"), dict) else {}
+    if not prior_slugs and isinstance(prior.get("results"), list):
+        for row in prior["results"]:
+            if isinstance(row, dict) and isinstance(row.get("slug"), str):
+                prior_slugs[row["slug"]] = {
+                    "failures": 0,
+                    "status": row.get("status") or "working",
+                    "checked_week": prior.get("week"),
+                    "demoted_by_recheck": False,
+                }
     selected: list[tuple[Path, dict]] = []
     for path in _cards(root):
         card = _read_json(path)
         if card is None or not _kind(card):
             continue
         selected.append((path, card))
-    partial = False
-    if same_week and not force:
-        selected = [(path, card) for path, card in selected if _kind(card) == "recover"]
-        if not selected:
-            return ["skipped week"]
-        partial = True
-    checks, default_timeout = _load_registry(root)
+    due: list[tuple[Path, dict]] = []
+    for path, card in selected:
+        record = prior_slugs.get(path.stem)
+        record = record if isinstance(record, dict) else {}
+        if force or _is_due(record, week, current):
+            due.append((path, card))
+    if not force and not due and prior.get("week") == week:
+        return ["skipped week"]
+    checks, default_timeout, top_refusal = _load_registry(root)
     lines: list[str] = []
     results: list[dict] = []
+    slug_state = {key: dict(value) for key, value in prior_slugs.items() if isinstance(value, dict)}
+    cage_slugs = [
+        path.stem for path, _card in due
+        if row_is_cage(root, path.stem, checks.get(path.stem))
+    ]
     cage: str | None = None
-    cage_needed = False
-    for path, card in selected:
-        _argv, cage_flag, _timeout, _why = _entry(checks, path.stem)
-        if cage_flag:
-            cage_needed = True
-    if cage_needed:
+    check_off = env_off("PFY_CAGE_CHECK")
+    if check_off and cage_slugs:
+        cage = "cage check off"
+        lines.append("cage: cage check off")
+    elif cage_slugs and not check_off:
         cage = _cage_reason(root, state)
         lines.append(f"cage: {cage}")
         if state is not None:
-            state.mkdir(parents=True, exist_ok=True)
-            (state / "cage.reason").write_text(cage + "\n", encoding="utf-8")
+            try:
+                state.mkdir(parents=True, exist_ok=True)
+                (state / "cage.reason").write_text(cage + "\n", encoding="utf-8")
+            except OSError:
+                pass
     else:
         lines.append("cage: unchecked")
-    for path, card in selected:
+    env = _probe_env(state)
+    lock = _lock_held()
+    for path, card in due:
         slug = path.stem
         stage = card.get("integration_stage")
         failed_marker = card.get("recheck_failed") if isinstance(card.get("recheck_failed"), str) else ""
+        record = dict(slug_state.get(slug) or {})
+        raw = checks.get(slug, "none")
+        cage_flag = row_is_cage(root, slug, raw)
+
+        def flag(reason: str, status: str = "flagged", receipt: dict | None = None) -> None:
+            record["status"] = status
+            record["reason"] = reason
+            record["last_checked"] = _stamp(current)
+            record["checked_week"] = week
+            record["failures"] = int(record.get("failures") or 0)
+            record.setdefault("demoted_by_recheck", False)
+            _remember(slug_state, slug, record)
+            results.append({"slug": slug, "status": status, "reason": reason, "receipt": receipt})
+            if status == "flagged":
+                lines.append(f"flag\t{slug}\t{reason}")
+
         if _lane_busy(state, slug):
+            record["status"] = "skipped"
+            record["reason"] = "lane pid alive"
+            record["checked_week"] = week
+            record.setdefault("failures", int(record.get("failures") or 0))
+            record.setdefault("demoted_by_recheck", False)
+            _remember(slug_state, slug, record)
             results.append({"slug": slug, "status": "skipped", "reason": "lane pid alive", "receipt": None})
             continue
-        argv, cage_flag, timeout, no_probe = _entry(checks, slug)
-        problem = receipt_problem(card, root, slug)
-        if cage_flag and cage and cage != "ok":
-            reason = f"cage-down: {cage}"
-            results.append({
-                "slug": slug,
-                "status": "flagged",
-                "reason": reason,
-                "receipt": None,
-            })
-            lines.append(f"flag\t{slug}\t{reason}")
+        if top_refusal:
+            flag(top_refusal)
             continue
+        unknown = _unknown_entry(raw)
+        if unknown:
+            flag(unknown)
+            continue
+        if lock and slug in MODEL_SLUGS:
+            flag("lock held")
+            continue
+        if cage_flag and check_off:
+            flag("cage check off")
+            continue
+        if cage_flag and cage and cage not in {"ok", "unchecked"}:
+            flag(f"cage-down: {cage}")
+            continue
+        argv, _cage_bit, timeout, no_probe = _entry(checks, slug)
         if argv is None:
-            reason = no_probe or "no probe: no command registered"
-            results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": None})
-            lines.append(f"flag\t{slug}\t{reason}")
+            flag(no_probe or "no probe: no command registered")
             continue
-        started = datetime.now(PT).strftime("%Y-%m-%dT%H:%M:%S%z")
-        code, detail = _run_argv(argv, root, timeout or default_timeout)
-        finished = datetime.now(PT).strftime("%Y-%m-%dT%H:%M:%S%z")
+        refusal = command_refusal(argv)
+        if refusal:
+            flag(refusal)
+            continue
+        started = _stamp(current)
+        code, detail = _run_argv(argv, root, timeout or default_timeout, env)
+        finished = _stamp(current)
         receipt = {
             "slug": slug,
             "week": week,
@@ -262,8 +537,17 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             "finished": finished,
             "detail": detail,
         }
-        if code == 0:
+        kind = _failure_class(code, detail)
+        if kind == "pass":
+            problem = receipt_problem(card, root, slug)
             reason = "working; no main-run receipt" if problem else (detail or "pass")
+            record["failures"] = 0
+            record["demoted_by_recheck"] = False
+            record["status"] = "working"
+            record["reason"] = reason
+            record["last_checked"] = _stamp(current)
+            record["checked_week"] = week
+            _remember(slug_state, slug, record)
             if stage == "I2" and failed_marker:
                 card["integration_stage"] = "I3"
                 card.pop("recheck_failed", None)
@@ -276,25 +560,55 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             results.append({"slug": slug, "status": "working", "reason": reason, "receipt": receipt})
             lines.append(f"working\t{slug}\t{reason}")
             continue
-        reason = detail or f"exit {code}"
-        if stage == "I3":
+        if kind != "definite":
+            flag(detail or f"exit {code}", receipt=receipt)
+            continue
+        failures = int(record.get("failures") or 0) + 1
+        shown = min(failures, STRIKE_LIMIT)
+        reason = f"failing {shown}/2: {detail}"
+        record["failures"] = failures
+        record["reason"] = reason
+        record["last_checked"] = _stamp(current)
+        record["checked_week"] = week
+        if failures >= STRIKE_LIMIT and stage == "I3":
             card["integration_stage"] = "I2"
-            card["recheck_failed"] = reason
+            card["recheck_failed"] = detail
             _record(card, root, "I3", "I2", "demote", reason)
             _write_json(path, card)
+            record["status"] = "demoted"
+            record["demoted_by_recheck"] = True
+            _remember(slug_state, slug, record)
+            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
             lines.append(f"demote\t{slug}\t{reason}")
-        elif stage == "I2" and failed_marker != reason:
-            card["recheck_failed"] = reason
-            _write_json(path, card)
-        results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
-    stored = results
-    if partial and old_report:
-        prior = old_report.get("results") if isinstance(old_report.get("results"), list) else []
-        by_slug = {row["slug"]: row for row in prior if isinstance(row, dict) and isinstance(row.get("slug"), str)}
-        for row in results:
-            by_slug[row["slug"]] = row
-        stored = [by_slug[key] for key in sorted(by_slug)]
-    _write_json(report_path, {"week": week, "results": stored})
+            continue
+        if failures >= STRIKE_LIMIT:
+            record["status"] = "demoted"
+            record["demoted_by_recheck"] = True
+            if stage == "I2" and failed_marker != detail:
+                card["recheck_failed"] = detail
+                _write_json(path, card)
+            _remember(slug_state, slug, record)
+            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
+            lines.append(f"flag\t{slug}\t{reason}")
+            continue
+        record["status"] = "flagged"
+        record["demoted_by_recheck"] = False
+        _remember(slug_state, slug, record)
+        results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": receipt})
+        lines.append(f"flag\t{slug}\t{reason}")
+    by_slug: dict[str, dict] = {}
+    if isinstance(prior.get("results"), list):
+        for row in prior["results"]:
+            if isinstance(row, dict) and isinstance(row.get("slug"), str):
+                by_slug[row["slug"]] = row
+    for row in results:
+        by_slug[row["slug"]] = row
+    stored = [by_slug[key] for key in sorted(by_slug)]
+    if state is not None:
+        try:
+            _write_json(state / "i3-recheck.json", {"week": week, "results": stored, "slugs": slug_state})
+        except OSError as exc:
+            lines.append(f"flag\tstate\t{exc}")
     lines.append(_summary(results))
     return lines
 
@@ -302,11 +616,15 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Weekly I3 health recheck.")
     parser.add_argument("--root", default=str(ROOT))
-    parser.add_argument("--state", default="", help="Loop state dir for the cage reason and live pids.")
+    parser.add_argument("--state", default="", help="Loop state dir for the report, cage reason, and live pids.")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
     root = Path(args.root).expanduser()
     state = Path(args.state).expanduser() if args.state else None
+    if state is None:
+        raw_state = os.environ.get("PFY_LOOP_STATE", "").strip()
+        if raw_state:
+            state = Path(raw_state).expanduser()
     force = args.force or os.environ.get("PFY_I3_RECHECK_FORCE") == "1"
     try:
         for line in recheck(root, state, force):
