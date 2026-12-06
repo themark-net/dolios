@@ -240,3 +240,12 @@ Remains, operator only:
 - Fix: `land()` rebuilds on fresh main. It takes the lane's non-card paths from the lane commit, drops the lane's card text, and re-runs `catalog_apply_verdict` on main's current card. One automatic retry follows a land failure. "land failed" is mirrored to `$STATE/integrate`, and a relaunch after park-retry archives the lane's own stale park and marker.
 - Apply is monotonic: a verdict below the card's stage keeps the stage (`kept ...: apply never lowers a stage`), and `apply_stage` returns `would-lower`. Only the I3 recheck demotes.
 - Tests: `tests/test_integrate_land_card_conflict.py` (real lane, bare remote, real apply).
+
+## Main check writes the I3 receipt (2026-12-06)
+
+- Gap: a clean land still stayed at I2 when the lane wrote a card-only receipt (`main_sha: not-a-main-run`), as for every tool pinned to a version.
+- The lane no longer lands its own `eval/integrate/<slug>/receipt.json`; it is dropped before the land (main's copy, if any, is kept).
+- After the land, `eval/integrate/<slug>/run-on-main.sh` runs in the cage as before. Without one, `scripts/integrate_main_check.py` runs the registry check at the landed SHA: `data/main-checks.json` first, then `scripts/i3_probes.py`. Scrubbed env and temp HOME, as in the I3 recheck. Scripts under `eval/integrate/` are refused.
+- Pass: a `pipeline` receipt with `main_sha` = the landed commit, then the normal apply lifts I2 to I3. Fail: no receipt, stage stays, `<slug>.main-check-failed` records the coded reason once. No check: `<slug>.needs-main-check`, stage stays. Both flags are mirrored to `$STATE/integrate`.
+- arize-phoenix: registry entry runs `eval/evals/arize-phoenix/probe.py` (span_roundtrip) and passes only on `{"ok": true, "value": 1}`.
+- A later-day retry removes a clean leftover worktree from the old date-suffixed branch (the branch ref stays). A dirty one still parks.

@@ -13,6 +13,8 @@
 # catalog_apply_verdict) and retry once more after a land failure. Park
 # instead of pushing when a later step fails; "land failed" is mirrored to
 # $PFY_LOOP_STATE/integrate so the loop's park-retry can re-open it.
+# The lane's own receipt never lands. After the land, run-on-main.sh or
+# scripts/integrate_main_check.py writes the receipt at the landed SHA.
 #
 #   scripts/integrate_lane.sh --slug <slug> [--root DIR] [--date MMDD] [--ticket FILE]
 #   scripts/integrate_lane.sh --dry-run --slug <slug> [--root DIR]
@@ -277,6 +279,17 @@ run_checked git -C "$ROOT" fetch origin >&2 || park_exit "git fetch failed"
 mkdir -p "$MARK_DIR/wt"
 if [ -e "$WT" ]; then
   head=$(lane_git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+  if [ "$head" != "$BRANCH" ] && [ -n "$head" ] && [ -z "$(lane_git -C "$WT" status --porcelain 2>/dev/null || printf dirty)" ]; then
+    # A retry on a later day has a new date-suffixed branch. A clean leftover
+    # worktree from the old branch is removed; its branch ref (and commits)
+    # stay. A dirty one still parks.
+    if run_checked git -C "$ROOT" worktree remove "$WT" >&2; then
+      progress "$SLUG removed clean stale worktree for $head (branch kept)"
+    fi
+  fi
+fi
+if [ -e "$WT" ]; then
+  head=$(lane_git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
   if [ "$head" != "$BRANCH" ]; then
     park_exit "worktree path exists"
   fi
@@ -507,6 +520,21 @@ PY
   done <<< "$changed"
 }
 
+# The lane never authors its own main-run receipt. Whatever the agent wrote
+# at eval/integrate/<slug>/receipt.json (card-only, or a self-made
+# "pipeline" one) is dropped here; after the land, run-on-main.sh or the
+# registry main check writes it at the landed commit.
+lane_receipt="eval/integrate/${SLUG}/receipt.json"
+if [ -n "$(lane_git -C "$WT" diff --name-only origin/main...HEAD -- "$lane_receipt" 2>/dev/null)" ]; then
+  if lane_git -C "$WT" cat-file -e "origin/main:$lane_receipt" 2>/dev/null; then
+    run_checked git -C "$WT" checkout -q origin/main -- "$lane_receipt" >&2 || park_exit "receipt drop failed"
+  else
+    run_checked git -C "$WT" rm -q -- "$lane_receipt" >&2 || park_exit "receipt drop failed"
+  fi
+  run_checked git -C "$WT" commit -q -m "lane: drop the lane-written receipt; the main check writes it" >&2 || park_exit "receipt drop failed"
+  progress "$SLUG dropped lane-written receipt"
+fi
+
 sanity || park_exit "sanity failed"
 progress "$SLUG sanity ok"
 
@@ -643,6 +671,28 @@ if [ -f "$receipt_script" ]; then
     progress "$SLUG receipt wrote"
   else
     progress "$SLUG receipt refused"
+  fi
+else
+  # No slug script: run the registry check (data/main-checks.json, then
+  # scripts/i3_probes.py) at the exact landed commit. It writes a pipeline
+  # receipt only on a pass. A missing check is flagged, never faked; a failed
+  # check is recorded once and the card stays where it is (no tight retry).
+  mc_rc=0
+  mc_out=$(python3 "$SCRIPT_DIR/integrate_main_check.py" --root "$WT" --slug "$SLUG" \
+    --receipt "$receipt_path" --expect-sha "$sha" 2>&1) || mc_rc=$?
+  mc_line=$(printf '%s\n' "$mc_out" | tail -n 1)
+  rm -f "$MARK_DIR/${SLUG}.needs-main-check" "$MARK_DIR/${SLUG}.main-check-failed"
+  case "$mc_rc" in
+    0) progress "$SLUG main check ok at $sha" ;;
+    3) mc_flag="needs-main-check" ;;
+    *) mc_flag="main-check-failed" ;;
+  esac
+  if [ "$mc_rc" -ne 0 ]; then
+    progress "$SLUG $mc_flag: $mc_line"
+    printf '%s %s\n' "$sha" "$mc_line" > "$MARK_DIR/${SLUG}.${mc_flag}"
+    if [ -n "${PFY_LOOP_STATE:-}" ]; then
+      mkdir -p "$PFY_LOOP_STATE/integrate" && printf '%s %s\n' "$sha" "$mc_line" > "$PFY_LOOP_STATE/integrate/${SLUG}.${mc_flag}" || true
+    fi
   fi
 fi
 verdict="$WT/eval/integrate/${SLUG}/VERDICT.json"
