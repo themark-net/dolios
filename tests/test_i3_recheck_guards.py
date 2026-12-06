@@ -3079,6 +3079,18 @@ class PublishRefusalTest(unittest.TestCase):
         self.assertEqual(ok["slugs"]["stay"], {"last_checked": good})
 
 
+class CoercePriorExitTest(unittest.TestCase):
+    def test_a_carried_receipt_exit_is_bounded(self):
+        for bad, want in ((10 ** 154, 0), (-10 ** 154, 0), (256, 0), (True, 0), ("3", 0), (255, 255), (-9, -9)):
+            with self.subTest(exit=bad):
+                row = recheck._coerce_prior_result({
+                    "slug": "stay", "status": "flagged", "reason": "ok",
+                    "receipt": {"week": "2026-W49", "exit": bad, "outcome": "fail", "code": "ok",
+                                "started": "", "finished": ""},
+                })
+                self.assertEqual(row["receipt"]["exit"], want)
+
+
 class PriorReadTest(unittest.TestCase):
     """_prior reads the state report on an O_NOFOLLOW fd, like the publisher."""
 
