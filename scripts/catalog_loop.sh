@@ -829,6 +829,24 @@ for root, kind, source in roots:
         pid = int(text[0])
         if not Path(f"/proc/{pid}").exists():
             continue
+        # Same identity rule as pid_alive: a recorded start time (field 22)
+        # must match; a bare pid counts only when its cmdline is a lane.
+        recorded = text[1] if len(text) > 1 and text[1].isdigit() else ""
+        if recorded:
+            try:
+                stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+                started = stat.rsplit(")", 1)[1].split()[19]
+            except (OSError, IndexError):
+                continue
+            if started != recorded:
+                continue
+        else:
+            try:
+                cmd = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
+            except OSError:
+                continue
+            if not any(mark in cmd for mark in ("eval_lane", "integrate_lane", "catalog_loop", "lane-eval-marker")):
+                continue
         age = max(0, int(time.time() - path.stat().st_mtime))
         log = None
         for candidate in (root / f"{slug}.log", root / f"{slug}-implement.log", root / f"driver-{slug}.out"):

@@ -55,6 +55,11 @@ COPY_REL = (
 )
 
 
+def _start_time(pid: int) -> str:
+    stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    return stat.rsplit(")", 1)[1].split()[19]
+
+
 def card(slug, **extra):
     body = {
         "name": slug,
@@ -407,7 +412,7 @@ class CatalogLoopTickTest(unittest.TestCase):
                 for name in ("p-one", "p-two", "p-three", "p-four"):
                     proc = subprocess.Popen(["sleep", "60"])
                     procs.append(proc)
-                    (integrate2 / f"{name}.pid").write_text(f"{proc.pid} lane\n", encoding="utf-8")
+                    (integrate2 / f"{name}.pid").write_text(f"{proc.pid} {_start_time(proc.pid)}\n", encoding="utf-8")
                     (integrate2 / f"{name}.dispatched").write_text("lane\n", encoding="utf-8")
                 tick, state, _wt, log = run_tick(td, clone)
             finally:
@@ -422,6 +427,35 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertEqual(len(status["running"]), 4)
             self.assertTrue(all(row["source"] == "integrate2" for row in status["running"]))
             self.assertFalse(log.exists())
+
+    def test_running_cap_ignores_a_reused_or_unrelated_pid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"zz-open": card("zz-open")})
+            integrate2 = td / "integrate2"
+            integrate2.mkdir()
+            procs = []
+            try:
+                for name, mode in (("p-stale", "stale"), ("p-bare", "bare"), ("p-real", "real")):
+                    proc = subprocess.Popen(["sleep", "60"])
+                    procs.append(proc)
+                    if mode == "stale":
+                        text = f"{proc.pid} {int(_start_time(proc.pid)) + 1}\n"
+                    elif mode == "bare":
+                        text = f"{proc.pid} lane\n"
+                    else:
+                        text = f"{proc.pid} {_start_time(proc.pid)}\n"
+                    (integrate2 / f"{name}.pid").write_text(text, encoding="utf-8")
+                    (integrate2 / f"{name}.dispatched").write_text("lane\n", encoding="utf-8")
+                tick, state, _wt, _log = run_tick(td, clone)
+            finally:
+                for proc in procs:
+                    proc.kill()
+                    proc.wait()
+            self.assertEqual(tick.returncode, 0, (tick.stdout + tick.stderr)[-4000:])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertEqual([row["slug"] for row in status["running"]], ["p-real"])
+            self.assertEqual(status["slots"], 3)
 
     def test_systemd_failure_launches_nothing_further(self):
         with tempfile.TemporaryDirectory() as tmp:
