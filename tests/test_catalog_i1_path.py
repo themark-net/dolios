@@ -11,6 +11,7 @@ import shutil
 import socket
 import stat
 import subprocess
+import sys
 import tempfile
 import textwrap
 import threading
@@ -511,65 +512,136 @@ class RecheckTest(unittest.TestCase):
                 _stage(root, slug, "I3")
             state = root / "state"
             (state / "eval").mkdir(parents=True)
-            (state / "eval" / "busy.pid").write_text(f"{os.getpid()} lane\n", encoding="utf-8")
-            first = _recheck(root, state, False)
-            self.assertTrue(any(line.startswith("cage:") for line in first), first)
-            stay = json.loads((root / "data" / "stages" / "stay.json").read_text(encoding="utf-8"))
-            self.assertEqual(stay["integration_stage"], "I3")
-            self.assertNotIn("recheck_failed", stay)
-            self.assertFalse((root / "eval" / "integrate" / "stay" / "receipt.json").exists())
-            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
-            by_slug = {row["slug"]: row for row in report["results"]}
-            self.assertEqual(by_slug["stay"]["status"], "working")
-            self.assertEqual(by_slug["stay"]["reason"], "ok-no-receipt")
-            self.assertEqual(by_slug["stay"]["receipt"]["detail"], "ok-no-receipt")
-            self.assertEqual(by_slug["stay"]["receipt"]["code"], "ok-no-receipt")
-            self.assertIn("working\tstay\tok-no-receipt", first)
-            self.assertIsNotNone(by_slug["stay"]["receipt"])
-            summary = next(line for line in first if line.startswith("summary\t"))
-            self.assertIn("working=1", summary)
-            self.assertIn("flagged=2", summary)
-            self.assertIn("demoted=0", summary)
-            self.assertIn("total=4", summary)
-            drop = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
-            self.assertEqual(drop["integration_stage"], "I3")
-            self.assertNotIn("recheck_failed", drop)
-            self.assertTrue(any(line.startswith("flag\tdrop\tflag-failing-1of2") for line in first), first)
-            self.assertEqual(report["slugs"]["drop"]["failures"], 1)
-            frozen_hour = (root / "data" / "stages" / "drop.json").read_bytes()
-            held = _recheck(root, state, False, NOW + timedelta(hours=1))
-            self.assertEqual(held, ["skipped week"])
-            self.assertEqual((root / "data" / "stages" / "drop.json").read_bytes(), frozen_hour)
-            second = _recheck(root, state, False, NOW + timedelta(hours=25))
-            drop = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
-            self.assertEqual(drop["integration_stage"], "I2")
-            self.assertTrue(drop["recheck_failed"])
-            self.assertEqual(drop["promotion_history"][-1]["result"], "demote")
-            self.assertTrue(any(line.startswith("demote\tdrop\tdemote-2of2") for line in second))
-            frozen = (root / "data" / "stages" / "drop.json").read_bytes()
-            again = _recheck(root, state, True, NOW + timedelta(hours=25))
-            self.assertEqual((root / "data" / "stages" / "drop.json").read_bytes(), frozen)
-            self.assertFalse(any(line.startswith("demote\tdrop") for line in again))
-            gramps = json.loads((root / "data" / "stages" / "gramps.json").read_text(encoding="utf-8"))
-            self.assertEqual(gramps["integration_stage"], "I3")
-            self.assertNotIn("recheck_failed", gramps)
-            self.assertEqual(by_slug["gramps"]["status"], "flagged")
-            self.assertEqual(by_slug["gramps"]["reason"], "flag-no-probe")
-            self.assertIn("flag\tgramps\tflag-no-probe", first)
-            self.assertIsNone(by_slug["gramps"]["receipt"])
-            busy = json.loads((root / "data" / "stages" / "busy.json").read_text(encoding="utf-8"))
-            self.assertEqual(busy["integration_stage"], "I3")
-            self.assertEqual(by_slug["busy"]["status"], "skipped")
+            sleeper = subprocess.Popen(
+                [sys.executable, "-c", "import time; time.sleep(120)", "lane-eval-marker"],
+            )
+            try:
+                raw = Path(f"/proc/{sleeper.pid}/stat").read_text(encoding="utf-8")
+                start = raw[raw.rfind(")") + 1:].split()[19]
+                (state / "eval" / "busy.pid").write_text(
+                    f"{sleeper.pid} {start}\n", encoding="utf-8",
+                )
+            except Exception:
+                sleeper.kill()
+                sleeper.wait(timeout=5)
+                raise
+            try:
+                first = _recheck(root, state, False)
+                self.assertTrue(any(line.startswith("cage:") for line in first), first)
+                stay = json.loads((root / "data" / "stages" / "stay.json").read_text(encoding="utf-8"))
+                self.assertEqual(stay["integration_stage"], "I3")
+                self.assertNotIn("recheck_failed", stay)
+                self.assertFalse((root / "eval" / "integrate" / "stay" / "receipt.json").exists())
+                report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+                by_slug = {row["slug"]: row for row in report["results"]}
+                self.assertEqual(by_slug["stay"]["status"], "working")
+                self.assertEqual(by_slug["stay"]["reason"], "ok-no-receipt")
+                self.assertEqual(by_slug["stay"]["receipt"]["detail"], "ok-no-receipt")
+                self.assertEqual(by_slug["stay"]["receipt"]["code"], "ok-no-receipt")
+                self.assertIn("working\tstay\tok-no-receipt", first)
+                self.assertIsNotNone(by_slug["stay"]["receipt"])
+                summary = next(line for line in first if line.startswith("summary\t"))
+                self.assertIn("working=1", summary)
+                self.assertIn("flagged=2", summary)
+                self.assertIn("demoted=0", summary)
+                self.assertIn("total=4", summary)
+                drop = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+                self.assertEqual(drop["integration_stage"], "I3")
+                self.assertNotIn("recheck_failed", drop)
+                self.assertTrue(any(line.startswith("flag\tdrop\tflag-failing-1of2") for line in first), first)
+                self.assertEqual(report["slugs"]["drop"]["failures"], 1)
+                frozen_hour = (root / "data" / "stages" / "drop.json").read_bytes()
+                self.assertNotIn("checked_week", report["slugs"]["busy"])
+                held = _recheck(root, state, False, NOW + timedelta(hours=1))
+                self.assertNotEqual(held, ["skipped week"])
+                self.assertTrue(any(line.startswith("summary\t") for line in held), held)
+                held_report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+                self.assertEqual(held_report["slugs"]["busy"]["status"], "skipped")
+                self.assertEqual(held_report["slugs"]["busy"]["reason"], "skipped-live-pid")
+                self.assertNotIn("checked_week", held_report["slugs"]["busy"])
+                self.assertEqual((root / "data" / "stages" / "drop.json").read_bytes(), frozen_hour)
+                second = _recheck(root, state, False, NOW + timedelta(hours=25))
+                drop = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+                self.assertEqual(drop["integration_stage"], "I2")
+                self.assertTrue(drop["recheck_failed"])
+                self.assertEqual(drop["promotion_history"][-1]["result"], "demote")
+                self.assertTrue(any(line.startswith("demote\tdrop\tdemote-2of2") for line in second))
+                frozen = (root / "data" / "stages" / "drop.json").read_bytes()
+                again = _recheck(root, state, True, NOW + timedelta(hours=25))
+                self.assertEqual((root / "data" / "stages" / "drop.json").read_bytes(), frozen)
+                self.assertFalse(any(line.startswith("demote\tdrop") for line in again))
+                gramps = json.loads((root / "data" / "stages" / "gramps.json").read_text(encoding="utf-8"))
+                self.assertEqual(gramps["integration_stage"], "I3")
+                self.assertNotIn("recheck_failed", gramps)
+                self.assertEqual(by_slug["gramps"]["status"], "flagged")
+                self.assertEqual(by_slug["gramps"]["reason"], "flag-no-probe")
+                self.assertIn("flag\tgramps\tflag-no-probe", first)
+                self.assertIsNone(by_slug["gramps"]["receipt"])
+                busy = json.loads((root / "data" / "stages" / "busy.json").read_text(encoding="utf-8"))
+                self.assertEqual(busy["integration_stage"], "I3")
+                self.assertEqual(by_slug["busy"]["status"], "skipped")
+                (root / "gate.txt").write_text("pass\n", encoding="utf-8")
+                promoted = _recheck(root, state, False, NOW + timedelta(hours=50))
+                self.assertIn("promote\tdrop", promoted)
+                back = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+                self.assertEqual(back["integration_stage"], "I3")
+                self.assertNotIn("recheck_failed", back)
+                self.assertEqual(back["promotion_history"][-1]["result"], "promote")
+                self.assertFalse(json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))["slugs"]["drop"]["demoted_by_recheck"])
+                skipped = _recheck(root, state, False, NOW + timedelta(hours=50))
+                self.assertNotEqual(skipped, ["skipped week"])
+                skipped_report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+                self.assertEqual(skipped_report["slugs"]["busy"]["reason"], "skipped-live-pid")
+                self.assertNotIn("checked_week", skipped_report["slugs"]["busy"])
+                self.assertEqual(
+                    json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))["integration_stage"],
+                    "I3",
+                )
+            finally:
+                sleeper.kill()
+                sleeper.wait(timeout=5)
+
+    def test_results_fallback_does_not_treat_a_skip_as_checked_this_week(self):
+        """A skipped row copied from results alone is due again the same week.
+
+        Stamping checked_week from the report week would return 'skipped week'
+        and never run the probe. Removing the live pid must let the next tick
+        evaluate the slug.
+        """
+        import scripts.catalog_i3_recheck as mod
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir(parents=True)
+            shutil.copy2(ROOT / "data" / "promotion-rules.json", root / "data" / "promotion-rules.json")
+            _install_probe(root)
             (root / "gate.txt").write_text("pass\n", encoding="utf-8")
-            promoted = _recheck(root, state, False, NOW + timedelta(hours=50))
-            self.assertIn("promote\tdrop", promoted)
-            back = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
-            self.assertEqual(back["integration_stage"], "I3")
-            self.assertNotIn("recheck_failed", back)
-            self.assertEqual(back["promotion_history"][-1]["result"], "promote")
-            self.assertFalse(json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))["slugs"]["drop"]["demoted_by_recheck"])
-            skipped = _recheck(root, state, False, NOW + timedelta(hours=50))
-            self.assertEqual(skipped, ["skipped week"])
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"drop": _probe_check("drop")},
+            }), encoding="utf-8")
+            _stage(root, "drop", "I3")
+            state = root / "state"
+            state.mkdir()
+            week = mod.week_id(NOW)
+            (state / "i3-recheck.json").write_text(json.dumps({
+                "week": week,
+                "results": [{
+                    "slug": "drop",
+                    "status": "skipped",
+                    "reason": "skipped-live-pid",
+                    "failure_class": "none",
+                    "receipt": None,
+                }],
+                "slugs": {},
+                "outage": 0,
+                "outage_runs": 0,
+            }), encoding="utf-8")
+            lines = _recheck(root, state, False, NOW)
+            self.assertNotEqual(lines, ["skipped week"])
+            self.assertTrue(any(line.startswith("working\tdrop\t") for line in lines), lines)
+            saved = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["slugs"]["drop"]["status"], "working")
 
     def test_same_week_recovery_promotes_without_force(self):
         with tempfile.TemporaryDirectory() as tmp:

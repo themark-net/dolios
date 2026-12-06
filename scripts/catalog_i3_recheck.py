@@ -32,7 +32,9 @@ roots. cat is refused. Secret paths are refused. No -u/--user, -e/--env,
 `flag` / `flag-refused` and is not executed. A row whose probe touches
 docker is a cage row even when the registry says cage false.
 PFY_CAGE_CHECK=0 flags those rows `cage-check-off` and does not call
-docker. A row with no command does not demote.
+docker. A row with no command does not demote. A live eval or
+integrate pid skips that slug for this tick only and does not stamp
+checked_week, so the next tick evaluates it again.
 
 Committed fields (the state report the tick copies to data/i3-recheck.json,
 card recheck_failed, ledger detail, and the printed reason) are codes from
@@ -1131,12 +1133,16 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     if not prior_slugs and isinstance(prior.get("results"), list):
         for row in prior["results"]:
             if isinstance(row, dict) and isinstance(row.get("slug"), str):
-                prior_slugs[row["slug"]] = {
+                rebuilt = {
                     "failures": 0,
                     "status": row.get("status") or "working",
-                    "checked_week": prior.get("week"),
                     "demoted_by_recheck": False,
                 }
+                # A live-pid skip is not a weekly check. Copying the week
+                # would hide the slug until next week.
+                if row.get("status") != "skipped":
+                    rebuilt["checked_week"] = prior.get("week")
+                prior_slugs[row["slug"]] = rebuilt
     selected: list[tuple[Path, dict]] = []
     for path in _cards(root):
         card = _read_json(path)
@@ -1280,7 +1286,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             record["status"] = "skipped"
             record["reason"] = "skipped-live-pid"
             record["failure_class"] = "none"
-            record["checked_week"] = week
+            record.pop("checked_week", None)
             record.setdefault("failures", int(record.get("failures") or 0))
             record.setdefault("demoted_by_recheck", False)
             _remember(slug_state, slug, record)
