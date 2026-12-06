@@ -7,7 +7,6 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest import mock
 
 from tests.test_catalog_loop_tick import build_repo, card, run_tick
 
@@ -26,8 +25,7 @@ class LoopParkRetryTest(unittest.TestCase):
             marker.write_text(reason + "\n", encoding="utf-8")
             (ev / f"{slug}.dispatched").write_text("pid 1\n", encoding="utf-8")
             os.utime(marker, (old, old))
-        with mock.patch.dict(os.environ, {"PFY_MAIN_GREEN": green}):
-            proc, state, wt, log = run_tick(td, clone)
+        proc, state, wt, log = run_tick(td, clone, extra={"PFY_MAIN_GREEN": green})
         self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
         status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
         return status, ev, log
