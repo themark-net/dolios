@@ -449,6 +449,132 @@ def _registry(root: Path, rows: list[tuple[str, list[str]]]) -> None:
         _stage(root, slug)
 
 
+def _git(repo: Path, *args: str) -> None:
+    subprocess.check_call(["git", *args], cwd=repo)
+
+
+def _failures(state: Path) -> dict[str, int]:
+    report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+    slugs = report["slugs"]
+    return {slug: int(row.get("failures") or 0) for slug, row in slugs.items()}
+
+
+class MassFailureTest(unittest.TestCase):
+    def test_stripped_path_is_an_outage_and_records_no_strike(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = td / "repo"
+            state = td / "state"
+            repo.mkdir()
+            _git(repo, "init", "-q", "-b", "main")
+            _git(repo, "config", "user.email", "t@example.com")
+            _git(repo, "config", "user.name", "T")
+            _rules(repo)
+            checks = json.loads((ROOT / "data" / "i3-health-checks.json").read_text(encoding="utf-8"))
+            (repo / "data" / "i3-health-checks.json").write_text(
+                json.dumps(checks), encoding="utf-8",
+            )
+            for slug in checks["checks"]:
+                _stage(repo, slug)
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "cards")
+            saved = {
+                "PATH": os.environ.get("PATH"),
+                "PFY_DOCKER_BIN": os.environ.get("PFY_DOCKER_BIN"),
+                "PFY_CAGE_AUTO_RECOVER": os.environ.get("PFY_CAGE_AUTO_RECOVER"),
+                "PFY_CAGE_CHECK": os.environ.get("PFY_CAGE_CHECK"),
+                "PYTHONDONTWRITEBYTECODE": os.environ.get("PYTHONDONTWRITEBYTECODE"),
+            }
+            os.environ["PATH"] = "/nonexistent"
+            os.environ.pop("PFY_DOCKER_BIN", None)
+            os.environ["PFY_CAGE_AUTO_RECOVER"] = "0"
+            os.environ["PFY_CAGE_CHECK"] = "1"
+            os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+            try:
+                first = recheck.recheck(repo, state, False, NOW)
+                second = recheck.recheck(repo, state, False, NOW + timedelta(hours=25))
+            finally:
+                for key, value in saved.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+            mass = [
+                line for line in first
+                if line.startswith("flag\t") and "treated as environment outage" in line
+            ]
+            self.assertGreaterEqual(len(mass), 5, first)
+            sample = mass[0].split("\t", 2)[2]
+            self.assertIn("class binary missing", sample)
+            self.assertTrue(sample.startswith("mass failure ("), sample)
+            self.assertTrue(sample.endswith("treated as environment outage"), sample)
+            reasons = {line.split("\t", 2)[2] for line in mass}
+            self.assertEqual(reasons, {sample})
+            summary = next(line for line in first if line.startswith("summary\t"))
+            self.assertIn(f"outage={len(mass)}", summary)
+            self.assertIn("demoted=0", summary)
+            self.assertTrue(any(line.startswith("outage\t") for line in first), first)
+            self.assertFalse(any(line.startswith("demote\t") for line in first), first)
+            self.assertFalse(any(line.startswith("demote\t") for line in second), second)
+            self.assertTrue(all(count == 0 for count in _failures(state).values()), _failures(state))
+            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["outage"], len(mass))
+            porcelain = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
+            self.assertEqual(porcelain, "")
+            for slug in checks["checks"]:
+                card = json.loads((repo / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
+                self.assertEqual(card["integration_stage"], "I3", slug)
+                self.assertNotIn("recheck_failed", card)
+
+    def test_one_or_two_failures_still_strike_and_the_second_demotes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            probe = root / "scripts" / "i3_probes.py"
+            probe.parent.mkdir(parents=True)
+            probe.write_text(textwrap.dedent("""\
+                import sys
+                slug = sys.argv[1] if len(sys.argv) > 1 else ""
+                if slug in {"bad-a", "bad-b"}:
+                    sys.stderr.write("binary missing\\n")
+                    raise SystemExit(1)
+                print("pass")
+            """), encoding="utf-8")
+            slugs = ["bad-a", "bad-b", "ok-a", "ok-b", "ok-c", "ok-d"]
+            checks = {
+                slug: {"argv": ["python3", "scripts/i3_probes.py", slug], "cage": False}
+                for slug in slugs
+            }
+            (root / "data" / "i3-health-checks.json").write_text(
+                json.dumps({"version": 1, "checks": checks}), encoding="utf-8",
+            )
+            for slug in slugs:
+                _stage(root, slug)
+            state = root / "state"
+            first = recheck.recheck(root, state, False, NOW)
+            self.assertFalse(any("environment outage" in line for line in first), first)
+            summary = next(line for line in first if line.startswith("summary\t"))
+            self.assertIn("outage=0", summary)
+            self.assertIn("demoted=0", summary)
+            fails = _failures(state)
+            self.assertEqual(fails["bad-a"], 1)
+            self.assertEqual(fails["bad-b"], 1)
+            self.assertEqual(fails["ok-a"], 0)
+            for slug in ("bad-a", "bad-b"):
+                card = json.loads((root / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
+                self.assertEqual(card["integration_stage"], "I3")
+            second = recheck.recheck(root, state, False, NOW + timedelta(hours=25))
+            self.assertTrue(any(line.startswith("demote\tbad-a\t") for line in second), second)
+            self.assertTrue(any(line.startswith("demote\tbad-b\t") for line in second), second)
+            self.assertFalse(any(line.startswith("demote\tok-") for line in second), second)
+            self.assertEqual(_failures(state)["bad-a"], 2)
+            card = json.loads((root / "data" / "stages" / "bad-a.json").read_text(encoding="utf-8"))
+            self.assertEqual(card["integration_stage"], "I2")
+            self.assertTrue(card.get("recheck_failed"))
+            kept = json.loads((root / "data" / "stages" / "ok-a.json").read_text(encoding="utf-8"))
+            self.assertEqual(kept["integration_stage"], "I3")
+
+
 class DockerExecAllowlistTest(unittest.TestCase):
     def test_refused_exec_shapes_never_invoke_docker(self):
         self.assertGreaterEqual(len(REFUSED_DOCKER), 25)

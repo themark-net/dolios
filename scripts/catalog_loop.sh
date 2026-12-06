@@ -150,7 +150,7 @@ doc = {
     "rule_retry": grab("PFY_RULE_RETRY", []),
     "skip_reasons": grab("PFY_SKIP_REASONS", []),
     "cage": os.environ.get("PFY_CAGE", ""),
-    "i3_recheck": grab("PFY_I3_RECHECK_STATUS", {"working": 0, "flagged": 0, "demoted": 0, "total": 0, "lines": []}),
+    "i3_recheck": grab("PFY_I3_RECHECK_STATUS", {"working": 0, "flagged": 0, "demoted": 0, "outage": 0, "total": 0, "lines": []}),
 }
 text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
 for dest in (state_path, repo_path):
@@ -590,7 +590,7 @@ export PFY_NEEDS_CHANGED PFY_NEEDS_COUNT
 # recheck_failed. PFY_I3_RECHECK_FORCE=1 runs the full scan anyway.
 if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
   if env_off "${PFY_I3_RECHECK:-1}"; then
-    export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"total":0,"lines":["opt-out"]}'
+    export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"outage":0,"total":0,"lines":["opt-out"]}'
   else
     recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
     if [ -f "$STATE/i3-recheck.json" ]; then
@@ -604,7 +604,7 @@ if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
     done <<< "$recheck_out"
     PFY_I3_RECHECK_STATUS=$(printf '%s\n' "$recheck_out" | python3 -c '
 import json, sys
-working = flagged = demoted = total = 0
+working = flagged = demoted = outage = total = 0
 lines = []
 for raw in sys.stdin:
     line = raw.rstrip("\n")
@@ -626,10 +626,11 @@ for raw in sys.stdin:
         working = fields.get("working", 0)
         flagged = fields.get("flagged", 0)
         demoted = fields.get("demoted", 0)
+        outage = fields.get("outage", 0)
         total = fields.get("total", 0)
-    elif action in ("working", "flag", "demote", "promote") or line == "skipped week":
+    elif action in ("working", "flag", "demote", "promote", "outage") or line == "skipped week":
         lines.append(line)
-print(json.dumps({"working": working, "flagged": flagged, "demoted": demoted, "total": total, "lines": lines}))
+print(json.dumps({"working": working, "flagged": flagged, "demoted": demoted, "outage": outage, "total": total, "lines": lines}))
 ')
     export PFY_I3_RECHECK_STATUS
   fi

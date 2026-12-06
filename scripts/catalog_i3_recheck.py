@@ -31,13 +31,19 @@ not call docker. A row with no command does not demote.
 
 Prints one tab-separated line per checked card: working, flag, or demote,
 then the slug and the reason. A re-promoted card also prints promote.
-The last line is summary with working, flagged, demoted, and total counts
-for this run. Exit 0 after a report. Exit 2 on a bad argument.
+The last line is summary with working, flagged, demoted, outage, and total
+counts for this run. When definite failures reach max(MASS_MIN, ceil(MASS_FRACTION
+of the I3 rows whose argv ran)), or at least MASS_MIN rows share one failure
+class, the run is an environment outage: every definite failure is flagged
+`mass failure (N/M, class X): treated as environment outage`, with no strike
+and no demote. MASS_MIN is 5 and MASS_FRACTION is 1/3. Exit 0 after a report.
+Exit 2 on a bad argument.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import signal
@@ -57,6 +63,10 @@ from scripts.promotion_rules import append_ledger, ledger_entry, load_rules  # n
 PT = ZoneInfo("America/Los_Angeles")
 BACKOFF_S = 24 * 3600
 STRIKE_LIMIT = 2
+# A run whose definite failures are this common is an environment outage.
+MASS_MIN = 5
+MASS_FRACTION = 1 / 3
+_DEFINITE_LABELS = ("binary missing", "file missing", "wrong version", "mismatch", "not json")
 _CONTAINER_RE = re.compile(r"^agent-cage-[a-z0-9-]+$")
 _BIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,64}$")
 _ABS_PATH_RE = re.compile(r"^/(?:usr|bin|sbin|opt|app|home|var)(?:/[A-Za-z0-9._+-]+)+$")
@@ -380,7 +390,7 @@ def _run_argv(argv: list[str], root: Path, timeout: int, env: dict | None = None
             env=env,
         )
     except OSError as exc:
-        return 127, str(exc)
+        return 127, f"binary missing: {exc}"
     try:
         out, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -485,13 +495,43 @@ def _kind(card: dict) -> str:
     return ""
 
 
-def _summary(results: list[dict]) -> str:
+def _definite_label(detail: str) -> str:
+    text = (detail or "").lower()
+    for label in _DEFINITE_LABELS:
+        if label in text:
+            return label
+    if "missing" in text:
+        return "missing"
+    return "definite"
+
+
+def _mass_reason(rows: list[dict], checked_i3: int) -> str | None:
+    """Reason when this run's definite failures are an environment outage."""
+    count = len(rows)
+    if count == 0:
+        return None
+    classes: dict[str, int] = {}
+    for row in rows:
+        label = str(row.get("label") or "definite")
+        classes[label] = classes.get(label, 0) + 1
+    limit = max(MASS_MIN, math.ceil(checked_i3 * MASS_FRACTION))
+    same = [label for label, seen in classes.items() if seen >= MASS_MIN]
+    if count < limit and not same:
+        return None
+    if same:
+        klass = sorted(same, key=lambda label: (-classes[label], label))[0]
+    else:
+        klass = "mixed"
+    return f"mass failure ({count}/{checked_i3}, class {klass}): treated as environment outage"
+
+
+def _summary(results: list[dict], outage: int = 0) -> str:
     working = sum(1 for row in results if row["status"] == "working")
     flagged = sum(1 for row in results if row["status"] == "flagged")
     demoted = sum(1 for row in results if row["status"] == "demoted")
     return (
         f"summary\tworking={working} flagged={flagged} "
-        f"demoted={demoted} total={len(results)}"
+        f"demoted={demoted} outage={outage} total={len(results)}"
     )
 
 
@@ -585,6 +625,52 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         lines.append("cage: unchecked")
     env = _probe_env(state)
     lock = _lock_held()
+    pending: list[dict] = []
+    checked_i3 = 0
+
+    def _count_strike(item: dict) -> None:
+        path = item["path"]
+        card = item["card"]
+        record = item["record"]
+        slug = item["slug"]
+        stage = item["stage"]
+        failed_marker = item["failed_marker"]
+        receipt = item["receipt"]
+        detail = item["detail"]
+        failures = int(record.get("failures") or 0) + 1
+        shown = min(failures, STRIKE_LIMIT)
+        reason = f"failing {shown}/2: {detail}"
+        record["failures"] = failures
+        record["reason"] = reason
+        record["last_checked"] = _stamp(current)
+        record["checked_week"] = week
+        if failures >= STRIKE_LIMIT and stage == "I3":
+            card["integration_stage"] = "I2"
+            card["recheck_failed"] = detail
+            _record(card, root, "I3", "I2", "demote", reason)
+            _write_json(path, card)
+            record["status"] = "demoted"
+            record["demoted_by_recheck"] = True
+            _remember(slug_state, slug, record)
+            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
+            lines.append(f"demote\t{slug}\t{reason}")
+            return
+        if failures >= STRIKE_LIMIT:
+            record["status"] = "demoted"
+            record["demoted_by_recheck"] = True
+            if stage == "I2" and failed_marker != detail:
+                card["recheck_failed"] = detail
+                _write_json(path, card)
+            _remember(slug_state, slug, record)
+            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
+            lines.append(f"flag\t{slug}\t{reason}")
+            return
+        record["status"] = "flagged"
+        record["demoted_by_recheck"] = False
+        _remember(slug_state, slug, record)
+        results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": receipt})
+        lines.append(f"flag\t{slug}\t{reason}")
+
     for path, card in due:
         slug = path.stem
         stage = card.get("integration_stage")
@@ -640,6 +726,8 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             continue
         started = _stamp(current)
         code, detail = _run_argv(argv, root, timeout or default_timeout, env)
+        if stage == "I3":
+            checked_i3 += 1
         finished = _stamp(current)
         receipt = {
             "slug": slug,
@@ -677,39 +765,39 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         if kind != "definite":
             flag(detail or f"exit {code}", receipt=receipt)
             continue
-        failures = int(record.get("failures") or 0) + 1
-        shown = min(failures, STRIKE_LIMIT)
-        reason = f"failing {shown}/2: {detail}"
-        record["failures"] = failures
-        record["reason"] = reason
-        record["last_checked"] = _stamp(current)
-        record["checked_week"] = week
-        if failures >= STRIKE_LIMIT and stage == "I3":
-            card["integration_stage"] = "I2"
-            card["recheck_failed"] = detail
-            _record(card, root, "I3", "I2", "demote", reason)
-            _write_json(path, card)
-            record["status"] = "demoted"
-            record["demoted_by_recheck"] = True
+        pending.append({
+            "path": path,
+            "card": card,
+            "record": record,
+            "slug": slug,
+            "stage": stage,
+            "failed_marker": failed_marker,
+            "receipt": receipt,
+            "detail": detail,
+            "label": _definite_label(detail),
+        })
+    mass = _mass_reason(pending, checked_i3)
+    outage_n = 0
+    if mass:
+        outage_n = len(pending)
+        lines.append(f"outage\t{mass}")
+        for item in pending:
+            record = item["record"]
+            slug = item["slug"]
+            record["status"] = "flagged"
+            record["reason"] = mass
+            record["last_checked"] = _stamp(current)
+            record["checked_week"] = week
+            record["failures"] = int(record.get("failures") or 0)
+            record.setdefault("demoted_by_recheck", False)
             _remember(slug_state, slug, record)
-            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
-            lines.append(f"demote\t{slug}\t{reason}")
-            continue
-        if failures >= STRIKE_LIMIT:
-            record["status"] = "demoted"
-            record["demoted_by_recheck"] = True
-            if stage == "I2" and failed_marker != detail:
-                card["recheck_failed"] = detail
-                _write_json(path, card)
-            _remember(slug_state, slug, record)
-            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
-            lines.append(f"flag\t{slug}\t{reason}")
-            continue
-        record["status"] = "flagged"
-        record["demoted_by_recheck"] = False
-        _remember(slug_state, slug, record)
-        results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": receipt})
-        lines.append(f"flag\t{slug}\t{reason}")
+            results.append({
+                "slug": slug, "status": "flagged", "reason": mass, "receipt": item["receipt"],
+            })
+            lines.append(f"flag\t{slug}\t{mass}")
+    else:
+        for item in pending:
+            _count_strike(item)
     by_slug: dict[str, dict] = {}
     if isinstance(prior.get("results"), list):
         for row in prior["results"]:
@@ -720,10 +808,15 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     stored = [by_slug[key] for key in sorted(by_slug)]
     if state is not None:
         try:
-            _write_json(state / "i3-recheck.json", {"week": week, "results": stored, "slugs": slug_state})
+            _write_json(state / "i3-recheck.json", {
+                "week": week,
+                "results": stored,
+                "slugs": slug_state,
+                "outage": outage_n,
+            })
         except OSError as exc:
             lines.append(f"flag\tstate\t{exc}")
-    lines.append(_summary(results))
+    lines.append(_summary(results, outage_n))
     return lines
 
 
