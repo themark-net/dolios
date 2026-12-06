@@ -58,7 +58,21 @@ def _imc():
 
 
 SANDBOX = _imc().sandbox_ok()
-needs_sandbox = unittest.skipUnless(SANDBOX, "bwrap sandbox unavailable here (CI hides bwrap); the check fails closed")
+# Skip only where bwrap is absent (CI, pregate's bwrap-hidden pass). On a host
+# with bwrap on PATH (nimo, pregate's host-PATH re-run) a broken sandbox fails
+# these tests instead of skipping them (fix-3 FU S4).
+_MUST_RUN = bool(__import__("shutil").which("bwrap")) and not os.environ.get("GITHUB_ACTIONS")
+
+
+def needs_sandbox(fn):
+    if SANDBOX:
+        return fn
+    if _MUST_RUN:
+        def _fail(self, *a, **k):
+            self.fail("bwrap is on PATH but the sandbox self-test fails; sandbox tests must run here")
+        _fail.__name__ = fn.__name__
+        return _fail
+    return unittest.skip("bwrap sandbox unavailable here (CI hides bwrap); the check fails closed")(fn)
 
 
 def install_main_check(repo: Path, slug: str = SLUG, body: str = CHECK) -> None:

@@ -12,11 +12,15 @@ that was just pushed to origin/main. Only trusted code runs:
     under the repo root, no symlink anywhere on the path, a regular file) and
     its bytes must hash to "sha256". lane_path_guard parks every lane kind on
     scripts/, data/main-checks.json and this file, so a lane cannot change them.
-  * The check runs in a bwrap sandbox: read-only /, /home /root /run/user
-    masked, a tmpfs /tmp as HOME and the only writable place, the repo root
-    and the tool cache bound read-only at their own paths, a clean env, a new session and
-    process group. "net": "host" keeps the host network so a loopback
-    service (Phoenix on 127.0.0.1) answers; anything else gets no network.
+  * The check runs in a bwrap sandbox: only /usr, /bin, /lib*, a few /etc
+    files, the repo root, the tool cache and the venv interpreter are bound
+    (read-only, at their own paths); $HOME, /root, /var, /opt, /run are not
+    there. A tmpfs /tmp is HOME and the only writable place; a clean env, a
+    new session and
+    process group. No "net": no network. "net": "loopback" with "ports":
+    [p, ...] runs under pasta in its own netns: only lo, each declared port
+    forwarded to the host's 127.0.0.1 (Phoenix 6006), no route anywhere else.
+    Any other "net" value is refused; no pasta = fail closed.
     No working bwrap = fail closed (exit 1, sandbox-unavailable).
   * It must exit 0 and print one JSON object. With "pass" every named field
     must match exactly (type too); without it "outcome" must be exactly "pass".
@@ -51,6 +55,11 @@ NONCE = re.compile(r"[0-9a-f]{16,64}")
 REGISTRY = "data/main-checks.json"
 TRUSTED_DIR = "scripts/main_checks"
 BWRAP_PATHS = ("/usr/bin/bwrap", "/bin/bwrap")
+PASTA_PATHS = ("/usr/bin/pasta", "/bin/pasta")
+SYSTEM_DIRS = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32")
+ETC_FILES = ("/etc/ld.so.cache", "/etc/ld.so.conf", "/etc/ld.so.conf.d", "/etc/alternatives",
+             "/etc/ssl", "/etc/ca-certificates", "/etc/hosts", "/etc/nsswitch.conf",
+             "/etc/localtime", "/etc/passwd", "/etc/group", "/etc/resolv.conf", "/etc/gai.conf")
 SAFE_ENV = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
 
 
@@ -136,15 +145,53 @@ def venv_homes(cache_real: str) -> list[str]:
     return out
 
 
+def pasta_path() -> str | None:
+    for cand in PASTA_PATHS:
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
+def loopback_ports(spec: dict) -> list[int] | None:
+    """The registry's declared loopback ports for net "loopback", else None."""
+    ports = spec.get("ports")
+    if not isinstance(ports, list) or not ports or len(ports) > 8:
+        return None
+    out = []
+    for port in ports:
+        if type(port) is not int or not 1 <= port <= 65535:
+            return None
+        out.append(port)
+    return out
+
+
+def net_wrap(pasta: str, ports: list[int]) -> list[str]:
+    """pasta in its own netns with no --config-net: only lo, plus a forward of
+    each declared port to the host's 127.0.0.1. No route out, no UDP/ICMP."""
+    argv = [pasta, "-q", "--no-udp", "--no-icmp"]
+    for port in ports:
+        argv += ["-T", str(port)]
+    return argv + ["--"]
+
+
 def sandbox_argv(bwrap: str, root: Path, cache: str, net: str) -> list[str]:
     argv = [bwrap, "--unshare-all"]
-    if net == "host":
+    if net == "loopback":
+        # The netns is pasta's (see net_wrap); bwrap must not replace it.
         argv.append("--share-net")
     argv += ["--die-with-parent", "--new-session", "--clearenv",
-             "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
-             "--tmpfs", "/tmp", "--tmpfs", "/home", "--tmpfs", "/root"]
-    if os.path.isdir("/run/user"):
-        argv += ["--tmpfs", "/run/user"]
+             "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]
+    # Not the whole /: only the system dirs a python check needs, a few /etc
+    # files, then the repo, the tool cache and the venv interpreter below.
+    # $HOME (wherever it is), /root, /var, /opt, /srv and /run are absent.
+    for top in SYSTEM_DIRS:
+        if os.path.islink(top):
+            argv += ["--symlink", os.readlink(top), top]
+        elif os.path.isdir(top):
+            argv += ["--ro-bind", top, top]
+    for item in ETC_FILES:
+        if os.path.lexists(item):
+            argv += ["--ro-bind", item, item]
     argv += ["--ro-bind", str(root), str(root)]
     cache_real = os.path.realpath(cache)
     if os.path.isdir(cache_real):
@@ -203,8 +250,17 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
         timeout = max(1, min(int(spec.get("timeout", 60)), 300))
     except (TypeError, ValueError):
         timeout = 60
-    net = "host" if spec.get("net") == "host" else "none"
-    argv = sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", str(script)]
+    prefix: list[str] = []
+    net = "none"
+    if spec.get("net") is not None:
+        ports = loopback_ports(spec)
+        pasta = pasta_path()
+        if spec.get("net") != "loopback" or ports is None:
+            return 2, "check-net-spec-refused"
+        if pasta is None:
+            return 2, "sandbox-unavailable"
+        prefix, net = net_wrap(pasta, ports), "loopback"
+    argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", str(script)]
     try:
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 stdin=subprocess.DEVNULL, env=dict(SAFE_ENV), start_new_session=True,

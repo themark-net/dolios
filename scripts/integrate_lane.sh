@@ -626,6 +626,25 @@ reapply_card() {
     --bind-land "${BOUND_SHA}:${LAND_NONCE}" >>"$MARK_DIR/${SLUG}.reapply" 2>&1 || true
 }
 
+drop_unbound_receipt() {
+  local rel="eval/integrate/${SLUG}/receipt.json"
+  [ -e "$WT/$rel" ] || [ -L "$WT/$rel" ] || return 0
+  if [ "$BOUND_SHA" != none ] && [ ! -L "$WT/$rel" ] && python3 - "$WT/$rel" "$LAND_NONCE" <<'PY'
+import json, sys
+try:
+    doc = json.load(open(sys.argv[1], encoding="utf-8"))
+except (OSError, ValueError):
+    raise SystemExit(1)
+raise SystemExit(0 if isinstance(doc, dict) and doc.get("land_nonce") == sys.argv[2] else 1)
+PY
+  then
+    return 0
+  fi
+  run_checked git -C "$WT" rm -q -f --ignore-unmatch -- "$rel" >&2 || rm -f -- "$WT/$rel"
+  rm -f -- "$WT/$rel"
+  progress "$SLUG dropped a receipt that is not this land's"
+}
+
 rebuild_on_main() {
   local lane_sha="$1" base changed rel card_changed=0
   base=$(lane_git_checked -C "$WT" merge-base origin/main "$lane_sha") || return 1
@@ -642,6 +661,10 @@ rebuild_on_main() {
       run_checked git -C "$WT" rm -q --ignore-unmatch -- "$rel" >&2 || return 1
     fi
   done <<< "$changed"
+  # Only this land's bound receipt may ride a land commit. A receipt main
+  # gained after the fork (or any other) is removed here, so a failed or
+  # missing check can never land next to an older receipt (fix-3 FU S1).
+  drop_unbound_receipt
   if [ "$card_changed" -eq 1 ]; then
     reapply_card
     progress "$SLUG card re-applied on main $(lane_git -C "$WT" rev-parse --short origin/main 2>/dev/null)"
@@ -720,7 +743,30 @@ mc_rc=0
 mc_out=""
 if [ "$ros_trusted" -eq 1 ]; then
   run_checked git -C "$WT" fetch origin >&2 || progress "$SLUG receipt fetch failed"
-  if python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$WT" -- bash "$receipt_script" "$receipt_path"; then
+  # The script runs against PRE_MAIN's copy of its whole slug dir: the
+  # lane's version is moved aside and restored after, so lane edits to
+  # fixtures next to the script cannot steer it (fix-3 FU S2).
+  slug_dir="$WT/eval/integrate/${SLUG}"
+  rom_aside=$(mktemp -d "$MARK_DIR/.rom-aside.XXXXXX")
+  mv -- "$slug_dir" "$rom_aside/lane"
+  if ! lane_git -C "$WT" archive --format=tar "$PRE_MAIN" -- "eval/integrate/${SLUG}" | tar -x -C "$WT"; then
+    rm -rf -- "$slug_dir"; mv -- "$rom_aside/lane" "$slug_dir"; rmdir -- "$rom_aside"
+    park_exit "run-on-main pre-lane copy failed"
+  fi
+  rm -f -- "$receipt_path"
+  rom_ok=0
+  python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$WT" -- bash "$receipt_script" "$receipt_path" && rom_ok=1
+  if [ -f "$receipt_path" ] && [ ! -L "$receipt_path" ]; then
+    mv -- "$receipt_path" "$rom_aside/receipt.json"
+  fi
+  rm -rf -- "$slug_dir"
+  mv -- "$rom_aside/lane" "$slug_dir"
+  rm -f -- "$receipt_path"
+  if [ -f "$rom_aside/receipt.json" ]; then
+    mv -- "$rom_aside/receipt.json" "$receipt_path"
+  fi
+  rm -rf -- "$rom_aside"
+  if [ "$rom_ok" -eq 1 ]; then
     progress "$SLUG receipt wrote"
     mc_out=$(python3 "$SCRIPT_DIR/integrate_main_check.py" --bind-existing --root "$WT" --slug "$SLUG" \
       --receipt "$receipt_path" --expect-sha "$sha" --nonce "$LAND_NONCE" 2>&1) || mc_rc=$?
@@ -738,6 +784,11 @@ rm -f "$MARK_DIR/${SLUG}.needs-main-check" "$MARK_DIR/${SLUG}.main-check-failed"
 if [ "$mc_rc" -eq 0 ]; then
   BOUND_SHA=$sha
   progress "$SLUG main check ok at $sha"
+  # The tick honors this receipt only with its nonce recorded here.
+  if [ -n "${PFY_LOOP_STATE:-}" ]; then
+    python3 "$SCRIPT_DIR/state_write.py" --append "$PFY_LOOP_STATE/integrate/land-nonces" "$SLUG $LAND_NONCE" \
+      || progress "$SLUG land-nonce record refused"
+  fi
 else
   if [ "$mc_rc" -eq 3 ]; then mc_flag="needs-main-check"; else mc_flag="main-check-failed"; fi
   rm -f -- "$receipt_path"

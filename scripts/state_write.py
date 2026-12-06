@@ -2,6 +2,7 @@
 """Write one small loop-state file without following symlinks.
 
   state_write.py PATH TEXT
+  state_write.py --append PATH LINE   (land-nonces: one line per bound receipt)
 
 The parent dir is created if missing; it and the target must not be symlinks.
 The bytes go to a random O_CREAT|O_EXCL|O_NOFOLLOW temp file in that dir and
@@ -38,12 +39,33 @@ def safe_write(path: Path, text: str) -> None:
         raise
 
 
+def safe_append(path: Path, line: str) -> None:
+    """Append one line; the dir and the file must not be links (O_NOFOLLOW)."""
+    parent = path.parent
+    if parent.is_symlink():
+        raise OSError(f"symlinked state dir: {parent.name}")
+    parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o644)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("state file is not a regular file")
+        os.write(fd, (line.rstrip("\n") + "\n").encode("utf-8"))
+    finally:
+        os.close(fd)
+
+
 def main(argv: list[str]) -> int:
+    append = bool(argv) and argv[0] == "--append"
+    if append:
+        argv = argv[1:]
     if len(argv) != 2:
-        sys.stderr.write("usage: state_write.py PATH TEXT\n")
+        sys.stderr.write("usage: state_write.py [--append] PATH TEXT\n")
         return 1
     try:
-        safe_write(Path(argv[0]), argv[1] + "\n")
+        if append:
+            safe_append(Path(argv[0]), argv[1])
+        else:
+            safe_write(Path(argv[0]), argv[1] + "\n")
     except OSError as exc:
         sys.stderr.write(f"state-write refused: {exc}\n")
         return 1

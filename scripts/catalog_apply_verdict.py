@@ -364,6 +364,31 @@ def _sha_on_origin_main(repo: Path, sha: str) -> str | None:
 _BIND_ENV = "PFY_APPLY_BIND_LAND"
 
 
+_NONCES_ENV = "PFY_APPLY_NONCES"
+
+
+def _recorded_nonce_problem(rel: str, slug: str, data: dict) -> str | None:
+    """With PFY_APPLY_NONCES=FILE (the tick), the integrate main-run receipt
+    eval/integrate/<slug>/receipt.json counts only when FILE has the line
+    "<slug> <land_nonce>", recorded by a land (integrate_lane.sh) or a tick
+    main-check re-run. Other receipt paths are not affected."""
+    path = os.environ.get(_NONCES_ENV, "")
+    if not path:
+        return None
+    if not slug or rel != f"eval/integrate/{slug}/receipt.json":
+        return None
+    nonce = data.get("land_nonce")
+    if not isinstance(nonce, str) or re.fullmatch(r"[0-9a-f]{16,64}", nonce) is None:
+        return "receipt-not-a-recorded-land"
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, "r", encoding="utf-8") as handle:
+            lines = handle.read(4 * 1024 * 1024).splitlines()
+    except (OSError, UnicodeError):
+        return "receipt-not-a-recorded-land"
+    return None if f"{slug} {nonce}" in {line.strip() for line in lines} else "receipt-not-a-recorded-land"
+
+
 def _land_bind() -> tuple[str, str] | None:
     raw = os.environ.get(_BIND_ENV, "")
     if not raw:
@@ -404,6 +429,9 @@ def _one_receipt(card: dict, repo: Path, rel: str, slug: str) -> str | None:
         return "receipt-malformed"
     if _SHA.fullmatch(data["main_sha"]) is None:
         return "receipt-malformed"
+    recorded = _recorded_nonce_problem(rel, slug, data)
+    if recorded is not None:
+        return recorded
     bind = _land_bind()
     if bind is not None:
         if data.get("main_sha") != bind[0] or data.get("land_nonce") != bind[1]:

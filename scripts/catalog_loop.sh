@@ -487,7 +487,9 @@ apply_verdict() {
   [ -f "$card" ] || return 0
   [ -f "$verdict" ] || return 0
   local log="$STATE/apply-${slug}.log"
-  if python3 scripts/catalog_apply_verdict.py --card "$card" --verdict "$verdict" >"$log" 2>&1; then
+  # Land-bound: an integrate main-run receipt counts only with a land_nonce
+  # recorded by a land or a main-check re-run (fix-3 FU S1).
+  if PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --card "$card" --verdict "$verdict" >"$log" 2>&1; then
     applied+=("$slug")
   else
     refused+=("$slug")
@@ -540,7 +542,7 @@ shopt -u nullglob
 # entry is a refusal with no hard stop is re-applied once eval-structural is
 # green on origin/main (data/promotion-rules.json, "retry").
 rule_retry=()
-if retry_rules=$(python3 scripts/catalog_apply_verdict.py --retry-refused --root "$PWD"); then
+if retry_rules=$(PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --retry-refused --root "$PWD"); then
   while IFS=$'\t' read -r action slug why; do
     [ -n "${action:-}" ] || continue
     rule_retry+=("$action $slug $why")

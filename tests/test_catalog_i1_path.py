@@ -205,8 +205,10 @@ class LegacyAndSlotsTest(unittest.TestCase):
 
 class ClampAndIntegrateTest(unittest.TestCase):
     def test_arize_shape_refuses_then_clamps_then_the_integrate_lane_reaches_i3(self):
-        from tests.test_integrate_land_card_conflict import SANDBOX
+        from tests.test_integrate_land_card_conflict import _MUST_RUN, SANDBOX
         if not SANDBOX:
+            if _MUST_RUN:
+                self.fail("bwrap is on PATH but the sandbox self-test fails")
             self.skipTest("bwrap sandbox unavailable; the main check fails closed")
         """Missing files refuse. Typed files clamp to I2. A JSON receipt reaches I3."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -1681,8 +1683,10 @@ class TickLivePathTest(unittest.TestCase):
             self.assertNotIn("pfy-lane-eval-cage-tool", _systemd_log(log))
 
     def test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3(self):
-        from tests.test_integrate_land_card_conflict import SANDBOX
+        from tests.test_integrate_land_card_conflict import _MUST_RUN, SANDBOX
         if not SANDBOX:
+            if _MUST_RUN:
+                self.fail("bwrap is on PATH but the sandbox self-test fails")
             self.skipTest("bwrap sandbox unavailable; the main check fails closed")
         """No manual apply. The tick retries the refuse, then the next tick launches."""
         with tempfile.TemporaryDirectory() as tmp:
