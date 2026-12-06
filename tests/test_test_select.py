@@ -276,9 +276,8 @@ class TestSelectTests(unittest.TestCase):
         # results.json and fixtures/path-mirror.toml next to VERDICT.json. The
         # unnamed fixture forced mode full (476 modules), so the lane parked.
         # Data records under eval/evals/<slug>/ and eval/integrate/<slug>/ stay
-        # structural unless a test names the full path. probe.py and
-        # run-on-main.sh in those dirs are the same: a full-path literal
-        # selects, a basename or a path built from parts stays structural.
+        # structural unless a test names the full path. Runnable files keep
+        # the ordinary rules (see the probe.py and run-on-main.sh tests).
         _write(
             self.tmp / "tests" / "test_gum_results.py",
             'PATH = "eval/evals/gum/results.json"\n\ndef test_gum():\n    assert PATH\n',
@@ -302,9 +301,9 @@ class TestSelectTests(unittest.TestCase):
         data = _select(self.tmp)
         self.assertNotEqual(data["mode"], "structural", data["reason"])
 
-    def test_edited_probe_py_selects_only_a_full_path_literal(self) -> None:
-        # probe.py under a tool dir is one tool's runner. A basename hit would
-        # select every other tool's tests. No full path stays structural.
+    def test_edited_probe_py_selects_the_same_modules_main_would(self) -> None:
+        # probe.py is runnable, so basename hits still apply. Sibling data
+        # records must not bump the run to mode full.
         _write(
             self.tmp / "tests" / "test_other_probe.py",
             'PATH = "eval/evals/other/probe.py"\nBASE = "probe.py results.json path-mirror.toml"\n\ndef test_other():\n    assert PATH\n',
@@ -319,13 +318,13 @@ class TestSelectTests(unittest.TestCase):
             _write(self.tmp / rel, "x = 1\n")
         _commit_all(self.tmp, "zed probe and records")
         data = _select(self.tmp)
-        self.assertEqual(data["mode"], "structural", data["reason"])
-        self.assertEqual(data["modules"], [])
+        self.assertEqual(data["mode"], "affected", data["reason"])
+        self.assertEqual(set(data["modules"]), {"tests.test_other_probe", "tests.test_gum_probe"})
         _write(self.tmp / "eval" / "evals" / "gum" / "probe.py", "x = 2\n")
         _commit_all(self.tmp, "gum probe")
         data = _select(self.tmp)
         self.assertEqual(data["mode"], "affected", data["reason"])
-        self.assertEqual(data["modules"], ["tests.test_gum_probe"])
+        self.assertEqual(set(data["modules"]), {"tests.test_other_probe", "tests.test_gum_probe"})
 
     def test_unknown_type_under_a_tool_dir_keeps_mode_full(self) -> None:
         _write(self.tmp / "eval" / "integrate" / "zed" / "notes.bin", "x\n")
@@ -334,9 +333,9 @@ class TestSelectTests(unittest.TestCase):
         self.assertEqual(data["mode"], "full", data["reason"])
         self.assertIn("unknown file", data["reason"])
 
-    def test_hiroute_style_run_on_main_sh_stays_structural_without_a_full_path(self) -> None:
-        # A test that builds the path from parts never contains the full path.
-        # That edit stays structural. A later literal selects only that test.
+    def test_hiroute_style_run_on_main_sh_selects_path_joined_tests(self) -> None:
+        # Reviewer B1: tests build the path from parts, so the full path is
+        # never one literal. The runner must still be selected.
         _write(
             self.tmp / "tests" / "test_hiroute_run.py",
             "from pathlib import Path\n"
@@ -347,21 +346,42 @@ class TestSelectTests(unittest.TestCase):
         )
         _write(self.tmp / "eval" / "integrate" / "hiroute" / "run-on-main.sh", "#!/bin/sh\nexit 1\n")
         _commit_all(self.tmp, "hiroute runner")
-        _write(self.tmp / "eval" / "integrate" / "hiroute" / "run-on-main.sh", "#!/bin/sh\nexit 0\n")
+        _write(self.tmp / "eval" / "integrate" / "hiroute" / "run-on-main.sh", "#!/bin/sh\nexit 0\nexit 1\n")
         _commit_all(self.tmp, "edit hiroute runner")
         data = _select(self.tmp)
-        self.assertEqual(data["mode"], "structural", data["reason"])
-        self.assertEqual(data["modules"], [])
+        self.assertEqual(data["mode"], "affected", data["reason"])
+        self.assertIn("tests.test_hiroute_run", data["modules"])
+        self.assertNotEqual(data["mode"], "structural")
+
+    def test_ollama_run_on_main_fail_style_is_selected(self) -> None:
         _write(
-            self.tmp / "tests" / "test_hiroute_literal.py",
-            'PATH = "eval/integrate/hiroute/run-on-main.sh"\n\ndef test_it():\n    assert PATH\n',
+            self.tmp / "tests" / "test_ollama_run_on_main_fail.py",
+            "from pathlib import Path\n"
+            "ROOT = Path('.')\n"
+            'SCRIPT = ROOT / "eval" / "integrate" / "ollama" / "run-on-main.sh"\n'
+            "def test_it():\n"
+            "    assert SCRIPT.is_file()\n",
         )
-        _commit_all(self.tmp, "literal test")
-        _write(self.tmp / "eval" / "integrate" / "hiroute" / "run-on-main.sh", "#!/bin/sh\nexit 0\nexit 1\n")
-        _commit_all(self.tmp, "edit hiroute runner again")
+        _write(self.tmp / "eval" / "integrate" / "ollama" / "run-on-main.sh", "#!/bin/sh\nexit 1\n")
+        _commit_all(self.tmp, "ollama runner")
+        _write(self.tmp / "eval" / "integrate" / "ollama" / "run-on-main.sh", "#!/bin/sh\nexit 0\n")
+        _commit_all(self.tmp, "edit ollama runner")
         data = _select(self.tmp)
         self.assertEqual(data["mode"], "affected", data["reason"])
-        self.assertEqual(data["modules"], ["tests.test_hiroute_literal"])
+        self.assertIn("tests.test_ollama_run_on_main_fail", data["modules"])
+
+    def test_arize_probe_py_edit_selects_basename_matches(self) -> None:
+        _write(
+            self.tmp / "tests" / "test_arize_probe.py",
+            'PATH = "eval/evals/arize-phoenix/probe.py"\nBASE = "probe.py"\n\ndef test_it():\n    assert PATH\n',
+        )
+        _write(self.tmp / "eval" / "evals" / "arize-phoenix" / "probe.py", "VALUE = 1\n")
+        _commit_all(self.tmp, "arize probe")
+        _write(self.tmp / "eval" / "evals" / "arize-phoenix" / "probe.py", "VALUE = 2\n")
+        _commit_all(self.tmp, "edit arize probe")
+        data = _select(self.tmp)
+        self.assertEqual(data["mode"], "affected", data["reason"])
+        self.assertIn("tests.test_arize_probe", data["modules"])
 
     def test_autoloop_stub_lane_py_selects_path_joined_tests(self) -> None:
         # Reviewer B1: same path-joined reference for a runnable .py file.
