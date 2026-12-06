@@ -576,15 +576,17 @@ if [ -f "$verdict" ] && [ -f "$card" ] && { [ -f "$receipt_path" ] || [ -f "$rec
   apply_log="$MARK_DIR/${SLUG}.apply"
   if python3 "$SCRIPT_DIR/catalog_apply_verdict.py" --root "$WT" --card "$card" --verdict "$verdict" >"$apply_log" 2>&1; then
     progress "$SLUG apply ok"
+    # Commit the receipt, the receipt: item, and the stage write only when
+    # apply succeeded. A refusal leaves that dirt in the worktree.
+    if [ -n "$(lane_git -C "$WT" status --porcelain)" ]; then
+      if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind integrate --slug "$SLUG" --wt "$WT" >"$MARK_DIR/${SLUG}.allow2" 2>&1; then
+        cat "$MARK_DIR/${SLUG}.allow2" >&2 || true
+        park_exit "dirty worktree after grok"
+      fi
+      sha=$(land) || park_exit "land failed"
+    fi
   else
     progress "$SLUG apply refused"
-  fi
-  if [ -n "$(lane_git -C "$WT" status --porcelain)" ]; then
-    if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind integrate --slug "$SLUG" --wt "$WT" >"$MARK_DIR/${SLUG}.allow2" 2>&1; then
-      cat "$MARK_DIR/${SLUG}.allow2" >&2 || true
-      park_exit "dirty worktree after grok"
-    fi
-    sha=$(land) || park_exit "land failed"
   fi
 fi
 

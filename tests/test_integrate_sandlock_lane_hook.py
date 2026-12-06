@@ -55,13 +55,6 @@ class SandlockLaneHookTest(unittest.TestCase):
             card = clone / "data" / "stages" / "hookslug.json"
             card.parent.mkdir(parents=True, exist_ok=True)
             card.write_text('{"name": "hookslug", "integration_stage": "I2", "tier_ceiling": "I1"}\n')
-            apply_py = clone / "scripts" / "catalog_apply_verdict.py"
-            apply_py.write_text(textwrap.dedent("""\
-                #!/usr/bin/env python3
-                from pathlib import Path
-                Path("apply-refused.txt").write_text("refused\\n")
-                raise SystemExit(1)
-            """))
             git(clone, "add", "-A")
             git(clone, "commit", "-m", "hook seed")
             git(clone, "push", "origin", "main")
@@ -134,7 +127,11 @@ class SandlockLaneHookTest(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(json.loads(card_remote)["integration_stage"], "I2")
-            self.assertEqual((clone / "apply-refused.txt").read_text(encoding="utf-8"), "refused\n")
+            # The driver applies with the checkout script, not a copy planted
+            # in the worktree. This verdict is missing its metric, so that
+            # script refuses and the receipt stays uncommitted.
+            apply_log = (clone / "tmp" / "integrate" / "hookslug.apply").read_text(encoding="utf-8")
+            self.assertIn("refused:", apply_log)
 
 
 if __name__ == "__main__":
