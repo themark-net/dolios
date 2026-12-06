@@ -55,7 +55,8 @@ def _smoke_ok(rel: str, slug: str) -> bool:
     if not name.startswith(head):
         return False
     middle = name[len(head):-3]
-    return bool(middle) and middle.isdigit()
+    # ASCII digits only. str.isdigit() accepts superscript and Arabic-Indic digits.
+    return re.fullmatch(r"[0-9]+", middle) is not None
 
 
 def allow_globs(kind: str, slug: str) -> list[str]:

@@ -469,6 +469,9 @@ class PathGuardTest(unittest.TestCase):
         self.assertFalse(_smoke_ok(f"{base}/smoke_foo_bar.py", "foo"))
         self.assertFalse(_smoke_ok(f"{base}/smoke_foo_.py", "foo"))
         self.assertFalse(_smoke_ok(f"{base}/smoke_foo_2_3.py", "foo"))
+        # str.isdigit() accepts these. fullmatch(r"[0-9]+") does not.
+        self.assertFalse(_smoke_ok(f"{base}/smoke_foo_\u00b2.py", "foo"))
+        self.assertFalse(_smoke_ok(f"{base}/smoke_foo_\u0661.py", "foo"))
         with tempfile.TemporaryDirectory() as tmp:
             r = self.repo(Path(tmp))
             self.commit(r, {
