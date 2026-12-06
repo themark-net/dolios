@@ -57,7 +57,7 @@ def run(repo: Path, state: Path, now: float, cap: int, backoff_h: float) -> list
         if tries >= cap:
             if not capped.exists():
                 safe_write(capped, f"{int(now)}\n")
-                out.append(f"ALERT main-check {slug} {flag}: gave up after {tries} tries; needs Mark")
+                out.append(f"ALERT main-check {slug} {flag}: gave up after {tries} tries; needs the operator")
             else:
                 out.append(f"hold main-check {slug} cap")
             continue

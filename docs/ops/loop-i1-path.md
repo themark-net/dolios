@@ -263,4 +263,5 @@ Remains, operator only:
 - Stale worktree: removed only if not a link, realpath is `<lane root>/wt/<slug>`, git lists it, branch is `bot/integrate-<slug>-<MMDD>`, and no untracked or ignored files. Park-retry looks at `<loop wt>/tmp/integrate/wt` and holds on the same dirt.
 - Loop-state mirrors go through `scripts/state_write.py` (no-follow temp + rename).
 - CI hides bwrap, so the I3-reaching tests skip there; nimo runs them.
+- Follow-up FU-NET (open): `net: host` checks share the host network namespace (read-only FS, masked home, no secrets in env, but not loopback-only). Target: `bwrap --unshare-net` plus a forward of only the registry's declared port (pasta `-T <port>` with outbound NAT off, or a unix-socket relay the runner owns), with a test that a non-declared port and an outside address are unreachable.
 
