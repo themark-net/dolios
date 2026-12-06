@@ -1,20 +1,23 @@
 {
+  "outage": 0,
+  "outage_runs": 0,
   "results": [
     {
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "receipt": null,
       "slug": "agent-cage-pnnl",
       "status": "flagged"
     },
     {
-      "reason": "bumblebee v0.1.2",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "bumblebee"
         ],
-        "detail": "bumblebee v0.1.2",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -26,20 +29,21 @@
       "status": "working"
     },
     {
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "receipt": null,
       "slug": "codebase-memory-mcp",
       "status": "flagged"
     },
     {
-      "reason": "0.16.0",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "destructive-command-guard"
         ],
-        "detail": "0.16.0",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -51,13 +55,14 @@
       "status": "working"
     },
     {
-      "reason": "working; no main-run receipt",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "bootstrap/grok-cli/scripts/verify_skills.py"
         ],
-        "detail": "t-triage\n  OK source catalog-integrate-lane\n  OK source catalog-apply-and-ceiling\n  OK source catalog-loop-operator\nPASS: all first-party skill checks ok\nnote: pass --installed (or make smoke-grok-skills INSTALLED=1) to check ~/.grok/skills",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -69,14 +74,15 @@
       "status": "working"
     },
     {
-      "reason": "hson 0.17.1",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "headson"
         ],
-        "detail": "hson 0.17.1",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -88,14 +94,15 @@
       "status": "working"
     },
     {
-      "reason": "{\"schema_version\":{\"major\":2,\"minor\":0},\"request_id\":\"req_3449124_1\",\"status\":\"unavailable\",\"warnings\":[],\"next_actions\"",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "hiroute"
         ],
-        "detail": "{\"schema_version\":{\"major\":2,\"minor\":0},\"request_id\":\"req_3449124_1\",\"status\":\"unavailable\",\"warnings\":[],\"next_actions\"",
+        "detail": "flag-outage-unknown",
         "exit": 6,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "fail",
@@ -107,20 +114,21 @@
       "status": "flagged"
     },
     {
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "receipt": null,
       "slug": "litellm",
       "status": "flagged"
     },
     {
-      "reason": "version: 8681 (Debian)",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "llama-cpp-ngram-mod"
         ],
-        "detail": "version: 8681 (Debian)",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -132,14 +140,15 @@
       "status": "working"
     },
     {
-      "reason": "0.2.9",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "neatroots"
         ],
-        "detail": "0.2.9",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -151,14 +160,15 @@
       "status": "working"
     },
     {
-      "reason": "GET /api/tags HTTP 200",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "ollama"
         ],
-        "detail": "GET /api/tags HTTP 200",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -170,14 +180,15 @@
       "status": "working"
     },
     {
-      "reason": "2.41.1",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "opencode-mem"
         ],
-        "detail": "2.41.1",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -189,14 +200,15 @@
       "status": "working"
     },
     {
-      "reason": "working; no main-run receipt",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "project-process-bootstrap"
         ],
-        "detail": "ok",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -208,20 +220,21 @@
       "status": "working"
     },
     {
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "receipt": null,
       "slug": "repowise",
       "status": "flagged"
     },
     {
-      "reason": "sandlock 0.8.9",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "sandlock"
         ],
-        "detail": "sandlock 0.8.9",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -233,20 +246,21 @@
       "status": "working"
     },
     {
-      "reason": "no probe: catch-up report and entry only, no host binary or service",
+      "reason": "flag-outage-unknown",
       "receipt": null,
       "slug": "skill-up",
       "status": "flagged"
     },
     {
-      "reason": "working; no main-run receipt",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "skillspector"
         ],
-        "detail": "SkillSpector v2.12.0",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -258,14 +272,15 @@
       "status": "working"
     },
     {
-      "reason": "sponsio, version 0.2.0a17",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "sponsio"
         ],
-        "detail": "sponsio, version 0.2.0a17",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -277,14 +292,15 @@
       "status": "working"
     },
     {
-      "reason": "taste-skill lint exit 0",
+      "reason": "flag-outage-unknown",
       "receipt": {
+        "code": "flag-outage-unknown",
         "command": [
           "python3",
           "scripts/i3_probes.py",
           "taste-skill"
         ],
-        "detail": "taste-skill lint exit 0",
+        "detail": "flag-outage-unknown",
         "exit": 0,
         "finished": "2026-12-06T03:02:00-0800",
         "outcome": "pass",
@@ -296,7 +312,7 @@
       "status": "working"
     },
     {
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "receipt": null,
       "slug": "write-guard-mcp",
       "status": "flagged"
@@ -308,7 +324,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "status": "flagged"
     },
     "bumblebee": {
@@ -316,7 +332,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "bumblebee v0.1.2",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "codebase-memory-mcp": {
@@ -324,7 +340,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "status": "flagged"
     },
     "destructive-command-guard": {
@@ -332,7 +348,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "0.16.0",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "grok-cli-bootstrap": {
@@ -340,7 +356,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "working; no main-run receipt",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "headson": {
@@ -348,7 +364,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "hson 0.17.1",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "hiroute": {
@@ -356,7 +372,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "{\"schema_version\":{\"major\":2,\"minor\":0},\"request_id\":\"req_3449124_1\",\"status\":\"unavailable\",\"warnings\":[],\"next_actions\"",
+      "reason": "flag-outage-unknown",
       "status": "flagged"
     },
     "litellm": {
@@ -364,7 +380,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "status": "flagged"
     },
     "llama-cpp-ngram-mod": {
@@ -372,7 +388,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "version: 8681 (Debian)",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "neatroots": {
@@ -380,7 +396,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "0.2.9",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "ollama": {
@@ -388,7 +404,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "GET /api/tags HTTP 200",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "opencode-mem": {
@@ -396,7 +412,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "2.41.1",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "project-process-bootstrap": {
@@ -404,7 +420,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "working; no main-run receipt",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "repowise": {
@@ -412,7 +428,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "status": "flagged"
     },
     "sandlock": {
@@ -420,7 +436,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "sandlock 0.8.9",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "skill-up": {
@@ -428,7 +444,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "no probe: catch-up report and entry only, no host binary or service",
+      "reason": "flag-outage-unknown",
       "status": "flagged"
     },
     "skillspector": {
@@ -436,7 +452,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "working; no main-run receipt",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "sponsio": {
@@ -444,7 +460,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "sponsio, version 0.2.0a17",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "taste-skill": {
@@ -452,7 +468,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "taste-skill lint exit 0",
+      "reason": "flag-outage-unknown",
       "status": "working"
     },
     "write-guard-mcp": {
@@ -460,7 +476,7 @@
       "demoted_by_recheck": false,
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "cage-down: agent-cage-proxy has no agent-cage_external network; docker network connect agent-cage_external agent-cage-proxy",
+      "reason": "flag-outage-unknown",
       "status": "flagged"
     }
   },
