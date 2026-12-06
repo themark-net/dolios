@@ -1,35 +1,44 @@
 #!/usr/bin/env python3
-"""Run a slug's integration check at the landed main commit and write a receipt.
+"""Run a slug's trusted check at the landed main commit and write a bound receipt.
 
-  integrate_main_check.py --root WT --slug SLUG --receipt PATH [--expect-sha SHA]
+  integrate_main_check.py --root WT --slug SLUG --receipt PATH --expect-sha SHA --nonce N
+  integrate_main_check.py --bind-existing ...   (bind an unchanged run-on-main.sh receipt)
 
 Runs after an integrate land, in the lane worktree whose HEAD is the commit
-that was just pushed to origin/main. The check comes from a registry, never
-from lane-written files:
+that was just pushed to origin/main. Only trusted code runs:
 
-  1. data/main-checks.json "checks"[slug] -> {"script", "timeout", "pass"}. The script
-     runs with this python, a scrubbed env and a temp HOME (the I3 recheck
-     probe rules). A path under eval/integrate/ is refused: lanes write there.
-     It must exit 0 and print one JSON object whose "pass" fields all match
-     exactly (default: "outcome" is pass or ok).
-  2. scripts/i3_probes.py PROBES[slug] (the weekly I3 recheck probes).
+  * data/main-checks.json "checks"[slug] -> {"script", "sha256", "timeout",
+    "net", "pass"}. The script must be scripts/main_checks/<slug>.py (realpath
+    under the repo root, no symlink anywhere on the path, a regular file) and
+    its bytes must hash to "sha256". lane_path_guard parks every lane kind on
+    scripts/, data/main-checks.json and this file, so a lane cannot change them.
+  * The check runs in a bwrap sandbox: read-only /, /home /root /run/user
+    masked, a tmpfs /tmp as HOME and the only writable place, the repo root
+    and the tool cache bound read-only at their own paths, a clean env, a new session and
+    process group. "net": "host" keeps the host network so a loopback
+    service (Phoenix on 127.0.0.1) answers; anything else gets no network.
+    No working bwrap = fail closed (exit 1, sandbox-unavailable).
+  * It must exit 0 and print one JSON object. With "pass" every named field
+    must match exactly (type too); without it "outcome" must be exactly "pass".
+  * A timeout kills the whole process group.
 
-eval/integrate/<slug>/run-on-main.sh is the lane's own, older path; the lane
-runs that in the cage before calling this.
-
-Exit 0: the check passed and PATH holds a pipeline receipt with main_sha =
-HEAD. Exit 3: needs-main-check (no runnable check). Exit 1: the check failed
-or HEAD is not on origin/main; no receipt is written and any receipt that is
-not a passing pipeline receipt for this SHA is left as is (apply refuses it).
-Never prints raw check output: one coded line on stdout or stderr.
+Exit 0: passed; PATH holds a pipeline receipt with main_sha = HEAD and
+land_nonce = N. Exit 3: needs-main-check (no registry entry). Exit 1: failed,
+refused or HEAD is not the landed SHA on origin/main. On exit 1 or 3 any
+receipt at PATH is removed so an old receipt cannot stand in for this land.
+One coded line on stdout or stderr; raw check output is never printed.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import posixpath
 import re
 import shutil
+import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -38,7 +47,11 @@ from pathlib import Path
 
 SHA = re.compile(r"[0-9a-f]{40}")
 SLUG = re.compile(r"[a-z0-9][a-z0-9._-]{0,80}")
+NONCE = re.compile(r"[0-9a-f]{16,64}")
 REGISTRY = "data/main-checks.json"
+TRUSTED_DIR = "scripts/main_checks"
+BWRAP_PATHS = ("/usr/bin/bwrap", "/bin/bwrap")
+SAFE_ENV = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
@@ -54,109 +67,210 @@ def _cache() -> str:
     return raw or str(Path.home() / ".cache" / "pfy")
 
 
-def lookup(root: Path, slug: str):
-    """(kind, spec) for slug, or None. kind is 'script' or 'i3'."""
+def lookup(root: Path, slug: str) -> dict | None:
     try:
         data = json.loads((root / REGISTRY).read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError):
-        data = {}
+        return None
     checks = data.get("checks") if isinstance(data, dict) else None
     entry = checks.get(slug) if isinstance(checks, dict) else None
     if isinstance(entry, dict) and isinstance(entry.get("script"), str):
-        return "script", entry
-    i3 = root / "scripts" / "i3_probes.py"
-    if i3.is_file():
-        try:
-            text = i3.read_text(encoding="utf-8")
-        except OSError:
-            text = ""
-        if re.search(r'^\s*"' + re.escape(slug) + r'"\s*:', text, re.M):
-            return "i3", {"probe": slug}
+        return entry
     return None
 
 
-def _script_path(root: Path, rel: str) -> Path | None:
-    rel = rel.strip().replace("\\", "/")
-    if not rel or rel.startswith("/") or ".." in Path(rel).parts:
+def trusted_script(root: Path, slug: str, rel: str) -> Path | None:
+    """scripts/main_checks/<slug>.py exactly, after normalising, with no symlink anywhere."""
+    # Exact string match before any filesystem use: no normalising a lane
+    # spelling (scripts//main_checks, ./scripts, ..) into the trusted path.
+    if not isinstance(rel, str) or rel != f"{TRUSTED_DIR}/{slug}.py" or posixpath.normpath(rel) != rel:
         return None
-    if rel.startswith("eval/integrate/"):
-        return None
-    path = root / rel
-    try:
-        resolved = path.resolve(strict=True)
-        resolved.relative_to(root.resolve())
-    except (OSError, ValueError):
-        return None
-    if path.is_symlink() or not resolved.is_file():
-        return None
-    return resolved
-
-
-def run_check(root: Path, kind: str, spec: dict) -> tuple[int, str]:
-    home = tempfile.mkdtemp(prefix="pfy-main-check-")
-    env = {
-        "PATH": "/usr/bin:/bin",
-        "HOME": home,
-        "LANG": "C.UTF-8",
-        "TMPDIR": home,
-        "PFY_TOOL_CACHE": _cache(),
-        "PYTHONDONTWRITEBYTECODE": "1",
-    }
-    try:
-        if kind == "i3":
-            argv = [sys.executable, str(root / "scripts" / "i3_probes.py"), spec["probe"]]
-            timeout = 60
-        else:
-            script = _script_path(root, spec["script"])
-            if script is None:
-                return 2, "check-script-refused"
-            argv = [sys.executable, str(script)]
-            try:
-                timeout = max(1, min(int(spec.get("timeout", 60)), 300))
-            except (TypeError, ValueError):
-                timeout = 60
+    norm = rel
+    root_real = Path(os.path.realpath(root))
+    path = root_real / norm
+    walk = root_real
+    for part in norm.split("/"):
+        walk = walk / part
         try:
-            proc = subprocess.run(argv, cwd=str(root), env=env, capture_output=True, text=True,
-                                  timeout=timeout, stdin=subprocess.DEVNULL, check=False)
-        except subprocess.TimeoutExpired:
-            return 124, "check-timeout"
+            if stat.S_ISLNK(os.lstat(walk).st_mode):
+                return None
         except OSError:
-            return 127, "check-not-runnable"
-        if proc.returncode != 0:
-            return proc.returncode, f"check-exit-{proc.returncode}"
-        if kind == "script":
-            # A probe script must also say it passed: one JSON object with
-            # outcome pass/ok. Exit 0 alone is not enough.
-            try:
-                doc = json.loads(proc.stdout or "")
-            except json.JSONDecodeError:
-                return 1, "check-output-not-json"
-            if not isinstance(doc, dict):
-                return 1, "check-outcome-not-pass"
-            want = spec.get("pass")
-            if isinstance(want, dict) and want:
-                # Registry-named fields must match exactly (bool/int types too).
-                for key, value in want.items():
-                    got = doc.get(key)
-                    if type(got) is not type(value) or got != value:
-                        return 1, "check-outcome-not-pass"
-            else:
-                outcome = doc.get("outcome")
-                if not isinstance(outcome, str) or outcome.strip().lower() not in {"pass", "ok"}:
-                    return 1, "check-outcome-not-pass"
-        return 0, "check-pass"
-    finally:
-        shutil.rmtree(home, ignore_errors=True)
+            return None
+    real = Path(os.path.realpath(path))
+    if real != path:
+        return None
+    try:
+        if not stat.S_ISREG(os.lstat(real).st_mode):
+            return None
+    except OSError:
+        return None
+    return real
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def bwrap_path() -> str | None:
+    for cand in BWRAP_PATHS:
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
+def venv_homes(cache_real: str) -> list[str]:
+    """Interpreter dirs the tool venvs link to (uv puts them under ~/.local), read-only."""
+    out: list[str] = []
+    tools = Path(cache_real) / "tools"
+    for cfg in sorted(tools.glob("*/venv/pyvenv.cfg")) if tools.is_dir() else []:
+        try:
+            lines = cfg.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError):
+            continue
+        for line in lines:
+            key, _, value = line.partition("=")
+            if key.strip() == "home" and value.strip():
+                base = os.path.realpath(os.path.dirname(value.strip()))
+                if os.path.isdir(base) and base != "/" and base not in out:
+                    out.append(base)
+    return out
+
+
+def sandbox_argv(bwrap: str, root: Path, cache: str, net: str) -> list[str]:
+    argv = [bwrap, "--unshare-all"]
+    if net == "host":
+        argv.append("--share-net")
+    argv += ["--die-with-parent", "--new-session", "--clearenv",
+             "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+             "--tmpfs", "/tmp", "--tmpfs", "/home", "--tmpfs", "/root"]
+    if os.path.isdir("/run/user"):
+        argv += ["--tmpfs", "/run/user"]
+    argv += ["--ro-bind", str(root), str(root)]
+    cache_real = os.path.realpath(cache)
+    if os.path.isdir(cache_real):
+        # Read-only at its own path (under the masked /home it gets a fresh
+        # mount point), so the venv's absolute links still resolve.
+        argv += ["--ro-bind", cache_real, cache_real]
+        for base in venv_homes(cache_real):
+            argv += ["--ro-bind", base, base]
+    argv += ["--dir", "/tmp/home", "--chdir", "/tmp"]
+    env = dict(SAFE_ENV, HOME="/tmp/home", TMPDIR="/tmp", PFY_TOOL_CACHE=cache_real)
+    for key, value in env.items():
+        argv += ["--setenv", key, value]
+    return argv
+
+
+def sandbox_ok(bwrap: str | None = None) -> bool:
+    bwrap = bwrap or bwrap_path()
+    if bwrap is None:
+        return False
+    try:
+        proc = subprocess.run([bwrap, "--unshare-all", "--die-with-parent", "--ro-bind", "/", "/",
+                               "--tmpfs", "/tmp", "/bin/sh", "-c", "touch /tmp/ok && ! touch /etc/.pfy-rw 2>/dev/null"],
+                              capture_output=True, timeout=20, stdin=subprocess.DEVNULL, env=dict(SAFE_ENV))
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0
+
+
+def passes(doc, want) -> bool:
+    if not isinstance(doc, dict):
+        return False
+    if isinstance(want, dict) and want:
+        for key, value in want.items():
+            if key not in doc:
+                return False
+            got = doc[key]
+            if type(got) is not type(value) or got != value:
+                return False
+        return True
+    return doc.get("outcome") == "pass"
+
+
+def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tuple[int, str]:
+    script = trusted_script(root, slug, spec.get("script"))
+    if script is None:
+        return 2, "check-script-refused"
+    pin = spec.get("sha256")
+    if not isinstance(pin, str) or re.fullmatch(r"[0-9a-f]{64}", pin) is None:
+        return 2, "check-script-unpinned"
+    if sha256_file(script) != pin:
+        return 2, "check-script-hash-mismatch"
+    bwrap = bwrap or bwrap_path()
+    if bwrap is None or not sandbox_ok(bwrap):
+        return 2, "sandbox-unavailable"
+    try:
+        timeout = max(1, min(int(spec.get("timeout", 60)), 300))
+    except (TypeError, ValueError):
+        timeout = 60
+    net = "host" if spec.get("net") == "host" else "none"
+    argv = sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", str(script)]
+    try:
+        proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                stdin=subprocess.DEVNULL, env=dict(SAFE_ENV), start_new_session=True,
+                                cwd="/")
+    except OSError:
+        return 127, "check-not-runnable"
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        proc.communicate()
+        return 124, "check-timeout"
+    if proc.returncode != 0:
+        return proc.returncode, f"check-exit-{proc.returncode}"
+    try:
+        doc = json.loads((out or b"").decode("utf-8", "replace"))
+    except json.JSONDecodeError:
+        return 1, "check-output-not-json"
+    if not passes(doc, spec.get("pass")):
+        return 1, "check-outcome-not-pass"
+    return 0, "check-pass"
 
 
 def write_receipt(dest: Path, doc: dict) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.parent / f".receipt.{os.getpid()}.{int(time.time() * 1000)}"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o644)
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        json.dump(doc, handle, indent=2)
-        handle.write("\n")
-    os.replace(tmp, dest)
+    fd, tmp = tempfile.mkstemp(prefix=".receipt.", dir=str(dest.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle, indent=2)
+            handle.write("\n")
+        os.replace(tmp, dest)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def drop_receipt(dest: Path) -> None:
+    try:
+        if dest.is_symlink() or dest.exists():
+            dest.unlink()
+    except OSError:
+        pass
+
+
+def bind_existing(receipt: Path, slug: str, head: str, nonce: str) -> int:
+    try:
+        if receipt.is_symlink() or not stat.S_ISREG(os.lstat(receipt).st_mode):
+            raise ValueError
+        doc = json.loads(receipt.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeError):
+        doc = None
+    if (not isinstance(doc, dict) or doc.get("main_sha") != head or doc.get("slug") != slug
+            or doc.get("run_kind") not in ("pipeline", "gate")):
+        drop_receipt(receipt)
+        sys.stderr.write("main-check-failed: run-on-main-receipt-not-this-land\n")
+        return 1
+    doc["land_nonce"] = nonce
+    write_receipt(receipt, doc)
+    sys.stdout.write(f"main-check-pass {head}\n")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -164,44 +278,52 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", required=True)
     ap.add_argument("--slug", required=True)
     ap.add_argument("--receipt", required=True)
-    ap.add_argument("--expect-sha", default="")
+    ap.add_argument("--expect-sha", required=True)
+    ap.add_argument("--nonce", required=True)
+    ap.add_argument("--bind-existing", action="store_true",
+                    help="Do not run a check: bind the receipt an unchanged run-on-main.sh wrote "
+                         "(its main_sha must be the landed SHA) to --nonce.")
     args = ap.parse_args(argv)
-    root = Path(args.root).resolve()
+    root = Path(os.path.realpath(args.root))
     slug = args.slug
-    if SLUG.fullmatch(slug) is None:
-        sys.stderr.write("main-check-failed: bad-slug\n")
+    receipt = Path(args.receipt)
+    if SLUG.fullmatch(slug) is None or NONCE.fullmatch(args.nonce) is None:
+        sys.stderr.write("main-check-failed: bad-slug-or-nonce\n")
         return 1
     head = _git(root, "rev-parse", "HEAD").stdout.strip()
-    if SHA.fullmatch(head) is None:
-        sys.stderr.write("main-check-failed: no-head\n")
-        return 1
-    if args.expect_sha and head != args.expect_sha:
+    if SHA.fullmatch(head) is None or head != args.expect_sha:
+        drop_receipt(receipt)
         sys.stderr.write("main-check-failed: head-is-not-the-landed-sha\n")
         return 1
     if _git(root, "merge-base", "--is-ancestor", head, "origin/main").returncode != 0:
+        drop_receipt(receipt)
         sys.stderr.write("main-check-failed: head-not-on-origin-main\n")
         return 1
-    found = lookup(root, slug)
-    if found is None:
+    if args.bind_existing:
+        return bind_existing(receipt, slug, head, args.nonce)
+    spec = lookup(root, slug)
+    if spec is None:
+        drop_receipt(receipt)
         sys.stdout.write("needs-main-check\n")
         return 3
-    kind, spec = found
     started = _stamp()
-    code, why = run_check(root, kind, spec)
+    code, why = run_check(root, slug, spec)
     if code != 0:
+        drop_receipt(receipt)
         sys.stderr.write(f"main-check-failed: {why}\n")
         return 1
     finished = _stamp()
-    write_receipt(Path(args.receipt), {
+    write_receipt(receipt, {
         "slug": slug,
         "run_kind": "pipeline",
         "main_sha": head,
-        "run_id": f"{slug}-main-check-{head[:12]}-{finished}",
+        "land_nonce": args.nonce,
+        "run_id": f"{slug}-main-check-{head[:12]}-{args.nonce[:12]}",
         "started": started,
         "finished": finished,
         "outcome": "ok",
-        "tool_version": "main-check-v1",
-        "did": f"integrate_main_check.py ran the {kind} check for {slug} at main {head[:12]}; it passed.",
+        "tool_version": "main-check-v2",
+        "did": f"integrate_main_check.py ran the pinned sandboxed check for {slug} at main {head[:12]}; it passed.",
     })
     sys.stdout.write(f"main-check-pass {head}\n")
     return 0

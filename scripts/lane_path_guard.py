@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import os
+import posixpath
 import re
 import stat
 import subprocess
@@ -40,9 +41,28 @@ SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
 PARK_PREFIXES = ("scripts/", "pfylib/", "bootstrap/", "harness/", "ci/", ".github/", "ops/", "tests/",
                  ".cursor/", ".grok/", ".claude/", "gui/", "pfy/", "tools/", "config/")
 PARK_FILES = frozenset({"Makefile", "install.sh", "pyproject.toml", "pfy", "AGENTS.md", "CLAUDE.md",
-                        "GEMINI.md", ".gitattributes", ".gitmodules", ".gitignore"})
+                        "GEMINI.md", ".gitattributes", ".gitmodules", ".gitignore",
+                        # Main-check registry: it pins scripts/main_checks/<slug>.py by sha256.
+                        "data/main-checks.json"})
 PARK_BASENAMES = frozenset({"SKILL.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".cursorrules",
                             "copilot-instructions.md"})
+
+
+def _canonical(rel: str) -> str | None:
+    """rel when it is already a plain relative path, else None.
+
+    Checked before any prefix or allowlist match, so eval//integrate/..,
+    ./eval/integrate/.., ../x, /abs and backslash forms cannot slip past a
+    startswith() test.
+    """
+    if not rel or "\\" in rel or "\0" in rel or rel.startswith("/"):
+        return None
+    parts = rel.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return None
+    if posixpath.normpath(rel) != rel:
+        return None
+    return rel
 
 
 def _smoke_ok(rel: str, slug: str) -> bool:
@@ -84,6 +104,11 @@ def classify(kind: str, slug: str, changes: list[tuple[str, str, str]]) -> list[
     reasons = []
     globs = allow_globs(kind, slug)
     for status, mode, rel in changes:
+        canon = _canonical(rel)
+        if canon is None:
+            reasons.append(f"{rel}: not a canonical repo path (full gate)")
+            continue
+        rel = canon
         base = rel.rsplit("/", 1)[-1]
         if rel.startswith(PARK_PREFIXES) or rel in PARK_FILES:
             reasons.append(f"{rel}: protected path (full gate)")

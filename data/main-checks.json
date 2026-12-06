@@ -1,12 +1,17 @@
 {
   "schema": "pfy.main-checks.v1",
-  "note": "Main checks run after an integrate land, at the landed main commit, by scripts/integrate_main_check.py. A script path must be outside eval/integrate/ (lane-writable). A slug with no entry here, no eval/integrate/<slug>/run-on-main.sh, and no scripts/i3_probes.py probe is needs-main-check.",
+  "note": "Main checks run after an integrate land, at the landed main commit, by scripts/integrate_main_check.py, in a bwrap sandbox. The script must be scripts/main_checks/<slug>.py and hash to sha256 (lanes cannot change scripts/ or this file). net host keeps the host network for a loopback service. A slug with no entry here and no unchanged eval/integrate/<slug>/run-on-main.sh is needs-main-check.",
   "checks": {
     "arize-phoenix": {
-      "script": "eval/evals/arize-phoenix/probe.py",
+      "script": "scripts/main_checks/arize-phoenix.py",
       "timeout": 60,
-      "pass": {"ok": true, "value": 1},
-      "what": "span_roundtrip: post one deanery span to loopback Phoenix and read it back via the UI query, the REST span list, and pfylib.lane_graph"
+      "pass": {
+        "ok": true,
+        "value": 1
+      },
+      "what": "span_roundtrip: post one deanery span to loopback Phoenix and read it back via the UI query, the REST span list, and pfylib.lane_graph",
+      "sha256": "c895ded2b89844b0899d64fba2dc85a2f4711b675a5141e7ac83979f9909f236",
+      "net": "host"
     }
   }
 }

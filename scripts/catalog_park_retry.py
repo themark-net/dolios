@@ -17,7 +17,8 @@ For each <dir>/<slug>.parked:
        RETRYABLE_PREFIXES prefix such as "receipt run failed")   not-retryable
        retries so far are under --max-retries (default 2)        cap
        now >= parked_at + backoff * 2**retries (default 2 h)     backoff
-       the lane worktree <dir>/wt/<slug>, if any, is clean       dirty-worktree
+       the lane worktree <wt-root>/<slug> (default <dir>/wt), if any,
+       is clean, with no untracked or ignored files, not a link   dirty-worktree
        eval-structural on origin/main's SHA concluded success    main-not-green
   Allowlisted dirt (eval/evals/<slug>/ or eval/integrate/<slug>/ and the
   stage card) is committed first. "dirty worktree after grok" and
@@ -143,7 +144,15 @@ def _retryable(reason: str) -> bool:
     return reason in RETRYABLE or reason in DIRT_RETRY or reason.startswith(RETRYABLE_PREFIXES)
 
 
-def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap: int, backoff_h: float) -> list[str]:
+def _has_untracked_or_ignored(wt: Path) -> bool:
+    """True when the worktree holds anything git does not track (or git fails)."""
+    r = subprocess.run(["git", "-C", str(wt), "status", "--porcelain", "--ignored", "--untracked-files=all"],
+                       capture_output=True, text=True)
+    return r.returncode != 0 or bool(r.stdout.strip())
+
+
+def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap: int, backoff_h: float,
+        wt_roots: dict[str, Path] | None = None) -> list[str]:
     out: list[str] = []
     sha = main_sha(repo)
     green: bool | None = None
@@ -162,7 +171,9 @@ def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap
             parked_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(mtime))
             record(history, (slug, kind, reason or "-", parked_at, str(n), sha or "-"))
             why = ""
-            wt = base / "wt" / slug
+            # The lane keeps its worktree under its own marker root
+            # (<loop wt>/tmp/integrate/wt), not beside the loop-state mirror.
+            wt = (wt_roots or {}).get(kind, base / "wt") / slug
             if not _retryable(reason):
                 why = "not-retryable"
             elif n >= cap:
@@ -187,7 +198,10 @@ def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap
             if why:
                 out.append(f"hold {kind} {slug} {why}")
                 continue
-            if wt.exists():
+            if wt.exists() or wt.is_symlink():
+                if wt.is_symlink() or _has_untracked_or_ignored(wt):
+                    out.append(f"hold {kind} {slug} dirty-worktree")
+                    continue
                 rm = git(repo, "worktree", "remove", str(wt))
                 if rm.returncode != 0:
                     out.append(f"hold {kind} {slug} worktree-remove-failed")
@@ -204,6 +218,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Re-open parked lanes once main is green.")
     parser.add_argument("--repo", required=True)
     parser.add_argument("--dir", action="append", default=[], help="kind=path, e.g. eval=$STATE/eval")
+    parser.add_argument("--wt-root", action="append", default=[],
+                        help="kind=path of the lane worktree root, e.g. integrate=$WT/tmp/integrate/wt")
     parser.add_argument("--history", help="default: park-history.tsv beside the first --dir")
     parser.add_argument("--max-retries", type=int, default=2)
     parser.add_argument("--backoff-hours", type=float, default=2.0)
@@ -219,9 +235,16 @@ def main(argv: list[str] | None = None) -> int:
     if not dirs:
         sys.stderr.write("no --dir\n")
         return 2
+    wt_roots: dict[str, Path] = {}
+    for item in args.wt_root:
+        kind, sep, path = item.partition("=")
+        if not sep or kind not in ("eval", "integrate") or not path:
+            sys.stderr.write(f"bad --wt-root {item!r}\n")
+            return 2
+        wt_roots[kind] = Path(path)
     history = Path(args.history) if args.history else dirs[0][1].parent / "park-history.tsv"
     now = args.now if args.now is not None else time.time()
-    for line in run(Path(args.repo), dirs, history, now, args.max_retries, args.backoff_hours):
+    for line in run(Path(args.repo), dirs, history, now, args.max_retries, args.backoff_hours, wt_roots):
         print(line)
     return 0
 

@@ -7,14 +7,14 @@
 # when integration_stage is I2, the slug is not listed in
 # eval/catalog-queue/exclusions.tsv, and no <slug>.parked file exists.
 # A refusal writes no marker and deletes none. A lost race on the create
-# exits 2. Land with a fast-forward push of the worktree SHA onto origin/main.
-# When origin/main is not an ancestor of that SHA, rebuild on fresh main
-# (never a text merge of data/stages/*.json; the card is re-derived by
-# catalog_apply_verdict) and retry once more after a land failure. Park
-# instead of pushing when a later step fails; "land failed" is mirrored to
-# $PFY_LOOP_STATE/integrate so the loop's park-retry can re-open it.
-# The lane's own receipt never lands. After the land, run-on-main.sh or
-# scripts/integrate_main_check.py writes the receipt at the landed SHA.
+# exits 2. Every land attempt rebuilds on fresh origin/main (never a text
+# merge of data/stages/*.json; the card is always main's card re-derived by
+# catalog_apply_verdict, bound to this land) and fast-forwards; one more
+# retry after a land failure. Park instead of pushing when a later step
+# fails; "land failed" is mirrored to $PFY_LOOP_STATE/integrate so the
+# loop's park-retry can re-open it. No receipt rides the land commit. After
+# the land, an unchanged run-on-main.sh or scripts/integrate_main_check.py
+# (pinned, sandboxed) writes the receipt bound to the landed SHA + a nonce.
 #
 #   scripts/integrate_lane.sh --slug <slug> [--root DIR] [--date MMDD] [--ticket FILE]
 #   scripts/integrate_lane.sh --dry-run --slug <slug> [--root DIR]
@@ -152,6 +152,32 @@ PROGRESS="$MARK_DIR/progress.md"
 WT="$MARK_DIR/wt/${SLUG}"
 BRANCH="bot/integrate-${SLUG}-${DATE}"
 
+# Remove a leftover lane worktree only when it is provably ours and empty of
+# anything not in git: WT is not a link, its realpath is $MARK_DIR/wt/<slug>,
+# git lists exactly that path as a worktree, its branch is
+# bot/integrate-<slug>-<MMDD>, and status (untracked and ignored too) is
+# empty. Anything else is left alone and the lane parks on it.
+remove_stale_wt() {
+  [ -e "$WT" ] || return 0
+  [ ! -L "$WT" ] || return 1
+  local real want listed br
+  real=$(realpath -e -- "$WT" 2>/dev/null) || return 1
+  want="$(realpath -e -- "$MARK_DIR/wt" 2>/dev/null)/${SLUG}" || return 1
+  [ "$real" = "$want" ] || return 1
+  listed=$(lane_git -C "$ROOT" worktree list --porcelain 2>/dev/null | awk -v w="worktree $real" '$0==w{f=1;next} f&&/^branch /{print $2; exit} /^$/{f=0}')
+  [ -n "$listed" ] || return 1
+  br=${listed#refs/heads/}
+  [[ "$br" =~ ^bot/integrate-${SLUG//./\\.}-[0-9]{4}$ ]] || return 1
+  [ -z "$(lane_git -C "$real" status --porcelain --ignored --untracked-files=all 2>/dev/null || printf dirty)" ] || return 1
+  lane_git -C "$ROOT" worktree remove "$real" >/dev/null 2>&1 || return 1
+  printf '%s\n' "$br"
+}
+
+# Loop state mirrors go through state_write.py (no-follow temp + rename).
+state_write() {
+  python3 "$SCRIPT_DIR/state_write.py" "$1" "$2" 2>/dev/null
+}
+
 # Loop retry handshake. The loop runs this lane with --root at its own
 # worktree, so the lane's markers live under $ROOT/tmp/integrate while
 # catalog_park_retry.py reads $PFY_LOOP_STATE/integrate. A "land failed" park
@@ -164,9 +190,7 @@ if [ -n "${PFY_LOOP_STATE:-}" ] && [ -f "$PARKED" ] && [ -f "$MARKER" ]; then
   if [ -n "$retry_n" ] && [ ! -e "$loop_park" ] && [ ! -e "$PARKED.$retry_n" ]; then
     mv "$PARKED" "$PARKED.$retry_n"
     rm -f "$MARKER"
-    if [ -d "$WT" ] && [ -z "$(lane_git -C "$WT" status --porcelain 2>/dev/null)" ]; then
-      lane_git -C "$ROOT" worktree remove "$WT" >/dev/null 2>&1 || true
-    fi
+    remove_stale_wt >/dev/null || true
   fi
 fi
 
@@ -246,7 +270,7 @@ park_exit() {
   # Mirror a land failure where catalog_park_retry.py looks, so the loop's
   # capped, backed-off retry can re-open it (it never saw lane-root parks).
   if [ "$reason" = "land failed" ] && [ -n "${PFY_LOOP_STATE:-}" ]; then
-    mkdir -p "$PFY_LOOP_STATE/integrate" && printf '%s\n' "$reason" > "$PFY_LOOP_STATE/integrate/${SLUG}.parked" || true
+    state_write "$PFY_LOOP_STATE/integrate/${SLUG}.parked" "$reason" || true
   fi
   progress "$SLUG parked: $reason"
   printf '%s\n' "parked: $reason" >&2
@@ -276,15 +300,21 @@ if [ ! -f "$ticket" ]; then
 fi
 
 run_checked git -C "$ROOT" fetch origin >&2 || park_exit "git fetch failed"
+# Main before this lane: run-on-main.sh runs only if it is byte-identical to
+# this copy. LAND_NONCE binds the main-check receipt to this land.
+PRE_MAIN=$(lane_git_checked -C "$ROOT" rev-parse origin/main) || park_exit "git fetch failed"
+LAND_NONCE=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+BOUND_SHA=none
 mkdir -p "$MARK_DIR/wt"
 if [ -e "$WT" ]; then
   head=$(lane_git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
-  if [ "$head" != "$BRANCH" ] && [ -n "$head" ] && [ -z "$(lane_git -C "$WT" status --porcelain 2>/dev/null || printf dirty)" ]; then
+  if [ "$head" != "$BRANCH" ]; then
     # A retry on a later day has a new date-suffixed branch. A clean leftover
     # worktree from the old branch is removed; its branch ref (and commits)
-    # stay. A dirty one still parks.
-    if run_checked git -C "$ROOT" worktree remove "$WT" >&2; then
-      progress "$SLUG removed clean stale worktree for $head (branch kept)"
+    # stay. Dirt, untracked or ignored files, a link, or a path git does not
+    # list as ours: left alone, and the lane parks below.
+    if old=$(remove_stale_wt); then
+      progress "$SLUG removed clean stale worktree for $old (branch kept)"
     fi
   fi
 fi
@@ -520,19 +550,16 @@ PY
   done <<< "$changed"
 }
 
-# The lane never authors its own main-run receipt. Whatever the agent wrote
-# at eval/integrate/<slug>/receipt.json (card-only, or a self-made
-# "pipeline" one) is dropped here; after the land, run-on-main.sh or the
-# registry main check writes it at the landed commit.
+# The land commit carries no receipt. Whatever is at
+# eval/integrate/<slug>/receipt.json (the agent's own, or an older main-run
+# one already on main) is removed here; after the land, run-on-main.sh or the
+# registry main check writes this land's receipt, bound to the landed SHA and
+# LAND_NONCE. A failed or missing check therefore leaves no receipt on main.
 lane_receipt="eval/integrate/${SLUG}/receipt.json"
-if [ -n "$(lane_git -C "$WT" diff --name-only origin/main...HEAD -- "$lane_receipt" 2>/dev/null)" ]; then
-  if lane_git -C "$WT" cat-file -e "origin/main:$lane_receipt" 2>/dev/null; then
-    run_checked git -C "$WT" checkout -q origin/main -- "$lane_receipt" >&2 || park_exit "receipt drop failed"
-  else
-    run_checked git -C "$WT" rm -q -- "$lane_receipt" >&2 || park_exit "receipt drop failed"
-  fi
-  run_checked git -C "$WT" commit -q -m "lane: drop the lane-written receipt; the main check writes it" >&2 || park_exit "receipt drop failed"
-  progress "$SLUG dropped lane-written receipt"
+if lane_git -C "$WT" cat-file -e "HEAD:$lane_receipt" 2>/dev/null; then
+  run_checked git -C "$WT" rm -q -- "$lane_receipt" >&2 || park_exit "receipt drop failed"
+  run_checked git -C "$WT" commit -q -m "lane: drop the receipt; the main check writes this land's" >&2 || park_exit "receipt drop failed"
+  progress "$SLUG dropped receipt before land"
 fi
 
 sanity || park_exit "sanity failed"
@@ -596,7 +623,7 @@ reapply_card() {
   # A refusal still writes its ledger row on main's card. Either way the card
   # is main's card plus at most one structural change.
   python3 "$SCRIPT_DIR/catalog_apply_verdict.py" --root "$WT" --card "$card" --verdict "$verdict" \
-    >>"$MARK_DIR/${SLUG}.reapply" 2>&1 || true
+    --bind-land "${BOUND_SHA}:${LAND_NONCE}" >>"$MARK_DIR/${SLUG}.reapply" 2>&1 || true
 }
 
 rebuild_on_main() {
@@ -625,12 +652,21 @@ rebuild_on_main() {
   fi
 }
 
+# One code path whether or not main moved: every attempt rebuilds from
+# origin/main, so the landed card is always main's card plus apply (bound to
+# this land), never the lane's card text. A lane that edits its own card to
+# I3 with main unmoved lands main's card plus a refused-I3 ledger row.
 land() {
-  local sha attempt
-  sha=$(lane_git_checked -C "$WT" rev-parse HEAD)
+  local lane_sha sha attempt
+  lane_sha=$(lane_git_checked -C "$WT" rev-parse HEAD)
   attempt=1
   while [ "$attempt" -le 3 ]; do
     run_checked git -C "$ROOT" fetch origin >&2 || return 1
+    if ! lane_git -C "$ROOT" merge-base --is-ancestor origin/main "$lane_sha"; then
+      progress "$SLUG rebase attempt $attempt (rebuild on fresh main)"
+    fi
+    rebuild_on_main "$lane_sha" || return 1
+    sha=$(lane_git_checked -C "$WT" rev-parse HEAD)
     # Re-check the allowlist on the exact commit that would land.
     path_guard || return 1
     if lane_git_checked -C "$ROOT" merge-base --is-ancestor origin/main "$sha"; then
@@ -639,9 +675,7 @@ land() {
         return 0
       fi
     fi
-    progress "$SLUG rebase attempt $attempt (rebuild on fresh main)"
-    rebuild_on_main "$sha" || return 1
-    sha=$(lane_git_checked -C "$WT" rev-parse HEAD)
+    progress "$SLUG land attempt $attempt lost the race (rebuild on fresh main)"
     attempt=$((attempt + 1))
   done
   return 1
@@ -659,47 +693,66 @@ land_or_retry() {
 
 sha=$(land_or_retry) || park_exit "land failed"
 
-# After the fast-forward, run a slug receipt script when one exists. A JSON
-# receipt the lane already wrote is enough: apply links it and writes the
-# stage, then the driver commits and pushes those before LANDED so the next
-# loop worktree reset does not drop them.
-receipt_script="$WT/eval/integrate/${SLUG}/run-on-main.sh"
+# After the land, a trusted check writes this land's receipt at the landed
+# SHA. eval/integrate/<slug>/run-on-main.sh runs (in the cage) only when it
+# is byte-identical to the copy on main before this lane; a lane-added or
+# lane-changed one is ignored. Its receipt must name the landed SHA and is
+# then bound to LAND_NONCE. Otherwise the registry check
+# (scripts/integrate_main_check.py: pinned scripts/main_checks/<slug>.py, in
+# a bwrap sandbox) runs. A pass sets BOUND_SHA; anything else removes the
+# receipt, flags needs-main-check or main-check-failed (the tick re-runs it
+# with a 24h backoff), and the card stays where main has it.
+ros_rel="eval/integrate/${SLUG}/run-on-main.sh"
+receipt_script="$WT/$ros_rel"
 receipt_path="$WT/eval/integrate/${SLUG}/receipt.json"
-if [ -f "$receipt_script" ]; then
+rm -f -- "$receipt_path"
+ros_trusted=0
+if [ -e "$receipt_script" ] || [ -L "$receipt_script" ]; then
+  ros_pre=$(lane_git -C "$WT" rev-parse -q --verify "${PRE_MAIN}:${ros_rel}" 2>/dev/null || true)
+  ros_now=$(lane_git -C "$WT" rev-parse -q --verify "${sha}:${ros_rel}" 2>/dev/null || true)
+  if [ -n "$ros_pre" ] && [ "$ros_pre" = "$ros_now" ] && [ -f "$receipt_script" ] && [ ! -L "$receipt_script" ]; then
+    ros_trusted=1
+  else
+    progress "$SLUG run-on-main.sh is new or changed by this lane; not run"
+  fi
+fi
+mc_rc=0
+mc_out=""
+if [ "$ros_trusted" -eq 1 ]; then
   run_checked git -C "$WT" fetch origin >&2 || progress "$SLUG receipt fetch failed"
   if python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$WT" -- bash "$receipt_script" "$receipt_path"; then
     progress "$SLUG receipt wrote"
+    mc_out=$(python3 "$SCRIPT_DIR/integrate_main_check.py" --bind-existing --root "$WT" --slug "$SLUG" \
+      --receipt "$receipt_path" --expect-sha "$sha" --nonce "$LAND_NONCE" 2>&1) || mc_rc=$?
   else
-    progress "$SLUG receipt refused"
+    mc_rc=1
+    mc_out="main-check-failed: run-on-main-refused"
+    rm -f -- "$receipt_path"
   fi
 else
-  # No slug script: run the registry check (data/main-checks.json, then
-  # scripts/i3_probes.py) at the exact landed commit. It writes a pipeline
-  # receipt only on a pass. A missing check is flagged, never faked; a failed
-  # check is recorded once and the card stays where it is (no tight retry).
-  mc_rc=0
   mc_out=$(python3 "$SCRIPT_DIR/integrate_main_check.py" --root "$WT" --slug "$SLUG" \
-    --receipt "$receipt_path" --expect-sha "$sha" 2>&1) || mc_rc=$?
-  mc_line=$(printf '%s\n' "$mc_out" | tail -n 1)
-  rm -f "$MARK_DIR/${SLUG}.needs-main-check" "$MARK_DIR/${SLUG}.main-check-failed"
-  case "$mc_rc" in
-    0) progress "$SLUG main check ok at $sha" ;;
-    3) mc_flag="needs-main-check" ;;
-    *) mc_flag="main-check-failed" ;;
-  esac
-  if [ "$mc_rc" -ne 0 ]; then
-    progress "$SLUG $mc_flag: $mc_line"
-    printf '%s %s\n' "$sha" "$mc_line" > "$MARK_DIR/${SLUG}.${mc_flag}"
-    if [ -n "${PFY_LOOP_STATE:-}" ]; then
-      mkdir -p "$PFY_LOOP_STATE/integrate" && printf '%s %s\n' "$sha" "$mc_line" > "$PFY_LOOP_STATE/integrate/${SLUG}.${mc_flag}" || true
-    fi
+    --receipt "$receipt_path" --expect-sha "$sha" --nonce "$LAND_NONCE" 2>&1) || mc_rc=$?
+fi
+mc_line=$(printf '%s\n' "$mc_out" | tail -n 1)
+rm -f "$MARK_DIR/${SLUG}.needs-main-check" "$MARK_DIR/${SLUG}.main-check-failed"
+if [ "$mc_rc" -eq 0 ]; then
+  BOUND_SHA=$sha
+  progress "$SLUG main check ok at $sha"
+else
+  if [ "$mc_rc" -eq 3 ]; then mc_flag="needs-main-check"; else mc_flag="main-check-failed"; fi
+  rm -f -- "$receipt_path"
+  progress "$SLUG $mc_flag: $mc_line"
+  printf '%s %s\n' "$sha" "$mc_line" > "$MARK_DIR/${SLUG}.${mc_flag}"
+  if [ -n "${PFY_LOOP_STATE:-}" ]; then
+    state_write "$PFY_LOOP_STATE/integrate/${SLUG}.${mc_flag}" "$sha $mc_line" || true
   fi
 fi
 verdict="$WT/eval/integrate/${SLUG}/VERDICT.json"
 card="$WT/data/stages/${SLUG}.json"
-if [ -f "$verdict" ] && [ -f "$card" ] && { [ -f "$receipt_path" ] || [ -f "$receipt_script" ]; }; then
+if [ "$mc_rc" -eq 0 ] && [ -f "$verdict" ] && [ -f "$card" ] && [ -f "$receipt_path" ]; then
   apply_log="$MARK_DIR/${SLUG}.apply"
-  if python3 "$SCRIPT_DIR/catalog_apply_verdict.py" --root "$WT" --card "$card" --verdict "$verdict" >"$apply_log" 2>&1; then
+  if python3 "$SCRIPT_DIR/catalog_apply_verdict.py" --root "$WT" --card "$card" --verdict "$verdict" \
+      --bind-land "${BOUND_SHA}:${LAND_NONCE}" >"$apply_log" 2>&1; then
     progress "$SLUG apply ok"
     # Commit the receipt, the receipt: item, and the stage write only when
     # apply succeeded. A refusal leaves that dirt in the worktree.
@@ -718,8 +771,7 @@ fi
 printf '%s\n' "$sha" > "$LANDED"
 printf '%s\n' "$sha" > "$DONE"
 if [ -n "${PFY_LOOP_STATE:-}" ]; then
-  mkdir -p "$PFY_LOOP_STATE/integrate"
-  printf '%s\n' "$sha" > "$PFY_LOOP_STATE/integrate/LANDED_${SLUG}"
+  state_write "$PFY_LOOP_STATE/integrate/LANDED_${SLUG}" "$sha" || progress "$SLUG LANDED mirror refused"
 fi
 progress "$SLUG landed $sha"
 printf '%s\n' "landed $SLUG $sha"

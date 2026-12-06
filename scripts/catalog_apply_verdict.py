@@ -356,6 +356,22 @@ def _sha_on_origin_main(repo: Path, sha: str) -> str | None:
     return "git-unavailable"
 
 
+# Set by --bind-land SHA:NONCE (integrate lane). Then a receipt counts only
+# when its main_sha and land_nonce are this land's, so an older receipt on
+# main cannot stand in for a check that failed or never ran. Kept in the
+# process env too: promotion_rules imports this module under another name.
+# It can only make a receipt stricter, never looser.
+_BIND_ENV = "PFY_APPLY_BIND_LAND"
+
+
+def _land_bind() -> tuple[str, str] | None:
+    raw = os.environ.get(_BIND_ENV, "")
+    if not raw:
+        return None
+    sha, _sep, nonce = raw.partition(":")
+    return sha, nonce
+
+
 def _one_receipt(card: dict, repo: Path, rel: str, slug: str) -> str | None:
     """None when this receipt file is a valid main-run receipt."""
     rel = rel.replace("\\", "/").strip()
@@ -388,6 +404,10 @@ def _one_receipt(card: dict, repo: Path, rel: str, slug: str) -> str | None:
         return "receipt-malformed"
     if _SHA.fullmatch(data["main_sha"]) is None:
         return "receipt-malformed"
+    bind = _land_bind()
+    if bind is not None:
+        if data.get("main_sha") != bind[0] or data.get("land_nonce") != bind[1]:
+            return "receipt-not-this-land"
     return _sha_on_origin_main(repo, data["main_sha"])
 
 
@@ -1034,8 +1054,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default="", help="Repo root for --scan. Default: this repo.")
     parser.add_argument("--report", default="", help="Mismatch report path. Default: eval/catalog-verdicts/CEILING-MISMATCHES.md under --root.")
     parser.add_argument("--retry-refused", action="store_true", help="Re-apply rule-refused cards once main is green. Prints promote, refuse, or hold per card.")
+    parser.add_argument("--bind-land", default="", metavar="SHA:NONCE",
+                        help="Integrate lane: a receipt counts only with this main_sha and land_nonce. SHA may be 'none'.")
     args = parser.parse_args(argv)
     try:
+        if args.bind_land:
+            sha, sep, nonce = args.bind_land.partition(":")
+            if not sep or not nonce or not (sha == "none" or _SHA.fullmatch(sha)):
+                raise Refuse("bad --bind-land: want SHA:NONCE")
+            os.environ[_BIND_ENV] = f"{sha}:{nonce}"
         if args.retry_refused:
             root = _abs(args.root) if args.root else ROOT
             for line in retry_refused(root):

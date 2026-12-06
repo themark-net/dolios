@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Tick re-run of flagged integrate main checks (needs-main-check, main-check-failed).
+
+  integrate_main_recheck.py --repo WT --state STATE/integrate [--cap 3] [--backoff-hours 24] [--now EPOCH]
+
+For each <slug>.needs-main-check or <slug>.main-check-failed in STATE: hold
+while now < last try + backoff; past --cap tries, print one ALERT and stop
+retrying. Otherwise run scripts/integrate_main_check.py at the tick
+worktree's HEAD (it must be on origin/main) with a fresh nonce. A pass
+writes eval/integrate/<slug>/receipt.json there, clears the flags, and
+prints "main-check-pass <slug> <sha>" (the tick's LANDED apply and
+commit_generated pick the receipt up). A fail rewrites the flag and prints
+an ALERT line, which the tick puts in its journal and status.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import secrets
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from state_write import safe_write  # noqa: E402
+
+FLAGS = ("needs-main-check", "main-check-failed")
+SLUG = re.compile(r"[a-z0-9][a-z0-9._-]{0,80}")
+
+
+def _read_int(path: Path) -> int:
+    try:
+        return max(0, int(path.read_text(encoding="utf-8").split()[0]))
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def run(repo: Path, state: Path, now: float, cap: int, backoff_h: float) -> list[str]:
+    out: list[str] = []
+    if not state.is_dir():
+        return out
+    slugs = sorted({p.name.rsplit(".", 1)[0] for flag in FLAGS for p in state.glob(f"*.{flag}")
+                    if not p.is_symlink()})
+    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+    for slug in slugs:
+        if SLUG.fullmatch(slug) is None:
+            continue
+        tries_path = state / f"{slug}.main-check-tries"
+        last_path = state / f"{slug}.main-check-last"
+        capped = state / f"{slug}.main-check-capped"
+        tries = _read_int(tries_path)
+        last = _read_int(last_path)
+        flag = next(f for f in FLAGS if (state / f"{slug}.{f}").is_file())
+        if tries >= cap:
+            if not capped.exists():
+                safe_write(capped, f"{int(now)}\n")
+                out.append(f"ALERT main-check {slug} {flag}: gave up after {tries} tries; needs Mark")
+            else:
+                out.append(f"hold main-check {slug} cap")
+            continue
+        if last and now < last + backoff_h * 3600:
+            out.append(f"hold main-check {slug} backoff")
+            continue
+        tries += 1
+        safe_write(tries_path, f"{tries}\n")
+        safe_write(last_path, f"{int(now)}\n")
+        receipt = repo / "eval" / "integrate" / slug / "receipt.json"
+        proc = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve().parent / "integrate_main_check.py"),
+             "--root", str(repo), "--slug", slug, "--receipt", str(receipt),
+             "--expect-sha", head or "none", "--nonce", secrets.token_hex(16)],
+            capture_output=True, text=True, timeout=600)
+        line = ((proc.stdout or "") + (proc.stderr or "")).strip().splitlines()
+        why = line[-1] if line else f"exit-{proc.returncode}"
+        if proc.returncode == 0:
+            for f in FLAGS:
+                (state / f"{slug}.{f}").unlink(missing_ok=True)
+            for p in (tries_path, last_path, capped):
+                p.unlink(missing_ok=True)
+            out.append(f"main-check-pass {slug} {head}")
+            continue
+        new_flag = "needs-main-check" if proc.returncode == 3 else "main-check-failed"
+        for f in FLAGS:
+            if f != new_flag:
+                (state / f"{slug}.{f}").unlink(missing_ok=True)
+        safe_write(state / f"{slug}.{new_flag}", f"{head} {why}\n")
+        out.append(f"ALERT main-check {slug} {new_flag} try {tries}/{cap}: {why}")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--state", required=True)
+    ap.add_argument("--cap", type=int, default=3)
+    ap.add_argument("--backoff-hours", type=float, default=24.0)
+    ap.add_argument("--now", type=float)
+    args = ap.parse_args(argv)
+    now = args.now if args.now is not None else time.time()
+    for line in run(Path(os.path.realpath(args.repo)), Path(args.state), now, args.cap, args.backoff_hours):
+        print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

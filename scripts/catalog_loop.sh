@@ -495,6 +495,24 @@ apply_verdict() {
   fi
 }
 
+# Re-run flagged integrate main checks (needs-main-check, main-check-failed)
+# at this tick's main: 24h backoff, cap 3, an ALERT line per failure and at
+# the cap. A pass writes the bound receipt here; the LANDED apply below and
+# commit_generated pick it up.
+main_check_lines=()
+if [ "$DRY" -eq 0 ] && [ -d "$STATE/integrate" ]; then
+  if mc_recheck_out=$(python3 scripts/integrate_main_recheck.py --repo "$PWD" --state "$STATE/integrate"); then
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      main_check_lines+=("$line")
+      printf '%s\n' "$line" >&2
+    done <<< "$mc_recheck_out"
+  else
+    main_check_lines+=("ALERT main-check recheck failed")
+    printf '%s\n' "ALERT main-check recheck failed" >&2
+  fi
+fi
+
 shopt -s nullglob
 for base in "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT"; do
   [ -d "$base" ] || continue
@@ -546,6 +564,7 @@ retry_lines=()
 if [ "$DRY" -eq 0 ]; then
   if retry_out=$(python3 scripts/catalog_park_retry.py --repo "$PWD" \
       --dir eval="$STATE/eval" --dir integrate="$STATE/integrate" \
+      --wt-root integrate="$WT/tmp/integrate/wt" \
       --history "$STATE/park-history.tsv"); then
     while IFS= read -r line; do
       [ -n "$line" ] && retry_lines+=("$line")
@@ -555,6 +574,7 @@ if [ "$DRY" -eq 0 ]; then
     printf '%s\n' "park-retry failed" >&2
   fi
 fi
+retry_lines+=("${main_check_lines[@]+"${main_check_lines[@]}"}")
 if [ "${#retry_lines[@]}" -gt 0 ]; then
   PFY_PARK_RETRY=$(json_list "${retry_lines[@]}")
   export PFY_PARK_RETRY
@@ -670,6 +690,13 @@ path_allowed() {
     data/stages/*.json)
       case "$1" in
         data/stages/*/*) return 1 ;;
+      esac
+      return 0
+      ;;
+    eval/integrate/*/receipt.json)
+      # Written only by the tick's main-check re-run (integrate_main_recheck.py).
+      case "$1" in
+        eval/integrate/*/*/*) return 1 ;;
       esac
       return 0
       ;;
