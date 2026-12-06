@@ -147,3 +147,46 @@ Left:
 - Leave `ops/systemd/catalog-i3-recheck.timer` uninstalled.
 - A host with no container named `litellm` flags that row as an outage until `PFY_LITELLM_CONTAINER` and `PFY_LITELLM_URL` name the already-running gateway. That flag does not demote.
 - This worktree does not push.
+
+## Handoff (2026-12-06)
+
+Landed on main by fast-forward from `bot/loop-i1-path`: `9dbcfdedf3f6a1645188e0549a5fff183b91386a` (main was `55fdc72f`; no rebase, no force). Both T3 verdicts passed at that SHA: Reviewer 01:56 AM PT, Tester 02:03 AM PT. Full pregate PASS (7 pass, 1 skip), G0 run 47632208705 green.
+
+State at land:
+
+- The loop service has no `PFY_LOOP_REF` pin. Each hourly tick runs `git fetch`, then `loop_worktree.sh` resets its detached worktree to `origin/main`. The new code runs on the first tick after land. No sync step to run by hand.
+- Recheck, cage check and cage auto-recover are on by default. Opt-outs: `PFY_I3_RECHECK=0`, `PFY_CAGE_CHECK=0`, `PFY_CAGE_AUTO_RECOVER=0` (also `false`, `no`, `off`).
+- `ops/systemd/catalog-i3-recheck.timer` stays uninstalled. The tick owns the schedule.
+- Live recheck counts and the arize-phoenix proof status are in the next section.
+
+Mutation evidence (each guard broken alone, named test fails; Reviewer got 17/26 and Tester 12/14 on their own sets):
+
+| Guard | Mutation | Failing test |
+| --- | --- | --- |
+| allowlist refusal | `command_refusal` returns None | `test_mutating_row_is_refused_and_not_executed` |
+| 2-strike demote | `STRIKE_LIMIT = 1` | `test_same_week_recovery_promotes_without_force` |
+| outage is not a strike | timeout classed as definite | `test_outage_does_not_count_as_a_strike` |
+| 24h backoff | `BACKOFF_S = 0` | `test_fail_demotes_pass_repromotes_and_a_missing_receipt_is_flagged` |
+| process-group kill | plain kill, no group | `test_timeout_kills_the_child_process_group` |
+| docker rows are cage rows | `row_is_cage` returns False | `test_real_registry_is_allowlisted_and_docker_rows_are_cage` |
+| demoted-by-recheck skip | check disabled | `test_demoted_by_recheck_launches_no_integrate_lane` |
+| stamp checked before start | start even when stamp blocks | `test_stamp_fails_closed_for_future_window_stat_and_directory` |
+| stamp: future / 6h window / stat error | each reverted | same stamp test |
+| cage_health crash is cage-down | nonzero not fail-closed | `test_cage_health_crash_fails_closed_and_blocks_cage_lanes` |
+| `PFY_CAGE_CHECK=0` skips docker | `check_off` false | `test_cage_check_off_does_not_call_docker` |
+| receipt `outcome: fail` | check removed | `test_refusals_keep_bytes_and_valid_receipt_can_reach_i3` |
+| smoke slug boundary | any suffix matches | `test_smoke_glob_stops_at_the_slug_boundary` |
+| test_select basename | probe.py / run-on-main.sh generic | `test_edited_probe_py_selects_the_same_modules_main_would` |
+
+## Follow-ups for the next batch
+
+From the T3 reviews at `9dbcfded`. None blocks the land.
+
+1. Mass-failure circuit breaker: when many I3 rows fail with a definite cause at once (binary missing, wrong PATH or HOME), treat the run as an outage and demote nothing. Two forced runs on a host without the tools demoted 11 of 20.
+2. A forced run (`--force`, `PFY_I3_RECHECK_FORCE=1`) must not count as a second strike inside 24h.
+3. `docker exec` allowlist: read-only commands only. No `sh -c`, `--privileged`, `-u root`, `rm`, `touch`, `tee`, pip. Fix before any registry row calls `docker exec` directly.
+4. Smoke suffix: require the whole suffix after the slug to be digits (`smoke_foo_2bar.py` must not match slug `foo`; `lane_path_guard.py` checks only the first character).
+5. Test that a pass resets the strike count (branch test; only the Tester's probes catch it now).
+6. Test that kills removing the docker-derived cage-row rule.
+7. Carried: `commit_allowlist` handling of `-z`, file modes and park renames; typed-evidence tests for `..`, absolute and out-of-prefix roots; a `bad receipt:` must not be replaced by an on-disk file; integrate must skip when a live eval pid exists; an excluded slug never clamps; the cage proxy egress exec to example.com runs every tick.
+8. Outside this repo: reattach `agent-cage-proxy` to `agent-cage_external` (`docker network connect agent-cage_external agent-cage-proxy`). It needs Mark's go.
