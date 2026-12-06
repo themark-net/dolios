@@ -300,6 +300,11 @@ class TrustedScriptGuardTest(unittest.TestCase):
                     pass
             if any(os.path.exists(os.path.join(REAL_HOME, n)) for n in (".ssh", ".config", ".bashrc", ".gitconfig")):
                 bad.append("home")
+            try:
+                pathlib.Path("/var/tmp", "pfy-sbx-probe-" + str(os.getpid())).write_text("x")
+                bad.append("rw:/var/tmp")
+            except OSError:
+                pass
             pathlib.Path(os.environ["HOME"], "ok").write_text("tmp is writable")
             print(json.dumps({"outcome": "pass" if not bad else "fail", "bad": bad}))
         """)
@@ -339,6 +344,25 @@ class TrustedScriptGuardTest(unittest.TestCase):
             self.assertLess(time.monotonic() - t0, 15)
 
 
+class RunnerDropsReceiptTest(unittest.TestCase):
+    def test_a_failed_check_removes_the_receipt_at_the_path(self):
+        """B2 at the runner: a failing (or unrunnable) check never leaves a receipt behind."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare = _to_i2(td)
+            (td / "cache").mkdir()
+            (td / "cache" / "gate").write_text("fail\n")
+            head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+            out = clone / RECEIPT
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text('{"run_kind": "pipeline"}\n')
+            r = subprocess.run(["python3", str(REPO / "scripts" / "integrate_main_check.py"), "--root", str(clone),
+                                "--slug", SLUG, "--receipt", str(out), "--expect-sha", head, "--nonce", "ef" * 16],
+                               capture_output=True, text=True, env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache")))
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertFalse(out.exists(), "a stale receipt survived a failed check")
+
+
 class BindExistingTest(unittest.TestCase):
     def test_run_on_main_receipt_must_name_the_landed_sha(self):
         mod = _imc()
@@ -366,6 +390,10 @@ class LaneGuardCanonicalTest(unittest.TestCase):
                         "scripts/main_checks/s.py", "scripts/integrate_main_check.py"):
                 self.assertTrue(g.classify(kind, "s", [("M", "100644", rel)]), (kind, rel))
         self.assertEqual(g.classify("integrate", "s", [("M", "100644", "eval/integrate/s/a")]), [])
+        # Protected on their own, not only because no allowlist covers them today.
+        for rel in ("data/main-checks.json", "scripts/main_checks/s.py", "scripts/integrate_main_check.py"):
+            for kind in ("eval", "integrate", "supersede"):
+                self.assertIn("protected path", g.classify(kind, "s", [("M", "100644", rel)])[0], (kind, rel))
 
 
 class ReceiptBindingTest(unittest.TestCase):
