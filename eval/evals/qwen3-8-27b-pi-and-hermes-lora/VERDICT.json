@@ -1,0 +1,192 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 1,
+  "stage0_legs_present": 1,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-06",
+  "source_url": "https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted",
+  "prefetch": {
+    "fetched": false,
+    "reason": "git host not allowed (huggingface.co); only github.com, gitlab.com, codeberg.org"
+  },
+  "tree": null,
+  "pin": "e2cfb6e6300c344aa9d5dca5201fd0a90ec114d7",
+  "pin_matches": {
+    "card": true,
+    "entry": true,
+    "smoke_212": true
+  },
+  "sibling_pins_on_card": {
+    "hermes": "bcf89b300f81f89715fe357e4e2f7bafee32a043",
+    "pi_gguf": "8d558df5eca20528aa20bba007308b23ab9eb873",
+    "on_card": false,
+    "in_smoke_212": false,
+    "live_check": false
+  },
+  "license": "Apache-2.0",
+  "license_file_seen": false,
+  "installed": false,
+  "installers_invoked": false,
+  "live_smoke_invoked": false,
+  "download_bytes": 0,
+  "weight_files_named": 0,
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "claimed_receipt_present": false,
+  "claimed_receipt": "pipelines/smoke/qwen38pi/latest.json",
+  "stage0_legs": {
+    "license_open": "pass",
+    "quickstart_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "fail"
+  },
+  "value_legs_passed": 0,
+  "modularity_legs": {
+    "local_code_needed": "fail",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "measured": {
+    "stage0_legs_present": 1,
+    "harness_stub_tests_ran": 7,
+    "harness_stub_tests_passed": 7,
+    "harness_stub_tests_failed": 0,
+    "harness_stub_tests_seconds": 8.379,
+    "adapter_exercised": false,
+    "network_used": false
+  },
+  "measured_files": [
+    "path:data/stages/qwen3-8-27b-pi-and-hermes-lora.json",
+    "path:sources/entries/212-qwen3.8-27b-pi-hermes-lora.md",
+    "path:eval/catalog-fit/qwen3-8-27b-pi-and-hermes-lora.json",
+    "path:examples/x-intake-local/smoke_212.py",
+    "path:tests/test_x_intake_smoke_212.py"
+  ],
+  "file_sha256": {
+    "path:data/stages/qwen3-8-27b-pi-and-hermes-lora.json": "49a54515576a4a331c55b3b116f45cabff088bfc2c7123758233e5dd6e4c6c60",
+    "path:sources/entries/212-qwen3.8-27b-pi-hermes-lora.md": "283f994146136c3c98015f45aed0e7f1ffa7715cfe831dcffc548a3333bd16c9",
+    "path:eval/catalog-fit/qwen3-8-27b-pi-and-hermes-lora.json": "415a1e1e5bad1350c8da499f8d67dd0f6aa19a2a37b2359656d18239f77f0c46",
+    "path:examples/x-intake-local/smoke_212.py": "ba04190b5fc6bf7090372cfe52fac25a703ae9bb8b9cb9fb256c17a6a35c9b5a",
+    "path:tests/test_x_intake_smoke_212.py": "19f72e9514bfaf50bdcad2828b3b401b3ee3ed9e6e8df688bf6fddaa889333f8"
+  },
+  "file_bytes": {
+    "path:data/stages/qwen3-8-27b-pi-and-hermes-lora.json": 1963,
+    "path:sources/entries/212-qwen3.8-27b-pi-hermes-lora.md": 4315,
+    "path:eval/catalog-fit/qwen3-8-27b-pi-and-hermes-lora.json": 595,
+    "path:examples/x-intake-local/smoke_212.py": 5016,
+    "path:tests/test_x_intake_smoke_212.py": 4236
+  },
+  "risk": {
+    "risk_track": "none",
+    "hard_stops": [],
+    "blocks": [],
+    "size_claim": "The entry states the Q8_0 base is about 29 GB. That phrase is not in the card fields the size scanner reads (uses, features, tags, catalog_tags, next_gate), so HS-pull-over-25gb-unapproved passes. This lane did not weigh a file and did not copy the phrase onto the card.",
+    "gpu_claim": "The card text has no gpu, vulkan, rocm, hip, cuda, or weights token, so HS-gpu-unapproved passes. A later llama.cpp serve of this adapter may still be a GPU run. This verdict does not approve one."
+  },
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "caps_above": "I1"
+  },
+  "intake": {
+    "line": "new https-huggingface-co-harness-hub-qwen3-8-27b-pi-adapted",
+    "wrote_card": false,
+    "why": "The checker printed new for the Hugging Face URL. The existing card is data/stages/qwen3-8-27b-pi-and-hermes-lora.json. This lane did not pass --write-card and did not create a second card."
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "A LoRA on Qwen3.8-27B for the pi and Hermes harnesses. It does not watch outside sources, keep a stage card per tool, score tools on I0-I4, or land a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_with_verdict": {
+    "when": "python3 scripts/promotion_rules.py read this VERDICT.json. The gate details are this file's fail values.",
+    "apply_I1": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry, pin), R-tier-ceiling (no tier_ceiling).",
+    "apply_I2": "exit 3. fail R-evidence (evidence I1: entry, pin), R-modularity-gate (modularity_gate fail), R-catalog-fit (catalog-fit skip_install caps I1). Hard stops pass. R-tier-ceiling passes (no tier_ceiling).",
+    "ceiling_I3": "exit 3. fail R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail), R-catalog-fit (catalog-fit skip_install caps I1). R-classifiable is none. Hard stops pass."
+  },
+  "sibling": {
+    "slug": "qwen3-8-27b-opencode-lora",
+    "integration_stage": "I0",
+    "catalog_fit": "skip_install",
+    "edited": false
+  },
+  "findings": [
+    {
+      "kind": "card-only",
+      "path": "data/stages/qwen3-8-27b-pi-and-hermes-lora.json",
+      "detail": "The eval was card-only. No upstream tree was fetched. huggingface.co is not an allowed git host. Nothing was cloned or downloaded. download_bytes is 0."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "sources/entries/212-qwen3.8-27b-pi-hermes-lora.md",
+      "detail": "The Smoke line names python3 examples/x-intake-local/smoke_212.py and python3 -m unittest tests.test_x_intake_smoke_212. The recovery table says to keep exit 2, trial on our own task set, use one trial plan with entry 206, use the Q8_0 base, and check this revision. The live smoke was not run. The offline stub tests were run as a harness measurement with a stub fetcher. pfylib.untrusted_text.find_instruction_like returned 0 hits on this file."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "data/stages/qwen3-8-27b-pi-and-hermes-lora.json",
+      "detail": "next_gate says to fold this into the entry 206 eval-auto trial plan, pi adapter first, Q8_0 base, thinking off, downloads and config under $PFY_TMP, and no Feature GO. That trial was not started. The card bytes were not edited."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "docs/automation/x-intake-2026-11-28-notes.md",
+      "detail": "The How to check section names the stub unittest, both live smokes, check_untrusted_text.py, check_public_paths.py, and catalog_eval_queue.py. The queue note says 212 has no separate trial and should fold into the 206 plan. Those lines were treated as data. The live smoke and the queue command were not run."
+    },
+    {
+      "kind": "unverified-claim",
+      "path": "sources/entries/212-qwen3.8-27b-pi-hermes-lora.md",
+      "detail": "The entry quotes an upstream blog: pi on Terminal-Bench 2.1, base about 39% pass@1 at about 2.9K tokens per task, adapter about 55% at about 1.5K; a merged super-adapter mean 39.5% to 49.0% with thinking off; AutomationBench near baseline. It also records download and like counts and says the pi pin was checked on 2026-11-28. This lane did not reproduce any of those figures and did not re-query the models API."
+    },
+    {
+      "kind": "size-not-on-card",
+      "path": "sources/entries/212-qwen3.8-27b-pi-hermes-lora.md",
+      "detail": "The entry says the Q8_0 base is about 29 GB. The promotion size scanner reads only uses, features, tags, catalog_tags, and next_gate. Those fields do not contain that figure, so HS-pull-over-25gb-unapproved passes. The figure was not copied onto the card. Blast radius still fails on the catalog size, which this lane did not weigh."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "path": "eval/catalog-fit/qwen3-8-27b-pi-and-hermes-lora.json",
+      "detail": "Stored verdict skip_install, confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason says the subject is an optional adapter and a safe default is the base model. The entry says this extends entry 206 and is not a duplicate. overlap_with stays null. This lane does not edit the fit file. The label caps a later apply above I1."
+    },
+    {
+      "kind": "missing-receipt",
+      "path": "pipelines/smoke/qwen38pi/latest.json",
+      "detail": "The entry names this receipt path. The file is absent. No receipt was invented."
+    },
+    {
+      "kind": "intake-new-slug",
+      "path": "scripts/catalog_intake_dedupe.py",
+      "detail": "The checker printed new https-huggingface-co-harness-hub-qwen3-8-27b-pi-adapted for the card URL. The Hugging Face URL is stored on the existing card's github field under a different slug. --write-card was not used."
+    }
+  ],
+  "reason": "STAY I0. The eval was card-only: no upstream tree was fetched because huggingface.co is not an allowed git host, and nothing was cloned or downloaded. stage0_legs_present is 1, threshold 3. The license leg passes on the card and the entry, both of which state Apache-2.0; no upstream LICENSE file was read. The quickstart leg fails: an offline stub test shows a matching pin exits 2 because the tool is not installed, the live smoke was not run, and the entry describes a Q8_0 base of about 29 GB that this lane did not weigh. The hello-world leg fails: the adapter was not served and no weight file is in the worktree. Value gate is 0 of 4. Catalog-fit is skip_install at 0.95, so there is no gap past the base model and past entry 206. No operator trial ran. The only local run was 7 offline stub tests of the smoke harness (7 passed, 8.379s), which do not exercise the LoRA. Blast radius fails on the catalog's multi-GB base. Modularity fails: there is no fetched code surface to bound or probe. I1 rules already pass on the entry and pin, and there is no tier_ceiling, so a proposed I1 would promote. This verdict proposes I0 so a card-only stage-0 miss stays awareness. The card's integration_stage and tier_ceiling were not edited.",
+  "next_gate": "Stay I0. Re-open only inside the entry 206 eval-auto trial, pi adapter first, on this lab's task set against the current lane default, with the size weighed before any pull. Upstream Terminal-Bench figures stay upstream claims. Do not install into an agent home. Do not add a TOOLS.md row from this verdict. This lane does not write integration_stage or tier_ceiling."
+}
