@@ -23,6 +23,7 @@ from unittest import mock
 
 import scripts.catalog_i3_recheck as recheck
 import scripts.cage_health as cage
+import scripts.i3_report_schema as schema
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 7, 12, 0, tzinfo=recheck.PT)
@@ -2022,9 +2023,56 @@ class SpillLinkTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state, _victim, spill = _spill_target(tmp)
             spill.mkdir(mode=0o700)
-            with mock.patch.object(os, "geteuid", return_value=os.geteuid() + 1):
+            real = os.geteuid()
+            # The state dir is checked first and is ours; the spill dir then reads as foreign.
+            with mock.patch.object(os, "geteuid", side_effect=[real, real + 1, real + 1]):
                 self.assertEqual(recheck._spill_raw(state, "leak", "x"), "spill-dir-not-ours")
             self.assertEqual(list(spill.iterdir()), [])
+
+    def test_state_dir_owned_by_someone_else_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, _victim, spill = _spill_target(tmp)
+            with mock.patch.object(os, "geteuid", return_value=os.geteuid() + 1):
+                self.assertEqual(recheck._spill_raw(state, "leak", "x"), "spill-state-not-ours")
+            self.assertFalse(spill.exists())
+
+    def test_state_dir_symlink_is_refused_and_nothing_lands_behind_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            real_state = root / "real-state"
+            real_state.mkdir()
+            link = root / "state-link"
+            os.symlink(real_state, link)
+            del recheck._SPILL_REFUSED[:]
+            self.assertEqual(recheck._spill_raw(link, "leak", PLAIN_LINE), "spill-state-not-a-real-dir")
+            self.assertEqual(recheck._SPILL_REFUSED, ["spill-state-not-a-real-dir"])
+            self.assertEqual(list(real_state.iterdir()), [])
+
+    def test_a_replaced_planted_link_raises_an_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            probe = root / "scripts" / "i3_probes.py"
+            probe.parent.mkdir(parents=True)
+            probe.write_text("print('pass')\n", encoding="utf-8")
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "checks": {"stay": {"argv": ["python3", "scripts/i3_probes.py", "stay"], "cage": False}},
+            }), encoding="utf-8")
+            _stage(root, "stay")
+            state = root / "state"
+            (state / "i3-recheck").mkdir(parents=True, mode=0o700)
+            victim = root / "victim.json"
+            victim.write_text('{"keep": true}\n', encoding="utf-8")
+            os.symlink(victim, state / "i3-recheck" / "stay.last.txt")
+            lines = recheck.recheck(root, state, True, NOW)
+            self.assertTrue(
+                any(line.startswith("ALERT i3-recheck spill-link-replaced n=1 first=stay") for line in lines), lines,
+            )
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            clean = root / "state2"
+            lines = recheck.recheck(root, clean, True, NOW)
+            self.assertFalse(any("spill-link-replaced" in line for line in lines), lines)
 
     def test_planted_symlink_never_reaches_the_tick_commit(self):
         """Real tick: the link points at an allowlisted tracked file in the worktree."""
@@ -2143,6 +2191,22 @@ class SpillAlertAndRedactionTest(unittest.TestCase):
             clean = root / "state2"
             lines = recheck.recheck(root, clean, True, NOW)
             self.assertFalse(any("spill-refused" in line for line in lines), lines)
+
+    def test_json_quoted_keys_and_underscore_labels_are_redacted(self):
+        samples = {
+            '{"token": "tok-value-1"}': "tok-value-1",
+            '{"api_key": "key-value-2", "ok": 1}': "key-value-2",
+            "db_password: hunter-3": "hunter-3",
+            "service_secret=hunter-4": "hunter-4",
+            "'password': 'two words 5'": "two words 5",
+            "my_api_key: kk-6": "kk-6",
+        }
+        for text, secret in samples.items():
+            with self.subTest(text=text):
+                out = recheck.redact_probe_output(text)
+                self.assertNotIn(secret, out)
+                self.assertIn("[REDACTED]", out)
+        self.assertEqual(recheck.redact_probe_output('{"ok": 1, "name": "plain"}'), '{"ok": 1, "name": "plain"}')
 
     def test_aws_keys_and_labeled_secrets_are_redacted(self):
         samples = {
@@ -2422,41 +2486,160 @@ class TickCommitGuardTest(unittest.TestCase):
             self.assertIn("stray generated paths: data/model-prices.json", blob)
             self.assertEqual(self._wt_commits_ahead(wt), "", "the tick committed the link")
 
-    def test_a_symlinked_state_report_is_not_copied_into_the_worktree(self):
-        from tests.test_catalog_loop_tick import git, run_tick
+    # --- the published report is rebuilt, never copied -------------------
+
+    PLANT_STUB = (
+        "import os, sys\nfrom pathlib import Path\n\ndef main():\n"
+        "    state = Path(sys.argv[sys.argv.index('--state') + 1])\n"
+        "    state.mkdir(parents=True, exist_ok=True)\n"
+        "    payload = state / 'payload.json'\n"
+        "    payload.write_text(os.environ['PLANT_TEXT'], encoding='utf-8')\n"
+        "    target = state / 'i3-recheck.json'\n"
+        "    if target.exists() or target.is_symlink():\n"
+        "        target.unlink()\n"
+        "    kind = os.environ['PLANT_KIND']\n"
+        "    if kind == 'regular':\n"
+        "        target.write_text(os.environ['PLANT_TEXT'], encoding='utf-8')\n"
+        "    elif kind == 'hardlink':\n"
+        "        os.link(payload, target)\n"
+        "    elif kind == 'symlink':\n"
+        "        os.symlink(payload, target)\n"
+        "    elif kind == 'fifo':\n"
+        "        os.mkfifo(target)\n"
+        "    print('skipped week')\n\n"
+        "if __name__ == '__main__':\n    main()\n"
+    )
+    WEEK = "2026-W49"
+    STAMP = "2026-12-06T03:02:00-0800"
+    SECRET_ONLY = '{"secret": "S"}\n'
+    FREE_TEXT = json.dumps({
+        "week": WEEK,
+        "extra_top": "LEAK_TOP",
+        "results": [
+            {
+                "slug": "stay", "status": "working", "reason": "LEAK_REASON free text",
+                "note": "LEAK_ROW", "failure_class": "LEAK_CLASS",
+                "receipt": {
+                    "slug": "stay", "week": WEEK, "exit": 0, "outcome": "pass", "code": "ok",
+                    "detail": "LEAK_DETAIL", "command": ["rm", "-rf", "LEAK_CMD"],
+                    "started": STAMP, "finished": STAMP, "extra": "LEAK_RECEIPT",
+                },
+            },
+            {"slug": "not-a-card", "status": "working", "reason": "ok", "receipt": None, "x": "LEAK_SLUG"},
+        ],
+        "slugs": {
+            "stay": {"reason": "LEAK_SREASON", "failures": "LEAK_FAIL", "last_checked": "LEAK_TS", "junk": "LEAK_JUNK"},
+            "ghost": {"failures": 1, "reason": "LEAK_GHOST"},
+        },
+        "outage": "LEAK_OUT", "outage_runs": -1, "alert": "LEAK_ALERT",
+    }, indent=2) + "\n"
+
+    def _clone_with_stub(self, td: Path):
+        from tests.test_catalog_loop_tick import build_repo, git
+
+        clone = build_repo(td, {
+            "stay": {
+                "name": "stay", "integration_stage": "I3", "tier_ceiling": "I3",
+                "evidence": ["probe:local"], "risk_class": "none",
+            },
+            "bumblebee": {
+                "name": "bumblebee", "integration_stage": "I3", "tier_ceiling": "I3",
+                "evidence": ["probe:local"], "risk_class": "none",
+            },
+        })
+        (clone / "scripts" / "catalog_i3_recheck.py").write_text(self.PLANT_STUB, encoding="utf-8")
+        git(clone, "add", "scripts/catalog_i3_recheck.py")
+        git(clone, "commit", "-m", "fixture: a recheck that plants the state report")
+        git(clone, "push", "origin", "HEAD:main")
+        return clone
+
+    def _planted_tick(self, kind: str, text: str):
+        """Return (proc, wt, printed commit paths, published text or None)."""
+        from tests.test_catalog_loop_tick import run_tick
 
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
-            clone = self._clone(td)
-            (clone / "scripts" / "catalog_i3_recheck.py").write_text(
-                "import os, sys\nfrom pathlib import Path\n\ndef main():\n"
-                "    state = Path(sys.argv[sys.argv.index('--state') + 1])\n"
-                "    state.mkdir(parents=True, exist_ok=True)\n"
-                "    evil = state / 'evil.json'\n"
-                "    evil.write_text('{\"EVIL_MARKER_KEY\": 1}\\n', encoding='utf-8')\n"
-                "    link = state / 'i3-recheck.json'\n"
-                "    if link.exists() or link.is_symlink():\n"
-                "        link.unlink()\n"
-                "    os.symlink(evil, link)\n"
-                "    print('skipped week')\n\n"
-                "if __name__ == '__main__':\n    main()\n",
-                encoding="utf-8",
-            )
-            git(clone, "add", "scripts/catalog_i3_recheck.py")
-            git(clone, "commit", "-m", "fixture: a recheck that leaves a linked report")
-            git(clone, "push", "origin", "HEAD:main")
-            proc, state, wt, _log = run_tick(td, clone)
-            blob = proc.stdout + "\n" + proc.stderr
-            self.assertEqual(proc.returncode, 0, blob[-3000:])
-            self.assertTrue((state / "i3-recheck.json").is_symlink())
-            self.assertIn(f"refused recheck report {state / 'i3-recheck.json'}", proc.stderr)
-            report = wt / "data" / "i3-recheck.json"
-            if report.exists():
-                self.assertNotIn("EVIL_MARKER_KEY", report.read_text(encoding="utf-8"))
-            self.assertEqual(self._wt_commits_ahead(wt), "")
+            clone = self._clone_with_stub(td)
+            proc, state, wt, _log = run_tick(td, clone, extra={"PLANT_KIND": kind, "PLANT_TEXT": text})
+            published = wt / "data" / "i3-recheck.json"
+            body = published.read_text(encoding="utf-8") if published.is_file() else None
+            return proc, state, wt, proc.stdout.splitlines(), body
 
-    def test_a_plain_state_report_is_still_copied(self):
-        """The guard must not break the normal copy: a real report reaches data/i3-recheck.json."""
+    def test_a_planted_report_with_no_schema_never_reaches_the_commit_step(self):
+        for kind in ("regular", "hardlink", "symlink", "fifo"):
+            with self.subTest(kind=kind):
+                proc, state, _wt, printed, body = self._planted_tick(kind, self.SECRET_ONLY)
+                blob = proc.stdout + proc.stderr
+                self.assertEqual(proc.returncode, 0, blob[-3000:])
+                self.assertIsNone(body, blob[-2000:])
+                self.assertNotIn("data/i3-recheck.json", printed)
+                self.assertIn(f"refused recheck report {state / 'i3-recheck.json'}", proc.stderr)
+
+    def test_free_text_and_extra_keys_are_dropped_or_the_file_is_refused(self):
+        for kind in ("regular", "hardlink", "symlink", "fifo"):
+            with self.subTest(kind=kind):
+                proc, state, _wt, printed, body = self._planted_tick(kind, self.FREE_TEXT)
+                blob = proc.stdout + proc.stderr
+                self.assertEqual(proc.returncode, 0, blob[-3000:])
+                if kind == "regular":
+                    # A regular file passes the file checks, so the schema is the only guard.
+                    self.assertIn("data/i3-recheck.json", printed)
+                    self.assertIsNotNone(body)
+                    self.assertNotIn("LEAK_", body)
+                    self.assertNotIn("not-a-card", body)
+                    self.assertNotIn("ghost", body)
+                    report = json.loads(body)
+                    self.assertEqual(sorted(report), ["outage", "outage_runs", "results", "slugs", "week"])
+                    row = report["results"][0]
+                    self.assertEqual(row["reason"], "flag-outage-unknown")
+                    self.assertEqual(row["status"], "working")
+                    self.assertNotIn("command", row["receipt"])
+                    self.assertEqual(row["receipt"]["detail"], "ok")
+                else:
+                    self.assertIsNone(body)
+                    self.assertNotIn("data/i3-recheck.json", printed)
+                    self.assertIn(f"refused recheck report {state / 'i3-recheck.json'}", proc.stderr)
+
+    def test_a_valid_report_round_trips_byte_for_byte_through_a_real_tick(self):
+        registry = json.loads((ROOT / "data" / "i3-health-checks.json").read_text(encoding="utf-8"))
+        argv = registry["checks"]["bumblebee"]["argv"]
+        report = {
+            "week": self.WEEK,
+            "results": [
+                {
+                    "slug": "bumblebee", "status": "working", "reason": "ok",
+                    "failure_class": "pass",
+                    "receipt": {
+                        "slug": "bumblebee", "week": self.WEEK, "exit": 0, "outcome": "pass",
+                        "code": "ok", "detail": "ok", "command": argv,
+                        "started": self.STAMP, "finished": self.STAMP,
+                    },
+                },
+                {"slug": "stay", "status": "flagged", "reason": "flag-no-probe",
+                 "failure_class": "missing", "receipt": None},
+            ],
+            "slugs": {
+                "bumblebee": {
+                    "checked_week": self.WEEK, "demoted_by_recheck": False, "failures": 0,
+                    "last_checked": self.STAMP, "reason": "ok", "status": "working",
+                },
+                "stay": {
+                    "checked_week": self.WEEK, "demoted_by_recheck": False, "failures": 1,
+                    "failure_class": "missing", "last_checked": self.STAMP,
+                    "last_strike": self.STAMP, "reason": "flag-no-probe", "status": "flagged",
+                },
+            },
+            "outage": 0,
+            "outage_runs": 0,
+        }
+        text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+        proc, _state, _wt, printed, body = self._planted_tick("regular", text)
+        self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
+        self.assertIn("data/i3-recheck.json", printed)
+        self.assertEqual(body, text)
+
+    def test_a_report_written_by_the_real_recheck_round_trips(self):
+        """The schema must accept everything the recheck itself writes."""
         from tests.test_catalog_loop_tick import run_tick
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -2464,13 +2647,60 @@ class TickCommitGuardTest(unittest.TestCase):
             clone = self._clone(td)
             proc, state, wt, _log = run_tick(td, clone)
             self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
-            copied = wt / "data" / "i3-recheck.json"
-            self.assertTrue(copied.is_file() and not copied.is_symlink())
+            self.assertIn("data/i3-recheck.json", proc.stdout.splitlines())
             self.assertEqual(
-                json.loads(copied.read_text(encoding="utf-8")),
-                json.loads((state / "i3-recheck.json").read_text(encoding="utf-8")),
+                (wt / "data" / "i3-recheck.json").read_bytes(),
+                (state / "i3-recheck.json").read_bytes(),
             )
 
+    def test_a_tick_without_timeout_reports_the_specific_reason(self):
+        """Real tick on a PATH that has every tool except timeout: the status line says why."""
+        from tests.test_catalog_loop_tick import run_tick
+
+        timeout_bin = shutil.which("timeout")
+        if timeout_bin is None:
+            self.skipTest("no timeout binary on this box")
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = self._clone(td)
+            farm = td / "farm"
+            farm.mkdir()
+            seen = set()
+            for directory in os.environ["PATH"].split(os.pathsep):
+                if not os.path.isdir(directory):
+                    continue
+                for name in os.listdir(directory):
+                    full = os.path.join(directory, name)
+                    if name == "timeout" or name in seen or not os.access(full, os.X_OK) or os.path.isdir(full):
+                        continue
+                    seen.add(name)
+                    os.symlink(full, farm / name)
+            self.assertFalse((farm / "timeout").exists())
+            proc, state, _wt, _log = run_tick(
+                td, clone, extra={"PATH": str(farm), "PFY_CAGE_CHECK": "1"},
+            )
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-3000:])
+            self.assertEqual(
+                (state / "cage.reason").read_text(encoding="utf-8").strip(),
+                "cage health failed: timeout command missing",
+            )
+
+    def test_the_tick_without_a_publisher_publishes_nothing(self):
+        from tests.test_catalog_loop_tick import git, run_tick
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = self._clone_with_stub(td)
+            git(clone, "rm", "-q", "scripts/i3_report_schema.py")
+            git(clone, "commit", "-m", "fixture: no publisher")
+            git(clone, "push", "origin", "HEAD:main")
+            proc, state, wt, _log = run_tick(
+                td, clone, extra={"PLANT_KIND": "regular", "PLANT_TEXT": self.FREE_TEXT},
+            )
+            self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
+            self.assertIn(f"refused recheck report {state / 'i3-recheck.json'}: publisher missing", proc.stderr)
+            self.assertNotIn("data/i3-recheck.json", proc.stdout.splitlines())
     def test_cage_health_fails_closed_when_timeout_is_missing(self):
         text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
         start = text.index("cage_health_run() {")
@@ -2486,6 +2716,194 @@ class TickCommitGuardTest(unittest.TestCase):
             )
         self.assertIn("rc=124", proc.stdout)
         self.assertIn("cage health failed", proc.stdout)
+
+
+class WriteJsonLinkTest(unittest.TestCase):
+    """_write_json must not write through a link at any temp name."""
+
+    def test_a_link_at_the_old_fixed_tmp_name_is_never_written_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state = root / "state"
+            state.mkdir()
+            victim = root / "outside.json"
+            victim.write_text('{"keep": true}\n', encoding="utf-8")
+            os.symlink(victim, state / "i3-recheck.json.tmp")
+            recheck._write_json(state / "i3-recheck.json", {"week": "2026-W49"})
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            written = state / "i3-recheck.json"
+            self.assertTrue(written.is_file() and not written.is_symlink())
+            self.assertEqual(json.loads(written.read_text(encoding="utf-8")), {"week": "2026-W49"})
+
+    def test_a_link_at_the_exact_random_name_is_refused_and_cleaned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state = root / "state"
+            state.mkdir()
+            victim = root / "outside.json"
+            victim.write_text('{"keep": true}\n', encoding="utf-8")
+            with mock.patch.object(recheck, "_tmp_token", return_value="fixedtoken"):
+                planted = state / f".i3-recheck.json.{os.getpid()}.fixedtoken.tmp"
+                os.symlink(victim, planted)
+                with self.assertRaises(OSError):
+                    recheck._write_json(state / "i3-recheck.json", {"week": "x"})
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            self.assertFalse((state / "i3-recheck.json").exists())
+
+    def test_a_link_at_the_destination_is_replaced_not_followed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state = root / "state"
+            state.mkdir()
+            victim = root / "outside.json"
+            victim.write_text('{"keep": true}\n', encoding="utf-8")
+            os.symlink(victim, state / "i3-recheck.json")
+            recheck._write_json(state / "i3-recheck.json", {"week": "2026-W49"})
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            self.assertFalse((state / "i3-recheck.json").is_symlink())
+            self.assertEqual(list(state.glob(".*tmp")), [])
+
+
+class PublishRefusalTest(unittest.TestCase):
+    """i3_report_schema.publish: file checks on the open fd, then the schema."""
+
+    GOOD = {"week": "2026-W49", "results": [], "slugs": {}, "outage": 0, "outage_runs": 0}
+
+    def _root(self, tmp: str) -> Path:
+        root = Path(tmp) / "root"
+        (root / "data" / "stages").mkdir(parents=True)
+        (root / "data" / "stages" / "stay.json").write_text("{}\n", encoding="utf-8")
+        return root
+
+    def _publish(self, tmp: str, prepare) -> tuple[str, Path, Path]:
+        root = self._root(tmp)
+        src = Path(tmp) / "state-report.json"
+        prepare(src)
+        dst = root / "data" / "i3-recheck.json"
+        return schema.publish(str(src), str(dst), root), src, dst
+
+    def test_a_good_regular_file_publishes(self):
+        text = json.dumps(self.GOOD, indent=2, sort_keys=True) + "\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            why, _src, dst = self._publish(tmp, lambda p: p.write_text(text, encoding="utf-8"))
+            self.assertEqual(why, "")
+            self.assertEqual(dst.read_text(encoding="utf-8"), text)
+
+    def test_missing_source_is_a_silent_no_op(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            why, _src, dst = self._publish(tmp, lambda p: None)
+            self.assertEqual(why, "")
+            self.assertFalse(dst.exists())
+
+    def test_hardlinked_source_is_refused(self):
+        def prep(src: Path) -> None:
+            other = src.parent / "other.json"
+            other.write_text(json.dumps(self.GOOD), encoding="utf-8")
+            os.link(other, src)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            why, _src, dst = self._publish(tmp, prep)
+            self.assertIn("more than one link", why)
+            self.assertFalse(dst.exists())
+
+    def test_symlink_fifo_and_directory_sources_are_refused(self):
+        def link(src: Path) -> None:
+            other = src.parent / "other.json"
+            other.write_text(json.dumps(self.GOOD), encoding="utf-8")
+            os.symlink(other, src)
+
+        for name, prep in (("symlink", link), ("fifo", lambda p: os.mkfifo(p)), ("dir", lambda p: p.mkdir())):
+            with self.subTest(kind=name), tempfile.TemporaryDirectory() as tmp:
+                why, _src, dst = self._publish(tmp, prep)
+                self.assertTrue(why, name)
+                self.assertFalse(dst.exists())
+
+    def test_source_owned_by_someone_else_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def prep(src: Path) -> None:
+                src.write_text(json.dumps(self.GOOD), encoding="utf-8")
+
+            with mock.patch.object(os, "geteuid", return_value=os.geteuid() + 1):
+                why, _src, dst = self._publish(tmp, prep)
+            self.assertIn("not owned", why)
+            self.assertFalse(dst.exists())
+
+    def test_oversize_source_is_refused_by_the_size_bound(self):
+        def prep(src: Path) -> None:
+            src.write_text(json.dumps(self.GOOD) + " " * (schema.MAX_BYTES + 10), encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            why, _src, dst = self._publish(tmp, prep)
+            self.assertIn("too large", why)
+            self.assertFalse(dst.exists())
+
+    def test_invalid_json_and_non_utf8_are_refused(self):
+        for name, body in (("junk", b"{not json"), ("binary", b"\xff\xfe\x00"), ("array", b"[1, 2]"), ("empty", b"")):
+            with self.subTest(kind=name), tempfile.TemporaryDirectory() as tmp:
+                why, _src, dst = self._publish(tmp, lambda p, b=body: p.write_bytes(b))
+                self.assertTrue(why, name)
+                self.assertFalse(dst.exists())
+
+    def test_a_bad_destination_leaves_no_temp_and_a_planted_dest_link_is_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._root(tmp)
+            src = Path(tmp) / "report.json"
+            src.write_text(json.dumps(self.GOOD), encoding="utf-8")
+            victim = Path(tmp) / "victim.json"
+            victim.write_text('{"keep": true}\n', encoding="utf-8")
+            dst = root / "data" / "i3-recheck.json"
+            os.symlink(victim, dst)
+            self.assertEqual(schema.publish(str(src), str(dst), root), "")
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+            self.assertFalse(dst.is_symlink())
+            self.assertEqual([p.name for p in dst.parent.iterdir() if p.name.endswith(".tmp")], [])
+
+    def test_rebuild_enforces_each_field_rule(self):
+        slugs = frozenset({"stay", "bumblebee"})
+        argv = {"bumblebee": ["python3", "scripts/i3_probes.py", "bumblebee"]}
+        stamp = "2026-12-06T03:02:00-0800"
+        raw = {
+            "week": "2026-W49",
+            "results": [
+                {"slug": "bumblebee", "status": "weird", "reason": "free text", "failure_class": "free",
+                 "receipt": {"slug": "x", "week": "2026-W49", "exit": "0", "outcome": "pass", "code": "ok",
+                             "started": stamp, "finished": stamp}},
+                {"slug": "stay", "status": "working", "reason": "ok",
+                 "receipt": {"slug": "stay", "week": "2026-W49", "exit": 3, "outcome": "fail", "code": "nope",
+                             "started": "yesterday", "finished": stamp}},
+                {"slug": "bumblebee", "status": "working", "reason": "ok",
+                 "receipt": {"slug": "bumblebee", "week": "2026-W49", "exit": 0, "outcome": "pass", "code": "ok",
+                             "command": ["python3", "scripts/i3_probes.py", "bumblebee"],
+                             "started": stamp, "finished": stamp}},
+                {"slug": "stay", "status": "working", "reason": "ok",
+                 "receipt": {"slug": "stay", "week": "2026-W49", "exit": True, "outcome": "pass", "code": "ok",
+                             "command": ["rm"], "started": stamp, "finished": stamp}},
+            ],
+        }
+        out = schema.rebuild(raw, slugs, argv)
+        rows = {row["slug"]: row for row in out["results"]}
+        # last row per slug wins: bumblebee's valid row, stay's last row (bool exit drops the receipt)
+        self.assertEqual(rows["bumblebee"]["receipt"]["command"], argv["bumblebee"])
+        self.assertIsNone(rows["stay"]["receipt"])
+        bad_command = json.loads(json.dumps(raw))
+        bad_command["results"] = [bad_command["results"][2]]
+        bad_command["results"][0]["receipt"]["command"] = ["python3", "-c", "evil"]
+        row = schema.rebuild(bad_command, slugs, argv)["results"][0]
+        self.assertNotIn("command", row["receipt"])
+        bad_time = json.loads(json.dumps(raw))
+        bad_time["results"] = [bad_time["results"][1]]
+        self.assertIsNone(schema.rebuild(bad_time, slugs, argv)["results"][0]["receipt"])
+        first = schema.rebuild({"week": "2026-W49", "results": [raw["results"][0]]}, slugs, argv)["results"][0]
+        self.assertEqual((first["status"], first["reason"]), ("flagged", "flag-outage-unknown"))
+        self.assertNotIn("failure_class", first)
+        self.assertIsNone(first["receipt"])
+        for bad in ({}, {"week": "soon", "results": []}, {"week": "2026-W49"}, [], "x"):
+            with self.assertRaises(schema.Refused):
+                schema.rebuild(bad, slugs, argv)
+
+    def test_schema_sets_match_the_recheck(self):
+        self.assertIs(recheck.REASON_CODES, schema.REASON_CODES)
+        self.assertIs(recheck.FAILURE_CLASSES, schema.FAILURE_CLASSES)
 
 
 if __name__ == "__main__":

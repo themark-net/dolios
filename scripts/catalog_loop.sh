@@ -582,55 +582,22 @@ needs_count=$(printf '%s\n' "$needs_line" | awk '{print $2}')
 PFY_NEEDS_COUNT=${needs_count:-0}
 export PFY_NEEDS_CHANGED PFY_NEEDS_COUNT
 
-# Copy the recheck report into the worktree without following a link. The
-# source is opened O_NOFOLLOW and must be a regular file that parses as JSON.
-# The destination is written to a temp file and renamed, so a link planted at
-# the destination is replaced, never written through. A refused source is not
-# copied and the path is named on stderr. Missing source: nothing to do.
+# Publish the recheck report. The committed file is never a copy of the state
+# file: i3_report_schema.py opens the state file O_NOFOLLOW, checks the fd
+# (regular, one link, ours, bounded), parses it, rebuilds it from a strict
+# schema and writes that through an O_EXCL temp file and a rename. A refusal
+# names the path on stderr and publishes nothing. A missing state file is a
+# no-op. A helper that cannot run publishes nothing and the tick goes on.
 copy_recheck_report() {
-  python3 - "$1" "$2" <<'PY'
-import json
-import os
-import stat
-import sys
-
-src, dst = sys.argv[1:]
-try:
-    info = os.lstat(src)
-except FileNotFoundError:
-    sys.exit(0)
-except OSError as exc:
-    sys.stderr.write(f"refused recheck report {src}: {exc.__class__.__name__}\n")
-    sys.exit(0)
-try:
-    fd = os.open(src, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-except OSError as exc:
-    sys.stderr.write(f"refused recheck report {src}: not a plain file ({exc.__class__.__name__})\n")
-    sys.exit(0)
-try:
-    opened = os.fstat(fd)
-    if not stat.S_ISREG(opened.st_mode):
-        sys.stderr.write(f"refused recheck report {src}: not a regular file\n")
-        sys.exit(0)
-    data = os.read(fd, 8 * 1024 * 1024 + 1)
-finally:
-    os.close(fd)
-if len(data) > 8 * 1024 * 1024:
-    sys.stderr.write(f"refused recheck report {src}: too large\n")
-    sys.exit(0)
-try:
-    json.loads(data.decode("utf-8"))
-except (UnicodeDecodeError, json.JSONDecodeError):
-    sys.stderr.write(f"refused recheck report {src}: not json\n")
-    sys.exit(0)
-tmp = f"{dst}.tmp.{os.getpid()}"
-fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
-try:
-    os.write(fd, data)
-finally:
-    os.close(fd)
-os.replace(tmp, dst)
-PY
+  if [ ! -f scripts/i3_report_schema.py ]; then
+    [ -e "$1" ] || [ -L "$1" ] || return 0
+    printf '%s\n' "refused recheck report $1: publisher missing" >&2
+    return 0
+  fi
+  if ! python3 scripts/i3_report_schema.py publish --root "$PWD" "$1" "$2"; then
+    printf '%s\n' "refused recheck report $1: publisher failed" >&2
+  fi
+  return 0
 }
 
 # Weekly I3 recheck. On by default. PFY_I3_RECHECK=0 opts out.
@@ -1257,7 +1224,9 @@ if [ "$OFFLINE" -eq 0 ] && ! env_off "${PFY_CAGE_CHECK:-1}"; then
       fi
     else
       CAGE_REASON=$(head -n 1 "$STATE/cage.reason" 2>/dev/null || true)
-      if [ "$cage_rc" -ne 1 ] || [ -z "$CAGE_REASON" ]; then
+      if [ "$cage_rc" -eq 124 ] && [ "$CAGE_REASON" = "cage health failed: timeout command missing" ]; then
+        :  # keep the specific reason in the status line
+      elif [ "$cage_rc" -ne 1 ] || [ -z "$CAGE_REASON" ]; then
         CAGE_REASON="cage health failed"
       fi
       printf '%s\n' "$CAGE_REASON" > "$STATE/cage.reason" 2>/dev/null || true

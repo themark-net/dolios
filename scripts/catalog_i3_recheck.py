@@ -87,6 +87,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.cage_health import env_off, row_is_cage  # noqa: E402
 from scripts.catalog_apply_verdict import receipt_problem  # noqa: E402
+from scripts.i3_report_schema import FAILURE_CLASSES, REASON_CODES  # noqa: E402
 from scripts.promotion_rules import append_ledger, ledger_entry, load_rules  # noqa: E402
 
 PT = ZoneInfo("America/Los_Angeles")
@@ -126,51 +127,7 @@ MUTATING = {
 MODEL_SLUGS = {"litellm", "ollama", "llama-cpp-ngram-mod"}
 REFUSED = "refused: non-read-only command"
 # Committed reasons are this set and nothing else. Raw probe text never is.
-REASON_CODES = frozenset({
-    "ok",
-    "ok-no-receipt",
-    "flag-cage-down",
-    "flag-no-probe",
-    "flag-outage-mass",
-    "flag-outage-timeout",
-    "flag-outage-lock",
-    "flag-outage-docker",
-    "flag-outage-unreachable",
-    "flag-outage-unknown",
-    "flag-outage-env",
-    "flag-failing-1of2",
-    "flag-backoff",
-    "flag-refused",
-    "flag-unknown-key",
-    "flag-state-write",
-    "demote-2of2",
-    "skipped-live-pid",
-    "cage-check-off",
-    "alert-persistent-mass-outage",
-})
-FAILURE_CLASSES = frozenset({
-    "pass",
-    "none",
-    "binary-missing",
-    "file-missing",
-    "wrong-version",
-    "mismatch",
-    "not-json",
-    "missing",
-    "definite",
-    "timeout",
-    "docker-cli",
-    "not-running",
-    "unreachable",
-    "lock-held",
-    "cage-down",
-    "cage-check-off",
-    "refused",
-    "unknown",
-    "mixed",
-    "env",
-    "mass",
-})
+# The sets live in i3_report_schema.py, which also rebuilds the public report.
 # test/ls may name only these roots. The registry rows do not cat or ls.
 _PROBE_ROOTS = ("/usr/bin", "/usr/local/bin", "/opt")
 _SAFE_INSPECT = frozenset({
@@ -189,7 +146,8 @@ _REDACT_XAI = re.compile(r"\bxai-[A-Za-z0-9_\-]{8,}")
 _REDACT_BEARER = re.compile(r"(?i)\bBearer\s+\S+")
 _REDACT_AWS = re.compile(r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[A-Z0-9]{12,}\b")
 _REDACT_LABELED = re.compile(
-    r"(?i)\b(pass(?:word|wd|phrase)?|secret|token|api[_ -]?key|credential)s?\s*[:=]\s*(?!\[REDACTED\])\S+"
+    r"(?i)\b([A-Za-z0-9_]*?(?:pass(?:word|wd|phrase)?|secret|token|api[_ -]?key|credential)s?)"
+    r"[\"']?\s*[:=]\s*(?!\[REDACTED\])(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s,}\]]+)"
 )
 _REDACT_PEM = re.compile(
     r"-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----",
@@ -242,12 +200,39 @@ def _read_json(path: Path) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+def _tmp_token() -> str:
+    return os.urandom(6).hex()
+
+
 def _write_json(path: Path, data: dict) -> None:
+    """Write JSON to a random O_EXCL|O_NOFOLLOW temp name, fsync, then rename.
+
+    A link planted at any temp name is never written through, and a link at
+    the destination is replaced, not followed.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(data, indent=2, sort_keys=True) + "\n"
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
+    payload = (json.dumps(data, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.{_tmp_token()}.tmp")
+    fd = os.open(
+        tmp,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0),
+        0o666,
+    )
+    try:
+        try:
+            view = memoryview(payload)
+            while view:
+                view = view[os.write(fd, view):]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 _LANE_CMDLINE_MARKERS = ("eval_lane", "integrate_lane", "catalog_loop", "lane-eval-marker")
@@ -382,6 +367,7 @@ def _truncate_raw(text: str) -> bytes:
 
 
 _SPILL_REFUSED: list[str] = []
+_SPILL_REPLACED: list[str] = []
 
 
 def _spill_refuse(code: str) -> str:
@@ -409,9 +395,16 @@ def _spill_raw(state: Path | None, slug: str, text: str) -> str:
     try:
         try:
             state.mkdir(parents=True, exist_ok=True)
-            state_fd = os.open(state, flags_dir)
         except OSError:
             return _spill_refuse("spill-state-unusable")
+        try:
+            # The state dir itself must be a real directory of ours, not a link.
+            state_fd = os.open(state, flags_dir | os.O_NOFOLLOW)
+        except OSError:
+            return _spill_refuse("spill-state-not-a-real-dir")
+        state_info = os.fstat(state_fd)
+        if not stat.S_ISDIR(state_info.st_mode) or state_info.st_uid != os.geteuid():
+            return _spill_refuse("spill-state-not-ours")
         try:
             os.mkdir("i3-recheck", 0o700, dir_fd=state_fd)
         except FileExistsError:
@@ -441,8 +434,18 @@ def _spill_raw(state: Path | None, slug: str, text: str) -> str:
                 view = view[os.write(fd, view):]
         finally:
             os.close(fd)
+        dest_name = f"{safe}.last.txt"
         try:
-            os.rename(tmp_name, f"{safe}.last.txt", src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+            planted = os.lstat(dest_name, dir_fd=dir_fd)
+        except OSError:
+            planted = None
+        if planted is not None and (
+            not stat.S_ISREG(planted.st_mode) or planted.st_nlink != 1
+            or planted.st_uid != os.geteuid()
+        ):
+            _SPILL_REPLACED.append(safe)
+        try:
+            os.rename(tmp_name, dest_name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
         except OSError:
             return _spill_refuse("spill-dest-unusable")
         tmp_name = ""
@@ -1319,6 +1322,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     if env_off("PFY_I3_RECHECK"):
         return ["opt-out"]
     del _SPILL_REFUSED[:]
+    del _SPILL_REPLACED[:]
     current = _as_pt(now)
     week = week_id(current)
     prior = _prior(root, state)
@@ -1608,6 +1612,8 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     outage_runs = outage_runs + 1 if breaker else 0
     if _SPILL_REFUSED:
         lines.append(f"ALERT i3-recheck spill-refused n={len(_SPILL_REFUSED)} first={_SPILL_REFUSED[0]}")
+    if _SPILL_REPLACED:
+        lines.append(f"ALERT i3-recheck spill-link-replaced n={len(_SPILL_REPLACED)} first={_SPILL_REPLACED[0]}")
     alert = "alert-persistent-mass-outage" if outage_runs >= 2 else ""
     if alert:
         lines.append(f"ALERT i3-recheck persistent-mass-outage runs={outage_runs}")

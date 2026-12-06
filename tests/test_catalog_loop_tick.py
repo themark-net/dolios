@@ -35,6 +35,7 @@ COPY_REL = (
     "scripts/catalog_park_retry.py",
     "scripts/lane_path_guard.py",
     "scripts/catalog_i3_recheck.py",
+    "scripts/i3_report_schema.py",
     "scripts/cage_health.py",
     "scripts/i3_probes.py",
     "data/i3-health-checks.json",
