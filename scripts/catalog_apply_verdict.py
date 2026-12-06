@@ -930,6 +930,26 @@ def apply_verdict(
 VERDICT_FIXED = frozenset({"R-value-gate", "R-modularity-gate", "S-sandlock-verdict", "R-not-excluded"})
 
 
+_I_ORDER = ("I0", "I1", "I2", "I3", "I4")
+
+
+def card_at_stage(card_path: Path, verdict_path: Path) -> bool:
+    """True when the card's integration_stage is already at or above the
+    verdict's proposed_stage (both I0-I4), so an apply could only add a no-op
+    or a refusal row. The tick skips those: a land that a pre-FU lane already
+    promoted with its own bound apply is not re-judged by the nonce rule."""
+    try:
+        card = json.loads(card_path.read_text(encoding="utf-8"))
+        verdict = json.loads(verdict_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return False
+    have = card.get("integration_stage") if isinstance(card, dict) else None
+    want = verdict.get("proposed_stage") if isinstance(verdict, dict) else None
+    if have not in _I_ORDER or want not in _I_ORDER:
+        return False
+    return _I_ORDER.index(have) >= _I_ORDER.index(want)
+
+
 def retry_refused(root: Path) -> list[str]:
     """Re-apply the recorded verdict of each rule-refused card once main is green."""
     import contextlib
@@ -1082,9 +1102,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default="", help="Repo root for --scan. Default: this repo.")
     parser.add_argument("--report", default="", help="Mismatch report path. Default: eval/catalog-verdicts/CEILING-MISMATCHES.md under --root.")
     parser.add_argument("--retry-refused", action="store_true", help="Re-apply rule-refused cards once main is green. Prints promote, refuse, or hold per card.")
+    parser.add_argument("--at-stage", action="store_true",
+                        help="With --card and --verdict: exit 0 if the card is already at or above the proposed I-stage, else 3. Writes nothing.")
     parser.add_argument("--bind-land", default="", metavar="SHA:NONCE",
                         help="Integrate lane: a receipt counts only with this main_sha and land_nonce. SHA may be 'none'.")
     args = parser.parse_args(argv)
+    if args.at_stage:
+        if not args.card or not args.verdict:
+            return 2
+        return 0 if card_at_stage(Path(args.card), Path(args.verdict)) else 3
     try:
         if args.bind_land:
             sha, sep, nonce = args.bind_land.partition(":")

@@ -107,10 +107,64 @@ class MidLaneReceiptTest(unittest.TestCase):
                            env=dict(os.environ, PFY_APPLY_NONCES=str(nonces)))
             self.assertEqual(json.loads(card.read_text())["integration_stage"], "I2", "followed a linked nonce file")
 
+    def test_compat_pre_fu_lane_receipt_keeps_i3_under_the_fu_tick(self):
+        """A lane on pre-FU code (f0d2cba4) promotes I3 with its own bound
+        apply and lands card + receipt before LANDED_ exists, but records no
+        land-nonces line. The FU tick apply and --retry-refused must not
+        lower or undo that card."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare = _to_i2(td)
+            head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+            d = clone / "eval" / "integrate" / SLUG
+            d.mkdir(parents=True)
+            (d / "VERDICT.json").write_text(json.dumps(VERDICT_I3))
+            (d / "receipt.json").write_text(json.dumps(_receipt(head, "ef" * 16)))
+            card = clone / "data" / "stages" / f"{SLUG}.json"
+            env_old = {k: v for k, v in os.environ.items() if k != "PFY_APPLY_NONCES"}
+            # The pre-FU lane's own bound apply (no nonce file in play).
+            subprocess.run(["python3", str(APPLY), "--root", str(clone), "--card", str(card),
+                            "--verdict", str(d / "VERDICT.json"), "--bind-land", f"{head}:{'ef' * 16}"],
+                           capture_output=True, text=True, check=True, env=env_old)
+            landed = json.loads(card.read_text())
+            self.assertEqual(landed["integration_stage"], "I3")
+            nonces = td / "state" / "integrate" / "land-nonces"
+            nonces.parent.mkdir(parents=True)
+            nonces.write_text(f"other {'ab' * 16}\n")  # FU tick, this nonce never recorded
+            env_new = dict(os.environ, PFY_APPLY_NONCES=str(nonces))
+            # The FU tick skips a LANDED card already at the proposed stage.
+            at = subprocess.run(["python3", str(APPLY), "--at-stage", "--card", str(card),
+                                 "--verdict", str(d / "VERDICT.json")], capture_output=True, text=True)
+            self.assertEqual(at.returncode, 0, "the tick would re-judge a pre-FU land")
+            self.assertEqual(json.loads(card.read_text()), landed, "--at-stage wrote the card")
+            # Without that skip the re-judge refuses (unrecorded nonce) but never lowers.
+            tick = subprocess.run(["python3", str(APPLY), "--root", str(clone), "--card", str(card),
+                                   "--verdict", str(d / "VERDICT.json")], capture_output=True, text=True, env=env_new)
+            self.assertIn("receipt-not-a-recorded-land", tick.stdout + tick.stderr)
+            subprocess.run(["python3", str(APPLY), "--retry-refused", "--root", str(clone)],
+                           capture_output=True, text=True, env=env_new)
+            after = json.loads(card.read_text())
+            self.assertEqual(after["integration_stage"], "I3", "the FU tick lowered a pre-FU land")
+            self.assertEqual(after.get("evidence"), landed.get("evidence"))
+            # An I2 card (S1 case: check failed, stale receipt) is not skipped.
+            body = json.loads(card.read_text())
+            body["integration_stage"] = "I2"
+            card.write_text(json.dumps(body))
+            at = subprocess.run(["python3", str(APPLY), "--at-stage", "--card", str(card),
+                                 "--verdict", str(d / "VERDICT.json")], capture_output=True, text=True)
+            self.assertEqual(at.returncode, 3)
+            for bad in ({"proposed_stage": "I9"}, {"proposed_stage": ["I3"]}, []):
+                (td / "v.json").write_text(json.dumps(bad))
+                at = subprocess.run(["python3", str(APPLY), "--at-stage", "--card", str(card),
+                                     "--verdict", str(td / "v.json")], capture_output=True, text=True)
+                self.assertEqual(at.returncode, 3, bad)
+
     def test_s1_tick_wiring_binds_both_apply_paths(self):
         text = (REPO / "scripts" / "catalog_loop.sh").read_text()
         self.assertIn('PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --card', text)
         self.assertIn('PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --retry-refused', text)
+        skip = text.index('catalog_apply_verdict.py --at-stage --card "data/stages/${slug}.json" --verdict "$verdict"')
+        self.assertLess(skip, text.index('apply_verdict "$slug" "$verdict"', skip))
 
 
 ROM = textwrap.dedent("""\

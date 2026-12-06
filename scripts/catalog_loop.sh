@@ -524,6 +524,13 @@ for base in "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT"; do
     receipt="eval/integrate/${slug}/receipt.json"
     verdict="eval/integrate/${slug}/VERDICT.json"
     [ -f "$receipt" ] || continue
+    # Already at the proposed stage (the lane's bound apply promoted it, e.g.
+    # a lane on pre-FU code that recorded no land-nonces line): nothing to
+    # apply, and a re-judge would only add a refusal row every tick.
+    if [ -f "$verdict" ] && [ -f "data/stages/${slug}.json" ] \
+        && python3 scripts/catalog_apply_verdict.py --at-stage --card "data/stages/${slug}.json" --verdict "$verdict" 2>/dev/null; then
+      continue
+    fi
     apply_verdict "$slug" "$verdict"
   done
 done
