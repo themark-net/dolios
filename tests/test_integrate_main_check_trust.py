@@ -291,7 +291,7 @@ class TrustedScriptGuardTest(unittest.TestCase):
             bad = []
             if os.environ.get("PFY_PLANTED"):
                 bad.append("env")
-            if set(os.environ) - {"PATH", "HOME", "LANG", "TMPDIR", "PFY_TOOL_CACHE", "PYTHONDONTWRITEBYTECODE", "PWD"}:
+            if set(os.environ) - {"PATH", "HOME", "LANG", "TMPDIR", "PFY_TOOL_CACHE", "PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX", "PWD"}:
                 bad.append("extra-env")
             for target in (pathlib.Path(__file__).parent / "w", pathlib.Path(os.environ["PFY_TOOL_CACHE"]) / "w"):
                 try:

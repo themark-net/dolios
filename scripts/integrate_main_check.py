@@ -4,8 +4,15 @@
   integrate_main_check.py --root WT --slug SLUG --receipt PATH --expect-sha SHA --nonce N
   integrate_main_check.py --bind-existing ...   (bind an unchanged run-on-main.sh receipt)
 
-Runs after an integrate land, in the lane worktree whose HEAD is the commit
-that was just pushed to origin/main. Only trusted code runs:
+Runs after an integrate land. --root is the lane worktree whose HEAD is the
+commit that was just pushed to origin/main; it is used for git checks only.
+The check never runs there: it runs from a fresh export (git archive into a
+private 0700 temp dir, removed after) of the landed tree with PRE_MAIN's
+copies of every lane-editable path (--pre-main; lane_path_guard integrate
+globs), so ignored or untracked files (a planted __pycache__/*.pyc) and lane
+edits to fixtures or smoke files are not there. Bytecode in the export is
+stripped, and python runs with -B and a pycache prefix on the sandbox tmpfs.
+Only trusted code runs:
 
   * data/main-checks.json "checks"[slug] -> {"script", "sha256", "timeout",
     "net", "pass"}. The script must be scripts/main_checks/<slug>.py (realpath
@@ -60,7 +67,9 @@ SYSTEM_DIRS = ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32")
 ETC_FILES = ("/etc/ld.so.cache", "/etc/ld.so.conf", "/etc/ld.so.conf.d", "/etc/alternatives",
              "/etc/ssl", "/etc/ca-certificates", "/etc/hosts", "/etc/nsswitch.conf",
              "/etc/localtime", "/etc/passwd", "/etc/group", "/etc/resolv.conf", "/etc/gai.conf")
-SAFE_ENV = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
+SAFE_ENV = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONPYCACHEPREFIX": "/tmp/pycache"}
+BYTECODE = (".pyc", ".pyo")
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
@@ -74,6 +83,87 @@ def _stamp() -> str:
 def _cache() -> str:
     raw = os.environ.get("PFY_TOOL_CACHE", "").strip()
     return raw or str(Path.home() / ".cache" / "pfy")
+
+
+def _lane_editable(slug: str):
+    """lane_path_guard's integrate allowlist: the only paths a lane can change."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import lane_path_guard as guard
+    finally:
+        sys.path.pop(0)
+    globs = guard.allow_globs("integrate", slug)
+    return lambda rel: any(guard._match(rel, g) for g in globs) or guard._smoke_ok(rel, slug)
+
+
+def check_tree(git_root: Path, sha: str, pre_main: str | None, slug: str) -> str | None:
+    """The tree a main check runs on: the landed SHA's tree, with every
+    lane-editable path replaced by PRE_MAIN's copy (lane-added ones dropped).
+    Built in a throwaway index; nothing in the worktree changes."""
+    with tempfile.TemporaryDirectory(prefix="pfy-mc-index-") as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, "index"))
+
+        def g(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess:
+            return subprocess.run(["git", "-C", str(git_root), *args], input=data, capture_output=True,
+                                  env=env, timeout=120)
+
+        if g("read-tree", f"{sha}^{{tree}}").returncode != 0:
+            return None
+        if pre_main:
+            editable = _lane_editable(slug)
+            listed = g("ls-files", "-z")
+            if listed.returncode != 0:
+                return None
+            drop = [p for p in listed.stdout.split(b"\0") if p and editable(p.decode("utf-8", "surrogateescape"))]
+            if drop and g("update-index", "-z", "--force-remove", "--stdin",
+                          data=b"\0".join(drop) + b"\0").returncode != 0:
+                return None
+            pre = g("ls-tree", "-r", "-z", "--full-tree", pre_main)
+            if pre.returncode != 0:
+                return None
+            keep = [e for e in pre.stdout.split(b"\0")
+                    if e and editable(e.split(b"\t", 1)[1].decode("utf-8", "surrogateescape"))]
+            if keep and g("update-index", "-z", "--index-info", data=b"\0".join(keep) + b"\0").returncode != 0:
+                return None
+        tree = g("write-tree")
+        out = tree.stdout.decode().strip()
+        return out if tree.returncode == 0 and SHA.fullmatch(out) else None
+
+
+def strip_bytecode(top: Path) -> int:
+    """Remove every __pycache__ dir and .pyc/.pyo file (defense in depth: an
+    export of tracked content has none unless main tracks one)."""
+    removed = 0
+    for dirpath, dirnames, filenames in os.walk(top):
+        for name in list(dirnames):
+            if name == "__pycache__":
+                shutil.rmtree(os.path.join(dirpath, name), ignore_errors=True)
+                dirnames.remove(name)
+                removed += 1
+        for name in filenames:
+            if name.endswith(BYTECODE):
+                os.unlink(os.path.join(dirpath, name))
+                removed += 1
+    return removed
+
+
+def export_tree(git_root: Path, tree: str, slug: str, prefix: str | None = None) -> Path | None:
+    """git archive TREE into a fresh private (0700) temp dir outside any worktree."""
+    dest = Path(tempfile.mkdtemp(prefix=prefix or f"pfy-mc-{slug}-"))
+    os.chmod(dest, 0o700)
+    try:
+        arch = subprocess.Popen(["git", "-C", str(git_root), "archive", "--format=tar", tree],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        untar = subprocess.run(["tar", "-x", "-f", "-", "-C", str(dest), "--no-same-owner"],
+                               stdin=arch.stdout, capture_output=True, timeout=300)
+        arch.stdout.close()
+        if arch.wait(timeout=300) != 0 or untar.returncode != 0:
+            raise OSError("export failed")
+        strip_bytecode(dest)
+        return dest
+    except (OSError, subprocess.SubprocessError):
+        shutil.rmtree(dest, ignore_errors=True)
+        return None
 
 
 def lookup(root: Path, slug: str) -> dict | None:
@@ -316,7 +406,7 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
         timeout = max(1, min(int(spec.get("timeout", 60)), 300))
     except (TypeError, ValueError):
         timeout = 60
-    argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", "-c", STDIN_RUNNER, str(script)]
+    argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", "-B", "-c", STDIN_RUNNER, str(script)]
     try:
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 stdin=subprocess.PIPE, env=dict(SAFE_ENV), start_new_session=True,
@@ -392,6 +482,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--receipt", required=True)
     ap.add_argument("--expect-sha", required=True)
     ap.add_argument("--nonce", required=True)
+    ap.add_argument("--pre-main", default=None,
+                    help="Main before the lane: its copies of lane-editable paths replace the lane's in the export.")
+    ap.add_argument("--export-prefix", default=None,
+                    help="Temp dir name prefix for the export (the lane sweeps a killed run's leftovers by it).")
+    ap.add_argument("--print-tree", action="store_true",
+                    help="Print the check tree (landed SHA plus PRE_MAIN's lane-editable paths) and exit.")
     ap.add_argument("--bind-existing", action="store_true",
                     help="Do not run a check: bind the receipt an unchanged run-on-main.sh wrote "
                          "(its main_sha must be the landed SHA) to --nonce.")
@@ -413,13 +509,36 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.bind_existing:
         return bind_existing(receipt, slug, head, args.nonce)
-    spec = lookup(root, slug)
-    if spec is None:
+    if args.pre_main is not None and SHA.fullmatch(args.pre_main) is None:
         drop_receipt(receipt)
-        sys.stdout.write("needs-main-check\n")
-        return 3
-    started = _stamp()
-    code, why = run_check(root, slug, spec)
+        sys.stderr.write("main-check-failed: bad-pre-main\n")
+        return 1
+    tree = check_tree(root, head, args.pre_main, slug)
+    if tree is None:
+        drop_receipt(receipt)
+        sys.stderr.write("main-check-failed: check-tree-failed\n")
+        return 1
+    if args.print_tree:
+        sys.stdout.write(tree + "\n")
+        return 0
+    prefix = args.export_prefix
+    if prefix is not None and re.fullmatch(r"pfy-mc-[A-Za-z0-9._-]{1,120}", prefix) is None:
+        prefix = None
+    export = export_tree(root, tree, slug, prefix)
+    if export is None:
+        drop_receipt(receipt)
+        sys.stderr.write("main-check-failed: export-failed\n")
+        return 1
+    try:
+        spec = lookup(export, slug)
+        if spec is None:
+            drop_receipt(receipt)
+            sys.stdout.write("needs-main-check\n")
+            return 3
+        started = _stamp()
+        code, why = run_check(export, slug, spec)
+    finally:
+        shutil.rmtree(export, ignore_errors=True)
     if code != 0:
         drop_receipt(receipt)
         sys.stderr.write(f"main-check-failed: {why}\n")

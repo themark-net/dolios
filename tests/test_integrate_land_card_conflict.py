@@ -368,6 +368,16 @@ class MainCheckTest(unittest.TestCase):
             (clone / "eval" / "integrate" / SLUG).mkdir(parents=True)
             (clone / "eval" / "integrate" / SLUG / "check.py").write_text(CHECK)
             reg.write_text(json.dumps(body))
+            # Uncommitted, the edit is not in the export at all: main's pinned check runs.
+            ignored = runner_rc(head)
+            self.assertEqual(ignored.returncode, 0, ignored.stderr)
+            out.unlink()
+            # Landed on main, the runner refuses the non-trusted script path.
+            git(clone, "add", "-A")
+            git(clone, "commit", "-q", "-m", "lane-written check")
+            git(clone, "push", "-q", "origin", "HEAD:main")
+            git(clone, "fetch", "-q", "origin")
+            head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
             lane_written = runner_rc(head)
             self.assertEqual(lane_written.returncode, 1)
             self.assertIn("check-script-refused", lane_written.stderr)

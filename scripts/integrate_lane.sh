@@ -140,8 +140,31 @@ if [ -f "$SCRIPT_DIR/otel_span.sh" ]; then
     deanery.iteration=0 \
     llm.provider=xai \
     llm.model_name=grok
-  trap 'otel_lane_trap' EXIT
 fi
+
+# run-on-main runs from a throwaway detached worktree (MC_EXPORT), never the
+# lane worktree. It is removed here on any exit; a SIGKILL leaves only a temp
+# dir and a prunable worktree entry, swept at the next start.
+MC_EXPORT=""
+mc_export_cleanup() {
+  [ -n "$MC_EXPORT" ] || return 0
+  if [ -d "$MC_EXPORT/wt" ]; then
+    git -C "$ROOT" worktree remove --force "$MC_EXPORT/wt" >/dev/null 2>&1 || true
+  fi
+  rm -rf -- "$MC_EXPORT"
+  git -C "$ROOT" worktree prune >/dev/null 2>&1 || true
+  MC_EXPORT=""
+}
+lane_exit_trap() {
+  local status=$?
+  mc_export_cleanup
+  if declare -F otel_lane_trap >/dev/null; then
+    # otel_lane_trap reads $? and exits with it.
+    (exit "$status") && otel_lane_trap || otel_lane_trap
+  fi
+  exit "$status"
+}
+trap 'lane_exit_trap' EXIT
 
 MARK_DIR="$ROOT/tmp/integrate"
 MARKER="$MARK_DIR/${SLUG}.dispatched"
@@ -267,9 +290,10 @@ park_exit() {
   local reason="$1"
   local code="${2:-1}"
   printf '%s\n' "$reason" > "$PARKED"
-  # Nothing landed yet, or a land failure park-retry will relaunch: no main
-  # check is owed, so no phantom recheck from a stale pending marker.
-  if [ -n "${PFY_LOOP_STATE:-}" ] && { [ "${MAIN_LANDED:-0}" -eq 0 ] || [ "$reason" = "land failed" ]; }; then
+  # Nothing landed yet: no main check is owed, so no phantom recheck from a
+  # stale pending marker. After the land, a park keeps the marker: main has
+  # this land's code and the tick recheck must still run its check.
+  if [ -n "${PFY_LOOP_STATE:-}" ] && [ "${MAIN_LANDED:-0}" -eq 0 ]; then
     rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"
   fi
   # Mirror a land failure where catalog_park_retry.py looks, so the loop's
@@ -287,6 +311,15 @@ if [ -f "$ROOT/tmp/STOP" ]; then
 fi
 
 progress "$SLUG start"
+# Leftovers of a killed run-on-main export for this root and slug (this lane
+# holds the slug's dispatch marker, so none of them is live).
+MC_TAG="pfy-mc-${SLUG}-$(printf '%s' "$ROOT" | sha256sum | cut -c1-8)"
+for stale in "${TMPDIR:-/tmp}/${MC_TAG}".*; do
+  [ -d "$stale" ] && [ ! -L "$stale" ] && [ -O "$stale" ] || continue
+  git -C "$ROOT" worktree remove --force "$stale/wt" >/dev/null 2>&1 || true
+  rm -rf -- "$stale"
+done
+git -C "$ROOT" worktree prune >/dev/null 2>&1 || true
 
 if [ -n "$TICKET" ]; then
   ticket=$TICKET
@@ -756,38 +789,37 @@ mc_rc=0
 mc_out=""
 if [ "$ros_trusted" -eq 1 ]; then
   run_checked git -C "$WT" fetch origin >&2 || progress "$SLUG receipt fetch failed"
-  # The script runs against PRE_MAIN's copy of the whole tracked tree, with
-  # HEAD still the landed SHA: lane dirt is stashed, the index and files are
-  # reset to PRE_MAIN, and the land's tree comes back after. Nothing the lane
-  # added or edited anywhere (fixtures, smoke files) is there during the run
-  # (fix-3 FU S2, T1). Ignored files (tmp/) are not touched.
-  rom_aside=$(mktemp -d "$MARK_DIR/.rom-aside.XXXXXX")
-  rom_stashed=0
-  if [ -n "$(lane_git -C "$WT" status --porcelain --untracked-files=all 2>/dev/null)" ]; then
-    run_checked git -C "$WT" stash push -q --include-untracked >&2 || park_exit "run-on-main lane stash failed"
-    rom_stashed=1
-  fi
-  if ! run_checked git -C "$WT" read-tree -u --reset "$PRE_MAIN" >&2; then
-    run_checked git -C "$WT" read-tree -u --reset HEAD >&2 || true
-    [ "$rom_stashed" -eq 0 ] || run_checked git -C "$WT" stash pop -q >&2 || true
-    park_exit "run-on-main pre-lane copy failed"
-  fi
-  rm -f -- "$receipt_path"
+  # The script runs in a throwaway detached worktree at the landed SHA whose
+  # files are the check tree: the landed tree with PRE_MAIN's copy of every
+  # lane-editable path (fixtures, smoke files; integrate_main_check.py
+  # --print-tree). HEAD is the landed SHA. A fresh checkout has no ignored or
+  # untracked file (no planted __pycache__), bytecode is stripped anyway, and
+  # the lane worktree is never touched (fix-3 FU S2, T1, Reviewer B1).
   rom_ok=0
-  python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$WT" -- bash "$receipt_script" "$receipt_path" && rom_ok=1
-  if [ -f "$receipt_path" ] && [ ! -L "$receipt_path" ]; then
-    mv -- "$receipt_path" "$rom_aside/receipt.json"
+  rom_receipt=""
+  if mc_tree=$(python3 "$SCRIPT_DIR/integrate_main_check.py" --print-tree --root "$WT" --slug "$SLUG" \
+        --receipt "$receipt_path" --expect-sha "$sha" --nonce "$LAND_NONCE" --pre-main "$PRE_MAIN" 2>/dev/null) \
+      && MC_EXPORT=$(mktemp -d "${TMPDIR:-/tmp}/${MC_TAG}.XXXXXX") \
+      && chmod 700 "$MC_EXPORT" \
+      && run_checked git -C "$ROOT" -c core.hooksPath=/dev/null worktree add -q --detach "$MC_EXPORT/wt" "$sha" >&2 \
+      && run_checked git -C "$MC_EXPORT/wt" read-tree -u --reset "$mc_tree" >&2; then
+    find "$MC_EXPORT/wt" -path "$MC_EXPORT/wt/.git" -prune -o \( -name __pycache__ -o -name '*.pyc' -o -name '*.pyo' \) \
+      -prune -exec rm -rf -- {} + 2>/dev/null || true
+    rom_receipt="$MC_EXPORT/wt/eval/integrate/${SLUG}/receipt.json"
+    rm -f -- "$rom_receipt"
+    PYTHONDONTWRITEBYTECODE=1 python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$MC_EXPORT/wt" -- \
+      bash "$MC_EXPORT/wt/$ros_rel" "$rom_receipt" && rom_ok=1
+    rm -f -- "$receipt_path"
+    if [ "$rom_ok" -eq 1 ] && [ -f "$rom_receipt" ] && [ ! -L "$rom_receipt" ]; then
+      mkdir -p -- "$(dirname -- "$receipt_path")"
+      cp -- "$rom_receipt" "$receipt_path" || rom_ok=0
+    else
+      rom_ok=0
+    fi
+  else
+    progress "$SLUG run-on-main export failed"
   fi
-  rm -f -- "$receipt_path"
-  run_checked git -C "$WT" read-tree -u --reset HEAD >&2 || park_exit "run-on-main restore failed"
-  run_checked git -C "$WT" clean -q -f -d >&2 || park_exit "run-on-main restore failed"
-  if [ "$rom_stashed" -eq 1 ]; then
-    run_checked git -C "$WT" stash pop -q >&2 || park_exit "run-on-main restore failed"
-  fi
-  if [ -f "$rom_aside/receipt.json" ]; then
-    mv -- "$rom_aside/receipt.json" "$receipt_path"
-  fi
-  rm -rf -- "$rom_aside"
+  mc_export_cleanup
   if [ "$rom_ok" -eq 1 ]; then
     progress "$SLUG receipt wrote"
     mc_out=$(python3 "$SCRIPT_DIR/integrate_main_check.py" --bind-existing --root "$WT" --slug "$SLUG" \
@@ -799,7 +831,8 @@ if [ "$ros_trusted" -eq 1 ]; then
   fi
 else
   mc_out=$(python3 "$SCRIPT_DIR/integrate_main_check.py" --root "$WT" --slug "$SLUG" \
-    --receipt "$receipt_path" --expect-sha "$sha" --nonce "$LAND_NONCE" 2>&1) || mc_rc=$?
+    --receipt "$receipt_path" --expect-sha "$sha" --nonce "$LAND_NONCE" --pre-main "$PRE_MAIN" \
+    --export-prefix "${MC_TAG}." 2>&1) || mc_rc=$?
 fi
 mc_line=$(printf '%s\n' "$mc_out" | tail -n 1)
 rm -f "$MARK_DIR/${SLUG}.needs-main-check" "$MARK_DIR/${SLUG}.main-check-failed"

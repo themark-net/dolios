@@ -568,7 +568,7 @@ class ReviewerFollowupsTest(unittest.TestCase):
                 mod.subprocess.Popen, mod.sandbox_ok = orig_popen, orig_ok
         self.assertEqual(seen["input"], body)
         self.assertEqual(seen["stdin"], subprocess.PIPE)
-        self.assertEqual(seen["argv"][-4:-1], ["/usr/bin/python3", "-c", mod.STDIN_RUNNER])
+        self.assertEqual(seen["argv"][-5:-1], ["/usr/bin/python3", "-B", "-c", mod.STDIN_RUNNER])
 
     @needs_sandbox
     def test_fu2_a_listener_inside_is_not_reachable_from_the_host(self):

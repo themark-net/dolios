@@ -45,7 +45,9 @@ def safe_append(path: Path, line: str) -> None:
     if parent.is_symlink():
         raise OSError(f"symlinked state dir: {parent.name}")
     parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o644)
+    # O_NONBLOCK: a planted FIFO fails (ENXIO) or returns at once instead of
+    # hanging the lane; it is then refused by the S_ISREG check on the fd.
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK, 0o644)
     try:
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
