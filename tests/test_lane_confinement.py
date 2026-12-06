@@ -441,6 +441,24 @@ class PathGuardTest(unittest.TestCase):
             g = self.run_guard(r, "eval", "fast-grep")
             self.assertEqual(g.returncode, 0, g.stdout)
 
+    def test_smoke_glob_stops_at_the_slug_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            self.commit(r, {"examples/x-intake-local/smoke_foo_bar.py": "x = 1\n"})
+            short = self.run_guard(r, "eval", "foo")
+            self.assertEqual(short.returncode, 3, short.stdout)
+            self.assertIn("smoke_foo_bar.py", short.stdout)
+            longer = self.run_guard(r, "eval", "foo-bar")
+            self.assertEqual(longer.returncode, 0, longer.stdout + longer.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            self.commit(r, {
+                "examples/x-intake-local/smoke_foo.py": "x = 1\n",
+                "examples/x-intake-local/smoke_foo_2.py": "x = 2\n",
+            })
+            exact = self.run_guard(r, "integrate", "foo")
+            self.assertEqual(exact.returncode, 0, exact.stdout + exact.stderr)
+
     def test_disallowed_paths_are_parked(self):
         cases = [
             {"scripts/eval_lane.sh": "evil"},

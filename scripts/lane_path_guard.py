@@ -7,9 +7,10 @@ main. The driver runs this before it executes anything from the lane
 worktree on the host, and before land.
 
   eval:      eval/evals/<slug>/**, data/stages/<slug>.json,
-             examples/x-intake-local/smoke_<slug_>*.py
+             examples/x-intake-local/smoke_<slug_>.py
+             and smoke_<slug_>_<digits>.py
   integrate: eval/integrate/<slug>/**, data/stages/<slug>.json,
-             examples/x-intake-local/smoke_<slug_>*.py
+             the same smoke names. smoke_foo_bar.py is not slug foo.
   supersede: data/supersede-watchlist.json
 
 Always parked, whatever the kind: scripts/, pfylib/, bootstrap/, harness/,
@@ -40,9 +41,24 @@ PARK_BASENAMES = frozenset({"SKILL.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "
                             "copilot-instructions.md"})
 
 
+def _smoke_ok(rel: str, slug: str) -> bool:
+    """Exact smoke_<slug>.py, or smoke_<slug>_<digits...>.py. Not a longer slug."""
+    under = slug.replace("-", "_").replace(".", "_")
+    directory, _, name = rel.rpartition("/")
+    if directory != "examples/x-intake-local" or not name.endswith(".py"):
+        return False
+    if name == f"smoke_{under}.py":
+        return True
+    head = f"smoke_{under}_"
+    if not name.startswith(head):
+        return False
+    middle = name[len(head):-3]
+    return bool(middle) and middle[0].isdigit()
+
+
 def allow_globs(kind: str, slug: str) -> list[str]:
     under = slug.replace("-", "_").replace(".", "_")
-    smoke = [f"examples/x-intake-local/smoke_{under}.py", f"examples/x-intake-local/smoke_{under}_*.py"]
+    smoke = [f"examples/x-intake-local/smoke_{under}.py"]
     if kind == "eval":
         return [f"eval/evals/{slug}/**", f"data/stages/{slug}.json", *smoke]
     if kind == "integrate":
@@ -72,6 +88,8 @@ def classify(kind: str, slug: str, changes: list[tuple[str, str, str]]) -> list[
             continue
         if mode == "120000":
             reasons.append(f"{rel}: symlink (full gate)")
+            continue
+        if _smoke_ok(rel, slug):
             continue
         if not any(_match(rel, g) for g in globs):
             reasons.append(f"{rel}: outside the {kind} allowlist for {slug} (full gate)")
