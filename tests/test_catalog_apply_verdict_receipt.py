@@ -191,6 +191,16 @@ class TypedEvidenceTest(unittest.TestCase):
             self.assertEqual(mod._retype_one("scripts/escape.py", repo), "scripts/escape.py")
             self.assertEqual(mod._retype_one("scripts/missing.py", repo), "scripts/missing.py")
 
+    def test_retype_refuses_a_root_outside_the_allowed_prefix(self):
+        """A file under eval/ is not typed. Dropping the root check would type it."""
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            (repo / "eval").mkdir(parents=True)
+            (repo / "eval" / "not-a-root.py").write_text("print(1)\n", encoding="utf-8")
+            self.assertEqual(mod._retype_one("eval/not-a-root.py", repo), "eval/not-a-root.py")
+            self.assertFalse(mod._retype_one("eval/not-a-root.py", repo).startswith("path:"))
+
 
 class BadReceiptTest(unittest.TestCase):
     def test_bad_receipt_item_is_not_replaced_by_the_on_disk_file(self):
