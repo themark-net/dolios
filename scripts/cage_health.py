@@ -197,14 +197,21 @@ def _touch_stamp(state: Path) -> str:
 
 
 def _egress_fresh(state: Path, now: float | None = None) -> bool:
-    """True only for a regular `ok` stamp inside the hour. A bad stamp is not cached."""
+    """True only for a regular `ok` stamp inside the hour. A bad stamp is not cached.
+
+    A symlink and a directory are rejected on their own. The read does not
+    treat IsADirectoryError as a cache miss, so dropping the directory check
+    fails the caller instead of looking cached. A symlink is not followed.
+    """
     stamp = state / EGRESS_STAMP
     current = time.time() if now is None else now
     try:
         info = os.lstat(stamp)
     except OSError:
         return False
-    if not stat.S_ISREG(info.st_mode):
+    if stat.S_ISLNK(info.st_mode):
+        return False
+    if stat.S_ISDIR(info.st_mode):
         return False
     if info.st_mtime > current + STAMP_SKEW_S:
         return False
@@ -212,7 +219,7 @@ def _egress_fresh(state: Path, now: float | None = None) -> bool:
         return False
     try:
         text = stamp.read_text(encoding="utf-8")
-    except OSError:
+    except PermissionError:
         return False
     return text.strip() == "ok"
 

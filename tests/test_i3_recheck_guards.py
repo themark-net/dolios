@@ -926,7 +926,7 @@ class ProxyEgressCacheTest(unittest.TestCase):
             finally:
                 self._unbind()
 
-    def test_failure_and_bad_stamps_are_not_a_cache(self):
+    def test_failure_is_not_a_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             log = root / "docker.log"
@@ -940,23 +940,93 @@ class ProxyEgressCacheTest(unittest.TestCase):
                 self.assertIn("upstream unreachable", first[1])
                 self.assertIn("upstream unreachable", second[1])
                 self.assertEqual(_exec_lines(log), 2)
-                stamp = state / cage.EGRESS_STAMP
-                self.assertFalse(stamp.is_file())
-                os.environ.pop("EGRESS_FAIL", None)
-                log.write_text("", encoding="utf-8")
-                state.mkdir(parents=True, exist_ok=True)
-                stamp.mkdir()
-                self.assertEqual(cage.inspect_cage(state)[0], 0)
-                self.assertEqual(cage.inspect_cage(state)[0], 0)
-                self.assertEqual(_exec_lines(log), 2)
-                log.write_text("", encoding="utf-8")
-                stamp.rmdir()
-                stamp.write_text("nope\n", encoding="utf-8")
-                future = time.time() + 3600
-                os.utime(stamp, (future, future))
-                self.assertEqual(cage.inspect_cage(state)[0], 0)
-                self.assertEqual(_exec_lines(log), 1)
+                self.assertFalse((state / cage.EGRESS_STAMP).is_file())
             finally:
+                self._unbind()
+                os.environ.pop("EGRESS_FAIL", None)
+
+    def _run_once(self, state: Path, log: Path) -> int:
+        log.write_text("", encoding="utf-8")
+        code, _reason = cage.inspect_cage(state)
+        self.assertEqual(code, 0)
+        return _exec_lines(log)
+
+    def test_wrong_content_stamp_is_not_a_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "docker.log"
+            binary = _egress_docker(root / "bin", log)
+            state = root / "state"
+            state.mkdir()
+            (state / cage.EGRESS_STAMP).write_text("nope\n", encoding="utf-8")
+            self._bind(binary)
+            try:
+                self.assertEqual(self._run_once(state, log), 1)
+            finally:
+                self._unbind()
+
+    def test_future_stamp_is_not_a_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "docker.log"
+            binary = _egress_docker(root / "bin", log)
+            state = root / "state"
+            state.mkdir()
+            stamp = state / cage.EGRESS_STAMP
+            stamp.write_text("ok\n", encoding="utf-8")
+            future = time.time() + 3600
+            os.utime(stamp, (future, future))
+            self._bind(binary)
+            try:
+                self.assertEqual(self._run_once(state, log), 1)
+            finally:
+                self._unbind()
+
+    def test_directory_stamp_is_not_a_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "docker.log"
+            binary = _egress_docker(root / "bin", log)
+            state = root / "state"
+            state.mkdir()
+            (state / cage.EGRESS_STAMP).mkdir()
+            self._bind(binary)
+            try:
+                self.assertEqual(self._run_once(state, log), 1)
+            finally:
+                self._unbind()
+
+    def test_symlink_stamp_is_not_a_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "docker.log"
+            binary = _egress_docker(root / "bin", log)
+            state = root / "state"
+            state.mkdir()
+            target = root / "ok-stamp"
+            target.write_text("ok\n", encoding="utf-8")
+            os.symlink(target, state / cage.EGRESS_STAMP)
+            self._bind(binary)
+            try:
+                self.assertEqual(self._run_once(state, log), 1)
+            finally:
+                self._unbind()
+
+    def test_unreadable_stamp_is_not_a_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "docker.log"
+            binary = _egress_docker(root / "bin", log)
+            state = root / "state"
+            state.mkdir()
+            stamp = state / cage.EGRESS_STAMP
+            stamp.write_text("ok\n", encoding="utf-8")
+            os.chmod(stamp, 0)
+            self._bind(binary)
+            try:
+                self.assertEqual(self._run_once(state, log), 1)
+            finally:
+                os.chmod(stamp, 0o600)
                 self._unbind()
 
 
