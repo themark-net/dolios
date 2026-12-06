@@ -685,6 +685,73 @@ class StrikeResetTest(unittest.TestCase):
             self.assertNotIn("recheck_failed", card)
 
 
+class CageRowDerivationTest(unittest.TestCase):
+    def test_docker_argv_is_flagged_when_the_cage_is_down_even_if_cage_is_false(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            log = root / "docker.log"
+            binary = _docker_binary(root / "bin", log)
+            binary.write_text(
+                "#!" + sys.executable + "\n"
+                + textwrap.dedent(f"""\
+                    import sys
+                    from pathlib import Path
+                    path = Path({str(log)!r})
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with path.open("a", encoding="utf-8") as handle:
+                        handle.write(" ".join(sys.argv[1:]) + "\\n")
+                    sys.stderr.write("No such object\\n")
+                    raise SystemExit(1)
+                """),
+                encoding="utf-8",
+            )
+            binary.chmod(0o755)
+            slug = "looks-local"
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "checks": {
+                    slug: {"argv": ["docker", "inspect", "PROBE-SENTINEL"], "cage": False},
+                },
+            }), encoding="utf-8")
+            _stage(root, slug)
+            saved = {
+                "PATH": os.environ.get("PATH"),
+                "PFY_DOCKER_BIN": os.environ.get("PFY_DOCKER_BIN"),
+                "PFY_CAGE_AUTO_RECOVER": os.environ.get("PFY_CAGE_AUTO_RECOVER"),
+            }
+            os.environ["PATH"] = str(binary.parent)
+            os.environ["PFY_DOCKER_BIN"] = str(binary)
+            os.environ["PFY_CAGE_AUTO_RECOVER"] = "0"
+            try:
+                lines = recheck.recheck(root, root / "state", True, NOW)
+            finally:
+                for key, value in saved.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+            self.assertTrue(any(line.startswith(f"flag\t{slug}\tcage-down:") for line in lines), lines)
+            self.assertFalse(any(line.startswith("demote\t") for line in lines), lines)
+            card = json.loads((root / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
+            self.assertEqual(card["integration_stage"], "I3")
+            self.assertNotIn("recheck_failed", card)
+            logged = log.read_text(encoding="utf-8") if log.is_file() else ""
+            self.assertNotIn("PROBE-SENTINEL", logged, logged)
+            self.assertTrue(logged, "cage health did not call docker")
+
+    def test_real_registry_docker_rows_are_cage_rows(self):
+        data = json.loads((ROOT / "data" / "i3-health-checks.json").read_text(encoding="utf-8"))
+        touched = []
+        for slug, entry in data["checks"].items():
+            argv = entry.get("argv") if isinstance(entry, dict) else None
+            blob = " ".join(argv).lower() if isinstance(argv, list) else ""
+            if "docker" in blob or "agent-cage" in blob or _probe_body_touches_docker(slug):
+                touched.append(slug)
+                self.assertTrue(cage.row_is_cage(ROOT, slug, entry), slug)
+        self.assertTrue(touched)
+
+
 class DockerExecAllowlistTest(unittest.TestCase):
     def test_refused_exec_shapes_never_invoke_docker(self):
         self.assertGreaterEqual(len(REFUSED_DOCKER), 25)
