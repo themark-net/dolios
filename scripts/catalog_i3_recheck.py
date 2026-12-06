@@ -3,20 +3,28 @@
 
 Reads data/i3-health-checks.json. Writes data/i3-recheck.json (a recheck
 receipt, not a main-run receipt). The week id is the America/Los_Angeles
-ISO week. When data/i3-recheck.json in this worktree already names that
-week, the run prints "skipped week" and does not write. PFY_I3_RECHECK_FORCE=1
-or --force runs anyway. The catalog loop commits the report with the same
+ISO week. When that file already names the week and no I2 card still
+carries recheck_failed, the run prints "skipped week" and does not write.
+PFY_I3_RECHECK_FORCE=1 or --force runs the full scan anyway. The catalog
+loop commits the report with the same
 fetch/rebase retries as the other generated files, so a lane push during
 the tick is rebased rather than raced at :00.
 
-A check mapped to "none", or a missing registry row, does not demote. An I3
-card with no valid main-run receipt is flagged "receipt missing". cage-down
-is flagged and does not demote. A live lane pid is skipped so a lane push
-is left alone. A later pass re-promotes only a card this recheck demoted
-(recheck_failed set, stage I2).
+A row with no command does not demote. Its reason is "no probe: ..." (a
+bare "none" is "no probe: no command registered") and the line is flag.
+A passing probe with no valid main-run receipt stays working. The reason
+is "working; no main-run receipt". cage-down is flagged and does not demote.
+A live lane pid is skipped so a lane push is left alone. A later pass
+re-promotes only a card this recheck demoted (recheck_failed set, stage I2).
+The same week still prints exactly "skipped week" unless one of those cards
+is waiting, or --force / PFY_I3_RECHECK_FORCE=1.
 
-Prints "demote <slug>" and "promote <slug>" as tab-separated words, plus
-one "cage: ..." line. Exit 0 after a report. Exit 2 on a bad argument.
+Prints one tab-separated line per checked I3 card:
+working, flag, or demote, then the slug and the reason. A demoted card
+that returns to I3 also prints promote and the slug. The last line is
+summary with working, flagged, demoted, and total counts. Status values
+are working, flagged, demoted, or skipped. Exit 0 after a report. Exit 2
+on a bad argument.
 """
 from __future__ import annotations
 
@@ -89,29 +97,35 @@ def _load_registry(root: Path) -> tuple[dict, int]:
     return checks, timeout
 
 
-def _entry(checks: dict, slug: str) -> tuple[list[str] | None, bool, int | None]:
-    """Return (argv or None, cage, timeout override). None argv means no command."""
+def _entry(checks: dict, slug: str) -> tuple[list[str] | None, bool, int | None, str | None]:
+    """Return (argv or None, cage, timeout, no-probe reason).
+
+    A no-probe reason is set only when there is no command. A real argv
+    returns None for that field.
+    """
     raw = checks.get(slug, "none")
-    if raw == "none" or raw is None:
-        return None, False, None
     if isinstance(raw, dict):
         argv = raw.get("argv")
         cage = raw.get("cage") is True
         timeout = raw.get("timeout_s") if isinstance(raw.get("timeout_s"), int) else None
         if isinstance(argv, list) and argv and all(isinstance(part, str) for part in argv):
-            return argv, cage, timeout
-    return None, False, None
+            return argv, cage, timeout, None
+        text = raw.get("none")
+        if isinstance(text, str) and text.startswith("no probe:"):
+            return None, cage, timeout, text
+        return None, cage, timeout, "no probe: no command registered"
+    return None, False, None, "no probe: no command registered"
 
 
-def _cage_reason(root: Path) -> str:
+def _cage_reason(root: Path, state: Path | None) -> str:
     script = Path(__file__).resolve().parent / "cage_health.py"
     if not script.is_file():
         return "cage_health.py missing"
+    cmd = [sys.executable, str(script), "--root", str(root)]
+    if state is not None:
+        cmd.extend(["--state", str(state)])
     try:
-        result = subprocess.run(
-            [sys.executable, str(script), "--root", str(root)],
-            capture_output=True, text=True, timeout=40,
-        )
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=40)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"cage health failed: {exc}"
     text = (result.stdout or "").strip() or (result.stderr or "").strip() or "cage health failed"
@@ -156,57 +170,69 @@ def _cards(root: Path) -> list[Path]:
     return sorted(path for path in stages.glob("*.json") if path.is_file() and not path.name.startswith("_"))
 
 
+def _kind(card: dict) -> str:
+    stage = card.get("integration_stage")
+    failed = card.get("recheck_failed")
+    if stage == "I3":
+        return "i3"
+    if stage == "I2" and isinstance(failed, str) and failed:
+        return "recover"
+    return ""
+
+
+def _summary(results: list[dict]) -> str:
+    working = sum(1 for row in results if row["status"] == "working")
+    flagged = sum(1 for row in results if row["status"] == "flagged")
+    demoted = sum(1 for row in results if row["status"] == "demoted")
+    return (
+        f"summary\tworking={working} flagged={flagged} "
+        f"demoted={demoted} total={len(results)}"
+    )
+
+
 def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = None) -> list[str]:
     """Run one recheck. Return lines for the loop log. Writes the report."""
     week = week_id(now)
     report_path = root / "data" / "i3-recheck.json"
-    if not force and report_path.is_file():
-        old = _read_json(report_path)
-        if old and old.get("week") == week:
+    old_report = _read_json(report_path) if report_path.is_file() else None
+    same_week = bool(old_report and old_report.get("week") == week)
+    selected: list[tuple[Path, dict]] = []
+    for path in _cards(root):
+        card = _read_json(path)
+        if card is None or not _kind(card):
+            continue
+        selected.append((path, card))
+    partial = False
+    if same_week and not force:
+        selected = [(path, card) for path, card in selected if _kind(card) == "recover"]
+        if not selected:
             return ["skipped week"]
+        partial = True
     checks, default_timeout = _load_registry(root)
     lines: list[str] = []
     results: list[dict] = []
     cage: str | None = None
     cage_needed = False
-    for path in _cards(root):
-        card = _read_json(path)
-        if card is None:
-            continue
-        slug = path.stem
-        stage = card.get("integration_stage")
-        failed_marker = card.get("recheck_failed")
-        interesting = stage == "I3" or (stage == "I2" and isinstance(failed_marker, str) and failed_marker)
-        if not interesting:
-            continue
-        argv, cage_flag, timeout = _entry(checks, slug)
+    for path, card in selected:
+        _argv, cage_flag, _timeout, _why = _entry(checks, path.stem)
         if cage_flag:
             cage_needed = True
     if cage_needed:
-        cage = _cage_reason(root)
+        cage = _cage_reason(root, state)
         lines.append(f"cage: {cage}")
         if state is not None:
             state.mkdir(parents=True, exist_ok=True)
             (state / "cage.reason").write_text(cage + "\n", encoding="utf-8")
     else:
         lines.append("cage: unchecked")
-    for path in _cards(root):
-        card = _read_json(path)
-        if card is None:
-            continue
+    for path, card in selected:
         slug = path.stem
         stage = card.get("integration_stage")
         failed_marker = card.get("recheck_failed") if isinstance(card.get("recheck_failed"), str) else ""
-        if stage == "I3":
-            pass
-        elif stage == "I2" and failed_marker:
-            pass
-        else:
-            continue
         if _lane_busy(state, slug):
             results.append({"slug": slug, "status": "skipped", "reason": "lane pid alive", "receipt": None})
             continue
-        argv, cage_flag, timeout = _entry(checks, slug)
+        argv, cage_flag, timeout, no_probe = _entry(checks, slug)
         problem = receipt_problem(card, root, slug)
         if cage_flag and cage and cage != "ok":
             reason = f"cage-down: {cage}"
@@ -219,9 +245,9 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             lines.append(f"flag\t{slug}\t{reason}")
             continue
         if argv is None:
-            reason = "receipt missing" if problem else "no check registered"
-            status = "flagged" if problem else "pass"
-            results.append({"slug": slug, "status": status, "reason": reason, "receipt": None})
+            reason = no_probe or "no probe: no command registered"
+            results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": None})
+            lines.append(f"flag\t{slug}\t{reason}")
             continue
         started = datetime.now(PT).strftime("%Y-%m-%dT%H:%M:%S%z")
         code, detail = _run_argv(argv, root, timeout or default_timeout)
@@ -237,6 +263,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             "detail": detail,
         }
         if code == 0:
+            reason = "working; no main-run receipt" if problem else (detail or "pass")
             if stage == "I2" and failed_marker:
                 card["integration_stage"] = "I3"
                 card.pop("recheck_failed", None)
@@ -246,7 +273,8 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             elif failed_marker:
                 card.pop("recheck_failed", None)
                 _write_json(path, card)
-            results.append({"slug": slug, "status": "pass", "reason": detail, "receipt": receipt})
+            results.append({"slug": slug, "status": "working", "reason": reason, "receipt": receipt})
+            lines.append(f"working\t{slug}\t{reason}")
             continue
         reason = detail or f"exit {code}"
         if stage == "I3":
@@ -254,13 +282,20 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             card["recheck_failed"] = reason
             _record(card, root, "I3", "I2", "demote", reason)
             _write_json(path, card)
-            lines.append(f"demote\t{slug}")
+            lines.append(f"demote\t{slug}\t{reason}")
         elif stage == "I2" and failed_marker != reason:
             card["recheck_failed"] = reason
             _write_json(path, card)
-        results.append({"slug": slug, "status": "fail", "reason": reason, "receipt": receipt})
-    report = {"week": week, "results": results}
-    _write_json(report_path, report)
+        results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
+    stored = results
+    if partial and old_report:
+        prior = old_report.get("results") if isinstance(old_report.get("results"), list) else []
+        by_slug = {row["slug"]: row for row in prior if isinstance(row, dict) and isinstance(row.get("slug"), str)}
+        for row in results:
+            by_slug[row["slug"]] = row
+        stored = [by_slug[key] for key in sorted(by_slug)]
+    _write_json(report_path, {"week": week, "results": stored})
+    lines.append(_summary(results))
     return lines
 
 

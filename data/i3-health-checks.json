@@ -2,20 +2,36 @@
   "version": 1,
   "timeout_s": 20,
   "checks": {
-    "agent-cage-pnnl": "none",
-    "bumblebee": "none",
+    "agent-cage-pnnl": {
+      "argv": ["python3", "scripts/i3_probes.py", "agent-cage-pnnl"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "bumblebee": {
+      "argv": ["python3", "scripts/i3_probes.py", "bumblebee"],
+      "cage": false,
+      "timeout_s": 10
+    },
     "codebase-memory-mcp": {
       "argv": ["make", "smoke-codebase-memory"],
       "cage": true,
       "timeout_s": 30
     },
-    "destructive-command-guard": "none",
+    "destructive-command-guard": {
+      "argv": ["python3", "scripts/i3_probes.py", "destructive-command-guard"],
+      "cage": false,
+      "timeout_s": 10
+    },
     "grok-cli-bootstrap": {
       "argv": ["python3", "bootstrap/grok-cli/scripts/verify_skills.py"],
       "cage": false,
       "timeout_s": 30
     },
-    "headson": "none",
+    "headson": {
+      "argv": ["python3", "scripts/i3_probes.py", "headson"],
+      "cage": false,
+      "timeout_s": 10
+    },
     "hiroute": {
       "argv": [
         "bash",
@@ -30,21 +46,59 @@
       "cage": true,
       "timeout_s": 30
     },
-    "llama-cpp-ngram-mod": "none",
-    "neatroots": "none",
-    "ollama": "none",
-    "opencode-mem": "none",
-    "project-process-bootstrap": "none",
+    "llama-cpp-ngram-mod": {
+      "argv": ["python3", "scripts/i3_probes.py", "llama-cpp-ngram-mod"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "neatroots": {
+      "argv": ["python3", "scripts/i3_probes.py", "neatroots"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "ollama": {
+      "argv": ["python3", "scripts/i3_probes.py", "ollama"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "opencode-mem": {
+      "argv": ["python3", "scripts/i3_probes.py", "opencode-mem"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "project-process-bootstrap": {
+      "argv": ["python3", "scripts/i3_probes.py", "project-process-bootstrap"],
+      "cage": false,
+      "timeout_s": 10
+    },
     "repowise": {
       "argv": ["make", "smoke-repowise"],
       "cage": true,
       "timeout_s": 30
     },
-    "sandlock": "none",
-    "skill-up": "none",
-    "skillspector": "none",
-    "sponsio": "none",
-    "taste-skill": "none",
+    "sandlock": {
+      "argv": ["python3", "scripts/i3_probes.py", "sandlock"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "skill-up": {
+      "none": "no probe: catch-up report and entry only, no host binary or service"
+    },
+    "skillspector": {
+      "argv": ["python3", "scripts/i3_probes.py", "skillspector"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "sponsio": {
+      "argv": ["python3", "scripts/i3_probes.py", "sponsio"],
+      "cage": false,
+      "timeout_s": 10
+    },
+    "taste-skill": {
+      "argv": ["python3", "scripts/i3_probes.py", "taste-skill"],
+      "cage": false,
+      "timeout_s": 10
+    },
     "write-guard-mcp": {
       "argv": ["make", "smoke-write-guard"],
       "cage": true,

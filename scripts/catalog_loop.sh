@@ -102,6 +102,7 @@ export PFY_SUPERSEDE_STALE="[]"
 export PFY_PARK_RETRY="[]"
 export PFY_SKIP_REASONS="[]"
 export PFY_CAGE=""
+export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"total":0,"lines":[]}'
 
 write_status() {
   local status="$1"
@@ -149,6 +150,7 @@ doc = {
     "rule_retry": grab("PFY_RULE_RETRY", []),
     "skip_reasons": grab("PFY_SKIP_REASONS", []),
     "cage": os.environ.get("PFY_CAGE", ""),
+    "i3_recheck": grab("PFY_I3_RECHECK_STATUS", {"working": 0, "flagged": 0, "demoted": 0, "total": 0, "lines": []}),
 }
 text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
 for dest in (state_path, repo_path):
@@ -567,18 +569,54 @@ needs_count=$(printf '%s\n' "$needs_line" | awk '{print $2}')
 PFY_NEEDS_COUNT=${needs_count:-0}
 export PFY_NEEDS_CHANGED PFY_NEEDS_COUNT
 
-# Weekly I3 recheck. The report week lives in data/i3-recheck.json, which this
-# tick commits with the same fetch/rebase retries as the other generated files.
+# Weekly I3 recheck. On by default. PFY_I3_RECHECK=0 opts out.
+# The report week lives in data/i3-recheck.json, which this tick commits
+# with the same fetch/rebase retries as the other generated files.
 # A live lane pid is skipped inside the script. Cage-down flags, it does not
-# demote. PFY_I3_RECHECK_FORCE=1 runs even when this week's report is present.
+# demote. The same week prints "skipped week" unless an I2 card still has
+# recheck_failed. PFY_I3_RECHECK_FORCE=1 runs the full scan anyway.
 if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
-  recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
-  while IFS=$'\t' read -r action slug _rest; do
-    [ -n "${action:-}" ] || continue
-    if [ "$action" = "demote" ] || [ "$action" = "promote" ]; then
-      applied+=("$slug")
-    fi
-  done <<< "$recheck_out"
+  if [ "${PFY_I3_RECHECK:-1}" = "0" ]; then
+    export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"total":0,"lines":["opt-out"]}'
+  else
+    recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
+    while IFS=$'\t' read -r action slug _rest; do
+      [ -n "${action:-}" ] || continue
+      if [ "$action" = "demote" ] || [ "$action" = "promote" ]; then
+        applied+=("$slug")
+      fi
+    done <<< "$recheck_out"
+    PFY_I3_RECHECK_STATUS=$(printf '%s\n' "$recheck_out" | python3 -c '
+import json, sys
+working = flagged = demoted = total = 0
+lines = []
+for raw in sys.stdin:
+    line = raw.rstrip("\n")
+    if not line:
+        continue
+    parts = line.split("\t")
+    action = parts[0]
+    if action == "summary":
+        blob = parts[1] if len(parts) > 1 else ""
+        fields = {}
+        for item in blob.split():
+            if "=" not in item:
+                continue
+            key, val = item.split("=", 1)
+            try:
+                fields[key] = int(val)
+            except ValueError:
+                continue
+        working = fields.get("working", 0)
+        flagged = fields.get("flagged", 0)
+        demoted = fields.get("demoted", 0)
+        total = fields.get("total", 0)
+    elif action in ("working", "flag", "demote", "promote") or line == "skipped week":
+        lines.append(line)
+print(json.dumps({"working": working, "flagged": flagged, "demoted": demoted, "total": total, "lines": lines}))
+')
+    export PFY_I3_RECHECK_STATUS
+  fi
 fi
 
 run_supersede_check
@@ -1026,12 +1064,14 @@ launched=()
 skipped=()
 skip_notes=()
 queue_supersede_recheck
-# Inspect docker only when a test or the operator asked. Offline ticks and
-# the default test env do not call the real docker CLI.
-if [ -n "${PFY_DOCKER_BIN:-}" ] || [ "${PFY_CAGE_CHECK:-}" = "1" ]; then
+# Cage check is on by default. PFY_CAGE_CHECK=0 opts out. Offline ticks
+# never call docker. A stale reason must not keep parking after an opt-out.
+if [ "$OFFLINE" -eq 0 ] && [ "${PFY_CAGE_CHECK:-1}" != "0" ]; then
   if [ -f "$SCRIPT_DIR/cage_health.py" ]; then
-    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" > "$STATE/cage.reason" || true
+    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || true
   fi
+elif [ -f "$STATE/cage.reason" ]; then
+  rm -f "$STATE/cage.reason"
 fi
 reserve=0
 eval_budget=$slots

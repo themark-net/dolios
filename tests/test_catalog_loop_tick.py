@@ -36,6 +36,7 @@ COPY_REL = (
     "scripts/lane_path_guard.py",
     "scripts/catalog_i3_recheck.py",
     "scripts/cage_health.py",
+    "scripts/i3_probes.py",
     "data/i3-health-checks.json",
     "scripts/ops_paths.py",
     "scripts/catalog_card_guard.py",
@@ -44,6 +45,7 @@ COPY_REL = (
     "pfylib/__init__.py",
     "pfylib/version.py",
     "pfylib/model_choice.py",
+    "pfylib/cloud_cost_gate.py",
     "config/model-choice.json",
     "data/model-prices.json",
     "pfylib/stage_registry.py",
@@ -108,6 +110,7 @@ def build_repo(td: Path, cards: dict[str, dict]) -> Path:
         shutil.copy2(ROOT / rel, dest)
     os.chmod(seed / "scripts" / "catalog_loop.sh", 0o755)
     os.chmod(seed / "scripts" / "supersede_recheck_lane.sh", 0o755)
+    os.chmod(seed / "scripts" / "i3_probes.py", 0o755)
     stages = seed / "data" / "stages"
     stages.mkdir(parents=True)
     (stages / "_registry.json").write_text('{"version": "1"}\n', encoding="utf-8")
@@ -165,6 +168,14 @@ def run_tick(td: Path, clone: Path, code: int = 0, ops: Path | None = None, extr
     })
     env.pop("PFY_OPS_ROOT", None)
     env.pop("PFY_CLOUD_MAX_USD", None)
+    env.pop("PFY_I3_RECHECK", None)
+    env.pop("PFY_I3_RECHECK_FORCE", None)
+    env.pop("PFY_MAIN_GREEN", None)
+    # The live tick inspects docker and may start the two allowlisted
+    # containers. Tests opt in with a fake docker. A caller passes
+    # "__unset__" to prove the code default.
+    env["PFY_CAGE_CHECK"] = "0"
+    env["PFY_CAGE_AUTO_RECOVER"] = "0"
     env["PFY_MODEL_NO_PAID"] = "1"
     env["PFY_MODEL_CHOICE_PATH"] = str(td / "model-choice.json")
     env["PFY_COMPARE_STATE_PATH"] = str(td / "model-compare.json")
@@ -192,7 +203,11 @@ def run_tick(td: Path, clone: Path, code: int = 0, ops: Path | None = None, extr
     if ops is not None:
         env["PFY_OPS_ROOT"] = str(ops)
     if extra:
-        env.update(extra)
+        for key, value in extra.items():
+            if value is None or value == "__unset__":
+                env.pop(key, None)
+            else:
+                env[key] = value
     proc = subprocess.run(
         ["bash", str(LOOP)],
         cwd=td,

@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Cheap offline probes for I3 tools whose registry command was `none`.
+
+One subcommand per slug. Stdlib only. Each probe is read-only: it does not
+start, stop, or restart a process, and it does not call a model.
+
+PFY_TOOL_CACHE replaces ~/.cache/pfy. Other PFY_* / tool variables replace
+one binary or path so tests can point at a fixture. A missing binary or a
+dead loopback service exits 1. Installed-but-unused is a pass for
+opencode-mem, headson, llama-cpp-ngram-mod, and sponsio.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+
+def _cache() -> Path:
+    raw = os.environ.get("PFY_TOOL_CACHE", "").strip()
+    if raw:
+        return Path(raw).expanduser()
+    return Path.home() / ".cache" / "pfy"
+
+
+def _short(stdout: str, stderr: str) -> str:
+    lines = [line.strip() for line in f"{stdout}\n{stderr}".splitlines() if line.strip()]
+    for line in lines:
+        lowered = line.lower()
+        if "version" in lowered or line[:1].isdigit():
+            return line[:120]
+    return lines[0][:120] if lines else "ok"
+
+
+def _run(argv: list[str], timeout: int = 8, env: dict | None = None) -> tuple[int, str]:
+    try:
+        result = subprocess.run(
+            argv,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            stdin=subprocess.DEVNULL,
+            env=env,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+    except OSError as exc:
+        return 127, str(exc)
+    detail = _short(result.stdout or "", result.stderr or "")
+    if result.returncode == 0:
+        return 0, detail
+    return result.returncode, detail or f"exit {result.returncode}"
+
+
+def _temp_env(extra: dict | None = None) -> tuple[dict, str]:
+    home = tempfile.mkdtemp(prefix="pfy-i3-probe-")
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": home,
+        "LANG": "C.UTF-8",
+        "TMPDIR": home,
+    }
+    if extra:
+        env.update(extra)
+    return env, home
+
+
+def _version_bin(path: str, missing: str) -> tuple[int, str]:
+    if not path or not os.access(path, os.X_OK):
+        return 1, missing
+    env, home = _temp_env()
+    try:
+        return _run([path, "--version"], env=env)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def agent_cage_pnnl() -> tuple[int, str]:
+    """docker inspect only. Never docker start."""
+    binary = os.environ.get("PFY_DOCKER_BIN") or "docker"
+    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+    try:
+        result = subprocess.run(
+            [binary, "inspect", "--format", "{{.State.Status}}", name],
+            capture_output=True,
+            text=True,
+            timeout=8,
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+    except OSError as exc:
+        return 1, f"docker-cli error: {exc}"
+    if result.returncode != 0:
+        err = (result.stderr or result.stdout or "").strip() or f"docker inspect {name} failed"
+        return 1, f"docker-cli error: {err[:160]}"
+    status = (result.stdout or "").strip()
+    if status == "running":
+        return 0, f"{name} running"
+    return 1, f"{name} not running"
+
+
+def bumblebee() -> tuple[int, str]:
+    path = os.environ.get("PFY_BUMBLEBEE_BIN") or str(_cache() / "tools" / "bumblebee" / "bumblebee")
+    return _version_bin(path, "bumblebee binary missing")
+
+
+def destructive_command_guard() -> tuple[int, str]:
+    path = os.environ.get("PFY_DCG_BIN") or str(
+        _cache() / "tools" / "destructive-command-guard" / "unpack" / "dcg"
+    )
+    return _version_bin(path, "dcg binary missing")
+
+
+def headson() -> tuple[int, str]:
+    path = os.environ.get("HSON_BIN") or str(_cache() / "tools" / "headson" / "bin" / "hson")
+    return _version_bin(path, "hson binary missing")
+
+
+def llama_cpp_ngram_mod() -> tuple[int, str]:
+    """Installed llama-cli only. Does not start a server or call a model."""
+    path = os.environ.get("PFY_LLAMA_BIN") or shutil.which("llama-cli") or "/usr/bin/llama-cli"
+    code, detail = _version_bin(path, "llama-cli missing")
+    if code == 0:
+        return 0, detail if "version" in detail.lower() else "llama-cli ok"
+    return code, detail
+
+
+def neatroots() -> tuple[int, str]:
+    if os.environ.get("NEATROOTS_NODE"):
+        node = os.environ["NEATROOTS_NODE"]
+    else:
+        cached = _cache() / "tools" / "neatroots" / "node" / "bin" / "node"
+        node = str(cached) if os.access(cached, os.X_OK) else (shutil.which("node") or "")
+    if os.environ.get("NEATROOTS_APP"):
+        cli = str(Path(os.environ["NEATROOTS_APP"]) / "neatroots" / "dist" / "cli.js")
+    else:
+        cli = str(_cache() / "tools" / "neatroots" / "app" / "neatroots" / "dist" / "cli.js")
+    if not node or not os.access(node, os.X_OK) or not os.path.isfile(cli):
+        return 1, "neatroots binary missing"
+    env, home = _temp_env({"NO_COLOR": "1"})
+    env.pop("FORCE_COLOR", None)
+    try:
+        return _run([node, cli, "--version"], env=env)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def ollama() -> tuple[int, str]:
+    """GET /api/tags on loopback. Does not start the server or call a model."""
+    import urllib.parse
+
+    url = os.environ.get("PFY_OLLAMA_URL") or "http://127.0.0.1:11434/api/tags"
+    parts = urllib.parse.urlparse(url)
+    if parts.scheme != "http" or parts.hostname not in ("127.0.0.1", "localhost"):
+        return 1, "ollama probe refuses a non-loopback URL"
+
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+            return None
+
+    opener = urllib.request.build_opener(_NoRedirect)
+    request = urllib.request.Request(url, method="GET")
+    try:
+        with opener.open(request, timeout=5) as response:
+            status = int(response.getcode())
+            raw = response.read(4096)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return 1, "ollama /api/tags unreachable"
+    if status != 200:
+        return 1, f"ollama /api/tags HTTP {status}"
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError):
+        return 1, "ollama /api/tags is not json"
+    if not isinstance(body, dict) or "models" not in body:
+        return 1, "ollama /api/tags has no models list"
+    return 0, "GET /api/tags HTTP 200"
+
+
+def opencode_mem() -> tuple[int, str]:
+    """Package metadata plus node. Does not load the embedder or call a model."""
+    raw = os.environ.get("PFY_OPENCODE_MEM_PKG", "").strip()
+    pkg = Path(raw) if raw else (
+        _cache() / "tools" / "opencode-mem" / "prefix" / "node_modules" / "opencode-mem" / "package.json"
+    )
+    node = os.environ.get("PFY_NODE") or shutil.which("node") or ""
+    if not pkg.is_file():
+        return 1, "opencode-mem package missing"
+    if not node or not os.access(node, os.X_OK):
+        return 1, "node missing"
+    env = os.environ.copy()
+    env["PFY_PROBE_PKG"] = str(pkg)
+    script = (
+        "const fs=require('fs');"
+        "const p=JSON.parse(fs.readFileSync(process.env.PFY_PROBE_PKG,'utf8'));"
+        "if(!p.version) process.exit(1);"
+        "process.stdout.write(String(p.version));"
+    )
+    return _run([node, "-e", script], env=env)
+
+
+def project_process_bootstrap() -> tuple[int, str]:
+    raw = os.environ.get("PFY_PROJECT_PROCESS", "").strip()
+    root = Path(raw) if raw else Path("bootstrap/project-process")
+    manifest = root / "manifest.json"
+    init = root / "init.sh"
+    if not manifest.is_file() or not init.is_file():
+        return 1, "project-process bootstrap missing"
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return 1, "project-process manifest is not json"
+    if not isinstance(data, dict) or data.get("name") != "project-process-bootstrap":
+        return 1, "project-process manifest name mismatch"
+    return _run(["bash", "-n", str(init)])
+
+
+def sandlock() -> tuple[int, str]:
+    path = os.environ.get("PFY_SANDLOCK_BIN") or os.environ.get("SANDLOCK_BIN") or str(
+        _cache() / "tools" / "sandlock" / "unpack" / "sandlock"
+    )
+    return _version_bin(path, "sandlock binary missing")
+
+
+def skillspector() -> tuple[int, str]:
+    """PFY_SKILLSPECTOR_BIN wins and does not fall through."""
+    chosen = os.environ.get("PFY_SKILLSPECTOR_BIN")
+    if chosen is not None:
+        path = chosen
+    else:
+        path = shutil.which("skillspector") or str(_cache() / "bin" / "skillspector")
+    return _version_bin(path, "skillspector binary missing")
+
+
+def sponsio() -> tuple[int, str]:
+    path = os.environ.get("PFY_SPONSIO_BIN") or str(_cache() / "tools" / "sponsio" / "venv" / "bin" / "sponsio")
+    if not os.access(path, os.X_OK):
+        return 1, "sponsio binary missing"
+    env, home = _temp_env({"SPONSIO_NO_AUTO_PUSH": "1"})
+    try:
+        return _run([path, "--version"], env=env)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def taste_skill() -> tuple[int, str]:
+    """Run the pinned lint on one page. Exit 0 or 1 means the linter ran."""
+    cache = Path(os.environ["TASTE_SKILL_CACHE"]) if os.environ.get("TASTE_SKILL_CACHE") else (
+        _cache() / "tools" / "taste-skill"
+    )
+    lint = cache / "src" / "skills" / "taste-skill" / "scripts" / "lint.mjs"
+    if os.environ.get("TASTE_SKILL_NODE"):
+        node = os.environ["TASTE_SKILL_NODE"]
+    else:
+        node = shutil.which("node") or ""
+    page = os.environ.get("TASTE_SKILL_PAGE") or "gui/operator/frontend/index.html"
+    if not node or not os.access(node, os.X_OK) or not lint.is_file():
+        return 1, "pinned cache binary missing"
+    if not Path(page).is_file():
+        return 1, f"fixture missing: {page}"
+    env, home = _temp_env({"NO_COLOR": "1"})
+    try:
+        code, detail = _run([node, str(lint), page, "--app", "--json"], timeout=8, env=env)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    if code in (0, 1):
+        return 0, f"taste-skill lint exit {code}"
+    return code, detail or "taste-skill lint failed"
+
+
+PROBES = {
+    "agent-cage-pnnl": agent_cage_pnnl,
+    "bumblebee": bumblebee,
+    "destructive-command-guard": destructive_command_guard,
+    "headson": headson,
+    "llama-cpp-ngram-mod": llama_cpp_ngram_mod,
+    "neatroots": neatroots,
+    "ollama": ollama,
+    "opencode-mem": opencode_mem,
+    "project-process-bootstrap": project_process_bootstrap,
+    "sandlock": sandlock,
+    "skillspector": skillspector,
+    "sponsio": sponsio,
+    "taste-skill": taste_skill,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="One cheap offline I3 probe.")
+    parser.add_argument("tool", choices=sorted(PROBES))
+    args = parser.parse_args(argv)
+    code, detail = PROBES[args.tool]()
+    if code == 0:
+        sys.stdout.write(detail + "\n")
+        return 0
+    sys.stderr.write(detail + "\n")
+    return code if code else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -8,12 +8,15 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import stat
 import subprocess
 import tempfile
 import textwrap
+import threading
 import time
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -516,22 +519,30 @@ class RecheckTest(unittest.TestCase):
             self.assertFalse((root / "eval" / "integrate" / "stay" / "receipt.json").exists())
             report = json.loads((root / "data" / "i3-recheck.json").read_text(encoding="utf-8"))
             by_slug = {row["slug"]: row for row in report["results"]}
-            self.assertEqual(by_slug["stay"]["status"], "pass")
+            self.assertEqual(by_slug["stay"]["status"], "working")
+            self.assertEqual(by_slug["stay"]["reason"], "working; no main-run receipt")
+            self.assertIn("working\tstay\tworking; no main-run receipt", first)
             self.assertIsNotNone(by_slug["stay"]["receipt"])
+            summary = next(line for line in first if line.startswith("summary\t"))
+            self.assertIn("working=1", summary)
+            self.assertIn("flagged=1", summary)
+            self.assertIn("demoted=1", summary)
+            self.assertIn("total=4", summary)
             drop = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
             self.assertEqual(drop["integration_stage"], "I2")
             self.assertTrue(drop["recheck_failed"])
             self.assertEqual(drop["promotion_history"][-1]["result"], "demote")
-            self.assertIn("demote\tdrop", first)
+            self.assertTrue(any(line.startswith("demote\tdrop\t") for line in first))
             frozen = (root / "data" / "stages" / "drop.json").read_bytes()
             again = _recheck(root, state, True)
             self.assertEqual((root / "data" / "stages" / "drop.json").read_bytes(), frozen)
-            self.assertNotIn("demote\tdrop", again)
+            self.assertFalse(any(line.startswith("demote\tdrop") for line in again))
             gramps = json.loads((root / "data" / "stages" / "gramps.json").read_text(encoding="utf-8"))
             self.assertEqual(gramps["integration_stage"], "I3")
             self.assertNotIn("recheck_failed", gramps)
             self.assertEqual(by_slug["gramps"]["status"], "flagged")
-            self.assertIn("receipt missing", by_slug["gramps"]["reason"])
+            self.assertEqual(by_slug["gramps"]["reason"], "no probe: no command registered")
+            self.assertIn("flag\tgramps\tno probe: no command registered", first)
             self.assertIsNone(by_slug["gramps"]["receipt"])
             busy = json.loads((root / "data" / "stages" / "busy.json").read_text(encoding="utf-8"))
             self.assertEqual(busy["integration_stage"], "I3")
@@ -545,6 +556,36 @@ class RecheckTest(unittest.TestCase):
             self.assertEqual(back["promotion_history"][-1]["result"], "promote")
             skipped = _recheck(root, state, False)
             self.assertEqual(skipped, ["skipped week"])
+
+    def test_same_week_recovery_promotes_without_force(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir(parents=True)
+            shutil.copy2(ROOT / "data" / "promotion-rules.json", root / "data" / "promotion-rules.json")
+            (root / "gate.py").write_text(
+                "from pathlib import Path\nimport sys\n"
+                "sys.exit(0 if Path('gate.txt').read_text().strip() == 'pass' else 1)\n",
+                encoding="utf-8",
+            )
+            (root / "gate.txt").write_text("fail\n", encoding="utf-8")
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"drop": {"argv": ["python3", "gate.py"], "cage": False}},
+            }), encoding="utf-8")
+            _stage(root, "drop", "I3")
+            state = root / "state"
+            first = _recheck(root, state, True)
+            self.assertTrue(any(line.startswith("demote\tdrop") for line in first))
+            (root / "gate.txt").write_text("pass\n", encoding="utf-8")
+            recovered = _recheck(root, state, False)
+            self.assertNotEqual(recovered, ["skipped week"])
+            self.assertIn("promote\tdrop", recovered)
+            self.assertTrue(any(line.startswith("working\tdrop\t") for line in recovered))
+            back = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+            self.assertEqual(back["integration_stage"], "I3")
+            self.assertNotIn("recheck_failed", back)
+            self.assertEqual(_recheck(root, state, False), ["skipped week"])
 
     def test_cage_down_flags_a_recheck_and_does_not_demote(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -562,7 +603,8 @@ class RecheckTest(unittest.TestCase):
             state_path = root / "docker.json"
             state_path.write_text(json.dumps(_docker_state(agent="exited")), encoding="utf-8")
             env = dict(os.environ, PFY_DOCKER_BIN=str(fake), FAKE_DOCKER_STATE=str(state_path))
-            env.pop("PFY_CAGE_AUTO_RECOVER", None)
+            env["PFY_CAGE_AUTO_RECOVER"] = "0"
+            env.pop("PFY_LOOP_STATE", None)
             proc = subprocess.run(
                 ["python3", str(RECHECK), "--root", str(root), "--state", str(root / "state"), "--force"],
                 capture_output=True, text=True, env=env, timeout=30,
@@ -613,14 +655,33 @@ class RecheckTest(unittest.TestCase):
             report = json.loads((wt / "data" / "i3-recheck.json").read_text(encoding="utf-8"))
             self.assertTrue(report["week"])
             row = next(item for item in report["results"] if item["slug"] == "drop-i3")
-            self.assertEqual(row["status"], "fail")
+            self.assertEqual(row["status"], "demoted")
             updated = json.loads((wt / "data" / "stages" / "drop-i3.json").read_text(encoding="utf-8"))
             self.assertEqual(updated["integration_stage"], "I2")
             self.assertTrue(updated["recheck_failed"])
             status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertIn("drop-i3", status["applied"])
+            self.assertGreaterEqual(status["i3_recheck"]["demoted"], 1)
+            self.assertTrue(any(line.startswith("demote\tdrop-i3") for line in status["i3_recheck"]["lines"]))
             self.assertIn("data/i3-recheck.json", blob)
             self.assertIn("data/stages/drop-i3.json", blob)
+
+
+def _cage_env(fake: Path, state_path: Path, loop_state: Path | None = None) -> dict:
+    env = dict(os.environ, PFY_DOCKER_BIN=str(fake), FAKE_DOCKER_STATE=str(state_path))
+    env.pop("PFY_CAGE_AUTO_RECOVER", None)
+    env.pop("PFY_LOOP_STATE", None)
+    if loop_state is not None:
+        env["PFY_LOOP_STATE"] = str(loop_state)
+    return env
+
+
+def _stopped_stack() -> dict:
+    state = _docker_state(agent="exited", mcp="exited", proxy="exited")
+    state["status"]["agent-cage-dns"] = "exited"
+    state["status"]["other-exited"] = "exited"
+    state["started"] = []
+    return state
 
 
 class CageHealthTest(unittest.TestCase):
@@ -630,29 +691,104 @@ class CageHealthTest(unittest.TestCase):
             fake = td / "bin" / "docker"
             _fake_docker(fake)
             state_path = td / "docker.json"
-            state_path.write_text(json.dumps(_docker_state(agent="exited", mcp="exited")), encoding="utf-8")
-            env = dict(os.environ, PFY_DOCKER_BIN=str(fake), FAKE_DOCKER_STATE=str(state_path))
-            env.pop("PFY_CAGE_AUTO_RECOVER", None)
+            loop_state = td / "loop-state"
+            state_path.write_text(json.dumps(_stopped_stack()), encoding="utf-8")
+            env = _cage_env(fake, state_path)
+            # No state dir: default-on recover still does not start anything.
             down = subprocess.run(["python3", str(CAGE)], capture_output=True, text=True, env=env, timeout=20)
             self.assertEqual(down.returncode, 1, down.stdout)
             self.assertIn("agent-cage-agent not running", down.stdout)
-            self.assertIn("agent-cage-mcp-host not running", down.stdout)
-            self.assertEqual(json.loads(state_path.read_text(encoding="utf-8"))["started"], [])
-            env["PFY_CAGE_AUTO_RECOVER"] = "1"
-            up = subprocess.run(["python3", str(CAGE)], capture_output=True, text=True, env=env, timeout=20)
-            self.assertEqual(up.returncode, 0, up.stdout + up.stderr)
-            self.assertEqual(up.stdout.strip(), "ok")
+            self.assertEqual(json.loads(state_path.read_text(encoding="utf-8")).get("started", []), [])
+            # Default (unset) plus a state dir starts only the allowlist.
+            env = _cage_env(fake, state_path, loop_state)
+            up = subprocess.run(
+                ["python3", str(CAGE), "--state", str(loop_state)],
+                capture_output=True, text=True, env=env, timeout=20,
+            )
+            self.assertEqual(up.returncode, 1, up.stdout + up.stderr)
+            self.assertIn("agent-cage-proxy not running", up.stdout)
             started = json.loads(state_path.read_text(encoding="utf-8"))["started"]
             self.assertEqual(started, ["agent-cage-agent", "agent-cage-mcp-host"])
-            bare = dict(env)
-            bare.pop("PFY_CAGE_AUTO_RECOVER")
+            for banned in ("agent-cage-proxy", "agent-cage-dns", "other-exited"):
+                self.assertNotIn(banned, started)
+            # Inside 6 hours the stamp blocks another start.
+            body = json.loads(state_path.read_text(encoding="utf-8"))
+            body["status"]["agent-cage-agent"] = "exited"
+            body["status"]["agent-cage-mcp-host"] = "exited"
+            state_path.write_text(json.dumps(body), encoding="utf-8")
+            held = subprocess.run(
+                ["python3", str(CAGE), "--state", str(loop_state)],
+                capture_output=True, text=True, env=env, timeout=20,
+            )
+            self.assertEqual(held.returncode, 1, held.stdout)
+            self.assertEqual(json.loads(state_path.read_text(encoding="utf-8"))["started"], started)
+            # A stamp older than 6 hours allows one more pair of starts.
+            stamp = loop_state / "cage-auto-recover.stamp"
+            old = time.time() - 7 * 3600
+            os.utime(stamp, (old, old))
+            again = subprocess.run(
+                ["python3", str(CAGE), "--state", str(loop_state)],
+                capture_output=True, text=True, env=env, timeout=20,
+            )
+            self.assertEqual(again.returncode, 1, again.stdout)
+            restarted = json.loads(state_path.read_text(encoding="utf-8"))["started"]
+            self.assertEqual(restarted, started + ["agent-cage-agent", "agent-cage-mcp-host"])
+            # Opt-out starts nothing, even with a due stamp.
+            os.utime(stamp, (old, old))
+            body = json.loads(state_path.read_text(encoding="utf-8"))
+            body["status"]["agent-cage-agent"] = "exited"
+            body["status"]["agent-cage-mcp-host"] = "exited"
+            frozen = list(body["started"])
+            state_path.write_text(json.dumps(body), encoding="utf-8")
+            env["PFY_CAGE_AUTO_RECOVER"] = "0"
+            opted = subprocess.run(
+                ["python3", str(CAGE), "--state", str(loop_state)],
+                capture_output=True, text=True, env=env, timeout=20,
+            )
+            self.assertEqual(opted.returncode, 1, opted.stdout)
+            self.assertEqual(json.loads(state_path.read_text(encoding="utf-8"))["started"], frozen)
+            # Proxy network loss names the manual connect. It does not start the proxy.
+            bare = _cage_env(fake, state_path)
             state_path.write_text(json.dumps(_docker_state(external=False)), encoding="utf-8")
             proxy = subprocess.run(["python3", str(CAGE)], capture_output=True, text=True, env=bare, timeout=20)
             self.assertEqual(proxy.returncode, 1, proxy.stdout)
             self.assertIn("agent-cage-proxy has no agent-cage_external network", proxy.stdout)
+            self.assertIn("docker network connect agent-cage_external agent-cage-proxy", proxy.stdout)
+            self.assertEqual(json.loads(state_path.read_text(encoding="utf-8")).get("started", []), [])
             state_path.write_text(json.dumps(_docker_state(upstream="unreachable")), encoding="utf-8")
             upstream = subprocess.run(["python3", str(CAGE)], capture_output=True, text=True, env=bare, timeout=20)
             self.assertIn("upstream unreachable", upstream.stdout)
+
+    def test_docker_cli_error_flags_only_cage_slugs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir(parents=True)
+            shutil.copy2(ROOT / "data" / "promotion-rules.json", root / "data" / "promotion-rules.json")
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {
+                    "caged": {"argv": ["true"], "cage": True},
+                    "plain": {"argv": ["true"], "cage": False},
+                },
+            }), encoding="utf-8")
+            _stage(root, "caged", "I3")
+            _stage(root, "plain", "I3")
+            env = dict(os.environ, PFY_DOCKER_BIN=str(root / "missing-docker"))
+            env["PFY_CAGE_AUTO_RECOVER"] = "0"
+            env.pop("PFY_LOOP_STATE", None)
+            proc = subprocess.run(
+                ["python3", str(RECHECK), "--root", str(root), "--force"],
+                capture_output=True, text=True, env=env, timeout=30,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("flag\tcaged\tcage-down:", proc.stdout)
+            self.assertIn("docker-cli error", proc.stdout)
+            self.assertIn("working\tplain\t", proc.stdout)
+            caged = json.loads((root / "data" / "stages" / "caged.json").read_text(encoding="utf-8"))
+            plain = json.loads((root / "data" / "stages" / "plain.json").read_text(encoding="utf-8"))
+            self.assertEqual(caged["integration_stage"], "I3")
+            self.assertEqual(plain["integration_stage"], "I3")
 
     def test_loop_parks_a_cage_slug_and_launches_it_after_recover(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -675,6 +811,7 @@ class CageHealthTest(unittest.TestCase):
             extra = {
                 "PFY_DOCKER_BIN": str(fake),
                 "FAKE_DOCKER_STATE": str(state_path),
+                "PFY_CAGE_CHECK": "1",
                 "PFY_CAGE_AUTO_RECOVER": "0",
             }
             proc, state, wt, _log = run_tick(td, clone, extra=extra)
@@ -839,6 +976,400 @@ def _stage(root: Path, slug: str, stage: str) -> None:
 def _recheck(root: Path, state: Path, force: bool) -> list[str]:
     import scripts.catalog_i3_recheck as mod
     return mod.recheck(root, state, force, NOW)
+
+
+PROBED_SLUGS = (
+    "agent-cage-pnnl",
+    "bumblebee",
+    "destructive-command-guard",
+    "headson",
+    "llama-cpp-ngram-mod",
+    "neatroots",
+    "ollama",
+    "opencode-mem",
+    "project-process-bootstrap",
+    "sandlock",
+    "skillspector",
+    "sponsio",
+    "taste-skill",
+)
+
+
+class ProbeRegistryTest(unittest.TestCase):
+    def test_thirteen_tools_call_the_probe_and_skill_up_stays_unprobed(self):
+        data = json.loads((ROOT / "data" / "i3-health-checks.json").read_text(encoding="utf-8"))
+        checks = data["checks"]
+        for slug in PROBED_SLUGS:
+            entry = checks[slug]
+            self.assertEqual(entry["argv"], ["python3", "scripts/i3_probes.py", slug])
+            self.assertIs(entry["cage"], False)
+            self.assertEqual(entry["timeout_s"], 10)
+        skill = checks["skill-up"]
+        self.assertEqual(
+            skill["none"],
+            "no probe: catch-up report and entry only, no host binary or service",
+        )
+        self.assertNotIn("argv", skill)
+        self.assertEqual(checks["hiroute"]["argv"][0], "bash")
+        self.assertIs(checks["write-guard-mcp"]["cage"], True)
+        self.assertEqual(checks["grok-cli-bootstrap"]["argv"][1], "bootstrap/grok-cli/scripts/verify_skills.py")
+
+    def test_version_bin_passes_and_a_missing_binary_fails(self):
+        probe = ROOT / "scripts" / "i3_probes.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            binary = td / "bumblebee"
+            binary.write_text("#!/bin/sh\necho 'bumblebee v9'\n", encoding="utf-8")
+            binary.chmod(0o755)
+            ok = subprocess.run(
+                ["python3", str(probe), "bumblebee"],
+                capture_output=True, text=True, timeout=15,
+                env=dict(os.environ, PFY_BUMBLEBEE_BIN=str(binary)),
+            )
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertIn("bumblebee v9", ok.stdout)
+            missing = subprocess.run(
+                ["python3", str(probe), "bumblebee"],
+                capture_output=True, text=True, timeout=15,
+                env=dict(os.environ, PFY_BUMBLEBEE_BIN=str(td / "missing")),
+            )
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("bumblebee binary missing", missing.stderr)
+
+    def test_ollama_loopback_passes_and_a_closed_port_fails(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802 - stdlib name
+                body = b'{"models":[]}'
+                if self.path != "/api/tags":
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, fmt, *args):  # noqa: A003
+                return
+
+        probe = ROOT / "scripts" / "i3_probes.py"
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            ok = subprocess.run(
+                ["python3", str(probe), "ollama"],
+                capture_output=True, text=True, timeout=15,
+                env=dict(os.environ, PFY_OLLAMA_URL="http://127.0.0.1:%s/api/tags" % port),
+            )
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(ok.stdout.strip(), "GET /api/tags HTTP 200")
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        closed_port = sock.getsockname()[1]
+        sock.close()
+        closed = subprocess.run(
+            ["python3", str(probe), "ollama"],
+            capture_output=True, text=True, timeout=15,
+            env=dict(os.environ, PFY_OLLAMA_URL="http://127.0.0.1:%s/api/tags" % closed_port),
+        )
+        self.assertNotEqual(closed.returncode, 0)
+        self.assertIn("unreachable", closed.stderr)
+        refused = subprocess.run(
+            ["python3", str(probe), "ollama"],
+            capture_output=True, text=True, timeout=15,
+            env=dict(os.environ, PFY_OLLAMA_URL="http://example.invalid/api/tags"),
+        )
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("non-loopback", refused.stderr)
+
+
+class TickLivePathTest(unittest.TestCase):
+    def test_cage_check_defaults_on_and_opt_out_lets_the_slug_launch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"cage-tool": card("cage-tool")})
+            (clone / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"cage-tool": {"argv": ["true"], "cage": True}},
+            }) + "\n", encoding="utf-8")
+            git(clone, "add", "-A")
+            git(clone, "commit", "-m", "cage registry")
+            git(clone, "push", "origin", "HEAD:main")
+            fake = td / "bin" / "docker"
+            _fake_docker(fake)
+            state_path = td / "docker.json"
+            state_path.write_text(json.dumps(_docker_state(agent="exited")), encoding="utf-8")
+            extra = {
+                "PFY_DOCKER_BIN": str(fake),
+                "FAKE_DOCKER_STATE": str(state_path),
+                "PFY_CAGE_CHECK": "__unset__",
+                "PFY_CAGE_AUTO_RECOVER": "0",
+            }
+            proc, state, _wt, _log = run_tick(td, clone, extra=extra)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertNotIn("cage-tool", status["launched"])
+            self.assertTrue(_reasons(status)["cage-tool"].startswith("cage-down:"))
+            shutil.rmtree(state)
+            extra["PFY_CAGE_CHECK"] = "0"
+            again, state2, _wt2, _log2 = run_tick(td, clone, extra=extra)
+            self.assertEqual(again.returncode, 0, (again.stdout + again.stderr)[-4000:])
+            status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn("cage-tool", status2["launched"])
+            self.assertEqual(status2["cage"], "")
+
+    def test_recheck_demote_commits_and_the_next_tick_promotes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {
+                "drop-i3": card(
+                    "drop-i3",
+                    integration_stage="I3",
+                    tier_ceiling="I3",
+                    evidence=["probe:local"],
+                    potential="medium",
+                ),
+            })
+            gate = td / "probe-gate.txt"
+            gate.write_text("fail\n", encoding="utf-8")
+            (clone / "gate.py").write_text(
+                "import os, sys\nfrom pathlib import Path\n"
+                "sys.exit(0 if Path(os.environ['PFY_GATE_FILE']).read_text().strip() == 'pass' else 1)\n",
+                encoding="utf-8",
+            )
+            (clone / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"drop-i3": {"argv": ["python3", "gate.py"], "cage": False}},
+            }) + "\n", encoding="utf-8")
+            git(clone, "config", "commit.gpgsign", "false")
+            git(clone, "add", "-A")
+            git(clone, "commit", "-m", "fixture gate")
+            git(clone, "push", "origin", "HEAD:main")
+            day = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y%m%d")
+            (td / "state").mkdir()
+            (td / "state" / ("started-%s" % day)).write_text("20\n", encoding="utf-8")
+            extra = {
+                "PFY_LOOP_NO_PUSH": "0",
+                "PFY_GATE_FILE": str(gate),
+                "PFY_CAGE_CHECK": "0",
+                "PFY_CAGE_AUTO_RECOVER": "0",
+            }
+            proc, state, _wt, _log = run_tick(td, clone, extra=extra)
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            bare = td / "origin.git"
+            remote = json.loads(subprocess.check_output(
+                ["git", "--git-dir", str(bare), "show", "main:data/stages/drop-i3.json"],
+                text=True,
+            ))
+            self.assertEqual(remote["integration_stage"], "I2")
+            self.assertTrue(remote["recheck_failed"])
+            subject = subprocess.check_output(
+                ["git", "--git-dir", str(bare), "log", "-1", "--format=%s", "main"],
+                text=True,
+            )
+            self.assertIn("catalog: regenerate loop outputs", subject)
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn("drop-i3", status["applied"])
+            self.assertGreaterEqual(status["i3_recheck"]["demoted"], 1)
+            gate.write_text("pass\n", encoding="utf-8")
+            shutil.rmtree(state)
+            again, state2, _wt2, _log2 = run_tick(td, clone, extra=extra)
+            blob2 = again.stdout + "\n" + again.stderr
+            self.assertEqual(again.returncode, 0, blob2[-4000:])
+            remote2 = json.loads(subprocess.check_output(
+                ["git", "--git-dir", str(bare), "show", "main:data/stages/drop-i3.json"],
+                text=True,
+            ))
+            self.assertEqual(remote2["integration_stage"], "I3")
+            self.assertNotIn("recheck_failed", remote2)
+            status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn("drop-i3", status2["applied"])
+            self.assertTrue(any(line.startswith("promote\tdrop-i3") for line in status2["i3_recheck"]["lines"]))
+
+    def test_recheck_opt_out_leaves_the_card_at_i3(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {
+                "drop-i3": card(
+                    "drop-i3",
+                    integration_stage="I3",
+                    tier_ceiling="I3",
+                    evidence=["probe:local"],
+                    potential="medium",
+                ),
+            })
+            (clone / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"drop-i3": {"argv": ["false"], "cage": False}},
+            }) + "\n", encoding="utf-8")
+            git(clone, "add", "-A")
+            git(clone, "commit", "-m", "fixture false check")
+            git(clone, "push", "origin", "HEAD:main")
+            proc, state, wt, _log = run_tick(td, clone, extra={"PFY_I3_RECHECK": "0"})
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            card_now = json.loads((wt / "data" / "stages" / "drop-i3.json").read_text(encoding="utf-8"))
+            self.assertEqual(card_now["integration_stage"], "I3")
+            self.assertNotIn("recheck_failed", card_now)
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(status["i3_recheck"]["lines"], ["opt-out"])
+            self.assertNotIn("drop-i3", status["applied"])
+
+    def test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3(self):
+        """No manual apply. The tick retries the refuse, then the next tick launches."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            slug = "arize-shape"
+            clone = build_repo(td, {
+                slug: card(
+                    slug,
+                    integration_stage="I1",
+                    tier_ceiling="I3",
+                    potential="medium",
+                    uses="Preview large JSON files for an agent.",
+                    evidence=[
+                        "https://example.com/arize-shape",
+                        "license:Apache-2.0",
+                        "pin:abc123",
+                        "notes:keep this note",
+                        "scripts/arize_shape_probe.py",
+                    ],
+                    promotion_history=[{
+                        "kind": "stage",
+                        "from": "I1",
+                        "to": "I3",
+                        "result": "refuse",
+                        "date": "2026-11-11",
+                        "verdict": "eval/evals/arize-shape/VERDICT.json",
+                        "failed": [
+                            {"rule": "R-evidence", "detail": "evidence I1"},
+                            {"rule": "R-main-receipt", "detail": "missing-main-receipt"},
+                        ],
+                    }],
+                ),
+            })
+            stubs = {
+                # Imported by apply (self_pipeline_problems) and executed by the lane.
+                "scripts/catalog_check.py": (
+                    "#!/usr/bin/env python3\n"
+                    "def self_pipeline_problems(name, card):\n"
+                    "    return []\n"
+                    "if __name__ == '__main__':\n"
+                    "    raise SystemExit(0)\n"
+                ),
+                "scripts/grill_ticket.py": "#!/usr/bin/env python3\nraise SystemExit(0)\n",
+                "scripts/check_no_encoded_payloads.py": "#!/usr/bin/env python3\nraise SystemExit(0)\n",
+                "scripts/test_select.py": (
+                    "#!/usr/bin/env python3\nimport json\n"
+                    "print(json.dumps({'mode': 'none', 'reason': 'fixture', 'modules': [], 'changed': [], 'source': 'ast'}))\n"
+                ),
+                "scripts/run_tests.py": "#!/usr/bin/env python3\nraise SystemExit(3)\n",
+                "scripts/arize_shape_probe.py": "print('probe')\n",
+            }
+            for rel, text in stubs.items():
+                path = clone / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            probed = clone / "eval" / "evals" / slug
+            probed.mkdir(parents=True)
+            (probed / "results.json").write_text('{"ok": 1}\n', encoding="utf-8")
+            (probed / "probe.py").write_text("print('probe')\n", encoding="utf-8")
+            (probed / "VERDICT.json").write_text(json.dumps({
+                "metric": "probe_score",
+                "threshold": 1,
+                "value_gate": "pass",
+                "modularity_gate": "pass",
+                "proposed_stage": "I3",
+            }) + "\n", encoding="utf-8")
+            git(clone, "config", "commit.gpgsign", "false")
+            git(clone, "add", "-A")
+            git(clone, "commit", "-m", "refused arize-shape")
+            git(clone, "push", "origin", "HEAD:main")
+            day = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y%m%d")
+            (td / "state").mkdir()
+            (td / "state" / ("started-%s" % day)).write_text("20\n", encoding="utf-8")
+            extra = {
+                "PFY_LOOP_NO_PUSH": "0",
+                "PFY_MAIN_GREEN": "1",
+                "PFY_CAGE_CHECK": "0",
+                "PFY_CAGE_AUTO_RECOVER": "0",
+            }
+            first, state, _wt, log1 = run_tick(td, clone, extra=extra)
+            blob = first.stdout + "\n" + first.stderr
+            self.assertEqual(first.returncode, 0, blob[-4000:])
+            bare = td / "origin.git"
+            remote = json.loads(subprocess.check_output(
+                ["git", "--git-dir", str(bare), "show", "main:data/stages/arize-shape.json"],
+                text=True,
+            ))
+            self.assertEqual(remote["integration_stage"], "I2", blob[-2500:])
+            self.assertIn("path:scripts/arize_shape_probe.py", remote["evidence"])
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn(slug, status["applied"])
+            self.assertNotIn(slug, status["launched"])
+            self.assertTrue(any("promote" in line and slug in line for line in status["rule_retry"]))
+            self.assertNotIn("integrate_lane.sh", log1.read_text(encoding="utf-8") if log1.exists() else "")
+            shutil.rmtree(state)
+            second, state2, _wt2, log2 = run_tick(td, clone, extra=extra)
+            blob2 = second.stdout + "\n" + second.stderr
+            self.assertEqual(second.returncode, 0, blob2[-4000:])
+            status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertIn(slug, status2["launched"])
+            launched = log2.read_text(encoding="utf-8")
+            self.assertIn("integrate_lane.sh", launched)
+            self.assertIn("--slug arize-shape", launched)
+            subprocess.check_call(["git", "-C", str(clone), "fetch", "-q", "origin"])
+            subprocess.check_call(["git", "-C", str(clone), "reset", "-q", "--hard", "origin/main"])
+            pre_land = subprocess.check_output(
+                ["git", "--git-dir", str(bare), "rev-parse", "main"], text=True,
+            ).strip()
+            grok_log = td / "grok.log"
+            grok = td / "bin" / "grok"
+            _write_integrate_grok(grok, grok_log)
+            env = {key: value for key, value in os.environ.items() if key != "PFY_OPS_ROOT"}
+            env.update({
+                "PATH": str(td / "bin") + os.pathsep + env.get("PATH", ""),
+                "PFY_GROK_BIN": str(grok),
+                "PFY_MODEL_LOCK": str(td / "model.lock"),
+                "PFY_CLOUD_YES": "1",
+                "PFY_CLOUD_MAX_USD": "99",
+                "PFY_LOOP_STATE": str(td / "loopstate"),
+                "PFY_DCG_DISABLE": "1",
+                "PFY_MAIN_GREEN": "1",
+                "PYTHONDONTWRITEBYTECODE": "1",
+            })
+            (clone / "tmp").mkdir(exist_ok=True)
+            (clone / "tmp" / "TICKET-arize-shape.md").write_text("arize-shape ticket\n", encoding="utf-8")
+            run = subprocess.run(
+                ["bash", str(INTEGRATE), "--root", str(clone), "--slug", slug, "--date", "1205",
+                 "--ticket", str(clone / "tmp" / "TICKET-arize-shape.md")],
+                cwd=clone, env=env, capture_output=True, text=True, timeout=90,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr[-4000:] + run.stdout[-2000:])
+            landed_card = json.loads(subprocess.check_output(
+                ["git", "--git-dir", str(bare), "show", "main:data/stages/arize-shape.json"],
+                text=True,
+            ))
+            self.assertEqual(landed_card["integration_stage"], "I3")
+            self.assertIn("receipt:eval/integrate/arize-shape/receipt.json", landed_card["evidence"])
+            receipt = json.loads(subprocess.check_output(
+                ["git", "--git-dir", str(bare), "show", "main:eval/integrate/arize-shape/receipt.json"],
+                text=True,
+            ))
+            self.assertEqual(receipt["main_sha"], pre_land)
+            self.assertEqual(receipt["run_kind"], "pipeline")
+            marker = (td / "loopstate" / "integrate" / "LANDED_arize-shape").read_text(encoding="utf-8").strip()
+            self.assertTrue(marker)
 
 
 if __name__ == "__main__":
