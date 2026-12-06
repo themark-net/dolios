@@ -13,12 +13,19 @@ Reasons (joined with "; "):
   agent-cage-proxy upstream unreachable
 
 Auto-recover is on when a state dir is passed (--state or PFY_LOOP_STATE)
-and PFY_CAGE_AUTO_RECOVER is not 0. It runs `docker start` only for
-agent-cage-agent and agent-cage-mcp-host, at most once per 6 hours
-(stamp file cage-auto-recover.stamp in that state dir). The proxy, dns,
-and every other container are never started. No state dir means inspect
-only. A proxy that lost agent-cage_external is detect-only. The reason
-includes `docker network connect agent-cage_external agent-cage-proxy`.
+and PFY_CAGE_AUTO_RECOVER is not 0, false, no, or off (case and surrounding
+space ignored). It runs `docker start` only for agent-cage-agent and
+agent-cage-mcp-host, at most once per 6 hours (stamp file
+cage-auto-recover.stamp in that state dir). The stamp is written and
+checked before any start. A missing stamp is due. A directory, an
+unreadable stamp, a future-dated stamp, or a stamp that cannot be written
+is not due: nothing is started, and the reason says
+`auto-recover stamp invalid`. The proxy, dns, and every other container
+are never started. No state dir means inspect only. A proxy that lost
+agent-cage_external is detect-only. The reason includes
+`docker network connect agent-cage_external agent-cage-proxy`.
+The egress check is a read-only `docker exec` of wget/curl to example.com
+as the default user (no `-u root`).
 The usual cause is host port 127.0.0.1:9090 already bound, so compose
 never reattached the network and egress fails with "Network is unreachable"
 or HTTP 502. That compose change is outside this repo.
@@ -27,14 +34,18 @@ or HTTP 502. That compose change is outside this repo.
   python3 scripts/cage_health.py --cage-slug SLUG [--root REPO]
 
 Exit 0 prints "ok" when the stack is healthy. Exit 1 prints the reason.
---cage-slug does not call docker. It exits 0 when data/i3-health-checks.json
-marks that slug cage, and 1 otherwise.
+--cage-slug does not call docker. It exits 0 when the registry marks that
+slug cage or its probe touches docker, and 1 otherwise.
 """
 from __future__ import annotations
 
 import argparse
+import importlib.util
+import inspect
 import json
 import os
+import re
+import stat
 import subprocess
 import sys
 import time
@@ -47,7 +58,17 @@ PROXY = "agent-cage-proxy"
 EXTERNAL = "agent-cage_external"
 ALLOW_RECOVER = (AGENT, MCP_HOST)
 RECOVER_WINDOW_S = 6 * 3600
+STAMP_SKEW_S = 120
 STAMP_NAME = "cage-auto-recover.stamp"
+_OFF_VALUES = {"0", "false", "no", "off"}
+
+
+def env_off(name: str) -> bool:
+    """True when the env value is 0, false, no, or off. Unset and empty stay on."""
+    raw = os.environ.get(name)
+    if raw is None:
+        return False
+    return raw.strip().lower() in _OFF_VALUES
 
 
 def _docker(args: list[str], timeout: int = 15) -> subprocess.CompletedProcess:
@@ -127,45 +148,88 @@ def _state_dir(explicit: str) -> Path | None:
     return Path(raw).expanduser()
 
 
-def _recover_due(state: Path) -> bool:
+def _recover_block(state: Path, now: float | None = None) -> str | None:
+    """None when a start is due. '' when the stamp is inside the window.
+
+    Any other string is an invalid stamp: not due, and the text belongs in
+    the cage reason. A missing stamp is due. A directory, a stat error, or
+    a future mtime is not due.
+    """
     stamp = state / STAMP_NAME
-    if not stamp.is_file():
-        return True
+    current = time.time() if now is None else now
     try:
-        age = time.time() - stamp.stat().st_mtime
-    except OSError:
-        return True
-    return age >= RECOVER_WINDOW_S
+        info = os.lstat(stamp)
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        return f"auto-recover stamp invalid: {exc}"
+    if not stat.S_ISREG(info.st_mode):
+        return "auto-recover stamp invalid: not a regular file"
+    if info.st_mtime > current + STAMP_SKEW_S:
+        return "auto-recover stamp invalid: future-dated"
+    if current - info.st_mtime < RECOVER_WINDOW_S:
+        return ""
+    return None
 
 
-def _touch_stamp(state: Path) -> None:
-    state.mkdir(parents=True, exist_ok=True)
-    (state / STAMP_NAME).write_text("recover\n", encoding="utf-8")
+def _touch_stamp(state: Path) -> str:
+    """Write a regular-file stamp. Return '' on success, else a reason. Never raises."""
+    stamp = state / STAMP_NAME
+    try:
+        state.mkdir(parents=True, exist_ok=True)
+        try:
+            info = os.lstat(stamp)
+        except FileNotFoundError:
+            info = None
+        if info is not None and not stat.S_ISREG(info.st_mode):
+            return "auto-recover stamp invalid: not a regular file"
+        stamp.write_text("recover\n", encoding="utf-8")
+        written = os.lstat(stamp)
+        if not stat.S_ISREG(written.st_mode):
+            return "auto-recover stamp invalid: not a regular file"
+    except OSError as exc:
+        return f"auto-recover stamp invalid: {exc}"
+    return ""
 
 
 def inspect_cage(state: Path | None = None) -> tuple[int, str]:
-    """Return (0, 'ok') or (1, reason). Starts only the allowlist, and only with a state dir."""
+    """Return (0, 'ok') or (1, reason). Starts only the allowlist, and only with a state dir.
+
+    The stamp is written and verified before docker start, and only when a
+    recoverable container is not running. An unwritable stamp starts nothing.
+    """
     reasons: list[str] = []
-    recover = (
-        state is not None
-        and os.environ.get("PFY_CAGE_AUTO_RECOVER") != "0"
-        and _recover_due(state)
-    )
-    attempted = False
+    recover_on = state is not None and not env_off("PFY_CAGE_AUTO_RECOVER")
+    seen: dict[str, str | None] = {}
     for name in ALLOW_RECOVER:
         status, err = _status(name)
         if err:
             reasons.append(err)
+            seen[name] = None
+        else:
+            seen[name] = status
+    need = [name for name in ALLOW_RECOVER if seen.get(name) not in (None, "running")]
+    can_start = False
+    if recover_on and need and state is not None:
+        block = _recover_block(state)
+        if block is None:
+            touched = _touch_stamp(state)
+            if touched:
+                reasons.append(touched)
+            else:
+                can_start = True
+        elif block:
+            reasons.append(block)
+    for name in ALLOW_RECOVER:
+        status = seen.get(name)
+        if status is None:
             continue
-        if recover and status != "running":
-            attempted = True
+        if can_start and status != "running":
             if not _start(name):
                 status, _again = _status(name)
                 status = status or "missing"
         if status != "running":
             reasons.append(f"{name} not running")
-    if attempted and state is not None:
-        _touch_stamp(state)
     proxy, err = _status(PROXY)
     if err:
         reasons.append(err)
@@ -192,6 +256,94 @@ def inspect_cage(state: Path | None = None) -> tuple[int, str]:
     return 1, "; ".join(seen)
 
 
+def _probe_touches_docker(root: Path, slug: str) -> bool:
+    """True when this slug's i3_probes function source mentions docker or the cage."""
+    path = root / "scripts" / "i3_probes.py"
+    if not path.is_file():
+        return False
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec = importlib.util.spec_from_file_location("i3_probes_cage_derive", path)
+        if spec is None or spec.loader is None:
+            return False
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        fn = getattr(module, "PROBES", {}).get(slug)
+        text = path.read_text(encoding="utf-8")
+        if fn is None:
+            # The registry names a probe file that is not the real module.
+            # Read the function body so a docker call still counts.
+            return _source_touches_docker(text, slug)
+        source = inspect.getsource(fn)
+    except (OSError, TypeError, SyntaxError, ImportError, AttributeError, SystemExit):
+        return False
+    finally:
+        sys.dont_write_bytecode = previous
+    if _text_touches_docker(source):
+        return True
+    # A probe can call _docker_state / _cage_exec_version without saying docker.
+    return _source_touches_docker(text, slug)
+
+
+def _text_touches_docker(text: str) -> bool:
+    lowered = text.lower()
+    return "docker" in lowered or "agent-cage" in lowered
+
+
+def _function_body(text: str, name: str) -> str:
+    """Source of one function, cut at the next top-level statement."""
+    marker = f"def {name}("
+    start = text.find(marker)
+    if start < 0:
+        return ""
+    rest = text[start:]
+    lines = rest.splitlines(keepends=True)
+    end = len(rest)
+    taken = 0
+    for index, line in enumerate(lines):
+        if index == 0:
+            taken += len(line)
+            continue
+        if line.startswith((" ", "\t", "\n", "#")) or line.strip() == "":
+            taken += len(line)
+            continue
+        end = taken
+        break
+    return rest[:end]
+
+
+def _source_touches_docker(text: str, slug: str) -> bool:
+    body = _function_body(text, slug.replace("-", "_"))
+    if not body:
+        return False
+    if _text_touches_docker(body):
+        return True
+    # One level of same-file helpers. repowise calls _cage_exec_version.
+    for name in re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(", body):
+        helper = _function_body(text, name)
+        if helper and helper != body and _text_touches_docker(helper):
+            return True
+    return False
+
+
+def row_is_cage(root: Path, slug: str, entry: object) -> bool:
+    """A row is a cage row when the registry says so, or the probe touches docker."""
+    if isinstance(entry, dict) and entry.get("cage") is True:
+        return True
+    argv = entry.get("argv") if isinstance(entry, dict) else None
+    if isinstance(argv, list):
+        blob = " ".join(str(part) for part in argv).lower()
+        if "docker" in blob or "agent-cage" in blob:
+            return True
+        if len(argv) >= 3 and str(argv[1]).replace("\\", "/").endswith("scripts/i3_probes.py"):
+            if _probe_touches_docker(root, str(argv[2])):
+                return True
+    if _probe_touches_docker(root, slug):
+        return True
+    return False
+
+
 def slug_is_cage(root: Path, slug: str) -> bool:
     path = root / "data" / "i3-health-checks.json"
     if not path.is_file():
@@ -203,8 +355,7 @@ def slug_is_cage(root: Path, slug: str) -> bool:
     checks = data.get("checks") if isinstance(data, dict) else None
     if not isinstance(checks, dict):
         return False
-    entry = checks.get(slug)
-    return isinstance(entry, dict) and entry.get("cage") is True
+    return row_is_cage(root, slug, checks.get(slug))
 
 
 def main(argv: list[str] | None = None) -> int:
