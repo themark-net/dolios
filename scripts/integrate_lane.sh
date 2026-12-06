@@ -311,15 +311,6 @@ if [ -f "$ROOT/tmp/STOP" ]; then
 fi
 
 progress "$SLUG start"
-# Leftovers of a killed run-on-main export for this root and slug (this lane
-# holds the slug's dispatch marker, so none of them is live).
-MC_TAG="pfy-mc-${SLUG}-$(printf '%s' "$ROOT" | sha256sum | cut -c1-8)"
-for stale in "${TMPDIR:-/tmp}/${MC_TAG}".*; do
-  [ -d "$stale" ] && [ ! -L "$stale" ] && [ -O "$stale" ] || continue
-  git -C "$ROOT" worktree remove --force "$stale/wt" >/dev/null 2>&1 || true
-  rm -rf -- "$stale"
-done
-git -C "$ROOT" worktree prune >/dev/null 2>&1 || true
 
 if [ -n "$TICKET" ]; then
   ticket=$TICKET
@@ -337,6 +328,15 @@ if [ ! -f "$ticket" ]; then
   park_exit "missing ticket"
 fi
 
+# Leftovers of a killed main-check export for this root and slug (this lane
+# holds the slug's dispatch marker, so none of them is live).
+MC_TAG="pfy-mc-${SLUG}-$(printf '%s' "$ROOT" | sha256sum | cut -c1-8)"
+for stale in "${TMPDIR:-/tmp}/${MC_TAG}".*; do
+  [ -d "$stale" ] && [ ! -L "$stale" ] && [ -O "$stale" ] || continue
+  git -C "$ROOT" worktree remove --force "$stale/wt" >/dev/null 2>&1 || true
+  rm -rf -- "$stale"
+done
+git -C "$ROOT" worktree prune >/dev/null 2>&1 || true
 run_checked git -C "$ROOT" fetch origin >&2 || park_exit "git fetch failed"
 # Main before this lane: run-on-main.sh runs only if it is byte-identical to
 # this copy. LAND_NONCE binds the main-check receipt to this land.
