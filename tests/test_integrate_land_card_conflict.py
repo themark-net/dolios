@@ -370,8 +370,12 @@ class MainCheckTest(unittest.TestCase):
             reg.write_text(json.dumps(body))
             # Uncommitted, the edit is not in the export at all: main's pinned check runs.
             ignored = runner_rc(head)
-            self.assertEqual(ignored.returncode, 0, ignored.stderr)
-            out.unlink()
+            self.assertNotIn("check-script-refused", ignored.stderr)
+            if SANDBOX:
+                self.assertEqual(ignored.returncode, 0, ignored.stderr)
+            else:  # CI hides bwrap: main's pinned check fails closed instead.
+                self.assertIn("sandbox-unavailable", ignored.stderr)
+            out.unlink(missing_ok=True)
             # Landed on main, the runner refuses the non-trusted script path.
             git(clone, "add", "-A")
             git(clone, "commit", "-q", "-m", "lane-written check")
