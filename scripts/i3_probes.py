@@ -83,13 +83,15 @@ def _version_bin(path: str, missing: str) -> tuple[int, str]:
         shutil.rmtree(home, ignore_errors=True)
 
 
-def agent_cage_pnnl() -> tuple[int, str]:
-    """docker inspect only. Never docker start."""
-    binary = os.environ.get("PFY_DOCKER_BIN") or "docker"
-    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+def _docker_bin() -> str:
+    return os.environ.get("PFY_DOCKER_BIN") or "docker"
+
+
+def _docker_state(name: str) -> tuple[int, str]:
+    """docker inspect only. Never docker start, stop, or compose."""
     try:
         result = subprocess.run(
-            [binary, "inspect", "--format", "{{.State.Status}}", name],
+            [_docker_bin(), "inspect", "--format", "{{.State.Status}}", name],
             capture_output=True,
             text=True,
             timeout=8,
@@ -107,6 +109,82 @@ def agent_cage_pnnl() -> tuple[int, str]:
     if status == "running":
         return 0, f"{name} running"
     return 1, f"{name} not running"
+
+
+def _docker_exec(name: str, argv: list[str]) -> tuple[int, str]:
+    """Read-only docker exec as the default user. No -u and no --user."""
+    try:
+        result = subprocess.run(
+            [_docker_bin(), "exec", name, *argv],
+            capture_output=True,
+            text=True,
+            timeout=8,
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+    except OSError as exc:
+        return 1, f"docker-cli error: {exc}"
+    text = f"{result.stdout or ''}\n{result.stderr or ''}"
+    if result.returncode == 0:
+        return 0, _short(result.stdout or "", result.stderr or "")
+    lowered = text.lower()
+    if result.returncode == 127 or "executable file not found" in lowered or "not found" in lowered:
+        binary_name = argv[0].rsplit("/", 1)[-1] if argv else "binary"
+        return 1, f"{binary_name} binary missing"
+    if "not running" in lowered or result.returncode != 0 and "no such" in lowered:
+        return 1, f"docker-cli error: {text.strip()[:160]}"
+    err = text.strip() or f"exit {result.returncode}"
+    return result.returncode or 1, err[:160]
+
+
+def _get_loopback(url: str, label: str) -> tuple[int, str]:
+    """HTTP GET on an already-running loopback endpoint. No redirects, no model call."""
+    import urllib.parse
+
+    parts = urllib.parse.urlparse(url)
+    if parts.scheme not in {"http", "https"} or parts.hostname not in {"127.0.0.1", "localhost", "::1"}:
+        return 1, f"{label} probe refuses a non-loopback URL"
+
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+            return None
+
+    opener = urllib.request.build_opener(_NoRedirect)
+    request = urllib.request.Request(url, method="GET")
+    try:
+        with opener.open(request, timeout=5) as response:
+            status = int(response.getcode())
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return 1, f"{label} unreachable"
+    if status != 200:
+        return 1, f"{label} HTTP {status}"
+    return 0, f"GET {label} HTTP 200"
+
+
+def _cage_exec_version(candidates: list[str], missing: str) -> tuple[int, str]:
+    """Inspect the cage container, then --version as the default user."""
+    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+    code, detail = _docker_state(name)
+    if code != 0:
+        return code, detail
+    last = missing
+    for path in candidates:
+        code, detail = _docker_exec(name, [path, "--version"])
+        if code == 0:
+            return 0, detail
+        if "binary missing" in detail:
+            last = detail
+            continue
+        return code, detail
+    return 1, last
+
+
+def agent_cage_pnnl() -> tuple[int, str]:
+    """docker inspect only. Never docker start."""
+    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+    return _docker_state(name)
 
 
 def bumblebee() -> tuple[int, str]:
@@ -256,6 +334,63 @@ def sponsio() -> tuple[int, str]:
         shutil.rmtree(home, ignore_errors=True)
 
 
+def hiroute() -> tuple[int, str]:
+    """Binary --version path plus `routing list`. Does not install or start anything."""
+    override = os.environ.get("PFY_HIROUTE_BIN") or os.environ.get("HIROUTE_BIN")
+    if override:
+        path = override
+    else:
+        path = str(Path.home() / ".cache" / "pfy" / "tools" / "hiroute" / "home" / ".local" / "bin" / "hiroute")
+    if not path or not os.access(path, os.X_OK):
+        return 1, "hiroute binary missing"
+    env, home = _temp_env()
+    try:
+        return _run([path, "routing", "list", "--output", "json"], env=env)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def litellm() -> tuple[int, str]:
+    """docker inspect of an already-running proxy plus a loopback GET. No model call and no start."""
+    name = os.environ.get("PFY_LITELLM_CONTAINER") or "litellm"
+    code, detail = _docker_state(name)
+    if code != 0:
+        return code, detail
+    url = os.environ.get("PFY_LITELLM_URL") or "http://127.0.0.1:4000/health/liveliness"
+    return _get_loopback(url, "litellm")
+
+
+def repowise() -> tuple[int, str]:
+    override = os.environ.get("PFY_REPOWISE_BIN")
+    if override:
+        candidates = [override]
+    else:
+        candidates = ["repowise", "/workspace/.venvs/repowise-smoke/bin/repowise"]
+    return _cage_exec_version(candidates, "repowise binary missing")
+
+
+def codebase_memory_mcp() -> tuple[int, str]:
+    override = os.environ.get("PFY_CODEBASE_MEMORY_BIN")
+    if override:
+        candidates = [override]
+    else:
+        candidates = ["codebase-memory-mcp", "/home/agent/.local/bin/codebase-memory-mcp"]
+    return _cage_exec_version(candidates, "codebase-memory-mcp binary missing")
+
+
+def write_guard_mcp() -> tuple[int, str]:
+    """Cage container running, plus the host package file. Does not stage an in-cage copy."""
+    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+    code, detail = _docker_state(name)
+    if code != 0:
+        return code, detail
+    raw = os.environ.get("PFY_WRITE_GUARD_FILE", "").strip()
+    path = Path(raw) if raw else Path("harness/write-guard-mcp/pyproject.toml")
+    if not path.is_file():
+        return 1, "write-guard file missing"
+    return 0, f"{name} running; {path.name} present"
+
+
 def taste_skill() -> tuple[int, str]:
     """Run the pinned lint on one page. Exit 0 or 1 means the linter ran."""
     cache = Path(os.environ["TASTE_SKILL_CACHE"]) if os.environ.get("TASTE_SKILL_CACHE") else (
@@ -284,17 +419,22 @@ def taste_skill() -> tuple[int, str]:
 PROBES = {
     "agent-cage-pnnl": agent_cage_pnnl,
     "bumblebee": bumblebee,
+    "codebase-memory-mcp": codebase_memory_mcp,
     "destructive-command-guard": destructive_command_guard,
     "headson": headson,
+    "hiroute": hiroute,
+    "litellm": litellm,
     "llama-cpp-ngram-mod": llama_cpp_ngram_mod,
     "neatroots": neatroots,
     "ollama": ollama,
     "opencode-mem": opencode_mem,
     "project-process-bootstrap": project_process_bootstrap,
+    "repowise": repowise,
     "sandlock": sandlock,
     "skillspector": skillspector,
     "sponsio": sponsio,
     "taste-skill": taste_skill,
+    "write-guard-mcp": write_guard_mcp,
 }
 
 

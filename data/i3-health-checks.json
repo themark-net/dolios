@@ -4,8 +4,8 @@
   "checks": {
     "agent-cage-pnnl": {
       "argv": ["python3", "scripts/i3_probes.py", "agent-cage-pnnl"],
-      "cage": false,
-      "timeout_s": 10
+      "cage": true,
+      "timeout_s": 20
     },
     "bumblebee": {
       "argv": ["python3", "scripts/i3_probes.py", "bumblebee"],
@@ -13,9 +13,9 @@
       "timeout_s": 10
     },
     "codebase-memory-mcp": {
-      "argv": ["make", "smoke-codebase-memory"],
+      "argv": ["python3", "scripts/i3_probes.py", "codebase-memory-mcp"],
       "cage": true,
-      "timeout_s": 30
+      "timeout_s": 20
     },
     "destructive-command-guard": {
       "argv": ["python3", "scripts/i3_probes.py", "destructive-command-guard"],
@@ -33,18 +33,14 @@
       "timeout_s": 10
     },
     "hiroute": {
-      "argv": [
-        "bash",
-        "-c",
-        "bin=\"${HIROUTE_BIN:-${HOME:-/nonexistent}/.cache/pfy/tools/hiroute/home/.local/bin/hiroute}\"; if [ ! -x \"$bin\" ]; then echo \"hiroute binary missing\" >&2; exit 1; fi; \"$bin\" routing list --output json"
-      ],
+      "argv": ["python3", "scripts/i3_probes.py", "hiroute"],
       "cage": false,
       "timeout_s": 20
     },
     "litellm": {
-      "argv": ["make", "smoke-litellm-ollama"],
+      "argv": ["python3", "scripts/i3_probes.py", "litellm"],
       "cage": true,
-      "timeout_s": 30
+      "timeout_s": 20
     },
     "llama-cpp-ngram-mod": {
       "argv": ["python3", "scripts/i3_probes.py", "llama-cpp-ngram-mod"],
@@ -72,9 +68,9 @@
       "timeout_s": 10
     },
     "repowise": {
-      "argv": ["make", "smoke-repowise"],
+      "argv": ["python3", "scripts/i3_probes.py", "repowise"],
       "cage": true,
-      "timeout_s": 30
+      "timeout_s": 20
     },
     "sandlock": {
       "argv": ["python3", "scripts/i3_probes.py", "sandlock"],
@@ -100,9 +96,9 @@
       "timeout_s": 10
     },
     "write-guard-mcp": {
-      "argv": ["make", "smoke-write-guard"],
+      "argv": ["python3", "scripts/i3_probes.py", "write-guard-mcp"],
       "cage": true,
-      "timeout_s": 30
+      "timeout_s": 20
     }
   }
 }
