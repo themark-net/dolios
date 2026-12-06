@@ -166,3 +166,24 @@ class ReceiptRuleTest(unittest.TestCase):
             card.write_text(json.dumps(body))
             self.assertIsNone(mod.apply_stage(card, "I4", repo))
             self.assertEqual(json.loads(card.read_text())["integration_stage"], "I4")
+
+
+class TypedEvidenceTest(unittest.TestCase):
+    def test_retype_refuses_dotdot_absolute_outside_prefix_and_symlink_escape(self):
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            (repo / "scripts").mkdir(parents=True)
+            (repo / "eval").mkdir()
+            (repo / "scripts" / "ok.py").write_text("print(1)\n", encoding="utf-8")
+            (repo / "eval" / "not-a-root.py").write_text("print(1)\n", encoding="utf-8")
+            outside = Path(tmp) / "outside.py"
+            outside.write_text("print(1)\n", encoding="utf-8")
+            os.symlink(outside, repo / "scripts" / "escape.py")
+            self.assertEqual(mod._retype_one("scripts/ok.py", repo), "path:scripts/ok.py")
+            self.assertEqual(mod._retype_one("../secrets.txt", repo), "../secrets.txt")
+            self.assertEqual(mod._retype_one("scripts/../scripts/ok.py", repo), "scripts/../scripts/ok.py")
+            self.assertEqual(mod._retype_one("/etc/passwd", repo), "/etc/passwd")
+            self.assertEqual(mod._retype_one("eval/not-a-root.py", repo), "eval/not-a-root.py")
+            self.assertEqual(mod._retype_one("scripts/escape.py", repo), "scripts/escape.py")
+            self.assertEqual(mod._retype_one("scripts/missing.py", repo), "scripts/missing.py")

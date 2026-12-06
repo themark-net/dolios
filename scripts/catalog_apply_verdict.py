@@ -714,6 +714,12 @@ def _retype_one(item: str, repo: Path) -> str:
     path = repo / rel
     if not path.is_file():
         return item
+    try:
+        stayed = path.resolve().relative_to(repo.resolve()).as_posix()
+    except (OSError, ValueError):
+        return item
+    if not stayed.lower().startswith(_RETYPE_ROOTS):
+        return item
     return f"path:{rel}"
 
 
