@@ -534,11 +534,16 @@ class MassFailureTest(unittest.TestCase):
             probe.parent.mkdir(parents=True)
             probe.write_text(textwrap.dedent("""\
                 import sys
-                slug = sys.argv[1] if len(sys.argv) > 1 else ""
-                if slug in {"bad-a", "bad-b"}:
-                    sys.stderr.write("binary missing\\n")
-                    raise SystemExit(1)
-                print("pass")
+
+                def main() -> None:
+                    slug = sys.argv[1] if len(sys.argv) > 1 else ""
+                    if slug in {"bad-a", "bad-b"}:
+                        sys.stderr.write("binary missing\\n")
+                        raise SystemExit(1)
+                    print("pass")
+
+                if __name__ == "__main__":
+                    main()
             """), encoding="utf-8")
             slugs = ["bad-a", "bad-b", "ok-a", "ok-b", "ok-c", "ok-d"]
             checks = {
@@ -581,12 +586,17 @@ def _failing_probe(root: Path, slug: str = "drop") -> Path:
     probe.write_text(textwrap.dedent("""\
         import sys
         from pathlib import Path
-        gate = Path(__file__).resolve().parents[1] / "gate.txt"
-        mode = gate.read_text(encoding="utf-8").strip() if gate.is_file() else "fail"
-        if mode == "fail":
-            sys.stderr.write("binary missing\\n")
-            raise SystemExit(1)
-        print("pass")
+
+        def main() -> None:
+            gate = Path(__file__).resolve().parents[1] / "gate.txt"
+            mode = gate.read_text(encoding="utf-8").strip() if gate.is_file() else "fail"
+            if mode == "fail":
+                sys.stderr.write("binary missing\\n")
+                raise SystemExit(1)
+            print("pass")
+
+        if __name__ == "__main__":
+            main()
     """), encoding="utf-8")
     (root / "data").mkdir(parents=True, exist_ok=True)
     (root / "data" / "i3-health-checks.json").write_text(json.dumps({
@@ -644,6 +654,35 @@ class ForcedRunTest(unittest.TestCase):
             self.assertEqual(_failures(state)["drop"], 1)
             card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
+
+
+class StrikeResetTest(unittest.TestCase):
+    def test_pass_clears_strikes_so_the_next_failure_is_one_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            gate = _failing_probe(root)
+            state = root / "state"
+            gate.write_text("fail\n", encoding="utf-8")
+            failed = recheck.recheck(root, state, False, NOW)
+            self.assertTrue(any(line.startswith("flag\tdrop\tfailing 1/2:") for line in failed), failed)
+            self.assertEqual(_failures(state)["drop"], 1)
+            card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+            self.assertEqual(card["integration_stage"], "I3")
+            gate.write_text("pass\n", encoding="utf-8")
+            passed = recheck.recheck(root, state, False, NOW + timedelta(hours=25))
+            self.assertTrue(any(line.startswith("working\tdrop\t") for line in passed), passed)
+            self.assertEqual(_failures(state)["drop"], 0)
+            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertNotIn("last_strike", report["slugs"]["drop"])
+            gate.write_text("fail\n", encoding="utf-8")
+            again = recheck.recheck(root, state, False, NOW + timedelta(days=8))
+            self.assertTrue(any(line.startswith("flag\tdrop\tfailing 1/2:") for line in again), again)
+            self.assertFalse(any(line.startswith("demote\t") for line in again), again)
+            self.assertEqual(_failures(state)["drop"], 1)
+            card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+            self.assertEqual(card["integration_stage"], "I3")
+            self.assertNotIn("recheck_failed", card)
 
 
 class DockerExecAllowlistTest(unittest.TestCase):
