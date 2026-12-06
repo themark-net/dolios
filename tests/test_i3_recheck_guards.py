@@ -1766,6 +1766,98 @@ class BreakerPopulationTest(unittest.TestCase):
             for slug in bad:
                 self.assertTrue(any(line.startswith(f"demote\t{slug}\t") for line in lines), lines)
 
+    def _prior_state(self, root, slugs, *, cls="binary-missing", struck_h=25, checked_h=25, status="flagged"):
+        state = root / "state"
+        state.mkdir(exist_ok=True)
+        struck = recheck._stamp(NOW - timedelta(hours=struck_h))
+        checked = recheck._stamp(NOW - timedelta(hours=checked_h))
+        (state / "i3-recheck.json").write_text(json.dumps({
+            "week": "2020-W01",
+            "outage_runs": 0,
+            "results": [],
+            "slugs": {
+                slug: {
+                    "failures": 1,
+                    "status": status,
+                    "failure_class": cls,
+                    "last_strike": struck,
+                    "last_checked": checked,
+                    "reason": "flag-failing-1of2",
+                }
+                for slug in slugs
+            },
+        }), encoding="utf-8")
+        return state
+
+    def _retry(self, *, force=False, **kwargs):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            bad, _good = _population(root, 5, 8)
+            state = self._prior_state(root, bad, **kwargs)
+            lines = recheck.recheck(root, state, force, NOW)
+            cards = {
+                slug: json.loads((root / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))["integration_stage"]
+                for slug in bad
+            }
+            return lines, cards
+
+    def test_retry_cohort_with_a_different_prior_class_is_an_outage_not_a_demote(self):
+        """BR4: the same-class check. A strike for another reason is not this failure repeating."""
+        lines, cards = self._retry(cls="mismatch")
+        self.assertTrue(any(line.startswith("outage\t") for line in lines), lines)
+        self.assertFalse(any(line.startswith("demote\t") for line in lines), lines)
+        self.assertEqual(set(cards.values()), {"I3"})
+
+    def test_retry_cohort_needs_the_last_strike_to_be_24h_old(self):
+        """BR6: due by last_checked, but the strike itself is only 23h old."""
+        lines, cards = self._retry(struck_h=23, checked_h=25)
+        self.assertTrue(any(line.startswith("outage\t") for line in lines), lines)
+        self.assertFalse(any(line.startswith("demote\t") for line in lines), lines)
+        self.assertEqual(set(cards.values()), {"I3"})
+
+    def test_forced_run_never_uses_the_retry_cohort(self):
+        """BR9: a forced run with a perfect cohort is still an outage, never a demote."""
+        lines, cards = self._retry(force=True)
+        self.assertTrue(any(line.startswith("outage\t") for line in lines), lines)
+        self.assertFalse(any(line.startswith("demote\t") for line in lines), lines)
+        self.assertEqual(set(cards.values()), {"I3"})
+
+    def test_a_perfect_retry_cohort_still_demotes(self):
+        lines, cards = self._retry()
+        self.assertFalse(any(line.startswith("outage\t") for line in lines), lines)
+        self.assertEqual(set(cards.values()), {"I2"})
+
+    def test_retry_cohort_unit_edges(self):
+        def row(failures=1, last_h=25, klass="binary-missing", label="binary-missing"):
+            record = {"failures": failures, "failure_class": klass}
+            if last_h is not None:
+                record["last_strike"] = recheck._stamp(NOW - timedelta(hours=last_h))
+            return {"record": record, "label": label}
+
+        self.assertTrue(recheck._retry_cohort([row(), row()], NOW, False))
+        self.assertFalse(recheck._retry_cohort([row(), row()], NOW, True))
+        self.assertFalse(recheck._retry_cohort([], NOW, False))
+        self.assertFalse(recheck._retry_cohort([row(), row(failures=0)], NOW, False))
+        self.assertFalse(recheck._retry_cohort([row(), row(last_h=None)], NOW, False))
+        self.assertFalse(recheck._retry_cohort([row(), row(last_h=23)], NOW, False))
+        self.assertFalse(recheck._retry_cohort([row(), row(klass="mismatch")], NOW, False))
+
+    def test_carried_failures_inside_24_to_48h_count_toward_the_breaker(self):
+        """BR5: three new failures plus two carried ones reach the limit; three alone do not."""
+        for carried_h, expect_outage in ((30, True), (60, False), (10, False)):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _rules(root)
+                bad, good = _population(root, 3, 7)
+                state = self._prior_state(
+                    root, good[:2], struck_h=carried_h, checked_h=1, status="flagged",
+                )
+                lines = recheck.recheck(root, state, False, NOW)
+                saw = any(line.startswith("outage\t") for line in lines)
+                self.assertEqual(saw, expect_outage, (carried_h, lines))
+                self.assertEqual(any(line.startswith("demote\t") for line in lines), False)
+
     def test_two_outages_alert_and_one_does_not(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1951,7 +2043,9 @@ class SpillLinkTest(unittest.TestCase):
             })
             probe = clone / "scripts" / "i3_probes.py"
             probe.write_text(
-                "import os, sys\nsys.stdout.write(os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\nraise SystemExit(1)\n",
+                "import os, sys\n\ndef main():\n"
+                "    sys.stdout.write(os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\n"
+                "    raise SystemExit(1)\n\nif __name__ == '__main__':\n    main()\n",
                 encoding="utf-8",
             )
             (clone / "data" / "i3-health-checks.json").write_text(json.dumps({
@@ -1976,6 +2070,53 @@ class SpillLinkTest(unittest.TestCase):
             ).stdout
             self.assertNotIn("model-prices.json", status)
             self.assertFalse((state / "i3-recheck" / "leak.last.txt").is_symlink())
+
+
+class RawTextStaysLocalTest(unittest.TestCase):
+    def test_plain_probe_text_reaches_only_the_local_spill(self):
+        """A non-secret line in probe output is kept locally and is nowhere else."""
+        from tests.test_catalog_loop_tick import build_repo, git, run_tick
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {
+                "leak": {
+                    "name": "leak",
+                    "integration_stage": "I3",
+                    "tier_ceiling": "I3",
+                    "evidence": ["probe:local"],
+                    "risk_class": "none",
+                },
+            })
+            (clone / "scripts" / "i3_probes.py").write_text(
+                "import os, sys\n\ndef main():\n"
+                "    sys.stdout.write(os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\n"
+                "    sys.stderr.write('stderr ' + os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\n"
+                "    raise SystemExit(1)\n\nif __name__ == '__main__':\n    main()\n",
+                encoding="utf-8",
+            )
+            (clone / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"leak": {"argv": ["python3", "scripts/i3_probes.py", "leak"], "cage": False}},
+            }) + "\n", encoding="utf-8")
+            git(clone, "add", "scripts/i3_probes.py", "data/i3-health-checks.json")
+            git(clone, "commit", "-m", "fixture probe")
+            git(clone, "push", "origin", "HEAD:main")
+            proc, state, wt, _log = run_tick(td, clone, extra={"PFY_PROBE_LEAK": PLAIN_LINE})
+            self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
+            self.assertNotIn(PLAIN_LINE, proc.stdout)
+            self.assertNotIn(PLAIN_LINE, proc.stderr)
+            for path in (
+                state / "loop.latest.json",
+                wt / "pipelines" / "catalog" / "loop.latest.json",
+                state / "i3-recheck.json",
+                wt / "data" / "i3-recheck.json",
+            ):
+                self.assertTrue(path.is_file(), path)
+                self.assertNotIn(PLAIN_LINE, path.read_text(encoding="utf-8"), path)
+            spill = state / "i3-recheck" / "leak.last.txt"
+            self.assertIn(PLAIN_LINE, spill.read_text(encoding="utf-8"))
 
 
 class RawCapTest(unittest.TestCase):

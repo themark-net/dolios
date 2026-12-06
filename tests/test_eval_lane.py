@@ -184,6 +184,30 @@ class EvalLaneTest(unittest.TestCase):
             self.assertTrue(parts[1].isdigit(), parts)
             self.assertFalse(Path(f"/proc/{parts[0]}").exists())
 
+    def test_lane_pid_file_start_time_is_field_22_of_its_own_stat(self):
+        """Run the lane's own pid-file snippet in a live shell and compare.
+
+        The loop trusts this value to tell the lane from a reused pid. A wrong
+        field, or none, would make every live lane look dead or every pid look live.
+        """
+        text = SCRIPT.read_text(encoding="utf-8")
+        start = text.index('_stat=$(cat "/proc/$$/stat"')
+        end = text.index("esac\n", start) + len("esac\n")
+        snippet = text[start:end]
+        with tempfile.TemporaryDirectory() as tmp:
+            mark = Path(tmp)
+            proc = subprocess.run(
+                ["bash", "-c", f'MARK_DIR="{mark}"; SLUG=probe; {snippet}\ncat /proc/$$/stat'],
+                capture_output=True, text=True, timeout=20,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            stat = proc.stdout
+            expected = stat[stat.rfind(")") + 1:].split()[19]
+            parts = (mark / "probe.pid").read_text(encoding="utf-8").split()
+            self.assertEqual(len(parts), 2, parts)
+            self.assertEqual(parts[0], stat.split()[0])
+            self.assertEqual(parts[1], expected)
+
     def test_missing_guard_script_names_fall_open_and_still_runs_git(self):
         """A missing guard.sh used to return with no line.
 

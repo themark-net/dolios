@@ -799,3 +799,57 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertIn("aa-iopen", status.get("launched") or [], blob[-2000:])
             text = log.read_text(encoding="utf-8") if log.is_file() else ""
             self.assertIn("pfy-lane-integrate-aa-iopen", text)
+
+
+class PidAliveTest(unittest.TestCase):
+    """pid_alive in catalog_loop.sh: start time must match; a bare pid must be a lane."""
+
+    def _alive(self, content: str) -> bool:
+        text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
+        start = text.index("# pid_alive-begin")
+        end = text.index("# pid_alive-end")
+        with tempfile.TemporaryDirectory() as tmp:
+            pidfile = Path(tmp) / "slug.pid"
+            pidfile.write_text(content, encoding="utf-8")
+            proc = subprocess.run(
+                ["bash", "-c", text[start:end] + f'\npid_alive "{pidfile}"'],
+                capture_output=True, text=True, timeout=20,
+            )
+        return proc.returncode == 0
+
+    @staticmethod
+    def _start(pid: int) -> str:
+        raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+        return raw[raw.rfind(")") + 1:].split()[19]
+
+    def test_matching_start_time_is_alive_and_a_mismatch_is_not(self):
+        sleeper = subprocess.Popen(["sleep", "60"])
+        try:
+            start = self._start(sleeper.pid)
+            self.assertTrue(self._alive(f"{sleeper.pid} {start}\n"))
+            self.assertFalse(self._alive(f"{sleeper.pid} {int(start) + 1}\n"))
+            self.assertFalse(self._alive(f"{sleeper.pid} 1\n"))
+        finally:
+            sleeper.kill()
+            sleeper.wait()
+
+    def test_bare_pid_counts_only_when_the_cmdline_is_a_lane(self):
+        plain = subprocess.Popen(["sleep", "60"])
+        lane = subprocess.Popen(
+            ["bash", "-c", "sleep 60; sleep 1", "eval_lane_fixture"], start_new_session=True,
+        )
+        try:
+            self.assertFalse(self._alive(f"{plain.pid}\n"), "a bare pid matched an unrelated process")
+            self.assertTrue(self._alive(f"{lane.pid}\n"))
+        finally:
+            plain.kill()
+            plain.wait()
+            os.killpg(lane.pid, 9)
+            lane.wait()
+
+    def test_dead_or_garbage_pid_is_not_alive(self):
+        done = subprocess.Popen(["true"])
+        done.wait()
+        self.assertFalse(self._alive(f"{done.pid} 1\n"))
+        self.assertFalse(self._alive("notapid\n"))
+        self.assertFalse(self._alive(""))
