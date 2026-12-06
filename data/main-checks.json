@@ -1,0 +1,12 @@
+{
+  "schema": "pfy.main-checks.v1",
+  "note": "Main checks run after an integrate land, at the landed main commit, by scripts/integrate_main_check.py. A script path must be outside eval/integrate/ (lane-writable). A slug with no entry here, no eval/integrate/<slug>/run-on-main.sh, and no scripts/i3_probes.py probe is needs-main-check.",
+  "checks": {
+    "arize-phoenix": {
+      "script": "eval/evals/arize-phoenix/probe.py",
+      "timeout": 60,
+      "pass": {"ok": true, "value": 1},
+      "what": "span_roundtrip: post one deanery span to loopback Phoenix and read it back via the UI query, the REST span list, and pfylib.lane_graph"
+    }
+  }
+}
