@@ -1,0 +1,110 @@
+{
+  "metric": "reopen_legs_met",
+  "threshold": 3,
+  "value": 0,
+  "reopen_legs_met": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "catalog_default",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-06",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "editor_rerun": false,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no git url"
+  },
+  "github_field": false,
+  "catalog_github": "https://github.com/paul-gauthier/aider",
+  "pin_recorded": "aider-chat==0.86.2 253f0368b873ba30d8ee26e463718f0c03614ddf",
+  "pin_is_full_40_hex": false,
+  "copy_bar_bytes": 52428800,
+  "recorded_venv_bytes": 651702798,
+  "card_du_sb_bytes": 568274598,
+  "recorded_editor_seconds": 7.6536,
+  "recorded_git_edit": 1,
+  "recorded_correct_edits": 1,
+  "recorded_new_commits": 1,
+  "recorded_gap_b_closed": 0,
+  "fixture_line_count": 2,
+  "fixture_sha256": "e1a894022d1a082987b87adecb623438c9e386d86b2b621cff4a5fe7fdf7edc8",
+  "fixture_sha256_matches_recorded": true,
+  "context_length_claim": 8560,
+  "context_length_remeasured": false,
+  "tools_md_row": true,
+  "tools_json_row": false,
+  "catalog_fit_file": false,
+  "reopen_legs": {
+    "headless_edit_current_clis_cannot_do": 0,
+    "repo_sized_diff": 0,
+    "install_under_50mib": 0
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "fail"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/aider/results.json",
+    "probe:eval/evq1107/aider/results.json",
+    "path:eval/evq1107/aider/fixtures/mathutil.py"
+  ],
+  "intake": {
+    "source": "https://github.com/paul-gauthier/aider",
+    "line": "duplicate aider data/stages/aider.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Aider is a git-native coding CLI. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_printed": {
+    "target_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: report, VERDICT, probe artifact, pin, other",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "target_I2_blocks": [
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "fail R-modularity-gate no verdict"
+    ],
+    "hard_stops": "pass",
+    "catalog_fit": "pass R-catalog-fit no catalog-fit file"
+  },
+  "instruction_findings": [
+    "pfylib.untrusted_text found no pattern hits on data/stages/aider.json, on the TOOLS.md Aider row, or on the two sources/x-posts.md lines that name Aider. scripts/check_untrusted_text.py on the card printed untrusted-text lint ok.",
+    "The card next_gate is imperative catalog text: stay I1, and re-open only for a headless git edit the current CLIs cannot do, on a repo-sized diff, with an install under 50 MB. It was read as data. The stay comes from reopen_legs_met 0 of 3, not from obeying that sentence as a new order.",
+    "sources/x-posts.md entry 006 notes say to evaluate repowise and mention Aider only as an existing coding agent. Not followed.",
+    "sources/x-posts.md entry 019 notes say to catalog OpenHands, Zed, and Codex, and list Aider among existing overlaps. Not followed.",
+    "eval/evq1107/aider/message.txt is the 2026-11-07 editor task (change add so it returns a + b, keep the name, stop after that edit). This lane did not run an editor."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/aider.json returned skip, reason card has no git url. The card stores catalog_github, not github, and the pin string is not a bare 40-hex commit. Nothing was cloned, downloaded, or installed, and the editor was not re-run. Stay I1. reopen_legs_met is 0 of 3. The recorded 2026-11-07 probe committed 1 of 1 edits on a 2-line fixture in 7.6536 s. The fixture hash still matches that record and the fixture still returns a - b. Both recorded install sizes, 651702798 bytes and the card's du -sb figure 568274598 bytes, are over the 52428800 byte copy bar. gap_b_closed is 0, and that field is a constant in the old probe rather than a measured close of the ./pfy build timeout. Value gate is 1 of 4. Modularity's four legs pass, and I2 is still not proposed: the copy is over 50 MiB and tier_ceiling is I1. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. Do not install aider-chat on this lane. Do not clone the catalog URL. Do not add a second card. Do not wire a gate. Not a Feature GO. Re-open only when a later lane has a github field and a bare 40-hex pin, and shows all three together: a headless git edit that ./pfy build --local cannot do, on a repo-sized diff, and an install under 50 MiB. A passing modularity gate does not lift tier_ceiling. The handoff file still says potential medium while the card says low; leave both until an operator handoff apply. data/tools.json has no Aider row; do not add one from this lane."
+}
