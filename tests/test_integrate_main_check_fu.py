@@ -190,10 +190,7 @@ class MidLaneReceiptTest(unittest.TestCase):
         self.assertTrue(any(c.startswith(want + "|") and "--retry-refused" in c for c in calls), calls)
         self.assertFalse(any(c.startswith("unset|") for c in calls), calls)
 
-    def test_compat_skip_runs_before_the_landed_apply(self):
-        text = (REPO / "scripts" / "catalog_loop.sh").read_text()
-        skip = text.index('catalog_apply_verdict.py --at-stage --card "data/stages/${slug}.json" --verdict "$verdict"')
-        self.assertLess(skip, text.index('apply_verdict "$slug" "$verdict"', skip))
+    # Compat skip order: behavior test in test_integrate_main_check_export (Tester #5).
 
 
 ROM = textwrap.dedent("""\
