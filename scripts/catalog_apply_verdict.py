@@ -625,6 +625,11 @@ def apply_stage(card_path: Path, target: str, repo_root: Path) -> str | None:
         return "receipt-malformed"
     if not isinstance(card, dict) or _stage(target) is None:
         return "missing-main-receipt"
+    current = _stage(card.get("integration_stage"))
+    if current is not None and RANK[current] > RANK[target]:
+        # Monotonic: this path only raises or keeps. Demotes go through the
+        # I3 recheck, which records its own receipt.
+        return "would-lower"
     tier = _stage(card.get("tier_ceiling"))
     if tier is not None and RANK[tier] < RANK[target]:
         return "tier_ceiling"
@@ -855,6 +860,12 @@ def apply_verdict(
                 return 0
         _refuse()
     action = movement(old, proposed)
+    if action == "DEMOTE":
+        # Stage writes are monotonic. An older or weaker verdict never lowers
+        # a card; only the I3 recheck demote path may (catalog_i3_recheck.py).
+        sys.stdout.write(f"kept {old_stage}: verdict proposes {proposed}; apply never lowers a stage\n")
+        _emit(one_line_path, render_one_line("STAY", old_stage, verdict))
+        return 0
     updated = dict(card)
     updated["integration_stage"] = proposed
     if action != "STAY":
