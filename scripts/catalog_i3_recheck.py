@@ -12,7 +12,10 @@ A passing tool is due once per week. A flagged or demoted tool is due at
 most once per 24 hours. The first definite failure flags `failing 1/2` and
 leaves the card at I3. The second consecutive definite failure demotes
 I3 to I2, sets recheck_failed, and records demoted_by_recheck. A pass
-resets the count and re-promotes only a card this recheck demoted. A
+resets the count and the last counted strike, and re-promotes only a card
+this recheck demoted. `--force` or `PFY_I3_RECHECK_FORCE=1` still probes,
+but a failure within 24 hours of the last counted strike is
+`failing (forced, not counted)` and does not add a strike. A
 dependency outage (cage down, container not running, timeout, docker CLI
 error, lock held, cage check off) flags and does not count as a strike.
 
@@ -637,10 +640,28 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         failed_marker = item["failed_marker"]
         receipt = item["receipt"]
         detail = item["detail"]
+        last_strike = _parse_stamp(record.get("last_strike"))
+        if (
+            force
+            and last_strike is not None
+            and (current - last_strike).total_seconds() < BACKOFF_S
+        ):
+            reason = f"failing (forced, not counted): {detail}"
+            record["status"] = "flagged"
+            record["reason"] = reason
+            record["last_checked"] = _stamp(current)
+            record["checked_week"] = week
+            record["failures"] = int(record.get("failures") or 0)
+            record.setdefault("demoted_by_recheck", False)
+            _remember(slug_state, slug, record)
+            results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": receipt})
+            lines.append(f"flag\t{slug}\t{reason}")
+            return
         failures = int(record.get("failures") or 0) + 1
         shown = min(failures, STRIKE_LIMIT)
         reason = f"failing {shown}/2: {detail}"
         record["failures"] = failures
+        record["last_strike"] = _stamp(current)
         record["reason"] = reason
         record["last_checked"] = _stamp(current)
         record["checked_week"] = week
@@ -744,6 +765,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             problem = receipt_problem(card, root, slug)
             reason = "working; no main-run receipt" if problem else (detail or "pass")
             record["failures"] = 0
+            record.pop("last_strike", None)
             record["demoted_by_recheck"] = False
             record["status"] = "working"
             record["reason"] = reason

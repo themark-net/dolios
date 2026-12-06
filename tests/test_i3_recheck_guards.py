@@ -575,6 +575,77 @@ class MassFailureTest(unittest.TestCase):
             self.assertEqual(kept["integration_stage"], "I3")
 
 
+def _failing_probe(root: Path, slug: str = "drop") -> Path:
+    probe = root / "scripts" / "i3_probes.py"
+    probe.parent.mkdir(parents=True, exist_ok=True)
+    probe.write_text(textwrap.dedent("""\
+        import sys
+        from pathlib import Path
+        gate = Path(__file__).resolve().parents[1] / "gate.txt"
+        mode = gate.read_text(encoding="utf-8").strip() if gate.is_file() else "fail"
+        if mode == "fail":
+            sys.stderr.write("binary missing\\n")
+            raise SystemExit(1)
+        print("pass")
+    """), encoding="utf-8")
+    (root / "data").mkdir(parents=True, exist_ok=True)
+    (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+        "version": 1,
+        "checks": {slug: {"argv": ["python3", "scripts/i3_probes.py", slug], "cage": False}},
+    }), encoding="utf-8")
+    _stage(root, slug)
+    return root / "gate.txt"
+
+
+class ForcedRunTest(unittest.TestCase):
+    def test_two_forced_runs_keep_one_strike_and_a_later_run_demotes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            _failing_probe(root)
+            state = root / "state"
+            first = recheck.recheck(root, state, True, NOW)
+            self.assertTrue(any(line.startswith("flag\tdrop\tfailing 1/2:") for line in first), first)
+            self.assertFalse(any(line.startswith("demote\t") for line in first), first)
+            self.assertEqual(_failures(state)["drop"], 1)
+            second = recheck.recheck(root, state, True, NOW)
+            self.assertTrue(
+                any("failing (forced, not counted)" in line for line in second),
+                second,
+            )
+            self.assertFalse(any(line.startswith("demote\t") for line in second), second)
+            self.assertEqual(_failures(state)["drop"], 1)
+            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertIn("last_strike", report["slugs"]["drop"])
+            third = recheck.recheck(root, state, False, NOW + timedelta(hours=25))
+            self.assertTrue(any(line.startswith("demote\tdrop\t") for line in third), third)
+            self.assertEqual(_failures(state)["drop"], 2)
+            card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+            self.assertEqual(card["integration_stage"], "I2")
+
+    def test_env_force_back_to_back_is_not_a_second_strike(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            _failing_probe(root)
+            state = root / "state"
+            old = os.environ.get("PFY_I3_RECHECK_FORCE")
+            os.environ["PFY_I3_RECHECK_FORCE"] = "1"
+            try:
+                first = recheck.main(["--root", str(root), "--state", str(state)])
+                second = recheck.main(["--root", str(root), "--state", str(state)])
+            finally:
+                if old is None:
+                    os.environ.pop("PFY_I3_RECHECK_FORCE", None)
+                else:
+                    os.environ["PFY_I3_RECHECK_FORCE"] = old
+            self.assertEqual(first, 0)
+            self.assertEqual(second, 0)
+            self.assertEqual(_failures(state)["drop"], 1)
+            card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
+            self.assertEqual(card["integration_stage"], "I3")
+
+
 class DockerExecAllowlistTest(unittest.TestCase):
     def test_refused_exec_shapes_never_invoke_docker(self):
         self.assertGreaterEqual(len(REFUSED_DOCKER), 25)
