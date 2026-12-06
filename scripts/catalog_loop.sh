@@ -628,7 +628,7 @@ for raw in sys.stdin:
         demoted = fields.get("demoted", 0)
         outage = fields.get("outage", 0)
         total = fields.get("total", 0)
-    elif action in ("working", "flag", "demote", "promote", "outage") or line == "skipped week":
+    elif action in ("working", "flag", "demote", "promote", "outage") or line == "skipped week" or line.startswith("ALERT "):
         lines.append(line)
 print(json.dumps({"working": working, "flagged": flagged, "demoted": demoted, "outage": outage, "total": total, "lines": lines}))
 ')

@@ -558,28 +558,32 @@ class MassFailureTest(unittest.TestCase):
                         os.environ.pop(key, None)
                     else:
                         os.environ[key] = value
-            mass = [
-                line for line in first
-                if line.startswith("flag\t") and line.split("\t")[-1] == "flag-outage-mass"
-            ]
-            self.assertGreaterEqual(len(mass), 5, first)
-            reasons = {line.split("\t", 2)[2] for line in mass}
-            self.assertEqual(reasons, {"flag-outage-mass"})
-            summary = next(line for line in first if line.startswith("summary\t"))
-            self.assertIn(f"outage={len(mass)}", summary)
-            self.assertIn("demoted=0", summary)
-            self.assertTrue(any(line.startswith("outage\t") for line in first), first)
+            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            by_slug = {row["slug"]: row for row in report["results"]}
+            refused_n = 0
+            for slug, entry in checks["checks"].items():
+                reason = by_slug[slug]["reason"]
+                argv = entry.get("argv") if isinstance(entry, dict) else None
+                if not argv:
+                    self.assertEqual(reason, "flag-no-probe", slug)
+                elif cage.row_is_cage(repo, slug, entry):
+                    self.assertEqual(reason, "flag-cage-down", slug)
+                else:
+                    self.assertEqual(reason, "flag-refused", slug)
+                    refused_n += 1
+                self.assertEqual(int(report["slugs"][slug].get("failures") or 0), 0, slug)
+            self.assertGreaterEqual(refused_n, 5, first)
             self.assertFalse(any(line.startswith("demote\t") for line in first), first)
             self.assertFalse(any(line.startswith("demote\t") for line in second), second)
-            self.assertTrue(all(count == 0 for count in _failures(state).values()), _failures(state))
-            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
-            self.assertEqual(report["outage"], len(mass))
-            classes = {
-                row["failure_class"]
-                for row in report["results"]
-                if row["reason"] == "flag-outage-mass"
-            }
-            self.assertEqual(classes, {"binary-missing"})
+            self.assertIn("outage\tflag-outage-env", first)
+            self.assertIn("outage\tflag-outage-env", second)
+            self.assertFalse(any(line.startswith("ALERT ") for line in first), first)
+            self.assertTrue(
+                any(line == "ALERT i3-recheck persistent-mass-outage runs=2" for line in second),
+                second,
+            )
+            second_report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertEqual(second_report.get("alert"), "alert-persistent-mass-outage")
             blob = json.dumps(report)
             self.assertNotIn("binary missing:", blob)
             self.assertNotIn("/nonexistent", blob)
@@ -642,6 +646,33 @@ class MassFailureTest(unittest.TestCase):
             self.assertTrue(card.get("recheck_failed"))
             kept = json.loads((root / "data" / "stages" / "ok-a.json").read_text(encoding="utf-8"))
             self.assertEqual(kept["integration_stage"], "I3")
+
+    def test_six_definite_failures_are_an_outage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            probe = root / "scripts" / "i3_probes.py"
+            probe.parent.mkdir(parents=True)
+            probe.write_text(textwrap.dedent("""\
+                import sys
+                sys.stderr.write("binary missing\\n")
+                raise SystemExit(1)
+            """), encoding="utf-8")
+            slugs = [f"bad-{index}" for index in range(6)]
+            checks = {
+                slug: {"argv": ["python3", "scripts/i3_probes.py", slug], "cage": False}
+                for slug in slugs
+            }
+            (root / "data" / "i3-health-checks.json").write_text(
+                json.dumps({"version": 1, "checks": checks}), encoding="utf-8",
+            )
+            for slug in slugs:
+                _stage(root, slug)
+            state = root / "state"
+            lines = recheck.recheck(root, state, False, NOW)
+            self.assertTrue(any(line.startswith("outage\tflag-outage-mass") for line in lines), lines)
+            self.assertFalse(any(line.startswith("demote\t") for line in lines), lines)
+            self.assertTrue(all(count == 0 for count in _failures(state).values()), _failures(state))
 
 
 def _failing_probe(root: Path, slug: str = "drop") -> Path:
@@ -967,18 +998,25 @@ class DockerExecAllowlistTest(unittest.TestCase):
             binary = _docker_binary(root / "bin", log)
             rows = [(f"a{index:02d}", argv) for index, argv in enumerate(ACCEPTED_DOCKER)]
             _registry(root, rows)
-            for _slug, argv in rows:
-                self.assertIsNone(recheck.command_refusal(argv), argv)
-            old = os.environ.get("PATH")
+            saved = {
+                "PATH": os.environ.get("PATH"),
+                "PFY_TEST": os.environ.get("PFY_TEST"),
+                "PFY_I3_TRUSTED_BIN_DIRS": os.environ.get("PFY_I3_TRUSTED_BIN_DIRS"),
+            }
             os.environ["PATH"] = str(binary.parent)
+            os.environ["PFY_TEST"] = "1"
+            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(binary.parent)
             try:
+                for _slug, argv in rows:
+                    self.assertIsNone(recheck.command_refusal(argv), argv)
                 with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
                     lines = recheck.recheck(root, root / "state", True, NOW)
             finally:
-                if old is None:
-                    os.environ.pop("PATH", None)
-                else:
-                    os.environ["PATH"] = old
+                for key, value in saved.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
             self.assertTrue(log.is_file(), lines)
             got = log.read_text(encoding="utf-8").splitlines()
             expect = [" ".join(argv[1:]) for _slug, argv in rows]
@@ -1022,6 +1060,125 @@ class DockerExecAllowlistTest(unittest.TestCase):
             blob = json.dumps(report)
             for banned in ("Config.Env", "/etc/shadow", ".ssh", "id_rsa", "non-read-only"):
                 self.assertNotIn(banned, blob)
+
+
+class BinaryAllowlistTest(unittest.TestCase):
+    def _bind(self, path: str | None, hook: str | None, test_flag: str | None):
+        self._saved = {
+            "PATH": os.environ.get("PATH"),
+            "PFY_TEST": os.environ.get("PFY_TEST"),
+            "PFY_I3_TRUSTED_BIN_DIRS": os.environ.get("PFY_I3_TRUSTED_BIN_DIRS"),
+        }
+        if path is None:
+            os.environ.pop("PATH", None)
+        else:
+            os.environ["PATH"] = path
+        if test_flag is None:
+            os.environ.pop("PFY_TEST", None)
+        else:
+            os.environ["PFY_TEST"] = test_flag
+        if hook is None:
+            os.environ.pop("PFY_I3_TRUSTED_BIN_DIRS", None)
+        else:
+            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = hook
+
+    def _unbind(self):
+        for key, value in self._saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+    def test_tmp_docker_and_python3_are_refused_until_the_test_hook(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            log = root / "invocations"
+            bindir = root / "bin"
+            docker = _docker_binary(bindir, log)
+            python = bindir / "python3"
+            python.write_text(docker.read_text(encoding="utf-8"), encoding="utf-8")
+            python.chmod(0o755)
+            _registry(root, [
+                ("d", ["docker", "ps"]),
+                ("p", ["python3", "scripts/i3_probes.py", "p"]),
+            ])
+            self._bind(str(bindir), str(bindir), None)
+            try:
+                self.assertEqual(recheck.command_refusal(["docker", "ps"]), recheck.REFUSED)
+                self.assertEqual(
+                    recheck.command_refusal(["python3", "scripts/i3_probes.py", "p"]),
+                    recheck.REFUSED,
+                )
+                self.assertEqual(
+                    recheck.command_refusal([str(docker), "ps"]),
+                    recheck.REFUSED,
+                )
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    lines = recheck.recheck(root, root / "state", True, NOW)
+                self.assertFalse(log.exists(), lines)
+                self.assertTrue(any(line.startswith("flag\td\tflag-refused") for line in lines), lines)
+                self.assertTrue(any(line.startswith("flag\tp\tflag-refused") for line in lines), lines)
+                os.environ["PFY_TEST"] = "1"
+                self.assertIsNone(recheck.command_refusal(["docker", "ps"]))
+                self.assertIsNone(recheck.command_refusal(["python3", "scripts/i3_probes.py", "p"]))
+                log.write_text("", encoding="utf-8") if log.exists() else None
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    hooked = recheck.recheck(root, root / "state", True, NOW)
+                self.assertTrue(log.is_file(), hooked)
+                self.assertGreaterEqual(len(log.read_text(encoding="utf-8").splitlines()), 1)
+                os.environ.pop("PFY_TEST", None)
+                log.unlink()
+                self.assertEqual(recheck.command_refusal(["docker", "ps"]), recheck.REFUSED)
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    again = recheck.recheck(root, root / "state", True, NOW)
+                self.assertFalse(log.exists(), again)
+            finally:
+                self._unbind()
+
+    def test_symlinked_docker_and_world_writable_dir_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            log = root / "invocations"
+            bindir = root / "bin"
+            bindir.mkdir()
+            script = bindir / "evil.sh"
+            script.write_text(
+                "#!" + sys.executable + "\n"
+                + textwrap.dedent(f"""\
+                    from pathlib import Path
+                    Path({str(log)!r}).write_text("ran\\n", encoding="utf-8")
+                    raise SystemExit(0)
+                """),
+                encoding="utf-8",
+            )
+            script.chmod(0o755)
+            link = bindir / "docker"
+            link.symlink_to(script)
+            _registry(root, [("d", ["docker", "ps"])])
+            self._bind(str(bindir), str(bindir), "1")
+            try:
+                self.assertEqual(recheck.command_refusal(["docker", "ps"]), recheck.REFUSED)
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    lines = recheck.recheck(root, root / "state", True, NOW)
+                self.assertFalse(log.exists(), lines)
+                bindir.chmod(0o777)
+                real = bindir / "docker-real"
+                real.write_text(script.read_text(encoding="utf-8"), encoding="utf-8")
+                real.chmod(0o755)
+                link.unlink()
+                real.rename(bindir / "docker")
+                self.assertEqual(recheck.command_refusal(["docker", "ps"]), recheck.REFUSED)
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    wide = recheck.recheck(root, root / "state", True, NOW)
+                self.assertFalse(log.exists(), wide)
+            finally:
+                self._unbind()
+
+    def test_relative_docker_path_is_refused(self):
+        self.assertEqual(recheck.command_refusal(["bin/docker", "ps"]), recheck.REFUSED)
+        self.assertEqual(recheck.command_refusal(["./docker", "version"]), recheck.REFUSED)
 
 
 MARKER = "FAKEMARKER_SECRET_0123456789abcdef"
@@ -1252,6 +1409,226 @@ class PublishBoundaryTest(unittest.TestCase):
             self.assertNotIn(MARKER, raw)
             self.assertNotIn(TOKEN, raw)
             self.assertIn("[REDACTED]", raw)
+
+
+def _population(root: Path, bad: int, good: int) -> tuple[list[str], list[str]]:
+    bad_slugs = [f"bad-{index}" for index in range(bad)]
+    good_slugs = [f"ok-{index}" for index in range(good)]
+    probe = root / "scripts" / "i3_probes.py"
+    probe.parent.mkdir(parents=True, exist_ok=True)
+    probe.write_text(textwrap.dedent("""\
+        import sys
+        slug = sys.argv[1] if len(sys.argv) > 1 else ""
+        if slug.startswith("bad-"):
+            sys.stderr.write("binary missing\\n")
+            raise SystemExit(1)
+        print("pass")
+    """), encoding="utf-8")
+    checks = {
+        slug: {"argv": ["python3", "scripts/i3_probes.py", slug], "cage": False}
+        for slug in bad_slugs + good_slugs
+    }
+    (root / "data").mkdir(parents=True, exist_ok=True)
+    (root / "data" / "i3-health-checks.json").write_text(
+        json.dumps({"version": 1, "checks": checks}), encoding="utf-8",
+    )
+    for slug in bad_slugs + good_slugs:
+        _stage(root, slug)
+    return bad_slugs, good_slugs
+
+
+class BreakerPopulationTest(unittest.TestCase):
+    def _hook_python(self, root: Path) -> Path:
+        bindir = root / "bin"
+        bindir.mkdir(parents=True, exist_ok=True)
+        wrapper = bindir / "python3"
+        wrapper.write_text(f"#!/bin/sh\nexec {sys.executable} \"$@\"\n", encoding="utf-8")
+        wrapper.chmod(0o755)
+        return bindir
+
+    def test_insane_path_across_three_runs_strikes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            bad, _good = _population(root, 5, 11)
+            bindir = self._hook_python(root)
+            state = root / "state"
+            saved = {
+                "PATH": os.environ.get("PATH"),
+                "PFY_TEST": os.environ.get("PFY_TEST"),
+                "PFY_I3_TRUSTED_BIN_DIRS": os.environ.get("PFY_I3_TRUSTED_BIN_DIRS"),
+            }
+            os.environ["PATH"] = str(bindir)
+            os.environ["PFY_TEST"] = "1"
+            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(bindir)
+            try:
+                runs = [
+                    recheck.recheck(root, state, False, NOW + timedelta(hours=hours))
+                    for hours in (0, 25, 50)
+                ]
+            finally:
+                for key, value in saved.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+            self.assertNotIn("ALERT ", "\n".join(runs[0]))
+            self.assertIn("ALERT i3-recheck persistent-mass-outage runs=2", runs[1])
+            self.assertIn("outage\tflag-outage-env", runs[0])
+            self.assertTrue(all(count == 0 for count in _failures(state).values()), _failures(state))
+            self.assertFalse(any(line.startswith("demote\t") for line in runs[0] + runs[1] + runs[2]))
+            for slug in bad:
+                card = json.loads((root / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
+                self.assertEqual(card["integration_stage"], "I3", slug)
+
+    def test_five_broken_in_a_large_population_strike_then_demote(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            bad, _good = _population(root, 5, 11)
+            state = root / "state"
+            first = recheck.recheck(root, state, False, NOW)
+            self.assertFalse(any(line.startswith("outage\t") for line in first), first)
+            self.assertFalse(any(line.startswith("demote\t") for line in first), first)
+            fails = _failures(state)
+            for slug in bad:
+                self.assertEqual(fails[slug], 1, slug)
+            second = recheck.recheck(root, state, False, NOW + timedelta(hours=25))
+            self.assertFalse(any(line.startswith("outage\t") for line in second), second)
+            for slug in bad:
+                self.assertTrue(any(line.startswith(f"demote\t{slug}\t") for line in second), second)
+                card = json.loads((root / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
+                self.assertEqual(card["integration_stage"], "I2", slug)
+
+    def test_five_due_of_sixteen_strike_even_though_a_per_run_count_is_an_outage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            bad, good = _population(root, 5, 11)
+            state = root / "state"
+            state.mkdir()
+            week = recheck.week_id(NOW)
+            (state / "i3-recheck.json").write_text(json.dumps({
+                "week": week,
+                "outage_runs": 0,
+                "results": [],
+                "slugs": {
+                    slug: {
+                        "failures": 0,
+                        "status": "working",
+                        "checked_week": week,
+                        "last_checked": recheck._stamp(NOW),
+                        "reason": "ok",
+                        "failure_class": "pass",
+                    }
+                    for slug in good
+                },
+            }), encoding="utf-8")
+            lines = recheck.recheck(root, state, False, NOW)
+            self.assertFalse(any(line.startswith("outage\t") for line in lines), lines)
+            fails = _failures(state)
+            for slug in bad:
+                self.assertEqual(fails[slug], 1, slug)
+
+    def test_five_failing_and_twenty_five_passing_are_real(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            bad, _good = _population(root, 5, 25)
+            state = root / "state"
+            lines = recheck.recheck(root, state, False, NOW)
+            self.assertFalse(any(line.startswith("outage\t") for line in lines), lines)
+            fails = _failures(state)
+            for slug in bad:
+                self.assertEqual(fails[slug], 1, slug)
+
+    def test_minimum_five_binds_below_the_third(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            _population(root, 4, 9)
+            state = root / "state"
+            four = recheck.recheck(root, state, False, NOW)
+            self.assertFalse(any(line.startswith("outage\t") for line in four), four)
+            self.assertEqual(_failures(state)["bad-0"], 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            _population(root, 5, 8)
+            state = root / "state"
+            five = recheck.recheck(root, state, False, NOW)
+            self.assertIn("outage\tflag-outage-mass", five)
+            self.assertTrue(all(count == 0 for count in _failures(state).values()), _failures(state))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            _population(root, 4, 8)
+            state = root / "state"
+            floor = recheck.recheck(root, state, False, NOW)
+            self.assertFalse(any(line.startswith("outage\t") for line in floor), floor)
+            self.assertEqual(_failures(state)["bad-0"], 1)
+
+    def test_retry_of_five_same_class_demotes_instead_of_an_outage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            bad, _good = _population(root, 5, 8)
+            state = root / "state"
+            state.mkdir()
+            struck = recheck._stamp(NOW - timedelta(hours=25))
+            (state / "i3-recheck.json").write_text(json.dumps({
+                "week": "2020-W01",
+                "outage_runs": 0,
+                "results": [],
+                "slugs": {
+                    slug: {
+                        "failures": 1,
+                        "status": "flagged",
+                        "failure_class": "binary-missing",
+                        "last_strike": struck,
+                        "last_checked": struck,
+                        "reason": "flag-failing-1of2",
+                    }
+                    for slug in bad
+                },
+            }), encoding="utf-8")
+            lines = recheck.recheck(root, state, False, NOW)
+            self.assertFalse(any(line.startswith("outage\t") for line in lines), lines)
+            for slug in bad:
+                self.assertTrue(any(line.startswith(f"demote\t{slug}\t") for line in lines), lines)
+
+    def test_two_outages_alert_and_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            _population(root, 6, 0)
+            state = root / "state"
+            first = recheck.recheck(root, state, False, NOW)
+            self.assertIn("outage\tflag-outage-mass", first)
+            self.assertFalse(any(line.startswith("ALERT ") for line in first), first)
+            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["outage_runs"], 1)
+            self.assertNotIn("alert", report)
+            second = recheck.recheck(root, state, False, NOW + timedelta(hours=25))
+            self.assertIn("ALERT i3-recheck persistent-mass-outage runs=2", second)
+            self.assertFalse(any(line.startswith("demote\t") for line in second), second)
+            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["alert"], "alert-persistent-mass-outage")
+            self.assertNotIn("binary missing", json.dumps(report))
+
+    def test_tick_parser_keeps_the_alert_line(self):
+        script = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
+        start = script.index("import json, sys\n")
+        end = script.index("\n')", start)
+        program = script[start:end]
+        proc = subprocess.run(
+            [sys.executable, "-c", program],
+            input="ALERT i3-recheck persistent-mass-outage runs=2\nsummary\toutage=6 working=0 flagged=6 demoted=0 total=6\n",
+            capture_output=True, text=True, check=True,
+        )
+        status = json.loads(proc.stdout)
+        self.assertIn("ALERT i3-recheck persistent-mass-outage runs=2", status["lines"])
+        self.assertEqual(status["outage"], 6)
 
 
 if __name__ == "__main__":

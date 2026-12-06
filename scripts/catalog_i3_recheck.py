@@ -43,11 +43,23 @@ $STATE/i3-recheck/<slug>.last.txt only.
 Prints one tab-separated line per checked card: working, flag, or demote,
 then the slug and the reason code. A re-promoted card also prints promote.
 The last line is summary with working, flagged, demoted, outage, and total
-counts for this run. When definite failures reach max(MASS_MIN, ceil(MASS_FRACTION
-of the I3 rows whose argv ran)), or at least MASS_MIN rows share one failure
-class, the run is an environment outage: every definite failure is flagged
-`flag-outage-mass`, with no strike and no demote. MASS_MIN is 5 and
-MASS_FRACTION is 1/3. Exit 0 after a report. Exit 2 on a bad argument.
+counts for this run. The outage denominator is every I3 card, not only the
+rows rechecked in this run. Let P be that population and T be
+max(MASS_MIN, ceil(P / 3)). MASS_MIN is 5. An outage is: definite failures
+this run, plus I3 rows still failing from an earlier run (failures >= 1 and
+last strike 24h to 48h old), at least T; or at least MASS_MIN rows this run
+sharing one failure class that is not a per-tool class (binary-missing,
+file-missing, wrong-version, mismatch, not-json, missing). Those rows are
+flagged `flag-outage-mass` with no strike and no demote. A retry of rows
+that already failed the same way at least 24h ago, in a sane environment
+and not forced, is real: it strikes and can demote even when the count
+would otherwise be an outage. The environment is sane when python3 and
+git or docker resolve in a trusted directory and HOME is an existing
+directory. If it is not sane, definite failures are `flag-outage-env`,
+with no strikes. Passes stay passes and refusals stay refusals. Two
+outage runs in a row print `ALERT i3-recheck persistent-mass-outage runs=N`
+and set alert to `alert-persistent-mass-outage`. Exit 0 after a report.
+Exit 2 on a bad argument.
 """
 from __future__ import annotations
 
@@ -56,7 +68,9 @@ import json
 import math
 import os
 import re
+import shutil
 import signal
+import stat
 import subprocess
 import sys
 from datetime import datetime
@@ -74,8 +88,13 @@ PT = ZoneInfo("America/Los_Angeles")
 BACKOFF_S = 24 * 3600
 STRIKE_LIMIT = 2
 # A run whose definite failures are this common is an environment outage.
+# The denominator is the whole I3 population. Per-tool classes do not
+# trip the same-class rule; they count only toward T.
 MASS_MIN = 5
 MASS_FRACTION = 1 / 3
+_PER_TOOL = frozenset({
+    "binary-missing", "file-missing", "wrong-version", "mismatch", "not-json", "missing",
+})
 _DEFINITE_LABELS = ("binary missing", "file missing", "wrong version", "mismatch", "not json")
 _CONTAINER_RE = re.compile(r"^agent-cage-[a-z0-9-]+$")
 _BIN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,64}$")
@@ -477,12 +496,104 @@ def _docker_refusal(argv: list[str]) -> str | None:
     return None
 
 
+_BARE_BIN = frozenset({"docker", "python3", "python", "systemctl"})
+_PY_REAL = re.compile(r"python3(?:\.\d+)+")
+
+
+def _default_trusted_dirs() -> set[str]:
+    """Trusted binary directories. Not read from the repo."""
+    dirs = {os.path.realpath(path) for path in ("/usr/bin", "/usr/local/bin", "/bin")}
+    dirs.add(os.path.dirname(os.path.realpath(sys.executable)))
+    return dirs
+
+
+def _hook_dirs() -> set[str]:
+    """Extra trust dirs for tests. Ignored unless PFY_TEST is exactly 1.
+
+    PFY_I3_TRUSTED_BIN_DIRS is a path-separated list. Production does not
+    read it, and repo files cannot add directories.
+    """
+    if os.environ.get("PFY_TEST") != "1":
+        return set()
+    raw = os.environ.get("PFY_I3_TRUSTED_BIN_DIRS", "")
+    return {os.path.realpath(part) for part in raw.split(os.pathsep) if part}
+
+
+def _world_writable(path: str) -> bool:
+    try:
+        mode = os.stat(path).st_mode
+    except OSError:
+        return True
+    return bool(mode & stat.S_IWOTH)
+
+
+def _basename_matches(requested: str, real_base: str) -> bool:
+    if requested in {"python", "python3"}:
+        return real_base == "python3" or _PY_REAL.fullmatch(real_base) is not None
+    return real_base == requested
+
+
+def _outside_default_roots(real: str) -> bool:
+    """True when the resolved binary sits in /tmp, $HOME, or this repo."""
+    if real == "/tmp" or real.startswith("/tmp/"):
+        return True
+    home = os.path.realpath(os.path.expanduser("~"))
+    if home and (real == home or real.startswith(home + os.sep)):
+        return True
+    repo = os.path.realpath(ROOT)
+    if real == repo or real.startswith(repo + os.sep):
+        return True
+    return False
+
+
+def _argv0_allowed(argv0: str) -> bool:
+    """True when argv[0] resolves to a trusted docker, python3, or systemctl.
+
+    Bare names are resolved with shutil.which on PATH. An absolute path is
+    used as given. Relative paths are refused. Symlinks are resolved with
+    realpath, and the real directory plus the real basename must match.
+    """
+    if "/" in argv0:
+        if not os.path.isabs(argv0):
+            return False
+        requested = os.path.basename(argv0)
+        candidate = argv0
+    else:
+        requested = argv0
+        if requested not in _BARE_BIN:
+            return False
+        candidate = shutil.which(requested)
+        if not candidate:
+            return False
+    real = os.path.realpath(candidate)
+    real_dir = os.path.dirname(real)
+    if not _basename_matches(requested, os.path.basename(real)):
+        return False
+    if _world_writable(real_dir):
+        return False
+    if real_dir in _hook_dirs():
+        return True
+    py_dir = os.path.dirname(os.path.realpath(sys.executable))
+    if real_dir not in _default_trusted_dirs():
+        return False
+    if real_dir != py_dir and _outside_default_roots(real):
+        return False
+    return True
+
+
 def command_refusal(argv: object) -> str | None:
-    """None when argv is a read-only allowlisted command."""
+    """None when argv is a read-only allowlisted command.
+
+    argv[0] must resolve to docker, python3 (or python3.N), or systemctl in
+    /usr/bin, /usr/local/bin, /bin, or the directory of sys.executable.
+    PFY_I3_TRUSTED_BIN_DIRS widens that set only when PFY_TEST is exactly 1.
+    """
     if not isinstance(argv, list) or not argv or not all(isinstance(part, str) and part for part in argv):
         return REFUSED
     base = Path(argv[0]).name
     if base in {"make", "sudo", "pip", "pip3", "bash", "sh", "dash", "zsh"}:
+        return REFUSED
+    if not _argv0_allowed(argv[0]):
         return REFUSED
     lowered = [part.lower() for part in argv]
     if base in {"python3", "python"}:
@@ -751,23 +862,106 @@ def _definite_label(detail: str) -> str:
     return "definite"
 
 
-def _mass_reason(rows: list[dict], checked_i3: int) -> tuple[str, str] | None:
-    """(reason code, failure class) when this run is an environment outage."""
+def _which_trusted(name: str, *basenames: str) -> bool:
+    """True when name resolves on PATH to a trusted directory and basename."""
+    found = shutil.which(name)
+    if not found:
+        return False
+    real = os.path.realpath(found)
+    real_dir = os.path.dirname(real)
+    base = os.path.basename(real)
+    if basenames and base not in basenames and not any(
+        _basename_matches(wanted, base) for wanted in basenames
+    ):
+        return False
+    if _world_writable(real_dir):
+        return False
+    if real_dir in _hook_dirs():
+        return True
+    py_dir = os.path.dirname(os.path.realpath(sys.executable))
+    if real_dir not in _default_trusted_dirs():
+        return False
+    if real_dir != py_dir and _outside_default_roots(real):
+        return False
+    return True
+
+
+def _env_sane() -> bool:
+    """python3 and git or docker resolve in a trusted dir, and HOME is a directory.
+
+    A failed probe does not demote while this is false. The run is an outage.
+    """
+    py_ok = _which_trusted("python3", "python3")
+    tool_ok = _which_trusted("git", "git") or _which_trusted("docker", "docker")
+    home = os.environ.get("HOME", "")
+    return bool(py_ok and tool_ok and home and os.path.isdir(home))
+
+
+def _carried_failures(slug_state: dict, pending: set[str], i3_slugs: list[str], now: datetime) -> int:
+    """I3 rows still failing from an earlier run, last strike between 24h and 48h."""
+    count = 0
+    current = _as_pt(now)
+    for slug in i3_slugs:
+        if slug in pending:
+            continue
+        record = slug_state.get(slug) if isinstance(slug_state.get(slug), dict) else {}
+        if int(record.get("failures") or 0) < 1:
+            continue
+        last = _parse_stamp(record.get("last_strike"))
+        if last is None:
+            continue
+        age = (current - last).total_seconds()
+        if BACKOFF_S <= age <= 2 * BACKOFF_S:
+            count += 1
+    return count
+
+
+def _retry_cohort(rows: list[dict], now: datetime, force: bool) -> bool:
+    """True when every definite failure is the same class as a strike >= 24h ago.
+
+    A sane, non-forced retry of those rows is real. It is not an outage.
+    """
+    if force or not rows:
+        return False
+    current = _as_pt(now)
+    for item in rows:
+        record = item["record"]
+        if int(record.get("failures") or 0) < 1:
+            return False
+        last = _parse_stamp(record.get("last_strike"))
+        if last is None or (current - last).total_seconds() < BACKOFF_S:
+            return False
+        if record.get("failure_class") != item.get("label"):
+            return False
+    return True
+
+
+def _mass_reason(rows: list[dict], population: int, carried: int) -> tuple[str, str] | None:
+    """(reason code, failure class) when this run is an environment outage.
+
+    population is every I3 card. carried is earlier failures not in rows.
+    Per-tool classes count only toward the population threshold.
+    """
     count = len(rows)
-    if count == 0:
+    if count == 0 and carried == 0:
         return None
     classes: dict[str, int] = {}
     for row in rows:
         label = str(row.get("label") or "definite")
         classes[label] = classes.get(label, 0) + 1
-    limit = max(MASS_MIN, math.ceil(checked_i3 * MASS_FRACTION))
-    same = [label for label, seen in classes.items() if seen >= MASS_MIN]
-    if count < limit and not same:
+    limit = max(MASS_MIN, math.ceil(max(population, 0) * MASS_FRACTION))
+    same = [
+        label for label, seen in classes.items()
+        if label not in _PER_TOOL and seen >= MASS_MIN
+    ]
+    if count + carried < limit and not same:
         return None
+    if count == 0:
+        return "flag-outage-mass", "mass"
     if same:
         klass = sorted(same, key=lambda label: (-classes[label], label))[0]
     else:
-        klass = "mixed"
+        klass = "mixed" if len(classes) != 1 else next(iter(classes))
     if klass not in FAILURE_CLASSES:
         klass = "definite"
     return "flag-outage-mass", klass
@@ -989,7 +1183,6 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     env = _probe_env(state)
     lock = _lock_held()
     pending: list[dict] = []
-    checked_i3 = 0
 
     def _count_strike(item: dict) -> None:
         path = item["path"]
@@ -1121,8 +1314,6 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         started = _stamp(current)
         code, detail, raw_out = _run_argv(argv, root, timeout or default_timeout, env)
         _spill_raw(state, slug, raw_out)
-        if stage == "I3":
-            checked_i3 += 1
         finished = _stamp(current)
         kind = _failure_class(code, detail)
         if kind == "pass":
@@ -1168,31 +1359,57 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             "detail": detail,
             "label": _definite_label(detail),
         })
-    mass = _mass_reason(pending, checked_i3)
+    i3_slugs = [path.stem for path, card in selected if card.get("integration_stage") == "I3"]
+    pending_slugs = {item["slug"] for item in pending}
+    carried = _carried_failures(slug_state, pending_slugs, i3_slugs, current)
+    sane = _env_sane()
+    breaker = False
     outage_n = 0
-    if mass:
-        reason, klass = mass
+
+    def _hold(item: dict, reason: str, klass: str) -> None:
+        record = item["record"]
+        slug = item["slug"]
+        receipt = _public_receipt(
+            slug, week, item["exit"], "fail", reason, item["started"], item["finished"],
+        )
+        record["status"] = "flagged"
+        record["reason"] = reason
+        record["failure_class"] = klass
+        record["last_checked"] = _stamp(current)
+        record["checked_week"] = week
+        record["failures"] = int(record.get("failures") or 0)
+        record.setdefault("demoted_by_recheck", False)
+        _remember(slug_state, slug, record)
+        results.append(_result_row(slug, "flagged", reason, klass, receipt))
+        lines.append(f"flag\t{slug}\t{reason}")
+
+    if not sane:
+        breaker = True
+        lines.append("outage\tflag-outage-env")
         outage_n = len(pending)
-        lines.append(f"outage\t{reason}")
         for item in pending:
-            record = item["record"]
-            slug = item["slug"]
-            receipt = _public_receipt(
-                slug, week, item["exit"], "fail", reason, item["started"], item["finished"],
-            )
-            record["status"] = "flagged"
-            record["reason"] = reason
-            record["failure_class"] = klass
-            record["last_checked"] = _stamp(current)
-            record["checked_week"] = week
-            record["failures"] = int(record.get("failures") or 0)
-            record.setdefault("demoted_by_recheck", False)
-            _remember(slug_state, slug, record)
-            results.append(_result_row(slug, "flagged", reason, klass, receipt))
-            lines.append(f"flag\t{slug}\t{reason}")
-    else:
+            _hold(item, "flag-outage-env", "env")
+    elif _retry_cohort(pending, current, force):
         for item in pending:
             _count_strike(item)
+    else:
+        mass = _mass_reason(pending, len(i3_slugs), carried)
+        if mass:
+            reason, klass = mass
+            breaker = True
+            outage_n = len(pending)
+            lines.append(f"outage\t{reason}")
+            for item in pending:
+                _hold(item, reason, klass)
+        else:
+            for item in pending:
+                _count_strike(item)
+    prior_runs = prior.get("outage_runs")
+    outage_runs = (prior_runs if isinstance(prior_runs, int) and prior_runs > 0 else 0)
+    outage_runs = outage_runs + 1 if breaker else 0
+    alert = "alert-persistent-mass-outage" if outage_runs >= 2 else ""
+    if alert:
+        lines.append(f"ALERT i3-recheck persistent-mass-outage runs={outage_runs}")
     by_slug: dict[str, dict] = {}
     if isinstance(prior.get("results"), list):
         for row in prior["results"]:
@@ -1203,12 +1420,16 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     stored = [by_slug[key] for key in sorted(by_slug)]
     if state is not None:
         try:
-            _write_json(state / "i3-recheck.json", {
+            report = {
                 "week": week,
                 "results": stored,
                 "slugs": slug_state,
                 "outage": outage_n,
-            })
+                "outage_runs": outage_runs,
+            }
+            if alert:
+                report["alert"] = alert
+            _write_json(state / "i3-recheck.json", report)
         except OSError:
             lines.append("flag\tstate\tflag-state-write")
     lines.append(_summary(results, outage_n))
