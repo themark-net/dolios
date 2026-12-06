@@ -348,6 +348,19 @@ json_list() {
   python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "$@"
 }
 
+# Opt-out values: 0, false, no, off. Case and surrounding space do not matter.
+# Unset and empty stay on. PFY_I3_RECHECK_FORCE stays an exact "1" check.
+env_off() {
+  local v
+  v=$(printf '%s' "${1-}" | tr '[:upper:]' '[:lower:]')
+  v="${v#"${v%%[![:space:]]*}"}"
+  v="${v%"${v##*[![:space:]]}"}"
+  case "$v" in
+    0|false|no|off) return 0 ;;
+  esac
+  return 1
+}
+
 # Local catalog-fit before the queue rebuild. Not a Grok lane: it does not
 # spend the daily lane-start budget. Cap is PFY_CATFIT_PER_TICK (default 4).
 # Exit 1 (Ollama down) logs and the tick continues. PFY_CATALOG_OFFLINE skips
@@ -576,10 +589,13 @@ export PFY_NEEDS_CHANGED PFY_NEEDS_COUNT
 # demote. The same week prints "skipped week" unless an I2 card still has
 # recheck_failed. PFY_I3_RECHECK_FORCE=1 runs the full scan anyway.
 if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
-  if [ "${PFY_I3_RECHECK:-1}" = "0" ]; then
+  if env_off "${PFY_I3_RECHECK:-1}"; then
     export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"total":0,"lines":["opt-out"]}'
   else
     recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
+    if [ -f "$STATE/i3-recheck.json" ]; then
+      cp "$STATE/i3-recheck.json" data/i3-recheck.json
+    fi
     while IFS=$'\t' read -r action slug _rest; do
       [ -n "${action:-}" ] || continue
       if [ "$action" = "demote" ] || [ "$action" = "promote" ]; then
@@ -947,13 +963,49 @@ launch_block_reason() {
     printf '%s\n' "$reason"
     return 1
   fi
+  why=""
   if [ -f "$STATE/cage.reason" ]; then
     why=$(head -n 1 "$STATE/cage.reason" || true)
-    if [ -n "$why" ] && [ "$why" != "ok" ] && [ "$why" != "unchecked" ]; then
-      if python3 "$SCRIPT_DIR/cage_health.py" --cage-slug "$slug" --root "$PWD"; then
-        printf '%s\n' "cage-down:${why}"
-        return 1
-      fi
+  fi
+  if [ -z "$why" ] && [ -n "${PFY_CAGE_REASON:-}" ]; then
+    why=$PFY_CAGE_REASON
+  fi
+  if [ -n "$why" ] && [ "$why" != "ok" ] && [ "$why" != "unchecked" ]; then
+    slug_rc=0
+    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --cage-slug "$slug" >/dev/null 2>&1 || slug_rc=$?
+    # Exit 0 is a cage slug. Exit 1 is not. Anything else fails closed.
+    if [ "$slug_rc" -eq 0 ] || [ "$slug_rc" -gt 1 ]; then
+      printf 'cage-down:%s\n' "$why"
+      return 1
+    fi
+  fi
+  if [ "$kind" = "integrate" ] && [ ! -e "$STATE/relaunch/$slug" ]; then
+    if python3 - "$STATE" "$slug" "$PWD" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+state, slug, root = sys.argv[1:]
+path = Path(state) / "i3-recheck.json"
+try:
+    data = json.loads(path.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    data = {}
+slugs = data.get("slugs") if isinstance(data, dict) else None
+row = slugs.get(slug) if isinstance(slugs, dict) else None
+if isinstance(row, dict) and row.get("demoted_by_recheck"):
+    raise SystemExit(0)
+card_path = Path(root) / "data" / "stages" / f"{slug}.json"
+try:
+    body = json.loads(card_path.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    raise SystemExit(1)
+failed = body.get("recheck_failed") if isinstance(body, dict) else ""
+raise SystemExit(0 if isinstance(failed, str) and failed.strip() else 1)
+PY
+    then
+      printf '%s\n' "demoted-by-recheck"
+      return 1
     fi
   fi
   check=$(python3 scripts/catalog_auto_raise.py --root "$PWD" --launch-check "$slug" | tail -n 1)
@@ -1064,15 +1116,34 @@ launched=()
 skipped=()
 skip_notes=()
 queue_supersede_recheck
-# Cage check is on by default. PFY_CAGE_CHECK=0 opts out. Offline ticks
-# never call docker. A stale reason must not keep parking after an opt-out.
-if [ "$OFFLINE" -eq 0 ] && [ "${PFY_CAGE_CHECK:-1}" != "0" ]; then
+# Cage check is on by default. PFY_CAGE_CHECK=0/false/no/off opts out.
+# Offline ticks never call docker. A stale reason must not keep parking
+# after an opt-out. A crash or an empty reason fails closed: the cage is
+# down, so cage lanes do not launch. Exit 1 with a reason is a normal
+# down report and is kept.
+CAGE_REASON=""
+if [ "$OFFLINE" -eq 0 ] && ! env_off "${PFY_CAGE_CHECK:-1}"; then
   if [ -f "$SCRIPT_DIR/cage_health.py" ]; then
-    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || true
+    cage_rc=0
+    python3 "$SCRIPT_DIR/cage_health.py" --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
+    if [ "$cage_rc" -eq 0 ]; then
+      CAGE_REASON=$(head -n 1 "$STATE/cage.reason" 2>/dev/null || true)
+      if [ -z "$CAGE_REASON" ]; then
+        CAGE_REASON="cage health failed"
+        printf '%s\n' "$CAGE_REASON" > "$STATE/cage.reason" 2>/dev/null || true
+      fi
+    else
+      CAGE_REASON=$(head -n 1 "$STATE/cage.reason" 2>/dev/null || true)
+      if [ "$cage_rc" -ne 1 ] || [ -z "$CAGE_REASON" ]; then
+        CAGE_REASON="cage health failed"
+      fi
+      printf '%s\n' "$CAGE_REASON" > "$STATE/cage.reason" 2>/dev/null || true
+    fi
   fi
 elif [ -f "$STATE/cage.reason" ]; then
   rm -f "$STATE/cage.reason"
 fi
+export PFY_CAGE_REASON="$CAGE_REASON"
 reserve=0
 eval_budget=$slots
 integrate_launched=0
@@ -1212,7 +1283,9 @@ print(json.dumps(rows))
     fi
   fi
 fi
-if [ -f "$STATE/cage.reason" ]; then
+if [ -n "${CAGE_REASON:-}" ]; then
+  PFY_CAGE=$CAGE_REASON
+elif [ -f "$STATE/cage.reason" ]; then
   PFY_CAGE=$(head -n 1 "$STATE/cage.reason" || true)
 fi
 export PFY_SKIP_REASONS PFY_CAGE
