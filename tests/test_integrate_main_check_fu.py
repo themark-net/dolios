@@ -257,14 +257,14 @@ class SandboxSurfaceTest(unittest.TestCase):
 
     def test_fu_net_missing_pasta_fails_closed(self):
         mod = _imc()
-        orig = mod.pasta_path
         mod.pasta_path = lambda: None
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                code, why = self._run(Path(tmp), "print(1)\n", {"net": "loopback", "ports": [6006]})
-        finally:
-            mod.pasta_path = orig
-        self.assertEqual((code, why), (2, "sandbox-unavailable"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            (root / "scripts" / "main_checks").mkdir(parents=True)
+            (root / "scripts" / "main_checks" / "t.py").write_text("print(1)\n")
+            spec = {"script": "scripts/main_checks/t.py", "net": "loopback", "ports": [6006],
+                    "sha256": hashlib.sha256(b"print(1)\n").hexdigest()}
+            self.assertEqual(mod.run_check(root, "t", spec), (2, "sandbox-unavailable"))
 
 
 class RecheckPinResetTest(unittest.TestCase):
