@@ -231,3 +231,12 @@ Remains, operator only:
 - Reattach `agent-cage-proxy` to `agent-cage_external` (`docker network connect agent-cage_external agent-cage-proxy`). Outside this repo. It needs the operator's go.
 - This worktree does not push. Leave `ops/systemd/catalog-i3-recheck.timer` uninstalled.
 - `data/i3-recheck.json` on main still has older free-text reasons. The next tick rewrites it. Do not hand-edit it.
+
+## Integrate land: card rebuild (2026-12-06)
+
+- Cause: arize-phoenix lane commit a69e9b23 and the 04:02 tick 981f1f76 each appended a `promotion_history` row at the same spot in `data/stages/arize-phoenix.json`. `git rebase origin/main` conflicted and the lane parked "land failed" at 04:16.
+- Main never went back to I1. `origin/main` has kept arize-phoenix at I2 since e3387354 (03:02). The I1 card is in the stale detached loop root checkout (0ff0bade), which the loop does not use.
+- Park was invisible: the lane wrote it under `<loop wt>/tmp/integrate`, while park-retry reads `$STATE/integrate`. The stale lane marker would have made every relaunch exit 2.
+- Fix: `land()` rebuilds on fresh main. It takes the lane's non-card paths from the lane commit, drops the lane's card text, and re-runs `catalog_apply_verdict` on main's current card. One automatic retry follows a land failure. "land failed" is mirrored to `$STATE/integrate`, and a relaunch after park-retry archives the lane's own stale park and marker.
+- Apply is monotonic: a verdict below the card's stage keeps the stage (`kept ...: apply never lowers a stage`), and `apply_stage` returns `would-lower`. Only the I3 recheck demotes.
+- Tests: `tests/test_integrate_land_card_conflict.py` (real lane, bare remote, real apply).

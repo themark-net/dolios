@@ -8,8 +8,11 @@
 # eval/catalog-queue/exclusions.tsv, and no <slug>.parked file exists.
 # A refusal writes no marker and deletes none. A lost race on the create
 # exits 2. Land with a fast-forward push of the worktree SHA onto origin/main.
-# Rebase and retry when origin/main is not an ancestor of that SHA. Park
-# instead of pushing when a later step fails.
+# When origin/main is not an ancestor of that SHA, rebuild on fresh main
+# (never a text merge of data/stages/*.json; the card is re-derived by
+# catalog_apply_verdict) and retry once more after a land failure. Park
+# instead of pushing when a later step fails; "land failed" is mirrored to
+# $PFY_LOOP_STATE/integrate so the loop's park-retry can re-open it.
 #
 #   scripts/integrate_lane.sh --slug <slug> [--root DIR] [--date MMDD] [--ticket FILE]
 #   scripts/integrate_lane.sh --dry-run --slug <slug> [--root DIR]
@@ -147,6 +150,24 @@ PROGRESS="$MARK_DIR/progress.md"
 WT="$MARK_DIR/wt/${SLUG}"
 BRANCH="bot/integrate-${SLUG}-${DATE}"
 
+# Loop retry handshake. The loop runs this lane with --root at its own
+# worktree, so the lane's markers live under $ROOT/tmp/integrate while
+# catalog_park_retry.py reads $PFY_LOOP_STATE/integrate. A "land failed" park
+# is mirrored there (see park_exit). When park-retry has re-opened it (the
+# mirror is renamed and <slug>.retry-count is n), archive this lane's own
+# stale park and marker so the relaunch runs instead of exiting 2 forever.
+if [ -n "${PFY_LOOP_STATE:-}" ] && [ -f "$PARKED" ] && [ -f "$MARKER" ]; then
+  loop_park="$PFY_LOOP_STATE/integrate/${SLUG}.parked"
+  retry_n=$(tr -cd '0-9' < "$PFY_LOOP_STATE/integrate/${SLUG}.retry-count" 2>/dev/null || true)
+  if [ -n "$retry_n" ] && [ ! -e "$loop_park" ] && [ ! -e "$PARKED.$retry_n" ]; then
+    mv "$PARKED" "$PARKED.$retry_n"
+    rm -f "$MARKER"
+    if [ -d "$WT" ] && [ -z "$(lane_git -C "$WT" status --porcelain 2>/dev/null)" ]; then
+      lane_git -C "$ROOT" worktree remove "$WT" >/dev/null 2>&1 || true
+    fi
+  fi
+fi
+
 # Second start: no git and no grok. Leave the marker bytes alone.
 if [ -f "$MARKER" ]; then
   printf '%s\n' "already dispatched: $SLUG" >&2
@@ -220,6 +241,11 @@ park_exit() {
   local reason="$1"
   local code="${2:-1}"
   printf '%s\n' "$reason" > "$PARKED"
+  # Mirror a land failure where catalog_park_retry.py looks, so the loop's
+  # capped, backed-off retry can re-open it (it never saw lane-root parks).
+  if [ "$reason" = "land failed" ] && [ -n "${PFY_LOOP_STATE:-}" ]; then
+    mkdir -p "$PFY_LOOP_STATE/integrate" && printf '%s\n' "$reason" > "$PFY_LOOP_STATE/integrate/${SLUG}.parked" || true
+  fi
   progress "$SLUG parked: $reason"
   printf '%s\n' "parked: $reason" >&2
   exit "$code"
@@ -529,6 +555,48 @@ if [ "${#modules[@]}" -gt 0 ]; then
   ) || park_exit "run_tests failed"
 fi
 
+# Land on fresh main. A stage card (data/stages/*.json) is never merged as
+# text: main's ledger rows and the lane's rows append at the same spot, so a
+# rebase conflicts (arize-phoenix 2026-12-06, a69e9b23 vs 981f1f76). Rebuild
+# instead: start from origin/main, take the lane's own non-card paths as they
+# are on the lane commit, and re-derive the card with catalog_apply_verdict
+# on main's current card. Apply never lowers a stage, so this cannot demote.
+reapply_card() {
+  local verdict="$WT/eval/integrate/${SLUG}/VERDICT.json"
+  local card="$WT/data/stages/${SLUG}.json"
+  [ -f "$verdict" ] && [ -f "$card" ] || return 0
+  # A refusal still writes its ledger row on main's card. Either way the card
+  # is main's card plus at most one structural change.
+  python3 "$SCRIPT_DIR/catalog_apply_verdict.py" --root "$WT" --card "$card" --verdict "$verdict" \
+    >>"$MARK_DIR/${SLUG}.reapply" 2>&1 || true
+}
+
+rebuild_on_main() {
+  local lane_sha="$1" base changed rel card_changed=0
+  base=$(lane_git_checked -C "$WT" merge-base origin/main "$lane_sha") || return 1
+  changed=$(lane_git_checked -C "$WT" diff --name-only --no-renames "$base" "$lane_sha") || return 1
+  run_checked git -C "$WT" checkout -q -B "$BRANCH" origin/main >&2 || return 1
+  while IFS= read -r rel; do
+    [ -n "$rel" ] || continue
+    case "$rel" in
+      data/stages/*.json) card_changed=1; continue ;;
+    esac
+    if lane_git -C "$WT" cat-file -e "${lane_sha}:${rel}" 2>/dev/null; then
+      run_checked git -C "$WT" checkout -q "$lane_sha" -- "$rel" >&2 || return 1
+    else
+      run_checked git -C "$WT" rm -q --ignore-unmatch -- "$rel" >&2 || return 1
+    fi
+  done <<< "$changed"
+  if [ "$card_changed" -eq 1 ]; then
+    reapply_card
+    progress "$SLUG card re-applied on main $(lane_git -C "$WT" rev-parse --short origin/main 2>/dev/null)"
+  fi
+  run_checked git -C "$WT" add -A >&2 || return 1
+  if ! lane_git -C "$WT" diff --cached --quiet; then
+    run_checked git -C "$WT" commit -q -m "lane: commit verdict artifacts" >&2 || return 1
+  fi
+}
+
 land() {
   local sha attempt
   sha=$(lane_git_checked -C "$WT" rev-parse HEAD)
@@ -543,18 +611,25 @@ land() {
         return 0
       fi
     fi
-    progress "$SLUG rebase attempt $attempt"
-    if ! GIT_EDITOR=: GIT_SEQUENCE_EDITOR=: run_checked git -C "$WT" rebase origin/main >&2; then
-      run_checked git -C "$WT" rebase --abort >&2 || true
-      return 1
-    fi
+    progress "$SLUG rebase attempt $attempt (rebuild on fresh main)"
+    rebuild_on_main "$sha" || return 1
     sha=$(lane_git_checked -C "$WT" rev-parse HEAD)
     attempt=$((attempt + 1))
   done
   return 1
 }
 
-sha=$(land) || park_exit "land failed"
+# One automatic retry after a land failure: fetch fresh main and rebuild.
+land_or_retry() {
+  local sha
+  if sha=$(land); then printf '%s\n' "$sha"; return 0; fi
+  progress "$SLUG land retry on fresh main"
+  run_checked git -C "$WT" rebase --abort >/dev/null 2>&1 || true
+  sha=$(land) || return 1
+  printf '%s\n' "$sha"
+}
+
+sha=$(land_or_retry) || park_exit "land failed"
 
 # After the fast-forward, run a slug receipt script when one exists. A JSON
 # receipt the lane already wrote is enough: apply links it and writes the
@@ -583,7 +658,7 @@ if [ -f "$verdict" ] && [ -f "$card" ] && { [ -f "$receipt_path" ] || [ -f "$rec
         cat "$MARK_DIR/${SLUG}.allow2" >&2 || true
         park_exit "dirty worktree after grok"
       fi
-      sha=$(land) || park_exit "land failed"
+      sha=$(land_or_retry) || park_exit "land failed"
     fi
   else
     progress "$SLUG apply refused"
