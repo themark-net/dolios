@@ -53,7 +53,7 @@ def _smoke_ok(rel: str, slug: str) -> bool:
     if not name.startswith(head):
         return False
     middle = name[len(head):-3]
-    return bool(middle) and middle[0].isdigit()
+    return bool(middle) and middle.isdigit()
 
 
 def allow_globs(kind: str, slug: str) -> list[str]:

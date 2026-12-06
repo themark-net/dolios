@@ -459,6 +459,32 @@ class PathGuardTest(unittest.TestCase):
             exact = self.run_guard(r, "integrate", "foo")
             self.assertEqual(exact.returncode, 0, exact.stdout + exact.stderr)
 
+    def test_smoke_suffix_is_digits_only(self):
+        from scripts.lane_path_guard import _smoke_ok
+        base = "examples/x-intake-local"
+        self.assertTrue(_smoke_ok(f"{base}/smoke_foo.py", "foo"))
+        self.assertTrue(_smoke_ok(f"{base}/smoke_foo_2.py", "foo"))
+        self.assertTrue(_smoke_ok(f"{base}/smoke_foo_20261206.py", "foo"))
+        self.assertFalse(_smoke_ok(f"{base}/smoke_foo_2bar.py", "foo"))
+        self.assertFalse(_smoke_ok(f"{base}/smoke_foo_bar.py", "foo"))
+        self.assertFalse(_smoke_ok(f"{base}/smoke_foo_.py", "foo"))
+        self.assertFalse(_smoke_ok(f"{base}/smoke_foo_2_3.py", "foo"))
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            self.commit(r, {
+                "examples/x-intake-local/smoke_foo_2bar.py": "x = 1\n",
+                "examples/x-intake-local/smoke_foo_.py": "x = 1\n",
+                "examples/x-intake-local/smoke_foo_2_3.py": "x = 1\n",
+            })
+            parked = self.run_guard(r, "eval", "foo")
+            self.assertEqual(parked.returncode, 3, parked.stdout)
+            self.assertIn("smoke_foo_2bar.py", parked.stdout)
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.repo(Path(tmp))
+            self.commit(r, {"examples/x-intake-local/smoke_foo_20261206.py": "x = 1\n"})
+            allowed = self.run_guard(r, "eval", "foo")
+            self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
+
     def test_disallowed_paths_are_parked(self):
         cases = [
             {"scripts/eval_lane.sh": "evil"},
