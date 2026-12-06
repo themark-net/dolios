@@ -87,7 +87,9 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.cage_health import env_off, row_is_cage  # noqa: E402
 from scripts.catalog_apply_verdict import receipt_problem  # noqa: E402
-from scripts.i3_report_schema import FAILURE_CLASSES, REASON_CODES  # noqa: E402
+from scripts.i3_report_schema import (  # noqa: E402
+    EXIT_MAX, EXIT_MIN, FAILURE_CLASSES, REASON_CODES, Refused, read_source,
+)
 from scripts.promotion_rules import append_ledger, ledger_entry, load_rules  # noqa: E402
 
 PT = ZoneInfo("America/Los_Angeles")
@@ -146,8 +148,9 @@ _REDACT_XAI = re.compile(r"\bxai-[A-Za-z0-9_\-]{8,}")
 _REDACT_BEARER = re.compile(r"(?i)\bBearer\s+\S+")
 _REDACT_AWS = re.compile(r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[A-Z0-9]{12,}\b")
 _REDACT_LABELED = re.compile(
-    r"(?i)\b([A-Za-z0-9_]*?(?:pass(?:word|wd|phrase)?|secret|token|api[_ -]?key|credential)s?)"
-    r"[\"']?\s*[:=]\s*(?!\[REDACTED\])(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s,}\]]+)"
+    r"(?i)\b([A-Za-z0-9_]*?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|private|access|secret|auth|signing)[_ -]?key|credential)s?)"
+    r"[\"']?\s*[:=]\s*(?!\[REDACTED\])"
+    r"(?:\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|[^\s,}\]]+)"
 )
 _REDACT_PEM = re.compile(
     r"-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----",
@@ -1242,7 +1245,11 @@ def _coerce_prior_result(row: dict) -> dict:
         out["receipt"] = None
     elif isinstance(receipt, dict):
         code = receipt.get("code") if receipt.get("code") in REASON_CODES else reason
-        exit_code = receipt.get("exit") if isinstance(receipt.get("exit"), int) else 0
+        raw_exit = receipt.get("exit")
+        exit_code = (
+            raw_exit if isinstance(raw_exit, int) and not isinstance(raw_exit, bool)
+            and EXIT_MIN <= raw_exit <= EXIT_MAX else 0
+        )
         outcome = receipt.get("outcome") if receipt.get("outcome") in {"pass", "fail"} else "fail"
         out["receipt"] = _public_receipt(
             str(row.get("slug") or ""),
@@ -1284,17 +1291,26 @@ def _summary(results: list[dict], outage: int = 0) -> str:
     )
 
 
+def _read_report(path: Path) -> dict | None:
+    """Read a report on an O_NOFOLLOW fd: regular, one link, ours, bounded.
+
+    Anything else reads as no report, so a planted link is never followed.
+    """
+    try:
+        data = json.loads(read_source(str(path)).decode("utf-8"))
+    except (OSError, Refused, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
 def _prior(root: Path, state: Path | None) -> dict:
     if state is not None:
-        path = state / "i3-recheck.json"
-        data = _read_json(path) if path.is_file() else None
+        data = _read_report(state / "i3-recheck.json")
         if data:
             return data
-    fallback = root / "data" / "i3-recheck.json"
-    if fallback.is_file():
-        data = _read_json(fallback)
-        if data:
-            return data
+    data = _read_report(root / "data" / "i3-recheck.json")
+    if data:
+        return data
     return {}
 
 

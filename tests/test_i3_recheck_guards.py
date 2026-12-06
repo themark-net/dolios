@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import time
 import unittest
 from datetime import datetime, timedelta
@@ -2012,6 +2013,24 @@ class SpillLinkTest(unittest.TestCase):
             self.assertEqual(victim.stat().st_nlink, 1)
             self.assertIn(PLAIN_LINE, (spill / "leak.last.txt").read_text(encoding="utf-8"))
 
+    def test_a_planted_hardlink_at_the_spill_file_is_recorded_as_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, victim, spill = _spill_target(tmp)
+            spill.mkdir(mode=0o700)
+            os.link(victim, spill / "leak.last.txt")
+            del recheck._SPILL_REPLACED[:]
+            self.assertEqual(recheck._spill_raw(state, "leak", PLAIN_LINE), "")
+            self.assertEqual(recheck._SPILL_REPLACED, ["leak"])
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+
+    def test_a_plain_file_and_a_fresh_spill_are_not_recorded_as_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state, _victim, spill = _spill_target(tmp)
+            del recheck._SPILL_REPLACED[:]
+            self.assertEqual(recheck._spill_raw(state, "leak", "one"), "")
+            self.assertEqual(recheck._spill_raw(state, "leak", "two"), "")
+            self.assertEqual(recheck._SPILL_REPLACED, [])
+
     def test_dest_that_is_a_directory_is_refused_and_leaves_no_temp(self):
         with tempfile.TemporaryDirectory() as tmp:
             state, _victim, spill = _spill_target(tmp)
@@ -2191,6 +2210,45 @@ class SpillAlertAndRedactionTest(unittest.TestCase):
             clean = root / "state2"
             lines = recheck.recheck(root, clean, True, NOW)
             self.assertFalse(any("spill-refused" in line for line in lines), lines)
+
+    def test_a_planted_hardlink_at_the_spill_file_raises_the_alert_in_a_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            probe = root / "scripts" / "i3_probes.py"
+            probe.parent.mkdir(parents=True)
+            probe.write_text("print('pass')\n", encoding="utf-8")
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "checks": {"stay": {"argv": ["python3", "scripts/i3_probes.py", "stay"], "cage": False}},
+            }), encoding="utf-8")
+            _stage(root, "stay")
+            state = root / "state"
+            (state / "i3-recheck").mkdir(parents=True, mode=0o700)
+            victim = root / "victim.json"
+            victim.write_text('{"keep": true}\n', encoding="utf-8")
+            os.link(victim, state / "i3-recheck" / "stay.last.txt")
+            lines = recheck.recheck(root, state, True, NOW)
+            self.assertTrue(
+                any(line.startswith("ALERT i3-recheck spill-link-replaced n=1 first=stay") for line in lines), lines,
+            )
+            self.assertEqual(victim.read_text(encoding="utf-8"), '{"keep": true}\n')
+
+    def test_private_keys_quoted_multi_word_values_and_escaped_quotes_are_redacted(self):
+        samples = {
+            "private_key: pk-value-1": "pk-value-1",
+            '"private_key": "pk two words"': "two words",
+            '{"password": "ab\\"cd leaked tail", "ok": 1}': "leaked tail",
+            '{"token": "has several quoted words"}': "several quoted",
+            "'api_key': 'a\\'b leaked tail'": "leaked tail",
+            "secret_key=sk-value-2": "sk-value-2",
+            "access_key: ak-value-3": "ak-value-3",
+        }
+        for text, secret in samples.items():
+            with self.subTest(text=text):
+                out = recheck.redact_probe_output(text)
+                self.assertNotIn(secret, out)
+        self.assertEqual(recheck.redact_probe_output('{"ok": 1, "note": "all fine"}'), '{"ok": 1, "note": "all fine"}')
 
     def test_json_quoted_keys_and_underscore_labels_are_redacted(self):
         samples = {
@@ -2520,12 +2578,20 @@ class TickCommitGuardTest(unittest.TestCase):
                 "slug": "stay", "status": "working", "reason": "LEAK_REASON free text",
                 "note": "LEAK_ROW", "failure_class": "LEAK_CLASS",
                 "receipt": {
-                    "slug": "stay", "week": WEEK, "exit": 0, "outcome": "pass", "code": "ok",
+                    "slug": "stay", "week": WEEK, "exit": 0, "outcome": "pass", "code": "LEAK_CODE",
                     "detail": "LEAK_DETAIL", "command": ["rm", "-rf", "LEAK_CMD"],
                     "started": STAMP, "finished": STAMP, "extra": "LEAK_RECEIPT",
                 },
             },
             {"slug": "not-a-card", "status": "working", "reason": "ok", "receipt": None, "x": "LEAK_SLUG"},
+            {
+                "slug": "bumblebee", "status": "flagged", "reason": "flag-no-probe",
+                "receipt": {
+                    "slug": "bumblebee", "week": WEEK, "exit": 1, "outcome": "fail",
+                    "code": "LEAK_SECRET token=abc", "detail": "LEAK_SECRET token=abc",
+                    "started": STAMP, "finished": STAMP,
+                },
+            },
         ],
         "slugs": {
             "stay": {"reason": "LEAK_SREASON", "failures": "LEAK_FAIL", "last_checked": "LEAK_TS", "junk": "LEAK_JUNK"},
@@ -2590,11 +2656,17 @@ class TickCommitGuardTest(unittest.TestCase):
                     self.assertNotIn("ghost", body)
                     report = json.loads(body)
                     self.assertEqual(sorted(report), ["outage", "outage_runs", "results", "slugs", "week"])
-                    row = report["results"][0]
+                    row = next(r for r in report["results"] if r["slug"] == "stay")
                     self.assertEqual(row["reason"], "flag-outage-unknown")
                     self.assertEqual(row["status"], "working")
                     self.assertNotIn("command", row["receipt"])
-                    self.assertEqual(row["receipt"]["detail"], "ok")
+                    # An invalid code falls back to the row's (coerced) reason.
+                    self.assertEqual(row["receipt"]["code"], "flag-outage-unknown")
+                    self.assertEqual(row["receipt"]["detail"], "flag-outage-unknown")
+                    bee = next(r for r in report["results"] if r["slug"] == "bumblebee")
+                    self.assertEqual(bee["receipt"]["code"], "flag-no-probe")
+                    self.assertEqual(bee["receipt"]["detail"], "flag-no-probe")
+                    self.assertEqual(bee["receipt"]["exit"], 1)
                 else:
                     self.assertIsNone(body)
                     self.assertNotIn("data/i3-recheck.json", printed)
@@ -2780,7 +2852,15 @@ class PublishRefusalTest(unittest.TestCase):
         src = Path(tmp) / "state-report.json"
         prepare(src)
         dst = root / "data" / "i3-recheck.json"
-        return schema.publish(str(src), str(dst), root), src, dst
+        # A hang (a FIFO opened blocking) must fail the test, not stall the run.
+        box: dict = {}
+        worker = threading.Thread(
+            target=lambda: box.update(why=schema.publish(str(src), str(dst), root)), daemon=True,
+        )
+        worker.start()
+        worker.join(10)
+        self.assertFalse(worker.is_alive(), "publish hung on its source")
+        return box["why"], src, dst
 
     def test_a_good_regular_file_publishes(self):
         text = json.dumps(self.GOOD, indent=2, sort_keys=True) + "\n"
@@ -2916,9 +2996,123 @@ class PublishRefusalTest(unittest.TestCase):
             with self.assertRaises(schema.Refused):
                 schema.rebuild(bad, slugs, argv)
 
-    def test_schema_sets_match_the_recheck(self):
-        self.assertIs(recheck.REASON_CODES, schema.REASON_CODES)
-        self.assertIs(recheck.FAILURE_CLASSES, schema.FAILURE_CLASSES)
+    def test_every_reason_code_and_failure_class_round_trips(self):
+        slugs = frozenset({"stay"})
+        rows = []
+        for n, (code, klass) in enumerate(zip(sorted(schema.REASON_CODES), sorted(schema.FAILURE_CLASSES) * 2)):
+            rows.append({"slug": "stay", "status": "flagged", "reason": code, "failure_class": klass,
+                         "receipt": {"slug": "stay", "week": "2026-W49", "exit": n % 3, "outcome": "fail",
+                                     "code": code, "detail": code, "started": "", "finished": ""}})
+        for row in rows:
+            report = {"week": "2026-W49", "results": [row], "slugs": {}, "outage": 0, "outage_runs": 0}
+            self.assertEqual(schema.rebuild(report, slugs, {}), report, row["reason"])
+
+    def test_a_valid_fresh_receipt_with_an_invalid_code_falls_back_to_the_row_reason(self):
+        stamp = "2026-12-06T03:02:00-0800"
+        for bad in ("LEAK_SECRET token=abc", "", None, 7, ["ok"], {"x": 1}, "ok\n"):
+            with self.subTest(code=bad):
+                raw = {"week": "2026-W49", "results": [{
+                    "slug": "stay", "status": "flagged", "reason": "flag-no-probe",
+                    "receipt": {"slug": "stay", "week": "2026-W49", "exit": 0, "outcome": "pass",
+                                "code": bad, "detail": bad, "started": stamp, "finished": stamp},
+                }]}
+                receipt = schema.rebuild(raw, frozenset({"stay"}), {})["results"][0]["receipt"]
+                self.assertIsNotNone(receipt)
+                self.assertEqual((receipt["code"], receipt["detail"]), ("flag-no-probe", "flag-no-probe"))
+
+    def test_unhashable_or_odd_typed_fields_never_crash_the_rebuild(self):
+        stamp = "2026-12-06T03:02:00-0800"
+        raw = {"week": "2026-W49", "results": [{
+            "slug": "stay", "status": ["working"], "reason": {"a": 1}, "failure_class": [1],
+            "receipt": {"slug": "stay", "week": "2026-W49", "exit": 0, "outcome": ["pass"], "code": [],
+                        "started": stamp, "finished": stamp},
+        }, {"slug": ["stay"], "status": "working"}], "slugs": {"stay": {"status": {}, "reason": [], "failure_class": {}}}}
+        out = schema.rebuild(raw, frozenset({"stay"}), {})
+        self.assertEqual(out["results"][0]["reason"], "flag-outage-unknown")
+        self.assertEqual(out["results"][0]["status"], "flagged")
+        self.assertIsNone(out["results"][0]["receipt"])
+        self.assertEqual(out["slugs"]["stay"], {"reason": "flag-outage-unknown"})
+
+    def test_integers_are_bounded_so_digits_are_not_a_channel(self):
+        stamp = "2026-12-06T03:02:00-0800"
+        huge = int("7" * 154)
+
+        def report(exit_value=0, outage=0, runs=0, failures=0):
+            return {"week": "2026-W49", "outage": outage, "outage_runs": runs, "results": [{
+                "slug": "stay", "status": "flagged", "reason": "ok",
+                "receipt": {"slug": "stay", "week": "2026-W49", "exit": exit_value, "outcome": "fail",
+                            "code": "ok", "started": stamp, "finished": stamp},
+            }], "slugs": {"stay": {"failures": failures}}}
+
+        slugs = frozenset({"stay"})
+        for bad in (huge, -huge, 256, -256, True, 1.5, "7"):
+            with self.subTest(exit=bad):
+                self.assertIsNone(schema.rebuild(report(exit_value=bad), slugs, {})["results"][0]["receipt"])
+        for good in (0, 1, 127, 255, -9, -255):
+            with self.subTest(exit=good):
+                self.assertEqual(schema.rebuild(report(exit_value=good), slugs, {})["results"][0]["receipt"]["exit"], good)
+        out = schema.rebuild(report(outage=huge, runs=huge, failures=huge), slugs, {})
+        self.assertEqual((out["outage"], out["outage_runs"]), (schema.COUNT_MAX, schema.COUNT_MAX))
+        self.assertEqual(out["slugs"]["stay"]["failures"], schema.COUNT_MAX)
+        self.assertNotIn("7777", json.dumps(out))
+        small = schema.rebuild(report(outage=3, runs=2, failures=1), slugs, {})
+        self.assertEqual((small["outage"], small["outage_runs"], small["slugs"]["stay"]["failures"]), (3, 2, 1))
+        self.assertEqual(schema.rebuild(report(outage=True, runs=-1), slugs, {})["outage"], 0)
+
+    def test_week_and_timestamps_accept_ascii_digits_only_and_no_trailing_newline(self):
+        slugs = frozenset({"stay"})
+        for week in ("2026-W49\n", "\uff12\uff10\uff12\uff16-W49", "2026-W\u0664\u0669", " 2026-W49", "2026-W4"):
+            with self.subTest(week=week):
+                with self.assertRaises(schema.Refused):
+                    schema.rebuild({"week": week, "results": []}, slugs, {})
+        good = "2026-12-06T03:02:00-0800"
+        for stamp in (good + "\n", "\uff12026-12-06T03:02:00-0800", "2026-12-06T03:02:00-\u06f00800", " " + good):
+            with self.subTest(stamp=stamp):
+                raw = {"week": "2026-W49", "results": [{"slug": "stay", "status": "working", "reason": "ok",
+                       "receipt": {"slug": "stay", "week": "2026-W49", "exit": 0, "outcome": "pass",
+                                   "code": "ok", "started": stamp, "finished": good}}],
+                       "slugs": {"stay": {"last_checked": stamp, "checked_week": "2026-W49\n"}}}
+                out = schema.rebuild(raw, slugs, {})
+                self.assertIsNone(out["results"][0]["receipt"])
+                self.assertEqual(out["slugs"]["stay"], {})
+        ok = schema.rebuild({"week": "2026-W49", "results": [], "slugs": {"stay": {"last_checked": good}}}, slugs, {})
+        self.assertEqual(ok["slugs"]["stay"], {"last_checked": good})
+
+
+class PriorReadTest(unittest.TestCase):
+    """_prior reads the state report on an O_NOFOLLOW fd, like the publisher."""
+
+    BODY = {"week": "2026-W49", "outage_runs": 4, "results": []}
+
+    def _case(self, plant):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "root"
+            (root / "data").mkdir(parents=True)
+            state = Path(tmp) / "state"
+            state.mkdir()
+            other = Path(tmp) / "other.json"
+            other.write_text(json.dumps(self.BODY), encoding="utf-8")
+            plant(state / "i3-recheck.json", other)
+            return recheck._prior(root, state)
+
+    def test_a_regular_report_is_read(self):
+        self.assertEqual(self._case(lambda dst, other: dst.write_text(other.read_text(encoding="utf-8"))), self.BODY)
+
+    def test_a_symlinked_report_is_not_read(self):
+        self.assertEqual(self._case(lambda dst, other: os.symlink(other, dst)), {})
+
+    def test_a_hardlinked_report_is_not_read(self):
+        self.assertEqual(self._case(lambda dst, other: os.link(other, dst)), {})
+
+    def test_a_fifo_report_is_not_read_and_does_not_hang(self):
+        box: dict = {}
+        worker = threading.Thread(
+            target=lambda: box.update(got=self._case(lambda dst, other: os.mkfifo(dst))), daemon=True,
+        )
+        worker.start()
+        worker.join(10)
+        self.assertFalse(worker.is_alive(), "_prior hung on a FIFO")
+        self.assertEqual(box["got"], {})
 
 
 if __name__ == "__main__":

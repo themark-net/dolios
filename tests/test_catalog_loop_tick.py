@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import stat
 import subprocess
 import tempfile
@@ -214,14 +215,27 @@ def run_tick(td: Path, clone: Path, code: int = 0, ops: Path | None = None, extr
                 env.pop(key, None)
             else:
                 env[key] = value
-    proc = subprocess.run(
+    # Own session: on a timeout the whole group dies, so no child (a stuck cp,
+    # a probe) outlives the test.
+    child = subprocess.Popen(
         ["bash", str(LOOP)],
         cwd=td,
         env=env,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
-        timeout=90,
+        start_new_session=True,
     )
+    try:
+        out, err = child.communicate(timeout=90)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        child.communicate()
+        raise
+    proc = subprocess.CompletedProcess(child.args, child.returncode, out, err)
     return proc, state, wt, log
 
 
