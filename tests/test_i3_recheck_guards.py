@@ -5,10 +5,12 @@ as data and refused when a command is not on the allowlist.
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -118,7 +120,7 @@ class RegistryGuardTest(unittest.TestCase):
             }), encoding="utf-8")
             _stage(root, "evil")
             lines = recheck.recheck(root, root / "state", True, NOW)
-            self.assertTrue(any(line.startswith("flag\tevil\trefused:") for line in lines), lines)
+            self.assertTrue(any(line.startswith("flag\tevil\tflag-refused") for line in lines), lines)
             self.assertFalse(log.exists())
             card = json.loads((root / "data" / "stages" / "evil.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
@@ -133,7 +135,12 @@ class RegistryGuardTest(unittest.TestCase):
             }), encoding="utf-8")
             _stage(root, "drop")
             lines = recheck.recheck(root, root / "state", True, NOW)
-            self.assertTrue(any("unknown registry key bonus" in line for line in lines), lines)
+            self.assertTrue(any(line.startswith("flag\tdrop\tflag-unknown-key") for line in lines), lines)
+            self.assertFalse(any("bonus" in line for line in lines), lines)
+            report = json.loads((root / "state" / "i3-recheck.json").read_text(encoding="utf-8"))
+            self.assertNotIn("bonus", json.dumps(report))
+            spilled = (root / "state" / "i3-recheck" / "drop.last.txt").read_text(encoding="utf-8")
+            self.assertIn("bonus", spilled)
             card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
 
@@ -154,9 +161,10 @@ class ProbeGuardTest(unittest.TestCase):
                     os._exit(0)
                 time.sleep(60)
             """), encoding="utf-8")
-            code, detail = recheck._run_argv(["python3", str(script), str(pidfile)], td, 1)
+            code, detail, raw = recheck._run_argv(["python3", str(script), str(pidfile)], td, 1)
             self.assertEqual(code, 124)
             self.assertEqual(detail, "timeout")
+            self.assertEqual(raw, "timeout")
             self.assertTrue(pidfile.is_file(), "child never wrote its pid")
             pid = int(pidfile.read_text(encoding="utf-8"))
             deadline = time.time() + 3
@@ -248,7 +256,8 @@ class ProbeGuardTest(unittest.TestCase):
                 os.environ.pop("PFY_MODEL_LOCK", None)
                 os.environ.pop("PFY_PROBE_LOG", None)
                 os.environ.pop("PFY_CAGE_CHECK", None)
-            self.assertTrue(any(line.startswith("flag\tlitellm\tlock held") for line in lines), lines)
+            self.assertTrue(any(line.startswith("flag\tlitellm\tflag-outage-lock") for line in lines), lines)
+            self.assertFalse(any("lock held" in line for line in lines), lines)
             self.assertFalse(log.exists())
             card = json.loads((root / "data" / "stages" / "litellm.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
@@ -276,7 +285,8 @@ class ProbeGuardTest(unittest.TestCase):
             finally:
                 os.environ.pop("PFY_CAGE_CHECK", None)
                 os.environ.pop("PFY_DOCKER_BIN", None)
-            self.assertTrue(any("cage check off" in line for line in lines), lines)
+            self.assertTrue(any("cage-check-off" in line for line in lines), lines)
+            self.assertFalse(any("cage check off" in line for line in lines), lines)
             self.assertFalse(log.exists())
             card = json.loads((root / "data" / "stages" / "agent-cage-pnnl.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
@@ -404,14 +414,63 @@ ACCEPTED_DOCKER = [
     ["docker", "exec", "agent-cage-agent", "test", "-e", "/usr/bin/git"],
     ["docker", "exec", "agent-cage-agent", "test", "-f", "/usr/bin/git"],
     ["docker", "exec", "agent-cage-agent", "test", "-d", "/usr/bin"],
-    ["docker", "exec", "agent-cage-agent", "cat", "/usr/bin/git"],
-    ["docker", "exec", "agent-cage-agent", "ls"],
     ["docker", "exec", "agent-cage-agent", "ls", "-l", "/usr/bin"],
-    ["docker", "exec", "agent-cage-agent", "ls", "-la", "/bin/ls"],
-    ["docker", "inspect", "agent-cage-agent"],
+    ["docker", "exec", "agent-cage-agent", "ls", "/usr/local/bin"],
+    ["docker", "exec", "agent-cage-agent", "ls", "/opt"],
+    ["docker", "exec", "agent-cage-agent", "test", "-e", "/usr/local/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "test", "-f", "/opt/tool"],
     ["docker", "inspect", "--format", "{{.State.Status}}", "agent-cage-agent"],
+    ["docker", "inspect", "-f", "{{.State.Running}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format={{.State.Health.Status}}", "agent-cage-agent"],
     ["docker", "ps"],
     ["docker", "version"],
+]
+
+
+# Secret paths, cat, and unsafe docker inspect templates. Each must be
+# refused before docker is executed.
+SECRET_SHAPES = [
+    ["docker", "exec", "agent-cage-agent", "cat", "/usr/bin/git"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/root/.bashrc"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/etc/shadow"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/var/lib/docker/volumes"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/proc/self/environ"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/proc/1/environ"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/opt/.env"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/usr/bin/id_rsa"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/usr/local/bin/app.pem"],
+    ["docker", "exec", "agent-cage-agent", "cat", "/opt/app.key"],
+    ["docker", "exec", "agent-cage-agent", "cat", "~/.ssh/id_rsa"],
+    ["docker", "exec", "agent-cage-agent", "cat", "~/.config/gcloud/key.json"],
+    ["docker", "exec", "agent-cage-agent", "cat", "~/.grok/auth.json"],
+    ["docker", "exec", "agent-cage-agent", "cat", "~/.aws/credentials"],
+    ["docker", "exec", "agent-cage-agent", "cat", "~/.gnupg/pubring.kbx"],
+    ["docker", "exec", "agent-cage-agent", "cat", "~/.agentcage/loop.env"],
+    ["docker", "exec", "agent-cage-agent", "ls", "/root"],
+    ["docker", "exec", "agent-cage-agent", "ls", "~/.ssh"],
+    ["docker", "exec", "agent-cage-agent", "ls", "/usr/bin/secrets"],
+    ["docker", "exec", "agent-cage-agent", "ls", "-la", "/bin/ls"],
+    ["docker", "exec", "agent-cage-agent", "ls"],
+    ["docker", "exec", "agent-cage-agent", "test", "-e", "/etc/shadow"],
+    ["docker", "exec", "agent-cage-agent", "test", "-f", "/proc/self/environ"],
+    ["docker", "exec", "agent-cage-agent", "test", "-d", "/var/lib/docker"],
+    ["docker", "exec", "agent-cage-agent", "test", "-e", "/usr/bin/token"],
+    ["docker", "exec", "agent-cage-agent", "test", "-f", "/opt/.env"],
+    ["docker", "exec", "agent-cage-agent", "test", "-d", "/home/mark/.aws"],
+    ["docker", "exec", "agent-cage-agent", "test", "-e", "/usr/bin/passwords.txt"],
+    ["docker", "exec", "agent-cage-agent", "test", "-f", "/opt/credentials"],
+    ["docker", "inspect", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.Config.Env}}", "agent-cage-agent"],
+    ["docker", "inspect", "-f", "{{.Config.Env}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{json .}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.HostConfig}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.Mounts}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.NetworkSettings}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{range .Config.Env}}{{.}}{{end}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.State.Status}}", "--format", "{{.Config.Env}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format={{.Config.Env}}", "agent-cage-agent"],
+    ["docker", "inspect", "--format", "{{.State.Status}}{{.Config.Env}}", "agent-cage-agent"],
 ]
 
 
@@ -501,15 +560,11 @@ class MassFailureTest(unittest.TestCase):
                         os.environ[key] = value
             mass = [
                 line for line in first
-                if line.startswith("flag\t") and "treated as environment outage" in line
+                if line.startswith("flag\t") and line.split("\t")[-1] == "flag-outage-mass"
             ]
             self.assertGreaterEqual(len(mass), 5, first)
-            sample = mass[0].split("\t", 2)[2]
-            self.assertIn("class binary missing", sample)
-            self.assertTrue(sample.startswith("mass failure ("), sample)
-            self.assertTrue(sample.endswith("treated as environment outage"), sample)
             reasons = {line.split("\t", 2)[2] for line in mass}
-            self.assertEqual(reasons, {sample})
+            self.assertEqual(reasons, {"flag-outage-mass"})
             summary = next(line for line in first if line.startswith("summary\t"))
             self.assertIn(f"outage={len(mass)}", summary)
             self.assertIn("demoted=0", summary)
@@ -519,6 +574,15 @@ class MassFailureTest(unittest.TestCase):
             self.assertTrue(all(count == 0 for count in _failures(state).values()), _failures(state))
             report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
             self.assertEqual(report["outage"], len(mass))
+            classes = {
+                row["failure_class"]
+                for row in report["results"]
+                if row["reason"] == "flag-outage-mass"
+            }
+            self.assertEqual(classes, {"binary-missing"})
+            blob = json.dumps(report)
+            self.assertNotIn("binary missing:", blob)
+            self.assertNotIn("/nonexistent", blob)
             porcelain = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
             self.assertEqual(porcelain, "")
             for slug in checks["checks"]:
@@ -557,7 +621,7 @@ class MassFailureTest(unittest.TestCase):
                 _stage(root, slug)
             state = root / "state"
             first = recheck.recheck(root, state, False, NOW)
-            self.assertFalse(any("environment outage" in line for line in first), first)
+            self.assertFalse(any(line.startswith("outage\t") for line in first), first)
             summary = next(line for line in first if line.startswith("summary\t"))
             self.assertIn("outage=0", summary)
             self.assertIn("demoted=0", summary)
@@ -615,14 +679,11 @@ class ForcedRunTest(unittest.TestCase):
             _failing_probe(root)
             state = root / "state"
             first = recheck.recheck(root, state, True, NOW)
-            self.assertTrue(any(line.startswith("flag\tdrop\tfailing 1/2:") for line in first), first)
+            self.assertTrue(any(line.startswith("flag\tdrop\tflag-failing-1of2") for line in first), first)
             self.assertFalse(any(line.startswith("demote\t") for line in first), first)
             self.assertEqual(_failures(state)["drop"], 1)
             second = recheck.recheck(root, state, True, NOW)
-            self.assertTrue(
-                any("failing (forced, not counted)" in line for line in second),
-                second,
-            )
+            self.assertTrue(any(line.startswith("flag\tdrop\tflag-backoff") for line in second), second)
             self.assertFalse(any(line.startswith("demote\t") for line in second), second)
             self.assertEqual(_failures(state)["drop"], 1)
             report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
@@ -665,7 +726,7 @@ class StrikeResetTest(unittest.TestCase):
             state = root / "state"
             gate.write_text("fail\n", encoding="utf-8")
             failed = recheck.recheck(root, state, False, NOW)
-            self.assertTrue(any(line.startswith("flag\tdrop\tfailing 1/2:") for line in failed), failed)
+            self.assertTrue(any(line.startswith("flag\tdrop\tflag-failing-1of2") for line in failed), failed)
             self.assertEqual(_failures(state)["drop"], 1)
             card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
@@ -677,7 +738,7 @@ class StrikeResetTest(unittest.TestCase):
             self.assertNotIn("last_strike", report["slugs"]["drop"])
             gate.write_text("fail\n", encoding="utf-8")
             again = recheck.recheck(root, state, False, NOW + timedelta(days=8))
-            self.assertTrue(any(line.startswith("flag\tdrop\tfailing 1/2:") for line in again), again)
+            self.assertTrue(any(line.startswith("flag\tdrop\tflag-failing-1of2") for line in again), again)
             self.assertFalse(any(line.startswith("demote\t") for line in again), again)
             self.assertEqual(_failures(state)["drop"], 1)
             card = json.loads((root / "data" / "stages" / "drop.json").read_text(encoding="utf-8"))
@@ -731,7 +792,7 @@ class CageRowDerivationTest(unittest.TestCase):
                         os.environ.pop(key, None)
                     else:
                         os.environ[key] = value
-            self.assertTrue(any(line.startswith(f"flag\t{slug}\tcage-down:") for line in lines), lines)
+            self.assertTrue(any(line.startswith(f"flag\t{slug}\tflag-cage-down") for line in lines), lines)
             self.assertFalse(any(line.startswith("demote\t") for line in lines), lines)
             card = json.loads((root / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
             self.assertEqual(card["integration_stage"], "I3")
@@ -892,7 +953,7 @@ class DockerExecAllowlistTest(unittest.TestCase):
                     os.environ["PATH"] = old
             for slug, _argv in rows:
                 self.assertTrue(
-                    any(line.startswith(f"flag\t{slug}\trefused:") for line in lines),
+                    any(line.startswith(f"flag\t{slug}\tflag-refused") for line in lines),
                     lines,
                 )
             self.assertFalse(log.exists(), "a refused argv invoked docker")
@@ -929,6 +990,268 @@ class DockerExecAllowlistTest(unittest.TestCase):
         _checks, _timeout, top, refused = recheck._load_registry(ROOT)
         self.assertIsNone(top)
         self.assertEqual(refused, {})
+
+    def test_secret_and_inspect_shapes_never_invoke_docker(self):
+        self.assertGreaterEqual(len(SECRET_SHAPES), 20)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            log = root / "docker.log"
+            binary = _docker_binary(root / "bin", log)
+            rows = [(f"s{index:02d}", argv) for index, argv in enumerate(SECRET_SHAPES)]
+            _registry(root, rows)
+            for _slug, argv in rows:
+                self.assertEqual(recheck.command_refusal(argv), recheck.REFUSED, argv)
+            old = os.environ.get("PATH")
+            os.environ["PATH"] = str(binary.parent)
+            try:
+                with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
+                    lines = recheck.recheck(root, root / "state", True, NOW)
+            finally:
+                if old is None:
+                    os.environ.pop("PATH", None)
+                else:
+                    os.environ["PATH"] = old
+            for slug, _argv in rows:
+                self.assertTrue(
+                    any(line.startswith(f"flag\t{slug}\tflag-refused") for line in lines),
+                    lines,
+                )
+            self.assertFalse(log.exists(), "a refused argv invoked docker")
+            report = json.loads((root / "state" / "i3-recheck.json").read_text(encoding="utf-8"))
+            blob = json.dumps(report)
+            for banned in ("Config.Env", "/etc/shadow", ".ssh", "id_rsa", "non-read-only"):
+                self.assertNotIn(banned, blob)
+
+
+MARKER = "FAKEMARKER_SECRET_0123456789abcdef"
+TOKEN = "ghp_FAKETOKEN0123456789abcdef"
+
+
+def _assert_codes(test: unittest.TestCase, report: dict) -> None:
+    for row in report.get("results") or []:
+        test.assertIn(row.get("reason"), recheck.REASON_CODES, row)
+        klass = row.get("failure_class")
+        if klass is not None:
+            test.assertIn(klass, recheck.FAILURE_CLASSES, row)
+        receipt = row.get("receipt")
+        if receipt is None:
+            continue
+        test.assertIsInstance(receipt, dict)
+        test.assertEqual(receipt.get("detail"), receipt.get("code"))
+        test.assertIn(receipt.get("code"), recheck.REASON_CODES)
+        test.assertNotIn("command", receipt)
+        test.assertNotIn("stdout", receipt)
+    for slug, record in (report.get("slugs") or {}).items():
+        reason = record.get("reason")
+        if reason is not None:
+            test.assertIn(reason, recheck.REASON_CODES, slug)
+        klass = record.get("failure_class")
+        if klass is not None:
+            test.assertIn(klass, recheck.FAILURE_CLASSES, slug)
+
+
+class RedactionTest(unittest.TestCase):
+    def test_each_pattern_is_redacted_and_short_hex_is_kept(self):
+        pem = "-----BEGIN RSA PRIVATE KEY-----\nMIIB\n-----END RSA PRIVATE KEY-----"
+        samples = {
+            "sk": "prefix sk-abcDEF123456 suffix",
+            "ghp": "prefix ghp_FAKETOKEN0123456789abcdef suffix",
+            "xai": "prefix xai-abcDEF123456 suffix",
+            "bearer": "prefix Bearer abc.def.ghi suffix",
+            "assign-key": "prefix API_KEY=supersecretvalue suffix",
+            "assign-token": "prefix MY_TOKEN=abc suffix",
+            "assign-secret": "prefix SECRET=abc suffix",
+            "assign-password": "prefix DB_PASSWORD=abc suffix",
+            "word": f"prefix {MARKER} suffix",
+            "hex": "prefix 0123456789abcdef0123456789abcdef suffix",
+            "b64": "prefix abcdefghijklmnopqrstuvwxyzABCDEF+/ suffix",
+            "url": "prefix https://user:pass@example.com/x suffix",
+            "home": "prefix /home/mark/notes suffix",
+            "pem": f"prefix {pem} suffix",
+        }
+        for name, text in samples.items():
+            out = recheck.redact_probe_output(text)
+            if name != "home":
+                self.assertIn("[REDACTED]", out, name)
+            self.assertNotIn("supersecretvalue", out, name)
+            self.assertNotIn(MARKER, out, name)
+            self.assertNotIn("ghp_FAKETOKEN", out, name)
+            self.assertNotIn("user:pass", out, name)
+            self.assertNotIn("/home/", out, name)
+        self.assertNotIn("0123456789abcdef0123456789abcdef", recheck.redact_probe_output(samples["hex"]))
+        self.assertIn("0123456789abcdef0123456789abcde", recheck.redact_probe_output(
+            "keep 0123456789abcdef0123456789abcde short",
+        ))
+        self.assertEqual(recheck.redact_probe_output(samples["home"]).count("/home/"), 0)
+        self.assertIn("~", recheck.redact_probe_output(samples["home"]))
+        self.assertNotIn("BEGIN RSA", recheck.redact_probe_output(samples["pem"]))
+
+    def test_spill_truncates_after_redaction_and_is_mode_0600(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            body = MARKER + "\n" + TOKEN + "\n" + ("A" * 4000) + "TAILMARKER"
+            recheck._spill_raw(state, "leak", body)
+            path = state / "i3-recheck" / "leak.last.txt"
+            blob = path.read_bytes()
+            self.assertLessEqual(len(blob), recheck.RAW_LIMIT)
+            text = blob.decode("utf-8")
+            self.assertNotIn(MARKER, text)
+            self.assertNotIn(TOKEN, text)
+            self.assertNotIn("TAILMARKER", text)
+            self.assertIn("[REDACTED]", text)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode), 0o700)
+
+
+class PublishBoundaryTest(unittest.TestCase):
+    def test_prior_free_text_is_coerced_and_this_run_reasons_stay_in_the_enum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _rules(root)
+            probe = root / "scripts" / "i3_probes.py"
+            probe.parent.mkdir(parents=True)
+            probe.write_text("print('pass')\n", encoding="utf-8")
+            (root / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "checks": {"stay": {"argv": ["python3", "scripts/i3_probes.py", "stay"], "cage": False}},
+            }), encoding="utf-8")
+            _stage(root, "stay")
+            state = root / "state"
+            state.mkdir()
+            (state / "i3-recheck.json").write_text(json.dumps({
+                "week": "2020-W01",
+                "results": [{
+                    "slug": "old",
+                    "status": "flagged",
+                    "reason": f"cage-down: {MARKER}",
+                    "receipt": {"detail": MARKER, "command": ["cat", "/etc/shadow"], "exit": 1},
+                }],
+                "slugs": {"old": {"failures": 1, "reason": f"raw {TOKEN}", "status": "flagged"}},
+            }), encoding="utf-8")
+            lines = recheck.recheck(root, state, True, NOW)
+            self.assertTrue(any(line.startswith("working\tstay\tok") for line in lines), lines)
+            report = json.loads((state / "i3-recheck.json").read_text(encoding="utf-8"))
+            blob = json.dumps(report)
+            self.assertNotIn(MARKER, blob)
+            self.assertNotIn(TOKEN, blob)
+            self.assertNotIn("/etc/shadow", blob)
+            _assert_codes(self, report)
+            old = next(row for row in report["results"] if row["slug"] == "old")
+            self.assertEqual(old["reason"], "flag-outage-unknown")
+            self.assertEqual(old["receipt"]["detail"], old["receipt"]["code"])
+
+    def test_probe_marker_stays_out_of_the_tick_commit(self):
+        """Real recheck, then the tick's copy and commit. No push."""
+        from tests.test_catalog_loop_tick import build_repo, git, run_tick
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {
+                "leak": {
+                    "name": "leak",
+                    "integration_stage": "I3",
+                    "tier_ceiling": "I3",
+                    "evidence": ["probe:local"],
+                    "risk_class": "none",
+                },
+            })
+            probe = clone / "scripts" / "i3_probes.py"
+            probe.write_text(textwrap.dedent("""\
+                import os, sys
+
+                def main() -> None:
+                    marker = os.environ.get("PFY_PROBE_LEAK", "")
+                    token = os.environ.get("PFY_PROBE_TOKEN", "")
+                    sys.stdout.write(marker + "\\n" + token + "\\n")
+                    sys.stderr.write(marker + "\\n" + token + "\\n")
+                    raise RuntimeError(marker + " " + token)
+
+                if __name__ == "__main__":
+                    main()
+            """), encoding="utf-8")
+            (clone / "data" / "i3-health-checks.json").write_text(json.dumps({
+                "version": 1,
+                "timeout_s": 5,
+                "checks": {"leak": {"argv": ["python3", "scripts/i3_probes.py", "leak"], "cage": False}},
+            }) + "\n", encoding="utf-8")
+            git(clone, "add", "scripts/i3_probes.py", "data/i3-health-checks.json")
+            git(clone, "commit", "-m", "fixture probe")
+            git(clone, "push", "origin", "HEAD:main")
+            proc, state, wt, _log = run_tick(td, clone, extra={
+                "PFY_PROBE_LEAK": MARKER,
+                "PFY_PROBE_TOKEN": TOKEN,
+            })
+            blob = proc.stdout + "\n" + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            report_path = wt / "data" / "i3-recheck.json"
+            self.assertTrue(report_path.is_file(), blob[-2000:])
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            _assert_codes(self, report)
+            self.assertNotIn(MARKER, report_path.read_text(encoding="utf-8"))
+            self.assertNotIn(TOKEN, report_path.read_text(encoding="utf-8"))
+            for card in (wt / "data" / "stages").glob("*.json"):
+                text = card.read_text(encoding="utf-8")
+                self.assertNotIn(MARKER, text, card.name)
+                self.assertNotIn(TOKEN, text, card.name)
+            for latest in (state / "loop.latest.json", wt / "pipelines" / "catalog" / "loop.latest.json"):
+                self.assertTrue(latest.is_file(), latest)
+                text = latest.read_text(encoding="utf-8")
+                self.assertNotIn(MARKER, text, latest)
+                self.assertNotIn(TOKEN, text, latest)
+            raw = state / "i3-recheck" / "leak.last.txt"
+            self.assertTrue(raw.is_file(), "raw probe output was not kept locally")
+            raw_text = raw.read_text(encoding="utf-8")
+            self.assertNotIn(MARKER, raw_text)
+            self.assertNotIn(TOKEN, raw_text)
+            self.assertIn("[REDACTED]", raw_text)
+            self.assertLessEqual(len(raw.read_bytes()), recheck.RAW_LIMIT)
+            self.assertEqual(stat.S_IMODE(raw.stat().st_mode), 0o600)
+            git(wt, "config", "user.email", "lane@example.com")
+            git(wt, "config", "user.name", "Lane")
+            git(wt, "add", "data/i3-recheck.json")
+            git(wt, "commit", "-m", "catalog: regenerate loop outputs")
+            logged = subprocess.run(
+                ["git", "log", "-p", "--all"],
+                cwd=wt, capture_output=True, text=True, check=True,
+            )
+            self.assertNotIn(MARKER, logged.stdout)
+            self.assertNotIn(TOKEN, logged.stdout)
+            found = subprocess.run(
+                ["git", "grep", "-I", "-n", "-e", MARKER],
+                cwd=wt, capture_output=True, text=True,
+            )
+            self.assertNotEqual(found.returncode, 0, found.stdout)
+            objects = subprocess.run(
+                ["bash", "-c", "git rev-list --all | while read -r rev; do git grep -I -e \"$NEEDLE\" \"$rev\" && exit 1; done; exit 0"],
+                cwd=wt, capture_output=True, text=True,
+                env={**os.environ, "NEEDLE": MARKER, "GIT_TERMINAL_PROMPT": "0"},
+            )
+            self.assertEqual(objects.returncode, 0, objects.stdout + objects.stderr)
+            objects_tok = subprocess.run(
+                ["bash", "-c", "git rev-list --all | while read -r rev; do git grep -I -e \"$NEEDLE\" \"$rev\" && exit 1; done; exit 0"],
+                cwd=wt, capture_output=True, text=True,
+                env={**os.environ, "NEEDLE": TOKEN, "GIT_TERMINAL_PROMPT": "0"},
+            )
+            self.assertEqual(objects_tok.returncode, 0, objects_tok.stdout + objects_tok.stderr)
+
+    def test_exception_text_is_redacted_locally_and_absent_from_stderr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state = root / "state"
+            with mock.patch.object(recheck, "recheck", side_effect=RuntimeError(f"{MARKER} {TOKEN}")):
+                buf = io.StringIO()
+                with mock.patch("sys.stderr", buf):
+                    code = recheck.main(["--root", str(root), "--state", str(state)])
+            self.assertEqual(code, 1)
+            err = buf.getvalue()
+            self.assertIn("flag-outage-unknown", err)
+            self.assertNotIn(MARKER, err)
+            self.assertNotIn(TOKEN, err)
+            raw = (state / "i3-recheck" / "recheck.last.txt").read_text(encoding="utf-8")
+            self.assertNotIn(MARKER, raw)
+            self.assertNotIn(TOKEN, raw)
+            self.assertIn("[REDACTED]", raw)
 
 
 if __name__ == "__main__":

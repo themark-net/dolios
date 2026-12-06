@@ -9,38 +9,45 @@ prints "skipped week" and does not write. PFY_I3_RECHECK_FORCE=1 or
 --force runs the full scan anyway.
 
 A passing tool is due once per week. A flagged or demoted tool is due at
-most once per 24 hours. The first definite failure flags `failing 1/2` and
-leaves the card at I3. The second consecutive definite failure demotes
-I3 to I2, sets recheck_failed, and records demoted_by_recheck. A pass
-resets the count and the last counted strike, and re-promotes only a card
-this recheck demoted. `--force` or `PFY_I3_RECHECK_FORCE=1` still probes,
-but a failure within 24 hours of the last counted strike is
-`failing (forced, not counted)` and does not add a strike. A
-dependency outage (cage down, container not running, timeout, docker CLI
-error, lock held, cage check off) flags and does not count as a strike.
+most once per 24 hours. The first definite failure flags `flag-failing-1of2`
+and leaves the card at I3. The second consecutive definite failure demotes
+I3 to I2, sets recheck_failed to `demote-2of2`, and records demoted_by_recheck.
+A pass resets the count and the last counted strike, and re-promotes only a
+card this recheck demoted. `--force` or `PFY_I3_RECHECK_FORCE=1` still probes,
+but a failure within 24 hours of the last counted strike is `flag-backoff`
+and does not add a strike. A dependency outage (cage down, container not
+running, timeout, docker CLI error, lock held, cage check off) flags a
+reason code and does not count as a strike.
 
 Every argv is checked against an allowlist at registry load, before it
 runs. python3 or python may run only scripts/i3_probes.py or
-bootstrap/grok-cli/scripts/verify_skills.py. docker may inspect, ps, or
-version. docker exec is allowed only when the container matches
-agent-cage-[a-z0-9-]+ and the command is exactly one read-only shape:
-command -v BIN, BIN --version, BIN -V, test -e/-f/-d PATH, cat PATH, or
-ls with read-only flags. No -u/--user, -e/--env, -w/--workdir, -i/-t, or
---privileged, in any spelling. Anything else is `flag` /
-`refused: non-read-only command` and is not executed. A row
-whose probe touches docker is a cage row even when the registry says
-cage false. PFY_CAGE_CHECK=0 flags those rows `cage check off` and does
-not call docker. A row with no command does not demote.
+bootstrap/grok-cli/scripts/verify_skills.py. docker may ps or version.
+docker inspect is allowed only with one template from {{.State.Status}},
+{{.State.Running}}, or {{.State.Health.Status}}. docker exec is allowed
+only when the container matches agent-cage-[a-z0-9-]+ and the command is
+exactly one read-only shape: command -v BIN, BIN --version, BIN -V,
+test -e/-f/-d under /usr/bin, /usr/local/bin, or /opt, or ls of those
+roots. cat is refused. Secret paths are refused. No -u/--user, -e/--env,
+-w/--workdir, -i/-t, or --privileged, in any spelling. Anything else is
+`flag` / `flag-refused` and is not executed. A row whose probe touches
+docker is a cage row even when the registry says cage false.
+PFY_CAGE_CHECK=0 flags those rows `cage-check-off` and does not call
+docker. A row with no command does not demote.
+
+Committed fields (the state report the tick copies to data/i3-recheck.json,
+card recheck_failed, ledger detail, and the printed reason) are codes from
+REASON_CODES. Probe stdout, stderr, and exception text are redacted,
+truncated to 2000 bytes, and written mode 0600 under
+$STATE/i3-recheck/<slug>.last.txt only.
 
 Prints one tab-separated line per checked card: working, flag, or demote,
-then the slug and the reason. A re-promoted card also prints promote.
+then the slug and the reason code. A re-promoted card also prints promote.
 The last line is summary with working, flagged, demoted, outage, and total
 counts for this run. When definite failures reach max(MASS_MIN, ceil(MASS_FRACTION
 of the I3 rows whose argv ran)), or at least MASS_MIN rows share one failure
 class, the run is an environment outage: every definite failure is flagged
-`mass failure (N/M, class X): treated as environment outage`, with no strike
-and no demote. MASS_MIN is 5 and MASS_FRACTION is 1/3. Exit 0 after a report.
-Exit 2 on a bad argument.
+`flag-outage-mass`, with no strike and no demote. MASS_MIN is 5 and
+MASS_FRACTION is 1/3. Exit 0 after a report. Exit 2 on a bad argument.
 """
 from __future__ import annotations
 
@@ -94,6 +101,82 @@ MUTATING = {
 }
 MODEL_SLUGS = {"litellm", "ollama", "llama-cpp-ngram-mod"}
 REFUSED = "refused: non-read-only command"
+# Committed reasons are this set and nothing else. Raw probe text never is.
+REASON_CODES = frozenset({
+    "ok",
+    "ok-no-receipt",
+    "flag-cage-down",
+    "flag-no-probe",
+    "flag-outage-mass",
+    "flag-outage-timeout",
+    "flag-outage-lock",
+    "flag-outage-docker",
+    "flag-outage-unreachable",
+    "flag-outage-unknown",
+    "flag-outage-env",
+    "flag-failing-1of2",
+    "flag-backoff",
+    "flag-refused",
+    "flag-unknown-key",
+    "flag-state-write",
+    "demote-2of2",
+    "skipped-live-pid",
+    "cage-check-off",
+    "alert-persistent-mass-outage",
+})
+FAILURE_CLASSES = frozenset({
+    "pass",
+    "none",
+    "binary-missing",
+    "file-missing",
+    "wrong-version",
+    "mismatch",
+    "not-json",
+    "missing",
+    "definite",
+    "timeout",
+    "docker-cli",
+    "not-running",
+    "unreachable",
+    "lock-held",
+    "cage-down",
+    "cage-check-off",
+    "refused",
+    "unknown",
+    "mixed",
+    "env",
+    "mass",
+})
+# test/ls may name only these roots. The registry rows do not cat or ls.
+_PROBE_ROOTS = ("/usr/bin", "/usr/local/bin", "/opt")
+_SAFE_INSPECT = frozenset({
+    "{{.State.Status}}",
+    "{{.State.Running}}",
+    "{{.State.Health.Status}}",
+})
+_INSPECT_DENY = ("env", "config", "mounts", "networksettings", "hostconfig", "json", "range", "with")
+_SECRET_WORD = re.compile(r"(?i)(?:token|secret|credential|passw)")
+_SECRET_FILE = re.compile(r"(?i)(?:^id_rsa|\.pem$|\.key$)")
+_HOME_DOT = frozenset({".ssh", ".config", ".grok", ".aws", ".gnupg", ".agentcage"})
+RAW_LIMIT = 2000
+_REDACT_SK = re.compile(r"\bsk-[A-Za-z0-9_\-]{8,}")
+_REDACT_GHP = re.compile(r"\bghp_[A-Za-z0-9]{8,}")
+_REDACT_XAI = re.compile(r"\bxai-[A-Za-z0-9_\-]{8,}")
+_REDACT_BEARER = re.compile(r"(?i)\bBearer\s+\S+")
+_REDACT_PEM = re.compile(
+    r"-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----",
+    re.DOTALL,
+)
+_REDACT_URL = re.compile(r"[a-zA-Z][a-zA-Z0-9+.-]*://[^\s/@]+:[^\s/@]+@")
+_REDACT_ASSIGN = re.compile(
+    r"(?i)\b((?:[A-Za-z_][A-Za-z0-9_]*)?(?:KEY|TOKEN|SECRET|PASSWORD)[A-Za-z0-9_]*)=[^\s]+"
+)
+_REDACT_WORD = re.compile(
+    r"(?i)\b(?=[A-Za-z0-9_]{16,}\b)[A-Za-z0-9_]*(?:secret|token|password)[A-Za-z0-9_]*\b"
+)
+_REDACT_HEX = re.compile(r"\b[0-9a-fA-F]{32,}\b")
+_REDACT_B64 = re.compile(r"\b[A-Za-z0-9+/]{32,}={0,2}\b")
+_REDACT_HOME = re.compile(r"/home/[^/\s]+")
 
 
 def week_id(now: datetime | None = None) -> str:
@@ -198,29 +281,173 @@ def _path_ok(token: str) -> bool:
     return _ABS_PATH_RE.fullmatch(token) is not None
 
 
+def redact_probe_output(text: str) -> str:
+    """Strip secrets from probe text before it is written under the state dir.
+
+    The committed report never carries this text. Patterns: PEM blocks, URLs
+    with credentials, Bearer tokens, sk- / ghp_ / xai- tokens, KEY= / TOKEN= /
+    SECRET= / PASSWORD= assignments, long secret-like words, hex and base64
+    runs of 32 or more characters, and /home/<user> collapsed to ~.
+    """
+    if not text:
+        return ""
+    out = _REDACT_PEM.sub("[REDACTED]", text)
+    out = _REDACT_URL.sub("[REDACTED]@", out)
+    out = _REDACT_BEARER.sub("Bearer [REDACTED]", out)
+    out = _REDACT_SK.sub("[REDACTED]", out)
+    out = _REDACT_GHP.sub("[REDACTED]", out)
+    out = _REDACT_XAI.sub("[REDACTED]", out)
+    out = _REDACT_ASSIGN.sub(r"\1=[REDACTED]", out)
+    out = _REDACT_WORD.sub("[REDACTED]", out)
+    out = _REDACT_HEX.sub("[REDACTED]", out)
+    out = _REDACT_B64.sub("[REDACTED]", out)
+    out = _REDACT_HOME.sub("~", out)
+    return out
+
+
+def _truncate_raw(text: str) -> bytes:
+    redacted = redact_probe_output(text)
+    raw = redacted.encode("utf-8")
+    if len(raw) <= RAW_LIMIT:
+        return raw
+    return raw[:RAW_LIMIT]
+
+
+def _spill_raw(state: Path | None, slug: str, text: str) -> None:
+    """Write redacted probe text under the state dir, mode 0600. Nowhere else."""
+    if state is None:
+        return
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", slug)[:80] or "probe"
+    try:
+        dest_dir = state / "i3-recheck"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(dest_dir, 0o700)
+        path = dest_dir / f"{safe}.last.txt"
+        blob = _truncate_raw(text)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            os.write(fd, blob)
+        finally:
+            os.close(fd)
+        os.chmod(path, 0o600)
+    except OSError:
+        return
+
+
+def _path_secret(token: str) -> bool:
+    """True for secret locations, including after ~ expansion and normpath."""
+    raw = token.strip()
+    if not raw:
+        return True
+    expanded = os.path.expanduser(raw) if raw.startswith("~") else raw
+    norm = os.path.normpath(expanded)
+    parts = [part for part in norm.split("/") if part and part != "."]
+    if any(part == ".env" or part.startswith(".env.") for part in parts):
+        return True
+    if any(part in _HOME_DOT for part in parts):
+        return True
+    if any(_SECRET_WORD.search(part) for part in parts):
+        return True
+    base = parts[-1] if parts else ""
+    if _SECRET_FILE.search(base):
+        return True
+    if norm == "/root" or norm.startswith("/root/"):
+        return True
+    if norm == "/etc/shadow" or norm.startswith("/etc/shadow"):
+        return True
+    if norm.startswith("/var/lib/docker"):
+        return True
+    if norm.startswith("/proc/self") or norm.startswith("/proc/self/"):
+        return True
+    if "/environ" in norm and norm.startswith("/proc/"):
+        return True
+    return False
+
+
+def _probe_path_ok(token: str) -> bool:
+    """test/ls path: a non-secret file under /usr/bin, /usr/local/bin, or /opt.
+
+    The three roots themselves are allowed even though the general absolute-path
+    check wants a path under the root.
+    """
+    if _shell_meta(token) or _path_secret(token):
+        return False
+    norm = os.path.normpath(token)
+    if norm in _PROBE_ROOTS:
+        return True
+    if not _path_ok(token):
+        return False
+    return any(norm == root or norm.startswith(root + "/") for root in _PROBE_ROOTS)
+
+
 def _ls_ok(cmd: list[str]) -> bool:
+    """ls of an explicit safe root only. No bare ls, no cat."""
     if not cmd or cmd[0] != "ls":
         return False
+    paths = []
     for part in cmd[1:]:
         if part.startswith("-"):
             if _LS_SHORT_RE.fullmatch(part) is None and part not in _LS_LONG:
                 return False
-        elif not _path_ok(part):
-            return False
+        else:
+            paths.append(part)
+    if not paths:
+        return False
+    return all(_probe_path_ok(part) for part in paths)
+
+
+def _inspect_template_ok(template: str) -> bool:
+    if template not in _SAFE_INSPECT:
+        return False
+    low = template.lower()
+    if any(bit in low for bit in _INSPECT_DENY):
+        return False
+    if template.strip() in {".", "{{.}}", "{{ . }}"}:
+        return False
     return True
 
 
+def _inspect_refusal(argv: list[str]) -> str | None:
+    """docker inspect needs one safe --format. Full inspect is refused."""
+    args = argv[2:]
+    templates: list[str] = []
+    index = 0
+    while index < len(args):
+        part = args[index]
+        low = part.lower()
+        if low in {"--format", "-f"}:
+            if index + 1 >= len(args):
+                return REFUSED
+            templates.append(args[index + 1])
+            index += 2
+            continue
+        if low.startswith("--format=") or low.startswith("-f="):
+            templates.append(part.split("=", 1)[1])
+            index += 1
+            continue
+        if part.startswith("-"):
+            return REFUSED
+        index += 1
+    if len(templates) != 1 or not _inspect_template_ok(templates[0]):
+        return REFUSED
+    return None
+
+
 def _exec_cmd_ok(cmd: list[str]) -> bool:
-    """True when cmd is one explicit read-only argv shape. Default deny."""
+    """True when cmd is one explicit read-only argv shape. Default deny.
+
+    cat is not allowed. test and ls may name only /usr/bin, /usr/local/bin,
+    and /opt, and not a secret path.
+    """
     if not cmd or any(_shell_meta(part) for part in cmd):
         return False
+    if cmd[0] == "cat":
+        return False
     if len(cmd) == 3 and cmd[0] == "command" and cmd[1] == "-v" and _bin_ok(cmd[2]):
-        return True
+        return not _path_secret(cmd[2])
     if len(cmd) == 2 and cmd[1] in {"--version", "-V"} and _bin_ok(cmd[0]):
-        return True
-    if len(cmd) == 3 and cmd[0] == "test" and cmd[1] in {"-e", "-f", "-d"} and _path_ok(cmd[2]):
-        return True
-    if len(cmd) == 2 and cmd[0] == "cat" and _path_ok(cmd[1]):
+        return not _path_secret(cmd[0])
+    if len(cmd) == 3 and cmd[0] == "test" and cmd[1] in {"-e", "-f", "-d"} and _probe_path_ok(cmd[2]):
         return True
     return _ls_ok(cmd)
 
@@ -229,7 +456,11 @@ def _docker_refusal(argv: list[str]) -> str | None:
     if len(argv) < 2 or any(_shell_meta(part) for part in argv[1:]):
         return REFUSED
     sub = argv[1].lower()
-    if sub in {"inspect", "ps", "version"}:
+    if sub == "inspect":
+        if any(_docker_option_forbidden(part) for part in argv[2:]):
+            return REFUSED
+        return _inspect_refusal(argv)
+    if sub in {"ps", "version"}:
         if any(_docker_option_forbidden(part) for part in argv[2:]):
             return REFUSED
         return None
@@ -380,8 +611,12 @@ def _kill_group(proc: subprocess.Popen) -> None:
             pass
 
 
-def _run_argv(argv: list[str], root: Path, timeout: int, env: dict | None = None) -> tuple[int, str]:
-    """Run argv in its own session. On timeout, kill the whole process group."""
+def _run_argv(argv: list[str], root: Path, timeout: int, env: dict | None = None) -> tuple[int, str, str]:
+    """Run argv in its own session. Return (code, class text, raw stdout+stderr).
+
+    On timeout, kill the whole process group. The raw blob is for the local
+    state file only. Callers publish a reason code, never this text.
+    """
     try:
         proc = subprocess.Popen(
             argv,
@@ -393,18 +628,20 @@ def _run_argv(argv: list[str], root: Path, timeout: int, env: dict | None = None
             env=env,
         )
     except OSError as exc:
-        return 127, f"binary missing: {exc}"
+        raw = f"binary missing: {exc}"
+        return 127, raw, raw
     try:
         out, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
         _kill_group(proc)
-        return 124, "timeout"
+        return 124, "timeout", "timeout"
+    raw = f"{out or ''}\n{err or ''}"
     text = (err or out or "").strip()
     if len(text) > 240:
         text = text[-240:]
     if proc.returncode == 0:
-        return 0, text or "pass"
-    return proc.returncode or 1, text or f"exit {proc.returncode}"
+        return 0, text or "pass", raw
+    return proc.returncode or 1, text or f"exit {proc.returncode}", raw
 
 
 def _failure_class(code: int, detail: str) -> str:
@@ -500,16 +737,22 @@ def _kind(card: dict) -> str:
 
 def _definite_label(detail: str) -> str:
     text = (detail or "").lower()
-    for label in _DEFINITE_LABELS:
-        if label in text:
+    for phrase, label in (
+        ("binary missing", "binary-missing"),
+        ("file missing", "file-missing"),
+        ("wrong version", "wrong-version"),
+        ("mismatch", "mismatch"),
+        ("not json", "not-json"),
+    ):
+        if phrase in text:
             return label
     if "missing" in text:
         return "missing"
     return "definite"
 
 
-def _mass_reason(rows: list[dict], checked_i3: int) -> str | None:
-    """Reason when this run's definite failures are an environment outage."""
+def _mass_reason(rows: list[dict], checked_i3: int) -> tuple[str, str] | None:
+    """(reason code, failure class) when this run is an environment outage."""
     count = len(rows)
     if count == 0:
         return None
@@ -525,7 +768,119 @@ def _mass_reason(rows: list[dict], checked_i3: int) -> str | None:
         klass = sorted(same, key=lambda label: (-classes[label], label))[0]
     else:
         klass = "mixed"
-    return f"mass failure ({count}/{checked_i3}, class {klass}): treated as environment outage"
+    if klass not in FAILURE_CLASSES:
+        klass = "definite"
+    return "flag-outage-mass", klass
+
+
+def _outage_code(code: int, detail: str) -> str:
+    text = (detail or "").lower()
+    if code == 124 or "timeout" in text:
+        return "flag-outage-timeout"
+    if "lock held" in text:
+        return "flag-outage-lock"
+    if "cage check off" in text:
+        return "cage-check-off"
+    if "unreachable" in text or "http " in text:
+        return "flag-outage-unreachable"
+    if "docker-cli" in text or "not running" in text:
+        return "flag-outage-docker" if "docker-cli" in text else "flag-cage-down"
+    if text.startswith("refused:"):
+        return "flag-refused"
+    return "flag-outage-unknown"
+
+
+def _outage_class(code: int, detail: str) -> str:
+    text = (detail or "").lower()
+    if code == 124 or "timeout" in text:
+        return "timeout"
+    if "docker-cli" in text:
+        return "docker-cli"
+    if "not running" in text:
+        return "not-running"
+    if "unreachable" in text or "http " in text:
+        return "unreachable"
+    if "lock held" in text:
+        return "lock-held"
+    if "refused:" in text:
+        return "refused"
+    return "unknown"
+
+
+def _public_receipt(slug: str, week: str, exit_code: int, outcome: str, code: str,
+                    started: str, finished: str) -> dict:
+    """Receipt stored on a card or in the committed report: code and exit only."""
+    return {
+        "slug": slug,
+        "week": week,
+        "exit": exit_code,
+        "outcome": outcome,
+        "code": code,
+        "detail": code,
+        "started": started,
+        "finished": finished,
+    }
+
+
+def _result_row(slug: str, status: str, reason: str, failure_class: str,
+                receipt: dict | None) -> dict:
+    return {
+        "slug": slug,
+        "status": status,
+        "reason": reason,
+        "failure_class": failure_class,
+        "receipt": receipt,
+    }
+
+
+_PRIOR_RESULT_STATUS = frozenset({"working", "flagged", "demoted", "skipped"})
+
+
+def _coerce_prior_result(row: dict) -> dict:
+    """Drop free text copied forward from an older report."""
+    reason = row.get("reason")
+    if reason not in REASON_CODES:
+        reason = "flag-outage-unknown"
+    status = row.get("status") if row.get("status") in _PRIOR_RESULT_STATUS else "flagged"
+    out = {"slug": row.get("slug"), "status": status, "reason": reason}
+    klass = row.get("failure_class")
+    if klass in FAILURE_CLASSES:
+        out["failure_class"] = klass
+    receipt = row.get("receipt")
+    if receipt is None:
+        out["receipt"] = None
+    elif isinstance(receipt, dict):
+        code = receipt.get("code") if receipt.get("code") in REASON_CODES else reason
+        exit_code = receipt.get("exit") if isinstance(receipt.get("exit"), int) else 0
+        outcome = receipt.get("outcome") if receipt.get("outcome") in {"pass", "fail"} else "fail"
+        out["receipt"] = _public_receipt(
+            str(row.get("slug") or ""),
+            str(receipt.get("week") or ""),
+            exit_code,
+            outcome,
+            str(code),
+            str(receipt.get("started") or ""),
+            str(receipt.get("finished") or ""),
+        )
+    return out
+
+
+def _coerce_prior_slug(record: dict) -> dict:
+    kept = {}
+    for key in (
+        "failures", "status", "reason", "failure_class", "checked_week",
+        "last_checked", "last_strike", "demoted_by_recheck",
+    ):
+        if key in record:
+            kept[key] = record[key]
+    if kept.get("reason") not in REASON_CODES:
+        if "reason" in record:
+            kept["reason"] = "flag-outage-unknown"
+        else:
+            kept.pop("reason", None)
+    if kept.get("failure_class") not in FAILURE_CLASSES:
+        kept.pop("failure_class", None)
+    return kept
 
 
 def _summary(results: list[dict], outage: int = 0) -> str:
@@ -605,7 +960,11 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     checks, default_timeout, top_refusal, refused_argv = _load_registry(root)
     lines: list[str] = []
     results: list[dict] = []
-    slug_state = {key: dict(value) for key, value in prior_slugs.items() if isinstance(value, dict)}
+    slug_state = {
+        key: _coerce_prior_slug(value)
+        for key, value in prior_slugs.items()
+        if isinstance(value, dict)
+    }
     cage_slugs = [
         path.stem for path, _card in due
         if row_is_cage(root, path.stem, checks.get(path.stem))
@@ -614,10 +973,11 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     check_off = env_off("PFY_CAGE_CHECK")
     if check_off and cage_slugs:
         cage = "cage check off"
-        lines.append("cage: cage check off")
+        lines.append("cage: cage-check-off")
     elif cage_slugs and not check_off:
         cage = _cage_reason(root, state)
-        lines.append(f"cage: {cage}")
+        cage_code = "ok" if cage == "ok" else "flag-cage-down"
+        lines.append(f"cage: {cage_code}")
         if state is not None:
             try:
                 state.mkdir(parents=True, exist_ok=True)
@@ -638,58 +998,65 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         slug = item["slug"]
         stage = item["stage"]
         failed_marker = item["failed_marker"]
-        receipt = item["receipt"]
         detail = item["detail"]
+        label = item["label"]
         last_strike = _parse_stamp(record.get("last_strike"))
         if (
             force
             and last_strike is not None
             and (current - last_strike).total_seconds() < BACKOFF_S
         ):
-            reason = f"failing (forced, not counted): {detail}"
+            reason = "flag-backoff"
+            receipt = _public_receipt(
+                slug, week, item["exit"], "fail", reason, item["started"], item["finished"],
+            )
             record["status"] = "flagged"
             record["reason"] = reason
+            record["failure_class"] = label
             record["last_checked"] = _stamp(current)
             record["checked_week"] = week
             record["failures"] = int(record.get("failures") or 0)
             record.setdefault("demoted_by_recheck", False)
             _remember(slug_state, slug, record)
-            results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": receipt})
+            results.append(_result_row(slug, "flagged", reason, label, receipt))
             lines.append(f"flag\t{slug}\t{reason}")
             return
         failures = int(record.get("failures") or 0) + 1
-        shown = min(failures, STRIKE_LIMIT)
-        reason = f"failing {shown}/2: {detail}"
+        reason = "demote-2of2" if failures >= STRIKE_LIMIT else "flag-failing-1of2"
+        receipt = _public_receipt(
+            slug, week, item["exit"], "fail", reason, item["started"], item["finished"],
+        )
         record["failures"] = failures
         record["last_strike"] = _stamp(current)
         record["reason"] = reason
+        record["failure_class"] = label
         record["last_checked"] = _stamp(current)
         record["checked_week"] = week
         if failures >= STRIKE_LIMIT and stage == "I3":
             card["integration_stage"] = "I2"
-            card["recheck_failed"] = detail
+            card["recheck_failed"] = reason
             _record(card, root, "I3", "I2", "demote", reason)
             _write_json(path, card)
             record["status"] = "demoted"
             record["demoted_by_recheck"] = True
             _remember(slug_state, slug, record)
-            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
+            results.append(_result_row(slug, "demoted", reason, label, receipt))
             lines.append(f"demote\t{slug}\t{reason}")
             return
         if failures >= STRIKE_LIMIT:
             record["status"] = "demoted"
             record["demoted_by_recheck"] = True
-            if stage == "I2" and failed_marker != detail:
-                card["recheck_failed"] = detail
+            if stage == "I2" and failed_marker != reason:
+                card["recheck_failed"] = reason
                 _write_json(path, card)
             _remember(slug_state, slug, record)
-            results.append({"slug": slug, "status": "demoted", "reason": reason, "receipt": receipt})
+            results.append(_result_row(slug, "demoted", reason, label, receipt))
             lines.append(f"flag\t{slug}\t{reason}")
             return
         record["status"] = "flagged"
         record["demoted_by_recheck"] = False
         _remember(slug_state, slug, record)
-        results.append({"slug": slug, "status": "flagged", "reason": reason, "receipt": receipt})
+        results.append(_result_row(slug, "flagged", reason, label, receipt))
         lines.append(f"flag\t{slug}\t{reason}")
 
     for path, card in due:
@@ -700,92 +1067,93 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         raw = checks.get(slug, "none")
         cage_flag = row_is_cage(root, slug, raw)
 
-        def flag(reason: str, status: str = "flagged", receipt: dict | None = None) -> None:
+        def flag(reason: str, status: str = "flagged", receipt: dict | None = None,
+                 failure_class: str = "unknown", note: str = "") -> None:
+            if note:
+                _spill_raw(state, slug, note)
             record["status"] = status
             record["reason"] = reason
+            record["failure_class"] = failure_class
             record["last_checked"] = _stamp(current)
             record["checked_week"] = week
             record["failures"] = int(record.get("failures") or 0)
             record.setdefault("demoted_by_recheck", False)
             _remember(slug_state, slug, record)
-            results.append({"slug": slug, "status": status, "reason": reason, "receipt": receipt})
+            results.append(_result_row(slug, status, reason, failure_class, receipt))
             if status == "flagged":
                 lines.append(f"flag\t{slug}\t{reason}")
 
         if _lane_busy(state, slug):
             record["status"] = "skipped"
-            record["reason"] = "lane pid alive"
+            record["reason"] = "skipped-live-pid"
+            record["failure_class"] = "none"
             record["checked_week"] = week
             record.setdefault("failures", int(record.get("failures") or 0))
             record.setdefault("demoted_by_recheck", False)
             _remember(slug_state, slug, record)
-            results.append({"slug": slug, "status": "skipped", "reason": "lane pid alive", "receipt": None})
+            results.append(_result_row(slug, "skipped", "skipped-live-pid", "none", None))
             continue
         if top_refusal:
-            flag(top_refusal)
+            code_name = "flag-unknown-key" if "unknown registry key" in top_refusal else "flag-refused"
+            flag(code_name, failure_class="refused", note=top_refusal)
             continue
         unknown = _unknown_entry(raw)
         if unknown:
-            flag(unknown)
+            flag("flag-unknown-key", failure_class="refused", note=unknown)
             continue
         if lock and slug in MODEL_SLUGS:
-            flag("lock held")
+            flag("flag-outage-lock", failure_class="lock-held", note="lock held")
             continue
         if cage_flag and check_off:
-            flag("cage check off")
+            flag("cage-check-off", failure_class="cage-check-off", note="cage check off")
             continue
         if cage_flag and cage and cage not in {"ok", "unchecked"}:
-            flag(f"cage-down: {cage}")
+            flag("flag-cage-down", failure_class="cage-down", note=cage)
             continue
         argv, _cage_bit, timeout, no_probe = _entry(checks, slug)
         if argv is None:
-            flag(no_probe or "no probe: no command registered")
+            flag("flag-no-probe", failure_class="none", note=no_probe or "no probe: no command registered")
             continue
         refusal = refused_argv.get(slug)
         if refusal:
-            flag(refusal)
+            flag("flag-refused", failure_class="refused", note=refusal)
             continue
         started = _stamp(current)
-        code, detail = _run_argv(argv, root, timeout or default_timeout, env)
+        code, detail, raw_out = _run_argv(argv, root, timeout or default_timeout, env)
+        _spill_raw(state, slug, raw_out)
         if stage == "I3":
             checked_i3 += 1
         finished = _stamp(current)
-        receipt = {
-            "slug": slug,
-            "week": week,
-            "command": argv,
-            "exit": code,
-            "outcome": "pass" if code == 0 else "fail",
-            "started": started,
-            "finished": finished,
-            "detail": detail,
-        }
         kind = _failure_class(code, detail)
         if kind == "pass":
             problem = receipt_problem(card, root, slug)
-            reason = "working; no main-run receipt" if problem else (detail or "pass")
+            reason = "ok-no-receipt" if problem else "ok"
+            receipt = _public_receipt(slug, week, code, "pass", reason, started, finished)
             record["failures"] = 0
             record.pop("last_strike", None)
             record["demoted_by_recheck"] = False
             record["status"] = "working"
             record["reason"] = reason
+            record["failure_class"] = "pass"
             record["last_checked"] = _stamp(current)
             record["checked_week"] = week
             _remember(slug_state, slug, record)
             if stage == "I2" and failed_marker:
                 card["integration_stage"] = "I3"
                 card.pop("recheck_failed", None)
-                _record(card, root, stage, "I3", "promote", "recheck passed")
+                _record(card, root, stage, "I3", "promote", "ok")
                 _write_json(path, card)
                 lines.append(f"promote\t{slug}")
             elif failed_marker:
                 card.pop("recheck_failed", None)
                 _write_json(path, card)
-            results.append({"slug": slug, "status": "working", "reason": reason, "receipt": receipt})
+            results.append(_result_row(slug, "working", reason, "pass", receipt))
             lines.append(f"working\t{slug}\t{reason}")
             continue
         if kind != "definite":
-            flag(detail or f"exit {code}", receipt=receipt)
+            reason = _outage_code(code, detail)
+            receipt = _public_receipt(slug, week, code, "fail", reason, started, finished)
+            flag(reason, receipt=receipt, failure_class=_outage_class(code, detail))
             continue
         pending.append({
             "path": path,
@@ -794,29 +1162,34 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
             "slug": slug,
             "stage": stage,
             "failed_marker": failed_marker,
-            "receipt": receipt,
+            "exit": code,
+            "started": started,
+            "finished": finished,
             "detail": detail,
             "label": _definite_label(detail),
         })
     mass = _mass_reason(pending, checked_i3)
     outage_n = 0
     if mass:
+        reason, klass = mass
         outage_n = len(pending)
-        lines.append(f"outage\t{mass}")
+        lines.append(f"outage\t{reason}")
         for item in pending:
             record = item["record"]
             slug = item["slug"]
+            receipt = _public_receipt(
+                slug, week, item["exit"], "fail", reason, item["started"], item["finished"],
+            )
             record["status"] = "flagged"
-            record["reason"] = mass
+            record["reason"] = reason
+            record["failure_class"] = klass
             record["last_checked"] = _stamp(current)
             record["checked_week"] = week
             record["failures"] = int(record.get("failures") or 0)
             record.setdefault("demoted_by_recheck", False)
             _remember(slug_state, slug, record)
-            results.append({
-                "slug": slug, "status": "flagged", "reason": mass, "receipt": item["receipt"],
-            })
-            lines.append(f"flag\t{slug}\t{mass}")
+            results.append(_result_row(slug, "flagged", reason, klass, receipt))
+            lines.append(f"flag\t{slug}\t{reason}")
     else:
         for item in pending:
             _count_strike(item)
@@ -824,7 +1197,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
     if isinstance(prior.get("results"), list):
         for row in prior["results"]:
             if isinstance(row, dict) and isinstance(row.get("slug"), str):
-                by_slug[row["slug"]] = row
+                by_slug[row["slug"]] = _coerce_prior_result(row)
     for row in results:
         by_slug[row["slug"]] = row
     stored = [by_slug[key] for key in sorted(by_slug)]
@@ -836,8 +1209,8 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
                 "slugs": slug_state,
                 "outage": outage_n,
             })
-        except OSError as exc:
-            lines.append(f"flag\tstate\t{exc}")
+        except OSError:
+            lines.append("flag\tstate\tflag-state-write")
     lines.append(_summary(results, outage_n))
     return lines
 
@@ -859,7 +1232,8 @@ def main(argv: list[str] | None = None) -> int:
         for line in recheck(root, state, force):
             print(line)
     except Exception as exc:  # noqa: BLE001 - the loop must see a named failure
-        sys.stderr.write(f"i3 recheck failed: {exc}\n")
+        _spill_raw(state, "recheck", f"{type(exc).__name__}: {exc}")
+        sys.stderr.write("i3 recheck failed: flag-outage-unknown\n")
         return 1
     return 0
 
