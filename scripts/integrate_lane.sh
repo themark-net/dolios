@@ -250,14 +250,14 @@ fi
 run_checked git -C "$ROOT" fetch origin >&2 || park_exit "git fetch failed"
 mkdir -p "$MARK_DIR/wt"
 if [ -e "$WT" ]; then
-  head=$(git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+  head=$(lane_git -C "$WT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
   if [ "$head" != "$BRANCH" ]; then
     park_exit "worktree path exists"
   fi
   if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind integrate --slug "$SLUG" --wt "$WT" > "$MARK_DIR/${SLUG}.allow" 2>&1; then
     park_exit "worktree path exists"
   fi
-elif git -C "$ROOT" rev-parse --verify -q "refs/heads/$BRANCH" >/dev/null 2>&1; then
+elif lane_git -C "$ROOT" rev-parse --verify -q "refs/heads/$BRANCH" >/dev/null 2>&1; then
   run_checked git -C "$ROOT" worktree add "$WT" "$BRANCH" >&2 || park_exit "worktree add failed"
 else
   run_checked git -C "$ROOT" worktree add -b "$BRANCH" "$WT" origin/main >&2 || park_exit "worktree add failed"
