@@ -764,6 +764,27 @@ def _emit(one_line_path: Path | None, line: str) -> None:
     sys.stdout.write(line)
 
 
+def _loop_block(root: Path, slug: str) -> str | None:
+    """Why this slug must not move up through the I1 path. None when it may."""
+    try:
+        reason = exclusion_reason(root, slug)
+    except QueueError as exc:
+        return f"exclusions unreadable: {exc}"
+    if reason:
+        return reason
+    fit = root / "eval" / "catalog-fit" / f"{slug}.json"
+    if not fit.is_file():
+        return None
+    from scripts.catalog_fit_triage import FitError, blocks_launch, load_stored
+    try:
+        record = load_stored(fit, slug)
+    except FitError as exc:
+        return str(exc)
+    if blocks_launch(record):
+        return f"catalog-fit {record.get('verdict')}"
+    return None
+
+
 def apply_verdict(
     card_path: Path,
     verdict_path: Path,
@@ -798,6 +819,15 @@ def apply_verdict(
             raise Refuse(f"excluded: {slug}")
         allowed, _evidence, _tier, reason = decide_ceiling(name, card, verdict, root, slug)
         raise Refuse(f"above-ceiling: proposed {proposed} is above allowed {allowed} ({reason})")
+
+    blocked = _loop_block(root, slug)
+    moving_up = proposed in RANK and (
+        old_stage is None or RANK[proposed] > RANK.get(old_stage, -1)
+    )
+    if blocked and moving_up:
+        if failed:
+            _refuse()
+        raise Refuse(f"excluded: {slug} {blocked}")
 
     if failed:
         if any(rid == "R-not-excluded" for rid, _d in failed):

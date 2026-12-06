@@ -1,6 +1,9 @@
+import contextlib
 import importlib.util
+import io
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -188,6 +191,7 @@ class TypedEvidenceTest(unittest.TestCase):
             self.assertEqual(mod._retype_one("scripts/escape.py", repo), "scripts/escape.py")
             self.assertEqual(mod._retype_one("scripts/missing.py", repo), "scripts/missing.py")
 
+
 class BadReceiptTest(unittest.TestCase):
     def test_bad_receipt_item_is_not_replaced_by_the_on_disk_file(self):
         mod = load_mod()
@@ -214,3 +218,74 @@ class BadReceiptTest(unittest.TestCase):
             self.assertIsNone(linked)
             self.assertNotIn("receipt:eval/integrate/tool/receipt.json", updated["evidence"])
             self.assertNotEqual(note, "linked")
+
+
+class ExcludedClampTest(unittest.TestCase):
+    def _verdict(self, path: Path, stage: str) -> None:
+        path.write_text(json.dumps({
+            "metric": "probe_score",
+            "threshold": 1,
+            "value_gate": "pass",
+            "modularity_gate": "pass",
+            "proposed_stage": stage,
+        }), encoding="utf-8")
+
+    def _card(self, repo: Path, slug: str) -> Path:
+        path = repo / "data" / "stages" / f"{slug}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "name": slug,
+            "integration_stage": "I0",
+            "intent": "awareness",
+            "uses": "format local notes",
+            "features": ["lists files"],
+            "non_goals": ["no install"],
+            "potential": "low",
+            "evidence": ["entry:sources/entries/note.md"],
+        }), encoding="utf-8")
+        return path
+
+    def test_catalog_fit_awareness_does_not_clamp_or_promote(self):
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = td / "repo"
+            (repo / "data").mkdir(parents=True)
+            shutil.copy2(ROOT / "data" / "promotion-rules.json", repo / "data" / "promotion-rules.json")
+            fit = repo / "eval" / "catalog-fit"
+            fit.mkdir(parents=True)
+            shutil.copy2(ROOT / "eval" / "catalog-fit" / "goat.json", fit / "goat.json")
+            card = self._card(repo, "goat")
+            verdict = td / "verdict.json"
+            self._verdict(verdict, "I3")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                with self.assertRaises(mod.Refuse):
+                    mod.apply_verdict(card, verdict, None, repo)
+            self.assertNotIn("clamped", buf.getvalue())
+            self.assertEqual(json.loads(card.read_text())["integration_stage"], "I0")
+            self._verdict(verdict, "I1")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                with self.assertRaises(mod.Refuse):
+                    mod.apply_verdict(card, verdict, None, repo)
+            self.assertNotIn("clamped", buf.getvalue())
+            self.assertNotIn("PROMOTE", buf.getvalue())
+            self.assertEqual(json.loads(card.read_text())["integration_stage"], "I0")
+
+    def test_a_normal_card_still_clamps_when_it_is_not_excluded(self):
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = td / "repo"
+            (repo / "data").mkdir(parents=True)
+            shutil.copy2(ROOT / "data" / "promotion-rules.json", repo / "data" / "promotion-rules.json")
+            card = self._card(repo, "plain")
+            verdict = td / "verdict.json"
+            self._verdict(verdict, "I3")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = mod.apply_verdict(card, verdict, None, repo)
+            self.assertEqual(code, 0)
+            self.assertIn("clamped", buf.getvalue())
+            self.assertEqual(json.loads(card.read_text())["integration_stage"], "I1")
