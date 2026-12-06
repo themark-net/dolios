@@ -20,9 +20,9 @@ The catalog loop can launch a legacy I1 as a fresh eval lane, clamp a verdict on
 
 6. **Dirty worktree after grok.** Before parking, both drivers call `lane_path_guard.py --commit-allowlist`. Expected paths (`eval/evals/<slug>/**`, `eval/integrate/<slug>/**`, `data/stages/<slug>.json`, the smoke example globs) are committed as `lane: commit verdict artifacts`. `tmp/` scratch is ignored. Any other dirt, including `scripts/` and `pfylib/`, parks `dirty worktree after grok` and commits nothing. `catalog_park_retry.py` treats `dirty worktree after grok`, `worktree path exists`, and `branch-exists` as retryable when the leftover is allowlist-clean: it commits that dirt, removes the worktree, and keeps the branch. Unexpected dirt stays `not-retryable`. `PFY_MAIN_GREEN` still short-circuits the GitHub check.
 
-7. **Weekly I3 recheck.** `scripts/catalog_i3_recheck.py` reads `data/i3-health-checks.json` (every current I3 slug, command or `none`, timeout, `cage` flag). The tick runs it inside the online block. The week id is America/Los_Angeles `%G-W%V` stored in `data/i3-recheck.json`. A second run the same week prints `skipped week` unless `--force` or `PFY_I3_RECHECK_FORCE=1`. A real check failure sets `recheck_failed` and demotes I3 to I2 (ledger result `demote`, rule `i3-recheck`). A later pass re-promotes only that marker. `none` plus a missing main-run receipt is flagged `receipt missing` and the stage stays I3. The report receipt is not a main-run receipt and is never written to `eval/integrate/<slug>/receipt.json`. A live `.pid` skips the slug. Cage-down flags the row (`flag <slug> cage-down: ...`) and does not demote. `ops/systemd/catalog-i3-recheck.service` and `.timer` are documentation. They are not installed. The loop tick owns the schedule and uses the existing fetch/rebase on commit.
+7. **Weekly I3 recheck.** On by default (`PFY_I3_RECHECK=0` opts out). `scripts/catalog_i3_recheck.py` reads `data/i3-health-checks.json`. The week id is America/Los_Angeles `%G-W%V` in `data/i3-recheck.json`. The same week prints exactly `skipped week` unless a card is I2 with `recheck_failed`, or `--force` / `PFY_I3_RECHECK_FORCE=1`. A real probe failure sets `recheck_failed` and demotes I3 to I2. A later pass re-promotes only that marker, including on the next tick of the same week. Each checked I3 card prints `working`, `flag`, or `demote`, then the slug and the reason, and the run ends with `summary`. Report status is `working`, `flagged`, `demoted`, or `skipped`. A row with no command stays I3 and is flagged `no probe: ...` (skill-up is the only one). A passing probe with no main-run receipt is `working` and the reason is `working; no main-run receipt`. The report is not a main-run receipt. A live `.pid` skips the slug. Cage-down flags and does not demote. The tick stores the counts and lines on `loop.latest.json` as `i3_recheck`. `ops/systemd/catalog-i3-recheck.service` and `.timer` are deprecated and not installed. The tick owns the schedule.
 
-8. **Cage health.** `scripts/cage_health.py` uses `PFY_DOCKER_BIN` or `docker`. It reports `agent-cage-agent not running`, `agent-cage-mcp-host not running`, `agent-cage-proxy not running`, `agent-cage-proxy has no agent-cage_external network`, and `agent-cage-proxy upstream unreachable` (stdout contains `Network is unreachable` or `502`). The loop calls it only when `PFY_DOCKER_BIN` is set or `PFY_CAGE_CHECK=1`. A cage-dependent slug (registry `cage: true`, via `--cage-slug`) is skipped with `cage-down:<why>` and a needs-mark row of kind `cage-down`. The next needs-mark rewrite drops that row. No sticky `.parked` file. `PFY_CAGE_AUTO_RECOVER=1` (default off) runs `docker start` on a stopped agent or mcp-host and inspects again. Proxy network loss is detect-only. Ordinary eval and integrate lanes still use rootless podman through `lane_cage.py` and are not parked because docker is down. `restart: unless-stopped` is set on `agent` and `mcp-host` in `harness/agent-cage/overlays/grok/docker-compose.override.yaml` and `harness/agent-cage/overlays/local-ollama/docker-compose.local-ollama.yaml`.
+8. **Cage health.** On by default (`PFY_CAGE_CHECK=0` opts out). Offline ticks do not call docker. `scripts/cage_health.py` uses `PFY_DOCKER_BIN` or `docker`. It reports `docker-cli error`, `agent-cage-agent not running`, `agent-cage-mcp-host not running`, `agent-cage-proxy not running`, `agent-cage-proxy has no agent-cage_external network`, and `agent-cage-proxy upstream unreachable` (stdout contains `Network is unreachable` or `502`). A missing docker CLI only parks registry `cage: true` slugs (`cage-down:<why>`, needs-mark kind `cage-down`, no sticky `.parked` file). Auto-recover is on when the tick passes `$STATE` (`PFY_CAGE_AUTO_RECOVER=0` opts out). It runs `docker start` only for `agent-cage-agent` and `agent-cage-mcp-host`, once per 6 hours, stamp `$STATE/cage-auto-recover.stamp`. The proxy, dns, and every other container are never started. Proxy network loss is detect-only and the reason includes `docker network connect agent-cage_external agent-cage-proxy`. Ordinary eval and integrate lanes still use rootless podman through `lane_cage.py`. `restart: unless-stopped` is set on `agent` and `mcp-host` in `harness/agent-cage/overlays/grok/docker-compose.override.yaml` and `harness/agent-cage/overlays/local-ollama/docker-compose.local-ollama.yaml`.
 
 9. **commit_generated.** `path_allowed` gained `data/i3-recheck.json` only. Stage cards were already allowed.
 
@@ -50,7 +50,7 @@ uv run --offline --no-project --with pytest python -m pytest -q \
 
 `uv.lock` from that command is not part of the change. Delete it if a run creates it.
 
-`tests/test_catalog_i1_path.py` covers: legacy evq launch and the distinct skip reasons; integrate slot reserve under a trial backlog and under a daily cap of 19; arize-shape refuse, clamp to I2, then integrate lane to I3 with a stub receipt; I3 still refused without a receipt; allowlisted dirt committed and unexpected dirt parked and not retried; park-retry on the two dirt shapes and on `worktree path exists`; recheck demote, re-promote, missing-receipt flag, and cage-down flag; fake docker agent-down, auto-recover, and proxy without `agent-cage_external`.
+`tests/test_catalog_i1_path.py` covers: legacy evq launch and the distinct skip reasons; integrate slot reserve under a trial backlog and under a daily cap of 19; arize-shape refuse, clamp to I2, then integrate lane to I3 with a stub receipt; the tick itself re-applying that refused verdict and launching the lane on the next tick; I3 still refused without a receipt; allowlisted dirt committed and unexpected dirt parked and not retried; park-retry on the two dirt shapes and on `worktree path exists`; recheck demote, same-week re-promote, `no probe` flag, `working; no main-run receipt`, and cage-down flag; a demote committed through `commit_generated` and promoted on the next tick; fake docker allowlist, 6 hour stamp, opt-out, and proxy without `agent-cage_external`.
 
 ## Known cause
 
@@ -58,20 +58,44 @@ A docker daemon restart left containers whose restart policy was `no` stopped, i
 
 ## Follow-ups
 
-- Reattach the proxy to `agent-cage_external` with a compose change outside this repo. This tree only detects the loss.
+- Reattach the proxy to `agent-cage_external` with a compose change outside this repo. This tree only detects the loss. Until that lands, the tick may `docker start` a stopped `agent-cage-mcp-host` at most once per 6 hours. It does not start the proxy.
 - The `mcp-host` restart key merges into the base service. Compose-up fails if that base service is absent.
-- Set `PFY_CAGE_CHECK=1` on the operator tick that should inspect docker. Leave `PFY_CAGE_AUTO_RECOVER` unset until a stopped agent or mcp-host should be started.
-- A live tick with the cage up will run the registry commands, including `make smoke-repowise` (in-cage pip, 30s timeout), `make smoke-codebase-memory`, `make smoke-litellm-ollama`, `make smoke-write-guard`, `bootstrap/grok-cli/scripts/verify_skills.py`, and the hiroute `routing list` check. A missing hiroute binary prints `hiroute binary missing` and demotes. Do not enable `ops/systemd/catalog-i3-recheck.timer`.
+- A live tick with the cage up runs the registry commands, including `make smoke-repowise` (in-cage pip, 30s timeout), `make smoke-codebase-memory`, `make smoke-litellm-ollama`, `make smoke-write-guard`, `bootstrap/grok-cli/scripts/verify_skills.py`, the hiroute `routing list` check, and `python3 scripts/i3_probes.py <slug>` for the host probes. A missing binary or a dead service demotes. skill-up stays `no probe`. Do not enable the deprecated `ops/systemd/catalog-i3-recheck.timer`.
 - `docs/ops/INTEGRATE.md` still says the integrate process does not demote. Demotion is the recheck driver, a separate command.
 
-## Enable at land (not applied yet)
+## Enabled at land
 
-- `PFY_CAGE_CHECK=1` for the live loop. `ops/systemd/catalog-loop.service` loads `EnvironmentFile=-%h/.config/pfy/loop.env` (line 16). Add this line to that file: `PFY_CAGE_CHECK=1`.
-- The `catalog-i3-recheck` timer is not needed. The loop tick runs `scripts/catalog_i3_recheck.py` on every online tick. The script skips when `data/i3-recheck.json` already names this America/Los_Angeles week. `PFY_I3_RECHECK_FORCE=1` runs it again the same week.
-- `PFY_CAGE_AUTO_RECOVER` stays unset.
+On by default in the tick. No `~/.config/pfy/loop.env` edit is required. `ops/systemd/catalog-loop.service` still loads that file when it exists.
+
+- Weekly I3 recheck. Opt out with `PFY_I3_RECHECK=0`. The same America/Los_Angeles week still skips, except an I2 card with `recheck_failed`.
+- Cage check. Opt out with `PFY_CAGE_CHECK=0`. A missing docker CLI reports `docker-cli error` and only parks `cage: true` slugs.
+- Auto-recover. Opt out with `PFY_CAGE_AUTO_RECOVER=0`. `docker start` runs only for `agent-cage-agent` and `agent-cage-mcp-host`, at most once per 6 hours (`$STATE/cage-auto-recover.stamp`). The proxy is never started. Its lost network stays detect-only, and the reason includes `docker network connect agent-cage_external agent-cage-proxy`.
+
+`ops/systemd/catalog-i3-recheck.service` and `.timer` are deprecated. The tick owns the week stamp, so the timer is unnecessary. Leave them uninstalled.
+
+Optional opt-out block. Leave these commented to keep the defaults:
+
+```
+# PFY_CAGE_CHECK=0
+# PFY_I3_RECHECK=0
+# PFY_CAGE_AUTO_RECOVER=0
+```
+
+## Post-land proof plan (arize-phoenix)
+
+The hourly user timer `catalog-loop.timer` fetches origin and runs the tick on origin/main (or `PFY_LOOP_REF` when that pin is already on origin/main). The worktree is `${PFY_LOOP_WT:-$HOME/.cache/pfy/tmp/loop/wt}` when the service starts from `$HOME`. Status is `$PFY_LOOP_STATE/loop.latest.json` (default `$HOME/.cache/pfy/tmp/loop/loop.latest.json`) and `pipelines/catalog/loop.latest.json` in that worktree.
+
+1. Confirm the land commit is what the loop will run: `git -C "$PFY_LOOP_REPO" fetch origin && git -C "$PFY_LOOP_REPO" rev-parse origin/main`. Expected: the pinned SHA.
+2. Wait for the next hourly tick, or run one: `systemctl --user start catalog-loop.service`.
+3. Read the tick: `python3 -c 'import json; d=json.load(open("/path/to/loop.latest.json")); print(d["status"]); print("applied", d["applied"]); print("launched", d["launched"]); print("skip", d["skip_reasons"]); print("retry", d.get("rule_retry")); print("i3", d["i3_recheck"])'`. There is no `clamped` array. A clamp is `rule_retry` containing `promote arize-phoenix` while the card's `integration_stage` is `I2` and the verdict still proposes I3.
+4. Expected within that tick: `data/stages/arize-phoenix.json` moves I1 to I2 and `applied` contains `arize-phoenix`. `hold arize-phoenix main-not-green` means eval-structural has not passed on that SHA, so the retry waits.
+5. The launch reads the card again after the clamp. With a free running slot, this same tick's `launched` contains `arize-phoenix` (unit `pfy-lane-integrate-arize-phoenix`). One running slot and one daily slot stay reserved for that integrate lane. If `started_today` is already 20, `launched` stays empty and the next tick with a free slot launches it.
+6. The lane commits I3, `receipt:eval/integrate/arize-phoenix/receipt.json`, and writes `LANDED_arize-phoenix` under `$PFY_LOOP_STATE/integrate/` and `tmp/integrate/` in the worktree. `pipelines/catalog/counts.latest.json` (or `dashboard.latest.md`) shows arize-phoenix at I3. `i3_recheck` on the weekly run has `working`, `flagged`, `demoted`, `total`, and one line per I3 card.
+
+Rollback: put `PFY_I3_RECHECK=0` and `PFY_CAGE_CHECK=0` in `~/.config/pfy/loop.env`, and `git revert` the land commit. A recheck demote is undone by a later tick whose probe passes. It does not need a hand edit of the card.
 
 ## Limits
 
-- Cage-down does not demote an I3 card. A real check failure does.
-- Grandfathered I3 cards whose registry command is `none` stay I3 and are flagged `receipt missing`. No main-run receipt is invented.
+- Cage-down does not demote an I3 card. A real probe failure does.
+- skill-up has no host probe. It stays I3 and is flagged `no probe: catch-up report and entry only, no host binary or service`. No main-run receipt is invented.
 - The recheck report is the week stamp. A tick with `PFY_LOOP_NO_PUSH=1` rewrites it in a fresh worktree and does not push it.
