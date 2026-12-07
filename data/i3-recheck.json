@@ -9,21 +9,17 @@
       "status": "flagged"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "bumblebee"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "bumblebee",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "bumblebee",
       "status": "working"
@@ -35,60 +31,49 @@
       "status": "flagged"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "destructive-command-guard"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "destructive-command-guard",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "destructive-command-guard",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok-no-receipt",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "bootstrap/grok-cli/scripts/verify_skills.py"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok-no-receipt",
+        "detail": "ok-no-receipt",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "grok-cli-bootstrap",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "grok-cli-bootstrap",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "headson"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "headson",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "headson",
       "status": "working"
@@ -97,11 +82,6 @@
       "reason": "flag-outage-unknown",
       "receipt": {
         "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "hiroute"
-        ],
         "detail": "flag-outage-unknown",
         "exit": 6,
         "finished": "2026-12-06T03:02:00-0800",
@@ -120,101 +100,81 @@
       "status": "flagged"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "llama-cpp-ngram-mod"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "llama-cpp-ngram-mod",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "llama-cpp-ngram-mod",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "neatroots"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "neatroots",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "neatroots",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "ollama"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "ollama",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "ollama",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "opencode-mem"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "opencode-mem",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "opencode-mem",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok-no-receipt",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "project-process-bootstrap"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok-no-receipt",
+        "detail": "ok-no-receipt",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "project-process-bootstrap",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "project-process-bootstrap",
       "status": "working"
@@ -226,21 +186,17 @@
       "status": "flagged"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "sandlock"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "sandlock",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "sandlock",
       "status": "working"
@@ -252,61 +208,49 @@
       "status": "flagged"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok-no-receipt",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "skillspector"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok-no-receipt",
+        "detail": "ok-no-receipt",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "skillspector",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "skillspector",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "sponsio"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "sponsio",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "sponsio",
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "pass",
+      "reason": "ok",
       "receipt": {
-        "code": "flag-outage-unknown",
-        "command": [
-          "python3",
-          "scripts/i3_probes.py",
-          "taste-skill"
-        ],
-        "detail": "flag-outage-unknown",
+        "code": "ok",
+        "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T00:00:50-0800",
         "outcome": "pass",
         "slug": "taste-skill",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T00:00:50-0800",
+        "week": "2026-W50"
       },
       "slug": "taste-skill",
       "status": "working"
@@ -328,11 +272,12 @@
       "status": "flagged"
     },
     "bumblebee": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "codebase-memory-mcp": {
@@ -344,27 +289,30 @@
       "status": "flagged"
     },
     "destructive-command-guard": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "grok-cli-bootstrap": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok-no-receipt",
       "status": "working"
     },
     "headson": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "hiroute": {
@@ -384,43 +332,48 @@
       "status": "flagged"
     },
     "llama-cpp-ngram-mod": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "neatroots": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "ollama": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "opencode-mem": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "project-process-bootstrap": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok-no-receipt",
       "status": "working"
     },
     "repowise": {
@@ -432,11 +385,12 @@
       "status": "flagged"
     },
     "sandlock": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "skill-up": {
@@ -448,27 +402,30 @@
       "status": "flagged"
     },
     "skillspector": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok-no-receipt",
       "status": "working"
     },
     "sponsio": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "taste-skill": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T00:00:50-0800",
+      "reason": "ok",
       "status": "working"
     },
     "write-guard-mcp": {
@@ -480,5 +437,5 @@
       "status": "flagged"
     }
   },
-  "week": "2026-W49"
+  "week": "2026-W50"
 }
