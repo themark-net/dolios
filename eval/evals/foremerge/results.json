@@ -40,6 +40,12 @@
     "clean_quiet_den": 6,
     "short_path_advisory_num": 2,
     "short_path_advisory_den": 2,
+    "note_not_high_num": 2,
+    "note_not_high_den": 2,
+    "note_names": [
+      "omitted-op",
+      "kind-mismatch"
+    ],
     "check_ms_min": 5.47,
     "check_ms_median": 6.2,
     "check_ms_max": 7.85,
@@ -69,6 +75,13 @@
     "split_legs_met": 0
   },
   "split_legs_met": 0,
+  "note_cases": {
+    "names": [
+      "omitted-op",
+      "kind-mismatch"
+    ],
+    "not_high": "2/2"
+  },
   "worktree_recorded": {
     "ok": true,
     "blocking": true,
