@@ -96,10 +96,26 @@ def _lane_editable(slug: str):
     return lambda rel: any(guard._match(rel, g) for g in globs) or guard._smoke_ok(rel, slug)
 
 
-def check_tree(git_root: Path, sha: str, pre_main: str | None, slug: str) -> str | None:
-    """The tree a main check runs on: the landed SHA's tree, with every
-    lane-editable path replaced by PRE_MAIN's copy (lane-added ones dropped).
-    Built in a throwaway index; nothing in the worktree changes."""
+def _any_editable():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import lane_path_guard as guard
+    finally:
+        sys.path.pop(0)
+    return guard.lane_editable_any
+
+
+def check_tree(git_root: Path, sha: str, pre_main: str | None, slug: str,
+               exclude_editable: bool = False) -> str | None:
+    """The tree a main check runs on, built in a throwaway index (nothing in
+    the worktree changes).
+
+    exclude_editable (registry checks, lane and tick recheck alike): the
+    landed tree minus every path any lane kind may write for any slug
+    (lane_path_guard.lane_editable_any). No lane content can reach a pinned
+    check, whatever base it runs at.
+    Otherwise (run-on-main): the landed tree with this slug's lane-editable
+    paths replaced by PRE_MAIN's copy (lane-added ones dropped)."""
     with tempfile.TemporaryDirectory(prefix="pfy-mc-index-") as tmp:
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, "index"))
 
@@ -109,7 +125,17 @@ def check_tree(git_root: Path, sha: str, pre_main: str | None, slug: str) -> str
 
         if g("read-tree", f"{sha}^{{tree}}").returncode != 0:
             return None
-        if pre_main:
+        if exclude_editable:
+            any_editable = _any_editable()
+            listed = g("ls-files", "-z")
+            if listed.returncode != 0:
+                return None
+            drop = [p for p in listed.stdout.split(b"\0")
+                    if p and any_editable(p.decode("utf-8", "surrogateescape"))]
+            if drop and g("update-index", "-z", "--force-remove", "--stdin",
+                          data=b"\0".join(drop) + b"\0").returncode != 0:
+                return None
+        elif pre_main:
             editable = _lane_editable(slug)
             listed = g("ls-files", "-z")
             if listed.returncode != 0:
@@ -513,7 +539,7 @@ def main(argv: list[str] | None = None) -> int:
         drop_receipt(receipt)
         sys.stderr.write("main-check-failed: bad-pre-main\n")
         return 1
-    tree = check_tree(root, head, args.pre_main, slug)
+    tree = check_tree(root, head, args.pre_main, slug, exclude_editable=not args.print_tree)
     if tree is None:
         drop_receipt(receipt)
         sys.stderr.write("main-check-failed: check-tree-failed\n")

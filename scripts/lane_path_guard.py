@@ -93,6 +93,18 @@ def allow_globs(kind: str, slug: str) -> list[str]:
     raise ValueError(kind)
 
 
+# Any path some lane kind may write for some slug: the union of allow_globs
+# over every kind and slug. Registry main checks never see these paths.
+_ANY_EDITABLE = re.compile(
+    r"(eval/evals/[^/]+/.+|eval/integrate/[^/]+/.+|data/stages/[^/]+\.json"
+    r"|examples/x-intake-local/smoke_[^/]+\.py|data/supersede-watchlist\.json)")
+
+
+def lane_editable_any(rel: str) -> bool:
+    """True when any lane kind could change REL for some slug."""
+    return _ANY_EDITABLE.fullmatch(rel) is not None
+
+
 def _match(rel: str, pattern: str) -> bool:
     if pattern.endswith("/**"):
         return rel.startswith(pattern[:-2])

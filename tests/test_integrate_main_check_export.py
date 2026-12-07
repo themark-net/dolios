@@ -343,8 +343,9 @@ class ExportUnitTest(unittest.TestCase):
             if (ROOT / ".git").exists(): bad.append("git")
             if (ROOT / "untracked.txt").exists(): bad.append("untracked")
             if (ROOT / "shapelib" / "__pycache__").exists(): bad.append("pycache")
-            if (ROOT / "eval/integrate/{SLUG}/fixture.txt").read_text() != "main\\n": bad.append("lane-fixture")
-            if (ROOT / "eval/integrate/{SLUG}/added.txt").exists(): bad.append("lane-added")
+            # Registry checks see no lane-editable path at all (hardening-2).
+            if (ROOT / "eval/integrate/{SLUG}").exists(): bad.append("lane-dir")
+            if (ROOT / "data/stages").exists(): bad.append("stage-cards")
             if (ROOT / "landed.txt").read_text() != "landed\\n": bad.append("not-landed-tree")
             print(json.dumps({{"outcome": "pass" if not bad else ",".join(bad)}}))
         """)
