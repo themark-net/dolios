@@ -12,8 +12,8 @@ Cards: 178. I2+: 24.
 |-------|------:|
 | I0 | 85 |
 | I1 | 69 |
-| I2 | 4 |
-| I3 | 20 |
+| I2 | 3 |
+| I3 | 21 |
 
 ## Intent counts
 
@@ -87,7 +87,7 @@ Cards: 178. I2+: 24.
 | anti-slop | I0 | awareness |
 | Antigravity-Manager | I1 | skip_install |
 | Argus | I0 | awareness |
-| Arize Phoenix | I2 | (missing) |
+| Arize Phoenix | I3 | (missing) |
 | asm (agent-skill-manager) | I1 | evq1107_probe |
 | assay | I1 | staged_evaluation |
 | Atomic Task Graph (ATG) | I2 | submodule_later |

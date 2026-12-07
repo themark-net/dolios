@@ -9,6 +9,13 @@
       "status": "flagged"
     },
     {
+      "failure_class": "none",
+      "reason": "flag-no-probe",
+      "receipt": null,
+      "slug": "arize-phoenix",
+      "status": "flagged"
+    },
+    {
       "failure_class": "pass",
       "reason": "ok",
       "receipt": {
@@ -269,6 +276,15 @@
       "failures": 0,
       "last_checked": "2026-12-06T03:02:00-0800",
       "reason": "flag-outage-unknown",
+      "status": "flagged"
+    },
+    "arize-phoenix": {
+      "checked_week": "2026-W50",
+      "demoted_by_recheck": false,
+      "failure_class": "none",
+      "failures": 0,
+      "last_checked": "2026-12-07T01:01:30-0800",
+      "reason": "flag-no-probe",
       "status": "flagged"
     },
     "bumblebee": {
