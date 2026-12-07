@@ -209,7 +209,6 @@ def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap
                 if cls not in ("clean", "ignored"):
                     out.append(f"hold {kind} {slug} dirty-worktree")
                     continue
-                force = []
                 if cls == "ignored":
                     root = (wt_roots or {}).get(kind, base / "wt")
                     if not stale_wt_archive.safe_lane_wt(repo, root, kind, slug, wt):
@@ -221,8 +220,9 @@ def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap
                         out.append(f"hold {kind} {slug} archive-failed")
                         continue
                     out.append(f"archive {kind} {slug} {dest.name} files={nfiles}")
-                    force = ["--force"]
-                rm = git(repo, "worktree", "remove", *force, str(wt))
+                # No --force: git re-checks tracked and unignored dirt at
+                # removal time (ignored files do not block it).
+                rm = git(repo, "worktree", "remove", str(wt))
                 if rm.returncode != 0:
                     out.append(f"hold {kind} {slug} worktree-remove-failed")
                     continue
