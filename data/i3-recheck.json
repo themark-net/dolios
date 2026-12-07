@@ -3,7 +3,8 @@
   "outage_runs": 0,
   "results": [
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "cage-down",
+      "reason": "flag-cage-down",
       "receipt": null,
       "slug": "agent-cage-pnnl",
       "status": "flagged"
@@ -32,7 +33,8 @@
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "cage-down",
+      "reason": "flag-cage-down",
       "receipt": null,
       "slug": "codebase-memory-mcp",
       "status": "flagged"
@@ -86,22 +88,24 @@
       "status": "working"
     },
     {
+      "failure_class": "unknown",
       "reason": "flag-outage-unknown",
       "receipt": {
         "code": "flag-outage-unknown",
         "detail": "flag-outage-unknown",
         "exit": 6,
-        "finished": "2026-12-06T03:02:00-0800",
+        "finished": "2026-12-07T04:02:00-0800",
         "outcome": "fail",
         "slug": "hiroute",
-        "started": "2026-12-06T03:02:00-0800",
-        "week": "2026-W49"
+        "started": "2026-12-07T04:02:00-0800",
+        "week": "2026-W50"
       },
       "slug": "hiroute",
       "status": "flagged"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "cage-down",
+      "reason": "flag-cage-down",
       "receipt": null,
       "slug": "litellm",
       "status": "flagged"
@@ -187,7 +191,8 @@
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "cage-down",
+      "reason": "flag-cage-down",
       "receipt": null,
       "slug": "repowise",
       "status": "flagged"
@@ -209,7 +214,8 @@
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "none",
+      "reason": "flag-no-probe",
       "receipt": null,
       "slug": "skill-up",
       "status": "flagged"
@@ -263,7 +269,8 @@
       "status": "working"
     },
     {
-      "reason": "flag-outage-unknown",
+      "failure_class": "cage-down",
+      "reason": "flag-cage-down",
       "receipt": null,
       "slug": "write-guard-mcp",
       "status": "flagged"
@@ -271,11 +278,12 @@
   ],
   "slugs": {
     "agent-cage-pnnl": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T04:02:00-0800",
+      "reason": "flag-cage-down",
       "status": "flagged"
     },
     "arize-phoenix": {
@@ -297,11 +305,12 @@
       "status": "working"
     },
     "codebase-memory-mcp": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T04:02:00-0800",
+      "reason": "flag-cage-down",
       "status": "flagged"
     },
     "destructive-command-guard": {
@@ -332,19 +341,21 @@
       "status": "working"
     },
     "hiroute": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "unknown",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
+      "last_checked": "2026-12-07T04:02:00-0800",
       "reason": "flag-outage-unknown",
       "status": "flagged"
     },
     "litellm": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T04:02:00-0800",
+      "reason": "flag-cage-down",
       "status": "flagged"
     },
     "llama-cpp-ngram-mod": {
@@ -393,11 +404,12 @@
       "status": "working"
     },
     "repowise": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T04:02:00-0800",
+      "reason": "flag-cage-down",
       "status": "flagged"
     },
     "sandlock": {
@@ -410,11 +422,12 @@
       "status": "working"
     },
     "skill-up": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T04:02:00-0800",
+      "reason": "flag-no-probe",
       "status": "flagged"
     },
     "skillspector": {
@@ -445,11 +458,12 @@
       "status": "working"
     },
     "write-guard-mcp": {
-      "checked_week": "2026-W49",
+      "checked_week": "2026-W50",
       "demoted_by_recheck": false,
+      "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-06T03:02:00-0800",
-      "reason": "flag-outage-unknown",
+      "last_checked": "2026-12-07T04:02:00-0800",
+      "reason": "flag-cage-down",
       "status": "flagged"
     }
   },
