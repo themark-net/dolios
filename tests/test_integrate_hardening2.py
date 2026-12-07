@@ -195,5 +195,42 @@ class ReceiptLinkTest(unittest.TestCase):
             self.assertEqual(target.read_text(), body)
 
 
+class LandedRefuseOnceTest(unittest.TestCase):
+    """T6: the tick's LANDED loop (extracted verbatim) with a refusing
+    apply_verdict: refused once per receipt+verdict bytes, then held; a new
+    receipt is judged again."""
+
+    def _loop(self, td: Path, state: Path, calls: Path) -> None:
+        text = (REPO / "scripts" / "catalog_loop.sh").read_text()
+        start = text.index('for base in "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT"; do')
+        loop = text[start: text.index("\ndone\n", start) + 6]
+        script = (f"set -u\nshopt -s nullglob\nSTATE={state}\nINTEGRATE_ROOT={td / 'none1'}\n"
+                  f"INTEGRATE2_ROOT={td / 'none2'}\napply_refused=()\n"
+                  f"apply_verdict() {{ printf '%s\\n' \"$1\" >> {calls}; apply_refused+=(\"$1\"); }}\n" + loop)
+        subprocess.run(["bash", "-c", script], cwd=td, check=True, timeout=60)
+
+    def test_an_i4_verdict_on_an_old_i3_card_is_refused_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            (td / "scripts").symlink_to(REPO / "scripts")
+            state = td / "state"
+            (state / "integrate").mkdir(parents=True)
+            calls = td / "calls"
+            d = td / "eval" / "integrate" / "old-i3"
+            d.mkdir(parents=True)
+            (d / "receipt.json").write_text('{"main_sha": "a"}')
+            (d / "VERDICT.json").write_text(json.dumps({"proposed_stage": "I4"}))
+            (td / "data" / "stages").mkdir(parents=True)
+            (td / "data" / "stages" / "old-i3.json").write_text(json.dumps({"integration_stage": "I3"}))
+            (state / "integrate" / "LANDED_old-i3").write_text("sha\n")
+            for _ in range(3):
+                self._loop(td, state, calls)
+            self.assertEqual(calls.read_text().split(), ["old-i3"], "refused more than once")
+            self.assertTrue((state / "integrate" / "old-i3.landed-refused").is_file(), "the refusal was not recorded")
+            (d / "receipt.json").write_text('{"main_sha": "b", "land_nonce": "ab"}')
+            self._loop(td, state, calls)
+            self.assertEqual(calls.read_text().split(), ["old-i3", "old-i3"], "a new receipt was not judged")
+
+
 if __name__ == "__main__":
     unittest.main()

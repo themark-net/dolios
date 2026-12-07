@@ -447,6 +447,7 @@ class CompatSkipOrderTest(unittest.TestCase):
                 (state / "integrate" / f"LANDED_{slug}").write_text("sha\n")
             script = (f"set -u\nshopt -s nullglob\nSTATE={state}\nINTEGRATE_ROOT={td / 'none1'}\n"
                       f"INTEGRATE2_ROOT={td / 'none2'}\n"
+                      "apply_refused=()\n"
                       f"apply_verdict() {{ printf '%s\\n' \"$1\" >> {calls}; }}\n" + loop)
             subprocess.run(["bash", "-c", script], cwd=td, check=True, timeout=60)
             got = calls.read_text().split() if calls.exists() else []

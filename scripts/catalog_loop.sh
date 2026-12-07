@@ -531,7 +531,22 @@ for base in "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT"; do
         && python3 scripts/catalog_apply_verdict.py --at-stage --card "data/stages/${slug}.json" --verdict "$verdict" 2>/dev/null; then
       continue
     fi
+    # Refuse once (T6): an apply refused on these exact receipt and verdict
+    # bytes (e.g. an old I3 card's receipt with no recorded land nonce) is
+    # recorded and not re-judged every tick. A new receipt (a main-check
+    # re-run) or verdict changes the key and is applied again.
+    once="$STATE/integrate/${slug}.landed-refused"
+    key=$(cat -- "$receipt" "$verdict" 2>/dev/null | sha256sum | cut -c1-64)
+    if [ -f "$once" ] && [ ! -L "$once" ] && [ "$(cat -- "$once" 2>/dev/null)" = "$key" ]; then
+      continue
+    fi
+    n_refused=${#apply_refused[@]}
     apply_verdict "$slug" "$verdict"
+    if [ "${#apply_refused[@]}" -gt "$n_refused" ]; then
+      python3 scripts/state_write.py "$once" "$key" >/dev/null 2>&1 || true
+    else
+      rm -f -- "$once"
+    fi
   done
 done
 if [ -d "$STATE/eval" ]; then
