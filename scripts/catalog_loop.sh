@@ -586,6 +586,16 @@ fi
 # Every park is logged to $STATE/park-history.tsv with its reason.
 retry_lines=()
 if [ "$DRY" -eq 0 ]; then
+  # A lane killed without its EXIT trap (SIGKILL, OOM) keeps its dispatch
+  # marker and blocks its relaunch: clear it once its unit is gone (Tester #2).
+  if dead_out=$(python3 scripts/lane_dead_sweep.py --dir integrate="$STATE/integrate" \
+      --dir integrate="$INTEGRATE_ROOT" --dir integrate="$INTEGRATE2_ROOT" --dir eval="$STATE/eval"); then
+    while IFS= read -r line; do
+      [ -n "$line" ] && retry_lines+=("$line") && printf '%s\n' "$line" >&2
+    done <<< "$dead_out"
+  else
+    retry_lines+=("error dead-lane sweep failed")
+  fi
   if retry_out=$(python3 scripts/catalog_park_retry.py --repo "$PWD" \
       --dir eval="$STATE/eval" --dir integrate="$STATE/integrate" \
       --wt-root integrate="$WT/tmp/integrate/wt" \

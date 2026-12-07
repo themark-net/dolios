@@ -10,7 +10,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import signal
 import stat
+import time
 import subprocess
 import sys
 import tempfile
@@ -22,7 +24,7 @@ from tests.lane_key import setUpModule, tearDownModule  # noqa: F401
 from tests.test_catalog_loop_tick import git
 from tests.test_integrate_land_card_conflict import SLUG, _remote_card, _remote_has, needs_sandbox
 from tests.test_integrate_main_check_export import _arize_repo, _env_x, _lane
-from tests.test_integrate_main_check_export import _imc
+from tests.test_integrate_main_check_export import _imc, SLEEP_CHECK, INTEGRATE
 from tests.test_integrate_main_check_trust import RECEIPT, _grok
 
 REPO = Path(__file__).resolve().parents[1]
@@ -230,6 +232,105 @@ class LandedRefuseOnceTest(unittest.TestCase):
             (d / "receipt.json").write_text('{"main_sha": "b", "land_nonce": "ab"}')
             self._loop(td, state, calls)
             self.assertEqual(calls.read_text().split(), ["old-i3", "old-i3"], "a new receipt was not judged")
+
+
+SWEEP = REPO / "scripts" / "lane_dead_sweep.py"
+
+
+def _systemctl(td: Path, answer: str, code: int) -> Path:
+    path = td / "bin" / "systemctl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"#!/bin/sh\necho \"$@\" >> '{td}/systemctl.calls'\necho {answer}\nexit {code}\n")
+    path.chmod(0o755)
+    return path
+
+
+def _sweep(td: Path, dirs: list[str], systemctl: Path, now: float | None = None) -> str:
+    argv = [sys.executable, str(SWEEP), "--systemctl", str(systemctl)]
+    for d in dirs:
+        argv += ["--dir", d]
+    if now is not None:
+        argv += ["--now", str(now)]
+    out = subprocess.run(argv, capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    return out.stdout
+
+
+class DeadLaneSweepTest(unittest.TestCase):
+    """Tester #2: a SIGKILLed lane's dispatch marker blocked its relaunch."""
+
+    @needs_sandbox
+    def test_a_sigkilled_real_lane_is_cleared_and_relaunches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare = _arize_repo(td, check=SLEEP_CHECK)
+            (td / "cache" / "sleep").write_text("1")
+            grok = td / "bin" / "grok"
+            _grok(grok, "")
+            env = _env_x(td, grok)
+            (clone / "tmp").mkdir(exist_ok=True)
+            (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
+            state = td / "loopstate" / "integrate"
+            state.mkdir(parents=True, exist_ok=True)
+            (state / f"{SLUG}.dispatched").write_text("loop-parent x\n")  # the tick's marker
+            proc = subprocess.Popen(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
+                                    cwd=clone, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    start_new_session=True)
+            try:
+                deadline = time.monotonic() + 120
+                while not list((td / "tmpx").glob("pfy-mc-*")) and time.monotonic() < deadline:
+                    self.assertIsNone(proc.poll(), "the lane ended before its check")
+                    time.sleep(0.2)
+            finally:
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+            lane_marks = clone / "tmp" / "integrate"
+            self.assertTrue((lane_marks / f"{SLUG}.dispatched").is_file())
+            (td / "cache" / "sleep").unlink()
+            blocked = _lane(clone, env)
+            self.assertEqual(blocked.returncode, 2, "the premise: the stale marker blocks the relaunch")
+            dirs = [f"integrate={state}", f"integrate={lane_marks}"]
+            inactive = _systemctl(td, "inactive", 3)
+            self.assertEqual(_sweep(td, dirs, inactive), "", "a fresh marker must be held")
+            out = _sweep(td, dirs, inactive, now=time.time() + 3600)
+            self.assertEqual(out.split(), ["dead-lane", "integrate", SLUG, "inactive"])
+            self.assertIn(f"--user is-active pfy-lane-integrate-{SLUG}", (td / "systemctl.calls").read_text())
+            self.assertFalse((state / f"{SLUG}.dispatched").exists())
+            self.assertFalse((lane_marks / f"{SLUG}.dispatched").exists())
+            self.assertEqual(len(list(lane_marks.glob(f"{SLUG}.dispatched.dead-*"))), 1, "the marker was not kept aside")
+            run = _lane(clone, env)
+            self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+            self.assertNotIn("already dispatched", run.stderr)
+
+    def _marker(self, td: Path, age: float = 3600) -> Path:
+        d = td / "st"
+        d.mkdir(exist_ok=True)
+        m = d / "s1.dispatched"
+        m.write_text("loop-parent x\n")
+        t = time.time() - age
+        os.utime(m, (t, t))
+        return d
+
+    def test_holds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            d = self._marker(td)
+            self.assertEqual(_sweep(td, [f"eval={d}"], _systemctl(td, "active", 0)), "", "an active unit was cleared")
+            self.assertEqual(_sweep(td, [f"eval={d}"], _systemctl(td, "activating", 0)), "")
+            self.assertEqual(_sweep(td, [f"eval={d}"], td / "no-such-systemctl"), "", "no systemctl must hold")
+            (d / "s1.done").write_text("")
+            self.assertEqual(_sweep(td, [f"eval={d}"], _systemctl(td, "inactive", 3)), "", "a finished lane was swept")
+            (d / "s1.done").unlink()
+            live = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "integrate_lane"])
+            try:
+                (d / "s1.pid").write_text(f"{live.pid}\n")
+                self.assertEqual(_sweep(td, [f"eval={d}"], _systemctl(td, "inactive", 3)), "", "a live lane pid was swept")
+            finally:
+                live.kill()
+                live.wait()
+            self.assertEqual(_sweep(td, [f"eval={d}"], _systemctl(td, "inactive", 3)).split(),
+                             ["dead-lane", "eval", "s1", "inactive"])
+            self.assertTrue(list(d.glob("s1.dispatched.dead-*")))
 
 
 if __name__ == "__main__":
