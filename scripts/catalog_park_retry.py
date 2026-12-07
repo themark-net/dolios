@@ -46,6 +46,9 @@ import time
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stale_wt_archive  # noqa: E402
+
 RETRYABLE = (
     "run_tests failed",
     "test_select failed",
@@ -199,10 +202,27 @@ def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap
                 out.append(f"hold {kind} {slug} {why}")
                 continue
             if wt.exists() or wt.is_symlink():
-                if wt.is_symlink() or _has_untracked_or_ignored(wt):
+                # Ignored-only leftovers (pycache, tmp/ notes) are archived
+                # into <dir>/stale-<slug>-<branch>-<epoch>.tar.gz and the
+                # worktree removed; tracked or unignored dirt still holds.
+                cls = "error" if wt.is_symlink() else stale_wt_archive.classify(wt)
+                if cls not in ("clean", "ignored"):
                     out.append(f"hold {kind} {slug} dirty-worktree")
                     continue
-                rm = git(repo, "worktree", "remove", str(wt))
+                force = []
+                if cls == "ignored":
+                    root = (wt_roots or {}).get(kind, base / "wt")
+                    if not stale_wt_archive.safe_lane_wt(repo, root, kind, slug, wt):
+                        out.append(f"hold {kind} {slug} stale-worktree-unsafe")
+                        continue
+                    try:
+                        dest, nfiles = stale_wt_archive.archive(wt, base, slug, now)
+                    except OSError:
+                        out.append(f"hold {kind} {slug} archive-failed")
+                        continue
+                    out.append(f"archive {kind} {slug} {dest.name} files={nfiles}")
+                    force = ["--force"]
+                rm = git(repo, "worktree", "remove", *force, str(wt))
                 if rm.returncode != 0:
                     out.append(f"hold {kind} {slug} worktree-remove-failed")
                     continue

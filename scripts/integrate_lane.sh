@@ -191,8 +191,20 @@ remove_stale_wt() {
   [ -n "$listed" ] || return 1
   br=${listed#refs/heads/}
   [[ "$br" =~ ^bot/integrate-${SLUG//./\\.}-[0-9]{4}$ ]] || return 1
-  [ -z "$(lane_git -C "$real" status --porcelain --ignored --untracked-files=all 2>/dev/null || printf dirty)" ] || return 1
-  lane_git -C "$ROOT" worktree remove "$real" >/dev/null 2>&1 || return 1
+  # Ignored-only leftovers (pycache, tmp/ notes) are archived, then removed;
+  # tracked or unignored untracked dirt still refuses (the lane parks).
+  local cls force=""
+  cls=$(python3 "$SCRIPT_DIR/stale_wt_archive.py" --wt "$real" --classify 2>/dev/null || printf error)
+  case "$cls" in
+    clean) ;;
+    ignored)
+      local adir="$MARK_DIR"
+      [ -z "${PFY_LOOP_STATE:-}" ] || adir="$PFY_LOOP_STATE/integrate"
+      python3 "$SCRIPT_DIR/stale_wt_archive.py" --wt "$real" --slug "$SLUG" --archive-dir "$adir" >&2 || return 1
+      force="--force" ;;
+    *) return 1 ;;
+  esac
+  lane_git -C "$ROOT" worktree remove $force "$real" >/dev/null 2>&1 || return 1
   printf '%s\n' "$br"
 }
 

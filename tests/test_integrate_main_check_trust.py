@@ -484,12 +484,10 @@ class ParkRetryWtRootTest(unittest.TestCase):
     def test_s5_park_retry_sees_the_lane_worktree(self):
         with tempfile.TemporaryDirectory() as tmp:
             clone, state, wt = self._setup(Path(tmp))
-            (wt / "tmp").mkdir()
-            (wt / "tmp" / "keep.md").write_text("ignored\n")
+            (wt / "junk.md").write_text("unignored\n")
             self.assertIn(f"hold integrate {SLUG} dirty-worktree", self._retry(clone, state))
             self.assertTrue(wt.exists())
-            (wt / "tmp" / "keep.md").unlink()
-            (wt / "tmp").rmdir()
+            (wt / "junk.md").unlink()
             self.assertIn(f"retry integrate {SLUG} 1", self._retry(clone, state))
             self.assertFalse(wt.exists())
 

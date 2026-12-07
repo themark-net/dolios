@@ -458,5 +458,164 @@ class RealTickLandedTest(unittest.TestCase):
             self.assertFalse((state / "apply-aa-old.log").exists(), "the refused verdict was re-judged on the next tick")
 
 
+
+def _stale_lane_shape(td: Path, tracked_dirty: bool = False, untracked: bool = False):
+    """What a parked real lane leaves (the live arize 03:02 shape): the loop
+    and lane-root park markers, a worktree on bot/integrate-<slug>-1206 that
+    is not on origin, holding only ignored pfylib/__pycache__ and tmp/ notes."""
+    from tests.test_integrate_land_card_conflict import _to_i2
+    clone, bare = _to_i2(td)
+    (td / "tmpx").mkdir(exist_ok=True)
+    (td / "cache").mkdir(exist_ok=True)
+    ign = clone / ".gitignore"
+    body = ign.read_text() if ign.exists() else ""
+    if "__pycache__/" not in body or "tmp/" not in body.split():
+        ign.write_text(body + "__pycache__/\n*.pyc\ntmp/\n")
+        git(clone, "add", ".gitignore")
+        git(clone, "commit", "-qm", "ignore")
+        git(clone, "push", "-q", "origin", "HEAD:main")
+    lane_root = clone / "tmp" / "integrate"
+    wt = lane_root / "wt" / SLUG
+    wt.parent.mkdir(parents=True, exist_ok=True)
+    git(clone, "worktree", "add", "-q", "-b", f"bot/integrate-{SLUG}-1206", str(wt), "origin/main")
+    (wt / "pfylib" / "__pycache__").mkdir(parents=True)
+    (wt / "pfylib" / "__pycache__" / "mod.cpython-312.pyc").write_bytes(b"\x00pyc")
+    notes = wt / "tmp" / "ops" / "eval" / "integrate" / SLUG
+    notes.mkdir(parents=True)
+    (notes / "NOTES.md").write_text("lane notes worth keeping\n")
+    (wt / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
+    (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
+    if tracked_dirty:
+        (wt / ".gitignore").write_text((wt / ".gitignore").read_text() + "# edited\n")
+    if untracked:
+        (wt / "stray.txt").write_text("unignored\n")
+    for d in (lane_root,):
+        (d / f"{SLUG}.parked").write_text("land failed\n")
+        (d / f"{SLUG}.dispatched").write_text("pid 1\n")
+    state = td / "loopstate" / "integrate"
+    state.mkdir(parents=True)
+    (state / f"{SLUG}.parked").write_text("land failed\n")
+    (state / f"{SLUG}.dispatched").write_text("loop-parent x\n")
+    old = time.time() - 10 * 3600
+    os.utime(state / f"{SLUG}.parked", (old, old))
+    return clone, bare, state, wt
+
+
+def _park_retry(clone: Path, state: Path) -> list[str]:
+    return subprocess.run(
+        ["python3", str(REPO / "scripts" / "catalog_park_retry.py"), "--repo", str(clone),
+         "--dir", f"integrate={state}", "--wt-root", f"integrate={clone / 'tmp' / 'integrate' / 'wt'}",
+         "--history", str(state.parent / "h.tsv")],
+        capture_output=True, text=True, env=dict(os.environ, PFY_MAIN_GREEN="1"), check=True,
+        timeout=120).stdout.splitlines()
+
+
+class StaleIgnoredWorktreeTest(unittest.TestCase):
+    """Live blocker (2026-12-06 03:02): park-retry held arize on
+    dirty-worktree for ignored-only leftovers and the lane's stale removal
+    refused them, so arize could never relaunch. Ignored-only now archives
+    and removes; tracked or unignored dirt still holds."""
+
+    def _archive(self, state: Path) -> Path:
+        found = sorted(state.glob(f"stale-{SLUG}-bot_integrate-{SLUG}-1206-*.tar.gz"))
+        self.assertEqual(len(found), 1, sorted(p.name for p in state.iterdir()))
+        return found[0]
+
+    def test_next_tick_reopens_archives_removes_and_relaunch_passes_the_worktree_step(self):
+        import tarfile
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, bare, state, wt = _stale_lane_shape(td)
+            remote = subprocess.run(["git", "--git-dir", str(bare), "rev-parse", "--verify", "-q",
+                                     f"refs/heads/bot/integrate-{SLUG}-1206"], capture_output=True)
+            self.assertNotEqual(remote.returncode, 0, "fixture: the branch must not be on origin")
+            lines = _park_retry(clone, state)
+            self.assertIn(f"retry integrate {SLUG} 1", lines)
+            self.assertNotIn(f"hold integrate {SLUG} dirty-worktree", lines)
+            arc = self._archive(state)
+            self.assertEqual(stat.S_IMODE(arc.stat().st_mode), 0o600)
+            with tarfile.open(arc) as tar:
+                names = tar.getnames()
+                manifest = tar.extractfile("STALE-WORKTREE-MANIFEST").read().decode()
+                notes = tar.extractfile(f"tmp/ops/eval/integrate/{SLUG}/NOTES.md").read().decode()
+            self.assertIn(f"tmp/ops/eval/integrate/{SLUG}/NOTES.md", names)
+            self.assertIn(f"tmp/TICKET-{SLUG}.md", names)
+            self.assertEqual(notes, "lane notes worth keeping\n")
+            self.assertFalse([n for n in names if n.endswith(".pyc") or "__pycache__" in n], names)
+            self.assertIn(f"branch bot/integrate-{SLUG}-1206", manifest)
+            self.assertFalse(wt.exists(), "the stale worktree was not removed")
+            git(clone, "rev-parse", "--verify", f"bot/integrate-{SLUG}-1206")  # local ref kept
+            # Relaunch (the real lane, new day): the handshake re-opens the lane
+            # park and the lane gets past the worktree step on -1207.
+            env = _env_x(td, td / "bin" / "grok")
+            env["PFY_LOOP_STATE"] = str(state.parent)
+            _grok_stub(td / "bin" / "grok")
+            (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
+            run = subprocess.run(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1207"],
+                                 cwd=clone, env=env, capture_output=True, text=True, timeout=180)
+            out = run.stdout + run.stderr
+            self.assertNotIn("worktree path exists", out)
+            self.assertNotIn("already dispatched", out)
+            self.assertTrue((clone / "tmp" / "integrate" / f"{SLUG}.parked.1").is_file(), out[-2000:])
+            self.assertEqual(subprocess.run(["git", "-C", str(clone), "rev-parse", "--verify", "-q",
+                                             f"bot/integrate-{SLUG}-1207"], capture_output=True).returncode, 0, out[-3000:])
+
+    def test_lane_stale_removal_archives_ignored_only(self):
+        """The lane path alone (park-retry already re-opened the loop park,
+        but the worktree is still there): remove_stale_wt archives it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            (state / f"{SLUG}.parked").rename(state / f"{SLUG}.parked.1")
+            (state / f"{SLUG}.dispatched").unlink()
+            (state / f"{SLUG}.retry-count").write_text("1\n")
+            env = _env_x(td, td / "bin" / "grok")
+            env["PFY_LOOP_STATE"] = str(state.parent)
+            _grok_stub(td / "bin" / "grok")
+            run = subprocess.run(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
+                                 cwd=clone, env=env, capture_output=True, text=True, timeout=180)
+            out = run.stdout + run.stderr
+            self.assertNotIn("worktree path exists", out)
+            self._archive(state)
+            git(clone, "rev-parse", "--verify", f"bot/integrate-{SLUG}-1206")
+
+    def test_tracked_and_unignored_dirt_still_hold(self):
+        for kw in ({"tracked_dirty": True}, {"untracked": True}):
+            with self.subTest(**kw), tempfile.TemporaryDirectory() as tmp:
+                td = Path(tmp)
+                clone, _bare, state, wt = _stale_lane_shape(td, **kw)
+                self.assertIn(f"hold integrate {SLUG} dirty-worktree", _park_retry(clone, state))
+                self.assertTrue(wt.exists())
+                self.assertTrue((state / f"{SLUG}.parked").exists())
+                self.assertFalse(list(state.glob("stale-*")))
+                (state / f"{SLUG}.parked").rename(state / f"{SLUG}.parked.1")
+                (state / f"{SLUG}.dispatched").unlink()
+                (state / f"{SLUG}.retry-count").write_text("1\n")
+                env = _env_x(td, td / "bin" / "grok")
+                env["PFY_LOOP_STATE"] = str(state.parent)
+                _grok_stub(td / "bin" / "grok")
+                run = subprocess.run(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
+                                     cwd=clone, env=env, capture_output=True, text=True, timeout=180)
+                self.assertIn("worktree path exists", run.stdout + run.stderr)
+                self.assertTrue(wt.exists())
+                self.assertFalse(list(state.glob("stale-*")))
+
+    def test_unsafe_worktree_is_not_archived(self):
+        """A worktree on a branch outside bot/integrate-<slug>-MMDD holds."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            git(wt, "checkout", "-q", "-b", "feature/other")
+            self.assertIn(f"hold integrate {SLUG} stale-worktree-unsafe", _park_retry(clone, state))
+            self.assertTrue(wt.exists())
+            self.assertFalse(list(state.glob("stale-*")))
+
+
+def _grok_stub(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("#!/bin/sh\nexit 0\n")
+    path.chmod(0o755)
+
+
 if __name__ == "__main__":
     unittest.main()
