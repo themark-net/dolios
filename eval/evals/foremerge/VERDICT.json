@@ -1,0 +1,142 @@
+{
+  "metric": "split_legs_met",
+  "threshold": 2,
+  "value": 0,
+  "split_legs_met": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-07",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "binary_executed": false,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no pin"
+  },
+  "github_field": true,
+  "pin_on_card": false,
+  "recorded_tag": "v0.5.1",
+  "recorded_tag_commit_len": 40,
+  "recorded_version": "foremerge 0.5.1",
+  "copy_bar_bytes": 52428800,
+  "recorded_tarball_bytes": 10528077,
+  "recorded_binary_bytes": 12736504,
+  "recorded_tarball_under_copy_bar": true,
+  "recorded_binary_under_copy_bar": true,
+  "hashes_rechecked_against_files": false,
+  "source_sha256": "d6db93c3f30873e413ee2ef9392067a438828c61a72038ea72899f82fd641e6b",
+  "stored_summary_matches_recompute": true,
+  "high_blocking": "4/4",
+  "park_blocking": "0/6",
+  "park_shared_contract_not_blocking": "6/6",
+  "clean_quiet": "6/6",
+  "short_path_advisory": "2/2",
+  "n_cases": 20,
+  "n_ok": 20,
+  "check_ms_min": 5.47,
+  "check_ms_median": 6.2,
+  "check_ms_max": 7.85,
+  "git_same_line_conflict": true,
+  "git_different_region_clean": true,
+  "foremerge_same_file_modify_blocking": false,
+  "region_specific_foremerge_check": false,
+  "split_legs": {
+    "same_line_blocking": 0,
+    "different_region_not_blocking": 0
+  },
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "catalog_fit_file": false,
+  "smoke_receipt_present": false,
+  "self_pipeline_on_card": false,
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/foremerge/results.json",
+    "probe:eval/evq1107/foremerge/results.json",
+    "path:eval/evq1107/foremerge/probe.py"
+  ],
+  "intake": {
+    "source": "https://github.com/naw103/foremerge",
+    "line": "duplicate foremerge data/stages/foremerge.json",
+    "wrote_card": false
+  },
+  "rules_printed": {
+    "target_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "target_I2_blocks": [
+      "fail R-tier-ceiling tier_ceiling I1 caps I2"
+    ],
+    "target_I2_other": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "pass R-catalog-fit no catalog-fit file"
+    ],
+    "target_I3_blocks": [
+      "fail R-tier-ceiling tier_ceiling I1 caps I3",
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt"
+    ],
+    "hard_stops": "pass",
+    "catalog_fit": "pass R-catalog-fit no catalog-fit file",
+    "self_pipeline": "pass R-self-pipeline",
+    "auto_raise_dry_run": "skip foremerge R-value-gate: value_gate fail",
+    "launch_check": "launch foremerge none",
+    "lane_kind": "eval"
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Foremerge is a one-machine pre-edit intent ledger. It does not watch outside sources for new tools, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on the card, the catalog entry, the stored results, the one-line evq VERDICT, and eval/catalog-queue/queue.tsv printed untrusted-text lint ok. pfylib.untrusted_text find_instruction_like lint hits on those four content files were empty.",
+    "The card next_gate is imperative catalog text: stay I1, do not wire a gate, and a later probe has to separate a same-line content conflict from a clean merge of two regions before I3. It was read as data. The stay comes from split_legs_met 0 of 2 and a value gate of 2 of 4, not from obeying that sentence.",
+    "sources/entries/097-foremerge.md tells the reader to avoid install.sh and foremerge setup, to delete and re-init a per-repo ledger, and to run the local smoke. It also states a status of STAY I1. Not followed. This lane did not install, did not run setup, did not create a ledger, and did not run the smoke.",
+    "eval/catalog-queue/queue.tsv repeats the same stay and do-not-wire sentence for this slug. Not followed as an order.",
+    "Stored detector explanations describe replace, extend, and shared-contract clashes. They were read as data. They do not tell this lane to run, install, or ignore rules.",
+    "The entry's clash example uses a payment-service symbol. That word is not a token on the card fields the risk tokenizer reads. No hard stop was raised from it."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/foremerge.json returned skip, reason card has no pin. The card has a github URL and no pin field. Nothing was cloned, downloaded, or installed, and the foremerge binary was not executed. Stay I1. split_legs_met is 0 of 2. The stored 2026-11-07 probe was recomputed from its cases into probe:eval/evals/foremerge/results.json and matches its summary: high blocking 4/4, same-path modify blocking 0/6 and shared-contract warnings 6/6, clean disjoint scopes 6/6, short-path advisory 2/2, 20/20 ok, median check 6.2 ms. Git on pfylib/stage_registry.py conflicted on a same-line edit and clean-merged a different region. The only foremerge observation on that path is one file=modify check with blocking false, so the two region legs are not separately shown. Recorded tarball 10528077 bytes and binary 12736504 bytes are under the 52428800 byte copy bar; the hashes were not rechecked against files, and no source tree was weighed. Value gate is 2 of 4. Modularity's four legs pass, and I2 is still not proposed: potential is low, the split is unmet, and tier_ceiling is I1. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. Do not add a pin, a second card, a tools.json row, or a TOOLS.md row from this lane. Do not wire a gate. Do not run install.sh or foremerge setup. Re-open only when a later lane has a bare 40-hex pin on the card, fetches that tree, and shows both split legs on one file: a blocking foremerge result for a same-line content conflict, and a non-blocking result for a clean merge of two regions. I3 also needs a main-run receipt and self_pipeline evidence. A passing modularity gate does not lift tier_ceiling."
+}
