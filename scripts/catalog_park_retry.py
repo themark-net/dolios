@@ -154,83 +154,96 @@ def _has_untracked_or_ignored(wt: Path) -> bool:
     return r.returncode != 0 or bool(r.stdout.strip())
 
 
+def _one_slug(repo: Path, kind: str, base: Path, parked: Path, slug: str, history: Path, now: float,
+              cap: int, backoff_h: float, wt_roots: dict[str, Path] | None, sha: str | None,
+              ctx: dict, out: list[str]) -> None:
+    try:
+        reason = (parked.read_text(encoding="utf-8").splitlines() or [""])[0].strip()
+        mtime = parked.stat().st_mtime
+    except OSError:
+        return
+    count_path = base / f"{slug}.retry-count"
+    n = read_count(count_path)
+    parked_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(mtime))
+    record(history, (slug, kind, reason or "-", parked_at, str(n), sha or "-"))
+    why = ""
+    # The lane keeps its worktree under its own marker root
+    # (<loop wt>/tmp/integrate/wt), not beside the loop-state mirror.
+    wt = (wt_roots or {}).get(kind, base / "wt") / slug
+    if not _retryable(reason):
+        why = "not-retryable"
+    elif n >= cap:
+        why = "cap"
+    elif now < mtime + backoff_h * 3600 * (2 ** n):
+        why = "backoff"
+    else:
+        state = _tree_state(kind, slug, wt)
+        if state == "unexpected":
+            why = "not-retryable" if reason in DIRT_RETRY else "dirty-worktree"
+        elif state == "error":
+            why = "dirty-worktree"
+        else:
+            # Allowlist-clean, including a committed leftover and a
+            # tree whose branch already exists. The lane reuses that
+            # branch. Hold branch-exists only for unexpected dirt,
+            # which is already classified above.
+            if ctx.get("green") is None:
+                ctx["green"] = main_green(repo, sha)
+            if not ctx["green"]:
+                why = "main-not-green"
+    if why:
+        out.append(f"hold {kind} {slug} {why}")
+        return
+    if wt.exists() or wt.is_symlink():
+        # Ignored-only leftovers (pycache, tmp/ notes) are archived
+        # into <dir>/stale-<slug>-<branch>-<epoch>.tar.gz and the
+        # worktree removed; tracked or unignored dirt still holds.
+        cls = "error" if wt.is_symlink() else stale_wt_archive.classify(wt)
+        if cls not in ("clean", "ignored"):
+            out.append(f"hold {kind} {slug} dirty-worktree")
+            return
+        if cls == "ignored":
+            root = (wt_roots or {}).get(kind, base / "wt")
+            if not stale_wt_archive.safe_lane_wt(repo, root, kind, slug, wt):
+                out.append(f"hold {kind} {slug} stale-worktree-unsafe")
+                return
+            try:
+                dest, nfiles = stale_wt_archive.archive(wt, base, slug, now)
+            except stale_wt_archive.Hold as hold:
+                out.append(f"hold {kind} {slug} {hold.reason}")
+                return
+            except OSError:
+                out.append(f"hold {kind} {slug} archive-failed")
+                return
+            out.append(f"archive {kind} {slug} {dest.name} files={nfiles}")
+        # No --force: git re-checks tracked and unignored dirt at
+        # removal time (ignored files do not block it).
+        rm = git(repo, "worktree", "remove", str(wt))
+        if rm.returncode != 0:
+            out.append(f"hold {kind} {slug} worktree-remove-failed")
+            return
+    n += 1
+    parked.rename(base / f"{slug}.parked.{n}")
+    (base / f"{slug}.dispatched").unlink(missing_ok=True)
+    count_path.write_text(f"{n}\n", encoding="utf-8")
+    out.append(f"retry {kind} {slug} {n}")
+
+
 def run(repo: Path, dirs: list[tuple[str, Path]], history: Path, now: float, cap: int, backoff_h: float,
         wt_roots: dict[str, Path] | None = None) -> list[str]:
     out: list[str] = []
     sha = main_sha(repo)
-    green: bool | None = None
+    ctx: dict = {"green": None}
     for kind, base in dirs:
         if not base.is_dir():
             continue
         for parked in sorted(base.glob("*.parked")):
             slug = parked.name[: -len(".parked")]
             try:
-                reason = (parked.read_text(encoding="utf-8").splitlines() or [""])[0].strip()
-                mtime = parked.stat().st_mtime
-            except OSError:
-                continue
-            count_path = base / f"{slug}.retry-count"
-            n = read_count(count_path)
-            parked_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(mtime))
-            record(history, (slug, kind, reason or "-", parked_at, str(n), sha or "-"))
-            why = ""
-            # The lane keeps its worktree under its own marker root
-            # (<loop wt>/tmp/integrate/wt), not beside the loop-state mirror.
-            wt = (wt_roots or {}).get(kind, base / "wt") / slug
-            if not _retryable(reason):
-                why = "not-retryable"
-            elif n >= cap:
-                why = "cap"
-            elif now < mtime + backoff_h * 3600 * (2 ** n):
-                why = "backoff"
-            else:
-                state = _tree_state(kind, slug, wt)
-                if state == "unexpected":
-                    why = "not-retryable" if reason in DIRT_RETRY else "dirty-worktree"
-                elif state == "error":
-                    why = "dirty-worktree"
-                else:
-                    # Allowlist-clean, including a committed leftover and a
-                    # tree whose branch already exists. The lane reuses that
-                    # branch. Hold branch-exists only for unexpected dirt,
-                    # which is already classified above.
-                    if green is None:
-                        green = main_green(repo, sha)
-                    if not green:
-                        why = "main-not-green"
-            if why:
-                out.append(f"hold {kind} {slug} {why}")
-                continue
-            if wt.exists() or wt.is_symlink():
-                # Ignored-only leftovers (pycache, tmp/ notes) are archived
-                # into <dir>/stale-<slug>-<branch>-<epoch>.tar.gz and the
-                # worktree removed; tracked or unignored dirt still holds.
-                cls = "error" if wt.is_symlink() else stale_wt_archive.classify(wt)
-                if cls not in ("clean", "ignored"):
-                    out.append(f"hold {kind} {slug} dirty-worktree")
-                    continue
-                if cls == "ignored":
-                    root = (wt_roots or {}).get(kind, base / "wt")
-                    if not stale_wt_archive.safe_lane_wt(repo, root, kind, slug, wt):
-                        out.append(f"hold {kind} {slug} stale-worktree-unsafe")
-                        continue
-                    try:
-                        dest, nfiles = stale_wt_archive.archive(wt, base, slug, now)
-                    except OSError:
-                        out.append(f"hold {kind} {slug} archive-failed")
-                        continue
-                    out.append(f"archive {kind} {slug} {dest.name} files={nfiles}")
-                # No --force: git re-checks tracked and unignored dirt at
-                # removal time (ignored files do not block it).
-                rm = git(repo, "worktree", "remove", str(wt))
-                if rm.returncode != 0:
-                    out.append(f"hold {kind} {slug} worktree-remove-failed")
-                    continue
-            n += 1
-            parked.rename(base / f"{slug}.parked.{n}")
-            (base / f"{slug}.dispatched").unlink(missing_ok=True)
-            count_path.write_text(f"{n}\n", encoding="utf-8")
-            out.append(f"retry {kind} {slug} {n}")
+                _one_slug(repo, kind, base, parked, slug, history, now, cap, backoff_h, wt_roots, sha, ctx, out)
+            except Exception as exc:  # one slug must never stop the others
+                print(f"park-retry {kind} {slug}: {type(exc).__name__}: {exc}", file=sys.stderr)
+                out.append(f"hold {kind} {slug} error-{type(exc).__name__}")
     return out
 
 

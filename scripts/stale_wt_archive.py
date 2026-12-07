@@ -15,7 +15,19 @@ The archive is DIR/stale-<slug>-<branch>-<epoch>.tar.gz, created O_EXCL |
 O_NOFOLLOW, mode 0600. It holds every ignored regular file except bytecode
 (__pycache__/, *.pyc, *.pyo); links and special files are left out. Per the
 project rule tmp/ is disposable once recorded: the archive is that record.
-The branch ref is never touched (worktree removal keeps it). Prints one line:
+The branch ref is never touched (worktree removal keeps it).
+
+Limits (a lane controls this content and the loop is uncaged): at most
+MAX_FILES=2000 archived files, MAX_FILE_BYTES=8 MiB each and MAX_TOTAL_BYTES
+=32 MiB in all, judged on lstat sizes before any byte is read; files stream
+into the tar (never read whole). Over a limit, a nested git repo (.git dir or
+file anywhere in ignored content) or a hardlinked file (nlink>1) is a HOLD:
+nothing archived, nothing removed (stale-worktree-oversize, -nested-repo,
+-hardlink). The archive is written to .stale-tmp-<slug>-<epoch>-<pid>.tar.gz
+(O_EXCL|O_NOFOLLOW, 0600), fsynced, then hard-linked to its final name
+(fails if it exists) so a kill never leaves a partial final file; our own
+temp files older than 10 minutes are swept on the next run. The newest
+KEEP_PER_SLUG=20 archives per slug are kept. Prints one line:
 "<class>" or "archived <path> files=<n>" or "would-archive files=<n> ...".
 """
 from __future__ import annotations
@@ -32,6 +44,20 @@ import time
 from pathlib import Path
 
 SAFE = re.compile(r"[A-Za-z0-9._-]+")
+MAX_FILES = 2000
+MAX_FILE_BYTES = 8 << 20
+MAX_TOTAL_BYTES = 32 << 20
+MAX_WALK = 50000
+KEEP_PER_SLUG = 20
+TMP_AGE = 600
+
+
+class Hold(Exception):
+    """The worktree must stay: reason is the park-retry hold word."""
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
 
 
 def _status(wt: Path) -> list[str] | None:
@@ -67,7 +93,11 @@ def ignored_files(wt: Path) -> list[str]:
     out = []
     for raw in r.stdout.split(b"\0"):
         rel = raw.decode("utf-8", "surrogateescape")
-        if not rel or _bytecode(rel) or rel.startswith("/") or ".." in rel.split("/"):
+        if not rel or rel.startswith("/") or ".." in rel.split("/"):
+            continue
+        if rel.endswith("/") or ".git" in rel.rstrip("/").split("/"):
+            raise Hold("stale-worktree-nested-repo")  # git lists a nested repo as "dir/"
+        if _bytecode(rel):
             continue
         try:
             st = os.lstat(wt / rel)
@@ -78,48 +108,124 @@ def ignored_files(wt: Path) -> list[str]:
     return sorted(out)
 
 
+def _nested_repo(wt: Path) -> bool:
+    """Any .git (dir or file) below the worktree root, links not followed."""
+    seen = 0
+    for top, dirs, files in os.walk(wt, followlinks=False):
+        seen += len(dirs) + len(files)
+        if seen > MAX_WALK:
+            raise Hold("stale-worktree-oversize")
+        if Path(top) != wt and (".git" in dirs or ".git" in files):
+            return True
+        if Path(top) == wt:
+            dirs[:] = [d for d in dirs if d != ".git"]
+    return False
+
+
+def plan(wt: Path) -> list[tuple[str, int]]:
+    """The files to archive with their lstat sizes, or Hold. Reads no content."""
+    if _nested_repo(wt):
+        raise Hold("stale-worktree-nested-repo")
+    files = ignored_files(wt)
+    if len(files) > MAX_FILES:
+        raise Hold("stale-worktree-oversize")
+    out, total = [], 0
+    for rel in files:
+        st = os.lstat(wt / rel)
+        if st.st_nlink > 1:
+            raise Hold("stale-worktree-hardlink")
+        if st.st_size > MAX_FILE_BYTES:
+            raise Hold("stale-worktree-oversize")
+        total += st.st_size
+        if total > MAX_TOTAL_BYTES:
+            raise Hold("stale-worktree-oversize")
+        out.append((rel, st.st_size))
+    return out
+
+
 def branch_of(wt: Path) -> str:
     r = subprocess.run(["git", "--no-optional-locks", "-C", str(wt), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else "unknown"
 
 
+def _sweep(dest_dir: Path, slug: str, now: float) -> None:
+    for p in dest_dir.glob(f".stale-tmp-{slug}-*.tar.gz"):
+        try:
+            st = os.lstat(p)
+            if stat.S_ISREG(st.st_mode) and st.st_mtime + TMP_AGE < now:
+                p.unlink()
+        except OSError:
+            pass
+
+
+def _prune(dest_dir: Path, slug: str) -> None:
+    keep = []
+    for p in dest_dir.glob(f"stale-{slug}-bot_*.tar.gz"):
+        try:
+            st = os.lstat(p)
+        except OSError:
+            continue
+        if stat.S_ISREG(st.st_mode):
+            keep.append((st.st_mtime, p.name, p))
+    for _m, _n, p in sorted(keep, reverse=True)[KEEP_PER_SLUG:]:
+        try:
+            p.unlink()
+        except OSError:
+            pass
+
+
 def archive(wt: Path, dest_dir: Path, slug: str, now: float) -> tuple[Path, int]:
     if not SAFE.fullmatch(slug):
         raise OSError("bad slug")
-    files = ignored_files(wt)
-    branch = re.sub(r"[^A-Za-z0-9._-]", "_", branch_of(wt))
+    files = plan(wt)  # Hold before any write or read of content
+    branch_name = branch_of(wt)
+    branch = re.sub(r"[^A-Za-z0-9._-]", "_", branch_name)
     if dest_dir.is_symlink():
         raise OSError("symlinked archive dir")
     dest_dir.mkdir(parents=True, exist_ok=True)
     if not stat.S_ISDIR(os.lstat(dest_dir).st_mode):
         raise OSError("archive dir is not a directory")
+    _sweep(dest_dir, slug, now)
     dest = dest_dir / f"stale-{slug}-{branch}-{int(now)}.tar.gz"
-    fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    if os.path.lexists(dest):
+        raise OSError("archive exists")
+    tmp = dest_dir / f".stale-tmp-{slug}-{int(now)}-{os.getpid()}.tar.gz"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     try:
-        with os.fdopen(fd, "wb") as fh, tarfile.open(fileobj=fh, mode="w:gz") as tar:
-            head = subprocess.run(["git", "--no-optional-locks", "-C", str(wt), "rev-parse", "HEAD"],
-                                  capture_output=True, text=True).stdout.strip()
-            manifest = (f"slug {slug}\nbranch {branch_of(wt)}\nhead {head}\nfiles {len(files)}\n"
-                        "bytecode (__pycache__, *.pyc, *.pyo) left out; the branch ref is kept\n").encode()
-            minfo = tarfile.TarInfo("STALE-WORKTREE-MANIFEST")
-            minfo.size, minfo.mtime, minfo.mode = len(manifest), int(now), 0o600
-            tar.addfile(minfo, io.BytesIO(manifest))
-            for rel in files:
-                src = os.open(wt / rel, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-                with os.fdopen(src, "rb") as sf:
-                    st = os.fstat(sf.fileno())
-                    if not stat.S_ISREG(st.st_mode):
-                        continue
-                    data = sf.read()
-                info = tarfile.TarInfo(rel)
-                info.size, info.mtime, info.mode = len(data), int(st.st_mtime), 0o600
-                tar.addfile(info, io.BytesIO(data))
+        with os.fdopen(fd, "wb") as fh:
+            with tarfile.open(fileobj=fh, mode="w:gz") as tar:
+                head = subprocess.run(["git", "--no-optional-locks", "-C", str(wt), "rev-parse", "HEAD"],
+                                      capture_output=True, text=True).stdout.strip()
+                manifest = (f"slug {slug}\nbranch {branch_name}\nhead {head}\nfiles {len(files)}\n"
+                            "bytecode (__pycache__, *.pyc, *.pyo) left out; the branch ref is kept\n").encode()
+                minfo = tarfile.TarInfo("STALE-WORKTREE-MANIFEST")
+                minfo.size, minfo.mtime, minfo.mode = len(manifest), int(now), 0o600
+                tar.addfile(minfo, io.BytesIO(manifest))
+                for rel, size in files:
+                    src = os.open(wt / rel, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                    with os.fdopen(src, "rb") as sf:
+                        st = os.fstat(sf.fileno())
+                        if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or st.st_size != size:
+                            raise OSError(f"changed while archiving: {rel}")
+                        info = tarfile.TarInfo(rel)
+                        info.size, info.mtime, info.mode = size, int(st.st_mtime), 0o600
+                        tar.addfile(info, sf)  # streams exactly size bytes
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.link(tmp, dest, follow_symlinks=False)  # fails if dest exists
+        os.unlink(tmp)
+        dfd = os.open(dest_dir, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
     except BaseException:
         try:
-            os.unlink(dest)
+            os.unlink(tmp)
         except OSError:
             pass
         raise
+    _prune(dest_dir, slug)
     return dest, len(files)
 
 
@@ -165,15 +271,18 @@ def main(argv: list[str] | None = None) -> int:
     if cls != "ignored":
         print(cls)
         return 1
-    if args.dry_run:
-        files = ignored_files(wt)
-        print(f"would-archive files={len(files)} branch={branch_of(wt)} into "
-              f"{args.archive_dir}/stale-{args.slug}-<branch>-<epoch>.tar.gz")
-        for rel in files:
-            print(f"  {rel}")
-        return 0
     try:
+        if args.dry_run:
+            files = plan(wt)
+            print(f"would-archive files={len(files)} bytes={sum(n for _r, n in files)} branch={branch_of(wt)} "
+                  f"into {args.archive_dir}/stale-{args.slug}-<branch>-<epoch>.tar.gz")
+            for rel, size in files:
+                print(f"  {rel} {size}")
+            return 0
         dest, n = archive(wt, Path(args.archive_dir), args.slug or "", time.time())
+    except Hold as hold:
+        print(f"hold {hold.reason}")
+        return 1
     except OSError as exc:
         print(f"archive-failed {exc}")
         return 1

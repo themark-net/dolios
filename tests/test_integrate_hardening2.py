@@ -611,6 +611,146 @@ class StaleIgnoredWorktreeTest(unittest.TestCase):
             self.assertFalse(list(state.glob("stale-*")))
 
 
+
+class StaleArchiveLimitsTest(unittest.TestCase):
+    """Tester B1 + should-fix 1/2/3/5 (0fa43514): the archive is lane-controlled
+    input read by the uncaged loop. Over a limit, a nested repo or a hardlink
+    holds with nothing archived and nothing removed; files stream; one slug's
+    exception never stops another; partial archives never get the final name."""
+
+    def _hold(self, td: Path, plant, reason: str):
+        clone, _bare, state, wt = _stale_lane_shape(td)
+        plant(wt)
+        self.assertIn(f"hold integrate {SLUG} {reason}", _park_retry(clone, state))
+        self.assertTrue(wt.exists(), "the worktree was removed")
+        self.assertTrue((state / f"{SLUG}.parked").exists())
+        self.assertFalse(list(state.glob("stale-*")) + list(state.glob(".stale-tmp-*")))
+        return clone, state, wt
+
+    def test_sparse_1g_file_holds_fast_without_reading_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            with open(wt / "tmp" / "big.bin", "wb") as fh:
+                fh.truncate(1 << 30)
+            probe = ("import resource,subprocess,sys;"
+                     "r=subprocess.run(sys.argv[1:],capture_output=True,text=True);"
+                     "print(r.stdout);print('MAXRSS',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)")
+            cmd = ["python3", str(REPO / "scripts" / "catalog_park_retry.py"), "--repo", str(clone),
+                   "--dir", f"integrate={state}", "--wt-root", f"integrate={clone / 'tmp' / 'integrate' / 'wt'}",
+                   "--history", str(state.parent / "h.tsv")]
+            t0 = time.time()
+            r = subprocess.run(["python3", "-c", probe, *cmd], capture_output=True, text=True, timeout=120,
+                               env=dict(os.environ, PFY_MAIN_GREEN="1"))
+            self.assertLess(time.time() - t0, 20)
+            self.assertIn(f"hold integrate {SLUG} stale-worktree-oversize", r.stdout)
+            maxrss_kb = int(r.stdout.rsplit("MAXRSS", 1)[1].split()[0])
+            self.assertLess(maxrss_kb, 200 * 1024, "the loop read the sparse file into memory")
+            self.assertTrue(wt.exists())
+            self.assertFalse(list(state.glob("stale-*")) + list(state.glob(".stale-tmp-*")))
+
+    def test_per_file_cap(self):
+        def plant(wt):
+            with open(wt / "tmp" / "nine.bin", "wb") as fh:
+                fh.truncate(9 << 20)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._hold(Path(tmp), plant, "stale-worktree-oversize")
+
+    def test_total_cap(self):
+        def plant(wt):
+            for i in range(5):
+                with open(wt / "tmp" / f"seven{i}.bin", "wb") as fh:
+                    fh.truncate(7 << 20)
+        with tempfile.TemporaryDirectory() as tmp:
+            self._hold(Path(tmp), plant, "stale-worktree-oversize")
+
+    def test_file_count_cap(self):
+        def plant(wt):
+            d = wt / "tmp" / "many"
+            d.mkdir()
+            for i in range(2001):
+                (d / f"f{i}").write_bytes(b"")
+        with tempfile.TemporaryDirectory() as tmp:
+            self._hold(Path(tmp), plant, "stale-worktree-oversize")
+
+    def test_nested_repo_dir_and_file_hold(self):
+        def plant_dir(wt):
+            subprocess.run(["git", "init", "-q", str(wt / "tmp" / "upstream")], check=True)
+            (wt / "tmp" / "upstream" / "work.txt").write_text("not on any remote\n")
+
+        def plant_file(wt):
+            d = wt / "tmp" / "linked"
+            d.mkdir()
+            (d / ".git").write_text("gitdir: /nowhere\n")
+        for plant in (plant_dir, plant_file):
+            with self.subTest(plant.__name__), tempfile.TemporaryDirectory() as tmp:
+                self._hold(Path(tmp), plant, "stale-worktree-nested-repo")
+
+    def test_hardlink_holds(self):
+        def plant(wt):
+            os.link(wt / "tmp" / f"TICKET-{SLUG}.md", wt / "tmp" / "hard.md")
+        with tempfile.TemporaryDirectory() as tmp:
+            self._hold(Path(tmp), plant, "stale-worktree-hardlink")
+
+    def test_temp_name_sweep_and_retention(self):
+        import tarfile
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            old = time.time() - 3600
+            stale_tmp = state / f".stale-tmp-{SLUG}-1-99999.tar.gz"
+            stale_tmp.write_bytes(b"partial")
+            os.utime(stale_tmp, (old, old))
+            fresh_other = state / ".stale-tmp-other-slug-1-1.tar.gz"
+            fresh_other.write_bytes(b"x")
+            for i in range(25):
+                f = state / f"stale-{SLUG}-bot_integrate-{SLUG}-0101-{1000 + i}.tar.gz"
+                f.write_bytes(b"old")
+                os.utime(f, (old - 1000 + i, old - 1000 + i))
+            self.assertIn(f"retry integrate {SLUG} 1", _park_retry(clone, state))
+            self.assertFalse(stale_tmp.exists(), "our stale temp was not swept")
+            self.assertTrue(fresh_other.exists(), "another slug's temp was touched")
+            self.assertEqual(list(state.glob(f".stale-tmp-{SLUG}-*")), [])
+            arcs = sorted(state.glob(f"stale-{SLUG}-bot_*.tar.gz"))
+            self.assertEqual(len(arcs), 20)
+            new = sorted(state.glob(f"stale-{SLUG}-bot_integrate-{SLUG}-1206-*.tar.gz"))
+            self.assertEqual(len(new), 1)
+            with tarfile.open(new[0]) as tar:
+                self.assertIn(f"tmp/ops/eval/integrate/{SLUG}/NOTES.md", tar.getnames())
+
+    def test_one_slug_exception_does_not_stop_the_next(self):
+        sys.path.insert(0, str(REPO / "scripts"))
+        import catalog_park_retry as cpr
+        from tests.test_catalog_park_retry import make_repo, park
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = make_repo(td)
+            state = td / "loop" / "eval"
+            now = time.time()
+            park(state, "aa-boom", "run_tests failed", 3, now)
+            park(state, "bb-ok", "run_tests failed", 3, now)
+            real = cpr._tree_state
+
+            def boom(kind, slug, wt):
+                if slug == "aa-boom":
+                    raise MemoryError("planted")
+                return real(kind, slug, wt)
+            old_env = os.environ.get("PFY_MAIN_GREEN")
+            os.environ["PFY_MAIN_GREEN"] = "1"
+            cpr._tree_state = boom
+            try:
+                lines = cpr.run(repo, [("eval", state)], td / "loop" / "h.tsv", now, 2, 2.0)
+            finally:
+                cpr._tree_state = real
+                if old_env is None:
+                    os.environ.pop("PFY_MAIN_GREEN", None)
+                else:
+                    os.environ["PFY_MAIN_GREEN"] = old_env
+            self.assertIn("hold eval aa-boom error-MemoryError", lines)
+            self.assertIn("retry eval bb-ok 1", lines)
+            self.assertTrue((state / "aa-boom.parked").exists())
+
+
 def _grok_stub(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("#!/bin/sh\nexit 0\n")
