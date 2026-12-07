@@ -1,0 +1,12 @@
+{
+  "slug": "arize-phoenix",
+  "run_kind": "pipeline",
+  "main_sha": "cecd2e51aa74079701ac345a67875b7edca4f3cb",
+  "land_nonce": "ec352a1b58b402e3c4e3a9ff151e1b6c",
+  "run_id": "arize-phoenix-main-check-cecd2e51aa74-ec352a1b58b4",
+  "started": "2026-12-07T08:53:17Z",
+  "finished": "2026-12-07T08:53:19Z",
+  "outcome": "ok",
+  "tool_version": "main-check-v2",
+  "did": "integrate_main_check.py ran the pinned sandboxed check for arize-phoenix at main cecd2e51aa74; it passed."
+}
