@@ -1,0 +1,16 @@
+{
+  "slug": "starsling-skills",
+  "run_kind": "pipeline",
+  "eval": "quarantine-read",
+  "pin": "14571ad98289d8afd8de1a5b87ddc51909984f30",
+  "tree": "quarantine/starsling-skills",
+  "adds": "No new pipeline step. The recorded ci-score and ci-speedup audit stays at eval/integrate/starsling-skills/results.json. This lane adds no workflow, no runner, and no registry main check.",
+  "where": "eval/integrate/starsling-skills/results.json",
+  "before": "eval-structural and the other workflows run as they do on main.",
+  "after": "Nothing in the pipeline calls this tool. data/main-checks.json has no starsling-skills entry. A run-on-main.sh added by this lane would be ignored because it would differ from the copy on main before the land.",
+  "unchanged_when_unselected": "Workflow exits, the catalog loop, and the stage card stay as they are. The tool is not on the exit path.",
+  "fail_safe": "No binary is invoked. A missing quarantine tree, a scorer error, or a timeout cannot change a pipeline exit. There is no timeout because this lane does not start the tool.",
+  "duplicate_run": "tmp/integrate/starsling-skills.dispatched is noclobber. A second integrate start exits 2. No extra lock: two checkouts do not call the tool.",
+  "receipt": "Not written by this lane. scripts/integrate_main_check.py writes eval/integrate/starsling-skills/receipt.json only after a trusted registry check passes at the landed SHA. With no check, the land is needs-main-check and catalog_apply_verdict.py does not run.",
+  "i3_blocker": "R-main-receipt missing-main-receipt"
+}
