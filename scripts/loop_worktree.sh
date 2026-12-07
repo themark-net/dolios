@@ -109,8 +109,27 @@ if [[ -n "$LOOP_REF" ]]; then
   target=$pinned
   echo "loop pinned to $pinned ($LOOP_REF)" >&2
 fi
-git -C "$WT_ABS" reset -q --hard "$target"
-git -C "$WT_ABS" clean -qfdx -e tmp/
+# Stopgap for FU4/T7 (mixed helpers mid-lane): integrate lanes are detached
+# units running $WT/scripts/*; a reset under them swaps helpers mid-run.
+# While any active pfy-lane-integrate-* unit has this worktree as its
+# working directory, leave the tree as it is for this tick. A systemctl
+# that cannot answer keeps the old behavior (reset).
+lane_units_on_wt() {
+  local sc="${PFY_SYSTEMCTL:-systemctl}" units u wd
+  units=$("$sc" --user list-units --type=service --state=active,activating,deactivating \
+    --no-legend --plain 'pfy-lane-integrate-*' 2>/dev/null | awk '{print $1}') || return 1
+  for u in $units; do
+    wd=$("$sc" --user show -p WorkingDirectory --value "$u" 2>/dev/null) || continue
+    [[ -n "$wd" && "$(realpath -m -- "$wd")" == "$WT_ABS" ]] && { echo "$u"; return 0; }
+  done
+  return 1
+}
+if held_by=$(lane_units_on_wt); then
+  echo "loop worktree reset held: $held_by is active on $WT_ABS" >&2
+else
+  git -C "$WT_ABS" reset -q --hard "$target"
+  git -C "$WT_ABS" clean -qfdx -e tmp/
+fi
 
 cd "$WT_ABS"
 "$@"
