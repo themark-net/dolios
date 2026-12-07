@@ -1,0 +1,130 @@
+{
+  "tool": "gitai",
+  "eval_mode": "card-only",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "gitai_executed": false,
+  "source": "probe:eval/evq1107/gitai/results.json",
+  "source_bytes": 2865,
+  "source_sha256": "f4ef6033a81d1a0a94e50866c7040538364a0f8e42a42123f5c8a31398fec6c7",
+  "prefetch_classify": {
+    "kind": "skip",
+    "reason": "card has no pin",
+    "exit_code": 3
+  },
+  "card_has_github": true,
+  "card_has_pin_field": false,
+  "card_integration_stage": "I1",
+  "card_tier_ceiling": "I1",
+  "card_potential": "low",
+  "card_intent": "staged_eval",
+  "recorded_pin_expected": "914e481ef057ca7b9dc9a5a7338d96bca16790e1",
+  "recorded_pin_head": "914e481ef057ca7b9dc9a5a7338d96bca16790e1",
+  "recorded_pin_match": true,
+  "recorded_gitaly_version_line": "Gitaly, version 0.3.1",
+  "recorded_go_version_line": "go1.26.8",
+  "recorded_os_arch": "linux/amd64",
+  "copy_bar_bytes": 52428800,
+  "claimed_checkout_mb": 40,
+  "checkout_weighed_this_lane": false,
+  "lane_cache_present": false,
+  "worktree_tmp_gitai_present": false,
+  "recomputed_from_notes": {
+    "disjoint": {
+      "n_notes": 8,
+      "attempts": [1, 1, 1, 1, 1, 1, 1, 1],
+      "attempts_sum": 8,
+      "landed_notes": 8,
+      "conflict_notes": 0,
+      "batch_denominators": [2, 6],
+      "batch_1_through_6_present": true,
+      "batch_1_through_2_present": true,
+      "batches_complete": true
+    },
+    "same_line": {
+      "n_notes": 2,
+      "attempts": [1],
+      "attempts_sum": 1,
+      "landed_notes": 1,
+      "conflict_notes": 1,
+      "batch_denominators": [2],
+      "batch_indexes_present": [1],
+      "batches_complete": false,
+      "conflict_note_says_merge_conflict": true,
+      "conflict_note_has_attempt_count": false
+    }
+  },
+  "stored": {
+    "gitai_status": "ok",
+    "gitai_disjoint": {
+      "landed": 8,
+      "conflicts": 0,
+      "errors": 0,
+      "attempts_sum": 8,
+      "batched": 8,
+      "wall_ms": 117.9,
+      "tip_files": 9
+    },
+    "gitai_same_line": {
+      "landed": 1,
+      "conflicts": 1,
+      "errors": 0,
+      "attempts_sum": 1,
+      "batched": 1,
+      "wall_ms": 62.9,
+      "tip_files": 1
+    },
+    "plain_disjoint": {
+      "first_push_ok": 1,
+      "rounds": 8,
+      "push_attempts": 36,
+      "landed": 8,
+      "conflicts": 0,
+      "unresolved": 0,
+      "wall_ms": 436.0,
+      "tip_files": 9
+    },
+    "plain_same_line": {
+      "first_push_ok": 1,
+      "rounds": 2,
+      "push_attempts": 2,
+      "landed": 1,
+      "conflicts": 1,
+      "unresolved": 0,
+      "wall_ms": 23.7,
+      "tip_files": 1
+    }
+  },
+  "stored_matches_note_recompute": {
+    "disjoint_attempts_sum": true,
+    "disjoint_landed": true,
+    "disjoint_conflicts": true,
+    "disjoint_batched_equals_notes_with_batch_tags": true,
+    "same_line_attempts_sum": true,
+    "same_line_landed": true,
+    "same_line_conflicts": true,
+    "same_line_batched_equals_notes_with_batch_tags": true
+  },
+  "plain_push_error_mentions_incorrect_old_value": {
+    "disjoint": true,
+    "same_line": true
+  },
+  "paths_copied_from_push_error": false,
+  "i2_reopen_legs": {
+    "unit_not_gitaly_fork": 0,
+    "same_line_lands_without_conflict": 0,
+    "i2_reopen_legs_met": 0
+  },
+  "i2_reopen_legs_met": 0,
+  "gap_b_closed": 0,
+  "local_files": {
+    "tools_json_name": false,
+    "tools_md_row": false,
+    "catalog_fit_file": false,
+    "integrate_receipt": false,
+    "main_check_script": false,
+    "smoke_receipt": false,
+    "wiring_on_card": false
+  }
+}

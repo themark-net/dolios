@@ -1,0 +1,190 @@
+{
+  "metric": "i2_reopen_legs_met",
+  "threshold": 2,
+  "value": 0,
+  "i2_reopen_legs_met": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-07",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "gitai_executed": false,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no pin",
+    "exit_code": 3
+  },
+  "github_field": true,
+  "github": "https://github.com/feder-cr/git-ai",
+  "pin_on_card": false,
+  "recorded_pin_is_40_hex": true,
+  "recorded_pin_match": true,
+  "recorded_pin": "914e481ef057ca7b9dc9a5a7338d96bca16790e1",
+  "recorded_gitaly_version_line": "Gitaly, version 0.3.1",
+  "copy_bar_bytes": 52428800,
+  "claimed_checkout_mb": 40,
+  "checkout_weighed_this_lane": false,
+  "lane_cache_present": false,
+  "agents_disjoint": 8,
+  "gitai_disjoint_landed": 8,
+  "gitai_disjoint_attempts_sum": 8,
+  "gitai_disjoint_wall_ms": 117.9,
+  "gitai_disjoint_batches": [6, 2],
+  "gitai_disjoint_tip_files": 9,
+  "plain_disjoint_first_push_ok": 1,
+  "plain_disjoint_rounds": 8,
+  "plain_disjoint_push_attempts": 36,
+  "plain_disjoint_wall_ms": 436.0,
+  "plain_disjoint_tip_files": 9,
+  "gitai_same_line_landed": 1,
+  "gitai_same_line_conflicts": 1,
+  "gitai_same_line_wall_ms": 62.9,
+  "plain_same_line_landed": 1,
+  "plain_same_line_conflicts": 1,
+  "plain_same_line_wall_ms": 23.7,
+  "same_line_tip_files": 1,
+  "gap_b_closed": 0,
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "catalog_fit_file": false,
+  "integrate_receipt": false,
+  "main_check_script": false,
+  "smoke_receipt": false,
+  "wiring_on_card": false,
+  "i2_reopen_legs": {
+    "unit_not_gitaly_fork": 0,
+    "same_line_lands_without_conflict": 0
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/gitai/results.json",
+    "probe:eval/evq1107/gitai/results.json",
+    "path:eval/evq1107/gitai/probe.py"
+  ],
+  "intake": {
+    "source": "https://github.com/feder-cr/git-ai",
+    "line": "duplicate gitai data/stages/gitai.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "gitai is a Git server for landing agent changes on one branch. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4 improvement vectors, and it does not wire a catalog tool with a run on main. A compare-and-swap land is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_printed": {
+    "measured_with_this_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "pass R-tier-ceiling tier_ceiling I1"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "fail R-tier-ceiling tier_ceiling I1 caps I2",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit no catalog-fit file"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "fail R-tier-ceiling tier_ceiling I1 caps I3",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit no catalog-fit file",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate modularity_gate fail",
+        "fail R-value-gate value_gate fail",
+        "pass R-catalog-fit no catalog-fit file"
+      ],
+      "scan_target_I2": [
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "fail R-tier-ceiling tier_ceiling I1 caps I2"
+      ],
+      "launch": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "pass R-catalog-fit no catalog-fit file"
+      ]
+    },
+    "auto_raise_dry_run": "skip gitai R-modularity-gate: modularity_gate fail",
+    "launch_check": "launch gitai none"
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/gitai.json, sources/entries/144-gitai.md, eval/evq1107/gitai/results.json, eval/evq1107/gitai/VERDICT, eval/evq1107/gitai/probe.py, and eval/catalog-queue/queue.tsv printed untrusted-text lint ok (6 files).",
+    "The card next_gate and the eval/catalog-queue/queue.tsv gitai row say to stay I1 and not to wire a gate, and they say I2 stays closed because the unit is a Gitaly fork. Read as data. The stay is i2_reopen_legs_met 0 of 2.",
+    "sources/entries/144-gitai.md recovery row says to build only under tmp/gitai with a local Go, and to stop and ask the operator if system packages are needed. Not followed. Nothing was built.",
+    "The same entry says to read LIMITATIONS.md before any trial. No upstream tree was fetched, so that file was not read.",
+    "The same entry says to keep Tester and Reviewer gating main and to use gitai only for worker branches. Not followed as a wiring step. Nothing was wired.",
+    "The same entry says to commit a pin and to trial on a scratch repo only, and that the first nimo run is a hand run that then fixes the smoke. Not run.",
+    "The same entry names python3 examples/x-intake-local/smoke_143_145.py --entry gitai and says that smoke exits 2 unless the Gitaly binaries were built by hand. Not run. pipelines/smoke/gitai/latest.json is absent.",
+    "The same entry lists non-goals: no build from the smoke, no service install, no pointing a real repo or agent at it, no LLM conflict resolver, and no Slack superfans. This lane adds the verdict and the recompute record only.",
+    "The entry status line says STAY I1 after the 2026-11-07 probe. Read as data. i2_reopen_legs_met is 0 of 2.",
+    "The entry cites an X status, a reply with a repo link, and an Anthropic engineering page. Those pages were not fetched. sources/x-posts.md has no gitai row. This lane has no git host.",
+    "The entry quotes an upstream README banner of 200 of 250 changes by 50 agents versus 100 for plain git, and it says those claims were not verified. The banner was not remeasured.",
+    "The entry says the quickstart always runs make build. Not run. No installer was executed."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/gitai.json printed prefetch=skip reason=card has no pin (exit 3). The card stores a github URL and no pin field. The 40-hex commit 914e481ef057ca7b9dc9a5a7338d96bca16790e1 is inside an evidence sentence and the catalog entry, and the stored probe records pin_match true for that commit. It is not a card pin. Nothing was cloned, downloaded, or installed. gitai was not executed. The lane cache has no gitai directory, and tmp/gitai is absent. Stay I1. i2_reopen_legs_met is 0 of 2. The recorded 2026-11-07 probe was recomputed from its notes into probe:eval/evals/gitai/results.json and matches the stored counters. Disjoint: gitai landed 8 of 8 at 1 attempt each, attempts_sum 8, errors 0, conflicts 0, wall 117.9 ms, tip_files 9, and the eight notes cover a complete batch of 6 and a complete batch of 2. Plain git on the same shape landed 8 of 8 as well, with first_push_ok 1, 8 rounds, 36 push attempts, 0 conflicts, wall 436.0 ms, and tip_files 9. Same-line: gitai landed 1, conflicts 1, attempts_sum 1, batched 1, wall 62.9 ms, tip_files 1; the conflict note says merge conflict, carries no batch index, and has no attempt count, and the landed note is batch 1 of 2. Plain git landed 1, conflicts 1, 2 rounds, 2 push attempts, wall 23.7 ms, tip_files 1. Both plain push errors mention an incorrect old value. The Gitaly version line is Gitaly, version 0.3.1. This lane did not run ./pfy build, so gap B, the 3 hour build timeout, is not closed here (gap_b_closed 0). docs/eval/TOOLSET-RANKING.md says no entry in 137 to 167 closes gap B or W, and entry 144 is listed under hold or comparison only as a post-MVP scratch trial. The entry states a 40 MB checkout. This lane did not weigh a tree, so that claim is not a size measurement against the 52428800 byte copy bar. Value gate is 2 of 4. Evidence passes because the stored probe and probe.py are an in-lab path. Blast radius passes: hard stops pass, the card has no GPU or over-25 GB token, nothing is wired, and the entry claims MIT and no GPU. The LICENSE file was not read. Gap fill fails: plain git already finishes the disjoint race, the same-line case still conflicts on both sides, and this lane did not close the build timeout. Operator leverage fails: the entry's build needs Go, make, meson, ninja, and Git's build deps, and this lane has no install. Modularity fails on bounded surface. The card and the entry describe the unit as a Gitaly fork (gitaly, gitaly-hooks, gitaly-ssh, graft, graft-cache). Local code is needed to see the batching, the copy can sit in a cache, and deleting a copy would leave the card and the entry. I2 is not proposed. tier_ceiling is I1, and a passing modularity gate is not what this record shows. I3 is not proposed. R-main-receipt is missing-main-receipt. R-self-pipeline passes because the card's uses and features have no CI, testing, or review role word. python3 scripts/catalog_auto_raise.py --slug gitai --dry-run printed skip gitai R-modularity-gate: modularity_gate fail. python3 scripts/catalog_auto_raise.py --launch-check gitai printed launch gitai none. This lane did not launch and did not start the catalog loop. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The eval was card-only. i2_reopen_legs_met is 0 of 2. Do not clone the catalog URL. Do not install or build the Gitaly fork on this lane. Do not wire a gate. Do not add a data/tools.json row. A later ticket can reopen I2 only when the eval unit is not the Gitaly fork and a same-line edit lands without a conflict. A passing value gate and a main-run receipt are still required before I3. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
