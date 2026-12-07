@@ -31,7 +31,8 @@
     "binary:asm v2.23.0 (6cb9272)",
     "ops:eval/evq1107/asm-agent-skill-manager/REPORT.md",
     "eval/evq1107/asm-agent-skill-manager/VERDICT",
-    "eval/evq1107/asm-agent-skill-manager/results.json"
+    "eval/evq1107/asm-agent-skill-manager/results.json",
+    "probe:eval/evals/asm-agent-skill-manager/results.json"
   ],
   "tier_ceiling": "I2",
   "uses": "Copy a local skill into a project provider directory. The 2026-11-07 probe labeled a planted SKILL.md high risk and still copied it (0/1 blocked). audit security on that copy read 0 files and returned safe.",
