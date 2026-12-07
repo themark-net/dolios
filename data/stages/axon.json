@@ -27,7 +27,8 @@
     "ops:eval/evq1107/axon/REPORT.md",
     "eval/evq1107/axon/VERDICT",
     "eval/evq1107/axon/results.json",
-    "pin git 2b386fb38a468201ab2ec825ddea5ebf4c33f513 PyPI axoniq==1.0.1 wheel sha256 4632b2f6d11a7c365ade3a307d3d49b7f4e0010ef338ee2531a12caf57260a60 mcp==1.30.0"
+    "pin git 2b386fb38a468201ab2ec825ddea5ebf4c33f513 PyPI axoniq==1.0.1 wheel sha256 4632b2f6d11a7c365ade3a307d3d49b7f4e0010ef338ee2531a12caf57260a60 mcp==1.30.0",
+    "probe:eval/evals/axon/results.json"
   ],
   "handoff_by": "llm",
   "self_pipeline": {
