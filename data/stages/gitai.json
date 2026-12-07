@@ -28,5 +28,38 @@
     "pin v0.3.1 commit 914e481ef057ca7b9dc9a5a7338d96bca16790e1 tag object 173a281aa5594d2c347c9bdb2178f699b5a66a47",
     "probe:eval/evals/gitai/results.json"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "ceiling",
+      "from": "I1",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "R-modularity-gate",
+          "detail": "modularity_gate fail"
+        },
+        {
+          "rule": "R-value-gate",
+          "detail": "value_gate fail"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-07",
+      "verdict": "eval/evals/gitai/VERDICT.json"
+    }
+  ]
 }
