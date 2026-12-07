@@ -25,7 +25,8 @@
     "eval/evq1107/kanbots/results.json",
     "pin main 7b256a024e65268d359ab3286e6c5d2c3d63a072",
     "tag v1.2.0 commit 80a978c590b5cb13fdb5c8aa0ec15479e8a422cc",
-    "AppImage sha256 e7466c7ca3bc02a2e04ea664c194121104ea8bdfc134a5e6078c48bddc917b6a"
+    "AppImage sha256 e7466c7ca3bc02a2e04ea664c194121104ea8bdfc134a5e6078c48bddc917b6a",
+    "probe:eval/evals/kanbots/results.json"
   ],
   "tier_ceiling": "I1",
   "uses": "Kanban GUI that fans coding CLIs into git worktrees. The 2026-11-07 probe did not move the pfy build timeout.",
