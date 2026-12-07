@@ -436,6 +436,8 @@ done
 
 nobwrap_env() {
   export PATH="$CI_PATH"
+  # integrate_main_check.py finds bwrap/pasta by absolute path; hide them there too.
+  export PFY_TEST_HIDE_SANDBOX=1
   if command -v bwrap >/dev/null 2>&1; then echo "FAIL: bwrap still visible"; return 1; fi
   echo "bwrap hidden: OK"
 }

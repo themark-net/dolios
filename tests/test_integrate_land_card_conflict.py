@@ -61,7 +61,10 @@ SANDBOX = _imc().sandbox_ok()
 # Skip only where bwrap is absent (CI, pregate's bwrap-hidden pass). On a host
 # with bwrap on PATH (nimo, pregate's host-PATH re-run) a broken sandbox fails
 # these tests instead of skipping them (fix-3 FU S4).
-_MUST_RUN = bool(__import__("shutil").which("bwrap")) and not os.environ.get("GITHUB_ACTIONS")
+# PFY_SANDBOX_MUST_RUN=1 (the CI sandbox job) turns a skip into a failure.
+_MUST_RUN = ((bool(__import__("shutil").which("bwrap")) and not os.environ.get("GITHUB_ACTIONS")
+              and os.environ.get("PFY_TEST_HIDE_SANDBOX") != "1")
+             or os.environ.get("PFY_SANDBOX_MUST_RUN") == "1")
 
 
 def needs_sandbox(fn):

@@ -279,7 +279,7 @@ Remains, operator only:
   - FU6: a real tick test for the integrate LANDED skip and apply wiring. The skip order now has a behavior test (the LANDED loop runs with the real `--at-stage` and a recording `apply_verdict`); a full tick run is still open.
   - arize check: read `pfylib.lane_graph` in a subprocess (see Design above); `-B` in the sandbox is redundant with the read-only root and the pycache prefix.
   - Track the `test_lane_confinement.test_pack_git_timeout_kills_the_process_group` load flake (G0 shard 2, `b8b53fc2` attempt 1).
-  - T3: CI never runs the sandbox tests (`_MUST_RUN` is false on GitHub Actions and the nimo job skips on dispatch); add a nimo push job or a pregate assertion of the run count.
+  - T3 (done in hardening-2): new job `G0 sandbox (ubuntu-24.04)` in eval-structural.yml installs bubblewrap + passt, lifts the AppArmor userns restriction, and runs the five integrate main-check modules with `PFY_SANDBOX_MUST_RUN=1` (a skip fails the job). Pregate parity: `nobwrap_env` also sets `PFY_TEST_HIDE_SANDBOX=1`, which makes `integrate_main_check.py` report no bwrap/pasta (it uses absolute paths, so hiding PATH did not hide them); the switch can only disable the sandbox, which fails closed. The nimo G0 skip on branch push/dispatch is intended: that job runs only on push to main/master and on the schedule, and only when repo variable `PFY_DEANERY_NIMO_RUNNER` is `true` (workflow header).
   - T6: an I4 verdict on an old I3 card (no recorded nonce) is refused every tick.
   - T7: same as FU4 (mixed helpers mid-lane).
 

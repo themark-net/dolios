@@ -267,7 +267,17 @@ STDIN_RUNNER = ("import sys; p = sys.argv[1]; src = sys.stdin.buffer.read(); sys
                 "'__builtins__': __builtins__})")
 
 
+def _sandbox_hidden() -> bool:
+    # Test/pregate parity only (T3): the runner finds bwrap and pasta by
+    # absolute path, so hiding them from PATH (as ubuntu CI lacks them) did
+    # not hide them here. This switch can only disable the sandbox, and a
+    # disabled sandbox fails closed (sandbox-unavailable).
+    return os.environ.get("PFY_TEST_HIDE_SANDBOX") == "1"
+
+
 def bwrap_path() -> str | None:
+    if _sandbox_hidden():
+        return None
     for cand in BWRAP_PATHS:
         if os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
@@ -336,6 +346,8 @@ def venv_homes(cache_real: str, binds: list[str] | None = None) -> list[str]:
 
 
 def pasta_path() -> str | None:
+    if _sandbox_hidden():
+        return None
     for cand in PASTA_PATHS:
         if os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand

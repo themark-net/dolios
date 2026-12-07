@@ -254,6 +254,40 @@ jobs:
             pipelines/eval/golden.latest.md
           if-no-files-found: ignore
 
+  sandbox-main-check:
+    # T3 (integrate hardening-2): the G0 shards hide nothing but simply lack
+    # bwrap, so every integrate main-check sandbox test skipped in CI. This
+    # job installs bubblewrap and passt, lifts the 24.04 AppArmor userns
+    # restriction for the runner VM, and runs those modules with
+    # PFY_SANDBOX_MUST_RUN=1, so a sandbox test that cannot run fails
+    # instead of skipping. The shards stay as they are (bwrap absent).
+    name: G0 sandbox (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install bubblewrap and passt
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap passt
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          /usr/bin/bwrap --version
+          /usr/bin/pasta --version | head -1
+          /usr/bin/bwrap --unshare-all --ro-bind / / --tmpfs /tmp /bin/true && echo "bwrap userns: OK"
+      - name: Integrate main-check sandbox tests (must run)
+        run: |
+          set -euo pipefail
+          git config --global user.name ci && git config --global user.email ci@localhost
+          log="$RUNNER_TEMP/sandbox-tests.log"
+          PFY_SANDBOX_MUST_RUN=1 /usr/bin/python3 -m unittest -v \
+            tests.test_integrate_land_card_conflict tests.test_integrate_main_check_trust \
+            tests.test_integrate_main_check_fu tests.test_integrate_main_check_export \
+            tests.test_integrate_hardening2 2>&1 | tee "$log"
+          if grep -q "bwrap sandbox unavailable" "$log"; then echo "a sandbox test skipped"; exit 1; fi
+          echo "sandbox tests ran: $(grep -c ' \.\.\. ok$' "$log") ok"
+
   structural-local:
     name: G0 (self-hosted nimo)
     # Not a landing gate. Branch pull requests and workflow_dispatch stay on
