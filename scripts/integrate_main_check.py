@@ -290,11 +290,38 @@ def venv_base_ok(base: str) -> bool:
     return os.path.isdir(os.path.join(base, "bin"))
 
 
-def venv_homes(cache_real: str) -> list[str]:
-    """Interpreter dirs the tool venvs link to (uv puts them under ~/.local), read-only."""
+CACHE_ENTRY_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,80}(/[A-Za-z0-9_][A-Za-z0-9._-]{0,80}){0,3}")
+
+
+def cache_binds(cache_real: str, entries) -> list[str] | None:
+    """The tool-cache paths a check may see (FU1): the registry's "cache" list,
+    e.g. ["tools/phoenix", "tools/otel"]; none when absent. Each must stay
+    inside the cache after symlinks. None when the list is malformed."""
+    if entries is None:
+        return []
+    if not isinstance(entries, list) or len(entries) > 16:
+        return None
     out: list[str] = []
-    tools = Path(cache_real) / "tools"
-    for cfg in sorted(tools.glob("*/venv/pyvenv.cfg")) if tools.is_dir() else []:
+    for rel in entries:
+        if not isinstance(rel, str) or CACHE_ENTRY_RE.fullmatch(rel) is None or ".." in rel.split("/"):
+            return None
+        path = os.path.join(cache_real, rel)
+        real = os.path.realpath(path)
+        if os.path.commonpath([real, cache_real]) != cache_real:
+            return None
+        if os.path.exists(real) and path not in out:
+            out.append(path)
+    return out
+
+
+def venv_homes(cache_real: str, binds: list[str] | None = None) -> list[str]:
+    """Interpreter dirs the bound tool venvs link to (uv puts them under ~/.local), read-only."""
+    out: list[str] = []
+    cfgs = []
+    for top in (binds or []):
+        if os.path.isdir(top):
+            cfgs += sorted(Path(top).glob("venv/pyvenv.cfg")) + sorted(Path(top).glob("*/venv/pyvenv.cfg"))
+    for cfg in cfgs:
         try:
             lines = cfg.read_text(encoding="utf-8").splitlines()
         except (OSError, UnicodeError):
@@ -339,7 +366,7 @@ def net_wrap(pasta: str, ports: list[int]) -> list[str]:
     return argv + ["--"]
 
 
-def sandbox_argv(bwrap: str, root: Path, cache: str, net: str) -> list[str]:
+def sandbox_argv(bwrap: str, root: Path, cache: str, net: str, binds: list[str] | None = None) -> list[str]:
     argv = [bwrap, "--unshare-all"]
     if net == "loopback":
         # The netns is pasta's (see net_wrap); bwrap must not replace it.
@@ -363,10 +390,12 @@ def sandbox_argv(bwrap: str, root: Path, cache: str, net: str) -> list[str]:
     argv += ["--ro-bind", str(root), str(root)]
     cache_real = os.path.realpath(cache)
     if os.path.isdir(cache_real):
-        # Read-only at its own path (under the masked /home it gets a fresh
-        # mount point), so the venv's absolute links still resolve.
-        argv += ["--ro-bind", cache_real, cache_real]
-        for base in venv_homes(cache_real):
+        # Only the registry's listed cache paths (FU1), read-only at their
+        # own paths so the venvs' absolute links still resolve. The rest of
+        # the cache (other tools, locks, sockets) is absent.
+        for path in binds or []:
+            argv += ["--ro-bind", os.path.realpath(path), path]
+        for base in venv_homes(cache_real, binds):
             argv += ["--ro-bind", base, base]
     argv += ["--dir", "/tmp/home", "--chdir", "/tmp"]
     env = dict(SAFE_ENV, HOME="/tmp/home", TMPDIR="/tmp", PFY_TOOL_CACHE=cache_real)
@@ -432,7 +461,10 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
         timeout = max(1, min(int(spec.get("timeout", 60)), 300))
     except (TypeError, ValueError):
         timeout = 60
-    argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net) + ["/usr/bin/python3", "-B", "-c", STDIN_RUNNER, str(script)]
+    binds = cache_binds(os.path.realpath(_cache()), spec.get("cache"))
+    if binds is None:
+        return 2, "check-cache-spec-refused"
+    argv = prefix + sandbox_argv(bwrap, Path(os.path.realpath(root)), _cache(), net, binds) + ["/usr/bin/python3", "-B", "-c", STDIN_RUNNER, str(script)]
     try:
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 stdin=subprocess.PIPE, env=dict(SAFE_ENV), start_new_session=True,

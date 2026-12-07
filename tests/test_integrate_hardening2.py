@@ -333,5 +333,59 @@ class DeadLaneSweepTest(unittest.TestCase):
             self.assertTrue(list(d.glob("s1.dispatched.dead-*")))
 
 
+class CacheBindTest(unittest.TestCase):
+    """FU1: the sandbox sees only the tool-cache paths the registry lists."""
+
+    PROBE = textwrap.dedent("""\
+        import json, os, socket
+        c = os.environ["PFY_TOOL_CACHE"]
+        seen = [r for r in ("tools/a/x", "tools/b/x", "gate", "sock") if os.path.exists(os.path.join(c, r))]
+        print(json.dumps({"outcome": "pass" if seen == ["tools/a/x"] else ",".join(seen) or "none"}))
+    """)
+
+    def _run(self, td: Path, cache_spec):
+        cache = td / "cache"
+        for rel in ("tools/a/x", "tools/b/x", "gate"):
+            (cache / rel).parent.mkdir(parents=True, exist_ok=True)
+            (cache / rel).write_text("x")
+        if not (cache / "sock").exists():
+            import socket as _s
+            srv = _s.socket(_s.AF_UNIX)
+            srv.bind(str(cache / "sock"))
+            srv.close()
+        root = td / "repo"
+        (root / "scripts" / "main_checks").mkdir(parents=True, exist_ok=True)
+        (root / "scripts" / "main_checks" / "t.py").write_text(self.PROBE)
+        spec = {"script": "scripts/main_checks/t.py", "timeout": 30,
+                "sha256": hashlib.sha256(self.PROBE.encode()).hexdigest()}
+        if cache_spec is not None:
+            spec["cache"] = cache_spec
+        old = dict(os.environ)
+        try:
+            os.environ["PFY_TOOL_CACHE"] = str(cache)
+            return _imc().run_check(root, "t", spec)
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+
+    @needs_sandbox
+    def test_only_listed_cache_paths_are_bound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._run(Path(tmp), ["tools/a"]), (0, "check-pass"))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._run(Path(tmp), None), (1, "check-outcome-not-pass"), "no list must bind nothing")
+
+    def test_bad_cache_specs_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = os.path.realpath(tmp)
+            os.makedirs(os.path.join(cache, "tools", "a"))
+            os.symlink("/etc", os.path.join(cache, "tools", "esc"))
+            cb = _imc().cache_binds
+            self.assertEqual(cb(cache, None), [])
+            self.assertEqual(cb(cache, ["tools/a"]), [os.path.join(cache, "tools/a")])
+            for bad in (["../x"], ["/etc"], ["tools/../.."], ["tools/esc"], "tools/a", [1], ["a"] * 17):
+                self.assertIsNone(cb(cache, bad), bad)
+
+
 if __name__ == "__main__":
     unittest.main()

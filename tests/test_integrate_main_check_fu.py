@@ -313,7 +313,7 @@ class SandboxSurfaceTest(unittest.TestCase):
         root = td / "repo"
         (root / "scripts" / "main_checks").mkdir(parents=True)
         (root / "scripts" / "main_checks" / "t.py").write_text(body)
-        spec = {"script": "scripts/main_checks/t.py", "timeout": 30,
+        spec = {"script": "scripts/main_checks/t.py", "timeout": 30, "cache": ["gate", "sleep"],
                 "sha256": hashlib.sha256(body.encode()).hexdigest(), **(extra or {})}
         old = dict(os.environ)
         try:
@@ -532,7 +532,7 @@ class ReviewerFollowupsTest(unittest.TestCase):
             self.assertEqual(self._run(td / "a", body) if (td / "a").mkdir() is None else None, (0, "check-pass"))
             script = td / "a" / "repo" / "scripts" / "main_checks" / "t.py"
             os.link(script, td / "alias.py")
-            spec = {"script": "scripts/main_checks/t.py", "timeout": 30,
+            spec = {"script": "scripts/main_checks/t.py", "timeout": 30, "cache": ["gate", "sleep"],
                     "sha256": hashlib.sha256(body.encode()).hexdigest()}
             self.assertEqual(_imc().run_check(td / "a" / "repo", "t", spec), (2, "check-script-refused"))
 

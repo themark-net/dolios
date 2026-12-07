@@ -83,7 +83,7 @@ def install_main_check(repo: Path, slug: str = SLUG, body: str = CHECK) -> None:
     script.write_text(body, encoding="utf-8")
     (repo / "data" / "main-checks.json").write_text(json.dumps({
         "schema": "pfy.main-checks.v1",
-        "checks": {slug: {"script": f"scripts/main_checks/{slug}.py", "timeout": 30,
+        "checks": {slug: {"script": f"scripts/main_checks/{slug}.py", "timeout": 30, "cache": ["gate", "sleep"],
                           "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest()}},
     }, indent=2) + "\n", encoding="utf-8")
 

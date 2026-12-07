@@ -388,7 +388,7 @@ class ExportUnitTest(unittest.TestCase):
             (root / "shapelib" / "__pycache__" / name).write_bytes(body)
             (td / "cache").mkdir()
             (td / "cache" / "gate").write_text("fail\n")
-            spec = {"script": "scripts/main_checks/t.py", "timeout": 30,
+            spec = {"script": "scripts/main_checks/t.py", "timeout": 30, "cache": ["gate", "sleep"],
                     "sha256": hashlib.sha256(IMPORT_CHECK.encode()).hexdigest()}
             old = dict(os.environ)
             try:
