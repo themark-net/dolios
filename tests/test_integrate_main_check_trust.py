@@ -191,7 +191,11 @@ class StaleWorktreeGuardTest(unittest.TestCase):
                              "worktree path exists")
             self.assertTrue((real / ".git").exists(), "the symlink target worktree was removed")
 
-    def test_follow_up_3_ignored_files_park_instead_of_removal(self):
+    def test_follow_up_3_ignored_files_are_archived_before_removal(self):
+        """Ignored notes are not disposable until recorded: the stale removal
+        archives them under $PFY_LOOP_STATE/integrate, then removes the tree
+        (2026-12-06 arize blocker; parking on them meant never relaunching)."""
+        import tarfile
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             clone, _bare = _to_i2(td)
@@ -202,10 +206,13 @@ class StaleWorktreeGuardTest(unittest.TestCase):
             grok = td / "bin" / "grok"
             _grok(grok, "")
             run = _run(clone, _env(td, grok))
-            self.assertNotEqual(run.returncode, 0)
-            self.assertTrue((wt / "tmp" / "notes.md").exists())
-            self.assertEqual((clone / "tmp" / "integrate" / f"{SLUG}.parked").read_text().strip(),
-                             "worktree path exists")
+            parked = clone / "tmp" / "integrate" / f"{SLUG}.parked"
+            self.assertFalse(parked.exists() and parked.read_text().strip() == "worktree path exists",
+                             run.stdout + run.stderr)
+            arcs = sorted((td / "loopstate" / "integrate").glob(f"stale-{SLUG}-*.tar.gz"))
+            self.assertEqual(len(arcs), 1)
+            with tarfile.open(arcs[0]) as tar:
+                self.assertEqual(tar.extractfile("tmp/notes.md").read(), b"ignored but not disposable\n")
 
     def test_s1_wrong_branch_name_is_not_removed(self):
         with tempfile.TemporaryDirectory() as tmp:

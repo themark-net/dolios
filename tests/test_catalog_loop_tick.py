@@ -23,6 +23,7 @@ COPY_REL = (
     "scripts/catalog_loop.sh",
     "scripts/lane_dead_sweep.py",
     "scripts/state_write.py",
+    "scripts/stale_wt_archive.py",
     "scripts/integrate_main_recheck.py",
     "scripts/supersede_check.py",
     "scripts/supersede_recheck_lane.sh",
