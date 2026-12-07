@@ -7,7 +7,7 @@ inside the integrate_main_check.py sandbox. Posts one deanery span to loopback P
 Does not call systemctl and does not run scripts/phoenix_service.sh enable
 or disable. A down collector is exit 2. Exit 0 only when the same trace id
 is returned by the UI's getTraceByOtelId query, by the REST span list, and
-by pfylib.lane_graph.
+by pfylib.lane_graph (run in a child interpreter; no repo code is imported here).
 
 Stdout is one JSON object. It has no home paths.
 """
@@ -25,10 +25,6 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from pfylib.lane_graph import build_graph, fetch_spans  # noqa: E402
 
 ENDPOINT = "http://127.0.0.1:6006"
 PROJECT = "deanery"
@@ -240,26 +236,36 @@ def _rest_span(trace_id: str) -> dict | None:
     return None
 
 
-def _lane_node(trace_id: str) -> dict | None:
-    fetched = fetch_spans(ENDPOINT, PROJECT, timeout=2)
-    if not fetched.get("ok"):
-        return None
-    graph = build_graph(
-        fetched.get("spans") or [],
-        project_id=fetched.get("project_id"),
-        endpoint=fetched.get("endpoint"),
-    )
+# pfylib.lane_graph is repo code: it runs in a child interpreter, never
+# imported into this (pinned) process. Its answer is one JSON line.
+LANE_GRAPH_CHILD = """
+import json, sys
+from pfylib.lane_graph import build_graph, fetch_spans
+endpoint, project, trace_id, lane_id = sys.argv[1:5]
+fetched = fetch_spans(endpoint, project, timeout=2)
+found = None
+if fetched.get("ok"):
+    graph = build_graph(fetched.get("spans") or [], project_id=fetched.get("project_id"),
+                        endpoint=fetched.get("endpoint"))
     for node in graph.get("nodes") or []:
-        if node.get("trace_id") == trace_id and node.get("lane_id") == LANE_ID:
-            return {
-                "ok": True,
-                "lane_id": node.get("lane_id"),
-                "route": node.get("route"),
-                "task_class": node.get("task_class"),
-                "name": node.get("name"),
-                "phoenix_url": node.get("phoenix_url"),
-            }
-    return None
+        if node.get("trace_id") == trace_id and node.get("lane_id") == lane_id:
+            found = {k: node.get(k) for k in ("lane_id", "route", "task_class", "name", "phoenix_url")}
+            break
+print(json.dumps(found))
+"""
+
+
+def _lane_node(trace_id: str) -> dict | None:
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-B", "-c", LANE_GRAPH_CHILD, ENDPOINT, PROJECT, trace_id, LANE_ID],
+            cwd=str(ROOT), env=dict(os.environ), text=True, capture_output=True, timeout=30, check=False)
+        found = json.loads(proc.stdout.strip().splitlines()[-1]) if proc.returncode == 0 and proc.stdout.strip() else None
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return None
+    if not isinstance(found, dict) or found.get("lane_id") != LANE_ID:
+        return None
+    return {"ok": True, **{k: found.get(k) for k in ("lane_id", "route", "task_class", "name", "phoenix_url")}}
 
 
 def main() -> int:

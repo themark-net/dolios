@@ -10,7 +10,7 @@
         "value": 1
       },
       "what": "span_roundtrip: post one deanery span to loopback Phoenix and read it back via the UI query, the REST span list, and pfylib.lane_graph",
-      "sha256": "c895ded2b89844b0899d64fba2dc85a2f4711b675a5141e7ac83979f9909f236",
+      "sha256": "5bcad1a625c7e07375562af4b30673781a35e67682760131aa07ec21be0c99c2",
       "net": "loopback",
       "ports": [
         6006
