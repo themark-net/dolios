@@ -751,6 +751,169 @@ class StaleArchiveLimitsTest(unittest.TestCase):
             self.assertTrue((state / "aa-boom.parked").exists())
 
 
+
+def _swa():
+    sys.path.insert(0, str(REPO / "scripts"))
+    import stale_wt_archive
+    return stale_wt_archive
+
+
+def _lane_env(td: Path, state: Path) -> dict:
+    env = _env_x(td, td / "bin" / "grok")
+    env["PFY_LOOP_STATE"] = str(state.parent)
+    _grok_stub(td / "bin" / "grok")
+    return env
+
+
+def _lane_relaunch(td: Path, clone: Path, state: Path, env: dict) -> str:
+    (state / f"{SLUG}.parked").rename(state / f"{SLUG}.parked.1")
+    (state / f"{SLUG}.dispatched").unlink()
+    (state / f"{SLUG}.retry-count").write_text("1\n")
+    run = subprocess.run(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1207"],
+                         cwd=clone, env=env, capture_output=True, text=True, timeout=180)
+    return run.stdout + run.stderr
+
+
+class StaleRemovalSafetyTest(unittest.TestCase):
+    """Reviewer B1/B2/S1 (0fa43514): no --force (git re-checks dirt made after
+    classify), an archive failure removes nothing, and the archive refuses
+    planted links and leaves no partial file."""
+
+    def test_b1_dirt_after_archive_is_refused_by_git_in_park_retry(self):
+        swa = _swa()
+        import catalog_park_retry as cpr
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            real = cpr.stale_wt_archive.archive
+
+            def archive_then_dirty(w, d, slug, now):
+                out = real(w, d, slug, now)
+                (w / "late.txt").write_text("unignored, made after classify\n")
+                return out
+            cpr.stale_wt_archive.archive = archive_then_dirty
+            os.environ["PFY_MAIN_GREEN"] = "1"
+            try:
+                lines = cpr.run(clone, [("integrate", state)], state.parent / "h.tsv", time.time(), 2, 2.0,
+                                {"integrate": clone / "tmp" / "integrate" / "wt"})
+            finally:
+                cpr.stale_wt_archive.archive = real
+                os.environ.pop("PFY_MAIN_GREEN", None)
+            self.assertIn(f"hold integrate {SLUG} worktree-remove-failed", lines)
+            self.assertTrue((wt / "late.txt").is_file(), "git --force removed a dirty worktree")
+            self.assertTrue((state / f"{SLUG}.parked").exists())
+            del swa
+
+    def test_b1_dirt_after_archive_is_refused_by_git_in_the_lane(self):
+        """A python3 shim dirties the tree right after the lane's archive call."""
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            env = _lane_env(td, state)
+            real_py = shutil.which("python3")
+            shim = td / "bin" / "python3"
+            shim.write_text(f"""#!/bin/sh
+"{real_py}" "$@"; rc=$?
+case "$*" in *stale_wt_archive.py*--archive-dir*) echo late > "{wt}/late.txt" ;; esac
+exit $rc
+""")
+            shim.chmod(0o755)
+            out = _lane_relaunch(td, clone, state, env)
+            self.assertTrue((wt / "late.txt").is_file(), "the lane removed a dirty worktree: " + out[-1500:])
+            self.assertIn("worktree path exists", out)
+
+    def test_b2_archive_failure_removes_nothing_in_park_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            now = str(int(time.time()))
+            (state / f"stale-{SLUG}-bot_integrate-{SLUG}-1206-{now}.tar.gz").symlink_to(td / "elsewhere")
+            lines = subprocess.run(
+                ["python3", str(REPO / "scripts" / "catalog_park_retry.py"), "--repo", str(clone),
+                 "--dir", f"integrate={state}", "--wt-root", f"integrate={clone / 'tmp' / 'integrate' / 'wt'}",
+                 "--history", str(state.parent / "h.tsv"), "--now", now],
+                capture_output=True, text=True, env=dict(os.environ, PFY_MAIN_GREEN="1"), check=True,
+                timeout=120).stdout.splitlines()
+            self.assertIn(f"hold integrate {SLUG} archive-failed", lines)
+            self.assertTrue(wt.is_dir(), "the worktree was removed after a failed archive")
+            self.assertFalse((td / "elsewhere").exists())
+            self.assertEqual(list(state.glob(".stale-tmp-*")), [])
+
+    def test_b2_archive_failure_removes_nothing_in_the_lane(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            env = _lane_env(td, state)
+            (wt / "tmp" / "unreadable.md").write_text("x\n")
+            (wt / "tmp" / "unreadable.md").chmod(0)
+            try:
+                out = _lane_relaunch(td, clone, state, env)
+            finally:
+                (wt / "tmp" / "unreadable.md").chmod(0o600)
+            self.assertTrue(wt.is_dir(), "the lane removed the worktree after a failed archive: " + out[-1500:])
+            self.assertIn("worktree path exists", out)
+            self.assertEqual(list(state.glob("stale-*")) + list(state.glob(".stale-tmp-*")), [])
+
+    def test_s1_planted_links_and_partial_cleanup(self):
+        swa = _swa()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            _clone, _bare, _state, wt = _stale_lane_shape(td)
+            outside = td / "outside"
+            outside.write_text("keep\n")
+            now = 1700000000
+            dest_dir = td / "arch"
+            dest_dir.mkdir()
+            final = dest_dir / f"stale-{SLUG}-bot_integrate-{SLUG}-1206-{now}.tar.gz"
+            # A5: a link planted at the final name and at our temp name.
+            final.symlink_to(outside)
+            with self.assertRaises(OSError):
+                swa.archive(wt, dest_dir, SLUG, now)
+            self.assertEqual(outside.read_text(), "keep\n")
+            final.unlink()
+            tmpname = dest_dir / f".stale-tmp-{SLUG}-{now}-{os.getpid()}.tar.gz"
+            tmpname.symlink_to(outside)
+            with self.assertRaises(OSError):
+                swa.archive(wt, dest_dir, SLUG, now)
+            self.assertEqual(outside.read_text(), "keep\n")
+            self.assertTrue(tmpname.is_symlink(), "a planted link was replaced")
+            tmpname.unlink()
+            # A6: a symlinked archive dir.
+            link_dir = td / "linkdir"
+            link_dir.symlink_to(dest_dir)
+            with self.assertRaises(OSError):
+                swa.archive(wt, link_dir, SLUG, now)
+            self.assertEqual(sorted(p.name for p in dest_dir.iterdir()), [])
+            # A7: a failure mid-write leaves no final file and no temp.
+            real_plan = swa.plan
+            swa.plan = lambda w: [(rel, size + 1) for rel, size in real_plan(w)]
+            try:
+                with self.assertRaises(OSError):
+                    swa.archive(wt, dest_dir, SLUG, now)
+            finally:
+                swa.plan = real_plan
+            self.assertEqual(sorted(p.name for p in dest_dir.iterdir()), [])
+
+    def test_fu8_directory_swapped_for_a_symlink_is_refused(self):
+        swa = _swa()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            _clone, _bare, _state, wt = _stale_lane_shape(td)
+            secret = td / "secret"
+            secret.mkdir()
+            (secret / "a.txt").write_text("abc")
+            (wt / "tmp" / "sw").symlink_to(secret)
+            real_plan = swa.plan
+            swa.plan = lambda w: [("tmp/sw/a.txt", 3)]
+            try:
+                with self.assertRaises(OSError):
+                    swa.archive(wt, td / "arch", SLUG, 1700000000)
+            finally:
+                swa.plan = real_plan
+            self.assertEqual(sorted(p.name for p in (td / "arch").iterdir()), [])
+
+
 def _grok_stub(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("#!/bin/sh\nexit 0\n")

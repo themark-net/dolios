@@ -117,7 +117,10 @@ def mentions_bwrap(root: Path, module: str) -> bool:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return False
-    return "bwrap" in text
+    # needs_sandbox gates sandbox tests that never name bwrap themselves
+    # (e.g. test_integrate_main_check_export); they skip under the hidden
+    # ubuntu-parity run and must run again on the host.
+    return "bwrap" in text or "needs_sandbox" in text
 
 
 def parse_shard(text: str) -> tuple[int, int]:

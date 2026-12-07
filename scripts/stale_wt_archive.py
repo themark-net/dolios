@@ -148,6 +148,21 @@ def branch_of(wt: Path) -> str:
     return r.stdout.strip() if r.returncode == 0 else "unknown"
 
 
+def _open_rel(wt: Path, rel: str) -> int:
+    """Open wt/rel walking each component with O_NOFOLLOW relative to its
+    parent's fd, so a directory swapped for a symlink is refused."""
+    parts = rel.split("/")
+    fd = os.open(wt, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for part in parts[:-1]:
+            nfd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = nfd
+        return os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    finally:
+        os.close(fd)
+
+
 def _sweep(dest_dir: Path, slug: str, now: float) -> None:
     for p in dest_dir.glob(f".stale-tmp-{slug}-*.tar.gz"):
         try:
@@ -202,7 +217,7 @@ def archive(wt: Path, dest_dir: Path, slug: str, now: float) -> tuple[Path, int]
                 minfo.size, minfo.mtime, minfo.mode = len(manifest), int(now), 0o600
                 tar.addfile(minfo, io.BytesIO(manifest))
                 for rel, size in files:
-                    src = os.open(wt / rel, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                    src = _open_rel(wt, rel)
                     with os.fdopen(src, "rb") as sf:
                         st = os.fstat(sf.fileno())
                         if not stat.S_ISREG(st.st_mode) or st.st_nlink > 1 or st.st_size != size:
