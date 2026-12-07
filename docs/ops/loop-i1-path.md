@@ -284,3 +284,11 @@ Remains, operator only:
   - T7: same as FU4 (mixed helpers mid-lane).
   - FU4/T7 stopgap (hardening-2): `scripts/loop_worktree.sh` skips the reset and clean while an active `pfy-lane-integrate-*` unit has the loop worktree as its working directory (logs `loop worktree reset held: <unit>`); a systemctl that cannot answer keeps the reset. Still open: the full per-lane snapshot (git archive the launch commit's `scripts/` into a private dir at lane start, run lane + helpers from there, and move the cage's `lane_cage_entry.sh` mount to the snapshot path).
 
+
+## Stale lane worktrees: archive instead of hold (2026-12-06)
+
+- Blocker: a parked lane leaves ignored `pfylib/__pycache__/` and `tmp/` notes. Park-retry held `dirty-worktree` and the lane's `remove_stale_wt` refused, so arize-phoenix could never relaunch.
+- Now (`scripts/stale_wt_archive.py`, used by park-retry and the lane): ignored-only content is archived to `$PFY_LOOP_STATE/integrate/stale-<slug>-<branch>-<epoch>.tar.gz` (0600, no bytecode, manifest with branch and head), then `git worktree remove` without `--force`. The branch ref stays local.
+- Still holds: tracked or unignored dirt (`dirty-worktree`), wrong branch/path/link (`stale-worktree-unsafe`), over 2000 files / 8 MiB per file / 32 MiB total by lstat (`stale-worktree-oversize`), a nested `.git` (`stale-worktree-nested-repo`), a hardlink (`stale-worktree-hardlink`), archive errors (`archive-failed`).
+- Temp-name write + fsync + hard link to the final name; own temps older than 10 min swept; newest 20 archives per slug kept. Park-retry isolates each slug (`error-<Type>` hold).
+- Follow-up: the FU4 loop_worktree reset hold (active lane unit on the loop wt) has no time limit; add one (e.g. hold at most N hours, then ALERT).
