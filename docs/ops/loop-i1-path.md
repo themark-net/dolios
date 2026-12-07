@@ -300,3 +300,4 @@ Remains, operator only:
   - R-FU5: E17, E19 and H18 (MUST_RUN) have no killing test.
   - R-FU6: bind only `tools/phoenix/venv` instead of the whole tool dir.
   - R-FU7: the FU4 loop_worktree reset hold covers integrate units only, not eval lanes.
+- Registry checks (`data/main-checks.json`) cannot read lane-editable paths (`lane_path_guard.lane_editable_any`, e.g. `eval/integrate/<slug>/`, `eval/evals/<slug>/`): the check tree drops them, so a check that reads them always fails and the card stays at I2 by design. Read trusted inputs only (tool cache binds, main-side code).

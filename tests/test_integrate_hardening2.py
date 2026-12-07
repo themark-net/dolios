@@ -390,6 +390,10 @@ class CacheBindTest(unittest.TestCase):
             self.assertEqual(cb(cache, ["tools/a"]), [os.path.join(cache, "tools/a")])
             for bad in (["../x"], ["/etc"], ["tools/../.."], ["tools/esc"], "tools/a", [1], ["a"] * 17):
                 self.assertIsNone(cb(cache, bad), bad)
+            # Tester C03: entries only the pattern refuses (all exist inside the cache).
+            for rel in (".hidden", "a/b/c/d/e", "-x", "sp ace", "tools/.git"):
+                os.makedirs(os.path.join(cache, rel), exist_ok=True)
+                self.assertIsNone(cb(cache, [rel]), rel)
 
 
 class HideSandboxSwitchTest(unittest.TestCase):
@@ -912,6 +916,61 @@ exit $rc
             finally:
                 swa.plan = real_plan
             self.assertEqual(sorted(p.name for p in (td / "arch").iterdir()), [])
+
+
+
+class TesterProbeMutantTest(unittest.TestCase):
+    """Tester probe-only mutants at 0fa43514: A03 (archiver follows links),
+    A05 (loose lane-branch pattern), S05 (sweep follows a symlinked marker)."""
+
+    def test_a03_ignored_symlinks_are_not_archived_or_followed(self):
+        import tarfile
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare, state, wt = _stale_lane_shape(td)
+            secret = td / "secret.txt"
+            secret.write_text("outside the worktree\n")
+            (wt / "tmp" / "link.md").symlink_to(secret)
+            self.assertIn(f"retry integrate {SLUG} 1", _park_retry(clone, state))
+            arcs = sorted(state.glob(f"stale-{SLUG}-*.tar.gz"))
+            self.assertEqual(len(arcs), 1)
+            with tarfile.open(arcs[0]) as tar:
+                names = tar.getnames()
+                blobs = [tar.extractfile(m).read() for m in tar.getmembers() if m.isfile()]
+            self.assertNotIn("tmp/link.md", names)
+            self.assertFalse([b for b in blobs if b"outside the worktree" in b])
+
+    def test_a05_branch_must_be_exactly_bot_kind_slug_mmdd(self):
+        for branch in (f"bot/integrate-{SLUG}-12060", f"bot/integrate-{SLUG}-1206-x", f"bot/integrate-{SLUG}x-1206",
+                       f"xbot/integrate-{SLUG}-1206", f"bot/eval-{SLUG}-1206"):
+            with self.subTest(branch=branch), tempfile.TemporaryDirectory() as tmp:
+                td = Path(tmp)
+                clone, _bare, state, wt = _stale_lane_shape(td)
+                git(wt, "checkout", "-q", "-b", branch)
+                self.assertIn(f"hold integrate {SLUG} stale-worktree-unsafe", _park_retry(clone, state))
+                self.assertTrue(wt.exists())
+                self.assertFalse(list(state.glob("stale-*")))
+
+    def test_s05_sweep_does_not_follow_a_symlinked_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            d = td / "state" / "integrate"
+            d.mkdir(parents=True)
+            target = td / "real-marker"
+            target.write_text("pid 999999999\n")
+            old = time.time() - 86400
+            os.utime(target, (old, old))
+            (d / "lane-x.dispatched").symlink_to(target)
+            ctl = _systemctl(td, "inactive", 3)
+            out = _sweep(td, [f"integrate={d}"], ctl)
+            self.assertNotIn("dead-lane", out)
+            self.assertTrue((d / "lane-x.dispatched").is_symlink())
+            self.assertEqual(target.read_text(), "pid 999999999\n")
+            # Control: the same marker as a regular file is swept.
+            (d / "lane-x.dispatched").unlink()
+            (d / "lane-x.dispatched").write_text("pid 999999999\n")
+            os.utime(d / "lane-x.dispatched", (old, old))
+            self.assertIn("dead-lane integrate lane-x", _sweep(td, [f"integrate={d}"], ctl))
 
 
 def _grok_stub(path: Path) -> None:
