@@ -542,7 +542,10 @@ for base in "$STATE/integrate" "$INTEGRATE_ROOT" "$INTEGRATE2_ROOT"; do
     fi
     n_refused=${#apply_refused[@]}
     apply_verdict "$slug" "$verdict"
-    if [ "${#apply_refused[@]}" -gt "$n_refused" ]; then
+    # A rule refusal exits 0 and records a refusal row ("refused: ..."); a
+    # failed apply lands in apply_refused. Either one is recorded once.
+    if [ "${#apply_refused[@]}" -gt "$n_refused" ] \
+        || grep -q '^refused' -- "$STATE/apply-${slug}.log" 2>/dev/null; then
       python3 scripts/state_write.py "$once" "$key" >/dev/null 2>&1 || true
     else
       rm -f -- "$once"

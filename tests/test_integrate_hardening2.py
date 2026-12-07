@@ -412,5 +412,46 @@ class HideSandboxSwitchTest(unittest.TestCase):
                 os.environ.update(old)
 
 
+class RealTickLandedTest(unittest.TestCase):
+    """FU6 (P15/P16): the real catalog_loop.sh tick, not an extracted loop.
+    An I3 card whose I3 verdict is already applied is skipped (no apply, no
+    refusal log); an old I3 card with an I4 verdict and an unrecorded nonce
+    is refused once and recorded, and the next tick does not re-judge it."""
+
+    def test_at_stage_skip_and_refuse_once_in_a_real_tick(self):
+        from tests.test_catalog_loop_tick import build_repo, card, run_tick
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            cards = {s: card(s, integration_stage="I3", tier_ceiling="I4", evidence=["probe:local"])
+                     for s in ("aa-at", "aa-old")}
+            clone = build_repo(td, cards)
+            for slug, stage in (("aa-at", "I3"), ("aa-old", "I4")):
+                d = clone / "eval" / "integrate" / slug
+                d.mkdir(parents=True)
+                (d / "receipt.json").write_text(json.dumps({
+                    "slug": slug, "run_kind": "pipeline", "main_sha": "0" * 40, "run_id": "main-check-x",
+                    "outcome": "ok", "land_nonce": "ab" * 16}) + "\n")
+                (d / "VERDICT.json").write_text(json.dumps({
+                    "metric": "probe_score", "threshold": 1, "value": 1, "value_gate": "pass",
+                    "modularity_gate": "pass", "proposed_stage": stage}) + "\n")
+            git(clone, "add", "-A")
+            git(clone, "commit", "-qm", "receipts")
+            git(clone, "push", "-q", "origin", "HEAD:main")
+            state = td / "state"
+            (state / "integrate").mkdir(parents=True)
+            for slug in ("aa-at", "aa-old"):
+                (state / "integrate" / f"LANDED_{slug}").write_text("sha\n")
+            proc, state, _wt, _log = run_tick(td, clone)
+            self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
+            self.assertFalse((state / "apply-aa-at.log").exists(), "the at-stage card was re-judged (P15/P16)")
+            self.assertTrue((state / "apply-aa-old.log").exists(), "the I4 verdict was never judged")
+            once = state / "integrate" / "aa-old.landed-refused"
+            self.assertTrue(once.is_file(), "the refusal was not recorded")
+            (state / "apply-aa-old.log").unlink()
+            proc2, state, _wt, _log = run_tick(td, clone)
+            self.assertEqual(proc2.returncode, 0, (proc2.stdout + proc2.stderr)[-3000:])
+            self.assertFalse((state / "apply-aa-old.log").exists(), "the refused verdict was re-judged on the next tick")
+
+
 if __name__ == "__main__":
     unittest.main()

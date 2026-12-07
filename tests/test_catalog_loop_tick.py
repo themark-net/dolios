@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 LOOP = ROOT / "scripts" / "catalog_loop.sh"
 COPY_REL = (
     "scripts/catalog_loop.sh",
+    "scripts/lane_dead_sweep.py",
+    "scripts/state_write.py",
+    "scripts/integrate_main_recheck.py",
     "scripts/supersede_check.py",
     "scripts/supersede_recheck_lane.sh",
     "data/supersede-watchlist.json",
