@@ -1,0 +1,21 @@
+{
+  "slug": "arize-phoenix",
+  "run_kind": "pipeline",
+  "eval": "card-only",
+  "adds": "No new code. The loopback collector is already the trace store. I3 is the registry main check that is already on main.",
+  "where": "data/main-checks.json",
+  "check": "scripts/main_checks/arize-phoenix.py",
+  "check_sha256": "5bcad1a625c7e07375562af4b30673781a35e67682760131aa07ec21be0c99c2",
+  "service": "scripts/phoenix_service.sh",
+  "pin_file": "config/phoenix/version.txt",
+  "pin": "21.0.0",
+  "before": "Lane spans go to the loopback OTLP HTTP collector. This check does not start that process.",
+  "after": "scripts/integrate_main_check.py writes the receipt only when the pinned check returns ok true and value 1. catalog_apply_verdict.py may then raise the stage.",
+  "unchanged_when_unselected": "Other pipeline exits stay as they are. Spans stay on loopback. A missing collector does not enable or disable the unit.",
+  "fail_safe": "Collector down: the check exits 2. Version mismatch or a failed round-trip exits 1. The check does not call systemctl and does not run enable or disable. A failed check leaves no receipt.",
+  "timeout_s": 60,
+  "net": "loopback",
+  "ports": [6006],
+  "duplicate_run": "tmp/integrate/arize-phoenix.dispatched is noclobber. A second integrate start exits 2. The check posts one span with its own trace id and does not take a unit lock.",
+  "receipt": "Not committed by this lane. scripts/integrate_main_check.py writes eval/integrate/arize-phoenix/receipt.json after land, with run_kind pipeline, main_sha of the landed commit, and this land's nonce."
+}

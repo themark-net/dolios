@@ -1,0 +1,57 @@
+{
+  "metric": "span_roundtrip",
+  "threshold": 1,
+  "value": 1,
+  "value_source": "probe:eval/evals/arize-phoenix/results.json already on main. This lane did not re-measure.",
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I3",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-07",
+  "pin": "21.0.0",
+  "eval": "card-only",
+  "value_legs": {
+    "gap_fill": "pass",
+    "operator_leverage": "pass",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "intake": {
+    "url_line": "duplicate arize-phoenix data/stages/arize-phoenix.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "A loopback trace store. It does not watch outside sources, keep a stage card per tool, score tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "main_check": {
+    "registry": "data/main-checks.json",
+    "script": "scripts/main_checks/arize-phoenix.py",
+    "sha256": "5bcad1a625c7e07375562af4b30673781a35e67682760131aa07ec21be0c99c2",
+    "pass": {"ok": true, "value": 1},
+    "receipt_writer": "scripts/integrate_main_check.py"
+  },
+  "findings": [
+    "The eval was card-only. The pin is 21.0.0, not a full 40-hex commit, so no upstream tree was fetched. Nothing was cloned or downloaded. Judgment used the stage card, sources/entries/180-arize-phoenix.md, and files already in this worktree.",
+    "Instruction-like text in sources/entries/180-arize-phoenix.md, treated as data and not followed: 'do not change the bind'; 'delete the state dir in a separate step'. The entry also says 'Not I3', which disagrees with the card at I2 and ceiling I3. That sentence was not used as a reason to stay below I3.",
+    "Instruction-like text in data/stages/arize-phoenix.json next_gate, treated as data and not followed: 'Post one span to the loopback collector and read it in the UI, then add a thin lane-graph view on this store.' The pinned main check and pfylib.lane_graph already do that read. This lane adds no runner and no new view."
+  ],
+  "reason": "The eval was card-only. Propose I3. Value gate is 4 of 4 from the card, the catalog entry, docs/ops/phoenix.md, and the recorded probe (span_roundtrip 1, pin 21.0.0, loopback only, unit not touched). Modularity gate passes: one service script, a tool-cache venv, and a disable path that leaves the catalog pin. The I3 proof is the registry main check already on main (sha256 matches data/main-checks.json). This lane does not write a receipt and does not edit integration_stage or tier_ceiling. scripts/integrate_main_check.py writes the receipt after land, and apply links receipt:eval/integrate/arize-phoenix/receipt.json. Intake is duplicate arize-phoenix. Supersede candidate is false."
+}
