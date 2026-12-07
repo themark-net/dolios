@@ -25,7 +25,8 @@
     "entry:sources/entries/113-festival.md",
     "ops:eval/evq1107/festival/REPORT.md",
     "eval/evq1107/festival/VERDICT",
-    "eval/evq1107/festival/results.json"
+    "eval/evq1107/festival/results.json",
+    "probe:eval/evals/festival/results.json"
   ],
   "handoff_by": "llm",
   "self_pipeline": {
