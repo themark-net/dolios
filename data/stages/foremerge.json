@@ -25,7 +25,8 @@
     "entry:sources/entries/097-foremerge.md",
     "ops:eval/evq1107/foremerge/REPORT.md",
     "eval/evq1107/foremerge/VERDICT",
-    "eval/evq1107/foremerge/results.json"
+    "eval/evq1107/foremerge/results.json",
+    "probe:eval/evals/foremerge/results.json"
   ],
   "handoff_by": "llm"
 }
