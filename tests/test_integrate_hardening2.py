@@ -7,8 +7,10 @@ bare remote, real apply, then the real integrate_main_recheck.py.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -20,6 +22,7 @@ from tests.lane_key import setUpModule, tearDownModule  # noqa: F401
 from tests.test_catalog_loop_tick import git
 from tests.test_integrate_land_card_conflict import SLUG, _remote_card, _remote_has, needs_sandbox
 from tests.test_integrate_main_check_export import _arize_repo, _env_x, _lane
+from tests.test_integrate_main_check_export import _imc
 from tests.test_integrate_main_check_trust import RECEIPT, _grok
 
 REPO = Path(__file__).resolve().parents[1]
@@ -92,6 +95,104 @@ class LaneEditableUnionTest(unittest.TestCase):
         for rel in ("pfylib/lane_graph.py", "scripts/main_checks/arize-phoenix.py", "data/main-checks.json",
                     "config/phoenix/version.txt", "eval/integrate/x", "data/stages/a/b.json"):
             self.assertFalse(g.lane_editable_any(rel), rel)
+
+
+class SweepScopeTest(unittest.TestCase):
+    """Reviewer E20: the lane-start sweep removes only this root's and this
+    slug's check leftovers; a symlink with the right name is not followed."""
+
+    def test_the_sweep_removes_only_this_root_and_slug(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare = _arize_repo(td)
+            grok = td / "bin" / "grok"
+            _grok(grok, "")
+            tmpx = td / "tmpx"
+            tag = f"pfy-mc-{SLUG}-" + hashlib.sha256(str(clone).encode()).hexdigest()[:8]
+            mine = tmpx / f"{tag}.AAAAAA"
+            other_slug = tmpx / (tag.replace(SLUG, SLUG + "x", 1) + ".BBBBBB")
+            other_root = tmpx / f"pfy-mc-{SLUG}-00000000.CCCCCC"
+            victim = td / "victim"
+            for d in (mine, other_slug, other_root, victim):
+                d.mkdir()
+                (d / "keep").write_text("x")
+            link = tmpx / f"{tag}.LLLLLL"
+            link.symlink_to(victim)
+            _lane(clone, _env_x(td, grok))
+            self.assertFalse(mine.exists(), "this root/slug leftover survived")
+            self.assertTrue((other_slug / "keep").is_file(), "another slug's export was swept")
+            self.assertTrue((other_root / "keep").is_file(), "another root's export was swept")
+            self.assertTrue((victim / "keep").is_file(), "the sweep followed a symlink")
+
+
+class ExportUnitTest2(unittest.TestCase):
+    def test_the_export_dir_is_private(self):
+        # Tester #4: the export is 0700 whatever the umask.
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare = _arize_repo(td)
+            tree = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD^{tree}"], text=True).strip()
+            old_umask = os.umask(0o022)
+            old_tmp = os.environ.get("TMPDIR")
+            os.environ["TMPDIR"] = str(td / "tmpx")
+            try:
+                import tempfile as _t
+                _t.tempdir = None
+                dest = _imc().export_tree(clone, tree, SLUG)
+            finally:
+                os.umask(old_umask)
+                if old_tmp is None:
+                    os.environ.pop("TMPDIR", None)
+                else:
+                    os.environ["TMPDIR"] = old_tmp
+                tempfile.tempdir = None
+            self.assertIsNotNone(dest)
+            try:
+                self.assertEqual(stat.S_IMODE(dest.stat().st_mode), 0o700)
+                self.assertTrue(str(dest).startswith(str(td / "tmpx")))
+                self.assertTrue((dest / "data" / "main-checks.json").is_file())
+            finally:
+                import shutil
+                shutil.rmtree(dest, ignore_errors=True)
+
+    @needs_sandbox
+    def test_the_registry_is_read_from_the_export_not_the_worktree(self):
+        # Reviewer E9: an uncommitted registry edit in the checkout that
+        # points at a passing script must not be what runs.
+        passing = 'import json\nprint(json.dumps({"outcome": "pass"}))\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone, _bare = _arize_repo(td)  # committed check imports shapelib; gate says fail
+            (clone / "scripts" / "main_checks" / "evil.py").write_text(passing)
+            reg = clone / "data" / "main-checks.json"
+            doc = json.loads(reg.read_text())
+            doc["checks"][SLUG] = {"script": "scripts/main_checks/evil.py", "timeout": 30,
+                                   "sha256": hashlib.sha256(passing.encode()).hexdigest()}
+            reg.write_text(json.dumps(doc))
+            head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+            out = subprocess.run([sys.executable, str(REPO / "scripts" / "integrate_main_check.py"), "--root", str(clone),
+                                  "--slug", SLUG, "--receipt", str(td / "r.json"), "--expect-sha", head,
+                                  "--nonce", "ab" * 16], capture_output=True, text=True, timeout=120,
+                                 env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"), TMPDIR=str(td / "tmpx")))
+            self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+            self.assertIn("check-outcome-not-pass", out.stdout + out.stderr)
+            self.assertFalse((td / "r.json").exists())
+
+
+class ReceiptLinkTest(unittest.TestCase):
+    def test_bind_existing_refuses_a_symlinked_receipt_and_leaves_the_target(self):
+        # Reviewer E17.
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            target = td / "elsewhere.json"
+            body = json.dumps({"slug": SLUG, "main_sha": "a" * 40, "run_kind": "pipeline"})
+            target.write_text(body)
+            receipt = td / "eval" / "receipt.json"
+            receipt.parent.mkdir()
+            receipt.symlink_to(target)
+            self.assertEqual(_imc().bind_existing(receipt, SLUG, "a" * 40, "ab" * 16), 1)
+            self.assertFalse(receipt.is_symlink() or receipt.exists())
+            self.assertEqual(target.read_text(), body)
 
 
 if __name__ == "__main__":

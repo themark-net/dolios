@@ -807,7 +807,7 @@ if [ "$ros_trusted" -eq 1 ]; then
       -prune -exec rm -rf -- {} + 2>/dev/null || true
     rom_receipt="$MC_EXPORT/wt/eval/integrate/${SLUG}/receipt.json"
     rm -f -- "$rom_receipt"
-    PYTHONDONTWRITEBYTECODE=1 python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$MC_EXPORT/wt" -- \
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/tmp/pycache python3 "$SCRIPT_DIR/lane_cage.py" exec --wt "$MC_EXPORT/wt" -- \
       bash "$MC_EXPORT/wt/$ros_rel" "$rom_receipt" && rom_ok=1
     rm -f -- "$receipt_path"
     if [ "$rom_ok" -eq 1 ] && [ -f "$rom_receipt" ] && [ ! -L "$rom_receipt" ]; then

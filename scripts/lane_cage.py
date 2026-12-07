@@ -1401,7 +1401,7 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
             "--tmpfs=/tmp:rw,size=4g", f"--volume={wt}:{wt}:rw", f"--volume={home}:{home}:rw",
             f"--volume={SCRIPT_DIR / 'lane_cage_entry.sh'}:{SCRIPT_DIR / 'lane_cage_entry.sh'}:ro",
             f"--workdir={wt}", f"--env=HOME={home}", "--env=GIT_TERMINAL_PROMPT=0",
-            "--env=PYTHONDONTWRITEBYTECODE=1"]
+            "--env=PYTHONDONTWRITEBYTECODE=1", "--env=PYTHONPYCACHEPREFIX=/tmp/pycache"]
     argv += git_mounts(wt, store)
     argv += git_store_envs(store)
     # Commit identity for the agent's local commits (the cage has no ~/.gitconfig).

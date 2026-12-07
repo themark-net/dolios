@@ -18,6 +18,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import types
 import unittest
 from unittest.mock import patch
@@ -49,6 +50,22 @@ def cage_print(kind: str, wt: Path, prompt: Path, extra_env=None) -> dict:
     return json.loads(r.stdout)
 
 
+def _reaped_or_zombie(pid: int, timeout: float = 10.0) -> bool:
+    """True once PID is gone or a zombie. kill(pid, 0) succeeds on a zombie
+    nobody has reaped yet, which made the pack-git timeout test flake."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            raw = Path(f"/proc/{pid}/stat").read_text()
+        except OSError:
+            return True
+        if raw.rsplit(")", 1)[-1].split()[0] == "Z":
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.05)
+
+
 class CageArgvTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -61,6 +78,14 @@ class CageArgvTest(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_cage_python_never_writes_bytecode_into_the_worktree(self):
+        # Tester #3 (hardening-2): run-on-main runs in the cage; bytecode
+        # goes nowhere or to the container tmpfs, never the bound worktree.
+        argv = lane_cage.base_run("podman", "img", self.wt, self.td / "cage", "none")
+        self.assertIn("--env=PYTHONDONTWRITEBYTECODE=1", argv)
+        self.assertIn("--env=PYTHONPYCACHEPREFIX=/tmp/pycache", argv)
+        self.assertIn("--tmpfs=/tmp:rw,size=4g", argv)
 
     def test_eval_lane_argv_is_confined(self):
         argv = cage_print("eval", self.wt, self.prompt)["argv"]
@@ -2064,11 +2089,7 @@ class GitStoreIsolationTest(unittest.TestCase):
                 if raw.isdigit():
                     grandchild = int(raw)
             if grandchild is not None:
-                try:
-                    os.kill(grandchild, 0)
-                    alive = True
-                except OSError:
-                    alive = False
+                alive = not _reaped_or_zombie(grandchild)
         finally:
             os.environ["PATH"] = old_path
             if old_safe is not None:
