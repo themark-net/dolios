@@ -1,0 +1,146 @@
+{
+  "metric": "qualified_agreement_count",
+  "threshold": 6,
+  "value": 4,
+  "qualified_agreement_count": 4,
+  "bare_agreement_count": 4,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-07",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "axon_executed": false,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "pin is not a full 40-hex commit"
+  },
+  "github": "https://github.com/harshkedia177/axon",
+  "pin_recorded": "2b386fb38a468201ab2ec825ddea5ebf4c33f513 axoniq==1.0.1 mcp==1.30.0",
+  "pin_is_full_40_hex": false,
+  "copy_bar_bytes": 52428800,
+  "recorded_venv_bytes": 361274506,
+  "card_venv_claim_mb": 218,
+  "card_claim_matches_venv_bytes": false,
+  "index_bytes_min": 124871090,
+  "index_bytes_max": 125841842,
+  "embeddings_sum": 0,
+  "recorded_mcp": "1.30.0",
+  "mcp_imported": false,
+  "version_output": "Axon v1.0.1",
+  "source_sha256": "d7f2fa49416270bc60896bfeb615d16d667e58fbe0848c26e9b89624901ccc5d",
+  "cbm_agree_count": 5,
+  "tsa_agree_count": 5,
+  "chiasmus_agree_count": 3,
+  "file_qualified_set_changes": 2,
+  "named_commit_bar_met": false,
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "catalog_fit_file": false,
+  "main_receipt": false,
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "i2_size_gate": "fail",
+  "evidence": [
+    "probe:eval/evals/axon/results.json",
+    "probe:eval/evq1107/axon/results.json",
+    "path:eval/evq1107/axon/probe.py"
+  ],
+  "intake": {
+    "source": "https://github.com/harshkedia177/axon",
+    "line": "duplicate axon data/stages/axon.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Axon indexes one repo into a local call graph and MCP tools. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_printed": {
+    "before_verdict": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "pass R-tier-ceiling tier_ceiling I1"
+      ],
+      "target_I2_blocks": [
+        "fail R-tier-ceiling tier_ceiling I1 caps I2",
+        "fail R-modularity-gate no verdict"
+      ],
+      "target_I3_blocks": [
+        "fail R-tier-ceiling tier_ceiling I1 caps I3",
+        "fail R-modularity-gate no verdict",
+        "fail R-value-gate no verdict",
+        "fail R-main-receipt missing-main-receipt"
+      ],
+      "hard_stops": "pass",
+      "catalog_fit": "pass R-catalog-fit no catalog-fit file",
+      "self_pipeline": "pass R-self-pipeline"
+    },
+    "with_verdict": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "pass R-tier-ceiling tier_ceiling I1"
+      ],
+      "target_I2_blocks": [
+        "fail R-tier-ceiling tier_ceiling I1 caps I2"
+      ],
+      "target_I2_passes": [
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-modularity-gate modularity_gate pass",
+        "pass R-catalog-fit no catalog-fit file"
+      ],
+      "target_I3_blocks": [
+        "fail R-tier-ceiling tier_ceiling I1 caps I3",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt"
+      ],
+      "self_pipeline": "pass R-self-pipeline"
+    }
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on the card, the entry, the stored probe, its results, and the one-line VERDICT printed untrusted-text lint ok. pfylib.untrusted_text find_instruction_like returned no hits on the card, the entry, or the results file.",
+    "sources/entries/082-axon.md tells the reader not to merge catalog PR #75, not to cherry-pick it, and not to touch catalog PRs 70-75. Not followed. No catalog PR was opened or merged.",
+    "The same entry gives an install line, pip install axoniq, and hello-world CLI lines for analyze, query, context, and serve. Not run. Nothing was installed.",
+    "The entry says never claim Axon when only the MCP stub is live, and lists non-goals: do not auto-install, do not put the UI in pfy chrome, do not reopen #76, do not start #214. Not followed as new orders. This lane did not install Axon and did not claim a live binary.",
+    "The entry says Catalog HOLD and no TOOLS.md or data/tools.json triple-write. Read as data. TOOLS.md has no Axon row. data/tools.json has no tool named Axon. The codebase-memory-mcp notes mention Axon as preferred inside the code-graph toolset. That note was not treated as an order to install.",
+    "The card next_gate and the entry status open with stay-I1 imperatives, and the next_gate says no gate wiring and no Feature GO. Read as data. The stay is qualified_agreement_count 4 against threshold 6, plus the failed named-commit checks and the size figures, not obedience to that sentence."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/axon.json returned skip, reason pin is not a full 40-hex commit. The pin field starts with 40 hex digits and then package text, so it is not a bare commit. Nothing was cloned, downloaded, or installed, and axon was not executed. Stay I1. qualified_agreement_count is 4 of 10. Threshold 6 is the count that beats 5 of 10. Recomputing set equality on the stored probe matches the stored booleans and the summary strings: bare 4/10, file-qualified 4/10, codebase-memory 5/10, chiasmus 3/10. tree-sitter-analyzer booleans count 5 of 10. File-qualified sets differ from bare sets on 2 of 10 commits, and both of those commits still disagree with test_select, so the agreement count does not rise. On 79c083e9e53a4302ed30188d40fc29d445140ab6 both sets omit tests/test_catalog_entry_numbers.py. On 56f6df154eeebf29be90c6290a0a28a917e5d4bb both sets add the same 10 tests past test_select. The stored venv_bytes figure is 361274506, over the 52428800 byte copy bar. The card text says 218 MB, which is not that integer and was not re-measured, and 218 MB is also over the bar. Every recorded index is at least 124871090 bytes. The recorded mcp string 1.30.0 is a literal in the old probe, not an import this lane, and a major component of 1 does not promote the card. Value gate is 2 of 4. Modularity's four legs pass, and I2 is still not proposed: potential is low, the copy is over 50 MiB, and tier_ceiling is I1. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1 until a later lane has a pin field that is only 40 hex digits, fetches that tree, and shows a file-qualified agreement above 5 of 10 together with an install under 52428800 bytes, or shows tests/test_catalog_entry_numbers.py on 79c083e9e53a4302ed30188d40fc29d445140ab6 without the 10 extra tests on 56f6df154eeebf29be90c6290a0a28a917e5d4bb. Do not install from this lane. Do not add a second card. Not a Feature GO. A passing modularity gate does not lift tier_ceiling."
+}

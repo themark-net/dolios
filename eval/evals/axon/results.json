@@ -1,0 +1,107 @@
+{
+  "eval_mode": "card-only",
+  "axon_executed": false,
+  "cloned": false,
+  "installed": false,
+  "source": "probe:eval/evq1107/axon/results.json",
+  "source_bytes": 61498,
+  "source_sha256": "d7f2fa49416270bc60896bfeb615d16d667e58fbe0848c26e9b89624901ccc5d",
+  "status": "ok",
+  "n_commits": 10,
+  "qualified_agreement_count": 4,
+  "bare_agreement_count": 4,
+  "threshold_to_beat_5_of_10": 6,
+  "stored_summary": {
+    "bare_agreement": "4/10",
+    "qualified_agreement": "4/10",
+    "cbm_agreement": "5/10",
+    "chiasmus_agreement": "3/10"
+  },
+  "stored_summary_matches_recompute": true,
+  "bool_mismatch_count": 0,
+  "cbm_agree_count": 5,
+  "tsa_agree_count": 5,
+  "chiasmus_agree_count": 3,
+  "analyze_exit_nonzero": 0,
+  "embeddings_sum": 0,
+  "no_embeddings_flag": true,
+  "modes": {
+    "affected": 4,
+    "full": 4,
+    "structural": 2
+  },
+  "index_bytes_min": 124871090,
+  "index_bytes_max": 125841842,
+  "copy_bar_bytes": 52428800,
+  "venv_bytes": 361274506,
+  "card_venv_claim_mb": 218,
+  "card_claim_matches_venv_bytes": false,
+  "version_output": "Axon v1.0.1",
+  "recorded_git": "2b386fb38a468201ab2ec825ddea5ebf4c33f513",
+  "recorded_mcp": "1.30.0",
+  "mcp_imported": false,
+  "pin_literals_in_probe": true,
+  "wall_s_recorded": 394.982,
+  "file_qualified_set_changes": [
+    {
+      "sha": "914b11c8a2c2fc55407874342ee5789ed223a085",
+      "bare_agree": false,
+      "qualified_agree": false,
+      "only_bare": [],
+      "only_qualified": [
+        "tests/test_dogfood2_1031_report.py",
+        "tests/test_mvp_1031_sixtask_int_report.py",
+        "tests/test_mvp_1031_sixtask_report.py",
+        "tests/test_pfy_build_local.py",
+        "tests/test_pfy_build_phase_clock.py"
+      ]
+    },
+    {
+      "sha": "9bfc82fcf66c6738b5443bc9972ce7e6e49f251e",
+      "bare_agree": false,
+      "qualified_agree": false,
+      "only_bare": [
+        "tests/test_attach.py",
+        "tests/test_x_intake_smoke_117_118.py"
+      ],
+      "only_qualified": []
+    }
+  ],
+  "named_commits": {
+    "79c083e9e53a4302ed30188d40fc29d445140ab6": {
+      "mode": "affected",
+      "test_select_count": 3,
+      "bare_count": 2,
+      "qualified_count": 2,
+      "qualified_equals_bare": true,
+      "bare_agree": false,
+      "qualified_agree": false,
+      "missing_from_qualified": [
+        "tests/test_catalog_entry_numbers.py"
+      ],
+      "extra_qualified": []
+    },
+    "56f6df154eeebf29be90c6290a0a28a917e5d4bb": {
+      "mode": "affected",
+      "test_select_count": 1,
+      "bare_count": 11,
+      "qualified_count": 11,
+      "qualified_equals_bare": true,
+      "bare_agree": false,
+      "qualified_agree": false,
+      "missing_from_qualified": [],
+      "extra_qualified": [
+        "tests/test_attach.py",
+        "tests/test_hermes_bakeoff.py",
+        "tests/test_hr_sigterm_exact.py",
+        "tests/test_pfy_build_cloud.py",
+        "tests/test_pregate_orphans.py",
+        "tests/test_x_intake_smoke_115_116.py",
+        "tests/test_x_intake_smoke_117_118.py",
+        "tests/test_x_intake_smoke_119_121.py",
+        "tests/test_x_intake_smoke_122_124.py",
+        "tests/test_x_intake_smoke_149.py"
+      ]
+    }
+  }
+}
