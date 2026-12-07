@@ -387,5 +387,30 @@ class CacheBindTest(unittest.TestCase):
                 self.assertIsNone(cb(cache, bad), bad)
 
 
+class HideSandboxSwitchTest(unittest.TestCase):
+    """T3 pregate parity: PFY_TEST_HIDE_SANDBOX=1 hides the absolute-path
+    bwrap and pasta (disable-only: the check fails closed)."""
+
+    def test_the_switch_hides_bwrap_and_pasta_and_the_check_fails_closed(self):
+        probe = 'import json\nprint(json.dumps({"outcome": "pass"}))\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts" / "main_checks").mkdir(parents=True)
+            (root / "scripts" / "main_checks" / "t.py").write_text(probe)
+            spec = {"script": "scripts/main_checks/t.py", "timeout": 30,
+                    "sha256": hashlib.sha256(probe.encode()).hexdigest()}
+            old = dict(os.environ)
+            try:
+                os.environ["PFY_TEST_HIDE_SANDBOX"] = "1"
+                imc = _imc()
+                self.assertIsNone(imc.bwrap_path())
+                self.assertIsNone(imc.pasta_path())
+                self.assertFalse(imc.sandbox_ok())
+                self.assertEqual(imc.run_check(root, "t", spec), (2, "sandbox-unavailable"))
+            finally:
+                os.environ.clear()
+                os.environ.update(old)
+
+
 if __name__ == "__main__":
     unittest.main()
