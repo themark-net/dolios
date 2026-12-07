@@ -292,3 +292,11 @@ Remains, operator only:
 - Still holds: tracked or unignored dirt (`dirty-worktree`), wrong branch/path/link (`stale-worktree-unsafe`), over 2000 files / 8 MiB per file / 32 MiB total by lstat (`stale-worktree-oversize`), a nested `.git` (`stale-worktree-nested-repo`), a hardlink (`stale-worktree-hardlink`), archive errors (`archive-failed`).
 - Temp-name write + fsync + hard link to the final name; own temps older than 10 min swept; newest 20 archives per slug kept. Park-retry isolates each slug (`error-<Type>` hold).
 - Follow-up: the FU4 loop_worktree reset hold (active lane unit on the loop wt) has no time limit; add one (e.g. hold at most N hours, then ALERT).
+- Archive opens are dir-fd-relative with O_NOFOLLOW per component (Reviewer FU8, done). Pregate's host bwrap re-run now also picks modules that use `needs_sandbox` (Reviewer S2).
+- Follow-ups from the 0fa43514 review (not done):
+  - R-FU2: an ignored file added between the archive step and removal is removed unarchived (git does not refuse on ignored files). Fix: re-list the ignored set right before removal and hold on any change.
+  - R-FU3: an assume-unchanged (or skip-worktree) tracked change is classed as ignored-only (pre-existing). Fix: classify with `git ls-files -v` flags or `--no-assume-unchanged` refresh.
+  - R-FU4: the T6 refuse-once key ignores the card and land-nonces; R1-R3 untested.
+  - R-FU5: E17, E19 and H18 (MUST_RUN) have no killing test.
+  - R-FU6: bind only `tools/phoenix/venv` instead of the whole tool dir.
+  - R-FU7: the FU4 loop_worktree reset hold covers integrate units only, not eval lanes.
