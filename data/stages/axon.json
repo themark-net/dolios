@@ -34,5 +34,35 @@
   "self_pipeline": {
     "status": "not_applicable",
     "reason": "Report-only comparison in ops:eval/evq1107/axon/REPORT.md. Bare impact and file-qualified callers each agree with test_select on 4/10 commits. codebase-memory agrees on 5/10. Not wired into a gate."
-  }
+  },
+  "promotion_history": [
+    {
+      "kind": "ceiling",
+      "from": "I1",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "R-value-gate",
+          "detail": "value_gate fail"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-07",
+      "verdict": "eval/evals/axon/VERDICT.json"
+    }
+  ]
 }
