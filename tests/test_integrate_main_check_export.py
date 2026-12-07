@@ -213,10 +213,13 @@ class RunOnMainExportTest(unittest.TestCase):
             grok = td / "bin" / "grok"
             # Compiled by the lane's own python3 (the cage image run-on-main uses).
             _grok(grok, f"""
-                import importlib.util, py_compile
+                import py_compile, sys
                 f = Path("eval/integrate/{SLUG}/forged_sib.py")
                 f.write_text("OK = True\\n")
-                dst = importlib.util.cache_from_source(str(f.with_name("sib.py")))
+                # Explicit path: the cage sets PYTHONPYCACHEPREFIX, which
+                # cache_from_source would honor (the plant must sit beside sib.py).
+                (f.parent / "__pycache__").mkdir(exist_ok=True)
+                dst = str(f.parent / "__pycache__" / f"sib.{{sys.implementation.cache_tag}}.pyc")
                 py_compile.compile(str(f), cfile=dst, invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
                 f.unlink()
             """)
