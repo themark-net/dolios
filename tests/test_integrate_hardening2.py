@@ -351,8 +351,13 @@ class CacheBindTest(unittest.TestCase):
         if not (cache / "sock").exists():
             import socket as _s
             srv = _s.socket(_s.AF_UNIX)
-            srv.bind(str(cache / "sock"))
-            srv.close()
+            here = os.getcwd()
+            os.chdir(cache)  # relative bind: a long TMPDIR (pregate) exceeds sun_path
+            try:
+                srv.bind("sock")
+            finally:
+                os.chdir(here)
+                srv.close()
         root = td / "repo"
         (root / "scripts" / "main_checks").mkdir(parents=True, exist_ok=True)
         (root / "scripts" / "main_checks" / "t.py").write_text(self.PROBE)
