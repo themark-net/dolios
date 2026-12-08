@@ -34,7 +34,8 @@
     "pin headson-v0.17.1 26ccc98d9e90150ff4c2d9a7299f7ad85544cd23",
     "tarball_sha256:90f5880efcacd16000e12e6f461e7e486ea56636d2f67243de2a65160006ac58",
     "binary_sha256:1a5920a7088db2f2eaf3e53c588fb5133b020a4b9aa417631977e16ead136422",
-    "receipt:eval/integrate/headson/receipt.json"
+    "receipt:eval/integrate/headson/receipt.json",
+    "probe:eval/evals/headson/results.json"
   ],
   "handoff_by": "llm",
   "ceiling_history": [
