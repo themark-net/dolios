@@ -37,8 +37,10 @@ def park(state: Path, slug: str, reason: str, age_h: float, now: float) -> Path:
     return marker
 
 
-def run(repo: Path, state: Path, now: float, green: str = "1") -> list[str]:
+def run(repo: Path, state: Path, now: float, green: str = "1", extra_env: dict | None = None) -> list[str]:
     env = dict(os.environ, DOLIOS_MAIN_GREEN=green)
+    if extra_env:
+        env.update(extra_env)
     out = subprocess.run(
         ["python3", str(SCRIPT), "--repo", str(repo), "--dir", f"eval={state}", "--now", str(now)],
         capture_output=True, text=True, env=env, timeout=60,
@@ -105,6 +107,99 @@ class ParkRetryTest(unittest.TestCase):
             self.assertEqual(run(repo, state, now), ["retry eval red 1"])
             self.assertFalse(wt.exists())
             git(repo, "rev-parse", "--verify", f"bot/eval-red-{today}")
+
+    def _podman(self, path: Path) -> None:
+        path.write_text(
+            "#!/bin/sh\n"
+            "if [ \"$1\" = image ] && [ \"$2\" = exists ] && "
+            "[ \"$3\" = localhost/dolios-test:3.12 ]; then\n"
+            "  exit \"${DOLIOS_TEST_IMAGE_EXISTS:-1}\"\n"
+            "fi\n"
+            "exit 2\n",
+            encoding="utf-8",
+        )
+        path.chmod(0o755)
+
+    def _cage_env(self, podman: Path, image_exists: str) -> dict[str, str]:
+        env = dict(os.environ, DOLIOS_MAIN_GREEN="1", DOLIOS_PODMAN=str(podman),
+                   DOLIOS_TEST_IMAGE_EXISTS=image_exists)
+        env.pop("DOLIOS_LANE_IMAGE", None)
+        return env
+
+    def test_cage_park_reopens_when_test_image_exists(self):
+        """Fail: a lane parked because the test image was missing stays parked after the image is back.
+        Recovery: reopen it (clear the park and the dispatch marker, keep a history row, bump the retry count,
+        remove a clean worktree). The retry cap and backoff still apply once the image exists.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = make_repo(td)
+            state = td / "loop" / "eval"
+            now = time.time()
+            reason = "lane cage unavailable: image localhost/dolios-test:3.12 missing"
+            park(state, "ready", reason, 3, now)
+            wt = state / "wt" / "ready"
+            git(repo, "worktree", "add", "-q", "-b", "bot/eval-ready-0101", str(wt), "HEAD")
+            podman = td / "podman"
+            self._podman(podman)
+            lines = run(repo, state, now, extra_env=self._cage_env(podman, "0"))
+            self.assertEqual(lines, ["retry eval ready 1"])
+            self.assertFalse((state / "ready.parked").exists())
+            self.assertTrue((state / "ready.parked.1").is_file())
+            self.assertFalse((state / "ready.dispatched").exists())
+            self.assertEqual((state / "ready.retry-count").read_text(encoding="utf-8"), "1\n")
+            self.assertFalse(wt.exists())
+            git(repo, "rev-parse", "--verify", "bot/eval-ready-0101")
+            history = (td / "loop" / "park-history.tsv").read_text(encoding="utf-8")
+            self.assertIn("ready\teval\t" + reason, history)
+            park(state, "ready", reason, 1, now)
+            self.assertIn("hold eval ready backoff", run(repo, state, now, extra_env=self._cage_env(podman, "0")))
+            park(state, "ready", reason, 5, now)
+            self.assertIn("retry eval ready 2", run(repo, state, now, extra_env=self._cage_env(podman, "0")))
+            park(state, "ready", reason, 100, now)
+            self.assertIn("hold eval ready cap", run(repo, state, now, extra_env=self._cage_env(podman, "0")))
+
+    def test_cage_park_stays_held_when_test_image_is_absent(self):
+        """Fail: the retry clears a cage park while `podman image exists` still fails.
+        Recovery: hold cage-still-unavailable and leave the park, the dispatch marker, the count, and the worktree.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = make_repo(td)
+            state = td / "loop" / "eval"
+            now = time.time()
+            reason = "parked: lane cage unavailable (no unconfined fallback)"
+            marker = park(state, "still", reason, 3, now)
+            wt = state / "wt" / "still"
+            git(repo, "worktree", "add", "-q", "-b", "bot/eval-still-0101", str(wt), "HEAD")
+            podman = td / "podman"
+            self._podman(podman)
+            before = marker.read_text(encoding="utf-8")
+            lines = run(repo, state, now, extra_env=self._cage_env(podman, "1"))
+            self.assertEqual(lines, ["hold eval still cage-still-unavailable"])
+            self.assertEqual(marker.read_text(encoding="utf-8"), before)
+            self.assertTrue((state / "still.dispatched").is_file())
+            self.assertFalse((state / "still.retry-count").exists())
+            self.assertTrue(wt.is_dir())
+            self.assertFalse(list(state.glob("still.parked.*")))
+
+    def test_unrelated_park_is_not_retryable_when_image_exists(self):
+        """Fail: a park whose reason is not a cage outage reopens because the test image exists.
+        Recovery: hold not-retryable and leave the marker.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = make_repo(td)
+            state = td / "loop" / "eval"
+            now = time.time()
+            marker = park(state, "other", "grok failed", 30, now)
+            podman = td / "podman"
+            self._podman(podman)
+            lines = run(repo, state, now, extra_env=self._cage_env(podman, "0"))
+            self.assertEqual(lines, ["hold eval other not-retryable"])
+            self.assertTrue(marker.is_file())
+            self.assertTrue((state / "other.dispatched").is_file())
+            self.assertFalse((state / "other.retry-count").exists())
 
     def test_no_parks_no_network_and_bad_dir_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

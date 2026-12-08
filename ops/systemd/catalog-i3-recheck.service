@@ -1,3 +1,4 @@
+# doc-only
 # DEPRECATED. Do not systemctl enable this unit.
 # The hourly catalog loop tick owns the weekly I3 recheck (the week stamp
 # in data/i3-recheck.json) and commits that report with the same fetch/rebase

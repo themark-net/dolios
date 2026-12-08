@@ -60,3 +60,34 @@ class InstallUnitsTests(unittest.TestCase):
             self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
             self.assertIn("unchanged %s" % unit, second.stdout)
             self.assertNotIn("wrote ", second.stdout)
+
+    def test_doc_only_units_are_not_installed(self) -> None:
+        """Fail: catalog-i3-recheck.service and .timer are copied into the user unit dir.
+        Recovery: skip a unit whose header is marked doc-only, print skipped, and still copy the dolios units.
+        A unit that was copied by an older run stays until the operator removes it.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "user"
+            first = subprocess.run(
+                ["sh", str(SCRIPT), "--dest", str(dest)],
+                cwd=ROOT,
+                env=os.environ.copy(),
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            blob = first.stdout + first.stderr
+            self.assertEqual(first.returncode, 0, blob)
+            names = sorted(p.name for p in dest.iterdir())
+            self.assertNotIn("catalog-i3-recheck.service", names, blob)
+            self.assertNotIn("catalog-i3-recheck.timer", names, blob)
+            for kept in (
+                "dolios-catalog-loop.service",
+                "dolios-catalog-loop.timer",
+                "dolios-catalog-counts.service",
+                "dolios-catalog-counts.timer",
+            ):
+                self.assertTrue((dest / kept).is_file(), blob)
+            self.assertIn("skipped catalog-i3-recheck.service (doc-only)", first.stdout)
+            self.assertIn("skipped catalog-i3-recheck.timer (doc-only)", first.stdout)

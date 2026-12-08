@@ -1,3 +1,4 @@
+# doc-only
 # DEPRECATED. Do not systemctl enable this timer.
 # The hourly catalog loop tick owns the weekly I3 recheck. This timer is
 # not installed. Enabling it would run the recheck twice.

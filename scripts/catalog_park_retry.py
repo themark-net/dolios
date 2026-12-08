@@ -19,6 +19,8 @@ For each <dir>/<slug>.parked:
        now >= parked_at + backoff * 2**retries (default 2 h)     backoff
        the lane worktree <wt-root>/<slug> (default <dir>/wt), if any,
        is clean, with no untracked or ignored files, not a link   dirty-worktree
+       a lane-cage park only when the test image exists again
+       (`podman image exists`, DOLIOS_PODMAN / DOLIOS_LANE_IMAGE) cage-still-unavailable
        eval-structural on origin/main's SHA concluded success    main-not-green
   Allowlisted dirt (eval/evals/<slug>/ or eval/integrate/<slug>/ and the
   stage card) is committed first. "dirty worktree after grok" and
@@ -66,7 +68,16 @@ DIRT_RETRY = (
 # Prefixes a green main can also fix (the receipt reruns on the new main).
 # "host prefetch failed" is a network or upstream hiccup before any model call:
 # retrying costs nothing, and the retry cap and backoff still bound it.
-RETRYABLE_PREFIXES = ("receipt run failed", "host prefetch failed")
+# A lane-cage park retries only after the test image exists again. Until
+# then the hold reason is cage-still-unavailable. Cap, backoff, and the
+# worktree rules still apply. DOLIOS_PODMAN and DOLIOS_LANE_IMAGE select
+# the check command (tests pass a stub binary).
+CAGE_PREFIXES = (
+    "lane cage unavailable",
+    "parked: lane cage unavailable",
+)
+RETRYABLE_PREFIXES = ("receipt run failed", "host prefetch failed", *CAGE_PREFIXES)
+DEFAULT_LANE_IMAGE = "localhost/dolios-test:3.12"
 HISTORY_HEADER = "slug\tkind\treason\tparked_at\tretries\tmain_sha\n"
 
 
@@ -147,6 +158,24 @@ def _retryable(reason: str) -> bool:
     return reason in RETRYABLE or reason in DIRT_RETRY or reason.startswith(RETRYABLE_PREFIXES)
 
 
+def _cage_reason(reason: str) -> bool:
+    return reason.startswith(CAGE_PREFIXES)
+
+
+def _cage_image_ready() -> bool:
+    """True when `podman image exists localhost/dolios-test:3.12` exits 0.
+
+    A missing binary, a timeout, or any other status means the cage is still down.
+    """
+    podman = os.environ.get("DOLIOS_PODMAN") or "podman"
+    image = os.environ.get("DOLIOS_LANE_IMAGE") or DEFAULT_LANE_IMAGE
+    try:
+        result = subprocess.run([podman, "image", "exists", image], capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
+
+
 def _has_untracked_or_ignored(wt: Path) -> bool:
     """True when the worktree holds anything git does not track (or git fails)."""
     r = subprocess.run(["git", "-C", str(wt), "status", "--porcelain", "--ignored", "--untracked-files=all"],
@@ -187,10 +216,15 @@ def _one_slug(repo: Path, kind: str, base: Path, parked: Path, slug: str, histor
             # tree whose branch already exists. The lane reuses that
             # branch. Hold branch-exists only for unexpected dirt,
             # which is already classified above.
-            if ctx.get("green") is None:
-                ctx["green"] = main_green(repo, sha)
-            if not ctx["green"]:
-                why = "main-not-green"
+            # Check the image before removing the worktree. A missing
+            # image leaves the park, the count, and the worktree as they are.
+            if _cage_reason(reason) and not _cage_image_ready():
+                why = "cage-still-unavailable"
+            else:
+                if ctx.get("green") is None:
+                    ctx["green"] = main_green(repo, sha)
+                if not ctx["green"]:
+                    why = "main-not-green"
     if why:
         out.append(f"hold {kind} {slug} {why}")
         return

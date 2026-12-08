@@ -144,4 +144,21 @@ Fail safe: a missing grok, a grok error, a failed check, a dirty tree, or a land
 
 `DOLIOS_DCG_DISABLE=1` is the only opt-out for destructive-command-guard. Any other value leaves the guard on. The driver calls `scripts/integrations/dcg/guard.sh` before git and grok. The wrapper does not execute the command. Exit 126 denies it. If the dcg binary is missing, errors, or does not answer within 2 seconds, the lane prints `dcg-fallback` and still denies the built-in destructive list. Ordinary commands keep today's behavior. The binary is `DOLIOS_DCG_BIN`, or `~/.cache/dolios/tools/destructive-command-guard/unpack/dcg` when that variable is unset. This does not write `~/.grok`. See a private ops note.
 
+### Cache binary
+
+`dcg-fallback: binary missing: ~/.cache/dolios/tools/destructive-command-guard/unpack/dcg` means `DOLIOS_DCG_BIN` is unset and that file is not there. The wrapper still does not run the command. It denies the built-in list (`rm -rf` of `/`, `..`, or `../`; `dd` with `of=/dev/...`; `mkfs`; `git push --force`; `git reset --hard`; `git clean` with both `f` and `d`) and allows every other command. Exit 126 is a deny. Exit 0 is an allow. A binary that errors or exceeds 2 seconds prints a different `dcg-fallback:` reason and uses the same list.
+
+This tree does not seed that cache. The pins are release `v0.16.0`, commit `665fcd8fc62cb5941e0484ddab012419f146523d`, tarball `dcg-x86_64-unknown-linux-musl.tar.xz` sha256 `e7d860eba7f99cb5d5535b00942196aae3d6ca22ec049491d74c97aab556b642`, and binary sha256 `f98166f7f0cf3dc1ec9483fedb2af9d9bc27248f5806ac2b7c83ff97e2e2b324` (`data/stages/destructive-command-guard.json`, `eval/evq1107/destructive-command-guard/probe.py`). There is no fetch URL and no build. A script that downloaded the release would be an unpinned fetch, so none is added. Nothing here runs automatically and nothing uses sudo.
+
+Place the bytes yourself:
+
+1. Obtain the v0.16.0 x86_64 musl release tarball. The filename the probe expects is `dcg-x86_64-unknown-linux-musl.tar.xz`. The catalog GitHub is `catalog_github` on the stage card. Do not run an upstream install script.
+2. `sha256sum` the tarball. It must equal the tarball pin. On a mismatch, stop and do not unpack.
+3. Unpack and copy the `dcg` file to `$HOME/.cache/dolios/tools/destructive-command-guard/unpack/dcg`. The guard reads that path, not `DOLIOS_TOOL_CACHE`. Make it executable if the mode bit is missing.
+4. `sha256sum` the binary. It must equal the binary pin. On a mismatch, delete the copy you just wrote.
+5. Leave the tarball at `$HOME/.cache/dolios/tools/destructive-command-guard/dist/dcg-x86_64-unknown-linux-musl.tar.xz`. The probe refuses to run when that file is missing or the hash differs.
+6. Point the guard at another file with `DOLIOS_DCG_BIN`. Turn the guard off with `DOLIOS_DCG_DISABLE=1`.
+
+How this fails: the guard treats any file at that path as dcg and does not check the hash, so a wrong binary is what classifies commands. Recover by comparing the hash to the pin and replacing or removing the file. A missing file is the warning above; the built-in denylist still applies. A checksum mismatch during the manual place means do not install that file.
+
 Trading, release, and secret changes still take the full gate. This driver does not.

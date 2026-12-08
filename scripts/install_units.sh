@@ -2,6 +2,8 @@
 # Install the user systemd units from ops/systemd.
 # No sudo. Does not enable or start anything. Idempotent.
 # Default destination is the user unit directory. Tests pass --dest.
+# A unit whose first lines contain "# doc-only" is not installed.
+# A copy already in the destination is left in place.
 set -eu
 
 usage() {
@@ -31,6 +33,10 @@ for unit in "$src"/*; do
   [ -f "$unit" ] || continue
   found=1
   base=$(basename "$unit")
+  if head -n 20 "$unit" | grep -q '^# doc-only'; then
+    printf 'skipped %s (doc-only)\n' "$base"
+    continue
+  fi
   out="$dest/$base"
   if [ -f "$out" ] && cmp -s "$unit" "$out"; then
     printf 'unchanged %s\n' "$out"

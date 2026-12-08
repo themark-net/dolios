@@ -230,6 +230,12 @@ dolios                  # same as ./dolios, from any directory
 # or: ./dolios start grok    # named harness after inference/stage
 ```
 
+A fresh host runs `make test-image` (podman builds `localhost/dolios-test:3.12`). Catalog lanes park without that image.
+
+```bash
+make test-image
+```
+
 Bare `./dolios` opens the native window (Tauri if built, else already-on-box webkit, else stdlib tk). pywebview is DOLIOS_GUI_DEV=1 only. Browser `--open` is not the main path.
 
 | Command | Purpose |

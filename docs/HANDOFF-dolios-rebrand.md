@@ -54,7 +54,13 @@ User systemd units, from the templates in `ops/systemd`:
 scripts/install_units.sh
 ```
 
-The script copies into `${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user`, prints `wrote` or `unchanged`, and does not use sudo or `systemctl`. Enabling the timers stays with the operator. The loop reads `%h/.config/dolios/loop.env` when that file exists; the unit `Environment=` lines are the defaults when it does not.
+The script copies into `${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user`, prints `wrote` or `unchanged`, and does not use sudo or `systemctl`. Enabling the timers stays with the operator. The loop reads `%h/.config/dolios/loop.env` when that file exists; the unit `Environment=` lines are the defaults when it does not. Units whose header says `# doc-only` are not copied. `catalog-i3-recheck.service` and `.timer` are those units. A copy already in the user directory is left in place; remove it by hand.
+
+Catalog lanes on a fresh host need the test image. `make test-image` builds `localhost/dolios-test:3.12` with podman. Lanes park without it.
+
+```bash
+make test-image
+```
 
 ## Still owner-side
 
@@ -141,3 +147,42 @@ EXIT:0
 ```
 
 `./dolios help` exits 0. `test -x dolios scripts/dolios` succeeds. `bash -n scripts/dolios` succeeds. `python3 scripts/check_no_encoded_payloads.py` prints `PASS`. `./dolios install --prefix <tmpdir>` writes one executable named `dolios` and that file runs `help`. `python3 scripts/check_legacy_names.py` prints `PASS`. `git grep -inE 'pfy|pimply|deanery|(^|[^a-z])mentat'` lists only paths in the exception file.
+
+## Fresh-install fixes 2026-12-07
+
+1. README bootstrap quickstart, and the fresh-install section above, tell a new host to run `make test-image`. That builds `localhost/dolios-test:3.12` with podman. Catalog lanes park without it.
+2. `scripts/install_units.sh` skips a unit whose first lines start with `# doc-only` and prints `skipped <name> (doc-only)`. That covers `ops/systemd/catalog-i3-recheck.service` and `.timer`. The dolios loop and counts units are still copied. A copy already in the user unit directory is left in place.
+3. `scripts/catalog_park_retry.py` treats a reason that starts with `lane cage unavailable` or `parked: lane cage unavailable` as retryable. The retry cap, the backoff, the clean-worktree rules, and a green main still apply. The extra gate is `podman image exists localhost/dolios-test:3.12` (`DOLIOS_PODMAN` and `DOLIOS_LANE_IMAGE` override the command). If that check fails, the hold is `cage-still-unavailable` and the park, the dispatch marker, the retry count, and the worktree stay.
+4. No seed script for the destructive-command-guard cache. The tree pins release `v0.16.0`, the tarball and binary sha256 values, and the cache paths. It has no fetch URL and no build, so a downloader would be an unpinned fetch. The warning `dcg-fallback: binary missing: ~/.cache/dolios/tools/destructive-command-guard/unpack/dcg` and the manual place steps are in `docs/ops/INTEGRATE.md`.
+
+How these fail, and how to recover:
+
+- A fresh host skips the image: lanes park with a cage reason. Recover with `make test-image`. Park retry reopens the lane once the image exists, main is green, and the cap and backoff allow it.
+- An older install already copied the doc-only units: this script does not delete them, so a second I3 timer can still be enabled. Recover by removing `catalog-i3-recheck.service` and `.timer` from the user unit directory, then running `scripts/install_units.sh` again.
+- The cage check cannot run (missing binary, timeout, or a non-zero status): the park stays with `cage-still-unavailable`. Recover by building the image, or by deleting the park file after reading it. A dirty worktree, the retry cap, and the backoff still hold the lane when the image is present.
+- A wrong file sits at the dcg cache path: the guard does not hash it, so that file classifies commands. Recover by comparing sha256 to the pin and replacing or removing the file. A missing file prints the fallback warning, and the built-in denylist still applies. A checksum mismatch while placing the file means do not install it.
+
+Test evidence, new tests on the unmodified scripts:
+
+```text
+FF.F
+FAIL: test_cage_park_reopens_when_test_image_exists
+AssertionError: Lists differ: ['hold eval ready not-retryable'] != ['retry eval ready 1']
+FAIL: test_cage_park_stays_held_when_test_image_is_absent
+AssertionError: Lists differ: ['hold eval still not-retryable'] != ['hold eval still cage-still-unavailable']
+FAIL: test_doc_only_units_are_not_installed
+AssertionError: 'catalog-i3-recheck.service' unexpectedly found in ['catalog-i3-recheck.service', 'catalog-i3-recheck.timer', ...]
+Ran 4 tests in 0.209s
+FAILED (failures=3)
+```
+
+`test_unrelated_park_is_not_retryable_when_image_exists` already passed on the unmodified script (`hold eval other not-retryable`).
+
+Same four tests after the change:
+
+```text
+Ran 4 tests in 0.443s
+OK
+```
+
+`tests.test_catalog_park_retry`, `tests.test_install_units`, `tests.test_lane_host_prefetch.ParkRetryTest`, and `tests.test_check_legacy_names` together: `Ran 12 tests in 1.255s` `OK`. `tests.test_release_notes`, `tests.test_quickstart_commands`, `tests.test_dolios_install_1106.DoliosInstallTests.test_docs_name_install_prefix_path_and_removal`, and `tests.test_check_legacy_names`: `Ran 11 tests in 1.325s` `OK`. `python3 scripts/check_legacy_names.py` prints `PASS`. `python3 examples/eval-harness/run_structural.py --skip-unittests` prints `STRUCTURAL EVAL: PASS`. The full unittest suite was not run.
