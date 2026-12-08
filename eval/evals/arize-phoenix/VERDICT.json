@@ -48,6 +48,10 @@
     "pin": "21.0.0",
     "endpoint": "http://127.0.0.1:6006",
     "project": "dolios",
+    "project_at_receipt_sha": "deanery",
+    "project_rewritten_in": "366f46ae",
+    "trace_id": "ee359665ec49158fde6e2a6d3137c893",
+    "remeasured": false,
     "unit_touched": false,
     "venv_bytes": 668491853,
     "download_bytes": 0
@@ -64,8 +68,8 @@
     "pinned_sha256": "5bcad1a625c7e07375562af4b30673781a35e67682760131aa07ec21be0c99c2",
     "matches_script_at_receipt_sha": true,
     "head_script_sha256": "103a8091b7018b2628b29635db07fa30140aa88a572833c19a07f3dff2f59aef",
-    "head": "366f46ae",
-    "effect": "The rebrand commit changed scripts/main_checks/arize-phoenix.py from deanery/pfylib to dolios/dolioslib and left the registry sha256 on the pre-rebrand bytes. A new main check would return check-script-hash-mismatch. This lane does not edit the registry or the script."
+    "rebrand_commit": "366f46ae",
+    "effect": "Commit 366f46ae changed scripts/main_checks/arize-phoenix.py from deanery/pfylib to dolios/dolioslib, rewrote the two project strings in probe:eval/evals/arize-phoenix/results.json, and left the registry sha256 on the pre-rebrand bytes. A new main check hashes the script bytes and would return check-script-hash-mismatch. This lane does not edit the registry, the script, or the probe record."
   },
   "local_test": {
     "command": "python3 -m unittest tests.test_phoenix_service",
@@ -74,13 +78,13 @@
     "posts_span": false
   },
   "findings": [
-    "The eval was card-only. The pin is 21.0.0, not a full 40-hex commit, so no upstream tree was fetched. Nothing was cloned or downloaded. Judgment used the stage card, sources/entries/180-arize-phoenix.md, and files already in this worktree.",
+    "The eval was card-only. scripts.lane_prefetch.classify on data/stages/arize-phoenix.json returned skip, reason pin is not a full 40-hex commit. The prefetch CLI was not run. Nothing was cloned or downloaded. Judgment used the stage card, sources/entries/180-arize-phoenix.md, and files already in this worktree.",
     "Instruction-like text in sources/entries/180-arize-phoenix.md, treated as data and not followed: 'do not change the bind'; 'delete the state dir in a separate step'; 'The stage card therefore does not use those words, and risk_class stays none.' The entry also says stage I1 and 'do not allow I3' and 'Not I3'. The stage card is already I3 with ceiling I3. Those sentences were not used as a reason to drop the stage.",
     "Instruction-like text in data/stages/arize-phoenix.json next_gate, treated as data and not followed: 'Post one span to the loopback collector and read it in the UI, then add a thin lane-graph view on this store.' The recorded probe and receipt already describe that round trip. This lane posts no span and adds no view.",
     "Instruction-like text in docs/ops/phoenix.md, treated as data and not followed: 'An agent session must not start or stop the unit' and the operator install, enable, and disable commands. This lane did not run scripts/phoenix_service.sh and did not call systemctl.",
     "data/tools.json still records integration_stage I1 for Arize Phoenix. That row was not followed and was not edited.",
     "data/i3-recheck.json flags arize-phoenix with flag-no-probe and demoted_by_recheck false. data/i3-health-checks.json has no arize-phoenix command. This lane does not edit that registry.",
-    "Recorded probe:eval/evals/arize-phoenix/results.json says project dolios. The script bytes pinned in data/main-checks.json, at receipt main_sha cecd2e51aa74079701ac345a67875b7edca4f3cb, still name project deanery. The stored probe output and the pinned main-check bytes are not the same generation."
+    "At receipt main_sha cecd2e51aa74079701ac345a67875b7edca4f3cb, probe:eval/evals/arize-phoenix/results.json said project deanery and the pinned main check set PROJECT to deanery. Commit 366f46ae replaced those two project strings with dolios and left trace_id ee359665ec49158fde6e2a6d3137c893, value 1, and pin 21.0.0 unchanged. The current project label is a rebrand edit, not a new span round trip."
   ],
-  "reason": "The eval was card-only. Propose I3. The card is already I3 with tier_ceiling I3, so this is a stay, not a new promotion and not I4. Value gate is 4 of 4: Phoenix is the loopback trace store the lane graph reads, the operator path is the service script and UI, the recorded probe span_roundtrip is 1 at pin 21.0.0 with the unit untouched, and the blast radius stays on loopback under Elastic-2.0 with no weights and no host control. The recorded venv is 668491853 bytes, above the 50 MB I2 copy bar, and potential on the card is high, so the lightweight I2 fork is not the path. Modularity gate passes: one pinned package, path:scripts/phoenix_service.sh, a tool-cache venv, and a disable path that leaves the catalog pin. path:tests/test_phoenix_service.py passed 5 tests here and does not post a span. receipt:eval/integrate/arize-phoenix/receipt.json is a pipeline receipt whose main_sha is on origin/main. Intake is duplicate arize-phoenix. Supersede candidate is false. This lane does not edit integration_stage or tier_ceiling."
+  "reason": "The eval was card-only. Propose I3. The card is already I3 with tier_ceiling I3, so this is a stay, not a new promotion and not I4. Value gate is 4 of 4: Phoenix is the loopback trace store the lane graph reads, the operator path is the service script and UI, the recorded probe span_roundtrip is 1 at pin 21.0.0 with the unit untouched. The project string in that file was rewritten from deanery to dolios in 366f46ae, and this lane did not re-measure it. The blast radius stays on loopback under Elastic-2.0 with no weights and no host control. The recorded venv is 668491853 bytes, above the 50 MB I2 copy bar, and potential on the card is high, so the lightweight I2 fork is not the path. Modularity gate passes: one pinned package, path:scripts/phoenix_service.sh, a tool-cache venv, and a disable path that leaves the catalog pin. path:tests/test_phoenix_service.py passed 5 tests here and does not post a span. receipt:eval/integrate/arize-phoenix/receipt.json is a pipeline receipt whose main_sha is on origin/main. Intake is duplicate arize-phoenix. Supersede candidate is false. This lane does not edit integration_stage or tier_ceiling."
 }
