@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tests.test_catalog_loop_tick import cold_systemctl  # noqa: E402
 
 
 class CatalogLoopExclusiveTickTest(unittest.TestCase):
@@ -25,6 +26,7 @@ class CatalogLoopExclusiveTickTest(unittest.TestCase):
             env["DOLIOS_LOOP_STATE"] = str(state)
             env["DOLIOS_LOOP_NO_PUSH"] = "1"
             env["DOLIOS_SYSTEMD_RUN"] = str(stub)
+            env["DOLIOS_SYSTEMCTL"] = cold_systemctl(state)
             proc = subprocess.run(
                 ["bash", str(ROOT / "scripts" / "catalog_loop.sh")],
                 env=env,

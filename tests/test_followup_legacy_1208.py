@@ -91,30 +91,34 @@ class InstallThroughScriptTests(unittest.TestCase):
         self.assertEqual(INSTALL.read_text(encoding="utf-8").splitlines()[0], "#!/bin/bash")
 
     def test_probe_error_refuses_under_every_shell_with_and_without_disable_legacy(self) -> None:
+        # Runs scripts/install_units.sh itself (direct uses the shebang).
+        # subTest keeps going so a dash failure still records the bash result.
         stub = _exe(self.td / "bin" / "probe-error", PROBE_ERROR_STUB)
         for shell in SHELLS:
             for extra in ((), ("--disable-legacy",)):
-                rc, out, written = self._install(shell, stub, *extra)
-                label = "%s %s" % (shell, extra)
-                self.assertEqual(rc, 1, label + "\n" + out)
-                self.assertIn("cannot tell whether legacy user units are enabled", out, label)
-                self.assertEqual(written, 0, label)
+                with self.subTest(shell=shell, extra=extra):
+                    rc, out, written = self._install(shell, stub, *extra)
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn("cannot tell whether legacy user units are enabled", out)
+                    self.assertEqual(written, 0, out)
 
     def test_linked_legacy_unit_refuses_under_every_shell(self) -> None:
         stub = _exe(self.td / "bin" / "linked", HOT_STUB)
         for shell in SHELLS:
-            os.environ["STUB_LINKED"] = "catalog-counts.timer"
-            try:
-                rc, out, written = self._install(shell, stub)
-            finally:
-                os.environ.pop("STUB_LINKED", None)
-            self.assertEqual(rc, 1, shell + "\n" + out)
-            self.assertIn("catalog-counts.timer", out, shell)
-            self.assertEqual(written, 0, shell)
+            with self.subTest(shell=shell):
+                os.environ["STUB_LINKED"] = "catalog-counts.timer"
+                try:
+                    rc, out, written = self._install(shell, stub)
+                finally:
+                    os.environ.pop("STUB_LINKED", None)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("catalog-counts.timer", out)
+                self.assertEqual(written, 0)
 
     def test_n9_disable_legacy_on_probe_error_does_not_disable_or_install(self) -> None:
         # list-unit-files works; per-unit probes fail; disable succeeds, so a
         # mutant that skips the refusal would go on and install with exit 0.
+        # direct, dash, and bash each run scripts/install_units.sh itself.
         stub = _exe(self.td / "bin" / "probe-error-disable-ok", r'''#!/bin/sh
 cmd=$2
 case "$cmd" in
@@ -122,10 +126,12 @@ case "$cmd" in
   *) echo "Failed to connect to bus" >&2; exit 1 ;;
 esac
 ''')
-        rc, out, written = self._install("direct", stub, "--disable-legacy")
-        self.assertEqual(rc, 1, out)
-        self.assertIn("cannot tell whether legacy user units are enabled", out)
-        self.assertEqual(written, 0, out)
+        for shell in ("direct", "dash", "bash"):
+            with self.subTest(shell=shell):
+                rc, out, written = self._install(shell, stub, "--disable-legacy")
+                self.assertEqual(rc, 1, out)
+                self.assertIn("cannot tell whether legacy user units are enabled", out)
+                self.assertEqual(written, 0, out)
 
 
 class OldPrefixServiceTests(unittest.TestCase):

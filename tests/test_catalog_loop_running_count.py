@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tests.test_catalog_loop_tick import cold_systemctl  # noqa: E402
 
 
 def _exe(path: Path, body: str) -> None:
@@ -73,6 +74,7 @@ class RunningCountTest(unittest.TestCase):
                     "DOLIOS_LAUNCH_LOG": str(launch_log),
                     "DOLIOS_CATALOG_STATE_DIR": str(state),
                     "DOLIOS_CATALOG_OFFLINE": "1",
+                    "DOLIOS_SYSTEMCTL": cold_systemctl(state),
                 })
                 proc = subprocess.run(
                     ["bash", str(ROOT / "scripts" / "catalog_loop.sh"), "tick"],

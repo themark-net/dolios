@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from tests._model_choice_isolation import isolate_env  # noqa: E402
+from tests.test_catalog_loop_tick import cold_systemctl  # noqa: E402
 
 
 def _exe(path: Path, body: str) -> None:
@@ -33,6 +34,7 @@ class TwoTickSupersedeTest(unittest.TestCase):
                 "DOLIOS_CATALOG_OFFLINE": "1",
             })
             isolate_env(env, state)
+            env["DOLIOS_SYSTEMCTL"] = cold_systemctl(state)
             for _ in range(2):
                 proc = subprocess.run(
                     ["bash", str(ROOT / "scripts" / "catalog_loop.sh"), "tick"],
