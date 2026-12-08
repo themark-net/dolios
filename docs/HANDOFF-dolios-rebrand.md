@@ -229,3 +229,52 @@ OK
 ```
 
 `tests.test_catalog_loop_tick`, `tests.test_dolios_install_1106`, and `tests.test_stale_launchers`: `Ran 41 tests in 51.382s` `OK`. `tests.test_lane_graph` and `tests.test_lane_graph_legacy_attrs`: `Ran 11 tests in 2.331s` `OK`. `tests.test_check_legacy_names`: `Ran 3 tests in 0.220s` `OK`. `python3 scripts/check_legacy_names.py` prints `PASS`. `python3 examples/eval-harness/run_structural.py --skip-unittests` prints `STRUCTURAL EVAL: PASS`. The full unittest suite was not run.
+
+## Reviewer follow-up 2026-12-07
+
+1. `.github/scripts/restore-operator-launcher.py` no longer applies the old native-window replacements. Those previous strings are not in the pinned `scripts/dolios` at `4cdb8242`, and the wording that pin already has is the wording we keep (webkit/tk launch comment, `STOPPED_EXIT` when `dolios-gui.py` is missing, the current usage paragraph, and the board alias line). If a fetched copy still has a previous form, it is rewritten to that wording. If neither form is present, the script exits non-zero and does not write. A quiet no-op is a failure.
+2. `.github/operator-filemode.txt` was regenerated from `git ls-files -s` for the six listed paths. `scripts/dolios-board.py` and `scripts/dolios-gui.py` are `100644` in git. Nothing in the tree reads this file. The G0 workflow and `scripts/pregate.sh` call `git ls-files -s` themselves for `dolios`, `scripts/dolios`, and `scripts/detect-local-runtime.sh`. `tests/test_operator_filemode.py` is the check that the list matches the index.
+3. `scripts/dolios-install.sh` again treats a `<prefix>/dolios` launcher that carries a pre-rename marker as ours. Install rewrites it with the current dolios marker. Uninstall removes it. A foreign file is still refused. The stale-launcher warning for the old launcher names is unchanged. The marker strings are built from parts, so `scripts/check_legacy_names.py` stays clean without a new exception.
+4. Product text that used a stand-in phrase for the old product name now says Dolios. The README tagline says "applies the standards" (that was the pre-rebrand verb, and "the Dolios standards" reads worse). The same pass covers the README lede, `data/stages/book-to-skill.json`, `data/stages/miniforge.json`, `docs/DECISIONS.md`, `docs/ops/LANE-CAGE.md`, `dolioslib/otel.py`, and sources entries 186, 190, 192, 194, and 198. `bootstrap/grok-cli/skills-external` was not edited. `cards_sha256` in `pipelines/catalog/counts.latest.json` is now `22a78b191b38b3824702a78d570cccd3fccba2292a0935f4e905a8b4edc95c47`. That digest also picks up the arize-phoenix promotion_history added in `9ca70358`, which had left the stored hash stale. The dashboard and the stage registry bytes did not change.
+5. Catalog-fit reasons, compared with `git diff f7964988 366f46ae -M -- eval/catalog-fit`. Seven reasons named the old product and the rebrand had written the stand-in phrase. They now say Dolios, not the old product name: `brain-md` (catalog), `emdash` (mission), `hyper-extract` (catalog), `livekit` (track), `open-steps` (catalog), `runx` (workflow), `ternary-bonsai-2-5-27b` (ecosystem). One reason changed by more than a name substitution: `muxin.json` dropped "the" (`Off the pfy build path` became `Off Dolios build path`). Restored to `Off the Dolios build path`. Every other catalog-fit string field in that range is a name substitution only. There was not a separate set of four non-name edits.
+
+### Skipped tests and what unskips each
+
+Checked on this host on 2026-12-07. `podman image exists localhost/dolios-test:3.12` exited 0, and `podman images` lists `localhost/dolios-test:3.12`. The four cage tests are not skipped for a missing image here. The tool-cache paths below are absent under `~/.cache/dolios`, under `./tmp/toolcache`, and under `~/.cache/pfy`. Python on this host is 3.14, so the otel directory name is `site-py314`.
+
+| Test | Skip cause | What unskips it | This host |
+| --- | --- | --- | --- |
+| `tests.test_lane_confinement.RealCageTest.test_cage_hides_ssh_and_grok_and_only_reaches_xai` | Class skips unless `podman` is on PATH and `podman image exists localhost/dolios-test:3.12` | `make test-image` so that image exists, with podman on PATH. One image unskips all four. | Image present. Not skipped for a missing image. |
+| `tests.test_lane_confinement.RealCageTest.test_caged_exec_cannot_write_the_shared_git_store` | Same class skip | Same | Same |
+| `tests.test_lane_confinement.RealCageTest.test_caged_commit_lands_on_the_result_ref_only` | Same class skip | Same | Same |
+| `tests.test_lane_confinement.RealCageTest.test_exec_mode_has_no_network` | Same class skip | Same | Same |
+| `tests.test_otel.ProtobufTreeTests.test_background_emit_does_not_keep_the_callers_lock` | Class skips unless `tools/otel/site-py314/opentelemetry` is a directory | That directory under `./tmp/toolcache`, or `$DOLIOS_TOOL_CACHE`, or `~/.cache/dolios`. One tree unskips all three. | Absent. Still skips. |
+| `tests.test_otel.ProtobufTreeTests.test_bash_traceparent_parents_the_python_tree` | Same class skip | Same | Same |
+| `tests.test_otel.ProtobufTreeTests.test_open_socket_without_sdk_stays_silent` | Same class skip | Same | Same |
+| `tests.test_headson_fail_closed.TestHeadsonFailClosed.test_preview_receipt_only_when_output_is_valid` | `pinned hson is absent` when `~/.cache/dolios/tools/headson/bin/hson` is not executable | Install that binary and make it executable | Absent. Still skips. |
+| `tests.test_neatroots_receipt_behavior.TestNeatrootsReceiptBehavior.test_pinned_check_on_the_fixture_writes_a_receipt` | `pinned neatroots is absent` unless node is executable and `cli.js` is a file | `~/.cache/dolios/tools/neatroots/node/bin/node` executable and `~/.cache/dolios/tools/neatroots/app/neatroots/dist/cli.js` present | Both absent. Still skips. |
+| `tests.test_opencode_mem_fail_closed.OpenCodeMemFailClosedTest.test_timeout_exit_writes_no_receipt` | `opencode-mem cache is absent` | `~/.cache/dolios/tools/opencode-mem/prefix/node_modules/opencode-mem/package.json` and `~/.cache/dolios/tools/opencode-mem/home/.opencode-mem/data/.cache` (a directory). One cache unskips this test and the next two. | Both absent. Still skips. |
+| `tests.test_opencode_mem_fail_closed.OpenCodeMemFailClosedTest.test_probe_error_or_short_recall_or_real_home_change_writes_no_receipt` | Same cache check | Same | Same |
+| `tests.test_opencode_mem_receipt_gate.OpenCodeMemReceiptGateTest.test_clearing_probe_writes_a_pipeline_receipt_without_a_dump` | Same cache check | Same | Same |
+
+Test evidence for this follow-up. The full unittest suite was not run.
+
+```text
+python3 -m unittest tests.test_dolios_install_1106 tests.test_stale_launchers tests.test_restore_operator_launcher tests.test_operator_filemode tests.test_check_legacy_names
+Ran 32 tests in 1.609s
+OK
+
+python3 scripts/check_legacy_names.py
+PASS check_legacy_names
+
+python3 .github/scripts/restore-operator-launcher.py
+scripts/dolios bytes 83681
+exit 0
+git diff --stat -- scripts/dolios scripts/dolios-gui.py
+(empty)
+
+python3 examples/eval-harness/run_structural.py --skip-unittests
+STRUCTURAL EVAL: PASS
+EXIT:0
+```
+

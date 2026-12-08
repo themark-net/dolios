@@ -1,4 +1,4 @@
-"""Local Phoenix spans for the house rules pipeline.
+"""Local Phoenix spans for the Dolios pipeline.
 
 Importing this module needs only the standard library. The OpenTelemetry SDK
 is loaded on first use from the tool cache (scripts/otel_setup.sh). If the

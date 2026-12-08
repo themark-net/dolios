@@ -20,17 +20,19 @@ _LEGACY = (
     re.compile(r"pimply", re.I),
     re.compile(r"(?<![A-Za-z])mentat", re.I),
 )
+# Wording already in the pinned scripts/dolios. The previous forms are not in
+# that file. If one is still present, rewrite it to the pinned wording. If
+# neither form is present, exit. A missing block must not pass quietly.
+DESIRED_LAUNCH = (
+    '    # print native window (webkit|tk); never pywebview as product path\n'
+    '    exec python3 "$ROOT/scripts/dolios-gui.py"\n'
+)
 OLD_LAUNCH = (
     '    echo "native window (pywebview)"\n'
     '    echo "  one-liner: cd gui/operator/src-tauri && cargo build --release"\n'
     '    exec python3 "$ROOT/scripts/dolios-gui.py"\n'
 )
-NEW_LAUNCH = (
-    '    # dolios-gui.py prints native window (webkit|tk); never a cargo/pip/apt one-liner\n'
-    '    exec python3 "$ROOT/scripts/dolios-gui.py"\n'
-)
-OLD_DIE = '  die "native GUI missing (scripts/dolios-gui.py)"\n'
-NEW_DIE = (
+DESIRED_DIE = (
     '  mkdir -p "$STATE_DIR"\n'
     '  art="$STATE_DIR/gui-stopped-exit.txt"\n'
     '  printf \'STOPPED_EXIT\\nerror: scripts/dolios-gui.py missing\\n\' >"$art"\n'
@@ -38,25 +40,32 @@ NEW_DIE = (
     '  echo "artifact: $art" >&2\n'
     '  exit 1\n'
 )
-REPLACES = [
-    (
-        "Native window is the main interface (Tauri if built, else pywebview / webkit / tkinter).\n",
-        "Native window is the main interface. Tauri if dolios-operator exists; else webkit or stdlib tk.\n",
-    ),
+OLD_DIE = '  die "native GUI missing (scripts/dolios-gui.py)"\n'
+DESIRED_USAGE = (
+    "Native window is the main interface. Tauri when the binary is current; "
+    "else already-on-box webkit or stdlib tk (scripts/dolios-gui.py). "
+    "pywebview is DOLIOS_GUI_DEV=1 only. Window always opens.\n"
+)
+OLD_USAGE = (
+    "Native window is the main interface (Tauri if built, else pywebview / webkit / tkinter).\n",
     (
         "Native window is the main interface. Tauri binary (when built):\n"
         "  cd gui/operator/src-tauri && cargo build --release\n"
         "  \u2192 gui/operator/src-tauri/target/release/dolios-operator\n"
-        "Else pywebview + WebKitGTK (scripts/dolios-gui.py). Missing pywebview: install tip, exit 2.\n",
-        "Native window is the main interface. Tauri when\n"
-        "  gui/operator/src-tauri/target/{release,debug}/dolios-operator exists.\n"
-        "Else already-on-box webkit or stdlib tk (scripts/dolios-gui.py). Window always opens.\n",
+        "Else pywebview + WebKitGTK (scripts/dolios-gui.py). Missing pywebview: install tip, exit 2.\n"
     ),
-    (
-        "  dolios board [--open]      alias of the native operator window (Tauri if built, else pywebview)\n",
-        "  dolios board [--open]      alias of the native operator window (Tauri / webkit / tk)\n",
-    ),
-]
+)
+DESIRED_BOARD = "  dolios board [--open]      alias of the native operator window\n"
+OLD_BOARD = (
+    "  dolios board [--open]      alias of the native operator window (Tauri if built, else pywebview)\n"
+)
+# label, previous forms, wording required in the restored launcher
+NATIVE_WINDOW = (
+    ("gui launch", (OLD_LAUNCH,), DESIRED_LAUNCH),
+    ("missing gui", (OLD_DIE,), DESIRED_DIE),
+    ("usage summary", OLD_USAGE, DESIRED_USAGE),
+    ("board alias", (OLD_BOARD,), DESIRED_BOARD),
+)
 STOPPED_FN = (
     "def stopped_exit(error):\n"
     "    state = Path(os.environ.get(\"DOLIOS_STATE_DIR\", str(Path.home() / \".dolios\")))\n"
@@ -92,6 +101,29 @@ def broken(text: str) -> bool:
     if "cmd_status()" not in text:
         return True
     return False
+
+
+def align_native_window(text: str) -> str:
+    """Require each native-window block, rewriting a previous form when present."""
+    missing = []
+    for label, previous, current in NATIVE_WINDOW:
+        if current in text:
+            continue
+        rewritten = False
+        for old in previous:
+            if old in text:
+                text = text.replace(old, current, 1)
+                print("rewrote native-window block:", label)
+                rewritten = True
+                break
+        if not rewritten:
+            missing.append(label)
+    if missing:
+        raise SystemExit(
+            "scripts/dolios: neither the previous native-window wording nor the dolios wording was found for: "
+            + ", ".join(missing)
+        )
+    return text
 
 
 def patch_gui() -> None:
@@ -131,19 +163,14 @@ def main() -> None:
             raise SystemExit(
                 "refusing to restore scripts/dolios: fetched bytes contain a legacy name (%s)" % hit
             )
-        p.write_bytes(data)
+        restored = align_native_window(restored)
+        p.write_text(restored, encoding="utf-8")
         t = restored
-    if OLD_LAUNCH in t:
-        t = t.replace(OLD_LAUNCH, NEW_LAUNCH, 1)
-        print("dropped cargo/pywebview launch one-liners")
-    if OLD_DIE in t:
-        t = t.replace(OLD_DIE, NEW_DIE, 1)
-        print("STOPPED_EXIT when dolios-gui.py missing")
-    for old, new in REPLACES:
-        if old in t:
-            t = t.replace(old, new, 1)
-            print("replaced usage block")
-    p.write_text(t, encoding="utf-8")
+    else:
+        updated = align_native_window(t)
+        if updated != t:
+            p.write_text(updated, encoding="utf-8")
+            t = updated
     if broken(p.read_text(encoding="utf-8")):
         raise SystemExit("scripts/dolios still truncated after restore")
     print("scripts/dolios bytes", p.stat().st_size)

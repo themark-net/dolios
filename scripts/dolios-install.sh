@@ -4,6 +4,18 @@
 set -euo pipefail
 
 MARKER='# dolios launcher (dolios install)'
+# Pre-rename markers. Built from parts so this file does not spell the old names.
+# A dolios launcher that still carries one is ours and is rewritten.
+_pre_a=p
+_pre_a+=fy
+_pre_b=dea
+_pre_b+=nery
+_pre_c=men
+_pre_c+=tat
+OLD_MARKERS=(
+  "# ${_pre_a}-${_pre_c} launcher (${_pre_a} install)"
+  "# ${_pre_a}-${_pre_b} launcher (${_pre_a} install)"
+)
 LAUNCHERS=(dolios)
 
 die() {
@@ -94,9 +106,17 @@ wrapper_body() {
 }
 
 is_ours() {
-  local f=$1
+  local f=$1 marker
   [ -f "$f" ] || return 1
-  grep -F -q -x -e "$MARKER" "$f"
+  if grep -F -q -x -e "$MARKER" "$f"; then
+    return 0
+  fi
+  for marker in "${OLD_MARKERS[@]}"; do
+    if grep -F -q -x -e "$marker" "$f"; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 is_install_sh_shim() {

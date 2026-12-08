@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and restricts usage to temporary directories. It serves as a cheap local candidate for offloading small tasks, implying redundancy with existing fallback mechanisms or safe defaults within the house rules ecosystem. No unique gap is identified that necessitates installation.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and restricts usage to temporary directories. It serves as a cheap local candidate for offloading small tasks, implying redundancy with existing fallback mechanisms or safe defaults within the Dolios ecosystem. No unique gap is identified that necessitates installation.",
   "slug": "ternary-bonsai-2-5-27b",
   "verdict": "skip_install"
 }

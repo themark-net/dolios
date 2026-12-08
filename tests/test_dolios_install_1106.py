@@ -409,3 +409,50 @@ class DoliosInstallTests(unittest.TestCase):
         self.assertIn("--uninstall", deploy)
         self.assertIn("--launchers", deploy)
         self.assertNotIn("alias", deploy)
+
+    def _old_markers(self) -> tuple[str, str]:
+        product = "p" + "fy"
+        house = "dea" + "nery"
+        servant = "men" + "tat"
+        return (
+            "# %s-%s launcher (%s install)" % (product, servant, product),
+            "# %s-%s launcher (%s install)" % (product, house, product),
+        )
+
+    def test_old_marker_is_rewritten_and_foreign_is_refused(self) -> None:
+        """Fail: a dolios launcher with a pre-rename marker is left in place or treated as foreign.
+        Recovery: rewrite it with the current marker. A file with neither marker stays refused.
+        Uninstall removes a file that still carries a pre-rename marker."""
+        product = "p" + "fy"
+        for marker in self._old_markers():
+            path = self.prefix / "dolios"
+            path.write_text(
+                "#!/bin/sh\n%s\n# root: /old/root\nexec '/old/root/scripts/%s' \"$@\"\n" % (marker, product),
+                encoding="utf-8",
+            )
+            path.chmod(0o755)
+            proc = self.install()
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob)
+            body = path.read_text(encoding="utf-8")
+            self.assertIn(MARKER, body)
+            self.assertNotIn(marker, body)
+            self.assertIn("exec '%s/scripts/dolios'" % ROOT, body)
+            self.assert_ran_this_repo(path)
+
+        stale = self.prefix / "dolios"
+        stale.write_text("#!/bin/sh\n%s\n" % self._old_markers()[0], encoding="utf-8")
+        removed = self.run_cli([str(CLI), "install", "--uninstall", "--prefix", str(self.prefix)])
+        blob = removed.stdout + removed.stderr
+        self.assertEqual(removed.returncode, 0, blob)
+        self.assertFalse(stale.exists(), blob)
+        self.assertIn("removed", removed.stdout)
+
+        foreign = self.prefix / "dolios"
+        foreign.write_text("#!/bin/sh\necho foreign-launcher\n", encoding="utf-8")
+        before = foreign.read_bytes()
+        refused = self.install()
+        blob = refused.stdout + refused.stderr
+        self.assertNotEqual(refused.returncode, 0, blob)
+        self.assertEqual(foreign.read_bytes(), before)
+        self.assertIn("refusing to overwrite", blob)

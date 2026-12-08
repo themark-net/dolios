@@ -107,7 +107,7 @@ Lane drivers source `scripts/lane_git_env.sh`.
 - Host, pack, and query git argv starts with the absolute binary. The child environment is the allowlist above.
 - The post-flush inflate length check in `_verify_loose_file` stays in place.
 - Driver worktree reads do not inherit the caller git environment. Operator-identity git commands run only after `lane_git_scrub_env`.
-- Repo-local identity, with the house rules lane fallback when unset. No global gitconfig.
+- Repo-local identity, with the Dolios lane fallback when unset. No global gitconfig.
 
 ### Extension points
 

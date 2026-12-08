@@ -25,4 +25,4 @@
 | Publish step fires | Converter pushes the skill to GitHub | Never pass the publish option; no tokens in the sandbox |
 | Pin drift | `main` moves | Smoke checks this SHA |
 
-- **Status**: Cataloged I0. Next step, if any: eval-auto converting the house rules product docs (DESIGN, ARCHITECTURE, evaluation framework) into one skill in a scratch HOME, then answering ten fixed questions with the local default model, skill vs plain doc paste, scored on correctness and prompt tokens.
+- **Status**: Cataloged I0. Next step, if any: eval-auto converting the Dolios product docs (DESIGN, ARCHITECTURE, evaluation framework) into one skill in a scratch HOME, then answering ten fixed questions with the local default model, skill vs plain doc paste, scored on correctness and prompt tokens.

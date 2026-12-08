@@ -4,11 +4,11 @@ Dolios finds, evaluates, and runs AI agent tools. It promotes only what passes r
 
 > **Status: active** (Nov 2026). Active development.
 
-**Dolios. It gets sent out, finds the tools, applies the house rules, and reports back with receipts.**
+**Dolios. It gets sent out, finds the tools, applies the standards, and reports back with receipts.**
 
 Dolios is both a high-standard catalog of local LLM development tools *and* an orientation toward building the software that actually deploys and runs them reliably.
 
-Dolios, the loyal servant from the Odyssey, is sent out to discover candidates, apply the house rules, reject what does not meet them, and deliver only the components that are worth using. The goal is not merely "tools that exist," but tooling that helps people ship working local LLM systems instead of fighting endless "it works on my machine" problems - both for the tools themselves and for the products built with them.
+Dolios, the loyal servant from the Odyssey, is sent out to discover candidates, apply the standards, reject what does not meet them, and deliver only the components that are worth using. The goal is not merely "tools that exist," but tooling that helps people ship working local LLM systems instead of fighting endless "it works on my machine" problems - both for the tools themselves and for the products built with them.
 
 Repository: https://github.com/themark-net/dolios
 

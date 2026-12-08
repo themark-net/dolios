@@ -24,4 +24,4 @@
 | PRs on real repos | Factory opens a PR against a product repo | Scratch repo and token scoped to it |
 | Pin drift | `main` moves | Smoke checks this SHA |
 
-- **Status**: Cataloged I0. Next step, if any: eval-auto one past Dolios lane spec through Miniforge (OpenCode on the local model) vs the house rules pipeline, on a scratch repo.
+- **Status**: Cataloged I0. Next step, if any: eval-auto one past Dolios lane spec through Miniforge (OpenCode on the local model) vs the Dolios pipeline, on a scratch repo.
