@@ -650,7 +650,7 @@ class ReviewLoopTests(unittest.TestCase):
         proc, receipt = self._run(
             task,
             [{"mode": "fix"}],
-            extra=["--timeout", "40", "--retries", "2"],
+            extra=["--timeout", "4", "--retries", "2"],
             timeout=150,
         )
         self.assertTrue(self.inner.httpd.review_started.is_set(), proc.stdout + proc.stderr)
@@ -683,7 +683,7 @@ class ReviewLoopTests(unittest.TestCase):
         proc, receipt = self._run(
             task,
             [{"mode": "fix"}],
-            extra=["--timeout", "60", "--overall-timeout", "35", "--retries", "2"],
+            extra=["--timeout", "60", "--overall-timeout", "4", "--retries", "2"],
             timeout=90,
         )
         self.assertTrue(self.inner.httpd.review_started.is_set(), proc.stdout + proc.stderr)

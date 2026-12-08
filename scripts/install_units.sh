@@ -44,7 +44,12 @@ done
 if legacy_systemctl_missing; then
   printf '%s\n' "note: systemctl not found; skipping legacy unit check" >&2
 else
-  hot=$(legacy_hot_units all)
+  hot=$(legacy_hot_units all || true)
+  if printf '%s\n' "$hot" | grep -qx "$LEGACY_PROBE_ERROR"; then
+    printf '%s\n' "error: cannot tell whether legacy user units are enabled (systemctl --user failed or gave an unknown state); refusing" >&2
+    printf '%s\n' "fix: make systemctl --user work for this user, then re-run" >&2
+    exit 1
+  fi
   if [ -n "$hot" ]; then
     if [ "$disable_legacy" -eq 1 ]; then
       # shellcheck disable=SC2086
