@@ -1,0 +1,245 @@
+{
+  "tool": "bugpatrol",
+  "eval_mode": "card-only",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "bugpatrol_executed": false,
+  "probe_executed": false,
+  "prefetch_classify": {
+    "kind": "skip",
+    "reason": "card has no pin",
+    "extra": ""
+  },
+  "github_field": true,
+  "github": "https://github.com/agent-labs-dev/bugpatrol",
+  "pin_on_card": false,
+  "pin_is_full_40_hex": false,
+  "evidence_git_heads": [
+    "efd3a087321d58946f999ac53f7e20b68a89a83d"
+  ],
+  "evidence_sha256": [
+    "2bb646a0f9a6c7402ebaddb7004f2461104a9760cf970d38310e57af2bc0fc0b"
+  ],
+  "stored_results": "eval/evq1107/bugpatrol/results.json",
+  "stored_results_sha256": "fa03fb4dd3bcaa8f427acf940d5004d069ae8e13734987d44bcf605a6cd0d334",
+  "stored_version": "0.3.0",
+  "stored_node": "v22.23.0",
+  "stored_tauri_binaries": 0,
+  "tauri_binaries_now": 0,
+  "tauri_target_dir_exists": false,
+  "stored_frontend_files": [
+    "app-core-0.js",
+    "app-core-1.js",
+    "app-core-2.js",
+    "app-core-3.js",
+    "app-ui.js",
+    "index.html",
+    "space-invaders.js"
+  ],
+  "frontend_top_files_now": [
+    "app-core-0.js",
+    "app-core-1.js",
+    "app-core-2.js",
+    "app-core-3.js",
+    "app-ui.js",
+    "index.html",
+    "lane-graph.js",
+    "space-invaders.js"
+  ],
+  "frontend_stored_subset_of_now": true,
+  "frontend_files_added_since_probe": [
+    "lane-graph.js"
+  ],
+  "fixture_clean_sha256": "ac88839b343ca5b48766fe92a87f51585595eac4908b621d11e1ce0fb68294f6",
+  "fixture_broken_sha256": "2dff6e51e62b969a25d9b94be3d2dc9872e5dd68c3f6061df97f040963d17b7b",
+  "fixture_clean_has_plant": false,
+  "fixture_broken_has_plant": true,
+  "fixture_clean_status": true,
+  "fixture_broken_status": true,
+  "fixture_phases": {
+    "baseline": {
+      "exit": 0,
+      "changed_pixels": null,
+      "findings": 0,
+      "blocking": 0,
+      "blocking_rules": [],
+      "console_errors": [],
+      "pixel_mentions": [],
+      "pass_line": "PASS  no tier-1 regressions",
+      "seconds": 0.724
+    },
+    "clean": {
+      "exit": 0,
+      "changed_pixels": 0,
+      "findings": 0,
+      "blocking": 0,
+      "blocking_rules": [],
+      "console_errors": [],
+      "pixel_mentions": [],
+      "pass_line": "PASS  no tier-1 regressions",
+      "seconds": 0.746
+    },
+    "broken": {
+      "exit": 1,
+      "changed_pixels": 426,
+      "findings": 2,
+      "blocking": 2,
+      "blocking_rules": [
+        "visual/pixel-diff",
+        "runtime/console-errors"
+      ],
+      "console_errors": [
+        "tauri binary absent"
+      ],
+      "pixel_mentions": [
+        426
+      ],
+      "pass_line": "FAIL  2 tier-1 regression(s)",
+      "seconds": 0.851
+    }
+  },
+  "fixture_clean_agreement_stored": 1,
+  "fixture_clean_agreement_recomputed": 1,
+  "fixture_defect_caught_stored": 1,
+  "fixture_defect_caught_recomputed": 1,
+  "fixture_broken_pixels_match_tail": true,
+  "frontend_phases": {
+    "baseline": {
+      "exit": 0,
+      "changed_pixels": null,
+      "findings": 0,
+      "blocking": 0,
+      "blocking_rules": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "pixel_mentions": [],
+      "pass_line": "PASS  no tier-1 regressions",
+      "seconds": 0.824
+    },
+    "clean": {
+      "exit": 0,
+      "changed_pixels": 0,
+      "findings": 0,
+      "blocking": 0,
+      "blocking_rules": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "pixel_mentions": [],
+      "pass_line": "PASS  no tier-1 regressions",
+      "seconds": 0.857
+    },
+    "broken": {
+      "exit": 0,
+      "changed_pixels": 0,
+      "findings": 0,
+      "blocking": 0,
+      "blocking_rules": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "pixel_mentions": [],
+      "pass_line": "PASS  no tier-1 regressions",
+      "seconds": 0.893
+    }
+  },
+  "frontend_clean_agreement_stored": 1,
+  "frontend_two_compares_zero_px_zero_tier1": 1,
+  "frontend_third_phase_label": "same files as the baseline; second compare, not a plant",
+  "frontend_404_on_all_phases": true,
+  "frontend_404_blocking": false,
+  "live": [
+    {
+      "model": "qwen2.5-coder:7b-instruct",
+      "recorded_size_bytes": 4700000000,
+      "recorded_need_bytes": 31543545600,
+      "memory": "ok",
+      "recorded_tool_calls": 0,
+      "recorded_run_command": 0,
+      "recorded_report_bug": 0,
+      "recorded_text_only_replies": 3,
+      "recorded_candidates": 0,
+      "recorded_quoted_plant": false,
+      "recorded_exit": 0,
+      "recorded_off_box_urls": [],
+      "recount_matches_stored": true,
+      "recount": {
+        "called_prefix": 0,
+        "called_run_command": 0,
+        "called_report_bug": 0,
+        "called_finish": 0,
+        "text_only_replies": 3,
+        "tool_offer_json": 4,
+        "candidates_line": 0,
+        "quoted_plant": false,
+        "pixel_mentions": [],
+        "has_judge_next_line": true,
+        "has_dashboard_next_line": true
+      }
+    },
+    {
+      "model": "qwen3.6:35b",
+      "recorded_size_bytes": 22000000000,
+      "recorded_need_bytes": 48843545600,
+      "memory": "ok",
+      "recorded_tool_calls": 3,
+      "recorded_run_command": 1,
+      "recorded_report_bug": 1,
+      "recorded_text_only_replies": 0,
+      "recorded_candidates": 1,
+      "recorded_quoted_plant": true,
+      "recorded_exit": 0,
+      "recorded_off_box_urls": [],
+      "recount_matches_stored": true,
+      "recount": {
+        "called_prefix": 3,
+        "called_run_command": 1,
+        "called_report_bug": 1,
+        "called_finish": 1,
+        "text_only_replies": 0,
+        "tool_offer_json": 0,
+        "candidates_line": 1,
+        "quoted_plant": true,
+        "pixel_mentions": [],
+        "has_judge_next_line": true,
+        "has_dashboard_next_line": true
+      }
+    }
+  ],
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "install_bytes_in_stored_probe": null,
+  "card_claims_install_over_50mb": true,
+  "cache_prefix_present": false,
+  "cache_prefix_bytes": null,
+  "cache_binary_is_file": false,
+  "cache_over_copy_bar": null,
+  "cache_over_decimal_50mb": null,
+  "card_stage": "I1",
+  "card_ceiling": "I1",
+  "card_potential": "low",
+  "card_intent": "staged_evaluation",
+  "self_pipeline": {
+    "status": "not_applicable",
+    "reason": "No-model gate and one local explore on throwaway copies. Not applied to this repo's pipeline. Not a gate."
+  },
+  "wiring_on_card": false,
+  "catalog_fit_file": false,
+  "tools_json_has_slug": false,
+  "integrate_receipt": false,
+  "smoke_receipt": false,
+  "risk_class": "none",
+  "evidence_ceiling": [
+    "I2",
+    "entry, report, VERDICT, probe artifact, pin"
+  ],
+  "reopen_legs": {
+    "built_window_defect_webkit_or_tk_misses": 0,
+    "ticket_grills_wiring_first": 0
+  },
+  "reopen_legs_met": 0,
+  "excluded": false,
+  "tools_json_row": false
+}

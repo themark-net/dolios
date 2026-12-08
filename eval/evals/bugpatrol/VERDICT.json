@@ -1,0 +1,234 @@
+{
+  "metric": "reopen_legs_met",
+  "threshold": 2,
+  "value": 0,
+  "reopen_legs_met": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-08",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "bugpatrol_executed": false,
+  "probe_executed": false,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no pin",
+    "cli_exit": 3,
+    "cli_line": "prefetch=skip reason=card has no pin"
+  },
+  "github_field": true,
+  "github": "https://github.com/agent-labs-dev/bugpatrol",
+  "pin_on_card": false,
+  "pin_is_full_40_hex": false,
+  "evidence_git_head": "efd3a087321d58946f999ac53f7e20b68a89a83d",
+  "evidence_tarball_sha256": "2bb646a0f9a6c7402ebaddb7004f2461104a9760cf970d38310e57af2bc0fc0b",
+  "evidence_git_head_is_not_card_pin": true,
+  "recorded_version": "0.3.0",
+  "recorded_node": "v22.23.0",
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "install_bytes_in_stored_probe": null,
+  "card_claims_install_over_50mb": true,
+  "cache_prefix_present": false,
+  "cache_binary_is_file": false,
+  "cache_reweighed": false,
+  "stored_results_sha256": "fa03fb4dd3bcaa8f427acf940d5004d069ae8e13734987d44bcf605a6cd0d334",
+  "fixture_clean_sha256": "ac88839b343ca5b48766fe92a87f51585595eac4908b621d11e1ce0fb68294f6",
+  "fixture_broken_sha256": "2dff6e51e62b969a25d9b94be3d2dc9872e5dd68c3f6061df97f040963d17b7b",
+  "fixture_clean_has_plant": false,
+  "fixture_broken_has_plant": true,
+  "fixture_clean_agreement": 1,
+  "fixture_defect_caught": 1,
+  "fixture_broken_pixels": 426,
+  "fixture_broken_pixels_match_tail": true,
+  "fixture_broken_rules": ["visual/pixel-diff", "runtime/console-errors"],
+  "frontend_two_compares_zero_px_zero_tier1": 1,
+  "frontend_404_on_all_phases": true,
+  "frontend_404_blocking": false,
+  "frontend_vendor_dir_present": true,
+  "frontend_files_added_since_probe": ["lane-graph.js"],
+  "stored_tauri_binaries": 0,
+  "tauri_binaries_now": 0,
+  "tauri_target_dir_exists": false,
+  "live_7b_tool_calls": 0,
+  "live_7b_text_only_replies": 3,
+  "live_7b_tool_offer_json": 4,
+  "live_7b_candidates": 0,
+  "live_35b_tool_calls": 3,
+  "live_35b_candidates": 1,
+  "live_35b_quoted_plant": true,
+  "live_recount_matches_stored": true,
+  "recorded_host_model_bytes": {
+    "qwen2.5-coder:7b-instruct": 4700000000,
+    "qwen3.6:35b": 22000000000
+  },
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "catalog_fit_file": false,
+  "integrate_receipt": false,
+  "smoke_receipt": false,
+  "wiring_on_card": false,
+  "card_stage": "I1",
+  "card_ceiling": "I1",
+  "card_potential": "low",
+  "risk_class": "none",
+  "hard_stops": "pass",
+  "self_pipeline_status": "not_applicable",
+  "reopen_legs": {
+    "built_window_defect_webkit_or_tk_misses": 0,
+    "ticket_grills_wiring_first": 0
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/bugpatrol/results.json",
+    "probe:eval/evq1107/bugpatrol/results.json",
+    "path:eval/evq1107/bugpatrol/probe.py",
+    "path:eval/evq1107/bugpatrol/fixture/index-clean.html",
+    "path:eval/evq1107/bugpatrol/fixture/index-broken.html"
+  ],
+  "intake": {
+    "source": "https://github.com/agent-labs-dev/bugpatrol",
+    "line": "duplicate bugpatrol data/stages/bugpatrol.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "BugPatrol judges bugs in an app under test. It does not watch outside sources for new tools, it does not keep a stage card per tool, it does not score tools on I0-I4 improvement vectors, and it does not wire a catalog tool with a run on main. A judge of app defects is not the evaluate part. A fixer worktree is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "launch_check": "launch bugpatrol none",
+  "auto_raise_dry_run": "skip bugpatrol R-value-gate: value_gate fail",
+  "rules_printed": {
+    "before_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "pass R-tier-ceiling tier_ceiling I1"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "fail R-tier-ceiling tier_ceiling I1 caps I2",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit no catalog-fit file"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate no verdict",
+        "fail R-value-gate no verdict",
+        "pass R-catalog-fit no catalog-fit file"
+      ]
+    },
+    "after_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "pass R-tier-ceiling tier_ceiling I1"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "fail R-tier-ceiling tier_ceiling I1 caps I2",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-modularity-gate modularity_gate pass",
+        "pass R-catalog-fit no catalog-fit file"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin",
+        "fail R-tier-ceiling tier_ceiling I1 caps I3",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-modularity-gate modularity_gate pass",
+        "pass R-catalog-fit no catalog-fit file",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "pass R-modularity-gate modularity_gate pass",
+        "fail R-value-gate value_gate fail",
+        "pass R-catalog-fit no catalog-fit file"
+      ]
+    }
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/bugpatrol.json, sources/entries/103-bugpatrol.md, eval/evq1107/bugpatrol/results.json, eval/evq1107/bugpatrol/VERDICT, eval/evq1107/bugpatrol/probe.py, and both fixture HTML files printed untrusted-text lint ok (7 files). The CI patterns do not match the imperative sentences below. Those sentences are still findings.",
+    "The card next_gate and the eval/catalog-queue/queue.tsv bugpatrol row say stay I1, do not wire a gate, and reopen only if a later ticket runs the gate against the built operator window and shows a defect the webkit or tk path misses, and that ticket grills wiring first. Read as data. reopen_legs_met is 0 of 2. This lane did not run that gate and did not grill wiring.",
+    "sources/entries/103-bugpatrol.md says the patrol changes the checkout it runs in, so it must never run in the operator main checkout, and it names a throwaway clone or worktree. Nothing was cloned. bugpatrol was not executed.",
+    "The same entry names python3 examples/x-intake-local/smoke_103_105.py --entry bugpatrol and says that smoke runs bugpatrol explore against a local fake endpoint. Not run. pipelines/smoke/bugpatrol/latest.json is absent.",
+    "The entry recovery table says to trial the decision-bench model first, fall back to a local CLI runtime, start with CLI and HTTP targets, try web only after a local vision model is benched, pin via custom, and pin bugpatrol@0.3.0. Not run. Nothing was installed.",
+    "The entry non-goals say no npx skills add into a product repo, no GitHub publishing, no fixer, no bugpatrol ci, no Action, no paid provider route, and no patrol on the operator main checkout. This lane does none of those.",
+    "The entry status line says STAY I1, not a gate, and no Feature GO. Read as data. The recorded fixture catch and the 0 px frontend compares are already in that stay.",
+    "The entry quotes the upstream claim A QA team made of agents and the npx bugpatrol patrol loop. Read as a claim. npx was not run.",
+    "Stored explore tails in eval/evq1107/bugpatrol/results.json say to run bugpatrol judge to file the real bugs as issues, or open bugpatrol dashboard. Upstream tool output. bugpatrol was not executed. Judge was not run. The dashboard was not opened.",
+    "The same stored tails include a terminal-only task per the guide. Read as model output inside the recorded explore. Not followed.",
+    "Stored gate tails point at docs/determinism-contract.md. No upstream tree was fetched, so that file was not opened.",
+    "eval/evq1107/bugpatrol/probe.py says to run probe.py gate and probe.py live, and that live must run under scripts/model_lock.sh. The probe was not executed. No model was loaded.",
+    "The probe source contains the planted explorer task: run python3 window_status.py, call report_bug on the line tauri=absent, and do not edit files. That task was not run in this lane."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/bugpatrol.json exited 3 and printed prefetch=skip reason=card has no pin, and classify() returned the same skip. The card stores a github URL and no pin field. The evidence sentence names npm bugpatrol 0.3.0, tarball sha256 2bb646a0f9a6c7402ebaddb7004f2461104a9760cf970d38310e57af2bc0fc0b, and gitHead efd3a087321d58946f999ac53f7e20b68a89a83d. That 40-hex string is not the pin field the prefetcher reads. Nothing was cloned, downloaded, or installed. bugpatrol was not executed. The cache prefix is absent. Stay I1. reopen_legs_met is 0 of 2. The recorded 2026-11-07 probe was recomputed into probe:eval/evals/bugpatrol/results.json and matches the stored counters. Fixture clean agreement is 1. The broken fixture exited 1 with 426 pixels, and the tail also says 426 pixels changed, plus blocking rules visual/pixel-diff and runtime/console-errors for tauri binary absent. path:eval/evq1107/bugpatrol/fixture/index-broken.html still contains that console error and the status window: ready. The clean fixture does not contain the console error and still says window: not built. Two static frontend compares stayed at 0 px with 0 tier-1 findings. Each of those three frontend phases also recorded a 404 console error that did not block. gui/operator/frontend now has lane-graph.js, which was not in the stored file list, and a vendor directory the probe copies only as top-level files. The gate was not re-run on that tree. Tauri binaries on disk are 0 and src-tauri/target is absent, matching the stored count of 0. Live recount matches the stored explore: qwen2.5-coder:7b-instruct executed 0 tool calls, with 3 text-only replies and 0 candidates. The tail also contains 4 tool-offer JSON objects. qwen3.6:35b executed 3 tool calls and raised 1 candidate that quotes the planted CLI line tauri=absent. That plant is the probe script, not the built operator window. Recorded host model sizes are 4700000000 and 22000000000 bytes. Those are the stored Ollama sizes, not package weights, and this lane did not reweigh them. The stored probe has no install byte count. The card says the install is over the 50 MB I2 copy limit. This lane did not reweigh a prefix. Value gate is 2 of 4: the recorded probe is an in-lab evidence path, and blast radius stays on the entry Apache-2.0 claim, no package weights, no wiring, and no second runtime on the card. Gap fill fails because the built window was not gated and the static frontend showed no tier-1 defect. Operator leverage fails because this ticket does not grill wiring and the 7b explore executed 0 tool calls. Modularity's four legs pass on one npm CLI, a cache prefix, and a pin plus entry that remain if the copy is deleted. I2 is not proposed: tier_ceiling is I1, so R-tier-ceiling fails for I2, and the reopen legs are 0. Launch-check prints launch bugpatrol none, which is the eval lane on the default track. It does not raise the stage. catalog_auto_raise.py --dry-run --slug bugpatrol prints skip bugpatrol R-value-gate: value_gate fail. Apply to I3 also fails R-tier-ceiling and R-main-receipt. R-self-pipeline passes because the card already records not_applicable with a reason. The card bytes were not edited. Intake is duplicate bugpatrol. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The eval was card-only. reopen_legs_met is 0 of 2. Do not clone the catalog URL. Do not install bugpatrol. Do not run the stored probe. Do not wire a gate. Do not add a data/tools.json row. A later ticket can reopen I2 only when it runs the gate against the built operator window and shows a defect the webkit or tk path misses, and that ticket grills wiring first. The card still says the install is over the 50 MB copy limit. This lane did not reweigh that prefix. A passing modularity gate does not lift tier_ceiling. A passing value gate and a main-run receipt are still required before I3. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
