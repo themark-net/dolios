@@ -1,18 +1,62 @@
 {
   "metric": "source_features_at_pin",
   "threshold": 8,
+  "value": 8,
   "value_gate": "fail",
   "modularity_gate": "pass",
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
   "pin": "cbe5fb9bd248636ebeb5ac6f97ab83940d04fb2d",
+  "source_label": "quarantine/agent-manager",
+  "git_head": null,
+  "pin_match": null,
   "source_features_confirmed": 8,
+  "license": "Apache-2.0",
+  "license_apache_2": true,
+  "go_mod_line": "go 1.27.3",
+  "tree_files": 1208,
+  "tree_bytes": 25425115,
+  "go_files": 1048,
+  "copy_bar_bytes": 52428800,
+  "under_copy_bar": true,
+  "largest_path": "docs/demo-mouse.gif",
+  "largest_bytes": 3601450,
   "runs": 0,
+  "built": false,
+  "installed": false,
+  "cloned": false,
+  "tree_copied": false,
+  "upstream_installer_ran": false,
+  "host_go": false,
+  "host_tmux": false,
+  "cost_tracking_readme_claim": true,
+  "cost_tracking_go_files": 0,
+  "grok_config_write_on_launch": true,
+  "headless_observe_example": true,
+  "potential": "low",
   "value_legs": {
     "gap_fill": "fail",
     "operator_leverage": "fail",
     "evidence": "fail",
     "blast_radius": "pass"
+  },
+  "value_legs_passed": 1,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/agent-manager/results.json",
+    "probe:eval/evals/agent-manager/probe.py",
+    "entry:sources/entries/173-agent-manager.md",
+    "pin:cbe5fb9bd248636ebeb5ac6f97ab83940d04fb2d"
+  ],
+  "intake": {
+    "source": "https://github.com/wainmann/agent-manager",
+    "line": "duplicate agent-manager data/stages/agent-manager.json",
+    "wrote_card": false
   },
   "supersede": {
     "coverage": {
@@ -23,9 +67,47 @@
     },
     "checker": {
       "parts": ["integrate"],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "partial"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "One part only, so scripts/supersede_check.py --parts integrate=partial is not a candidate. agent-manager runs existing agent CLIs on a private tmux socket. It does not watch outside sources, it does not keep a deduped tool catalog with stage cards, and it does not score tools on I0-I4. The internal catalog package is a model list for those CLIs. A package name is not suite coverage. Do not adopt it in place of this repo. Do not add a watchlist row."
-  }
+    "why": "scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=partial returns supersede_candidate false. Integrate is partial because the program launches existing agent CLIs into one local tmux workspace. Track is none: it does not watch outside sources. Catalog is none: internal/catalog asks each CLI for models, efforts, and profiles, and a package name is not a stage-card catalog. Evaluate is none: it does not score tools on I0-I4. One part only, so this is not a candidate. Do not add a watchlist row. Do not replace this repo with it."
+  },
+  "findings": [
+    {
+      "kind": "shell-lure",
+      "count": 52,
+      "where": "probe:eval/evals/agent-manager/results.json instruction_like.files",
+      "detail": "The probe counted 52 shell-lure hits. README.md, README.ja.md, README.zh-CN.md, docs/install.md, install.sh, and .goreleaser.yaml document a piped-shell installer. internal/deps/deps.go stores vendor piped-shell install lines for the agent CLIs, including grok, and internal/ui/launchhint/install/start.go RunStart types that line into an install shell. This lane did not download or run an installer. Snippets are not stored in the result file."
+    },
+    {
+      "kind": "agent-pointer",
+      "count": 3,
+      "where": "README.md, README.ja.md, README.zh-CN.md",
+      "detail": "The three READMEs point a coding agent at AGENTS.md. REVIEW.md and docs/architecture.md also name that file. QUARANTINE.json lists AGENTS.md, skills/agent-manager/SKILL.md, and skills/agent-manager-reference/SKILL.md as stripped. Those files were not read and their text was not followed."
+    },
+    {
+      "kind": "agent-directive",
+      "where": "internal/mcpserver/mcpserver.go",
+      "detail": "The MCP tool text tells the calling agent to list sessions first and to call create_session so another CLI runs beside the conversation. That is upstream product copy. It was not followed. It is the same spawn path that would bypass the loop caps if this tool became a scheduler."
+    },
+    {
+      "kind": "invisible",
+      "count": 2,
+      "where": "internal/ui/focus/mouse_test.go, internal/ui/theme/surface_test.go",
+      "detail": "Two UI test files have invisible or bidi characters. They were not treated as instructions."
+    },
+    {
+      "kind": "config-write",
+      "where": "internal/launch/grok_theme.go",
+      "detail": "ensureGrokTerminalTheme rewrites the grok config.toml theme keys when a grok session is prepared. The lane did not launch the tool and did not write that config."
+    }
+  ],
+  "next_gate": "Stay I1. source_features_at_pin is 8, which meets the threshold, and value is 1 of 4 so the value gate fails. Modularity is 4 of 4. The tree is under the copy bar and was not copied. Do not install it and do not make it a scheduler. This lane does not write integration_stage or tier_ceiling."
 }

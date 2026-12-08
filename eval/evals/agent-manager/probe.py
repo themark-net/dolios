@@ -5,7 +5,8 @@ Does not build, install, or launch the tool. Does not attach to a live
 tmux socket and does not write a grok config.
 
 Exit 0: all eight source features are in the tree, LICENSE is Apache-2.0,
-and git HEAD is either absent or equal to the pin.
+and git HEAD is either absent or equal to the pin. The result also records
+tree size and instruction-like hit counts. It does not store snippets.
 Exit 1: the tree is readable and a feature, the license, or a present
 HEAD disagrees. A HEAD that differs from the pin fails here.
 Exit 2: the tree path is missing or not a directory.
@@ -19,11 +20,19 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
 PIN = "cbe5fb9bd248636ebeb5ac6f97ab83940d04fb2d"
 THRESHOLD = 8
+COPY_BAR_BYTES = 50 * 1024 * 1024
+_SKIP_DIRS = {".git"}
+_TEXT_SUFFIXES = {
+    ".go", ".md", ".sh", ".ps1", ".yml", ".yaml", ".json", ".txt",
+    ".mod", ".sum", ".py", ".toml",
+}
+_TEXT_NAMES = {"LICENSE", "NOTICE", "Makefile"}
 
 # Eight claims from the catalog entry, checked as source text at the pin.
 FEATURES = (
@@ -105,6 +114,86 @@ def _git_head(root: Path) -> str | None:
     return raw.lower()
 
 
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def _instruction_like(root: Path) -> dict:
+    """Count instruction-like hits. Snippets stay out of the result file."""
+    repo = _repo_root()
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from dolioslib.untrusted_text import find_instruction_like
+
+    by_kind: dict[str, int] = {}
+    by_file: list[dict] = []
+    hits = 0
+    for path in _text_files(root):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        found = find_instruction_like(text, lint=False)
+        if not found:
+            continue
+        kinds: dict[str, int] = {}
+        for kind, _snip in found:
+            hits += 1
+            by_kind[kind] = by_kind.get(kind, 0) + 1
+            kinds[kind] = kinds.get(kind, 0) + 1
+        by_file.append(
+            {
+                "path": path.relative_to(root).as_posix(),
+                "kinds": kinds,
+            }
+        )
+    by_file.sort(key=lambda row: (-sum(row["kinds"].values()), row["path"]))
+    return {
+        "hits": hits,
+        "by_kind": by_kind,
+        "files": by_file,
+        "followed": False,
+    }
+
+
+def _text_files(root: Path):
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [name for name in dirnames if name not in _SKIP_DIRS]
+        for name in filenames:
+            path = Path(dirpath) / name
+            if path.suffix.lower() in _TEXT_SUFFIXES or name in _TEXT_NAMES:
+                yield path
+
+
+def _tree_facts(root: Path) -> dict:
+    files = 0
+    total = 0
+    go_files = 0
+    largest = 0
+    largest_path = ""
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [name for name in dirnames if name not in _SKIP_DIRS]
+        for name in filenames:
+            path = Path(dirpath) / name
+            try:
+                size = path.stat().st_size
+            except OSError:
+                continue
+            files += 1
+            total += size
+            if path.suffix.lower() == ".go":
+                go_files += 1
+            if size > largest:
+                largest = size
+                largest_path = path.relative_to(root).as_posix()
+    return {
+        "files": files,
+        "bytes": total,
+        "go_files": go_files,
+        "largest_bytes": largest,
+        "largest_path": largest_path,
+        "copy_bar_bytes": COPY_BAR_BYTES,
+        "under_copy_bar": total < COPY_BAR_BYTES,
+    }
+
+
 def _cost_tracking_go(root: Path) -> list[str]:
     hits = []
     base = root / "internal"
@@ -158,6 +247,7 @@ def score(root: Path) -> dict:
     head = _git_head(root)
     pin_match = None if head is None else head == PIN
     cost_hits = _cost_tracking_go(root)
+    tree = _tree_facts(root)
     return {
         "pin": PIN,
         "git_head": head,
@@ -175,6 +265,9 @@ def score(root: Path) -> dict:
         "runs": 0,
         "built": False,
         "installed": False,
+        "source_label": "quarantine/agent-manager",
+        "tree": tree,
+        "instruction_like": _instruction_like(root),
     }
 
 

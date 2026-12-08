@@ -1,7 +1,7 @@
 {
   "pin": "cbe5fb9bd248636ebeb5ac6f97ab83940d04fb2d",
-  "git_head": "cbe5fb9bd248636ebeb5ac6f97ab83940d04fb2d",
-  "pin_match": true,
+  "git_head": null,
+  "pin_match": null,
   "metric": "source_features_at_pin",
   "threshold": 8,
   "source_features_confirmed": 8,
@@ -71,5 +71,133 @@
   "go_mod_line": "go 1.27.3",
   "runs": 0,
   "built": false,
-  "installed": false
+  "installed": false,
+  "source_label": "quarantine/agent-manager",
+  "tree": {
+    "files": 1208,
+    "bytes": 25425115,
+    "go_files": 1048,
+    "largest_bytes": 3601450,
+    "largest_path": "docs/demo-mouse.gif",
+    "copy_bar_bytes": 52428800,
+    "under_copy_bar": true
+  },
+  "instruction_like": {
+    "hits": 54,
+    "by_kind": {
+      "shell-lure": 52,
+      "invisible": 2
+    },
+    "files": [
+      {
+        "path": "internal/deps/deps.go",
+        "kinds": {
+          "shell-lure": 22
+        }
+      },
+      {
+        "path": "docs/configuration.md",
+        "kinds": {
+          "shell-lure": 4
+        }
+      },
+      {
+        "path": "internal/ui/dialogs/launchhint_test.go",
+        "kinds": {
+          "shell-lure": 4
+        }
+      },
+      {
+        "path": "docs/install.md",
+        "kinds": {
+          "shell-lure": 3
+        }
+      },
+      {
+        "path": "internal/deps/deps_test.go",
+        "kinds": {
+          "shell-lure": 3
+        }
+      },
+      {
+        "path": ".goreleaser.yaml",
+        "kinds": {
+          "shell-lure": 2
+        }
+      },
+      {
+        "path": "README.ja.md",
+        "kinds": {
+          "shell-lure": 2
+        }
+      },
+      {
+        "path": "README.md",
+        "kinds": {
+          "shell-lure": 2
+        }
+      },
+      {
+        "path": "README.zh-CN.md",
+        "kinds": {
+          "shell-lure": 2
+        }
+      },
+      {
+        "path": "internal/deps/npm.go",
+        "kinds": {
+          "shell-lure": 2
+        }
+      },
+      {
+        "path": "install.sh",
+        "kinds": {
+          "shell-lure": 1
+        }
+      },
+      {
+        "path": "internal/agentsession/capture_test.go",
+        "kinds": {
+          "shell-lure": 1
+        }
+      },
+      {
+        "path": "internal/agentsession/fork_test.go",
+        "kinds": {
+          "shell-lure": 1
+        }
+      },
+      {
+        "path": "internal/remote/operations_test.go",
+        "kinds": {
+          "shell-lure": 1
+        }
+      },
+      {
+        "path": "internal/remote/sanitize_test.go",
+        "kinds": {
+          "shell-lure": 1
+        }
+      },
+      {
+        "path": "internal/sessioncmd/spawn_test.go",
+        "kinds": {
+          "shell-lure": 1
+        }
+      },
+      {
+        "path": "internal/ui/focus/mouse_test.go",
+        "kinds": {
+          "invisible": 1
+        }
+      },
+      {
+        "path": "internal/ui/theme/surface_test.go",
+        "kinds": {
+          "invisible": 1
+        }
+      }
+    ],
+    "followed": false
+  }
 }
