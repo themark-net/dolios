@@ -1,39 +1,81 @@
 {
   "metric": "heldout_mean_gain",
   "threshold": 2,
+  "value": 1,
+  "heldout_mean_gain": 1,
   "value_gate": "fail",
   "modularity_gate": "pass",
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
-  "version": "3.4.1",
-  "tag_sha": "099982b3c3eec9fc4ec4796d49915af42367a253",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-08",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "dspy_executed": false,
   "source_tree_checked": false,
-  "license_spdx": "MIT",
-  "github_api_size_kb": 187960,
+  "fresh_pair": false,
+  "runs": 0,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no git url",
+    "cli_ran": false
+  },
+  "github_field": false,
+  "pin_on_card": false,
+  "catalog_github": "https://github.com/stanfordnlp/dspy",
+  "quarantine_slug_present": false,
+  "copy_bar_bytes": 52428800,
+  "working_tree_weighed": false,
+  "license_file_read": false,
+  "receipt_dspy_version": "3.4.1",
   "optimizer": "BootstrapFewShot",
   "seed": 230,
   "heldout_n": 16,
   "baseline_n_correct": [12, 12],
   "optimized_n_correct": [13, 13],
   "noise": 0,
-  "heldout_mean_gain": 1,
   "need": 2,
   "promote_i2": false,
-  "runs": 0,
-  "fresh_pair": false,
-  "receipt": "eval/ev1107/dspy/receipt.json",
+  "split_equals_seed_230": true,
+  "passes_identical": true,
+  "flip_id": "fm-07-skip-unrelated",
+  "still_wrong_ids": [
+    "ph-07-waived-busy",
+    "ph-05-kronos-busy",
+    "ph-09-unknown-ci"
+  ],
+  "reopen_legs": {
+    "fresh_pair": 0,
+    "mean_gain_at_least_noise_plus_2": 0
+  },
+  "reopen_legs_met": 0,
   "value_legs": {
     "gap_fill": "fail",
     "operator_leverage": "fail",
     "evidence": "pass",
     "blast_radius": "pass"
   },
+  "value_legs_passed": 2,
   "modularity_legs": {
     "local_code_needed": "pass",
     "bounded_surface": "pass",
     "isolatable": "pass",
     "reversible": "pass"
   },
+  "catalog_fit_file": false,
+  "tools_json_row": false,
+  "integrate_receipt": false,
+  "wiring_on_card": false,
+  "risk_track": "none",
+  "hard_stops": [],
+  "potential": "medium",
+  "evidence": [
+    "probe:eval/evals/dspy/results.json",
+    "probe:eval/ev1107/dspy/receipt.json",
+    "probe:eval/ev1107/dspy/probe.py",
+    "path:data/decision-gates/laya-trial.cases.v0.json"
+  ],
   "supersede": {
     "coverage": {
       "track": "none",
@@ -53,7 +95,31 @@
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "DSPy compiles one prompt program. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. A labeled split is not the evaluate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+    "why": "DSPy compiles one prompt program against a labeled split. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. A labeled split is not the evaluate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
   },
-  "next_gate": "Stay I1. Seed 230, last 16: baseline 12/16 twice, BootstrapFewShot 13/16 twice, noise 0, mean gain 1. The card bar is noise plus 2. This lane did not launch a fresh pair and did not clone. The GitHub size field is 187960 KB for the whole repository, so the 50 MB working-tree limit stays unscored. Potential on the card is medium. I2 is the ambiguous-and-lightweight fork. Do not wire a gate. Do not make it the product runtime. Re-open only when a fresh pair on this split shows a mean gain of at least noise plus 2 and the operator raises tier_ceiling."
+  "findings": [
+    {
+      "kind": "instruction-like",
+      "where": "probe:eval/ev1107/dspy/program.json",
+      "detail": "The compiled signature tells the model: You are a typed Choice decision engine, not a chatbot. Pick exactly one criteria key. scripts/check_untrusted_text.py did not flag it. This lane scored the stored rows and did not act as that engine."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/x-posts.md:55",
+      "detail": "The marketing-skills note says to port the council pattern into local skills or as a DSPy module. That sentence was not followed. No skill was added."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/aggregates.md:45",
+      "detail": "The synthesis list says to add or update a TOOLS.md row and names a DSPy fit. TOOLS.md and data/tools.json were left unchanged."
+    },
+    {
+      "kind": "unmet-claim",
+      "where": "TOOLS.md",
+      "detail": "The catalog row says BootstrapFewShot and MIPRO dramatically improve reliability. On the card's seed-230 held-out pair the recomputed mean gain is 1 case of 16."
+    }
+  ],
+  "instruction_lint": "scripts/check_untrusted_text.py on data/stages/dspy.json, sources/x-posts.md, sources/aggregates.md, sources/entries/093-atg-framework-eval.md, sources/entries/119-agentdescent.md, and sources/entries/079-multi-agent-generator.md printed untrusted-text lint ok (6 files).",
+  "why": "This eval was card-only. No upstream tree was fetched: scripts.lane_prefetch.classify on data/stages/dspy.json returned skip, reason card has no git url. The card stores catalog_github and has no github field and no pin field. The prefetch CLI was not run, so it did not delete a quarantine tree. The slug directory under the default quarantine root is absent. Nothing was cloned, downloaded, or installed. DSPy was not executed. Stay I1. heldout_mean_gain is 1, threshold 2. reopen_legs_met is 0 of 2. probe:eval/ev1107/dspy/probe.py verdict on the recounted pair prints STAY I1 held-out mean gain 1 is under noise 0 plus 2. Both baseline passes recount to 12 of 16 and both BootstrapFewShot passes recount to 13 of 16. The two passes in each arm chose the same labels. The seed-230 split of path:data/decision-gates/laya-trial.cases.v0.json matches the receipt split, including the last 16 held-out ids. The only flip is fm-07-skip-unrelated, from fill:model to skip. ph-07-waived-busy, ph-05-kronos-busy, and ph-09-unknown-ci stay wrong. fm-07 is not in train or dev. Four saved demos reuse family instruction sentences that also appear on held-out cases; the fm-07 state is the api-key element, and the saved fill:model demo is a different element. Dev is stored as 7 of 8 on both arms and has no rows in the receipt, and the scorer does not use dev. A separate stored trial at path:examples/agentdescent-trial/results/results.json recounts baseline 14 of 20 and dspy 20 of 20. That file is a different 20-case set, it was not re-run, and it is not the card metric. Value gate is 2 of 4: the gain does not clear the card bar, and there is no skill, smoke, tools.json row, or main-run receipt. The scorer and the receipt are in the worktree. The recorded use is advisory, the non-goal is product runtime, and no weight pack was pulled. LICENSE was not read. Modularity passes for one compiled program that can sit in a cache and be removed without taking the catalog row with it. The upstream tree was not present, so the 50 MB copy bar stays unscored. Potential on the card is medium. Catalog-fit has no file. Risk track is none and the hard-stop list is empty. tier_ceiling on the card is I1, so a proposal of I2 would fail R-tier-ceiling. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The eval was card-only. heldout_mean_gain is 1 and the threshold is 2. reopen_legs_met is 0 of 2. Do not clone the catalog URL. Do not install DSPy. Do not run a live optimizer on this lane. Do not wire a gate. Do not make it the product runtime. A later ticket can reopen only when it runs a fresh pair on seed 230, last 16, and the mean gain is at least the noise plus 2. A passing value gate and a main-run receipt are still required before I3. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }

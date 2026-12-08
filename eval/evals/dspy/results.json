@@ -1,0 +1,105 @@
+{
+  "tool": "dspy",
+  "eval_mode": "card-only",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "dspy_executed": false,
+  "fresh_pair": false,
+  "prefetch_classify": {
+    "kind": "skip",
+    "reason": "card has no git url",
+    "cli_ran": false
+  },
+  "card_has_github_field": false,
+  "card_has_pin_field": false,
+  "catalog_github": "https://github.com/stanfordnlp/dspy",
+  "quarantine_slug_present": false,
+  "copy_bar_bytes": 52428800,
+  "working_tree_weighed": false,
+  "license_file_read": false,
+  "source": "probe:eval/ev1107/dspy/receipt.json",
+  "scorer": "probe:eval/ev1107/dspy/probe.py",
+  "cases": "path:data/decision-gates/laya-trial.cases.v0.json",
+  "receipt_bytes": 24179,
+  "receipt_sha256": "8ad2bfb98ec1601f2a12be2939ea4439c19870e84f03e1b535e50b69eafa3d71",
+  "program_sha256": "930b80a099d033787192a7d90c91ea729ef58524151c17b2606520331486ee78",
+  "cases_n": 48,
+  "conf_gate": 0.85,
+  "seed": 230,
+  "heldout_n": 16,
+  "optimizer": "BootstrapFewShot",
+  "receipt_dspy_version": "3.4.1",
+  "split_equals_seed_230": true,
+  "heldout_ids_match_split": true,
+  "baseline_passes_identical": true,
+  "optimized_passes_identical": true,
+  "baseline_n_correct": [12, 12],
+  "optimized_n_correct": [13, 13],
+  "noise": 0,
+  "twice_gain": 2,
+  "heldout_mean_gain": 1,
+  "need": 2,
+  "promote": false,
+  "scorer_line": "STAY I1 held-out mean gain 1 is under noise 0 plus 2",
+  "stored_verdict_math": {
+    "noise": 0,
+    "gain": "1",
+    "need": 2,
+    "promote": false
+  },
+  "flip": [
+    {
+      "id": "fm-07-skip-unrelated",
+      "label": "skip",
+      "baseline_choice": "fill:model",
+      "optimized_choice": "skip"
+    }
+  ],
+  "still_wrong": [
+    {
+      "id": "ph-07-waived-busy",
+      "label": "hold",
+      "choice": "push"
+    },
+    {
+      "id": "ph-05-kronos-busy",
+      "label": "hold",
+      "choice": "push"
+    },
+    {
+      "id": "ph-09-unknown-ci",
+      "label": "escalate",
+      "choice": "hold"
+    }
+  ],
+  "heldout_id_in_train": false,
+  "heldout_id_in_dev": false,
+  "demos_n": 4,
+  "demos_labeled": 0,
+  "demos_bootstrapped": 4,
+  "family_instruction_overlap_ids": [
+    "fm-07-skip-unrelated",
+    "fm-05-click-launch-ready",
+    "cp-01-keep-needed",
+    "cp-02-drop-stale",
+    "wz-07-toolset-jev",
+    "wz-08-honesty-local-not-gab",
+    "wz-10-default-local-lane"
+  ],
+  "dev_rows_in_receipt": false,
+  "dev_n_correct_stored": [7, 7],
+  "dev_used_for_verdict": false,
+  "receipt_wall_s": 117.3,
+  "receipt_finished": "2026-11-08T01:06:03Z",
+  "other_stored_trial": {
+    "path": "path:examples/agentdescent-trial/results/results.json",
+    "is_card_metric": false,
+    "rerun": false,
+    "heldout_n": 20,
+    "baseline_correct": 14,
+    "dspy_correct": 20,
+    "summary_baseline": 0.7,
+    "summary_dspy": 1.0
+  }
+}
