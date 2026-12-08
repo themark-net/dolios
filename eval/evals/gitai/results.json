@@ -6,8 +6,14 @@
   "installed": false,
   "gitai_executed": false,
   "source": "probe:eval/evq1107/gitai/results.json",
-  "source_bytes": 2865,
-  "source_sha256": "f4ef6033a81d1a0a94e50866c7040538364a0f8e42a42123f5c8a31398fec6c7",
+  "read_date": "2026-12-08",
+  "source_bytes": 2877,
+  "source_sha256": "6d367f6d4d634022d3fb0bc1b4a88bce5bce4bdbdce2da0cb25e36bbfea65742",
+  "prior_recorded_bytes": 2865,
+  "prior_recorded_sha256": "f4ef6033a81d1a0a94e50866c7040538364a0f8e42a42123f5c8a31398fec6c7",
+  "prior_digest_matches_file": false,
+  "digest_delta_bytes": 12,
+  "digest_delta_reason": "A commit after the previous recompute renamed the cache-directory token inside the two push_error strings. Notes and counters were not changed. This lane hashed the file as it sits.",
   "prefetch_classify": {
     "kind": "skip",
     "reason": "card has no pin",
@@ -30,6 +36,8 @@
   "checkout_weighed_this_lane": false,
   "lane_cache_present": false,
   "worktree_tmp_gitai_present": false,
+  "quarantine_env_set": false,
+  "quarantine_slug_dir": false,
   "recomputed_from_notes": {
     "disjoint": {
       "n_notes": 8,
