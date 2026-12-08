@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tests.test_catalog_loop_tick import cold_systemctl  # noqa: E402
 SCRIPTS = ("loop_worktree.sh", "catalog_loop.sh", "lane_git_env.sh")
 
 
@@ -45,6 +46,7 @@ class RuntimeCopyTmpTests(unittest.TestCase):
             env["PATH"] = os.environ.get("PATH", "/usr/bin:/bin")
             env["XDG_RUNTIME_DIR"] = str(runtime)
             env["GIT_TERMINAL_PROMPT"] = "0"
+            env["DOLIOS_SYSTEMCTL"] = cold_systemctl(root)
             expected = str(home / ".cache" / "dolios" / "tmp")
             wrong = str(runtime.parent / "tmp")
             for name in ("catalog_loop.sh", "loop_worktree.sh"):

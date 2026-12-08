@@ -1,10 +1,11 @@
 // Dolios site edge: one canonical host, always HTTPS, HSTS (no preload), static assets.
-import { decide, HSTS } from "./logic.js";
+import { decide, HSTS, CSP } from "./logic.js";
 
 function secure(res, url) {
   const h = new Headers(res.headers);
   if (url.protocol === "https:" && !url.hostname.endsWith(".workers.dev")) h.set("Strict-Transport-Security", HSTS);
   h.set("X-Content-Type-Options", "nosniff");
+  h.set("Content-Security-Policy", CSP);
   h.set("Referrer-Policy", "strict-origin-when-cross-origin");
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }

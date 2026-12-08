@@ -11,3 +11,5 @@ export function decide(url) {
   }
   return { action: "serve" };
 }
+// No inline or third-party scripts on the landing page, so scripts are off entirely.
+export const CSP = "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'";

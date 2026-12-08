@@ -35,6 +35,7 @@ class PublishFailureTest(unittest.TestCase):
             (repo / "scripts" / "catalog_counts.py").write_text("import sys\nsys.exit(1)\n")
             pub = repo / "scripts" / "catalog_counts_publish.sh"
             pub.write_text(PUBLISH.read_text())
+            (repo / "scripts" / "legacy_user_units.sh").write_text((PUBLISH.parent / "legacy_user_units.sh").read_text())
             pub.chmod(pub.stat().st_mode | stat.S_IEXEC)
             (repo / "README").write_text("x\n")
             git(repo, "add", ".")

@@ -56,7 +56,7 @@ class RestoreLauncherTests(unittest.TestCase):
         blob = root / "payload.sh"
         blob.write_text(payload, encoding="utf-8")
         env = os.environ.copy()
-        env["DOLIOS_RESTORE_BYTES_FILE"] = str(blob)
+        env["DOLIOS_RESTORE_TEST"] = "1"; env["DOLIOS_RESTORE_BYTES_FILE"] = str(blob)
         proc = subprocess.run(
             [sys.executable, str(SCRIPT)],
             cwd=root,
@@ -127,11 +127,11 @@ class RestoreKeepsOldFileTests(unittest.TestCase):
         dest.write_text("truncated\n", encoding="utf-8")
         env = os.environ.copy()
         if payload is None:
-            env["DOLIOS_RESTORE_BYTES_FILE"] = str(root / "missing-payload.sh")
+            env["DOLIOS_RESTORE_TEST"] = "1"; env["DOLIOS_RESTORE_BYTES_FILE"] = str(root / "missing-payload.sh")
         else:
             blob = root / "payload.sh"
             blob.write_text(payload, encoding="utf-8")
-            env["DOLIOS_RESTORE_BYTES_FILE"] = str(blob)
+            env["DOLIOS_RESTORE_TEST"] = "1"; env["DOLIOS_RESTORE_BYTES_FILE"] = str(blob)
         proc = subprocess.run(
             [sys.executable, str(SCRIPT)], cwd=root, env=env,
             capture_output=True, text=True, timeout=15, check=False,
@@ -153,3 +153,91 @@ class RestoreKeepsOldFileTests(unittest.TestCase):
         _proc, dest, _old = self._case("#!/bin/sh\necho nothing useful\n")
         leftovers = [p.name for p in dest.parent.iterdir() if p.name.startswith(".dolios-restore.")]
         self.assertEqual(leftovers, [])
+
+
+class RestoreHardeningTests(unittest.TestCase):
+    """Follow-up batch 2026-12-08: hash check on the network fetch, fsync in the
+    atomic write, a clean error on an unwritable dir, and the test hook gated."""
+
+    def _root(self) -> Path:
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        root = Path(work.name)
+        (root / "scripts").mkdir()
+        (root / "scripts" / "dolios").write_text("truncated\n", encoding="utf-8")
+        return root
+
+    def _run(self, root: Path, extra_env: dict) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env.pop("DOLIOS_RESTORE_BYTES_FILE", None)
+        env.pop("DOLIOS_RESTORE_TEST", None)
+        env.update(extra_env)
+        return subprocess.run(
+            [sys.executable, str(SCRIPT)], cwd=root, env=env,
+            capture_output=True, text=True, timeout=20, check=False,
+        )
+
+    def test_pinned_blob_constant_matches_git(self) -> None:
+        blob = subprocess.run(
+            ["git", "rev-parse", PIN + ":scripts/dolios"], cwd=ROOT,
+            capture_output=True, text=True, timeout=20, check=False,
+        )
+        if blob.returncode != 0:
+            self.skipTest("pinned commit not in this clone")
+        self.assertEqual(MOD.PIN_BLOB, blob.stdout.strip())
+
+    def test_network_fetch_with_wrong_hash_keeps_old_file(self) -> None:
+        import io
+        root = self._root()
+        real = MOD.urllib.request.urlopen
+        MOD.urllib.request.urlopen = lambda *a, **k: io.BytesIO(b"#!/bin/sh\nprint_live_models\ncmd_status() { :; }\nmain \"$@\"\n")
+        old_env = dict(os.environ)
+        try:
+            os.environ.pop("DOLIOS_RESTORE_BYTES_FILE", None)
+            cwd = os.getcwd()
+            os.chdir(root)
+            with self.assertRaises(SystemExit) as cm:
+                MOD.fetch_bytes()
+        finally:
+            os.chdir(cwd)
+            MOD.urllib.request.urlopen = real
+            os.environ.clear()
+            os.environ.update(old_env)
+        self.assertIn("does not match the pinned blob", str(cm.exception))
+
+    def test_test_hook_without_gate_is_refused(self) -> None:
+        root = self._root()
+        blob = root / "payload.sh"
+        blob.write_text(CLEAN, encoding="utf-8")
+        proc = self._run(root, {"DOLIOS_RESTORE_BYTES_FILE": str(blob)})
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("needs DOLIOS_RESTORE_TEST=1", proc.stdout + proc.stderr)
+        self.assertEqual((root / "scripts" / "dolios").read_text(encoding="utf-8"), "truncated\n")
+
+    def test_unwritable_dir_gives_clean_error(self) -> None:
+        if os.geteuid() == 0:
+            self.skipTest("root ignores directory write bits")
+        root = self._root()
+        blob = root / "payload.sh"
+        blob.write_text(CLEAN, encoding="utf-8")
+        sdir = root / "scripts"
+        sdir.chmod(0o555)
+        self.addCleanup(sdir.chmod, 0o755)
+        proc = self._run(root, {"DOLIOS_RESTORE_BYTES_FILE": str(blob), "DOLIOS_RESTORE_TEST": "1"})
+        out = proc.stdout + proc.stderr
+        self.assertNotEqual(proc.returncode, 0, out)
+        self.assertNotIn("Traceback", out)
+        self.assertIn("cannot write", out)
+        self.assertEqual((sdir / "dolios").read_text(encoding="utf-8"), "truncated\n")
+
+    def test_atomic_write_fsyncs_file_and_dir(self) -> None:
+        root = self._root()
+        calls = []
+        real = MOD.os.fsync
+        MOD.os.fsync = lambda fd: (calls.append(fd), real(fd))[1]
+        try:
+            MOD.write_atomic(root / "scripts" / "dolios", "new\n")
+        finally:
+            MOD.os.fsync = real
+        self.assertGreaterEqual(len(calls), 2)
+        self.assertEqual((root / "scripts" / "dolios").read_text(encoding="utf-8"), "new\n")

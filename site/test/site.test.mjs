@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import worker from "../src/worker.js";
-import { decide, HSTS } from "../src/logic.js";
+import { decide, HSTS, CSP } from "../src/logic.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, "..", "public");
@@ -45,4 +45,14 @@ test("site copy has no legacy names and links to the repo", () => {
   assert.ok(html.includes("https://github.com/themark-net/dolios"));
   assert.ok(html.includes('rel="canonical" href="https://dolios.ai/"'));
   assert.ok(!/\$\d|testimonial|pricing/i.test(html), "no pricing or testimonials");
+});
+
+test("every response carries a strict CSP", async () => {
+  for (const u of ["https://dolios.ai/", "https://dolios.net/", "http://dolios.ai/", "https://dolios-site.example.workers.dev/"]) {
+    const r = await get(u);
+    const csp = r.headers.get("content-security-policy") || "";
+    assert.equal(csp, CSP, u);
+    assert.match(csp, /script-src 'none'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+  }
 });

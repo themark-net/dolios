@@ -48,7 +48,7 @@ legacy_classify() {
 
 legacy_probe() {
   # $1 bin, $2 enabled|active, $3 unit
-  _out=$("$1" --user "is-$2" "$3" 2>/dev/null)
+  _out=$("$1" --user "is-$2" "$3" 2>/dev/null || true)
   _out=$(printf '%s\n' "$_out" | head -n 1)
   legacy_classify "$2" "$_out"
 }
@@ -60,7 +60,7 @@ legacy_probe() {
 legacy_hot_units() {
   kind=${1:-all}
   (
-    bin=$(legacy_systemctl_bin)
+    bin=$(legacy_systemctl_bin || true)
     names="catalog-loop.timer catalog-counts.timer"
     if [ "$kind" != "timers" ]; then
       names="$names catalog-loop.service catalog-counts.service"
@@ -97,8 +97,8 @@ legacy_hot_units() {
     unset IFS
     err=0
     for unit in $names; do
-      e=$(legacy_probe "$bin" enabled "$unit")
-      a=$(legacy_probe "$bin" active "$unit")
+      e=$(legacy_probe "$bin" enabled "$unit" || true)
+      a=$(legacy_probe "$bin" active "$unit" || true)
       if [ "$e" = "hot" ] || [ "$a" = "hot" ]; then
         printf '%s\n' "$unit"
       elif [ "$e" = "error" ] || [ "$a" = "error" ]; then
