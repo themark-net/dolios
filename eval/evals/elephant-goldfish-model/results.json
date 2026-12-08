@@ -1,145 +1,152 @@
 {
-  "pin": "7bd119c1031c58e6a6f4e2031b397a2635872124",
-  "plugin": "0.1.1",
-  "license": "Apache-2.0",
+  "tool": "elephant-goldfish-model",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-08",
+  "upstream_tree_fetched": false,
+  "cloned": false,
   "installed": false,
-  "model": "grok-4.7-build",
-  "parallel_wall_s": 270.637,
-  "clean_ticket": "slice1",
-  "clean_ticket_blockers": 3,
-  "threshold": 4,
-  "clean_ticket_bar": "pass",
-  "driver_lock_in_cited_packet": true,
-  "land_step_in_cited_packet": true,
-  "lock_wait_named": false,
-  "fast_forward_named": true,
-  "park_causes_named_as_blocker": false,
-  "packet": "shell-only",
-  "tickets": {
-    "fix": {
-      "ok": true,
-      "wall_s": 150.395,
-      "elephant_wall_s": 30.446,
-      "elephant_turns": 1,
-      "elephant_attempts": 1,
-      "model": "grok-4.7-build",
-      "personas": {
-        "readiness": {
-          "ok": true,
-          "wall_s": 119.947,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 1,
-          "Major": 3,
-          "Nit": 1
-        },
-        "critic": {
-          "ok": true,
-          "wall_s": 109.645,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 2,
-          "Major": 2,
-          "Nit": 0
-        },
-        "codebase": {
-          "ok": true,
-          "wall_s": 105.271,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 1,
-          "Major": 2,
-          "Nit": 0
-        }
-      },
-      "totals": {
-        "Blocker": 4,
-        "Major": 7,
-        "Nit": 1
-      }
+  "plugin_executed": false,
+  "egm_review_executed": false,
+  "prefetch_exit": 3,
+  "prefetch_line": "prefetch=skip reason=card has no pin",
+  "classify": {
+    "kind": "skip",
+    "reason": "card has no pin"
+  },
+  "github_field": true,
+  "github": "https://github.com/google/elephant-goldfish-model",
+  "pin_on_card": false,
+  "reopen_legs_met": 1,
+  "threshold": 2,
+  "reopen_legs": {
+    "cited_packet_has_driver_lock_and_land": 1,
+    "audited_clean_ticket_handful": 0
+  },
+  "shell_block_sha256": "f978b2af05ea2f1390ccaab69b6fbc38fe387ec8684f71bd48c0e9d1660293bf",
+  "shell_block_in_cited": {
+    "fix-cited.md": true,
+    "handoff-cited.md": true,
+    "slice1-cited.md": true
+  },
+  "cited_markers": {
+    "fix-cited.md": {
+      "flock_wait": true,
+      "lock_file": true,
+      "land_fn": true,
+      "ancestor_check": true,
+      "git_push_main": true,
+      "mode_0700": true,
+      "phrase_lock_wait": false,
+      "phrase_fast_forward": false,
+      "word_park": false
     },
-    "handoff": {
-      "ok": true,
-      "wall_s": 270.637,
-      "elephant_wall_s": 21.276,
-      "elephant_turns": 1,
-      "elephant_attempts": 2,
-      "model": "grok-4.7-build",
-      "personas": {
-        "readiness": {
-          "ok": true,
-          "wall_s": 37.195,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 3,
-          "Major": 2,
-          "Nit": 1
-        },
-        "critic": {
-          "ok": true,
-          "wall_s": 69.246,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 1,
-          "Major": 2,
-          "Nit": 0
-        },
-        "codebase": {
-          "ok": true,
-          "wall_s": 68.508,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 1,
-          "Major": 3,
-          "Nit": 0
-        }
-      },
-      "totals": {
-        "Blocker": 5,
-        "Major": 7,
-        "Nit": 1
-      }
+    "handoff-cited.md": {
+      "flock_wait": true,
+      "lock_file": true,
+      "land_fn": true,
+      "ancestor_check": true,
+      "git_push_main": true,
+      "mode_0700": false,
+      "phrase_lock_wait": false,
+      "phrase_fast_forward": false,
+      "word_park": false
     },
-    "slice1": {
-      "ok": true,
-      "wall_s": 126.093,
-      "elephant_wall_s": 45.171,
-      "elephant_turns": 1,
-      "elephant_attempts": 1,
-      "model": "grok-4.7-build",
-      "personas": {
-        "readiness": {
-          "ok": true,
-          "wall_s": 64.984,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 2,
-          "Major": 2,
-          "Nit": 0
+    "slice1-cited.md": {
+      "flock_wait": true,
+      "lock_file": true,
+      "land_fn": true,
+      "ancestor_check": true,
+      "git_push_main": true,
+      "mode_0700": false,
+      "phrase_lock_wait": false,
+      "phrase_fast_forward": false,
+      "word_park": false
+    }
+  },
+  "ticket_markers_all_false": true,
+  "fixture_sha256": {
+    "driver-lock-and-land.md": "f978b2af05ea2f1390ccaab69b6fbc38fe387ec8684f71bd48c0e9d1660293bf",
+    "fix-cited.md": "d18ffa719074586ab00a8522150ef6d026dae08c10ddc5f92353341322df898b",
+    "fix-ticket.md": "481f8ba2e1b739a849ece9065e242b778705a424bc66d91d74b3025eff445d0c",
+    "handoff-cited.md": "287152f5c254bdaae51e109237f0812a36956e9263ee4341516a737310e94582",
+    "handoff-ticket.md": "cdf4040cc7c348ce740973a95b4b5f61df6bd7fdc4ac19ded336b8a0b68ed7e9",
+    "slice1-cited.md": "8e4a4a54dcd2eabc9960d20989718e56a7ccb99cfaaaf2a88466f18d1697735e",
+    "slice1-ticket.md": "8f397efa66ebc5986009200da8c042640b41a4261f3a798721db56ba7cc4dc7f"
+  },
+  "recorded_probe_file_sha256": "650b25407c151b613c8269e3781b52c50f7a99799802a8f78b5fd654379b9eb8",
+  "recorded_finding_text_present": false,
+  "recorded_blocker_sums_match_totals": true,
+  "recorded_parallel_wall_is_max_ticket": true,
+  "unit_tests": {
+    "ran": 15,
+    "passed": 14,
+    "failed": 1,
+    "seconds": 11.853,
+    "review_stub_passed": 7,
+    "smoke_stub_passed": 7,
+    "local_choice": "exit 2; local endpoint HTTP 403 Forbidden; grok was not started"
+  },
+  "intake_line": "duplicate elephant-goldfish-model data/stages/elephant-goldfish-model.json",
+  "supersede_candidate": false,
+  "recorded_probe": {
+    "pin": "7bd119c1031c58e6a6f4e2031b397a2635872124",
+    "plugin": "0.1.1",
+    "license": "Apache-2.0",
+    "installed": false,
+    "model": "grok-4.7-build",
+    "parallel_wall_s": 270.637,
+    "clean_ticket": "slice1",
+    "clean_ticket_blockers": 3,
+    "threshold": 4,
+    "clean_ticket_bar": "pass",
+    "driver_lock_in_cited_packet": true,
+    "land_step_in_cited_packet": true,
+    "lock_wait_named": false,
+    "fast_forward_named": true,
+    "park_causes_named_as_blocker": false,
+    "packet": "shell-only",
+    "tickets": {
+      "fix": {
+        "ok": true,
+        "wall_s": 150.395,
+        "elephant_wall_s": 30.446,
+        "elephant_turns": 1,
+        "elephant_attempts": 1,
+        "model": "grok-4.7-build",
+        "personas": {
+          "readiness": {"ok": true, "wall_s": 119.947, "turns": 1, "attempts": 1, "Blocker": 1, "Major": 3, "Nit": 1},
+          "critic": {"ok": true, "wall_s": 109.645, "turns": 1, "attempts": 1, "Blocker": 2, "Major": 2, "Nit": 0},
+          "codebase": {"ok": true, "wall_s": 105.271, "turns": 1, "attempts": 1, "Blocker": 1, "Major": 2, "Nit": 0}
         },
-        "critic": {
-          "ok": true,
-          "wall_s": 80.92,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 1,
-          "Major": 3,
-          "Nit": 0
-        },
-        "codebase": {
-          "ok": true,
-          "wall_s": 65.706,
-          "turns": 1,
-          "attempts": 1,
-          "Blocker": 0,
-          "Major": 3,
-          "Nit": 0
-        }
+        "totals": {"Blocker": 4, "Major": 7, "Nit": 1}
       },
-      "totals": {
-        "Blocker": 3,
-        "Major": 8,
-        "Nit": 0
+      "handoff": {
+        "ok": true,
+        "wall_s": 270.637,
+        "elephant_wall_s": 21.276,
+        "elephant_turns": 1,
+        "elephant_attempts": 2,
+        "model": "grok-4.7-build",
+        "personas": {
+          "readiness": {"ok": true, "wall_s": 37.195, "turns": 1, "attempts": 1, "Blocker": 3, "Major": 2, "Nit": 1},
+          "critic": {"ok": true, "wall_s": 69.246, "turns": 1, "attempts": 1, "Blocker": 1, "Major": 2, "Nit": 0},
+          "codebase": {"ok": true, "wall_s": 68.508, "turns": 1, "attempts": 1, "Blocker": 1, "Major": 3, "Nit": 0}
+        },
+        "totals": {"Blocker": 5, "Major": 7, "Nit": 1}
+      },
+      "slice1": {
+        "ok": true,
+        "wall_s": 126.093,
+        "elephant_wall_s": 45.171,
+        "elephant_turns": 1,
+        "elephant_attempts": 1,
+        "model": "grok-4.7-build",
+        "personas": {
+          "readiness": {"ok": true, "wall_s": 64.984, "turns": 1, "attempts": 1, "Blocker": 2, "Major": 2, "Nit": 0},
+          "critic": {"ok": true, "wall_s": 80.92, "turns": 1, "attempts": 1, "Blocker": 1, "Major": 3, "Nit": 0},
+          "codebase": {"ok": true, "wall_s": 65.706, "turns": 1, "attempts": 1, "Blocker": 0, "Major": 3, "Nit": 0}
+        },
+        "totals": {"Blocker": 3, "Major": 8, "Nit": 0}
       }
     }
   }

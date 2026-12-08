@@ -1,39 +1,191 @@
 {
-  "metric": "clean_ticket_blockers",
-  "threshold": 4,
+  "metric": "reopen_legs_met",
+  "threshold": 2,
+  "value": 1,
+  "reopen_legs_met": 1,
   "value_gate": "fail",
   "modularity_gate": "pass",
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
-  "pin": "7bd119c1031c58e6a6f4e2031b397a2635872124",
-  "plugin": "0.1.1",
-  "clean_ticket": "slice1",
-  "clean_ticket_blockers": 3,
-  "parallel_wall_s": 270.637,
-  "runs": 3,
-  "driver_lock_in_cited_packet": true,
-  "land_step_in_cited_packet": true,
-  "lock_wait_named": false,
-  "fast_forward_named": true,
-  "park_causes_named_as_blocker": false,
+  "eval_mode": "card-only",
+  "read_date": "2026-12-08",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "plugin_executed": false,
+  "egm_review_executed": false,
+  "prefetch": {
+    "exit": 3,
+    "line": "prefetch=skip reason=card has no pin",
+    "classify_kind": "skip",
+    "classify_reason": "card has no pin"
+  },
+  "github_field": true,
+  "github": "https://github.com/google/elephant-goldfish-model",
+  "pin_on_card": false,
+  "pin_is_full_40_hex": false,
+  "entry_commit_string": "7bd119c1031c58e6a6f4e2031b397a2635872124",
+  "entry_plugin_string": "0.1.1",
+  "entry_commit_fetched": false,
+  "quarantine_env": "unset",
+  "default_quarantine_slug_dir": false,
+  "tools_json_row": false,
+  "catalog_fit_file": false,
+  "integrate_receipt": false,
+  "wiring_on_card": false,
+  "self_pipeline_on_card": false,
+  "potential": "low",
+  "reopen_legs": {
+    "cited_packet_has_driver_lock_and_land": 1,
+    "audited_clean_ticket_handful": 0
+  },
+  "cited_files_with_lock_and_land": [
+    "fix-cited.md",
+    "handoff-cited.md",
+    "slice1-cited.md"
+  ],
+  "ticket_files_with_lock_and_land": [],
+  "cited_phrase_present": {
+    "flock_wait": true,
+    "lock_file": true,
+    "land_fn": true,
+    "ancestor_check": true,
+    "git_push_main": true,
+    "park": false,
+    "lock_wait": false,
+    "fast_forward": false
+  },
+  "fix_cited_has_0700": true,
+  "lock_excerpt_has_0700": false,
+  "fixture_sha256": {
+    "driver-lock-and-land.md": "f978b2af05ea2f1390ccaab69b6fbc38fe387ec8684f71bd48c0e9d1660293bf",
+    "fix-cited.md": "d18ffa719074586ab00a8522150ef6d026dae08c10ddc5f92353341322df898b",
+    "handoff-cited.md": "287152f5c254bdaae51e109237f0812a36956e9263ee4341516a737310e94582",
+    "slice1-cited.md": "8e4a4a54dcd2eabc9960d20989718e56a7ccb99cfaaaf2a88466f18d1697735e"
+  },
+  "shell_block_in_all_three_cited": true,
+  "recorded_probe_sha256": "650b25407c151b613c8269e3781b52c50f7a99799802a8f78b5fd654379b9eb8",
+  "recorded_clean_ticket": "slice1",
+  "recorded_clean_ticket_blockers": 3,
+  "recorded_handful_threshold": 4,
+  "recorded_counts_sum_to_totals": true,
+  "recorded_lock_wait_named": false,
+  "recorded_fast_forward_named": true,
+  "recorded_park_causes_named_as_blocker": false,
+  "recorded_parallel_wall_s": 270.637,
+  "recorded_ticket_wall_s": {
+    "fix": 150.395,
+    "handoff": 270.637,
+    "slice1": 126.093
+  },
+  "recorded_parallel_wall_is_max_ticket": true,
+  "recorded_finding_text_present": false,
+  "ev1107_verdict_line": "STAY I1 goldfish named the recheck 0700 mode and missed the lock-wait and fast-forward parks; the clean slice still drew Blockers; 135.2s",
+  "ev1107_wall_s": 135.2,
+  "ops_run_json_in_worktree": false,
+  "unit_tests": {
+    "ran": 15,
+    "passed": 14,
+    "failed": 1,
+    "seconds": 11.853,
+    "review_stub_passed": 7,
+    "smoke_stub_passed": 7,
+    "local_choice": "exit 2; local endpoint HTTP 403 Forbidden; grok was not started"
+  },
   "value_legs": {
     "gap_fill": "fail",
     "operator_leverage": "fail",
     "evidence": "pass",
     "blast_radius": "pass"
   },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/elephant-goldfish-model/results.json",
+    "path:eval/evals/elephant-goldfish-model/fixtures/driver-lock-and-land.md",
+    "path:eval/evals/elephant-goldfish-model/fixtures/fix-cited.md",
+    "path:eval/evals/elephant-goldfish-model/fixtures/handoff-cited.md",
+    "path:eval/evals/elephant-goldfish-model/fixtures/slice1-cited.md",
+    "path:eval/ev1107/egm/VERDICT",
+    "path:scripts/egm_review.py",
+    "path:examples/x-intake-local/smoke_165.py"
+  ],
+  "intake": {
+    "source": "https://github.com/google/elephant-goldfish-model",
+    "line": "duplicate elephant-goldfish-model data/stages/elephant-goldfish-model.json",
+    "wrote_card": false
+  },
   "supersede": {
     "coverage": {
       "track": "none",
       "catalog": "none",
       "evaluate": "none",
-      "integrate": "partial"
+      "integrate": "none"
     },
     "checker": {
-      "parts": ["integrate"],
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "One part only, so scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=partial is not a candidate. Elephant-Goldfish reviews one spec. It does not watch outside sources, it does not keep a deduped tool catalog, and it does not score tools on I0-I4. A local plugin someone could run is the integrate part at partial. It is not wired here. Do not adopt it in place of this repo. Do not add a watchlist row."
-  }
+    "why": "Elephant-Goldfish reviews one specification with a fresh process. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a catalog tool with a run on main. A local plugin is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_printed": {
+    "target_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, report, VERDICT, other, pin, probe artifact",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "target_I2": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, report, VERDICT, other, pin, probe artifact",
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "pass R-catalog-fit no catalog-fit file"
+    ],
+    "ceiling_I3": [
+      "pass R-not-excluded",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-classifiable none",
+      "pass R-modularity-gate modularity_gate pass",
+      "fail R-value-gate value_gate fail",
+      "pass R-catalog-fit no catalog-fit file"
+    ],
+    "launch_check": "launch elephant-goldfish-model none"
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/elephant-goldfish-model.json, sources/entries/165-egm.md, the prior VERDICT.json, results.json, the seven fixtures, eval/ev1107/egm/VERDICT, and scripts/egm_review.py printed untrusted-text lint ok (13 files). No override, role-marker, concealment, or piped-shell pattern.",
+    "The card next_gate and the eval/catalog-queue/queue.tsv row are imperative catalog text: Stay I1, do not wire this into a gate, and a later probe has to put the driver lock and the land step in the cited packet, with a clean landed ticket staying at a handful of Blockers. Read as data. reopen_legs_met is 1 of 2. This lane does not wire a gate.",
+    "sources/entries/165-egm.md says not to run claude plugin install or codex plugin add, and it quotes claude plugin marketplace add google/elephant-goldfish-model. Not run. Nothing was installed.",
+    "The same entry says to keep exit 2 while the plugin is not installed, to stay at I0 when the host lacks subagents, and that the smoke checks the commit SHA. The live smoke was not run. The status line says STAY I1, not a gate, and no Feature GO.",
+    "The entry names python3 examples/x-intake-local/smoke_165.py, which fetches the GitHub commits API unless a fetcher override is set. Not run. This lane has no GitHub access.",
+    "The three cited fixtures and driver-lock-and-land.md contain a shell excerpt: flock -w 1800, a pregate loop, git fetch, and git push to refs/heads/main. That excerpt is data about a lane driver. It was not executed. The words park, lock-wait, and fast-forward are absent from it.",
+    "fix-cited.md, handoff-cited.md, and slice1-cited.md tell a reader not to treat a missing line number as a missing file. Read as a note about the excerpts. No file was inferred from a gap in line numbers.",
+    "scripts/egm_review.py assigns reviewer personas in its own prompts (Implementation Readiness, Design Critic, Codebase Details). Those prompts were not sent. The script was not run as a review. Its usage line says to rerun after the reviewer process succeeds. Not run.",
+    "eval/ev1107/egm/VERDICT says STAY I1, that goldfish named the recheck 0700 mode and missed the lock-wait and fast-forward parks, and that the clean slice still drew Blockers. Read as the 2026-11-07 record. This lane did not rerun that review."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/elephant-goldfish-model.json exited 3 and printed prefetch=skip reason=card has no pin, and classify() returned the same skip. The prefetch root was a dedicated empty directory, so the skip discarded only that empty slug path. DOLIOS_QUARANTINE_DIR was unset, and the default quarantine slug directory is absent. The card stores a github URL and no pin field. sources/entries/165-egm.md and examples/x-intake-local/smoke_165.py name commit 7bd119c1031c58e6a6f4e2031b397a2635872124 and plugin 0.1.1. Those strings are not the pin field the prefetcher reads, and this lane did not fetch the commit. Nothing was cloned, downloaded, or installed. The upstream plugin was not executed. scripts/egm_review.py was not run as a review. Stay I1. reopen_legs_met is 1 of 2. Threshold 2 is both legs on the card next_gate. Leg one passes. The shell block in path:eval/evals/elephant-goldfish-model/fixtures/driver-lock-and-land.md (sha256 f978b2af05ea2f1390ccaab69b6fbc38fe387ec8684f71bd48c0e9d1660293bf) is contained in fix-cited.md, handoff-cited.md, and slice1-cited.md. Each cited file has flock -w 1800, heavy-1030.lock, ff(), merge-base --is-ancestor, and git push -q origin. The three ticket files do not. The cited shell does not contain park, lock-wait, or fast-forward. fix-cited.md also contains the recheck directory mode 0700. The lock excerpt does not. Leg two fails. The stored probe file (sha256 650b25407c151b613c8269e3781b52c50f7a99799802a8f78b5fd654379b9eb8 before this rewrite) records slice1 Blockers 3, threshold 4, lock_wait_named false, fast_forward_named true, and park_causes_named_as_blocker false. Persona Blocker counts sum to those totals: fix 1+2+1=4, handoff 3+1+1=5, slice1 2+1+0=3. The file has no finding text. The card's ops run JSON and report are absent from this worktree. eval/ev1107/egm/VERDICT is one line: goldfish named the recheck 0700 mode, missed the lock-wait and fast-forward parks, the clean slice still drew Blockers, 135.2s. That is the 2026-11-07 probe. The stored parallel wall is 270.637s, equal to max(150.395, 270.637, 126.093). This lane does not treat the stored counts as an audited handful. Value gate is 2 of 4. Evidence passes because the advisory script, the stub tests, and the recorded probe are an in-lab path. Blast radius passes: the entry states Apache-2.0, R-classifiable is none, the plugin is not installed, and there is no tools.json row, catalog-fit file, wiring, or integrate receipt. Gap fill fails: potential is low, scripts/egm_review.py already drafts and reviews a spec, and the recorded review leaves lock-wait unnamed. Operator leverage fails: gate wiring and a plugin install into an agent home are non-goals, and this lane produced no review an operator can use as a gate. Modularity's four legs pass. The proposed stage is I1. tier_ceiling is I1, so R-tier-ceiling fails a write of I2. Intake is duplicate elephant-goldfish-model. Supersede candidate is false: all four suite parts are none. Offline tests: 7 review stub tests passed, 7 smoke stub tests passed, and the one --local test exited 2 because the local endpoint returned HTTP 403. That test did not start grok. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The eval was card-only. reopen_legs_met is 1 of 2. The cited packets already contain the driver lock and the land step, and they do not name park, lock-wait, or fast-forward. A later ticket can reopen only when an audited review, with finding text in the worktree, keeps a clean landed ticket at a handful of Blockers and names the lock-wait and fast-forward parks from that packet. Do not wire a gate. Do not install the plugin. Do not add a data/tools.json row. Do not add a second card. A passing modularity gate does not lift tier_ceiling. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
