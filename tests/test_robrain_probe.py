@@ -1,7 +1,7 @@
 """RoBrain probe failure modes.
 
 The child is eval/evq1107/robrain/probe.py. A real run needs the pinned
-VetoBench build under ~/.cache/pfy/tools/robrain/. These tests pass a stub
+VetoBench build under ~/.cache/dolios/tools/robrain/. These tests pass a stub
 node and a temp --out. No network, no model, no podman, no real node.
 """
 
@@ -238,7 +238,7 @@ class RobrainProbeTest(unittest.TestCase):
 
 
 def sys_executable() -> str:
-    return os.environ.get("PFY_PYTHON") or __import__("sys").executable
+    return os.environ.get("DOLIOS_PYTHON") or __import__("sys").executable
 
 
 if __name__ == "__main__":

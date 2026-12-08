@@ -3,7 +3,7 @@
 
 How this fails: a detect_changes crash or a 30s hang changes the gate exit,
 a disagreement is dropped, a risky path is logged as a subset, or
-PFY_CBM_SHADOW=0 still runs the binary. Recovery: the hook returns without
+DOLIOS_CBM_SHADOW=0 still runs the binary. Recovery: the hook returns without
 waiting, every tool failure is one JSONL line, and the process exits 0.
 """
 from __future__ import annotations
@@ -86,8 +86,8 @@ def _base_repo(tmp: Path) -> None:
     _git(tmp, "init", "-b", "main")
     _git(tmp, "config", "user.email", "shadow-test@example.com")
     _git(tmp, "config", "user.name", "shadow-test")
-    _write(tmp / "pfylib" / "__init__.py", '"""pkg"""\n')
-    _write(tmp / "pfylib" / "leaf.py", "VALUE = 1\n")
+    _write(tmp / "dolioslib" / "__init__.py", '"""pkg"""\n')
+    _write(tmp / "dolioslib" / "leaf.py", "VALUE = 1\n")
     _write(tmp / "tests" / "__init__.py", "")
     _write(tmp / "tests" / "test_a.py", "def test_a():\n    assert True\n")
     _write(tmp / "tests" / "test_b.py", "def test_b():\n    assert True\n")
@@ -139,7 +139,7 @@ def _kill_matching(*needles: str) -> None:
 
 class CbmShadowTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfy-cbm-shadow-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolios-cbm-shadow-"))
         self.cache = self.tmp / "cache"
         self.log = self.tmp / "selections.jsonl"
         self.stamp = self.tmp / "fake-stamp.txt"
@@ -149,10 +149,10 @@ class CbmShadowTests(unittest.TestCase):
         _base_repo(self.tmp)
         self.base = _git(self.tmp, "rev-parse", "HEAD")
         self.env = {
-            "PFY_CBM_SHADOW_BIN": str(self.fake),
-            "PFY_CBM_SHADOW_CACHE": str(self.cache),
-            "PFY_CBM_SHADOW_LOG": str(self.log),
-            "PFY_CBM_SHADOW_ROOT": str(self.tmp),
+            "DOLIOS_CBM_SHADOW_BIN": str(self.fake),
+            "DOLIOS_CBM_SHADOW_CACHE": str(self.cache),
+            "DOLIOS_CBM_SHADOW_LOG": str(self.log),
+            "DOLIOS_CBM_SHADOW_ROOT": str(self.tmp),
             "FAKE_STAMP": str(self.stamp),
             "FAKE_MODE": "json",
             "FAKE_JSON": '{"changed_files":[]}',
@@ -214,7 +214,7 @@ class CbmShadowTests(unittest.TestCase):
     def test_detect_timeout_stays_under_the_sleep_and_exits_0(self) -> None:
         self._change_test()
         started = time.monotonic()
-        proc = self._run(extra={"FAKE_MODE": "sleep", "PFY_CBM_SHADOW_TIMEOUT": "1"}, timeout=20)
+        proc = self._run(extra={"FAKE_MODE": "sleep", "DOLIOS_CBM_SHADOW_TIMEOUT": "1"}, timeout=20)
         elapsed = time.monotonic() - started
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertLess(elapsed, 10, "timeout recovery waited on the 30s sleep")
@@ -257,14 +257,14 @@ class CbmShadowTests(unittest.TestCase):
     def test_disabled_flag_does_not_run_or_write(self) -> None:
         self._change_test()
         self.log.write_text('{"sentinel": true}\n', encoding="utf-8")
-        proc = self._run(extra={"PFY_CBM_SHADOW": "0"})
+        proc = self._run(extra={"DOLIOS_CBM_SHADOW": "0"})
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(self.log.read_text(encoding="utf-8"), '{"sentinel": true}\n')
         self.assertFalse(self.stamp.exists())
 
     def test_missing_binary_is_one_log_line(self) -> None:
         self.head = self.base
-        proc = self._run(extra={"PFY_CBM_SHADOW_BIN": str(self.tmp / "no-such-binary")})
+        proc = self._run(extra={"DOLIOS_CBM_SHADOW_BIN": str(self.tmp / "no-such-binary")})
         self.assertEqual(proc.returncode, 0, proc.stderr)
         rows = self._records()
         self.assertEqual(len(rows), 1)

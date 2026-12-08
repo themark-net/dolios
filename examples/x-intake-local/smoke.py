@@ -11,10 +11,10 @@ New x-intake smokes must start every subprocess with run_isolated below, not wit
   qwen38flash  $QWEN38_URL = an OpenAI-compatible base URL (e.g. http://127.0.0.1:8080/v1 from llama-server)
                already serving a Qwen3.8-Flash-Next GGUF. Asks for an exact token and checks it comes back.
                Never starts a server or loads a model itself (nimo memory edge: see Entries 089-094).
-  sandlock     $SANDLOCK_BIN or $PFY_TMP/sandlock/sandlock or `sandlock` on PATH; Linux 6.12+.
+  sandlock     $SANDLOCK_BIN or $DOLIOS_TMP/sandlock/sandlock or `sandlock` on PATH; Linux 6.12+.
                Runs /bin/sh confined to one writable dir and expects the allowed write to land and a write to a
                sibling dir to be refused.
-  foremerge    $FOREMERGE_BIN or $PFY_TMP/foremerge/foremerge or `foremerge` on PATH.
+  foremerge    $FOREMERGE_BIN or $DOLIOS_TMP/foremerge/foremerge or `foremerge` on PATH.
                In a throwaway git repo: publish "replace symbol:PaymentService", then preflight
                "extend symbol:PaymentService" and expect a HIGH conflict; an unrelated scope must not conflict.
 """
@@ -38,16 +38,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def default_pfy_tmp() -> Path:
-    """Operator scratch: $PFY_TMP, else this checkout's tmp/. Never host /tmp."""
-    raw = os.environ.get("PFY_TMP")
+def default_dolios_tmp() -> Path:
+    """Operator scratch: $DOLIOS_TMP, else this checkout's tmp/. Never host /tmp."""
+    raw = os.environ.get("DOLIOS_TMP")
     if raw:
         return Path(raw)
-    root = os.environ.get("PFY_ROOT")
+    root = os.environ.get("DOLIOS_ROOT")
     return (Path(root) if root else ROOT) / "tmp"
 
 
-TMP = default_pfy_tmp()
+TMP = default_dolios_tmp()
 # Env vars stripped from every x-intake tool subprocess (smoke_103_105/106_108/109_111 import this): paid model
 # keys and endpoints, cloud and forge tokens, so a third-party binary never sees them.
 PAID_KEYS = ("OPENROUTER_API_KEY", "AI_GATEWAY_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_APIKEY",
@@ -73,13 +73,13 @@ def node_version_env(home: str) -> dict[str, str]:
 
 
 def write(entry: str, receipt: dict, code: int) -> int:
-    # $PFY_SMOKE_RECEIPT_DIR lets tests write receipts outside the repo (never over a real run's latest.json).
+    # $DOLIOS_SMOKE_RECEIPT_DIR lets tests write receipts outside the repo (never over a real run's latest.json).
     # Unset or empty keeps pipelines/smoke. A relative path is refused: resolving it from cwd can clobber a real receipt.
-    raw = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    raw = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     if raw:
         base = Path(raw)
         if not base.is_absolute():
-            print(f"PFY_SMOKE_RECEIPT_DIR must be absolute; directory refused: {raw}")
+            print(f"DOLIOS_SMOKE_RECEIPT_DIR must be absolute; directory refused: {raw}")
             return 1
     else:
         base = ROOT / "pipelines/smoke"
@@ -167,7 +167,7 @@ def _probe_bwrap() -> tuple[str, ...]:
     if not bw:
         return ()
     flags = ["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-net", "--die-with-parent"]
-    with tempfile.TemporaryDirectory(prefix="pfy-bwrap-probe-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-bwrap-probe-") as home:
         env = _child_env(home)
         for extra in (["--unshare-pid"], []):
             try:
@@ -265,11 +265,11 @@ def smoke_qwen38flash(r: dict) -> int:
     if not base:
         r["reason"] = ("set QWEN38_URL to an OpenAI-compatible base already serving a Qwen3.8-Flash-Next GGUF "
                        "(smallest upstream quants are ~66-68 GB: ISTA-DASLab GSQ-RCO Q2_0 / IQ2_XS). The smoke never "
-                       "loads a model itself; start llama-server under $PFY_TMP and respect the "
+                       "loads a model itself; start llama-server under $DOLIOS_TMP and respect the "
                        "nimo memory edge (Entries 089-094)")
         return 2
     body = json.dumps({"model": os.environ.get("QWEN38_MODEL", "qwen3.8-flash"), "temperature": 0, "max_tokens": 64,
-                       "messages": [{"role": "user", "content": "Reply with exactly this token and nothing else: PFY-OK-095"}]}).encode()
+                       "messages": [{"role": "user", "content": "Reply with exactly this token and nothing else: DOLIOS-OK-095"}]}).encode()
     req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=body,
                                  headers={"Content-Type": "application/json"})
     t = time.time()
@@ -287,7 +287,7 @@ def smoke_qwen38flash(r: dict) -> int:
         return 1
     r["output"] = text[-300:]
     r["usage"] = data.get("usage")
-    if "PFY-OK-095" not in text:
+    if "DOLIOS-OK-095" not in text:
         r["reason"] = "model answered but did not return the exact token"
         return 1
     return 0
@@ -301,10 +301,10 @@ def smoke_sandlock(r: dict) -> int:
         return 2
     if not b:
         r["reason"] = ("no sandlock binary. Operator: unpack the upstream release tarball "
-                       "(sandlock-x86_64-unknown-linux-gnu.tar.gz, check its sha256) into $PFY_TMP/sandlock/ "
+                       "(sandlock-x86_64-unknown-linux-gnu.tar.gz, check its sha256) into $DOLIOS_TMP/sandlock/ "
                        "-- no root, no cargo install to ~/.cargo")
         return 2
-    with tempfile.TemporaryDirectory(prefix="pfy-sandlock-") as d:
+    with tempfile.TemporaryDirectory(prefix="dolios-sandlock-") as d:
         ok, no = Path(d, "ok"), Path(d, "no")
         ok.mkdir(); no.mkdir()
         ro = [x for x in ("/usr", "/lib", "/lib64", "/bin", "/etc") if os.path.exists(x)]
@@ -334,7 +334,7 @@ def smoke_foremerge(r: dict) -> int:
     if not b:
         r["reason"] = ("no foremerge binary. Operator: unpack the upstream release tarball "
                        "(foremerge-v0.5.1-x86_64-unknown-linux-gnu.tar.gz, check its sha256) into "
-                       "$PFY_TMP/foremerge/ -- not install.sh (writes ~/.local/bin), no `setup`")
+                       "$DOLIOS_TMP/foremerge/ -- not install.sh (writes ~/.local/bin), no `setup`")
         return 2
     if not shutil.which("git"):
         r["reason"] = "git not on PATH"
@@ -347,7 +347,7 @@ def smoke_foremerge(r: dict) -> int:
         except ValueError:
             return {"ok": False, "raw": (p.stdout + p.stderr)[-400:], "rc": p.returncode}
 
-    with tempfile.TemporaryDirectory(prefix="pfy-foremerge-") as d:
+    with tempfile.TemporaryDirectory(prefix="dolios-foremerge-") as d:
         g = ["git", "-c", "user.email=smoke@localhost", "-c", "user.name=smoke"]
         run(["git", "init", "-q"], cwd=d)
         run(g + ["commit", "-q", "--allow-empty", "-m", "init"], cwd=d)

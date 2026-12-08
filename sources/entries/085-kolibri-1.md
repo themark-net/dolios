@@ -1,7 +1,7 @@
 ### Entry 085: Kolibri-1 — Aleph Alpha German/English reasoning MoE (open weights)
 
 - **URL**: https://x.com/Aleph__Alpha/status/2106306843052052616
-- **Date**: 2026-10-03 (model release); cataloged 2026-10-04 (operator request: "Add to pfy-mentat. Pull it and test.")
+- **Date**: 2026-10-03 (model release); cataloged 2026-10-04 (operator request: "Add to dolios. Pull it and test.")
 - **Poster**: Aleph Alpha (@Aleph__Alpha)
 - **Summary / Key Claims** (from the model card, https://huggingface.co/Aleph-Alpha/Kolibri-1): Mixture-of-Experts reasoning model, 78B total / 3.46B active parameters, German + English. Context up to 1,048,576 tokens; 262,144 is native and is the recommended maximum. Has tool calling and a reasoning mode: `reasoning_effort` is `none` / `low` / `medium` / `high` through the chat template (`enable_thinking=false` also disables thinking). Apache-2.0 weights. The published checkpoint is FP8 (`float8_e4m3fn`, 128x128 block scales, about 78 GB); `Aleph-Alpha/Kolibri-1-BF16` also exists. Minimum hardware per the card: 2x A100 80 GB, 2x H100 SXM5, 1x H200, 1x B200 or 1x B300. Recommended sampling: temperature 1.0, top_p 0.97, top_k 128 (`generation_config.json`). Card says pre-training used 20T tokens (about 62.5% English, 23.9% German, 13.6% code).
 - **Architecture (config.json, verified 2026-10-04)**: `Kolibri1ForCausalLM`, `model_type: kolibri1`. 50 layers, hidden 2560, 48 attention heads / 4 KV heads, head_dim 128. 384 experts, 6 per token, plus a shared expert (moe and shared intermediate size 512). Sliding window of 513 with a full-attention layer every 5th layer. Vocab 128,000 with a German-tailored tokenizer. ChatML-style template with `<think>` and Hermes-style `<tool_call>` JSON.

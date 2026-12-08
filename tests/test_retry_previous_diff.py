@@ -14,8 +14,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCAL = ROOT / "scripts" / "pfy_build_local.py"
-CLOUD = ROOT / "scripts" / "pfy_build_cloud.py"
+LOCAL = ROOT / "scripts" / "dolios_build_local.py"
+CLOUD = ROOT / "scripts" / "dolios_build_cloud.py"
 CUT_MARK = "...[diff truncated]"
 
 
@@ -28,8 +28,8 @@ def _load(path: Path, name: str):
     return mod
 
 
-LOCAL_MOD = _load(LOCAL, "pfy_build_local_retry_prompt")
-CLOUD_MOD = _load(CLOUD, "pfy_build_cloud_retry_prompt")
+LOCAL_MOD = _load(LOCAL, "dolios_build_local_retry_prompt")
+CLOUD_MOD = _load(CLOUD, "dolios_build_cloud_retry_prompt")
 
 
 def _over_cap_diff(cap: int) -> tuple[str, str, str]:

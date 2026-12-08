@@ -1,6 +1,6 @@
 """Adapter tree hashes must not follow symlinks or read outside the tree.
 
-pfylib.adapters.base.tree_hash and desired_skill_hash treat a symlink as
+dolioslib.adapters.base.tree_hash and desired_skill_hash treat a symlink as
 is_file() and then read the target. A link to a mode-000 file raises, and
 an edit outside the tree changes the hash. A symlink must contribute its
 readlink text under the same row framing as a regular file, and a regular
@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.adapters.base import MARKER, MARKER_NAME, desired_skill_hash, tree_hash
+from dolioslib.adapters.base import MARKER, MARKER_NAME, desired_skill_hash, tree_hash
 
 ROOT = Path(__file__).resolve().parents[1]
 

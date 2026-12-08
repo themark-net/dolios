@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly defines non_goals including 'install outside $PFY_TMP' and restricts scope to a temporary trial plan. It serves as an optional adapter for existing base models rather than filling a unique gap in the local-first catalog infrastructure. A safe default exists (the base Qwen3.8-27B model) without requiring this specific LoRA installation.",
+  "reason": "The subject explicitly defines non_goals including 'install outside $DOLIOS_TMP' and restricts scope to a temporary trial plan. It serves as an optional adapter for existing base models rather than filling a unique gap in the local-first catalog infrastructure. A safe default exists (the base Qwen3.8-27B model) without requiring this specific LoRA installation.",
   "slug": "qwen3-8-27b-pi-and-hermes-lora",
   "verdict": "skip_install"
 }

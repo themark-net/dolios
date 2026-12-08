@@ -31,7 +31,7 @@ def _bwrap_usable() -> bool:
 
 BWRAP_OK = _bwrap_usable()
 # Hosts without usable bwrap (ubuntu-latest CI) cannot demonstrate confinement; the scan paths skip there, like
-# test_pfy_build_local. The no-bwrap exit-2 contract is still asserted by test_no_bwrap_exits_2 on every host.
+# test_dolios_build_local. The no-bwrap exit-2 contract is still asserted by test_no_bwrap_exits_2 on every host.
 needs_bwrap = unittest.skipUnless(BWRAP_OK, "SKIP: bwrap-missing; confinement was not demonstrated")
 
 STUB = r'''
@@ -85,7 +85,7 @@ class Smoke148(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             env2 = {"PATH": os.environ.get("PATH", ""), "HOME": str(td / "realhome"),
-                    "PFY_SMOKE_RECEIPT_DIR": str(td / "r")}
+                    "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r")}
             (td / "realhome").mkdir()
             if knobs is not None:
                 knobs = dict(knobs)
@@ -110,8 +110,8 @@ class Smoke148(unittest.TestCase):
 
     def _run_inprocess(self, knobs, bind_real=False, env=None):
         """Call main() in this process. bind_real passes extra_binds; main() never does."""
-        keys = ("HOME", "PATH", "SKILLSPECTOR_BIN", "PFY_SMOKE_RECEIPT_DIR",
-                "PFY_SMOKE_REAL_HOME_BIND", "PFY_XINTAKE_TIMEOUT")
+        keys = ("HOME", "PATH", "SKILLSPECTOR_BIN", "DOLIOS_SMOKE_RECEIPT_DIR",
+                "DOLIOS_SMOKE_REAL_HOME_BIND", "DOLIOS_XINTAKE_TIMEOUT")
         old = {k: os.environ.get(k) for k in keys}
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
@@ -134,7 +134,7 @@ class Smoke148(unittest.TestCase):
                 os.environ["HOME"] = str(real)
                 os.environ["PATH"] = os.environ.get("PATH", "")
                 os.environ["SKILLSPECTOR_BIN"] = str(stub)
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = str(td / "r")
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = str(td / "r")
                 for k, v in (env or {}).items():
                     os.environ[k] = v
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -158,7 +158,7 @@ class Smoke148(unittest.TestCase):
         self.assertEqual(self.run_smoke(None)[0], 2)
 
     def test_bad_timeout_exit_2(self):
-        self.assertEqual(self.run_smoke(dict(BASE), {"PFY_XINTAKE_TIMEOUT": "nope"})[0], 2)
+        self.assertEqual(self.run_smoke(dict(BASE), {"DOLIOS_XINTAKE_TIMEOUT": "nope"})[0], 2)
 
     @needs_bwrap
     def test_version_pin_exit_2(self):
@@ -170,8 +170,8 @@ class Smoke148(unittest.TestCase):
     def test_version_pin_exit_2_without_bwrap(self):
         # The bwrap-gated case never reaches this reason on ubuntu CI. Stub the
         # probe and run() so a wrong pin still exits 2 before any scan.
-        keys = ("HOME", "PATH", "SKILLSPECTOR_BIN", "PFY_SMOKE_RECEIPT_DIR",
-                "PFY_SMOKE_REAL_HOME_BIND", "PFY_XINTAKE_TIMEOUT")
+        keys = ("HOME", "PATH", "SKILLSPECTOR_BIN", "DOLIOS_SMOKE_RECEIPT_DIR",
+                "DOLIOS_SMOKE_REAL_HOME_BIND", "DOLIOS_XINTAKE_TIMEOUT")
         old = {k: os.environ.get(k) for k in keys}
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
@@ -193,7 +193,7 @@ class Smoke148(unittest.TestCase):
                 os.environ["HOME"] = str(real)
                 os.environ["PATH"] = os.environ.get("PATH", "")
                 os.environ["SKILLSPECTOR_BIN"] = str(stub)
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = str(td / "r")
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = str(td / "r")
                 with contextlib.redirect_stdout(io.StringIO()):
                     code = mod.main()
             finally:
@@ -280,8 +280,8 @@ class Smoke148(unittest.TestCase):
 
     @needs_bwrap
     def test_real_home_env_hook_does_not_bind(self):
-        # A leftover PFY_SMOKE_REAL_HOME_BIND must not make the real HOME writable.
-        code, rec = self.run_smoke(dict(BASE, touch_real_home=True), {"PFY_SMOKE_REAL_HOME_BIND": "1"})
+        # A leftover DOLIOS_SMOKE_REAL_HOME_BIND must not make the real HOME writable.
+        code, rec = self.run_smoke(dict(BASE, touch_real_home=True), {"DOLIOS_SMOKE_REAL_HOME_BIND": "1"})
         self.assertEqual(code, 0, rec)
         self.assertEqual(rec["real_home_changed"], [])
 

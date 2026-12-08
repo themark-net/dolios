@@ -16,7 +16,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent
 STUB = OUT / "stub_acp.mjs"
-CACHE = (Path.home() / ".cache/pfy/tools/overtime")
+CACHE = (Path.home() / ".cache/dolios/tools/overtime")
 PREFIX = CACHE / "prefix"
 PKG = PREFIX / "node_modules/@ukanwat/overtime"
 BIN = PKG / "dist/bin.js"

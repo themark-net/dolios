@@ -5,7 +5,7 @@ set -eu
 
 gpu_mode="${1:?vulkan or cpu}"
 root=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-cache="${COLIBRI_CACHE:-$HOME/.cache/pfy/tools/colibri}"
+cache="${COLIBRI_CACHE:-$HOME/.cache/dolios/tools/colibri}"
 model="$cache/models/qwen36.colibri"
 port=18112
 log="$root/serve-${gpu_mode}.log"

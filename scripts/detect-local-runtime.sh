@@ -3,7 +3,7 @@
 # JSON: {"engine","base_url","status"}
 # Detect order: freetoken → llama-swap → llama-server → ollama → shimmy
 # Ready engines beat PATH-only partials. llama-swap owns :9292, llama-server owns :8080.
-# Override: PFY_LOCAL_RUNTIME, LOCAL_OPENAI_BASE_URL
+# Override: DOLIOS_LOCAL_RUNTIME, LOCAL_OPENAI_BASE_URL
 # #167: LOCAL_OPENAI_BASE_URL must not skip FreeToken-first when FreeToken (or earlier spine) is live.
 set -euo pipefail
 while [[ "${1:-}" == -* ]]; do shift || true; done
@@ -27,21 +27,21 @@ probe() {
 
 # Test-only pin. When set, do not probe the host spine or a live Ollama.
 # Unset in normal use. A launch test points this at its own fake engine.
-if [[ -n "${PFY_TEST_OPENAI_BASE:-}" ]]; then
-  eng="${PFY_LOCAL_RUNTIME:-openai-compat}"
-  base="${PFY_TEST_OPENAI_BASE%/}"
+if [[ -n "${DOLIOS_TEST_OPENAI_BASE:-}" ]]; then
+  eng="${DOLIOS_LOCAL_RUNTIME:-openai-compat}"
+  base="${DOLIOS_TEST_OPENAI_BASE%/}"
   if probe "$base"; then emit "$eng" "$base" "ready"; else emit "$eng" "$base" "partial"; fi
   exit 0
 fi
 
-# PFY_OLLAMA_BASE moves the Ollama probe off the default port (tests use a closed port).
-OLLAMA_BASE="${PFY_OLLAMA_BASE:-http://127.0.0.1:11434}"
+# DOLIOS_OLLAMA_BASE moves the Ollama probe off the default port (tests use a closed port).
+OLLAMA_BASE="${DOLIOS_OLLAMA_BASE:-http://127.0.0.1:11434}"
 OLLAMA_BASE="${OLLAMA_BASE%/}"
 
 # Test hook: do not probe fixed host ports. Honor only LOCAL_OPENAI_BASE_URL.
-if [[ "${PFY_DETECT_SKIP_HOST:-}" == "1" ]]; then
+if [[ "${DOLIOS_DETECT_SKIP_HOST:-}" == "1" ]]; then
   if [[ -n "${LOCAL_OPENAI_BASE_URL:-}" ]]; then
-    eng="${PFY_LOCAL_RUNTIME:-openai-compat}"
+    eng="${DOLIOS_LOCAL_RUNTIME:-openai-compat}"
     base="${LOCAL_OPENAI_BASE_URL%/}"
     if probe "$base"; then emit "$eng" "$base" "ready"; else emit "$eng" "$base" "partial"; fi
     exit 0
@@ -64,20 +64,20 @@ emit_spine_ready() {
 if [[ -n "${LOCAL_OPENAI_BASE_URL:-}" ]]; then
   # Prefer FreeToken (etc.) when live — do not let an Ollama base_url win (#167).
   if emit_spine_ready; then exit 0; fi
-  eng="${PFY_LOCAL_RUNTIME:-openai-compat}"
+  eng="${DOLIOS_LOCAL_RUNTIME:-openai-compat}"
   base="${LOCAL_OPENAI_BASE_URL%/}"
   if probe "$base"; then emit "$eng" "$base" "ready"; else emit "$eng" "$base" "partial"; fi
   exit 0
 fi
 
-if [[ -n "${PFY_LOCAL_RUNTIME:-}" ]]; then
+if [[ -n "${DOLIOS_LOCAL_RUNTIME:-}" ]]; then
   # Hard pin still allowed, but if FreeToken is live and pin is ollama, FreeToken wins for usage (#167).
-  case "$PFY_LOCAL_RUNTIME" in
+  case "$DOLIOS_LOCAL_RUNTIME" in
     ollama|openai-compat)
       if emit_spine_ready; then exit 0; fi
       ;;
   esac
-  case "$PFY_LOCAL_RUNTIME" in
+  case "$DOLIOS_LOCAL_RUNTIME" in
     freetoken|ft) bases=(http://127.0.0.1:1919) ;;
     llama-swap) bases=(http://127.0.0.1:9292) ;;
     llama-server|llama.cpp) bases=(http://127.0.0.1:8080) ;;
@@ -90,9 +90,9 @@ if [[ -n "${PFY_LOCAL_RUNTIME:-}" ]]; then
     *) bases=(http://127.0.0.1:1919) ;;
   esac
   for b in "${bases[@]}"; do
-    if probe "$b"; then emit "$PFY_LOCAL_RUNTIME" "$b" "ready"; exit 0; fi
+    if probe "$b"; then emit "$DOLIOS_LOCAL_RUNTIME" "$b" "ready"; exit 0; fi
   done
-  emit "$PFY_LOCAL_RUNTIME" "${bases[0]}" "partial"
+  emit "$DOLIOS_LOCAL_RUNTIME" "${bases[0]}" "partial"
   exit 0
 fi
 

@@ -17,7 +17,7 @@
   "posture": [],
   "evidence": [],
   "tier_ceiling": "I1",
-  "uses": "GGUF server already in the pfy up order, after llama-swap and before Ollama.",
+  "uses": "GGUF server already in Dolios up order, after llama-swap and before Ollama.",
   "features": [
     "gguf",
     "openai shim"

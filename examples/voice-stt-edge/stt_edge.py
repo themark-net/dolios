@@ -503,7 +503,7 @@ def backend_ollama_whisper(audio: Path, model: str | None = None) -> str:
     host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
     model = model or os.environ.get("VOICE_STT_OLLAMA_MODEL", "whisper")
     url = f"{host}/v1/audio/transcriptions"
-    boundary = "----pfyvoiceboundary"
+    boundary = "----doliosvoiceboundary"
     data = audio.read_bytes()
     body = (
         f"--{boundary}\r\n"

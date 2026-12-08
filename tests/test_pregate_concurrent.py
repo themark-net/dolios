@@ -79,7 +79,7 @@ class PregateConcurrentTests(unittest.TestCase):
         env = os.environ.copy()
         env["PREGATE_STATE_ROOT"] = str(state)
         env["PREGATE_KEEP_RUNS"] = keep
-        env["PFY_TEST_CACHE"] = str(state / "cache")
+        env["DOLIOS_TEST_CACHE"] = str(state / "cache")
         env.pop("GITHUB_ACTIONS", None)
         return env
 

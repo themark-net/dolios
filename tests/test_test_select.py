@@ -48,20 +48,20 @@ def _base_repo(tmp: Path) -> None:
     _git(tmp, "init", "-b", "main")
     _git(tmp, "config", "user.email", "select-test@example.com")
     _git(tmp, "config", "user.name", "select-test")
-    _write(tmp / "pfylib" / "__init__.py", '"""pkg"""\n')
-    _write(tmp / "pfylib" / "leaf.py", "VALUE = 1\n")
-    _write(tmp / "pfylib" / "mid.py", "from pfylib.leaf import VALUE\n")
+    _write(tmp / "dolioslib" / "__init__.py", '"""pkg"""\n')
+    _write(tmp / "dolioslib" / "leaf.py", "VALUE = 1\n")
+    _write(tmp / "dolioslib" / "mid.py", "from dolioslib.leaf import VALUE\n")
     _write(
         tmp / "tests" / "__init__.py",
         "",
     )
     _write(
         tmp / "tests" / "test_leaf.py",
-        "from pfylib.leaf import VALUE\n\ndef test_leaf():\n    assert VALUE == 1\n",
+        "from dolioslib.leaf import VALUE\n\ndef test_leaf():\n    assert VALUE == 1\n",
     )
     _write(
         tmp / "tests" / "test_mid.py",
-        "from pfylib.mid import VALUE\n\ndef test_mid():\n    assert VALUE == 1\n",
+        "from dolioslib.mid import VALUE\n\ndef test_mid():\n    assert VALUE == 1\n",
     )
     _write(
         tmp / "tests" / "test_other.py",
@@ -96,7 +96,7 @@ def _commit_all(tmp: Path, message: str) -> None:
 
 class TestSelectTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfy-sel-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolios-sel-"))
         _base_repo(self.tmp)
 
     def tearDown(self) -> None:
@@ -118,7 +118,7 @@ class TestSelectTests(unittest.TestCase):
         self.assertIn("docs/readme.md", data["changed"])
 
     def test_leaf_change_selects_only_importing_tests(self) -> None:
-        leaf = self.tmp / "pfylib" / "leaf.py"
+        leaf = self.tmp / "dolioslib" / "leaf.py"
         leaf.write_text("VALUE = 1\n# touched\n", encoding="utf-8")
         _commit_all(self.tmp, "leaf")
         data = _select(self.tmp)
@@ -199,7 +199,7 @@ class TestSelectTests(unittest.TestCase):
         card = "widget" + ".json"
         assembly = "test_stage_" + "registry.py"
         _write(
-            self.tmp / "pfylib" / ("stage_" + "registry.py"),
+            self.tmp / "dolioslib" / ("stage_" + "registry.py"),
             "def load_stages(root):\n    return {}\n",
         )
         _write(

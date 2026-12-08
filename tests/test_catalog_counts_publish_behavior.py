@@ -80,7 +80,7 @@ class PublishBehaviorTest(unittest.TestCase):
                 [REAL_GIT, "--git-dir", str(origin), "rev-parse", "refs/heads/main"], text=True
             ).strip()
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             wt = td / "wt"
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(wt), "--", "scripts/catalog_counts_publish.sh"],
@@ -116,8 +116,8 @@ class PublishBehaviorTest(unittest.TestCase):
                 [REAL_GIT, "--git-dir", str(origin), "rev-parse", "refs/heads/main"], text=True
             ).strip()
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
-            env["PFY_LOOP_NO_PUSH"] = "1"
+            env["DOLIOS_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_NO_PUSH"] = "1"
             wt = td / "wt"
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(wt), "--", "scripts/catalog_counts_publish.sh"],
@@ -153,8 +153,8 @@ class PublishBehaviorTest(unittest.TestCase):
                 [REAL_GIT, "--git-dir", str(origin), "rev-parse", "refs/heads/main"], text=True
             ).strip()
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
-            env["PFY_LOOP_NO_PUSH"] = "1"
+            env["DOLIOS_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_NO_PUSH"] = "1"
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(td / "wt"), "--", "scripts/catalog_counts_publish.sh"],
                 env=env,
@@ -179,7 +179,7 @@ class PublishBehaviorTest(unittest.TestCase):
             git(repo, "add", ".")
             git(repo, "commit", "-m", "fixture")
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             r = subprocess.run(
                 ["bash", str(repo / "scripts" / "catalog_counts_publish.sh")],
                 env=env,
@@ -238,7 +238,7 @@ class PublishBehaviorTest(unittest.TestCase):
             '''))
             wrapper.chmod(0o755)
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             env["PATH"] = str(bindir) + os.pathsep + env["PATH"]
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(td / "wt"), "--", "scripts/catalog_counts_publish.sh"],

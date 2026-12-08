@@ -11,7 +11,7 @@ provider key is ever seen; a timeout SIGKILLs the process group, grandchildren i
 when bwrap works. jah and aimemory need a long-running server, so the smoke writes a small stdlib driver into the temp
 dir and starts it as the one `run_isolated` child; the driver starts the server, talks to it on 127.0.0.1 inside the
 same sandbox and always stops it. No smoke calls a real model, adds a key, or runs `init`-style host setup (`jah init`,
-`ai-memory setup`/`install-*`, `hson --explore`). PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s
+`ai-memory setup`/`install-*`, `hson --explore`). DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s
 per-command timeout. Any other value (abc, 0, -1, nan, inf) exits 2 before the entry runs.
 Real HOME: each entry fingerprints the real-HOME dirs the tool could write (jah: ~/.jah, its default config and log
 dir; aimemory: ~/.local/share/ai-memory and ~/.config/ai-memory, its default data and config dirs; headson:
@@ -21,7 +21,7 @@ target) sets checks.real_home_untouched false, lists the dirs in real_home_chang
 is unavailable. Only those dirs are watched: a write elsewhere in HOME is not seen. checks.body_completed is false and
 `exception` names it when the run raised.
 
-  jah       $JAH_BIN, else $PFY_TMP/jevagentharness/.venv/bin/jah, else PATH (a venv with the
+  jah       $JAH_BIN, else $DOLIOS_TMP/jevagentharness/.venv/bin/jah, else PATH (a venv with the
             clone at the pinned commit installed, `pip install .`); the driver runs on system python3. `jah --version` pinned to 0.1.0 ($JAH_VERSION overrides). The driver serves a stub
             OpenAI-compatible upstream (models stub-strong / stub-fast, no key) and a stub Jev System-One endpoint
             (POST /v1/systemone, the wire format Laya serves, Entry 086) on 127.0.0.1, writes two configs into the temp
@@ -31,7 +31,7 @@ is unavailable. Only those dirs are watched: a write elsewhere in HOME is not se
             backend: strong, fast (stub says routine), strong (stub says hard), strong (stub returns HTTP 400:
             decision_error fail-safe). The stub Jev must see model agentdecision-4b, the hard/routine options and no
             Authorization header; no upstream call may carry one; no log file may contain the task or tool text.
-  aimemory  $AI_MEMORY_BIN, else $PFY_TMP/ai-memory/ai-memory, else PATH (the unpacked release
+  aimemory  $AI_MEMORY_BIN, else $DOLIOS_TMP/ai-memory/ai-memory, else PATH (the unpacked release
             tarball, ai-memory-linux-x86_64.tar.gz). `ai-memory --version` pinned to 3.1.1 ($AI_MEMORY_VERSION
             overrides). The driver runs `--data-dir <temp> init`, then `serve --transport http` on a free loopback port
             with AI_MEMORY_EMBEDDING_PROVIDER=none (otherwise the first start fetches an ~87 MB embedding model), waits
@@ -39,7 +39,7 @@ is unavailable. Only those dirs are watched: a write elsewhere in HOME is not se
             `message send` to the second project and `message pop` twice. The page must be found and read back, also be
             a markdown file under the data dir's wiki/, the first pop must return the message (state claimed, with the
             untrusted-input notice) and the second pop must return nothing (claim once).
-  headson   $HSON_BIN, else $PFY_TMP/headson/hson, else PATH (release tarball
+  headson   $HSON_BIN, else $DOLIOS_TMP/headson/hson, else PATH (release tarball
             hson-x86_64-unknown-linux-musl.tar.gz). `hson --version` pinned to 0.17.1 ($HSON_VERSION overrides). On a
             ~300 KB JSON fixture (3000 results, one FAIL): `-c 600 -f json -t strict` must parse, fit 600 bytes, keep
             every top-level key and the first result; a rerun must be byte-identical; `--tail` must keep the last
@@ -69,9 +69,9 @@ SYS_PATH = "/usr/local/bin:/usr/bin:/bin"
 WATCH = {"jah": (".jah",),
          "aimemory": (".local/share/ai-memory", ".config/ai-memory"),
          "headson": (".local/state/headson",)}
-TASK_MARK = "PFYTASK-7731"   # task text; must never show up in a log file
-TOOL_MARK = "PFYTOOL-5150"   # tool output text; same
-PAGE_MARK = "PFYMARK zeta42"
+TASK_MARK = "DOLIOSTASK-7731"   # task text; must never show up in a log file
+TOOL_MARK = "DOLIOSTOOL-5150"   # tool output text; same
+PAGE_MARK = "DOLIOSMARK zeta42"
 MSG_MARK = "HANDOFF-q81 take over the router test"
 
 
@@ -260,7 +260,7 @@ def scenario(name, decision, outputs):
         def ask():
             req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(
                 {"model": "jah-auto", "messages": msgs, "tools": TOOLS}).encode(), headers={
-                "Content-Type": "application/json", "Authorization": "Bearer jah", "X-JAH-Session": "pfy-" + name})
+                "Content-Type": "application/json", "Authorization": "Bearer jah", "X-JAH-Session": "dolios-" + name})
             left = max(1.0, deadline - time.monotonic())
             return json.loads(urllib.request.urlopen(req, timeout=left).read())["choices"][0]["message"]
 
@@ -337,7 +337,7 @@ def smoke_jah(r: dict) -> int:
 
 
 def _jah(r: dict, jah: str, python: str, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-jah-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-jah-") as tdn:
         td = Path(tdn)
         home, work = td / "home", td / "work"
         home.mkdir()
@@ -479,7 +479,7 @@ def smoke_aimemory(r: dict) -> int:
 
 
 def _aimemory(r: dict, b: str, python: str, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-aimemory-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-aimemory-") as tdn:
         td = Path(tdn)
         home, work, data = td / "home", td / "work", td / "data"
         home.mkdir()
@@ -533,7 +533,7 @@ def _aimemory(r: dict, b: str, python: str, want: str, checks: dict) -> int | No
 def hs_fixture() -> str:
     rows = [{"id": i, "case": f"case-{i}", "verdict": "FAIL" if i == 1337 else "PASS", "note": "x" * 40}
             for i in range(3000)]
-    return json.dumps({"run": "pfy-smoke", "results": rows, "meta": {"model": "fixture"}})
+    return json.dumps({"run": "dolios-smoke", "results": rows, "meta": {"model": "fixture"}})
 
 
 def _hs_parse(cp: subprocess.CompletedProcess):
@@ -554,7 +554,7 @@ def smoke_headson(r: dict) -> int:
 
 
 def _headson(r: dict, b: str, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-headson-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-headson-") as tdn:
         td = Path(tdn)
         home = td / "home"
         home.mkdir()

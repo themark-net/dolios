@@ -1,4 +1,4 @@
-"""pfylib.toolsets: matrix / plan / apply, Jev reference implementation (ADR-0017)."""
+"""dolioslib.toolsets: matrix / plan / apply, Jev reference implementation (ADR-0017)."""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import registry, toolsets  # noqa: E402
+from dolioslib import registry, toolsets  # noqa: E402
 from tests._model_choice_isolation import begin as iso_begin, end as iso_end  # noqa: E402
 
 
@@ -22,18 +22,18 @@ class _TmpEnv(unittest.TestCase):
     plan() resolves decision-route, so model-choice paths stay off the real home.
     """
 
-    KEYS = ("PFY_STATE_DIR", "GROK_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "TYPESAFE_API_KEY", "PFY_JEV_OFFLINE", "GAB_API_KEY")
+    KEYS = ("DOLIOS_STATE_DIR", "GROK_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "TYPESAFE_API_KEY", "DOLIOS_JEV_OFFLINE", "GAB_API_KEY")
 
     def setUp(self):
-        self._iso, self._iso_saved = iso_begin(prefix="pfylib-toolset-")
+        self._iso, self._iso_saved = iso_begin(prefix="dolioslib-toolset-")
         self._saved = {k: os.environ.get(k) for k in self.KEYS}
         self.tmp = self._iso
         self.state = self.tmp / "state"
-        os.environ["PFY_STATE_DIR"] = str(self.state)
+        os.environ["DOLIOS_STATE_DIR"] = str(self.state)
         os.environ["GROK_HOME"] = str(self.tmp / "grok-home")
         os.environ["CODEX_HOME"] = str(self.tmp / "codex-home")
         os.environ["CLAUDE_CONFIG_DIR"] = str(self.tmp / "claude-home")
-        os.environ["PFY_JEV_OFFLINE"] = "1"
+        os.environ["DOLIOS_JEV_OFFLINE"] = "1"
         os.environ.pop("TYPESAFE_API_KEY", None)
         os.environ.pop("GAB_API_KEY", None)
 
@@ -86,8 +86,8 @@ class PlanTests(_TmpEnv):
             self.assertEqual(p["live"], "READY")
             self.assertEqual(p["status"], "implemented")
             self.assertTrue(p["env"], hid)
-            self.assertIn("PFY_DECISION_PATH", p["env"])
-            self.assertEqual(p["env"]["PFY_DECISION_PATH"], "cua-s1-forms")
+            self.assertIn("DOLIOS_DECISION_PATH", p["env"])
+            self.assertEqual(p["env"]["DOLIOS_DECISION_PATH"], "cua-s1-forms")
             self.assertTrue(p["brief"].startswith("# Toolset: jev"), hid)
             self.assertIn(hid, p["brief"])
             self.assertGreaterEqual(len(p["files"]), 2, hid)
@@ -123,7 +123,7 @@ class PlanTests(_TmpEnv):
         os.environ["TYPESAFE_API_KEY"] = "test-not-a-real-key"
         p = toolsets.plan("jev", "grok", "cloud", root_dir=ROOT, state=self.state)
         self.assertTrue(p["ok"])
-        self.assertEqual(p["env"]["PFY_DECISION_PATH"], "typesafe")
+        self.assertEqual(p["env"]["DOLIOS_DECISION_PATH"], "typesafe")
         self.assertIn("Lane **cloud**", p["brief"])
 
     def test_default_lane_is_local_when_offered(self):
@@ -191,13 +191,13 @@ class PlanTests(_TmpEnv):
         prompt.write_text("# implement foo\n", encoding="utf-8")
         p = toolsets.plan("catalog-ask", "grok", root_dir=ROOT, state=self.state)
         self.assertTrue(p["ok"], p)
-        self.assertIn("PFY_CATALOG_ASK_PROMPT", p["env"])
+        self.assertIn("DOLIOS_CATALOG_ASK_PROMPT", p["env"])
         self.assertIn("implement foo", p["brief"])
 
     def test_orchestration_ready_when_agent_loops_skill_present(self):
         p = toolsets.plan("orchestration", "opencode", root_dir=ROOT, state=self.state)
         self.assertTrue(p["ok"], p)
-        self.assertEqual(p["env"]["PFY_ATTACH_MODE"], "orchestration")
+        self.assertEqual(p["env"]["DOLIOS_ATTACH_MODE"], "orchestration")
         self.assertTrue(any(f.get("mode") == "symlink" for f in p["files"]))
         self.assertTrue(any("opencode-skills" in f["path"] for f in p["files"]))
         grok_home = str(self.tmp / "grok-home")
@@ -254,9 +254,9 @@ class ApplyTests(_TmpEnv):
         p = toolsets.plan("jev", "grok", root_dir=ROOT, state=self.state)
         out = toolsets.apply(p, yes=True, state=self.state)
         self.assertTrue(out["ok"], out)
-        skill = Path(os.environ["GROK_HOME"]) / "skills" / "pfy-jev-decision" / "SKILL.md"
+        skill = Path(os.environ["GROK_HOME"]) / "skills" / "dolios-jev-decision" / "SKILL.md"
         self.assertTrue(skill.is_file())
-        self.assertTrue(skill.read_text().startswith("---\nname: pfy-jev-decision"))
+        self.assertTrue(skill.read_text().startswith("---\nname: dolios-jev-decision"))
 
     def test_apply_refuses_paths_outside_allowed_roots(self):
         p = toolsets.plan("jev", "codex", root_dir=ROOT, state=self.state)

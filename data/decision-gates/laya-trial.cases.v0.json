@@ -150,7 +150,7 @@
     },
     {
       "id": "wz-01-local-30b",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -169,7 +169,7 @@
     },
     {
       "id": "wz-02-local-7b",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -188,7 +188,7 @@
     },
     {
       "id": "wz-03-local-freetoken-empty",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -207,7 +207,7 @@
     },
     {
       "id": "wz-04-gab-auto",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -225,7 +225,7 @@
     },
     {
       "id": "wz-05-opencode-free",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -243,7 +243,7 @@
     },
     {
       "id": "wz-06-cloud-grok",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -261,7 +261,7 @@
     },
     {
       "id": "wz-07-toolset-jev",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -279,7 +279,7 @@
     },
     {
       "id": "wz-08-honesty-local-not-gab",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -298,7 +298,7 @@
     },
     {
       "id": "wz-09-local-not-tool",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -316,7 +316,7 @@
     },
     {
       "id": "wz-10-default-local-lane",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -332,7 +332,7 @@
     },
     {
       "id": "wz-11-cloud-generic",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -349,7 +349,7 @@
     },
     {
       "id": "wz-12-local-deepseek",
-      "source": "scripts/pfy_jev_230.py:live_choice_options",
+      "source": "scripts/dolios_jev_230.py:live_choice_options",
       "family": "wizard_route",
       "instructions": "Choose the model or tool for this coding session. Decision layer is not Gab auto and not local recommend order.",
       "state": {
@@ -764,7 +764,7 @@
     },
     {
       "id": "cp-01-keep-needed",
-      "source": "scripts/pfy_jev_230.py:compact_session",
+      "source": "scripts/dolios_jev_230.py:compact_session",
       "family": "compact",
       "instructions": "compaction: keep session text verbatim",
       "state": {
@@ -784,7 +784,7 @@
     },
     {
       "id": "cp-02-drop-stale",
-      "source": "scripts/pfy_jev_230.py:compact_session",
+      "source": "scripts/dolios_jev_230.py:compact_session",
       "family": "compact",
       "instructions": "compaction: keep session text verbatim",
       "state": {
@@ -804,7 +804,7 @@
     },
     {
       "id": "cp-03-truncate-bulky",
-      "source": "scripts/pfy_jev_230.py:compact_session",
+      "source": "scripts/dolios_jev_230.py:compact_session",
       "family": "compact",
       "instructions": "compaction: keep session text verbatim",
       "state": {
@@ -825,7 +825,7 @@
     },
     {
       "id": "cp-04-keep-error",
-      "source": "scripts/pfy_jev_230.py:compact_session",
+      "source": "scripts/dolios_jev_230.py:compact_session",
       "family": "compact",
       "instructions": "compaction: keep session text verbatim",
       "state": {
@@ -845,7 +845,7 @@
     },
     {
       "id": "cp-05-drop-old-models-list",
-      "source": "scripts/pfy_jev_230.py:compact_session",
+      "source": "scripts/dolios_jev_230.py:compact_session",
       "family": "compact",
       "instructions": "compaction: keep session text verbatim",
       "state": {
@@ -865,7 +865,7 @@
     },
     {
       "id": "cp-06-truncate-readme-dump",
-      "source": "scripts/pfy_jev_230.py:compact_session",
+      "source": "scripts/dolios_jev_230.py:compact_session",
       "family": "compact",
       "instructions": "compaction: keep session text verbatim",
       "state": {

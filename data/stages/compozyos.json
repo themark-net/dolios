@@ -13,11 +13,11 @@
     "schedules and approvals in one place"
   ],
   "potential": "low",
-  "next_gate": "Design reference against Deanery's loop and operator queue; trial only if a local-only path without an account exists. No Feature GO.",
+  "next_gate": "Design reference against Dolios's loop and operator queue; trial only if a local-only path without an account exists. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

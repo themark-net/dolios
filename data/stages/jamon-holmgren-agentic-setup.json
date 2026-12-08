@@ -21,7 +21,7 @@
     "reference_only"
   ],
   "notes_doc": "ops:eval/evq1107/jamon-holmgren-agentic-setup/REPORT.md",
-  "uses": "One public setup checklist. Reference read only. The process kit and AGENTS.md already hold the patterns. Gap B stays the pfy build timeout.",
+  "uses": "One public setup checklist. Reference read only. The process kit and AGENTS.md already hold the patterns. Gap B stays Dolios build timeout.",
   "features": [
     "AGENTS.md router note",
     "self-healing docs note",
@@ -29,7 +29,7 @@
     "night-shift loop note"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. Re-open only if a later ticket names a gap this post fills that AGENTS.md, the process kit, mattpocock, gstack recipes, hermes-feedback, and agent-loops do not, and that ticket still adds no gate. No clone. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. Re-open only if a later ticket names a gap this post fills that AGENTS.md, the process kit, mattpocock, gstack recipes, hermes-feedback, and agent-loops do not, and that ticket still adds no gate. No clone. Gap B stays Dolios build timeout. Not a Feature GO.",
   "tier_ceiling": "I1",
   "non_goals": [
     "copy the whole setup",

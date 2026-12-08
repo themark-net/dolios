@@ -192,7 +192,7 @@ def _suite_public_block(
             answer = input("").strip()
         except EOFError:
             answer = ""
-    from pfylib.model_choice import ModelCallError, _confirm, _paid_blocked
+    from dolioslib.model_choice import ModelCallError, _confirm, _paid_blocked
 
     try:
         block = _confirm(

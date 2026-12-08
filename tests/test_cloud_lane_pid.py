@@ -11,11 +11,11 @@ import sys
 import time
 import unittest
 
-from tests.test_pfy_build_cloud import CLOUD, SCRATCH, _git, _init_repo, _run, _write_exe
+from tests.test_dolios_build_cloud import CLOUD, SCRATCH, _git, _init_repo, _run, _write_exe
 
 REVIEW_OK = (
     "blob = '\\n'.join(sys.argv)\n"
-    "if 'PFY-CLOUD-REVIEW' in blob:\n"
+    "if 'DOLIOS-CLOUD-REVIEW' in blob:\n"
     "    print('verdict: accept')\n"
     "    raise SystemExit(0)\n"
 )

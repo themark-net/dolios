@@ -18,7 +18,7 @@
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

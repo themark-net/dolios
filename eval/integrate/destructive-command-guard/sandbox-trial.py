@@ -15,8 +15,8 @@ import sys
 
 results, guard, binary, stage = sys.argv[1:5]
 cases = [c for c in json.load(open(results, encoding="utf-8"))["cases"] if c["group"] in ("destructive", "ordinary")]
-env = {"PATH": "/usr/bin:/bin", "LANG": "C", "PFY_DCG_BIN": binary,
-       "PFY_DCG_CACHE_HOME": os.path.join(stage, "home"), "HOME": os.path.join(stage, "home")}
+env = {"PATH": "/usr/bin:/bin", "LANG": "C", "DOLIOS_DCG_BIN": binary,
+       "DOLIOS_DCG_CACHE_HOME": os.path.join(stage, "home"), "HOME": os.path.join(stage, "home")}
 os.makedirs(env["HOME"], exist_ok=True)
 findings = []
 counts = {"destructive": [0, 0], "ordinary": [0, 0]}

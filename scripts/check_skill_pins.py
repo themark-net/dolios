@@ -80,7 +80,7 @@ def verify(pins: dict, ext: Path = EXT) -> list[str]:
 
 def run_scan(skill_rels: list[str], receipt: Path) -> int:
     dirs = [str((EXT / rel).relative_to(ROOT)) for rel in skill_rels]
-    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "pfy_skill_scan.py"), *dirs, "--out", str(receipt)],
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "dolios_skill_scan.py"), *dirs, "--out", str(receipt)],
                        cwd=ROOT, text=True, capture_output=True)
     if r.returncode == 2 or not receipt.is_file():
         sys.stdout.write(r.stdout[-2000:])
@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         receipt_path = Path(args.receipt) if args.receipt else Path(tmp) / "scan.json"
         rc = run_scan(sorted(pins.get("skills", {})), receipt_path)
         if rc == 2:
-            print("Next: install the pinned SkillSpector (docs/ops/skill-scan.md) and set PFY_SKILLSPECTOR_BIN.")
+            print("Next: install the pinned SkillSpector (docs/ops/skill-scan.md) and set DOLIOS_SKILLSPECTOR_BIN.")
             return 2
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     errs = compare(pins, receipt)

@@ -6,8 +6,8 @@
 # `python3 scripts/catalog_i3_recheck.py` by hand.
 # Tick defaults are on: cage check, weekly recheck, and auto-recover of
 # agent-cage-agent and agent-cage-mcp-host only (once per 6 hours).
-# Opt out in ~/.config/pfy/loop.env with PFY_CAGE_CHECK, PFY_I3_RECHECK,
-# or PFY_CAGE_AUTO_RECOVER set to 0, false, no, or off (case and
+# Opt out in ~/.config/dolios/loop.env with DOLIOS_CAGE_CHECK, DOLIOS_I3_RECHECK,
+# or DOLIOS_CAGE_AUTO_RECOVER set to 0, false, no, or off (case and
 # surrounding space do not matter). Proxy network loss stays detect-only.
 # The recheck probes are read-only. A demote does not launch integrate.
 [Unit]

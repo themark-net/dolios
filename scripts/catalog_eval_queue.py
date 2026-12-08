@@ -41,7 +41,7 @@ Filters
     file so the reason stays on record.
     A confident catalog-fit verdict also omits the row, so no trial lane
     starts. The file is ``eval/catalog-fit/<slug>.json``. Confidence is at or
-    above the Jev conf gate (``scripts/pfy_jev_230.py``) and the verdict is
+    above the Jev conf gate (``scripts/dolios_jev_230.py``) and the verdict is
     ``skip_install``, ``redundant``, or ``awareness``. Low confidence and a
     ``fit`` verdict stay in the queue. A missing catalog-fit directory changes
     nothing. The reader uses the confidence number, not a stored exit field.

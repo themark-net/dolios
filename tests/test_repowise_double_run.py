@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "eval/integrate/repowise/run-on-main.sh"
-MARKER = "$PFY_TMP/integrate2/repowise.dispatched"
+MARKER = "$DOLIOS_TMP/integrate2/repowise.dispatched"
 
 
 class TestRepowiseDoubleRun(unittest.TestCase):
@@ -41,7 +41,7 @@ def _non_ancestor_repo(path: Path, env: dict[str, str]) -> None:
 class TestRepowiseDoubleRunBehavior(unittest.TestCase):
     def _run(self, marker: Path | None, receipt: Path, repo: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
         run_env = dict(env)
-        run_env["PFY_REPOWISE_LANE_MARKER"] = str(marker if marker is not None else receipt.parent / "missing-marker")
+        run_env["DOLIOS_REPOWISE_LANE_MARKER"] = str(marker if marker is not None else receipt.parent / "missing-marker")
         return subprocess.run(
             ["bash", str(SCRIPT), str(receipt)],
             cwd=repo,

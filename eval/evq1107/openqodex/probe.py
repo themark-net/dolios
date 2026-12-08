@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-PKG = (Path.home() / ".cache/pfy/tools/openqodex/prefix/node_modules/openqodex")
+PKG = (Path.home() / ".cache/dolios/tools/openqodex/prefix/node_modules/openqodex")
 BIN = PKG / "dist/bin.js"
 NODE = "/usr/bin/node"
 REAL_FILE = "scripts/sync_todo_status.py"
@@ -303,7 +303,7 @@ def tool_versions(cache: Path) -> dict:
 
 def main() -> int:
     worktree = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd()
-    cache = (Path.home() / ".cache/pfy/tools/openqodex")
+    cache = (Path.home() / ".cache/dolios/tools/openqodex")
     env = env_for(cache)
     for p in (cache / "home", cache / "tmp", cache / "xdg-config", cache / "xdg-cache", cache / "oqhome", cache / "work"):
         p.mkdir(parents=True, exist_ok=True)

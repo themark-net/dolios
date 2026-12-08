@@ -1,6 +1,6 @@
-"""Headless ./pfy launch detaches one harness and never adopts a foreign pid.
+"""Headless ./dolios launch detaches one harness and never adopts a foreign pid.
 
-Temp HOME and PFY_STATE_DIR only. DISPLAY and WAYLAND_DISPLAY are unset.
+Temp HOME and DOLIOS_STATE_DIR only. DISPLAY and WAYLAND_DISPLAY are unset.
 The fake engine is the only model endpoint. A grok process started before
 launch stands in for someone else's session and must still be alive after
 status and stop. Host Ollama on :11434 is not probed.
@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "pfy"
+DOLIOS = ROOT / "dolios"
 MODEL = "tiny-local"
 HOST_PORTS = (11434, 11435, 1919, 8080, 9292)
 TERMINAL_NAMES = (
@@ -203,7 +203,7 @@ class _Handler(BaseHTTPRequestHandler):
         if getattr(self.server, "mode", "") == "empty":
             message = {"role": "assistant", "content": ""}
         else:
-            message = {"role": "assistant", "content": "PFY_ATTACH_SMOKE_OK"}
+            message = {"role": "assistant", "content": "DOLIOS_ATTACH_SMOKE_OK"}
         body = {
             "choices": [{
                 "finish_reason": "stop",
@@ -214,8 +214,8 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 GROK_SHIM = """#!/bin/sh
-if [ -n "${PFY_TEST_PIDS:-}" ]; then
-  echo $$ >> "$PFY_TEST_PIDS"
+if [ -n "${DOLIOS_TEST_PIDS:-}" ]; then
+  echo $$ >> "$DOLIOS_TEST_PIDS"
 fi
 trap 'kill "$child" 2>/dev/null; exit 0' TERM INT
 sleep 300 &
@@ -224,25 +224,25 @@ wait "$child"
 """
 
 MUX_STUB = """#!/bin/sh
-printf '%s\\n' "$*" >> "$PFY_TEST_MUX_ARGV"
+printf '%s\\n' "$*" >> "$DOLIOS_TEST_MUX_ARGV"
 last=""
 for arg in "$@"; do
   last=$arg
 done
 if [ -f "$last" ]; then
-  setsid "$last" </dev/null >>"$PFY_TEST_CHILD_LOG" 2>&1 &
-  echo $! > "$PFY_TEST_SPAWN_PID"
+  setsid "$last" </dev/null >>"$DOLIOS_TEST_CHILD_LOG" 2>&1 &
+  echo $! > "$DOLIOS_TEST_SPAWN_PID"
 fi
 exit 0
 """
 
 DAEMON_STUB = """#!/bin/sh
-printf '%s\\n' "$0 $*" >> "$PFY_TEST_DAEMON_ARGV"
+printf '%s\\n' "$0 $*" >> "$DOLIOS_TEST_DAEMON_ARGV"
 exit 0
 """
 
 TERMINAL_SHIM = """#!/bin/sh
-echo $$ > "$PFY_TEST_TERMINAL_PID"
+echo $$ > "$DOLIOS_TEST_TERMINAL_PID"
 cmd=""
 prev=""
 for arg in "$@"; do
@@ -268,7 +268,7 @@ wait
 
 class LaunchHeadlessE2E(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="pfy-headless-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="dolios-headless-")
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.home = self.root / "home"
@@ -301,7 +301,7 @@ for a in "$@"; do
 done
 case "$url" in
   *127.0.0.1:11434*|*localhost:11434*|*127.0.0.1:11435*|*127.0.0.1:1919*|*127.0.0.1:8080*|*127.0.0.1:9292*)
-    printf '%s\\n' "$url" >> "$PFY_TEST_BLOCKED"
+    printf '%s\\n' "$url" >> "$DOLIOS_TEST_BLOCKED"
     exit 1
     ;;
 esac
@@ -320,7 +320,7 @@ exec CURLBIN "$@"
             env={
                 "PATH": self._path(),
                 "HOME": str(self.home),
-                "PFY_TEST_PIDS": str(self.pids_path),
+                "DOLIOS_TEST_PIDS": str(self.pids_path),
                 "LANG": "C.UTF-8",
             },
             start_new_session=True,
@@ -356,16 +356,16 @@ exec CURLBIN "$@"
         env = {
             "PATH": self._path(),
             "HOME": str(self.home),
-            "PFY_STATE_DIR": str(self.state),
-            "PFY_TEST_OPENAI_BASE": self.base,
+            "DOLIOS_STATE_DIR": str(self.state),
+            "DOLIOS_TEST_OPENAI_BASE": self.base,
             "LOCAL_OPENAI_BASE_URL": self.base,
-            "PFY_TEST_PIDS": str(self.pids_path),
-            "PFY_TEST_DAEMON_ARGV": str(self.daemon_log),
-            "PFY_TEST_BLOCKED": str(self.block_log),
-            "PFY_TEST_MUX_ARGV": str(self.mux_log),
-            "PFY_TEST_SPAWN_PID": str(self.spawn_pid_path),
-            "PFY_TEST_CHILD_LOG": str(self.child_log),
-            "PFY_TEST_TERMINAL_PID": str(self.term_pid_path),
+            "DOLIOS_TEST_PIDS": str(self.pids_path),
+            "DOLIOS_TEST_DAEMON_ARGV": str(self.daemon_log),
+            "DOLIOS_TEST_BLOCKED": str(self.block_log),
+            "DOLIOS_TEST_MUX_ARGV": str(self.mux_log),
+            "DOLIOS_TEST_SPAWN_PID": str(self.spawn_pid_path),
+            "DOLIOS_TEST_CHILD_LOG": str(self.child_log),
+            "DOLIOS_TEST_TERMINAL_PID": str(self.term_pid_path),
             "GROK_HOME": str(self.home / ".grok"),
             "XDG_CONFIG_HOME": str(self.home / ".config"),
             "TMPDIR": os.environ.get("TMPDIR") or str(ROOT / "tmp"),
@@ -445,7 +445,7 @@ exec CURLBIN "$@"
     def _run(self, args, env, timeout):
         try:
             return subprocess.run(
-                [str(PFY), *args],
+                [str(DOLIOS), *args],
                 cwd=str(ROOT),
                 env=env,
                 capture_output=True,
@@ -510,7 +510,7 @@ exec CURLBIN "$@"
         recorded = int((self.state / "headless-session.pid").read_text(encoding="utf-8").strip())
         self.assertEqual(recorded, pid, blob[-1500:])
         self.assertEqual(harness, "grok")
-        self.assertTrue(name.startswith("pfy-grok-") and len(name) > len("pfy-grok-"), name)
+        self.assertTrue(name.startswith("dolios-grok-") and len(name) > len("dolios-grok-"), name)
         self.assertEqual(body.get("session"), name)
         self.assertTrue(body.get("headless"), blob[-1500:])
         spawned = int(self.spawn_pid_path.read_text(encoding="utf-8").strip())
@@ -575,7 +575,7 @@ exec CURLBIN "$@"
         body, _blob = self._launch_ok(["launch", "session"], env)
         pid = int(body.get("pid") or 0)
         self.assertEqual(body.get("session"), (self.state / "headless-session.name").read_text(encoding="utf-8").strip())
-        self.assertTrue(str(body.get("session") or "").startswith("pfy-grok-"))
+        self.assertTrue(str(body.get("session") or "").startswith("dolios-grok-"))
         self._assert_owns_spawn(pid)
         self.assertTrue(_session_leader(pid))
         self.assertIn(str(self.state), _stdout_path(pid))
@@ -633,7 +633,7 @@ exec CURLBIN "$@"
     def test_stop_clears_a_mismatched_starttime_without_signalling(self):
         (self.state / "headless-session.pid").write_text("%d\n" % self.foreign.pid, encoding="utf-8")
         (self.state / "headless-session.start").write_text("1\n", encoding="utf-8")
-        (self.state / "headless-session.name").write_text("pfy-grok-foreign\n", encoding="utf-8")
+        (self.state / "headless-session.name").write_text("dolios-grok-foreign\n", encoding="utf-8")
         (self.state / "headless-session.harness").write_text("grok\n", encoding="utf-8")
         env = self._env()
         stopped = self._run(["launch", "stop"], env, 20)
@@ -679,7 +679,7 @@ exec CURLBIN "$@"
         name2 = (self.state / "headless-session.name").read_text(encoding="utf-8").strip()
         self.assertNotEqual(pid2, pid1, blob[-1500:])
         self.assertNotEqual(name2, name1)
-        self.assertTrue(name2.startswith("pfy-grok-"))
+        self.assertTrue(name2.startswith("dolios-grok-"))
         spawned = int(self.spawn_pid_path.read_text(encoding="utf-8").strip())
         self._assert_owns_spawn(pid2, spawned)
         deadline = time.monotonic() + 3
@@ -713,7 +713,7 @@ exec CURLBIN "$@"
         self.assertFalse(body.get("ok"), blob[-2500:])
         self.assertEqual(body.get("live"), "FAIL")
         self.assertEqual(body.get("error"), "smoke empty completion", blob[-2500:])
-        self.assertIn("./pfy up", body.get("next_step") or "", blob[-2500:])
+        self.assertIn("./dolios up", body.get("next_step") or "", blob[-2500:])
         self._assert_no_daemon()
         spawned = [pid for pid in _pid_list(self.pids_path) if pid not in before and pid != self.foreign.pid]
         self.assertTrue(spawned, "launch did not spawn a harness before smoke failed\n%s" % blob[-2500:])

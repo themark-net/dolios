@@ -12,8 +12,8 @@
     "tests/__init__.py",
     "tests/support_*.py",
     "Makefile",
-    "pfy",
-    "scripts/pfy"
+    "dolios",
+    "scripts/dolios"
   ],
   "risky_globs": [
     "**/*kalshi*",

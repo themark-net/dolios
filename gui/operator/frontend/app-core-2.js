@@ -9,7 +9,7 @@ async function postRecommend(){
         return {ok:false,error:String(e),copy:'FAIL recommend',live:'FAIL',ranked:[]};
       }
     }
-    if(noLiveApi()) return {ok:false,error:'FAIL',copy:'FAIL recommend',live:'FAIL',ranked:[],next_step:'Launch env or ./pfy up'};
+    if(noLiveApi()) return {ok:false,error:'FAIL',copy:'FAIL recommend',live:'FAIL',ranked:[],next_step:'Launch env or ./dolios up'};
     const r=await fetch(apiRoot()+'/models/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     try{return await r.json();}catch(e){return {ok:false,error:String(e),copy:'FAIL recommend',live:'FAIL',ranked:[]};}
   }catch(e){
@@ -28,7 +28,7 @@ async function runRecommend(){
       if(lastSnap){ lastSnap.recommend=names; lastSnap.recommend_ok=true; lastSnap.recommend_copy=j.copy||''; lastSnap.recommend_next=j.next_step||''; lastSnap.recommend_top=j.top||''; }
       paintReco(j.copy||'PASS recommend','ok');
     }else{
-      const nxt=(j && j.next_step)||'Launch env or ./pfy up';
+      const nxt=(j && j.next_step)||'Launch env or ./dolios up';
       let msg=(j && (j.copy||j.error))||'recommend';
       if(String(msg).indexOf(nxt)<0) msg=msg+' · next: '+nxt;
       if(lastSnap){ lastSnap.recommend=[]; lastSnap.recommend_ok=false; lastSnap.recommend_copy=msg; lastSnap.recommend_next=nxt; }
@@ -51,7 +51,7 @@ async function postTry(name){
         return {ok:false,error:String(e),copy:'FAIL try',live:'FAIL'};
       }
     }
-    if(noLiveApi()) return {ok:false,error:'FAIL',copy:'FAIL try',live:'FAIL',next_step:'Launch env or ./pfy up'};
+    if(noLiveApi()) return {ok:false,error:'FAIL',copy:'FAIL try',live:'FAIL',next_step:'Launch env or ./dolios up'};
     const r=await fetch(apiRoot()+'/models/try',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name||''})});
     try{return await r.json();}catch(e){return {ok:false,error:String(e),copy:'FAIL try',live:'FAIL'};}
   }catch(e){
@@ -70,7 +70,7 @@ async function runTry(){
       if(lastSnap && j.pinned) lastSnap.pinned_model=j.pinned;
       paintTry(j.copy||'PASS try','ok');
     }else{
-      const nxt=(j && j.next_step)||'Launch env or ./pfy up (engine pin) · Attach re-probe · TUI reload';
+      const nxt=(j && j.next_step)||'Launch env or ./dolios up (engine pin) · Attach re-probe · TUI reload';
       let msg=(j && (j.copy||j.error))||'try';
       if(String(msg).indexOf('engine pin')<0 && String(msg).indexOf(nxt)<0) msg=msg+' · next: '+nxt;
       paintTry(String(msg).indexOf('FAIL')===0?msg:('FAIL '+msg),'fail');
@@ -115,10 +115,10 @@ async function runPull(){
       const c=j.copy||'PASS pull';
       paintPull(c, c.indexOf('SKIP')===0?'muted':(c.indexOf('PASS')===0?'ok':''));
     }else{
-      // #173: FAIL + next (Launch env / ./pfy up) — no false success
-      const nxt=(j && j.next_step)||'Launch env or ./pfy up';
+      // #173: FAIL + next (Launch env / ./dolios up) — no false success
+      const nxt=(j && j.next_step)||'Launch env or ./dolios up';
       let msg=(j && (j.copy||j.error))||'pull';
-      if(String(msg).indexOf('Launch env')<0 && String(msg).indexOf('./pfy up')<0) msg=msg+' · next: '+nxt;
+      if(String(msg).indexOf('Launch env')<0 && String(msg).indexOf('./dolios up')<0) msg=msg+' · next: '+nxt;
       paintPull(String(msg).indexOf('FAIL')===0?msg:('FAIL '+msg),'fail');
     }
     await tick();
@@ -154,13 +154,13 @@ function paintLaunchWhat(j){
   const base=(j&&j.base_url)||'';
   el.textContent=what||(base?('engine '+base):'');
   el.dataset.base=base||'';
-  el.dataset.status='./pfy status';
+  el.dataset.status='./dolios status';
   const steps=(j&&j.next_steps)||[];
   steps.forEach(function(s){
     if(s&&s.id==='endpoint'&&s.value) el.dataset.base=s.value;
     if(s&&s.id==='status'&&s.value) el.dataset.status=s.value;
   });
-  window.__pfyLaunchNext=j||{};
+  window.__doliosLaunchNext=j||{};
 }
 function paintLaunchCopy(text, kind){
   const cls='attach-result'+(kind?(' '+kind):'');
@@ -171,7 +171,7 @@ function paintLaunchCopy(text, kind){
 }
 async function copyLaunchEndpoint(){
   // #175: FreeToken-first live base — not Launch env pin
-  const nxt='Launch env or ./pfy up';
+  const nxt='Launch env or ./dolios up';
   const s=lastSnap||{};
   const u=(s.usage&&typeof s.usage==='object'&&!Array.isArray(s.usage))?s.usage:{};
   let val='';
@@ -208,14 +208,14 @@ async function copyLaunchEndpoint(){
 }
 async function copyLaunchStatus(){
   const el=document.getElementById('launchwhat');
-  const j=window.__pfyLaunchNext||{};
-  let val='./pfy status';
+  const j=window.__doliosLaunchNext||{};
+  let val='./dolios status';
   if(j.next_steps){
     const s=(j.next_steps||[]).find(x=>x&&x.id==='status');
     if(s&&s.value) val=s.value;
   }else if(el&&el.dataset.status) val=el.dataset.status;
   const ok=await copyText(val);
-  paintLaunchCopy(ok?'PASS Copy ./pfy status':'FAIL clipboard — select status', ok?'ok':'fail');
+  paintLaunchCopy(ok?'PASS Copy ./dolios status':'FAIL clipboard — select status', ok?'ok':'fail');
 }
 async function runEnv(){
   const btn=document.getElementById('btnlaunch');
@@ -289,7 +289,7 @@ function paintHedge(s){
   set('hedge-engine', h.local_engine||'none');
   set('hedge-endpoint', h.local_base_url||'(none)');
   set('hedge-local-reason', h.routes&&h.routes.interactive? (h.routes.interactive.reason||'') : (h.reason||''));
-  set('hedge-local-meaning', h.local_meaning||(localReady?'A model is answering on this machine. Cheap work stays here.':'No local model is up. Click Launch env (or ./pfy up) before a local session.'));
+  set('hedge-local-meaning', h.local_meaning||(localReady?'A model is answering on this machine. Cheap work stays here.':'No local model is up. Click Launch env (or ./dolios up) before a local session.'));
   const loc=document.getElementById('hedge-local-live');
   if(loc){ loc.textContent=h.local_status||'missing'; loc.className='live '+cls((h.local_status||'missing').toLowerCase()); }
   const pl=document.getElementById('pane-local');
@@ -385,7 +385,7 @@ async function postWizard(step, value){
         return {ok:false,error:String(e),copy:'FAIL wizard',live:'FAIL'};
       }
     }
-    if(noLiveApi()) return {ok:false,error:'FAIL',copy:'FAIL wizard',live:'FAIL',next_step:'Launch env or ./pfy up'};
+    if(noLiveApi()) return {ok:false,error:'FAIL',copy:'FAIL wizard',live:'FAIL',next_step:'Launch env or ./dolios up'};
     const r=await fetch(apiRoot()+'/wizard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step,value:value||''})});
     try{return await r.json();}catch(e){return {ok:false,error:String(e),copy:'FAIL wizard',live:'FAIL'};}
   }catch(e){
@@ -431,7 +431,7 @@ async function runWizard(step, value){
         paintWizard(lastSnap);
       }
     }else{
-      const nxt=(j && j.next_step)||'Launch env or ./pfy up';
+      const nxt=(j && j.next_step)||'Launch env or ./dolios up';
       let msg=(j && (j.copy||j.error))||step;
       if(String(msg).indexOf(nxt)<0) msg=msg+' · next: '+nxt;
       const skip=String((j&&j.live)||msg).indexOf('SKIP')>=0;

@@ -126,7 +126,7 @@ Cards: 178. I2+: 24.
 | DSPy | I1 | catalog_default |
 | Elephant-Goldfish Model | I1 | staged_eval |
 | Emdash | I0 | awareness |
-| eval-harness (pfy) | I1 | catalog_default |
+| eval-harness (dolios) | I1 | catalog_default |
 | Evener | I0 | awareness |
 | Exo (exoharness) | I1 | pattern_extract_self_mod |
 | Festival | I1 | staged_evaluation |

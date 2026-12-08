@@ -154,7 +154,7 @@
         "tests/test_agentdescent_trial_harness.py",
         "tests/test_atg_compile_bench.py",
         "tests/test_attach.py",
-        "tests/test_bare_pfy_no_daemon.py"
+        "tests/test_bare_dolios_no_daemon.py"
       ],
       "cold_20s": null,
       "warm_20s": null,
@@ -206,7 +206,7 @@
         "tests/test_agentdescent_trial_harness.py",
         "tests/test_atg_compile_bench.py",
         "tests/test_attach.py",
-        "tests/test_bare_pfy_no_daemon.py"
+        "tests/test_bare_dolios_no_daemon.py"
       ],
       "cold_20s": null,
       "warm_20s": null,
@@ -261,7 +261,7 @@
         "tests/test_agentdescent_trial_harness.py",
         "tests/test_atg_compile_bench.py",
         "tests/test_attach.py",
-        "tests/test_bare_pfy_no_daemon.py",
+        "tests/test_bare_dolios_no_daemon.py",
         "tests/test_bot_interface.py"
       ],
       "cold_20s": null,
@@ -430,7 +430,7 @@
         "tests/test_agentdescent_trial_harness.py",
         "tests/test_atg_compile_bench.py",
         "tests/test_attach.py",
-        "tests/test_bare_pfy_no_daemon.py"
+        "tests/test_bare_dolios_no_daemon.py"
       ],
       "cold_20s": null,
       "warm_20s": null,
@@ -507,9 +507,9 @@
       "rust caller `args()`  python def in tests/test_harness2_local_sandbox.py (at gui/operator/src-tauri/src/main.rs:34)",
       "rust caller `run()`  python def in eval/local-build/fixtures/t03-rename-symbol/src/c.py (at gui/operator/src-tauri/src/main.rs:92)",
       "python caller `cls()`  javascript def in gui/operator/frontend/app-core-0.js (at harness/write-guard-mcp/src/write_guard/policy.py:30)",
-      "javascript caller `toggle()`  python def in pfylib/loop_paint.py (at gui/operator/frontend/app-core-2.js:278)",
+      "javascript caller `toggle()`  python def in dolioslib/loop_paint.py (at gui/operator/frontend/app-core-2.js:278)",
       "javascript caller `select()`  python def in examples/eval-harness/select_ollama_models.py (at gui/operator/frontend/app-core-0.js:304)",
-      "javascript caller `remove()`  python def in pfylib/adapters/base.py (at gui/operator/frontend/app-core-0.js:306)",
+      "javascript caller `remove()`  python def in dolioslib/adapters/base.py (at gui/operator/frontend/app-core-0.js:306)",
       "rust caller `build()`  python def in examples/hermes-bakeoff/make_tasks.py (at gui/operator/src-tauri/build.rs:2)",
       "python caller `cleanup()`  bash def in examples/voice-stt-edge/smoke-remote.sh (at tests/test_smoke_128_bad_timeout.py:32)"
     ],

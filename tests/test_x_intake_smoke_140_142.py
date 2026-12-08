@@ -12,7 +12,7 @@ so the stub is a fake venv: bin/python puts a fake `tracekit` package (policy, a
 witness file) first on sys.path and execs this interpreter, and bin/tracekit is a fake `verify`. Parent HOME is a temp
 dir this test owns; children get another temp HOME, so a planted real-HOME write uses the parent HOME's absolute path.
 bwrap is found on the smoke process PATH, so tests that need a plant to land set PATH to an empty dir (children use a
-fixed system PATH). Receipts go to a temp $PFY_SMOKE_RECEIPT_DIR.
+fixed system PATH). Receipts go to a temp $DOLIOS_SMOKE_RECEIPT_DIR.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "examples/x-intake-local/smoke_140_142.py"
-_RECEIPTS = tempfile.TemporaryDirectory(prefix="pfy-xintake-140-receipts-")
+_RECEIPTS = tempfile.TemporaryDirectory(prefix="dolios-xintake-140-receipts-")
 RECEIPT_DIR = Path(_RECEIPTS.name)
 
 
@@ -432,7 +432,7 @@ sys.exit(1 if bad else 0)
 
 class Base(unittest.TestCase):
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-xintake-140-test-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-xintake-140-test-")
         self.base = Path(self._td.name)
         self.home = self.base / "realhome"
         self.home.mkdir()
@@ -448,10 +448,10 @@ class Base(unittest.TestCase):
     def env(self, *, no_bwrap: bool = False, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
         for key in list(env):
-            if key.startswith(("CHIASMUS_", "TRACEKIT_", "CHARLOTTE_")) or key == "PFY_XINTAKE_TIMEOUT":
+            if key.startswith(("CHIASMUS_", "TRACEKIT_", "CHARLOTTE_")) or key == "DOLIOS_XINTAKE_TIMEOUT":
                 env.pop(key, None)
-        env["HOME"] = str(self.home)  # so $PFY_TMP lookups find nothing
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
+        env["HOME"] = str(self.home)  # so $DOLIOS_TMP lookups find nothing
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
         env["PATH"] = str(self.nobwrap) if no_bwrap else env.get("PATH", "/usr/bin:/bin")
         env.update(extra)
         return env
@@ -496,7 +496,7 @@ class ChiasmusTests(Base):
     def go(self, *, no_bwrap: bool = False, timeout: str = "", version: str = "0.1.40", **knobs) -> tuple[int, dict]:
         extra = self.stub(version, **knobs)
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry("chiasmus", self.env(no_bwrap=no_bwrap, **extra))
 
     def test_missing_package_exits_2(self) -> None:
@@ -624,7 +624,7 @@ class ChiasmusTests(Base):
             with self.subTest(timeout=bad):
                 code, r = self.go(timeout=bad)
                 self.assertEqual(code, 2, r)
-                self.assertIn("PFY_XINTAKE_TIMEOUT", r["reason"])
+                self.assertIn("DOLIOS_XINTAKE_TIMEOUT", r["reason"])
                 self.assertNotIn("checks", r)
 
     def test_early_exit_2_with_real_home_change_fails(self) -> None:
@@ -661,7 +661,7 @@ class TracekitTests(Base):
     def go(self, *, no_bwrap: bool = False, timeout: str = "", **knobs) -> tuple[int, dict]:
         extra = self.stub(**knobs)
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry("tracekit", self.env(no_bwrap=no_bwrap, **extra))
 
     def test_missing_venv_exits_2(self) -> None:
@@ -780,7 +780,7 @@ class CharlotteTests(Base):
     def go(self, *, no_bwrap: bool = False, timeout: str = "", version: str = "0.8.0", **knobs) -> tuple[int, dict]:
         extra = self.stub(version, **knobs)
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry("charlotte", self.env(no_bwrap=no_bwrap, **extra))
 
     def test_missing_package_exits_2(self) -> None:

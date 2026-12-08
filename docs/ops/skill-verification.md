@@ -61,7 +61,7 @@ ls ~/.grok/skills/hermes-feedback/SKILL.md
 
 ```bash
 make cage-grok-skills-install
-# or: docker exec … install.sh --skills-only under /workspace/pfy-mentat
+# or: docker exec … install.sh --skills-only under /workspace/dolios
 ```
 
 Project mirror: `make cage-workspace-sync` copies `bootstrap/grok-cli/skills/*` → `.grok/skills/` for cwd discovery.

@@ -24,40 +24,40 @@ python3 examples/x-intake-local/smoke_109_111.py --entry runx         # runx 0.9
 ```
 
 Prereqs are looked up via `$SANDLOCK_BIN` / `$FOREMERGE_BIN` / `$SPONSIO_PY` / `$OPEN_STEPS_DIR` / `$HARNESS_BIN`,
-then `$PFY_TMP/{sandlock,foremerge,sponsio/.venv,open-steps,repository-harness}/`, then PATH where
+then `$DOLIOS_TMP/{sandlock,foremerge,sponsio/.venv,open-steps,repository-harness}/`, then PATH where
 it applies. Sponsio, opensteps, and repoharness tool subprocesses point HOME at a fresh temp dir (git keeps the
-parent env) so they never touch real harness state. `PFY_XINTAKE_TIMEOUT` (float seconds, > 0) overrides those
+parent env) so they never touch real harness state. `DOLIOS_XINTAKE_TIMEOUT` (float seconds, > 0) overrides those
 timeouts; empty or invalid keeps 60s for opensteps hooks and 120s for sponsio and repoharness.
 
 Entries 103-105 (`smoke_103_105.py`) look up `$BUGPATROL_BIN` + `$BUGPATROL_NODE` / `$GRAPHJIN_BIN` (pin override
-`$GRAPHJIN_SHA256`) / `$ANTISLOP_DIR`, then `$PFY_TMP/{bugpatrol/node_modules/.bin/bugpatrol,
+`$GRAPHJIN_SHA256`) / `$ANTISLOP_DIR`, then `$DOLIOS_TMP/{bugpatrol/node_modules/.bin/bugpatrol,
 bugpatrol/node/bin/node,graphjin/graphjin,anti-slop}`, then PATH where it applies. Tool subprocesses get a fresh temp
 HOME. The bugpatrol smoke strips paid provider keys from the env and serves its own stdlib fake model on 127.0.0.1,
-so it never calls a real model; the graphjin smoke only binds 127.0.0.1 on a free port. `PFY_XINTAKE_TIMEOUT`
+so it never calls a real model; the graphjin smoke only binds 127.0.0.1 on a free port. `DOLIOS_XINTAKE_TIMEOUT`
 overrides 120s for bugpatrol explore and 60s for graphjin startup.
 
 Entries 106-108 (`smoke_106_108.py`) look up `$RULORA_DIR` + `$RULORA_NODE` / `$HAR_BIN` + `$HAR_NODE` / `$CM_BIN`
-(pin override `$CM_SHA256`), then `$PFY_TMP/{rulora,rulora/node/bin/node,har/node_modules/.bin/har,
+(pin override `$CM_SHA256`), then `$DOLIOS_TMP/{rulora,rulora/node/bin/node,har/node_modules/.bin/har,
 har/node/bin/node,cass-memory/cm}`, then PATH where it applies. Tool subprocesses get a fresh temp HOME and an env
 with paid provider keys (plus AWS credentials, `OLLAMA_BASE_URL`, `HAR_PORTAL_TOKEN`, `CASS_PATH`) stripped; none of
 the three calls a model. The har smoke runs `har telemetry off` before anything else and FAILs if agent hook files
 (`~/.cursor/hooks.json`, `~/.claude/settings.json`, `~/.codex/hooks.json`) appear in its temp HOME; its session
-worktree lives under that temp HOME too. `PFY_XINTAKE_TIMEOUT` overrides the 120s per-command timeout.
+worktree lives under that temp HOME too. `DOLIOS_XINTAKE_TIMEOUT` overrides the 120s per-command timeout.
 
 Entries 109-111 (`smoke_109_111.py`) look up `$SMOLVM_BIN` (pin override `$SMOLVM_SHA256`) / `$BRIGADE_BIN`
 (version override `$BRIGADE_VERSION`) / `$RUNX_BIN` (pin override `$RUNX_SHA256`) + `$RUNX_SRC` + `$RUNX_NODE`, then
-`$PFY_TMP/{smolvm/smolvm,brigade/.venv/bin/brigade,runx/runx,runx/src,runx/node/bin/node}`, then PATH
+`$DOLIOS_TMP/{smolvm/smolvm,brigade/.venv/bin/brigade,runx/runx,runx/src,runx/node/bin/node}`, then PATH
 where it applies. Tool subprocesses get a fresh temp HOME and an env with paid provider keys, `XDG_*` and inherited
 `SMOLVM_*`/`BRIGADE_*`/`RUNX_*` stripped; none of the three calls a model. When `bwrap` works, the brigade and runx
 commands run with a read-only root, only the temp HOME and scratch dir writable, and no network; otherwise the smoke
 checks the tools' real-HOME state dirs did not change (receipt field `containment`). The smolvm smoke exits 2 without
 read/write `/dev/kvm`, pulls `alpine` from Docker Hub on the host (`$SMOLVM_IMAGE` overrides), and adds
-checkpoint/rewind only with `SMOLVM_CHECKPOINT=1`. `PFY_XINTAKE_TIMEOUT` overrides the 120s per-command timeout (300s
+checkpoint/rewind only with `SMOLVM_CHECKPOINT=1`. `DOLIOS_XINTAKE_TIMEOUT` overrides the 120s per-command timeout (300s
 for smolvm machine commands).
 
 Entries 112-114 (`smoke_112_114.py`) look up `$OVERTIME_DIR` + `$OVERTIME_NODE` (version override `$OVERTIME_VERSION`) /
 `$FEST_BIN` with `camp` beside it (pin overrides `$FEST_SHA256`, `$CAMP_SHA256`) / `$SLOPTRIM_DIR` (commit override
-`$SLOPTRIM_COMMIT`), then `$PFY_TMP/{overtime,overtime/node/bin/node,festival/fest,sloptrim}`, then PATH
+`$SLOPTRIM_COMMIT`), then `$DOLIOS_TMP/{overtime,overtime/node/bin/node,festival/fest,sloptrim}`, then PATH
 where it applies. Every child, including the bwrap probe, `node --version`, sloptrim's `git rev-parse`, tool commands,
 and overtime `daemon stop`, goes through `run_isolated` in `smoke.py`. That helper gives a fresh temp HOME and an env
 limited to `PATH`, `HOME`, `TERM`, `LANG`, and `NO_COLOR`, plus the git identity variables Festival sets
@@ -66,7 +66,7 @@ Festival and Sloptrim pass `bwrap_writable`, so they run under `bwrap` with a re
 `--unshare-pid` when that probe works. Overtime starts a detached daemon, so it passes no bwrap prefix. `daemon stop`
 runs in a finally, and the smoke FAILs if a daemon is left or the real `~/overtime` changes, including when a command
 times out. A timeout SIGKILLs the command's process group, so a forked grandchild dies too. Overtime needs Node >= 22.19
-(exit 2 otherwise). `PFY_XINTAKE_TIMEOUT` overrides the 120s per-command timeout and, when it is smaller than 10s, the
+(exit 2 otherwise). `DOLIOS_XINTAKE_TIMEOUT` overrides the 120s per-command timeout and, when it is smaller than 10s, the
 `node --version` probe.
 
 A recorded timeout reason is only `timeout_reason(step, seconds)` from `smoke.py`, the text `{step} timeout after {seconds}s` (for example `sponsio probe timeout after 0.2s`, `overtime timeout after 0.4s`, `openqodex timeout after 1s`). The overtime daemon-stop step uses the same helper (`overtime daemon stop timeout after 0.4s` when that step's limit is 0.4s). Smokes do not write a second timeout sentence.
@@ -88,11 +88,11 @@ python3 examples/x-intake-local/smoke_115_116.py --entry openqodex   # Node >= 2
 python3 examples/x-intake-local/smoke_115_116.py --entry assay       # assay-ui pinned 0.3.0, local Chromium
 ```
 
-OpenQodex looks up `$OPENQODEX_DIR` and `$OPENQODEX_NODE`, then `$PFY_TMP/openqodex`. Its HOME is
-`$OPENQODEX_HOME` or `tmp/openqodex/home`, and that path must resolve under `$PFY_TMP` or the
+OpenQodex looks up `$OPENQODEX_DIR` and `$OPENQODEX_NODE`, then `$DOLIOS_TMP/openqodex`. Its HOME is
+`$OPENQODEX_HOME` or `tmp/openqodex/home`, and that path must resolve under `$DOLIOS_TMP` or the
 system temp directory. Assay looks up `$ASSAY_BIN`, then `tmp/assay/venv/bin/assay`, and Chromium from
 `$PLAYWRIGHT_BROWSERS_PATH` or `tmp/assay/ms-playwright`. Version probes use the same helper as the tool commands.
-`PFY_XINTAKE_TIMEOUT` overrides the 600s per-command timeout.
+`DOLIOS_XINTAKE_TIMEOUT` overrides the 600s per-command timeout.
 
 Entries 117-118 (`smoke_117_118.py`):
 
@@ -101,7 +101,7 @@ python3 examples/x-intake-local/smoke_117_118.py --entry kander   # binary pinne
 python3 examples/x-intake-local/smoke_117_118.py --entry moira    # needs docker compose and a digest-pinned image
 ```
 
-Kander looks up `$KANDER_BIN`, then `$PFY_TMP/kander/kander`, then PATH (overrides `$KANDER_VERSION`,
+Kander looks up `$KANDER_BIN`, then `$DOLIOS_TMP/kander/kander`, then PATH (overrides `$KANDER_VERSION`,
 `$KANDER_SHA256`). Moira looks up `$MOIRA_DIR` or `tmp/moira` (upstream compose file, Traefik config and an
 operator-made `.env`) and `$DOCKER_BIN`, `tmp/docker/docker` or PATH, and refuses an image that is not pinned by
 digest. Every child goes through `run_isolated`; Kander runs under bwrap when it works, Moira's compose calls do not
@@ -109,7 +109,7 @@ digest. Every child goes through `run_isolated`; Kander runs under bwrap when it
 (upstream ships `traefik:v2.11.58`), or read `${TRAEFIK_IMAGE}` with a digest-pinned `$TRAEFIK_IMAGE`. The clean env
 drops `DOCKER_HOST` and the temp HOME hides `~/.docker` contexts, so compose talks to `/var/run/docker.sock` only; on
 nimo with a non-default socket (e.g. rootless Docker) set `MOIRA_DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock`.
-`compose down -v` always runs, so named volumes do not survive. `PFY_XINTAKE_TIMEOUT` overrides the 600s per-command timeout.
+`compose down -v` always runs, so named volumes do not survive. `DOLIOS_XINTAKE_TIMEOUT` overrides the 600s per-command timeout.
 
 Entries 119-121 (`smoke_119_121.py`):
 
@@ -126,7 +126,7 @@ bwrap with no network when it works, with `--store` and the fixture repo inside 
 `$KENFOLD_DIR` or `tmp/kenfold` (a git checkout at the pinned tag) and `$DOCKER_BIN`, `tmp/docker/docker` or PATH;
 its compose calls skip bwrap (they need the docker socket), bring up only postgres and kenfold with the update
 check off, and always end with `compose down -v`. It exits 2 if `127.0.0.1:7077` is already in use. For a
-non-default socket set `KENFOLD_DOCKER_HOST`. `PFY_XINTAKE_TIMEOUT` overrides the 600s per-command timeout.
+non-default socket set `KENFOLD_DOCKER_HOST`. `DOLIOS_XINTAKE_TIMEOUT` overrides the 600s per-command timeout.
 
 Entries 122-124 (`smoke_122_124.py`):
 
@@ -142,7 +142,7 @@ version with the python next to it; it never runs `install`, so no host hook or 
 stay in the temp dir. Both run under bwrap with no network when it works and FAIL if their temp HOME is written.
 HarnessRouter looks up `$DOCKER_BIN`, `tmp/docker/docker` or PATH; its docker calls skip bwrap (they need the docker
 socket), bind only `127.0.0.1:$HR_SMOKE_PORT` (default 3917), add no provider key, and always remove the container
-and its volume. For a non-default socket set `HR_DOCKER_HOST`. `PFY_XINTAKE_TIMEOUT` overrides the 600s per-command
+and its volume. For a non-default socket set `HR_DOCKER_HOST`. `DOLIOS_XINTAKE_TIMEOUT` overrides the 600s per-command
 timeout.
 
 Entries 128-130 (`smoke_128_130.py`; 130 hal0 is catalog-only, no smoke):
@@ -176,7 +176,7 @@ proxy or server and its clients share the child's loopback (bwrap gives it no ou
 `setup`, `install` or hook registration is used. All three FAIL if their temp HOME is written and fingerprint the
 real-HOME dirs the tool could write (`~/.jah`; `~/.local/share/ai-memory`, `~/.config/ai-memory`;
 `~/.local/state/headson`) before the run and again in a finally, as for 128-130.
-OpenLore gets `TMPDIR` inside the temp dir and `OPENLORE_NO_UPDATE_NOTIFIER=1`. `PFY_XINTAKE_TIMEOUT` overrides the
+OpenLore gets `TMPDIR` inside the temp dir and `OPENLORE_NO_UPDATE_NOTIFIER=1`. `DOLIOS_XINTAKE_TIMEOUT` overrides the
 600s per-command timeout.
 
 Entries 135-136 (no smoke script; 134 is the Hermes entry, `sources/entries/134-hermes-agent.md`):
@@ -230,7 +230,7 @@ runs `tracekit verify` on the export and on tampered copies it makes itself. No 
 the real-HOME paths the tool could write (`~/.chiasmus`, `~/.cache/chiasmus`; `~/.tracekit-client`, `~/.tracekit-signer`,
 `~/.local/share/tracekit`; `~/.cache/puppeteer`) before the run and again in a finally, as for 128-130. An explicit
 `$CHIASMUS_NODE`, `$CHARLOTTE_NODE` or `$CHARLOTTE_CHROME` that is not an executable file exits 2 instead of falling
-back. `PFY_XINTAKE_TIMEOUT` overrides the 600s per-command timeout; a value that is not a number > 0 exits 2.
+back. `DOLIOS_XINTAKE_TIMEOUT` overrides the 600s per-command timeout; a value that is not a number > 0 exits 2.
 
 Entries 143-145 (`smoke_143_145.py`):
 
@@ -252,7 +252,7 @@ version, sets `MUXIN_HOME`, `XDG_STATE_HOME` and `XDG_CONFIG_HOME` to temp dirs 
 `LD_LIBRARY_PATH` when set; a `--version` that can't run exits 2) and drives `muxin mcp --demo` over stdio with the stdlib driver from 140-142; only demo data
 is used. No skill install, build, installer, real host, account or model call. All three fingerprint the real-HOME
 paths the tool could write (`~/.taste-skill`; `~/.config/graft`, `~/.cache/graft`; `~/.config/muxin`,
-`~/.local/state/gh`) before the run and again in a finally, as for 128-130. Bad overrides and `PFY_XINTAKE_TIMEOUT`
+`~/.local/state/gh`) before the run and again in a finally, as for 128-130. Bad overrides and `DOLIOS_XINTAKE_TIMEOUT`
 behave as for 140-142.
 
 Entries 146-147 (`smoke_146_147.py`):
@@ -269,7 +269,7 @@ installer only into a throwaway temp HOME (it would otherwise write `~/.local`, 
 `~/.agents/skills` and `~/.claude/skills`) and checks the daemon, the 127.0.0.1 gateway (503/401 with nothing configured)
 and the routing/decision commands. Both fingerprint the real-HOME paths the tool could write (`~/.skill-up`,
 `~/.config/skill-up`; the eight HiRoute install paths) before the run and again in a finally. `HIROUTE_TERM_WAIT`
-(default 45 s) bounds the wait after SIGTERM. `PFY_XINTAKE_TIMEOUT` and bad overrides behave as for 140-142.
+(default 45 s) bounds the wait after SIGTERM. `DOLIOS_XINTAKE_TIMEOUT` and bad overrides behave as for 140-142.
 
 Not wired into CI or Make.
 
@@ -289,118 +289,118 @@ python3 examples/x-intake-local/smoke_163.py   # magpie: pinned CLI release meta
 python3 examples/x-intake-local/smoke_164.py   # Reasonix: pinned CLI tar metadata, then exit 2 (not run)
 ```
 
-SysKnife reads `$SYSKNIFE_BIN`, else `tmp/sysknife/sysknife`, else PATH. With no binary it builds only when `$CARGO_BIN` or `cargo` exists and `$SYSKNIFE_DIR` (else `tmp/sysknife`) is the pinned commit. The build's `CARGO_HOME` and target dir stay under this worktree's `tmp/`. `--dry-run` is the planner preview (`check disk usage`); the smoke never passes `--yes` or `--dangerously-skip-approval`. No bubblewrap means no dry-run (the planner would not be network-isolated). Emdash reads the pinned GitHub release JSON through `$EMDASH_FETCH_BIN` or a stdlib fetch. It does not download the AppImage. Skills Manager reads `$SKILLS_MANAGER_BIN` or installs `skills-manager-cli` at the pinned version with `npm` into a scratch prefix under `tmp/`, with `HOME` and the npm cache in that same tree. `list` may refuse with no skill home; the smoke does not bootstrap. `PFY_XINTAKE_TIMEOUT` overrides the per-command limit. A bad value exits 2.
+SysKnife reads `$SYSKNIFE_BIN`, else `tmp/sysknife/sysknife`, else PATH. With no binary it builds only when `$CARGO_BIN` or `cargo` exists and `$SYSKNIFE_DIR` (else `tmp/sysknife`) is the pinned commit. The build's `CARGO_HOME` and target dir stay under this worktree's `tmp/`. `--dry-run` is the planner preview (`check disk usage`); the smoke never passes `--yes` or `--dangerously-skip-approval`. No bubblewrap means no dry-run (the planner would not be network-isolated). Emdash reads the pinned GitHub release JSON through `$EMDASH_FETCH_BIN` or a stdlib fetch. It does not download the AppImage. Skills Manager reads `$SKILLS_MANAGER_BIN` or installs `skills-manager-cli` at the pinned version with `npm` into a scratch prefix under `tmp/`, with `HOME` and the npm cache in that same tree. `list` may refuse with no skill home; the smoke does not bootstrap. `DOLIOS_XINTAKE_TIMEOUT` overrides the per-command limit. A bad value exits 2.
 
 agentplay (160) installs pinned `agentplay==0.2.6` into a venv under this worktree's `tmp/xintake-160/`. Every child gets `AGENTPLAY_NO_NETWORK=1`, `DO_NOT_TRACK=1`, and a temp `HOME`. It runs `--help` and `--version`, then `import` of one synthetic `agentplay/v1` map and `list`. It never runs `view` (that opens a browser). It does not read `~/.grok`. Pip or network missing exits 2. agentgg (161) installs pinned `agentgg@0.1.29` with `HOME` and the npm cache under `tmp/xintake-161/`, then runs `--help` and `--version`. A scan runs only when Ollama is already answering on `127.0.0.1:11434` with a local model already installed. The smoke picks the smallest of those and skips `:cloud` and `remote_host` models. It does not pull one. If only an OpenAI-compatible server on `127.0.0.1:8080` answers, the smoke exits 2 and does not invent an API key. The scan is time-boxed, uses one local agent file, and does not pass `--live-validate`, a key, or the hosted app. No local endpoint exits 2 after help and version.
 
-Entries 162-164 (`smoke_162.py`, `smoke_163.py`, `smoke_164.py`) are release-metadata receipts in the Emdash (158) shape. Each reads the pinned GitHub release JSON through `$STRATA_FETCH_BIN` / `$MAGPIE_FETCH_BIN` / `$REASONIX_FETCH_BIN` or a stdlib fetch, checks name/size/digest/(commit when present), and exits 2 without downloading or running the asset. `PFY_XINTAKE_TIMEOUT` overrides the metadata timeout. A bad value exits 2.
+Entries 162-164 (`smoke_162.py`, `smoke_163.py`, `smoke_164.py`) are release-metadata receipts in the Emdash (158) shape. Each reads the pinned GitHub release JSON through `$STRATA_FETCH_BIN` / `$MAGPIE_FETCH_BIN` / `$REASONIX_FETCH_BIN` or a stdlib fetch, checks name/size/digest/(commit when present), and exits 2 without downloading or running the asset. `DOLIOS_XINTAKE_TIMEOUT` overrides the metadata timeout. A bad value exits 2.
 
 Entries 165-167 (`smoke_165.py`, `smoke_166.py`, `smoke_167.py`) are commit-metadata receipts. Each reads the pinned
 GitHub commit JSON through `$EGM_FETCH_BIN` / `$ODAI_FETCH_BIN` / `$TEAQL_FETCH_BIN` or a stdlib fetch, checks the SHA,
-and exits 2 without cloning or installing plugins/skills into agent homes. `PFY_XINTAKE_TIMEOUT` overrides the metadata
+and exits 2 without cloning or installing plugins/skills into agent homes. `DOLIOS_XINTAKE_TIMEOUT` overrides the metadata
 timeout. A bad value exits 2.
 
 Entries 168-170 (`smoke_168.py`, `smoke_169.py`, `smoke_170.py`) are commit-metadata receipts for cedr, IM.codes and
 Pi-Harness. Each reads the pinned GitHub commit JSON through `$CEDR_FETCH_BIN` / `$IMCODES_FETCH_BIN` / `$PIHARNESS_FETCH_BIN`
-or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 171-173 (`smoke_171.py`, `smoke_172.py`, `smoke_173.py`) are commit-metadata receipts for LocalHarness, Cartographer and
 agent-manager. Each reads the pinned GitHub commit JSON through `$LOCALHARNESS_FETCH_BIN` / `$CARTOGRAPHER_FETCH_BIN` /
-`$AGENTMANAGER_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$AGENTMANAGER_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 174-176 (`smoke_174.py`, `smoke_175.py`, `smoke_176.py`) are commit-metadata receipts for jcode, Neuronto ARD and
 Bricks. Each reads the pinned GitHub commit JSON through `$JCODE_FETCH_BIN` / `$NEURONTO_FETCH_BIN` /
-`$BRICKS_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$BRICKS_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 177-179 (`smoke_177.py`, `smoke_178.py`, `smoke_179.py`) are commit-metadata receipts for renderlint, StarSling Skills and
 Agent Autoloop. Each reads the pinned GitHub commit JSON through `$RENDERLINT_FETCH_BIN` / `$STARSLING_FETCH_BIN` /
-`$AUTOLOOP_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$AUTOLOOP_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 182-184 (`smoke_182.py`, `smoke_183.py`, `smoke_184.py`) are commit-metadata receipts for RustXNG, Commit Check and
 brain.md. Each reads the pinned GitHub commit JSON through `$RUSTXNG_FETCH_BIN` / `$COMMITCHECK_FETCH_BIN` /
-`$BRAINMD_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$BRAINMD_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 185-187 (`smoke_185.py`, `smoke_186.py`, `smoke_187.py`) are commit-metadata receipts for QWED, Agent Cockpit and
 OpenKB. Each reads the pinned GitHub commit JSON through `$QWED_FETCH_BIN` / `$AGENTCOCKPIT_FETCH_BIN` /
-`$OPENKB_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$OPENKB_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 188-190 (`smoke_188.py`, `smoke_189.py`, `smoke_190.py`) are commit-metadata receipts for Argus, AgentLint and
 Learn Harness Engineering. Each reads the pinned GitHub commit JSON through `$ARGUS_FETCH_BIN` / `$AGENTLINT_FETCH_BIN` /
-`$HARNESSENG_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$HARNESSENG_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 191-193 (`smoke_191.py`, `smoke_192.py`, `smoke_193.py`) are commit-metadata receipts for AI Session Search,
 book-to-skill and Evener. Each reads the pinned GitHub commit JSON through `$AISE_FETCH_BIN` / `$BOOKTOSKILL_FETCH_BIN` /
-`$EVENER_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$EVENER_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 194-196 (`smoke_194.py`, `smoke_195.py`, `smoke_196.py`) are commit-metadata receipts for multi-agents,
 Mycelium and GOAT. Each reads the pinned GitHub commit JSON through `$MULTIAGENTS_FETCH_BIN` / `$MYCELIUM_FETCH_BIN` /
-`$GOAT_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$GOAT_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 197-199 (`smoke_197.py`, `smoke_198.py`, `smoke_199.py`) are commit-metadata receipts for decision-cascade,
 Miniforge and Speedrun. Each reads the pinned GitHub commit JSON through `$DECISION_CASCADE_FETCH_BIN` / `$MINIFORGE_FETCH_BIN` /
-`$SPEEDRUN_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$SPEEDRUN_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 200-202 (`smoke_200.py`, `smoke_201.py`, `smoke_202.py`) are commit-metadata receipts for Thermite,
 Agent of Empires and CompozyOS. Each reads the pinned GitHub commit JSON through `$THERMITE_FETCH_BIN` / `$AGENT_OF_EMPIRES_FETCH_BIN` /
-`$COMPOZY_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$COMPOZY_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 203-205 (`smoke_203.py`, `smoke_204.py`, `smoke_205.py`) are commit-metadata receipts for LoopForge,
 agent-custody and vibecosystem. Each reads the pinned GitHub commit JSON through `$LOOPFORGE_FETCH_BIN` / `$AGENT_CUSTODY_FETCH_BIN` /
-`$VIBECOSYSTEM_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+`$VIBECOSYSTEM_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 206-207 (`smoke_206.py`, `smoke_207.py`) are metadata receipts for the Qwen3.8-27B OpenCode LoRA adapter
 and llamafile. 206 reads the pinned Hugging Face revision through `$QWEN38_OPENCODE_FETCH_BIN` or a stdlib fetch of the
 models API; 207 reads the pinned GitHub commit through `$LLAMAFILE_FETCH_BIN` or a stdlib fetch. Each checks the SHA and
-exits 2 without downloading or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+exits 2 without downloading or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 208 (`smoke_208.py`) is a metadata receipt for Inkling 2 Mini. It reads the pinned Hugging Face revision of
 the ggml-org GGUF repo through `$INKLING2_MINI_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
-without downloading or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+without downloading or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 209 (`smoke_209.py`) is a metadata receipt for Ternary Bonsai 2.5 27B. It reads the pinned Hugging Face revision of
 the prism-ml GGUF repo through `$TERNARY_BONSAI25_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
-without downloading or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+without downloading or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 210 (`smoke_210.py`) is a metadata receipt for Council of High Intelligence. It reads the pinned GitHub commit of
 0xNyk/council-of-high-intelligence through `$COUNCIL_HI_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and
-exits 2 without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+exits 2 without cloning or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 211 (`smoke_211.py`) is a metadata receipt for the Deep Research skill. It reads the pinned GitHub commit of
 google-gemini/demolab through `$DEEP_RESEARCH_SKILL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
-without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+without cloning or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 212 (`smoke_212.py`) is a metadata receipt for the Qwen3.8-27B pi adapter. It reads the pinned Hugging Face revision of
 harness-hub/Qwen3.8-27B-pi-adapted through `$QWEN38_PI_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
-without downloading or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+without downloading or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 213 (`smoke_213.py`) is a metadata receipt for MegaMemory. It reads the pinned GitHub commit of 0xK3vin/MegaMemory
 through `$MEGAMEMORY_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
-anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 214 (`smoke_214.py`) is a metadata receipt for drawio-skill. It reads the pinned GitHub commit of
 Agents365-ai/drawio-skill through `$DRAWIO_SKILL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
-without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+without cloning or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 215 (`smoke_215.py`) is a metadata receipt for nano-onto. It reads the pinned GitHub commit of JayLZhou/nano-ontology
 through `$NANO_ONTO_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
-anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 216 (`smoke_216.py`) is a metadata receipt for Hyper-Extract. It reads the pinned GitHub commit of
 yifanfeng97/Hyper-Extract through `$HYPER_EXTRACT_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2
-without cloning or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+without cloning or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 217 (`smoke_217.py`) is a metadata receipt for Qwen4-35B-A3B. It reads the pinned Hugging Face revision of
 Qwen/Qwen4-35B-A3B through `$QWEN4_35B_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2 without
-downloading anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+downloading anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 218 (`smoke_218.py`) is a metadata receipt for Nightshift. It reads the pinned GitHub commit of orwa-mahmoud/nightshift
 through `$NIGHTSHIFT_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
-anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 219 (`smoke_219.py`) is a metadata receipt for OpenShell. It reads the pinned GitHub commit of ai-openshell/openshell
 (tag v0.1.11) through `$OPENSHELL_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning
-or installing anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entry 220 (`smoke_220.py`) is a metadata receipt for MiniCPM5-15B-A2.5B. It reads the pinned Hugging Face revision of
 openbmb/MiniCPM5-15B-A2.5B through `$MINICPM5_15B_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
-without downloading anything. `PFY_XINTAKE_TIMEOUT` overrides the timeout.
+without downloading anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.

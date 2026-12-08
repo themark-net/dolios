@@ -4,10 +4,10 @@ Slice 1 already landed on main: scripts/run_tests.py (parallel), scripts/test_se
 
 ## DoD
 1. **pregate concurrency**: make scripts/pregate.sh safe to run several at once on one host (unique run roots/scratch per run including pid, no shared mutable files, orphan check scoped per run, retention pruning that never deletes another live run). Remove the "one pregate per host" limitation from docs. Add a test that starts two pregate runs on two tiny refs concurrently (use `--only lint,gate-hash` or a cheap check list so it is fast) and both finish PASS without touching each other.
-2. **Model lock only for model jobs**: add `scripts/model_lock.sh <cmd...>` (flock on `${PFY_MODEL_LOCK:-$HOME/.cache/pfy/locks/local-model.lock}`) and use it only in jobs that load local models (Ollama, Strata, local-lab, nightly-models, benches, smoke-litellm-ollama etc; grep Makefile and workflows). Document in MODULAR-CI.md that landings never take this lock and never wait for Runner.Worker; the old $PFY_TMP/heavy-1030.lock convention is retired for light jobs.
+2. **Model lock only for model jobs**: add `scripts/model_lock.sh <cmd...>` (flock on `${DOLIOS_MODEL_LOCK:-$HOME/.cache/dolios/locks/local-model.lock}`) and use it only in jobs that load local models (Ollama, Strata, local-lab, nightly-models, benches, smoke-litellm-ollama etc; grep Makefile and workflows). Document in MODULAR-CI.md that landings never take this lock and never wait for Runner.Worker; the old $DOLIOS_TMP/heavy-1030.lock convention is retired for light jobs.
 3. **Landings off the single nimo runner**: in .github/workflows/eval-structural.yml, the `G0 (self-hosted nimo)` job runs only on push to main and schedule (not on workflow_dispatch or pull_request for branches); for branch landings the nimo evidence is pregate's cached pass (scripts/test_cache.py) and the GitHub-hosted ubuntu job is the CI gate. On push to main the nimo job must first `scripts/test_cache.py check` and skip the suite on a hit. Shard the ubuntu tests job with a matrix if the selected/full suite is still over ~5 minutes (e.g. 4 shards by module hash, via run_tests.py --shard i/n; add that option with a test). Keep every non-test check.
 4. **local-lab and model jobs never block landings**: local-lab.yml and nightly-models.yml: add concurrency groups so only one model-bound job runs at a time, cancel-in-progress false, timeout-minutes sane; move schedules to off-hours PT (document the UTC conversion; America/Los_Angeles is UTC-8 now) and wrap model steps in scripts/model_lock.sh. Since branch landings no longer use the nimo runner (item 3), local-lab cannot block them; say so in MODULAR-CI.md.
-5. **Persistent tool cache**: add `scripts/tool_cache.sh` documenting and checking `~/.cache/pfy/{bin,tools,uv-cache}` (SkillSpector v2.12.0 venv already lives at ~/.cache/pfy/tools/skillspector with ~/.cache/pfy/bin/skillspector). Make scripts/pfy_skill_scan.py (if on main) and `make skill-scan` also look in ~/.cache/pfy/bin when PFY_SKILLSPECTOR_BIN and PATH miss (keep PFY_SKILLSPECTOR_BIN precedence). Do the same lookup for codebase-memory-mcp where the repo resolves it. Add a pinned test container definition `ci/test-image/Containerfile` (python 3.12 slim + git + ripgrep + bubblewrap, no secrets) and `make test-image` / `make test-in-container` that build with rootless podman (available on nimo at /usr/bin/podman) and run scripts/run_tests.py inside with the repo mounted read-only and a tmp volume; this lets several lanes run tests in parallel isolated containers. Verify it builds and runs a selected subset on nimo; if rootless podman cannot run here, record the exact error in MODULAR-CI.md and leave the target documented, do not fake success.
+5. **Persistent tool cache**: add `scripts/tool_cache.sh` documenting and checking `~/.cache/dolios/{bin,tools,uv-cache}` (SkillSpector v2.12.0 venv already lives at ~/.cache/dolios/tools/skillspector with ~/.cache/dolios/bin/skillspector). Make scripts/dolios_skill_scan.py (if on main) and `make skill-scan` also look in ~/.cache/dolios/bin when DOLIOS_SKILLSPECTOR_BIN and PATH miss (keep DOLIOS_SKILLSPECTOR_BIN precedence). Do the same lookup for codebase-memory-mcp where the repo resolves it. Add a pinned test container definition `ci/test-image/Containerfile` (python 3.12 slim + git + ripgrep + bubblewrap, no secrets) and `make test-image` / `make test-in-container` that build with rootless podman (available on nimo at /usr/bin/podman) and run scripts/run_tests.py inside with the repo mounted read-only and a tmp volume; this lets several lanes run tests in parallel isolated containers. Verify it builds and runs a selected subset on nimo; if rootless podman cannot run here, record the exact error in MODULAR-CI.md and leave the target documented, do not fake success.
 6. Update docs/ops/MODULAR-CI.md (mark slices 3, 5, 6 done with what was verified), docs/ops/PREGATE.md, and a private ops note. Tests: behavior only, few. Self-review: no risky-path check weakened (trading/live money, release/deploy, secrets always full), nothing silently skipped. Clean git status.
 
 ## Exit tests from grill
@@ -16,9 +16,9 @@ Fixed by the coordinator before Build. Do not edit this section.
 
 ### Q1
 
-- Answer: Yes. PFY_TEST_CACHE_DIR isolates the cache. `record <key>` then `check <key>` exits 0 and, when GITHUB_OUTPUT is set, writes hit=true. `check` of an unknown key exits 0 and writes hit=false. A hit is the only suite dedup. Light pregates are not single-flighted. model_lock.sh is only the local-model wait.
+- Answer: Yes. DOLIOS_TEST_CACHE_DIR isolates the cache. `record <key>` then `check <key>` exits 0 and, when GITHUB_OUTPUT is set, writes hit=true. `check` of an unknown key exits 0 and writes hit=false. A hit is the only suite dedup. Light pregates are not single-flighted. model_lock.sh is only the local-model wait.
 - Behavior change: true
-- Assertion: With PFY_TEST_CACHE_DIR set, scripts/test_cache.py record <key> then check <key> exits 0 and writes hit=true to GITHUB_OUTPUT, and check of an unknown key exits 0 and writes hit=false.
+- Assertion: With DOLIOS_TEST_CACHE_DIR set, scripts/test_cache.py record <key> then check <key> exits 0 and writes hit=true to GITHUB_OUTPUT, and check of an unknown key exits 0 and writes hit=false.
 
 Test path: `tests/test_fastpipe_cache_dedup.py`
 
@@ -41,7 +41,7 @@ class TestCacheDedup(unittest.TestCase):
             out = Path(tmp) / "github_output.txt"
             out.write_text("")
             env = os.environ.copy()
-            env["PFY_TEST_CACHE_DIR"] = str(cache)
+            env["DOLIOS_TEST_CACHE_DIR"] = str(cache)
             env["GITHUB_OUTPUT"] = str(out)
             recorded = subprocess.run(
                 [sys.executable, str(SCRIPT), "record", "abc"],
@@ -75,9 +75,9 @@ if __name__ == "__main__":
 
 ### Q2
 
-- Answer: Yes. pregate and the GitHub-hosted ubuntu gate never call model_lock.sh, never use the pfy-local-model concurrency group, and never flock heavy-1030.lock or local-model.lock.
+- Answer: Yes. pregate and the GitHub-hosted ubuntu gate never call model_lock.sh, never use Dolios-local-model concurrency group, and never flock heavy-1030.lock or local-model.lock.
 - Behavior change: true
-- Assertion: scripts/pregate.sh and the ubuntu-latest job in .github/workflows/eval-structural.yml do not reference model_lock.sh, pfy-local-model, heavy-1030.lock, or local-model.lock.
+- Assertion: scripts/pregate.sh and the ubuntu-latest job in .github/workflows/eval-structural.yml do not reference model_lock.sh, dolios-local-model, heavy-1030.lock, or local-model.lock.
 
 Test path: `tests/test_fastpipe_modular_ci_rule.py`
 
@@ -118,13 +118,13 @@ def jobs(text):
 class TestModularCiRule(unittest.TestCase):
     def test_light_paths_do_not_take_the_model_lock(self):
         pregate = (ROOT / "scripts" / "pregate.sh").read_text()
-        for banned in ("model_lock.sh", "pfy-local-model", "heavy-1030.lock", "local-model.lock"):
+        for banned in ("model_lock.sh", "dolios-local-model", "heavy-1030.lock", "local-model.lock"):
             self.assertNotIn(banned, pregate)
         workflow = (ROOT / ".github" / "workflows" / "eval-structural.yml").read_text()
         ubuntu = [body for body in jobs(workflow).values() if "ubuntu-latest" in body]
         self.assertTrue(ubuntu)
         for body in ubuntu:
-            for banned in ("model_lock.sh", "pfy-local-model", "heavy-1030.lock", "local-model.lock"):
+            for banned in ("model_lock.sh", "dolios-local-model", "heavy-1030.lock", "local-model.lock"):
                 self.assertNotIn(banned, body)
 
 
@@ -136,7 +136,7 @@ if __name__ == "__main__":
 
 - Answer: Yes. Same commit twice is enough. A live root is one whose pid file names a process that is still alive. Prune deletes dead roots and nothing else.
 - Behavior change: true
-- Assertion: Two concurrent pregate.sh --only lint,gate-hash processes both exit 0, print distinct RUN_ROOT values under PFY_PREGATE_RUNS that contain their pids, remove a dead sibling root, and leave a sibling root with a live pid in place.
+- Assertion: Two concurrent pregate.sh --only lint,gate-hash processes both exit 0, print distinct RUN_ROOT values under DOLIOS_PREGATE_RUNS that contain their pids, remove a dead sibling root, and leave a sibling root with a live pid in place.
 
 Test path: `tests/test_fastpipe_pregate_concurrency.py`
 
@@ -165,7 +165,7 @@ class TestPregateConcurrency(unittest.TestCase):
             dead.mkdir()
             (dead / "pid").write_text("999999")
             env = os.environ.copy()
-            env["PFY_PREGATE_RUNS"] = str(runs)
+            env["DOLIOS_PREGATE_RUNS"] = str(runs)
             cmd = ["bash", str(PREGATE), "--only", "lint,gate-hash"]
             try:
                 first = subprocess.Popen(cmd, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -197,7 +197,7 @@ if __name__ == "__main__":
 
 - Answer: Yes. The wait is blocking, not flock -n, and a held lock delays the next command instead of failing it.
 - Behavior change: true
-- Assertion: scripts/model_lock.sh waits while the lock is held, returns the wrapped command status, honors PFY_MODEL_LOCK, and creates a missing lock parent directory.
+- Assertion: scripts/model_lock.sh waits while the lock is held, returns the wrapped command status, honors DOLIOS_MODEL_LOCK, and creates a missing lock parent directory.
 
 Test path: `tests/test_fastpipe_model_lock.py`
 
@@ -216,14 +216,14 @@ SCRIPT = ROOT / "scripts" / "model_lock.sh"
 class TestModelLock(unittest.TestCase):
     def test_blocks_propagates_status_and_creates_parent(self):
         text = SCRIPT.read_text()
-        self.assertIn("PFY_MODEL_LOCK", text)
-        self.assertIn(".cache/pfy/locks/local-model.lock", text)
+        self.assertIn("DOLIOS_MODEL_LOCK", text)
+        self.assertIn(".cache/dolios/locks/local-model.lock", text)
         self.assertNotIn("flock -n", text)
         self.assertNotIn("nonblock", text)
         with tempfile.TemporaryDirectory() as tmp:
             lock = str(Path(tmp) / "nested" / "local-model.lock")
             env = os.environ.copy()
-            env["PFY_MODEL_LOCK"] = lock
+            env["DOLIOS_MODEL_LOCK"] = lock
             holder = subprocess.Popen(["bash", str(SCRIPT), "sleep", "1"], env=env)
             time.sleep(0.2)
             started = time.monotonic()
@@ -296,7 +296,7 @@ if __name__ == "__main__":
 
 - Answer: Yes. Shared group serializes model jobs without canceling a running one. Stagger the two schedules by two hours. Document 10:00 UTC and 12:00 UTC as 02:00 and 04:00 PT while UTC-8.
 - Behavior change: true
-- Assertion: local-lab.yml contains cron 0 10 * * * and nightly-models.yml contains cron 0 12 * * *, and both contain concurrency group pfy-local-model, cancel-in-progress false, timeout-minutes 120, and scripts/model_lock.sh.
+- Assertion: local-lab.yml contains cron 0 10 * * * and nightly-models.yml contains cron 0 12 * * *, and both contain concurrency group dolios-local-model, cancel-in-progress false, timeout-minutes 120, and scripts/model_lock.sh.
 
 Test path: `tests/test_fastpipe_model_workflows.py`
 
@@ -316,7 +316,7 @@ class TestModelWorkflows(unittest.TestCase):
         self.assertRegex(local_lab, r"cron:\s*['\"]0 10 \* \* \*['\"]")
         self.assertRegex(nightly, r"cron:\s*['\"]0 12 \* \* \*['\"]")
         for text in (local_lab, nightly):
-            self.assertIn("pfy-local-model", text)
+            self.assertIn("dolios-local-model", text)
             self.assertIn("cancel-in-progress: false", text)
             self.assertRegex(text, r"timeout-minutes:\s*120\b")
             self.assertIn("scripts/model_lock.sh", text)
@@ -511,7 +511,7 @@ if __name__ == "__main__":
 
 - Answer: Yes. An empty explicit env var falls through. make skill-scan and any scripts that name those tools use that same order, with the explicit env var first.
 - Behavior change: true
-- Assertion: tool_cache.sh check fails when a cache dir is missing and passes without deleting a sentinel when all three exist; resolve returns PFY_SKILLSPECTOR_BIN or PFY_CODEBASE_MEMORY_BIN first, else PATH, else ~/.cache/pfy/bin.
+- Assertion: tool_cache.sh check fails when a cache dir is missing and passes without deleting a sentinel when all three exist; resolve returns DOLIOS_SKILLSPECTOR_BIN or DOLIOS_CODEBASE_MEMORY_BIN first, else PATH, else ~/.cache/dolios/bin.
 
 Test path: `tests/test_fastpipe_tool_cache.py`
 
@@ -537,8 +537,8 @@ class TestToolCache(unittest.TestCase):
     def test_check_and_resolve_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp) / "home"
-            base = home / ".cache" / "pfy"
-            env = {"HOME": str(home), "PATH": "/usr/bin:/bin", "PFY_SKILLSPECTOR_BIN": "", "PFY_CODEBASE_MEMORY_BIN": ""}
+            base = home / ".cache" / "dolios"
+            env = {"HOME": str(home), "PATH": "/usr/bin:/bin", "DOLIOS_SKILLSPECTOR_BIN": "", "DOLIOS_CODEBASE_MEMORY_BIN": ""}
             missing = subprocess.run(["bash", str(SCRIPT), "check"], env=env, text=True, capture_output=True)
             self.assertNotEqual(missing.returncode, 0)
             for name in ("bin", "tools", "uv-cache"):
@@ -564,7 +564,7 @@ class TestToolCache(unittest.TestCase):
             from_cache = subprocess.run(["bash", str(SCRIPT), "resolve", "skillspector"], env=bare, text=True, capture_output=True)
             self.assertEqual(from_cache.stdout.strip(), str(cache_skill))
             forced = bare.copy()
-            forced["PFY_SKILLSPECTOR_BIN"] = str(explicit_skill)
+            forced["DOLIOS_SKILLSPECTOR_BIN"] = str(explicit_skill)
             from_env = subprocess.run(["bash", str(SCRIPT), "resolve", "skillspector"], env=forced, text=True, capture_output=True)
             self.assertEqual(from_env.stdout.strip(), str(explicit_skill))
             cache_mem = base / "bin" / "codebase-memory-mcp"
@@ -574,7 +574,7 @@ class TestToolCache(unittest.TestCase):
             mem_cache = subprocess.run(["bash", str(SCRIPT), "resolve", "codebase-memory-mcp"], env=bare, text=True, capture_output=True)
             self.assertEqual(mem_cache.stdout.strip(), str(cache_mem))
             mem_env = bare.copy()
-            mem_env["PFY_CODEBASE_MEMORY_BIN"] = str(explicit_mem)
+            mem_env["DOLIOS_CODEBASE_MEMORY_BIN"] = str(explicit_mem)
             mem_hit = subprocess.run(["bash", str(SCRIPT), "resolve", "codebase-memory-mcp"], env=mem_env, text=True, capture_output=True)
             self.assertEqual(mem_hit.stdout.strip(), str(explicit_mem))
 
@@ -629,7 +629,7 @@ class TestContainerOptIn(unittest.TestCase):
         self.assertIn("podman", body)
         self.assertIn(":ro", body)
         self.assertIn("tmp", body.lower())
-        self.assertNotIn(".cache/pfy", body)
+        self.assertNotIn(".cache/dolios", body)
         pregate = (ROOT / "scripts" / "pregate.sh").read_text()
         self.assertNotIn("test-in-container", pregate)
         self.assertNotIn("test-image", pregate)

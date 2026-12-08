@@ -13,7 +13,7 @@ from tests._model_choice_isolation import begin, end  # noqa: E402
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("pfy_jev_230", ROOT / "scripts" / "pfy_jev_230.py")
+    spec = importlib.util.spec_from_file_location("dolios_jev_230", ROOT / "scripts" / "dolios_jev_230.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -22,12 +22,12 @@ def _load():
 jev = _load()
 
 ENV_KEYS = (
-    "PFY_JEV_LAYA_SHADOW",
-    "PFY_JEV_TYPESAFE_URL",
-    "PFY_JEV_MODEL",
-    "PFY_JEV_TYPESAFE_TIMEOUT",
-    "PFY_JEV_OFFLINE",
-    "PFY_JEV_CONF_GATE",
+    "DOLIOS_JEV_LAYA_SHADOW",
+    "DOLIOS_JEV_TYPESAFE_URL",
+    "DOLIOS_JEV_MODEL",
+    "DOLIOS_JEV_TYPESAFE_TIMEOUT",
+    "DOLIOS_JEV_OFFLINE",
+    "DOLIOS_JEV_CONF_GATE",
     "TYPESAFE_API_KEY",
     "TYPESAFE_KEY",
     "JEV_API_KEY",
@@ -67,8 +67,8 @@ class LayaShadowFlagTests(unittest.TestCase):
 
     def test_flag_off_decide_and_route_have_no_shadow_key_and_no_network(self):
         # Fail: flag off still POSTs to Laya or stamps a shadow key on the rec.
-        # Recover: maybe_laya_shadow is a no-op unless PFY_JEV_LAYA_SHADOW is on.
-        os.environ.pop("PFY_JEV_LAYA_SHADOW", None)
+        # Recover: maybe_laya_shadow is a no-op unless DOLIOS_JEV_LAYA_SHADOW is on.
+        os.environ.pop("DOLIOS_JEV_LAYA_SHADOW", None)
         with mock.patch.object(jev, "typesafe_evaluate") as ev:
             choice = jev.decide_choice(STATE, CRITERIA)
             route = jev.route_model_tool(LIVE, path="cua-s1-forms")
@@ -84,8 +84,8 @@ class LayaShadowFlagTests(unittest.TestCase):
     def test_flag_on_does_not_touch_decide_choice(self):
         # Fail: decide_choice itself starts calling Laya → unit selftests need a server.
         # Recover: keep decide_choice local; apply shadow at the CUA lane boundary.
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        os.environ["PFY_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        os.environ["DOLIOS_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
         with mock.patch.object(jev, "typesafe_evaluate") as ev:
             rec = jev.decide_choice(STATE, CRITERIA)
             ev.assert_not_called()
@@ -94,8 +94,8 @@ class LayaShadowFlagTests(unittest.TestCase):
     def test_flag_on_disagree_escalates_with_shadow_fields(self):
         # Fail: CUA ready + Laya other choice still auto-acts.
         # Recover: disagree → escalate (exit 3), attach shadow.action=escalate.
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        os.environ["PFY_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        os.environ["DOLIOS_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
         ready = _ready_choice()
         cua_choice = ready.get("choice")
 
@@ -129,8 +129,8 @@ class LayaShadowFlagTests(unittest.TestCase):
     def test_flag_on_agree_stays_ready(self):
         # Fail: agreement still flips auto_act off.
         # Recover: leave CUA ready; log shadow.action=pass.
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        os.environ["PFY_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        os.environ["DOLIOS_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
         ready = _ready_choice()
         cua_choice = ready.get("choice")
 
@@ -157,8 +157,8 @@ class LayaShadowFlagTests(unittest.TestCase):
     def test_flag_on_laya_error_fail_closed(self):
         # Fail: unreachable Laya still auto-acts on CUA.
         # Recover: escalate, record shadow.error, no silent auto-act.
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        os.environ["PFY_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        os.environ["DOLIOS_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
         ready = _ready_choice()
         with mock.patch.object(
             jev,
@@ -178,8 +178,8 @@ class LayaShadowFlagTests(unittest.TestCase):
     def test_flag_on_cloud_url_refuses_network(self):
         # Fail: shadow flag ON with default TypeSafe URL spends cloud.
         # Recover: fail closed locally; typesafe_evaluate never called.
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        os.environ.pop("PFY_JEV_TYPESAFE_URL", None)
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        os.environ.pop("DOLIOS_JEV_TYPESAFE_URL", None)
         ready = _ready_choice()
         with mock.patch.object(jev, "typesafe_evaluate") as ev:
             rec = jev.maybe_laya_shadow(ready, STATE, CRITERIA, qid="case")
@@ -191,8 +191,8 @@ class LayaShadowFlagTests(unittest.TestCase):
     def test_route_wires_shadow_when_flag_on(self):
         # Fail: helper exists but route_model_tool never applies it.
         # Recover: CUA lane boundary calls maybe_laya_shadow after decide_choice.
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        os.environ["PFY_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        os.environ["DOLIOS_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
         seen = []
 
         def passthrough(rec, state, criteria, *, instructions="", qid="shadow"):
@@ -224,7 +224,7 @@ class LayaShadowFlagTests(unittest.TestCase):
 
 class LayaShadowFallbackTests(unittest.TestCase):
     """Fail: a missing default laya tag aborts, or typesafe_model is retargeted.
-    Recover: one fake POST retry on qwen2.5:14b. PFY_JEV_MODEL and a saved
+    Recover: one fake POST retry on qwen2.5:14b. DOLIOS_JEV_MODEL and a saved
     other tag stay put. typesafe_model stays jev-1.13.0.
     """
 
@@ -232,7 +232,7 @@ class LayaShadowFallbackTests(unittest.TestCase):
         self._saved = {k: os.environ.get(k) for k in ENV_KEYS}
         for k in ENV_KEYS:
             os.environ.pop(k, None)
-        self.tmp, self.iso = begin(prefix="pfy-laya-fb-")
+        self.tmp, self.iso = begin(prefix="dolios-laya-fb-")
 
     def tearDown(self):
         end(self.tmp, self.iso)
@@ -252,20 +252,20 @@ class LayaShadowFallbackTests(unittest.TestCase):
             "qwen3.6:35b",
         )
         self.assertEqual(jev.laya_shadow_model(local_tags=[]), "qwen3.6:35b")
-        os.environ["PFY_JEV_MODEL"] = "english"
+        os.environ["DOLIOS_JEV_MODEL"] = "english"
         self.assertEqual(
             jev.laya_shadow_model(local_tags=["qwen2.5:14b"]),
             "english",
         )
 
     def test_typesafe_model_stays_off_model_choice(self):
-        os.environ.pop("PFY_JEV_MODEL", None)
+        os.environ.pop("DOLIOS_JEV_MODEL", None)
         self.assertEqual(jev.laya_shadow_model(), "qwen3.6:35b")
         self.assertEqual(jev.typesafe_model(), "jev-1.13.0")
 
     def test_load_error_retries_the_fallback_once_unless_the_model_is_explicit(self):
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        os.environ["PFY_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        os.environ["DOLIOS_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
         ready = _ready_choice()
         cua_choice = ready.get("choice")
         seen: list[str] = []
@@ -307,7 +307,7 @@ class LayaShadowFallbackTests(unittest.TestCase):
         self.assertEqual(jev.typesafe_model(), "jev-1.13.0")
 
         seen.clear()
-        os.environ["PFY_JEV_MODEL"] = "english"
+        os.environ["DOLIOS_JEV_MODEL"] = "english"
         err = io.StringIO()
         with redirect_stderr(err):
             with mock.patch.object(jev, "typesafe_evaluate", side_effect=fake_eval):
@@ -317,10 +317,10 @@ class LayaShadowFallbackTests(unittest.TestCase):
         self.assertNotIn("fallback qwen3.6:35b", err.getvalue())
         shadow = rec.get("shadow") or {}
         self.assertNotIn("fallback_from", shadow)
-        os.environ.pop("PFY_JEV_MODEL", None)
+        os.environ.pop("DOLIOS_JEV_MODEL", None)
 
         seen.clear()
-        from pfylib import model_choice as mc
+        from dolioslib import model_choice as mc
 
         mc.save_task("decision-route", "local", "custom:9b")
         err = io.StringIO()

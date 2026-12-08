@@ -36,7 +36,7 @@ RUN = _load("sixtask_int_run_task", INT / "run_task.py") if (INT / "run_task.py"
 
 def _receipt(status: str = "PASS", exit_code: int = 0, attempts: int = 1, review: str = "accept") -> dict:
     return {
-        "schema": "pfy-cloud-build/1",
+        "schema": "dolios-cloud-build/1",
         "status": status,
         "reason": "ok" if status == "PASS" else "tests",
         "exit_code": exit_code,
@@ -50,7 +50,7 @@ def _receipt(status: str = "PASS", exit_code: int = 0, attempts: int = 1, review
 
 def _meta(label: str, task: str, writable: list[str], wall: float = 1.0, human: str = "accept") -> dict:
     argv = RUN.build_argv(
-        Path("/work/pfy"),
+        Path("/work/dolios"),
         "task text",
         Path("/work/clone"),
         "demo-base",
@@ -233,7 +233,7 @@ class TrialCommandTests(unittest.TestCase):
     def test_argv_keeps_review_and_names_only_the_allowed_tests(self) -> None:
         repo = Path("/tmp-not-used/clone-t4")
         argv = RUN.build_argv(
-            Path("/work/pfy"),
+            Path("/work/dolios"),
             "fix the timeout text",
             repo,
             "demo-base",
@@ -251,7 +251,7 @@ class TrialCommandTests(unittest.TestCase):
             "tests/test_x_intake_smoke_112_114.py",
         )
         plain = RUN.build_argv(
-            Path("/work/pfy"),
+            Path("/work/dolios"),
             "fix the helper",
             Path("/work/clone-t1"),
             "demo-base",
@@ -265,7 +265,7 @@ class TrialCommandTests(unittest.TestCase):
     def test_banned_flag_in_the_argv_is_refused(self) -> None:
         with self.assertRaises(SystemExit):
             RUN.build_argv(
-                Path("/work/pfy"),
+                Path("/work/dolios"),
                 "task",
                 Path("/work/clone"),
                 "demo-base",

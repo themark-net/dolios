@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib.build_preflight import classify_cloud_failure  # noqa: E402
+from dolioslib.build_preflight import classify_cloud_failure  # noqa: E402
 
 CHECKER = ROOT / "tests" / "fixtures" / "mvp_receipt" / "check_receipt.py"
 SCRATCH = ROOT / "tmp" / "mutation-1031" / "preflight" / "survivor-tests"
@@ -37,7 +37,7 @@ SCRATCH = ROOT / "tmp" / "mutation-1031" / "preflight" / "survivor-tests"
 
 def _pass_receipt() -> dict:
     return {
-        "schema": "pfy-cloud-build/1",
+        "schema": "dolios-cloud-build/1",
         "status": "PASS",
         "reason": "ok",
         "exit_code": 0,
@@ -228,10 +228,10 @@ class ReceiptGapTests(unittest.TestCase):
 
     def test_schema_case_is_rejected(self) -> None:
         # Fail: a case-folded schema would accept a different receipt family.
-        # Recover: the schema string must match pfy-cloud-build/1 exactly. Exit 1 names schema.
+        # Recover: the schema string must match dolios-cloud-build/1 exactly. Exit 1 names schema.
         body = _pass_receipt()
-        body["schema"] = "PFY-CLOUD-BUILD/1"
-        self._reject(body, "rejected: schema is not pfy-cloud-build/1")
+        body["schema"] = "DOLIOS-CLOUD-BUILD/1"
+        self._reject(body, "rejected: schema is not dolios-cloud-build/1")
 
     def test_missing_receipt_file_is_rejected(self) -> None:
         # Fail: a missing path that exits 0 would let the demo checker pass with no receipt.

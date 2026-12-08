@@ -9,28 +9,28 @@ Never installs anything (kenfold's compose build may pull the pinned base images
 through `run_isolated` in smoke.py (fresh temp HOME, env limited to PATH/HOME/TERM/LANG/NO_COLOR plus the variables
 named below; nothing copied from this process, so no provider key is ever seen; a timeout SIGKILLs the process
 group). No smoke calls a model or starts an agent CLI.
-PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
+DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
 Real HOME: before each run the smoke snapshots the real-HOME dirs the tool writes by default (agentdescent
 ~/.agentdescent, tsa ~/.tsa and ~/.cache/tree-sitter-analyzer, kenfold ~/.local/state/kenfold and ~/.cache/kenfold)
 and compares them in a finally, also on timeout: checks.real_home_untouched, and a change FAILs (exit 1). On a
 timeout the receipt keeps the partial checks; a `compose down -v` timeout never replaces an earlier failure reason.
 
-  agentdescent  $AGENTDESCENT_BIN, then $PFY_TMP/agentdescent/.venv/bin/agentdescent (a venv with
+  agentdescent  $AGENTDESCENT_BIN, then $DOLIOS_TMP/agentdescent/.venv/bin/agentdescent (a venv with
                 `pip install agentdescent==0.5.1`), then PATH. The package version, read with the python next to the
                 binary, is pinned to 0.5.1 ($AGENTDESCENT_VERSION overrides). Runs the packaged offline demo
                 (`demo --dir`, with `--store` in the temp dir) under bwrap with a read-only root and no network when
                 that works: it must exit 0, print "held-out reward: 1.000" and learn rules.md -> 'COLUMN: amount',
                 and the demo skill on disk must still say 'COLUMN: id' (an evolved artifact only lands on `apply`).
-  kenfold       $KENFOLD_DIR, then $PFY_TMP/kenfold: a checkout of jeonjw85/kenfold at tag v0.1.1
+  kenfold       $KENFOLD_DIR, then $DOLIOS_TMP/kenfold: a checkout of jeonjw85/kenfold at tag v0.1.1
                 ($KENFOLD_REF overrides; checked with `git describe --tags --exact-match`) and commit dfc18f9f ($KENFOLD_COMMIT
                 overrides, `skip` disables; checked with `git rev-parse HEAD`), holding compose.yaml.
-                Needs docker ($DOCKER_BIN, $PFY_TMP/docker/docker, or PATH) with the compose plugin;
+                Needs docker ($DOCKER_BIN, $DOLIOS_TMP/docker/docker, or PATH) with the compose plugin;
                 exit 2 without them, or if 127.0.0.1:7077 is already answering. Builds and starts only the postgres and
-                kenfold services as compose project "pfy-kenfold-smoke" (no Ollama, no reranker, update check off),
+                kenfold services as compose project "dolios-kenfold-smoke" (no Ollama, no reranker, update check off),
                 then GET /healthz and /readyz must be 200, POST /mcp with no API key must be refused with 401, and
                 `kenfold healthcheck` inside the container must exit 0. Always runs `compose down -v` after. No API key
                 is minted and no memory is written. For a non-default socket set $KENFOLD_DOCKER_HOST.
-  tsa           $TSA_BIN, then $PFY_TMP/tree-sitter-analyzer/.venv/bin/tree-sitter-analyzer (a
+  tsa           $TSA_BIN, then $DOLIOS_TMP/tree-sitter-analyzer/.venv/bin/tree-sitter-analyzer (a
                 venv with `pip install "tree-sitter-analyzer[all]==2.2.0"`), then PATH; `miswire-audit` must sit
                 next to it. `--version` pinned to 2.2.0 ($TSA_VERSION overrides). In a temp fixture repo (three
                 Python files counting __init__.py, one JavaScript file; both languages define `total`), under bwrap
@@ -59,13 +59,13 @@ AD_PIN = "0.5.1"
 KENFOLD_REF = "v0.1.1"
 KENFOLD_COMMIT = "dfc18f9f1a7be98c5af8c0e7e1cbf566c37d51af"
 TSA_PIN = "2.2.0"
-GIT_ID = {"GIT_AUTHOR_NAME": "pfy-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
-          "GIT_COMMITTER_NAME": "pfy-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
+GIT_ID = {"GIT_AUTHOR_NAME": "dolios-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
+          "GIT_COMMITTER_NAME": "dolios-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
 
 
 def tmo() -> float:
     try:
-        v = float(os.environ.get("PFY_XINTAKE_TIMEOUT", ""))
+        v = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", ""))
         return v if v > 0 else 600.0
     except ValueError:
         return 600.0
@@ -170,7 +170,7 @@ def smoke_agentdescent(r: dict) -> int:
 
 def _agentdescent(r: dict, b: str, py: Path, checks: dict) -> int | None:
     want = pinned(r, "AGENTDESCENT_VERSION", AD_PIN)
-    with tempfile.TemporaryDirectory(prefix="pfy-agentdescent-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-agentdescent-") as td:
         home = Path(td, "home")
         home.mkdir()
         v = iso([str(py), "-c", "import agentdescent; print(agentdescent.__version__)"], "agentdescent version",
@@ -227,7 +227,7 @@ def smoke_kenfold(r: dict) -> int:
 
 def _kenfold(r: dict, d: Path, docker: str, want: str, base: str, checks: dict) -> int | None:
     path = f"{Path(docker).parent}:/usr/bin:/bin"
-    with tempfile.TemporaryDirectory(prefix="pfy-kenfold-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-kenfold-") as home:
         g = iso(["git", "-C", str(d), "describe", "--tags", "--exact-match"], "git describe", home=home,
                 extra=GIT_ID)
         r["ref"] = g.stdout.strip()
@@ -246,7 +246,7 @@ def _kenfold(r: dict, d: Path, docker: str, want: str, base: str, checks: dict) 
             r["docker_host"] = extra["DOCKER_HOST"]
 
         def dc(*args: str, tag: str) -> subprocess.CompletedProcess:
-            return iso([docker, "compose", "-p", "pfy-kenfold-smoke", *args], tag, home=home, cwd=str(d),
+            return iso([docker, "compose", "-p", "dolios-kenfold-smoke", *args], tag, home=home, cwd=str(d),
                        path=path, extra=extra, bwrap_writable=None)
 
         if dc("version", tag="docker compose version").returncode != 0:
@@ -269,7 +269,7 @@ def _kenfold(r: dict, d: Path, docker: str, want: str, base: str, checks: dict) 
             checks["healthz_200"] = http("GET", f"{base}/healthz") == 200
             init = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                                "params": {"protocolVersion": "2025-03-26", "capabilities": {},
-                                          "clientInfo": {"name": "pfy-smoke", "version": "0"}}}).encode()
+                                          "clientInfo": {"name": "dolios-smoke", "version": "0"}}}).encode()
             st = http("POST", f"{base}/mcp", init,
                       {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
                        "Host": "127.0.0.1:7077"})
@@ -315,7 +315,7 @@ def smoke_tsa(r: dict) -> int:
 
 def _tsa(r: dict, b: str, audit: Path, checks: dict) -> int | None:
     want = pinned(r, "TSA_VERSION", TSA_PIN)
-    with tempfile.TemporaryDirectory(prefix="pfy-tsa-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-tsa-") as td:
         home, repo = Path(td, "home"), Path(td, "repo")
         home.mkdir()
         for rel, text in FIXTURE.items():

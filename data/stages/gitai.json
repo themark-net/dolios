@@ -11,7 +11,7 @@
     "a same-line edit comes back as a conflict"
   ],
   "potential": "low",
-  "next_gate": "Stay I1. Do not wire a gate. On 2026-11-07 eight disjoint files landed 8/8 in 117.9 ms at 1 attempt each (batches of 6 and 2). Plain git landed 1/8 on the first push, then 36 pushes over 8 rounds in 436.0 ms. A same-line edit conflicted on both sides. The 3 hour pfy build timeout is unchanged. I2 stays closed because the unit is a Gitaly fork. I3 needs a repeatable script and self_pipeline evidence.",
+  "next_gate": "Stay I1. Do not wire a gate. On 2026-11-07 eight disjoint files landed 8/8 in 117.9 ms at 1 attempt each (batches of 6 and 2). Plain git landed 1/8 on the first push, then 36 pushes over 8 rounds in 436.0 ms. A same-line edit conflicted on both sides. The 3 hour dolios build timeout is unchanged. I2 stays closed because the unit is a Gitaly fork. I3 needs a repeatable script and self_pipeline evidence.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

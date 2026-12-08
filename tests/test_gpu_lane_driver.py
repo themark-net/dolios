@@ -51,15 +51,15 @@ class GpuDriverTest(unittest.TestCase):
         )
         lane.chmod(0o755)
         state = td / "loop" / "eval"
-        env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+        env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
         env.update({
             "PATH": f"{bin_dir}:{env['PATH']}",
-            "PFY_GPU_LANE": str(lane),
-            "PFY_GPU_SAMPLE_SEC": "0",
-            "PFY_GPU_WAIT_SEC": "0",
-            "PFY_GPU_MAX_WAITS": "2",
-            "PFY_GPU_MIN_RAM_GIB": "0",
-            "PFY_GPU_PULL_DIR": str(td),
+            "DOLIOS_GPU_LANE": str(lane),
+            "DOLIOS_GPU_SAMPLE_SEC": "0",
+            "DOLIOS_GPU_WAIT_SEC": "0",
+            "DOLIOS_GPU_MAX_WAITS": "2",
+            "DOLIOS_GPU_MIN_RAM_GIB": "0",
+            "DOLIOS_GPU_PULL_DIR": str(td),
         })
         return root, state, env, log
 
@@ -71,7 +71,7 @@ class GpuDriverTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             root, state, env, log = self._setup(td)
-            out = self._run(root, state, env, PFY_GPU_DISK_MARGIN_GB="999999")
+            out = self._run(root, state, env, DOLIOS_GPU_DISK_MARGIN_GB="999999")
             self.assertEqual(out.returncode, 0, out.stderr)
             gpu = state.parent / "gpu"
             self.assertEqual((gpu / "aa-gpu.finished").read_text().strip(), "0")
@@ -109,25 +109,25 @@ class GpuDriverTest(unittest.TestCase):
             lock = td / "leann-model.lock"
             # A parent that already holds the shared model lock must not make
             # this driver skip the leann flock.
-            env["PFY_MODEL_LOCK_HELD"] = "1"
-            env.pop("PFY_MODEL_LOCK", None)
-            env["PFY_LEANN_MODEL_LOCK"] = str(lock)
+            env["DOLIOS_MODEL_LOCK_HELD"] = "1"
+            env.pop("DOLIOS_MODEL_LOCK", None)
+            env["DOLIOS_LEANN_MODEL_LOCK"] = str(lock)
             lane = td / "lane.sh"
             lane.write_text(
                 "#!/bin/bash\n"
                 f'echo "start-$2" >> {log}\n'
                 'if [ "$2" = "leann" ]; then\n'
-                '  if flock -n "$PFY_LEANN_MODEL_LOCK" true; then\n'
+                '  if flock -n "$DOLIOS_LEANN_MODEL_LOCK" true; then\n'
                 f'    echo "leann lock was free" >> {log}\n'
                 "    exit 3\n"
                 "  fi\n"
-                '  if [ -n "${PFY_MODEL_LOCK_HELD:-}" ]; then\n'
+                '  if [ -n "${DOLIOS_MODEL_LOCK_HELD:-}" ]; then\n'
                 f'    echo "held flag leaked" >> {log}\n'
                 "    exit 4\n"
                 "  fi\n"
                 f'  echo "leann lock held" >> {log}\n'
                 "else\n"
-                '  if ! flock -n "$PFY_LEANN_MODEL_LOCK" true; then\n'
+                '  if ! flock -n "$DOLIOS_LEANN_MODEL_LOCK" true; then\n'
                 f'    echo "non-leann held leann lock" >> {log}\n'
                 "    exit 5\n"
                 "  fi\n"

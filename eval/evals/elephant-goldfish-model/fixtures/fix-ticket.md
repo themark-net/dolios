@@ -1,6 +1,6 @@
-# Fix: ./pfy build commit recheck fails on every build (trial hit 3h timeout)
+# Fix: ./dolios build commit recheck fails on every build (trial hit 3h timeout)
 
-Root cause (diagnosed from tmp/br1106 trial): recheck_sha() in scripts/pfy_build_cloud.py (~line 1708)
+Root cause (diagnosed from tmp/br1106 trial): recheck_sha() in scripts/dolios_build_cloud.py (~line 1708)
 builds the recheck copy with git archive + tar + git init and a single 'recheck' commit. That repo is not
 shallow, so history tests that skip only on shallow clones fail on every build:
 tests/test_docs_hygiene.py (~63), tests/test_handoff_headless_1105.py (~58), tests/test_dogfood2_1031_report.py (~49).
@@ -24,4 +24,4 @@ Behavior tests (real git repos in temp dirs, no tautological mocks):
 - a base-also-fails case returns the env-error status with no retry and no agent re-prompt;
 - docs-only diff runs the suite at most twice (count gate invocations);
 - recheck worktree is cleaned up on success, failure and exception.
-Update docs/ops/pfy-build-daily.md briefly (ASCII hyphens, no em dashes) and the CHANGELOG if one is used.
+Update docs/ops/dolios-build-daily.md briefly (ASCII hyphens, no em dashes) and the CHANGELOG if one is used.

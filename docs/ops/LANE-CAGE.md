@@ -14,7 +14,7 @@ The container uses `--userns=keep-id`. Processes run as the invoking operator's 
 
 `keep-id` keeps ownership of the bind-mounted worktree correct without granting root on the host.
 
-Git commit identity inside the cage comes only from repo-local `user.name` and `user.email`. The host git helper reads those keys and ignores global and system config. When a key is unset, the fallback is `Deanery lane` / `lane@localhost`. A lane commit therefore carries only an identity the repository opted into.
+Git commit identity inside the cage comes only from repo-local `user.name` and `user.email`. The host git helper reads those keys and ignores global and system config. When a key is unset, the fallback is `Dolios lane` / `lane@localhost`. A lane commit therefore carries only an identity the repository opted into.
 
 ### How to run
 
@@ -76,8 +76,8 @@ Lane drivers source `scripts/lane_git_env.sh`.
 | `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_COMMON_DIR`, `GIT_NAMESPACE`, `GIT_CEILING_DIRECTORIES`, `GIT_DISCOVERY_ACROSS_FILESYSTEM` | caller env, unset by `lane_git_scrub_env` | Would point git at a different repository or object store. |
 | `GIT_CONFIG`, `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_*`, `GIT_CONFIG_VALUE_*`, `GIT_CONFIG_SYSTEM`, `GIT_TEMPLATE_DIR`, `GIT_EXEC_PATH`, `GIT_TRACE*`, `GIT_REPLACE_REF_BASE`, `GIT_ATTR_SOURCE`, `GIT_EXTERNAL_DIFF`, `GIT_PAGER`, `GIT_EDITOR` | caller env, unset by `lane_git_scrub_env` | Would inject config, trace output, or a helper program. |
 | `HOME`, ssh transport variables | caller env, kept for plain `git` | Operator identity for commit, fetch, push, rebase, and worktree add. |
-| `PFY_PODMAN`, `PFY_LANE_IMAGE` | environment | Container runtime and image. |
-| `PFY_CAGE_PACK_MAX_BYTES`, `PFY_CAGE_LOOSE_MAX_BYTES`, `PFY_CAGE_LOOSE_MAX_INFLATE`, `PFY_CAGE_PACK_GIT_TIMEOUT_SECS` | environment, clamped in `lane_cage.py` | Copy-back size and pack-git time limits. |
+| `DOLIOS_PODMAN`, `DOLIOS_LANE_IMAGE` | environment | Container runtime and image. |
+| `DOLIOS_CAGE_PACK_MAX_BYTES`, `DOLIOS_CAGE_LOOSE_MAX_BYTES`, `DOLIOS_CAGE_LOOSE_MAX_INFLATE`, `DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS` | environment, clamped in `lane_cage.py` | Copy-back size and pack-git time limits. |
 
 ## Agent
 
@@ -107,7 +107,7 @@ Lane drivers source `scripts/lane_git_env.sh`.
 - Host, pack, and query git argv starts with the absolute binary. The child environment is the allowlist above.
 - The post-flush inflate length check in `_verify_loose_file` stays in place.
 - Driver worktree reads do not inherit the caller git environment. Operator-identity git commands run only after `lane_git_scrub_env`.
-- Repo-local identity, with the Deanery lane fallback when unset. No global gitconfig.
+- Repo-local identity, with the house rules lane fallback when unset. No global gitconfig.
 
 ### Extension points
 
@@ -130,20 +130,20 @@ The cage reaches only x.ai and grok.com, so a lane agent cannot clone upstream c
 1. `eval_lane.sh` and `integrate_lane.sh` run `scripts/lane_prefetch.py --slug S --card data/stages/S.json` (sourced via `scripts/lane_prefetch.sh`). It reads `github` and `pin` from the card.
 2. With an https GitHub, GitLab or Codeberg url and a full 40-hex pin it runs `scripts/quarantine_clone.py`, which fetches only that commit (`git fetch --depth 1 --filter=blob:none`), with no submodules, no hooks, file:// off, https only and `http.followRedirects=false` (a redirect to another host is an error). It verifies HEAD equals the pin, deletes `.git`, strips agent instruction files (case-insensitive, any depth: `AGENTS.md`, `claude.md`, `GROK.md`, `.cursor/`, `.github/instructions/`, `SKILL.md`, `.grokrules` and the rest of the list in `quarantine_clone.py`), writes `QUARANTINE.json` and makes the tree read-only.
 
-   The fetch runs in its own process group with a watchdog. It polls the bytes on disk under the destination every 0.1 s and kills the whole group once they pass `PFY_PREFETCH_MAX_BYTES` (default 512 MiB), and after `PFY_PREFETCH_TIMEOUT_SECS` (default 900); `RLIMIT_FSIZE` is set to the cap as a backstop for one huge file. The cap bounds the peak on disk during the fetch (pack plus checkout), so an incompressible tree can only be about half the cap, and the overshoot is what git writes in one poll. A tree that is over the cap after checkout is refused too.
+   The fetch runs in its own process group with a watchdog. It polls the bytes on disk under the destination every 0.1 s and kills the whole group once they pass `DOLIOS_PREFETCH_MAX_BYTES` (default 512 MiB), and after `DOLIOS_PREFETCH_TIMEOUT_SECS` (default 900); `RLIMIT_FSIZE` is set to the cap as a backstop for one huge file. The cap bounds the peak on disk during the fetch (pack plus checkout), so an incompressible tree can only be about half the cap, and the overshoot is what git writes in one poll. A tree that is over the cap after checkout is refused too.
 3. A fetch that was tried and failed or timed out parks the lane as `host prefetch failed: <reason>` (retryable) and grok is never started; a timeout never falls back to card-only. An oversize tree parks as `host prefetch refused (oversize, not retried): ...`, which `catalog_park_retry.py` does not retry, so the same oversize tree is not downloaded again. A card with no allowed git url (for example Hugging Face), no pin or a short pin is not fetched: the lane runs card-only and its prompt says so.
-4. `lane_cage.py grok --quarantine-slug S` mounts only `<root>/S` read-only at the same path (never the root and never a sibling tree) and passes `--env=PFY_QUARANTINE_DIR=<root>`, only when that directory exists and is a real directory, not a link. `exec` mounts none. The root is resolved through symlinks first and refused when it is, or contains, the operator home, or is inside `~/.ssh`, `~/.grok`, `~/.config`, `~/.gnupg` and similar, a system directory (`/etc`, `/usr`, `/var`, ...) or a shared one (`/tmp`, `/`). `quarantine_clone.py` and `lane_prefetch.py` apply the same rule before they write or delete anything. Egress stays `x.ai,grok.com`; no git host is added.
+4. `lane_cage.py grok --quarantine-slug S` mounts only `<root>/S` read-only at the same path (never the root and never a sibling tree) and passes `--env=DOLIOS_QUARANTINE_DIR=<root>`, only when that directory exists and is a real directory, not a link. `exec` mounts none. The root is resolved through symlinks first and refused when it is, or contains, the operator home, or is inside `~/.ssh`, `~/.grok`, `~/.config`, `~/.gnupg` and similar, a system directory (`/etc`, `/usr`, `/var`, ...) or a shared one (`/tmp`, `/`). `quarantine_clone.py` and `lane_prefetch.py` apply the same rule before they write or delete anything. Egress stays `x.ai,grok.com`; no git host is added.
 5. The lane prompt names the tree path and says: data only, do not clone, write the path as `quarantine/<slug>` in committed files.
 
 Pin provenance rests on the card. A fetch by commit SHA can return a commit that exists only in a fork of the repo (GitHub serves fork objects under the parent's name), so the host verifies that HEAD equals the pin, not that the pin is on the upstream's own branches. Whoever writes the card's `github` and `pin` decides which code the lane sees; review card changes accordingly.
 
-A clone run inside the cage fails twice over: the quarantine root is read-only and no git host is reachable. Do not add a git host to `PFY_LANE_EGRESS_ALLOW` to make a lane work; fix the host prefetch instead.
+A clone run inside the cage fails twice over: the quarantine root is read-only and no git host is reachable. Do not add a git host to `DOLIOS_LANE_EGRESS_ALLOW` to make a lane work; fix the host prefetch instead.
 
 | Name | Where | Purpose |
 |------|-------|---------|
-| `PFY_QUARANTINE_DIR` | host env | Quarantine root. Default `~/.cache/pfy/quarantine`. Must be absolute. |
-| `PFY_PREFETCH_MAX_BYTES` | host env | Cap on bytes on disk during a prefetch and on the final tree. Default 512 MiB. |
-| `PFY_PREFETCH_TIMEOUT_SECS` | host env | Total time for one prefetch; the git process group is killed after it. Default 900. |
+| `DOLIOS_QUARANTINE_DIR` | host env | Quarantine root. Default `~/.cache/dolios/quarantine`. Must be absolute. |
+| `DOLIOS_PREFETCH_MAX_BYTES` | host env | Cap on bytes on disk during a prefetch and on the final tree. Default 512 MiB. |
+| `DOLIOS_PREFETCH_TIMEOUT_SECS` | host env | Total time for one prefetch; the git process group is killed after it. Default 900. |
 
 When a grok log shows `permission required: ...` the park reason carries it (`missing verdict: permission required: ...`), so a refused command is visible without opening the log.
 

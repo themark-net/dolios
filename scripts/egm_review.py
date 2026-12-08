@@ -146,7 +146,7 @@ PERSONAS = {
 
 
 def grok_bin() -> str:
-    return os.environ.get("PFY_GROK_BIN") or str(Path.home() / ".local/bin/grok")
+    return os.environ.get("DOLIOS_GROK_BIN") or str(Path.home() / ".local/bin/grok")
 
 
 def scrub(text: str) -> str:
@@ -237,7 +237,7 @@ def _data_preamble() -> str:
     root = str(Path(__file__).resolve().parents[1])
     if root not in sys.path:
         sys.path.insert(0, root)
-    from pfylib.untrusted_text import PREAMBLE
+    from dolioslib.untrusted_text import PREAMBLE
 
     return PREAMBLE
 
@@ -355,7 +355,7 @@ def _paid_block(ticket: str, cited: str, personas: list[str], *, yes: bool, max_
     plus a 512-token completion allowance on each of those calls. Prices
     are grok-4.7 from data/model-prices.json.
     """
-    from pfylib.model_choice import (
+    from dolioslib.model_choice import (
         ModelCallError,
         PriceCoverageError,
         UnknownModelPrice,
@@ -430,18 +430,18 @@ def _paid_block(ticket: str, cited: str, personas: list[str], *, yes: bool, max_
 
 
 def local_model() -> str:
-    raw = (os.environ.get("PFY_EGM_LOCAL_MODEL") or "qwen3.6:35b").strip()
+    raw = (os.environ.get("DOLIOS_EGM_LOCAL_MODEL") or "qwen3.6:35b").strip()
     return raw or "qwen3.6:35b"
 
 
 def local_url() -> str:
-    raw = (os.environ.get("PFY_EGM_LOCAL_URL") or "http://127.0.0.1:11434/api/generate").strip()
+    raw = (os.environ.get("DOLIOS_EGM_LOCAL_URL") or "http://127.0.0.1:11434/api/generate").strip()
     return raw or "http://127.0.0.1:11434/api/generate"
 
 
 def _local_preface() -> str | None:
     """None when a local generate may start. Does not open a socket."""
-    from pfylib.model_choice import host_is_local
+    from dolioslib.model_choice import host_is_local
 
     url = local_url()
     model = local_model()
@@ -454,7 +454,7 @@ def _local_preface() -> str | None:
     )
     print("cost estimate: $0. No paid call.", file=sys.stderr)
     if not host_is_local(url):
-        return "PFY_EGM_LOCAL_URL is not a local host. No model was called."
+        return "DOLIOS_EGM_LOCAL_URL is not a local host. No model was called."
     return None
 
 
@@ -671,7 +671,7 @@ def review(
         out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         if code == 2 and str(report["error"]).startswith("grok binary is missing"):
             print(
-                "next step: set PFY_GROK_BIN to a grok binary, or install grok "
+                "next step: set DOLIOS_GROK_BIN to a grok binary, or install grok "
                 "on PATH as ~/.local/bin/grok. Do not install the EGM plugin "
                 "into an agent home. %s" % report["error"],
                 file=sys.stderr,

@@ -13,7 +13,7 @@
     "no install gate"
   ],
   "potential": "low",
-  "next_gate": "Stay I0. A later slice may copy one SAFE skill only (property-based-testing, variant-analysis, or differential-review) after the install check exits 0 on that directory alone, with the license, credit, URL, and this pin, byte-identical, plus a separate PORT.md. It still has to find a defect on a pfy diff that the review skill and the existing tests miss. No gate wiring and no Feature GO from this lane.",
+  "next_gate": "Stay I0. A later slice may copy one SAFE skill only (property-based-testing, variant-analysis, or differential-review) after the install check exits 0 on that directory alone, with the license, credit, URL, and this pin, byte-identical, plus a separate PORT.md. It still has to find a defect on a dolios diff that the review skill and the existing tests miss. No gate wiring and no Feature GO from this lane.",
   "tier_ceiling": "I2",
   "non_goals": [
     "feature_go",

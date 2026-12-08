@@ -10,10 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import attach, registry  # noqa: E402
+from dolioslib import attach, registry  # noqa: E402
 
 INSTALL = "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
-PFY = ROOT / "scripts" / "pfy"
+DOLIOS = ROOT / "scripts" / "dolios"
 
 
 class HermesInstallTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class HermesInstallTests(unittest.TestCase):
         self.assertEqual(missing["next_step"], INSTALL)
 
     def test_cli_stub_reads_setup_from_the_registry(self):
-        text = PFY.read_text(encoding="utf-8")
+        text = DOLIOS.read_text(encoding="utf-8")
         arm = text.split("hermes)", 1)[1]
         stub = arm.split("STUB harness: hermes", 1)[1].split("exit 2", 1)[0]
         self.assertIn('json_field setup hermes', stub)

@@ -5,8 +5,8 @@
 ## Entry
 
 ```bash
-./pfy stage          # make env-stage
-./pfy start          # runs env-stage after inference
+./dolios stage          # make env-stage
+./dolios start          # runs env-stage after inference
 bash scripts/env-stage.sh
 ```
 

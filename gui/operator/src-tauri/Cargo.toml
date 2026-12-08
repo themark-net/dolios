@@ -1,8 +1,8 @@
 [package]
-name = "pfy-operator"
+name = "dolios-operator"
 version = "0.5.0"
-description = "pfy-deanery native operator GUI (Tauri 2)"
-authors = ["pfy-deanery"]
+description = "dolios native operator GUI (Tauri 2)"
+authors = ["dolios"]
 edition = "2021"
 rust-version = "1.77"
 

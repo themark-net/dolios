@@ -2,20 +2,20 @@
 """Report-only shadow of codebase-memory-mcp detect_changes next to test_select.
 
 Not a gate. A missing binary, a non-zero tool exit, and a timeout are one
-JSONL record. This process exits 0. PFY_CBM_SHADOW=0 skips without a record.
+JSONL record. This process exits 0. DOLIOS_CBM_SHADOW=0 skips without a record.
 
 Host CLI (binary 0.9.0; catalog pin ee68144). Scope tests is passed through.
 On that binary, scope other than "symbols" or "impact" returns changed files
 and does not walk callers (upstream handle_detect_changes). A later binary
 that returns a tests array is recorded too.
 
-  CBM_CACHE_DIR=$HOME/.cache/pfy/cbm-shadow/db \\
+  CBM_CACHE_DIR=$HOME/.cache/dolios/cbm-shadow/db \\
   CBM_MEM_BUDGET_MB=8192 CBM_WORKERS=2 \\
   codebase-memory-mcp cli index_repository \\
-      --repo-path $HOME/.cache/pfy/cbm-shadow/wt \\
-      --name pfy-mentat-cbm-shadow --mode fast
+      --repo-path $HOME/.cache/dolios/cbm-shadow/wt \\
+      --name dolios-cbm-shadow --mode fast
   codebase-memory-mcp cli detect_changes \\
-      --project pfy-mentat-cbm-shadow --scope tests \\
+      --project dolios-cbm-shadow --scope tests \\
       --since <base-sha> --depth 2
 
 The index lives under the cache and is reused. The compared tree is a
@@ -34,12 +34,12 @@ import time
 from collections import Counter
 from pathlib import Path
 
-PROJECT = "pfy-mentat-cbm-shadow"
+PROJECT = "dolios-cbm-shadow"
 DEPTH = "2"
 DEFAULT_TIMEOUT = 120.0
 INVOCATION = (
     "codebase-memory-mcp cli detect_changes "
-    "--project pfy-mentat-cbm-shadow --scope tests --since <base-sha> --depth 2"
+    "--project dolios-cbm-shadow --scope tests --since <base-sha> --depth 2"
 )
 
 
@@ -48,16 +48,16 @@ def script_repo() -> Path:
 
 
 def cache_dir() -> Path:
-    raw = os.environ.get("PFY_CBM_SHADOW_CACHE", "").strip()
+    raw = os.environ.get("DOLIOS_CBM_SHADOW_CACHE", "").strip()
     if raw:
         return Path(raw).expanduser()
-    return Path.home() / ".cache" / "pfy" / "cbm-shadow"
+    return Path.home() / ".cache" / "dolios" / "cbm-shadow"
 
 
 def log_path(arg: str | None) -> Path:
     if arg:
         return Path(arg).expanduser()
-    raw = os.environ.get("PFY_CBM_SHADOW_LOG", "").strip()
+    raw = os.environ.get("DOLIOS_CBM_SHADOW_LOG", "").strip()
     if raw:
         return Path(raw).expanduser()
     return cache_dir() / "selections.jsonl"
@@ -66,7 +66,7 @@ def log_path(arg: str | None) -> Path:
 def timeout_s(arg: float | None) -> float:
     if arg is not None:
         return arg
-    raw = os.environ.get("PFY_CBM_SHADOW_TIMEOUT", "").strip()
+    raw = os.environ.get("DOLIOS_CBM_SHADOW_TIMEOUT", "").strip()
     if not raw:
         return DEFAULT_TIMEOUT
     try:
@@ -76,18 +76,18 @@ def timeout_s(arg: float | None) -> float:
 
 
 def find_binary() -> str | None:
-    forced = os.environ.get("PFY_CBM_SHADOW_BIN", "").strip()
+    forced = os.environ.get("DOLIOS_CBM_SHADOW_BIN", "").strip()
     if forced:
         path = Path(forced)
         if path.is_file() and os.access(path, os.X_OK):
             return str(path)
         return None
-    # scripts/tool_cache.sh: ${PFY_TOOL_CACHE:-$HOME/.cache/pfy}/bin
-    tool_cache = os.environ.get("PFY_TOOL_CACHE", "").strip()
+    # scripts/tool_cache.sh: ${DOLIOS_TOOL_CACHE:-$HOME/.cache/dolios}/bin
+    tool_cache = os.environ.get("DOLIOS_TOOL_CACHE", "").strip()
     if tool_cache:
         cache_bin = Path(tool_cache).expanduser() / "bin" / "codebase-memory-mcp"
     else:
-        cache_bin = Path.home() / ".cache" / "pfy" / "bin" / "codebase-memory-mcp"
+        cache_bin = Path.home() / ".cache" / "dolios" / "bin" / "codebase-memory-mcp"
     candidates = [
         Path.home() / ".local" / "bin" / "codebase-memory-mcp",
         cache_bin,
@@ -117,8 +117,8 @@ def module_to_rel(module: str) -> str:
 def cbm_env(cache: Path) -> dict[str, str]:
     env = os.environ.copy()
     env["CBM_CACHE_DIR"] = str(cache / "db")
-    env.setdefault("CBM_MEM_BUDGET_MB", os.environ.get("PFY_CBM_MEM_BUDGET_MB", "8192"))
-    env.setdefault("CBM_WORKERS", os.environ.get("PFY_CBM_WORKERS", "2"))
+    env.setdefault("CBM_MEM_BUDGET_MB", os.environ.get("DOLIOS_CBM_MEM_BUDGET_MB", "8192"))
+    env.setdefault("CBM_WORKERS", os.environ.get("DOLIOS_CBM_WORKERS", "2"))
     env.setdefault("CBM_LOG_LEVEL", "error")
     return env
 
@@ -570,7 +570,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.report:
         print(report(dest))
         return 0
-    if os.environ.get("PFY_CBM_SHADOW", "1") == "0":
+    if os.environ.get("DOLIOS_CBM_SHADOW", "1") == "0":
         return 0
     if not args.base:
         # A gate calls this best-effort. Missing args are a log line, not an exit 2.
@@ -593,7 +593,7 @@ def main(argv: list[str] | None = None) -> int:
             },
         )
         return 0
-    root_env = os.environ.get("PFY_CBM_SHADOW_ROOT", "").strip()
+    root_env = os.environ.get("DOLIOS_CBM_SHADOW_ROOT", "").strip()
     source = (args.root or (Path(root_env) if root_env else script_repo())).resolve()
     try:
         shadow(args.base, args.head, source, cache_dir(), dest, timeout_s(args.timeout))

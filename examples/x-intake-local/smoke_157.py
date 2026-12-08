@@ -8,7 +8,7 @@ Exit 1 = the binary ran but a check failed (including a real-HOME write).
 Exit 2 = can't run here. No staged binary and no cargo, a bad timeout, no bubblewrap
 for the dry-run, the planner or daemon is unreachable, or the time box fired.
 
-Receipt: $PFY_SMOKE_RECEIPT_DIR/sysknife/latest.json, else pipelines/smoke/sysknife/latest.json.
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/sysknife/latest.json, else pipelines/smoke/sysknife/latest.json.
 Does not download a release binary, does not pass --yes or --dangerously-skip-approval,
 and does not use root. A build runs only when cargo and a pinned clone are already staged.
 That build keeps CARGO_HOME and the target directory under this worktree's tmp/.
@@ -22,7 +22,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from smoke import default_pfy_tmp, find_bin, pinned, run_isolated, timeout_reason, write
+from smoke import default_dolios_tmp, find_bin, pinned, run_isolated, timeout_reason, write
 
 PIN_COMMIT = "1b3aab98b878128a267368cd47b51c921cd31219"
 PIN_VERSION = "0.30.0"
@@ -31,15 +31,15 @@ BANNED = ("--yes", "--dangerously-skip-approval")
 
 
 def _limit(default: float) -> float:
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "").strip()
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "").strip()
     if not raw:
         return default
     try:
         value = float(raw)
     except ValueError as exc:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number") from exc
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number") from exc
     if not math.isfinite(value) or value <= 0:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number")
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number")
     return value
 
 
@@ -156,7 +156,7 @@ def body(rec: dict, scratch: Path | None) -> tuple[int, Path | None]:
             return 2, scratch
         scratch = Path(tempfile.mkdtemp(prefix="sysknife-", dir=_scratch_root()))
         repo = Path(os.environ["SYSKNIFE_DIR"]) if os.environ.get("SYSKNIFE_DIR") else (
-            default_pfy_tmp() / "sysknife"
+            default_dolios_tmp() / "sysknife"
         )
         built = _build(cargo, repo, commit, scratch, timeout, rec)
         if isinstance(built, int):

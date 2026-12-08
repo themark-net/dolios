@@ -1,7 +1,7 @@
 {
-  "productName": "pfy-operator",
+  "productName": "dolios-operator",
   "version": "0.5.0",
-  "identifier": "net.themark.pfy-operator",
+  "identifier": "net.themark.dolios-operator",
   "build": {
     "frontendDist": "../frontend"
   },
@@ -10,7 +10,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "pfy",
+        "title": "dolios",
         "width": 1280,
         "height": 800,
         "resizable": true

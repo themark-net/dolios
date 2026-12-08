@@ -1,4 +1,4 @@
-"""A relative PFY_SMOKE_RECEIPT_DIR must not write the Kolibri receipt.
+"""A relative DOLIOS_SMOKE_RECEIPT_DIR must not write the Kolibri receipt.
 
 examples/kolibri1-llamacpp/smoke.py always writes pipelines/smoke/kolibri1/latest.json.
 That file is tracked. A relative override is resolved against the cwd and can
@@ -36,7 +36,7 @@ class KolibriReceiptAbsoluteTests(unittest.TestCase):
         scratch = ROOT / "tmp" / "selfhost2-tests"
         scratch.mkdir(parents=True, exist_ok=True)
         original = TRACKED.read_bytes()
-        prev = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+        prev = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
         old = os.getcwd()
         try:
             with tempfile.TemporaryDirectory(prefix="kolibri-receipt-", dir=scratch) as td:
@@ -44,7 +44,7 @@ class KolibriReceiptAbsoluteTests(unittest.TestCase):
                 work = root / "work"
                 work.mkdir()
                 os.chdir(work)
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = "receipts"
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = "receipts"
                 buf = io.StringIO()
                 with redirect_stdout(buf):
                     code = write({"reason": "relative"}, 0)
@@ -54,7 +54,7 @@ class KolibriReceiptAbsoluteTests(unittest.TestCase):
                 self.assertEqual(TRACKED.read_bytes(), original)
 
                 dest = root / "abs"
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = str(dest)
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = str(dest)
                 with redirect_stdout(io.StringIO()):
                     code = write({"reason": "no-backend"}, 2)
                 self.assertEqual(code, 2)
@@ -64,7 +64,7 @@ class KolibriReceiptAbsoluteTests(unittest.TestCase):
                 self.assertEqual(got.get("reason"), "no-backend")
                 self.assertEqual(TRACKED.read_bytes(), original)
 
-                os.environ.pop("PFY_SMOKE_RECEIPT_DIR", None)
+                os.environ.pop("DOLIOS_SMOKE_RECEIPT_DIR", None)
                 with redirect_stdout(io.StringIO()):
                     code = write({"reason": "unset"}, 1)
                 self.assertEqual(code, 1)
@@ -72,7 +72,7 @@ class KolibriReceiptAbsoluteTests(unittest.TestCase):
                 self.assertEqual(got.get("verdict"), "FAIL")
                 self.assertEqual(got.get("reason"), "unset")
 
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = ""
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = ""
                 with redirect_stdout(io.StringIO()):
                     code = write({"reason": "empty"}, 0)
                 self.assertEqual(code, 0)
@@ -83,9 +83,9 @@ class KolibriReceiptAbsoluteTests(unittest.TestCase):
             os.chdir(old)
             TRACKED.write_bytes(original)
             if prev is None:
-                os.environ.pop("PFY_SMOKE_RECEIPT_DIR", None)
+                os.environ.pop("DOLIOS_SMOKE_RECEIPT_DIR", None)
             else:
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = prev
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = prev
 
 
 if __name__ == "__main__":

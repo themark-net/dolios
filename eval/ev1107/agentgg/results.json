@@ -88,7 +88,7 @@
       "id": "h5-secret-redact",
       "kind": "historical",
       "sha": "e558bd5001c65f2d76c6615288efa11608ca0d99",
-      "path": "scripts/pfy_build_cloud.py",
+      "path": "scripts/dolios_build_cloud.py",
       "seconds": 133.7,
       "rc": 0,
       "calls": 13,

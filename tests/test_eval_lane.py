@@ -32,7 +32,7 @@ STUBS = {
 
 
 def git(repo, *args):
-    env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+    env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
     env.update({
         "GIT_AUTHOR_NAME": "Lane",
         "GIT_AUTHOR_EMAIL": "lane@example.com",
@@ -97,18 +97,18 @@ def write_grok(path: Path, body: str) -> None:
 
 
 def lane_env(td: Path, grok: Path, *, approve: bool = False) -> dict:
-    env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+    env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
     env.update({
-        "PFY_GROK_BIN": str(grok),
-        "PFY_MODEL_LOCK": str(td / "model.lock"),
-        "PFY_LOOP_STATE": str(td / "loopstate"),
-        "PFY_DCG_DISABLE": "1",
+        "DOLIOS_GROK_BIN": str(grok),
+        "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
+        "DOLIOS_LOOP_STATE": str(td / "loopstate"),
+        "DOLIOS_DCG_DISABLE": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "GIT_TERMINAL_PROMPT": "0",
     })
     if approve:
-        env["PFY_CLOUD_YES"] = "1"
-        env["PFY_CLOUD_MAX_USD"] = "99"
+        env["DOLIOS_CLOUD_YES"] = "1"
+        env["DOLIOS_CLOUD_MAX_USD"] = "99"
     return env
 
 
@@ -237,13 +237,13 @@ class EvalLaneTest(unittest.TestCase):
             )
             git.chmod(git.stat().st_mode | stat.S_IEXEC)
             state = td / "evalstate"
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
-            env["PFY_GROK_BIN"] = str(td / "missing-grok")
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
+            env["DOLIOS_GROK_BIN"] = str(td / "missing-grok")
             env["GATE_CLOUD_ROOT"] = str(ROOT)
-            env.pop("PFY_DCG_DISABLE", None)
-            env.pop("PFY_LOOP_STATE", None)
+            env.pop("DOLIOS_DCG_DISABLE", None)
+            env.pop("DOLIOS_LOOP_STATE", None)
             proc = subprocess.run(
                 [
                     "bash", str(script),

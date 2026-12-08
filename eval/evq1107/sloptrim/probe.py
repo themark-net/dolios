@@ -2,7 +2,7 @@
 """Score pinned sloptrim on house-style fixtures and a fixed prose list.
 
 detect.py comes from --detect, else $SLOPTRIM_DIR/scripts/detect.py, else
-~/.cache/pfy/tools/sloptrim/src/scripts/detect.py. Tests pass --detect and
+~/.cache/dolios/tools/sloptrim/src/scripts/detect.py. Tests pass --detect and
 --only so a stub stands in for the real script. No network and no model.
 """
 
@@ -22,10 +22,10 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT_DEFAULT = Path(__file__).resolve().parent / "results.json"
 FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
 # Absolute path on purpose. A redirected HOME must not hide the pin.
-DEFAULT_SRC = (Path.home() / ".cache/pfy/tools/sloptrim/src")
+DEFAULT_SRC = (Path.home() / ".cache/dolios/tools/sloptrim/src")
 
 # Fixed list so a second run scores the same files. Only public-repo
-# paths. Ops handoffs and planning notes live in pfy-mentat-ops.
+# paths. Ops handoffs and planning notes live in dolios-ops.
 CORPUS = [
     "docs/ops/MODULAR-CI.md",
     "sources/entries/114-sloptrim.md",

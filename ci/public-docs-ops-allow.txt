@@ -1,8 +1,8 @@
 # Reference docs allowed under docs/ops/ in the public repo. One path per line.
 # A new docs/ops file fails scripts/check_public_paths.py until it is listed here.
 # List only docs that explain how the product works. Handoffs, decision logs,
-# run logs, plans, and anything addressed to the operator or a bot go to PFY_OPS_ROOT.
-# Some listed paths are short pointers: the full note is in PFY_OPS_ROOT at
+# run logs, plans, and anything addressed to the operator or a bot go to DOLIOS_OPS_ROOT.
+# Some listed paths are short pointers: the full note is in DOLIOS_OPS_ROOT at
 # the same relative path.
 docs/ops/CBM-SHADOW-1107.md
 docs/ops/DEPLOY.md
@@ -56,7 +56,7 @@ docs/ops/mue-x-patterns.md
 docs/ops/one-shot-example-dods.md
 docs/ops/one-shot-workflow.md
 docs/ops/opencontext.md
-docs/ops/pfy-build-daily.md
+docs/ops/dolios-build-daily.md
 docs/ops/phoenix.md
 docs/ops/product-operator-surface.md
 docs/ops/promotion-rules.md

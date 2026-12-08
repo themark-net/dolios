@@ -13,11 +13,11 @@
     "local PageIndex tree indexing, no vector database"
   ],
   "potential": "medium",
-  "next_gate": "Trial under $PFY_TMP on a 30-entry slice of sources/entries with the local default model: answer ten known catalog questions from the compiled wiki versus plain grep, scoring accuracy and wall time. No cloud provider, no PAGEINDEX_API_KEY, no skill symlinks into real agent homes, workbench on loopback only. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP on a 30-entry slice of sources/entries with the local default model: answer ten known catalog questions from the compiled wiki versus plain grep, scoring accuracy and wall time. No cloud provider, no PAGEINDEX_API_KEY, no skill symlinks into real agent homes, workbench on loopback only. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "cloud model provider",

@@ -36,12 +36,12 @@ def _env(home: Path, **extra: str) -> dict[str, str]:
     env = os.environ.copy()
     env["HOME"] = str(home)
     for key in list(env):
-        if key.startswith(("AGENTDESCENT_", "KENFOLD_", "TSA_", "DOCKER_")) or key == "PFY_XINTAKE_TIMEOUT":
+        if key.startswith(("AGENTDESCENT_", "KENFOLD_", "TSA_", "DOCKER_")) or key == "DOLIOS_XINTAKE_TIMEOUT":
             env.pop(key, None)
     env.update(extra)
     if _RECEIPTS is None:
-        raise RuntimeError("PFY_SMOKE_RECEIPT_DIR is unset")
-    env["PFY_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
+        raise RuntimeError("DOLIOS_SMOKE_RECEIPT_DIR is unset")
+    env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
     return env
 
 
@@ -70,9 +70,9 @@ def _git(repo: Path, *args: str) -> None:
     env.update({
         "GIT_CONFIG_GLOBAL": "/dev/null",
         "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "pfy-smoke",
+        "GIT_AUTHOR_NAME": "dolios-smoke",
         "GIT_AUTHOR_EMAIL": "smoke@localhost",
-        "GIT_COMMITTER_NAME": "pfy-smoke",
+        "GIT_COMMITTER_NAME": "dolios-smoke",
         "GIT_COMMITTER_EMAIL": "smoke@localhost",
     })
     subprocess.run(["git", "-C", str(repo), *args], env=env, check=True, capture_output=True, text=True, timeout=30)
@@ -80,10 +80,10 @@ def _git(repo: Path, *args: str) -> None:
 
 def _kenfold_repo(path: Path, tag: str) -> Path:
     path.mkdir(parents=True)
-    (path / "compose.yaml").write_text("name: pfy-kenfold-smoke\nservices: {}\n", encoding="utf-8")
+    (path / "compose.yaml").write_text("name: dolios-kenfold-smoke\nservices: {}\n", encoding="utf-8")
     _git(path, "init", "-q")
     _git(path, "add", "compose.yaml")
-    _git(path, "-c", "user.name=pfy-smoke", "-c", "user.email=smoke@localhost",
+    _git(path, "-c", "user.name=dolios-smoke", "-c", "user.email=smoke@localhost",
          "-c", "commit.gpgsign=false", "commit", "-q", "-m", "init")
     _git(path, "tag", tag)
     return path
@@ -198,7 +198,7 @@ class _OkHandler(BaseHTTPRequestHandler):
 class XIntakeSmoke119121Tests(unittest.TestCase):
     def setUp(self) -> None:
         global _RECEIPTS
-        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="pfy-xintake-119-receipts-")
+        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="dolios-xintake-119-receipts-")
         self.addCleanup(self._receipt_tmp.cleanup)
         _RECEIPTS = Path(self._receipt_tmp.name)
 
@@ -207,7 +207,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
         _RECEIPTS = None
 
     def test_agentdescent_real_home_write_fails(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-119-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-119-") as td:
             home, bindir = Path(td, "home"), Path(td, "bin")
             home.mkdir()
             binary = _agentdescent_bin(bindir, "0.5.1", _demo_stub(home))
@@ -219,7 +219,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             self.assertTrue((home / ".agentdescent" / "runs" / "planted").is_file())
 
     def test_agentdescent_clean_passes(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-119-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-119-") as td:
             home, bindir = Path(td, "home"), Path(td, "bin")
             home.mkdir()
             binary = _agentdescent_bin(bindir, "0.5.1", _demo_stub(None))
@@ -230,12 +230,12 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             self.assertIs(_receipt("agentdescent")["checks"]["real_home_untouched"], True)
 
     def test_agentdescent_timeout_keeps_checks(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-119-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-119-") as td:
             home, bindir = Path(td, "home"), Path(td, "bin")
             home.mkdir()
             binary = _agentdescent_bin(bindir, "0.5.1", _demo_stub(home, sleep_s=30))
             p = _run("agentdescent", _env(
-                home, PATH=str(bindir), AGENTDESCENT_BIN=str(binary), PFY_XINTAKE_TIMEOUT="2"))
+                home, PATH=str(bindir), AGENTDESCENT_BIN=str(binary), DOLIOS_XINTAKE_TIMEOUT="2"))
             self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
             self.assertNotIn("Traceback", p.stderr)
             self.assertNotIn("Traceback", p.stdout)
@@ -245,7 +245,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             self.assertIn("real HOME", receipt["reason"])
 
     def test_agentdescent_wrong_version_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-119-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-119-") as td:
             home, bindir = Path(td, "home"), Path(td, "bin")
             home.mkdir()
             calls = Path(td, "calls")
@@ -261,7 +261,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             self.assertNotIn("demo", text)
 
     def test_tsa_real_home_write_fails(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-121-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-121-") as td:
             home, bindir = Path(td, "home"), Path(td, "bin")
             home.mkdir()
             calls = Path(td, "calls")
@@ -274,7 +274,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             self.assertTrue((home / ".tsa" / "sessions" / "x.json").is_file())
 
     def test_tsa_wrong_version_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-121-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-121-") as td:
             home, bindir = Path(td, "home"), Path(td, "bin")
             home.mkdir()
             calls = Path(td, "calls")
@@ -292,7 +292,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
     def test_kenfold_real_home_write_fails(self) -> None:
         if _port_answers():
             self.skipTest("127.0.0.1:7077 is already answering")
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-120-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-120-") as td:
             home = Path(td, "home")
             home.mkdir()
             repo = _kenfold_repo(Path(td, "kenfold"), "v0.1.1")
@@ -300,7 +300,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             _docker_stub(docker, calls, _up_writes_home(home))
             p = _run("kenfold", _env(
                 home, KENFOLD_DIR=str(repo), KENFOLD_COMMIT="skip", DOCKER_BIN=str(docker),
-                PFY_XINTAKE_TIMEOUT="3"))
+                DOLIOS_XINTAKE_TIMEOUT="3"))
             self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
             self.assertNotIn("Traceback", p.stderr)
             self.assertNotIn("Traceback", p.stdout)
@@ -310,7 +310,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
     def test_kenfold_down_timeout_keeps_up_failure(self) -> None:
         if _port_answers():
             self.skipTest("127.0.0.1:7077 is already answering")
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-120-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-120-") as td:
             home = Path(td, "home")
             home.mkdir()
             repo = _kenfold_repo(Path(td, "kenfold"), "v0.1.1")
@@ -318,7 +318,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             _docker_stub(docker, calls, _up_fails_down_sleeps())
             p = _run("kenfold", _env(
                 home, KENFOLD_DIR=str(repo), KENFOLD_COMMIT="skip", DOCKER_BIN=str(docker),
-                PFY_XINTAKE_TIMEOUT="2"))
+                DOLIOS_XINTAKE_TIMEOUT="2"))
             self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
             self.assertNotIn("Traceback", p.stderr)
             self.assertNotIn("Traceback", p.stdout)
@@ -329,7 +329,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
     def test_kenfold_wrong_tag_exits_2(self) -> None:
         if _port_answers():
             self.skipTest("127.0.0.1:7077 is already answering")
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-120-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-120-") as td:
             home = Path(td, "home")
             home.mkdir()
             repo = _kenfold_repo(Path(td, "kenfold"), "v0.1.0")
@@ -346,7 +346,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
     def test_kenfold_commit_mismatch_exits_2(self) -> None:
         if _port_answers():
             self.skipTest("127.0.0.1:7077 is already answering")
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-120-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-120-") as td:
             home = Path(td, "home")
             home.mkdir()
             repo = _kenfold_repo(Path(td, "kenfold"), "v0.1.1")
@@ -362,13 +362,13 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
             self.assertIn("commit", receipt["reason"])
 
     def test_kenfold_missing_docker_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-120-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-120-") as td:
             home = Path(td, "home")
             home.mkdir()
             repo = Path(td, "kenfold")
             repo.mkdir()
             (repo / "compose.yaml").write_text("services: {}\n", encoding="utf-8")
-            self.assertFalse((home / "tmp" / "pfy" / "docker" / "docker").exists())
+            self.assertFalse((home / "tmp" / "dolios" / "docker" / "docker").exists())
             empty = Path(td, "emptybin")
             empty.mkdir()  # PATH with no docker, even on hosts that have one in /usr/bin
             p = _run("kenfold", _env(home, PATH=str(empty), KENFOLD_DIR=str(repo)))
@@ -390,7 +390,7 @@ class XIntakeSmoke119121Tests(unittest.TestCase):
                 time.sleep(0.05)
             if not _port_answers():
                 self.fail("test http.server did not accept connections on 127.0.0.1:7077")
-            with tempfile.TemporaryDirectory(prefix="pfy-xintake-120-") as td:
+            with tempfile.TemporaryDirectory(prefix="dolios-xintake-120-") as td:
                 home = Path(td, "home")
                 home.mkdir()
                 repo = Path(td, "kenfold")

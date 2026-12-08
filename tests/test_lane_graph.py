@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib.lane_graph import (  # noqa: E402
+from dolioslib.lane_graph import (  # noqa: E402
     DOWN_WHY,
     LOOPBACK_WHY,
     build_graph,
@@ -47,7 +47,7 @@ FRONTEND = ROOT / "gui" / "operator" / "frontend"
 
 
 def _load_board():
-    spec = importlib.util.spec_from_file_location("pfy_board_lane_graph", ROOT / "scripts" / "pfy-board.py")
+    spec = importlib.util.spec_from_file_location("dolios_board_lane_graph", ROOT / "scripts" / "dolios-board.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -142,7 +142,7 @@ class GraphTests(unittest.TestCase):
                 "start_time": "2026-11-11T12:00:01Z",
                 "end_time": "2026-11-11T12:00:02Z",
                 "status_code": "OK",
-                "attributes": {"deanery.lane_id": "catalog-fit", "deanery.parent_lane": "catalog-loop"},
+                "attributes": {"dolios.lane_id": "catalog-fit", "dolios.parent_lane": "catalog-loop"},
             },
             {
                 "name": "llm",
@@ -182,7 +182,7 @@ class GraphTests(unittest.TestCase):
         cloned = copy.deepcopy(self.raw["data"])
         for span in cloned:
             if span["name"] == "reasoning":
-                span["attributes"]["deanery.reasoning.summary"] = "note " + secret
+                span["attributes"]["dolios.reasoning.summary"] = "note " + secret
         masked = json.dumps(detail(TRACE, "eval-widget", spans=cloned))
         self.assertNotIn(secret, masked)
         self.assertIn("[REDACTED]", masked)
@@ -200,9 +200,9 @@ class GraphTests(unittest.TestCase):
                     "end_time": "2026-11-11T12:00:01Z",
                     "status_code": "OK",
                     "attributes": {
-                        "deanery.lane_id": "cap-lane",
-                        "deanery.file.path": f"file-{index}.txt",
-                        "deanery.file.op": "read",
+                        "dolios.lane_id": "cap-lane",
+                        "dolios.file.path": f"file-{index}.txt",
+                        "dolios.file.op": "read",
                     },
                 }
             )
@@ -215,7 +215,7 @@ class TraceCapTests(unittest.TestCase):
     """A busy store (hundreds of unrelated runs) must not pack the graph into one row."""
 
     def test_only_the_most_recent_traces_are_drawn(self):
-        from pfylib.lane_graph import recent_traces
+        from dolioslib.lane_graph import recent_traces
 
         spans = []
         for i in range(30):
@@ -225,23 +225,23 @@ class TraceCapTests(unittest.TestCase):
                 "parent_id": None,
                 "start_time": "2026-11-11T20:%02d:00+00:00" % i,
                 "end_time": "2026-11-11T20:%02d:01+00:00" % i,
-                "attributes": {"deanery.lane_id": "lane-%02d" % i, "deanery.route": "local"},
+                "attributes": {"dolios.lane_id": "lane-%02d" % i, "dolios.route": "local"},
             })
         kept = recent_traces({"data": spans}, cap=8)
         graph = build_graph(kept)
         self.assertEqual(sorted(n["lane_id"] for n in graph["nodes"]), ["lane-%02d" % i for i in range(22, 30)])
-        os.environ["PFY_LANE_GRAPH_TRACES"] = "nonsense"
+        os.environ["DOLIOS_LANE_GRAPH_TRACES"] = "nonsense"
         try:
             self.assertEqual(len({s["context"]["trace_id"] for s in recent_traces(spans)}), 8)
         finally:
-            os.environ.pop("PFY_LANE_GRAPH_TRACES", None)
+            os.environ.pop("DOLIOS_LANE_GRAPH_TRACES", None)
 
 
 class PhoenixFailureTests(unittest.TestCase):
     def setUp(self):
         self._env = {
             key: os.environ.get(key)
-            for key in ("PFY_PHOENIX_URL", "PFY_PHOENIX_PROJECT", "PFY_LANE_GRAPH_HOURS")
+            for key in ("DOLIOS_PHOENIX_URL", "DOLIOS_PHOENIX_PROJECT", "DOLIOS_LANE_GRAPH_HOURS")
         }
 
     def tearDown(self):
@@ -264,8 +264,8 @@ class PhoenixFailureTests(unittest.TestCase):
 
     def test_phoenix_down_is_one_line_and_board_returns_200(self):
         port = _free_port()
-        os.environ["PFY_PHOENIX_URL"] = f"http://127.0.0.1:{port}"
-        os.environ["PFY_PHOENIX_PROJECT"] = "deanery"
+        os.environ["DOLIOS_PHOENIX_URL"] = f"http://127.0.0.1:{port}"
+        os.environ["DOLIOS_PHOENIX_PROJECT"] = "dolios"
         started = time.perf_counter()
         result = fetch_spans()
         self.assertFalse(result["ok"])
@@ -308,9 +308,9 @@ class FakePhoenix:
             def do_GET(self):  # noqa: N802
                 parsed = urlparse(self.path)
                 parent.paths.append(parsed.path)
-                if parsed.path == "/v1/projects/deanery":
-                    body = {"data": {"id": "UHJvamVjdDox", "name": "deanery", "description": None}}
-                elif parsed.path == "/v1/projects/deanery/spans":
+                if parsed.path == "/v1/projects/dolios":
+                    body = {"data": {"id": "UHJvamVjdDox", "name": "dolios", "description": None}}
+                elif parsed.path == "/v1/projects/dolios/spans":
                     cursor = (parse_qs(parsed.query).get("cursor") or [None])[0]
                     if cursor == "page-2":
                         body = {"next_cursor": None, "data": parent.page2}
@@ -349,11 +349,11 @@ class BoardEndToEndTests(unittest.TestCase):
         self.fake = FakePhoenix(page1, page2)
         self._env = {
             key: os.environ.get(key)
-            for key in ("PFY_PHOENIX_URL", "PFY_PHOENIX_PROJECT", "PFY_LANE_GRAPH_HOURS")
+            for key in ("DOLIOS_PHOENIX_URL", "DOLIOS_PHOENIX_PROJECT", "DOLIOS_LANE_GRAPH_HOURS")
         }
-        os.environ["PFY_PHOENIX_URL"] = self.fake.url
-        os.environ["PFY_PHOENIX_PROJECT"] = "deanery"
-        os.environ["PFY_LANE_GRAPH_HOURS"] = "168"
+        os.environ["DOLIOS_PHOENIX_URL"] = self.fake.url
+        os.environ["DOLIOS_PHOENIX_PROJECT"] = "dolios"
+        os.environ["DOLIOS_LANE_GRAPH_HOURS"] = "168"
 
     def tearDown(self):
         self.fake.close()
@@ -389,14 +389,14 @@ class BoardEndToEndTests(unittest.TestCase):
             [node["id"] for node in payload["nodes"]],
             ["catalog-loop", "eval-widget", "catalog-fit", "integrate"],
         )
-        self.assertIn("/v1/projects/deanery/spans", self.fake.paths)
-        self.assertIn("/v1/projects/deanery", self.fake.paths)
+        self.assertIn("/v1/projects/dolios/spans", self.fake.paths)
+        self.assertIn("/v1/projects/dolios", self.fake.paths)
         self.assertTrue(outline["ok"])
         self.assertEqual(outline["tabs"]["mcp_calls"][0]["tool"], "search")
         self.assertIn("UHJvamVjdDox", outline["phoenix_url"])
 
         proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "pfy-board.py"), "--lane-detail", TRACE, "catalog-fit"],
+            [sys.executable, str(ROOT / "scripts" / "dolios-board.py"), "--lane-detail", TRACE, "catalog-fit"],
             capture_output=True,
             text=True,
             timeout=10,

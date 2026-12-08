@@ -28,7 +28,7 @@ except OSError:
 
 def via_proxy(host):
     try:
-        s = socket.create_connection(("127.0.0.1", int(os.environ.get("PFY_CAGE_PROXY_PORT", "3128"))), timeout=5)
+        s = socket.create_connection(("127.0.0.1", int(os.environ.get("DOLIOS_CAGE_PROXY_PORT", "3128"))), timeout=5)
         s.sendall(f"CONNECT {host}:443 HTTP/1.1\r\nHost: {host}:443\r\n\r\n".encode())
         line = s.recv(200).split(b"\r\n", 1)[0].decode()
         s.close()

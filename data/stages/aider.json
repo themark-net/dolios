@@ -27,14 +27,14 @@
     "probe:eval/evals/aider/results.json"
   ],
   "tier_ceiling": "I1",
-  "uses": "Git-native terminal editor with a local model. The 2026-11-07 probe committed 1 of 1 edits on a 2-line fixture in 7.6536 s. Overlaps OpenCode and ./pfy build --local. The pfy build timeout stayed open.",
+  "uses": "Git-native terminal editor with a local model. The 2026-11-07 probe committed 1 of 1 edits on a 2-line fixture in 7.6536 s. Overlaps OpenCode and ./dolios build --local. Dolios build timeout stayed open.",
   "features": [
     "git edits",
     "headless",
     "auto-commit"
   ],
   "potential": "low",
-  "next_gate": "Stay I1. 1 of 1 commits in 7.6536 s on a 2-line file with qwen2.5-coder:7b-instruct. Venv du -sb is 568274598 bytes, over the 50 MB copy bar. Context length on that load was 8560. Gap B stayed 0. Re-open only if a later ticket shows a headless git edit that ./pfy build --local cannot do, on a repo-sized diff, with an install under 50 MB. No gate wiring. Not a Feature GO.",
+  "next_gate": "Stay I1. 1 of 1 commits in 7.6536 s on a 2-line file with qwen2.5-coder:7b-instruct. Venv du -sb is 568274598 bytes, over the 50 MB copy bar. Context length on that load was 8560. Gap B stayed 0. Re-open only if a later ticket shows a headless git edit that ./dolios build --local cannot do, on a repo-sized diff, with an install under 50 MB. No gate wiring. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "second primary coding CLI",

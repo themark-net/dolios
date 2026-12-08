@@ -11,8 +11,8 @@ on:
 jobs:
   full-suite:
     name: Full suite backstop
-    # Live scheduled backstop belongs on pfy-deanery (this repo).
-    if: github.repository == 'themark-net/pfy-deanery'
+    # Live scheduled backstop belongs on dolios (this repo).
+    if: github.repository == 'themark-net/dolios'
     runs-on: ubuntu-24.04
     # A hung apt mirror held shard 0 of run 42764532767 for 30+ minutes
     # under the 360-minute default. Fail the job instead.
@@ -38,5 +38,5 @@ jobs:
       - name: Full suite
         run: |
           set -euo pipefail
-          export PFY_STATE_DIR="${RUNNER_TEMP}/pfy-state"
+          export DOLIOS_STATE_DIR="${RUNNER_TEMP}/dolios-state"
           python3 scripts/run_tests.py

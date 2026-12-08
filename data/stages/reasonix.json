@@ -15,7 +15,7 @@
     "openai-compatible provider entry"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. Re-open only if a later ticket copies one rule (stable prefix, or edit snapshots that skip the shell) into an existing pfy doc, and that ticket grills the copy first. No install, no provider key, no gate. Gap L stays the local engine. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. Re-open only if a later ticket copies one rule (stable prefix, or edit snapshots that skip the shell) into an existing dolios doc, and that ticket grills the copy first. No install, no provider key, no gate. Gap L stays the local engine. Not a Feature GO.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

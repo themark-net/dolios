@@ -1,7 +1,7 @@
 # Handoff: AgentDescent eval-auto trial (Entry 119), 2026-10-15
 
 Approved by the operator as an eval-auto trial on nimo. Branch `eval/agentdescent-trial` off origin/main `7b5107d`,
-worktree `$PFY_TMP/agentdescent-trial`. Results: [REPORT.md](../../examples/agentdescent-trial/REPORT.md),
+worktree `$DOLIOS_TMP/agentdescent-trial`. Results: [REPORT.md](../../examples/agentdescent-trial/REPORT.md),
 [results.json](../../examples/agentdescent-trial/results/results.json).
 
 ## Result
@@ -18,7 +18,7 @@ line** into the real triage text without a SKIP-heavy (borderline-rich) set firs
 
 ## Skill choice
 
-pfy-deanery has no dedicated X intake triage SKILL.md. The written rules the daily intake applies are README.md
+dolios has no dedicated X intake triage SKILL.md. The written rules the daily intake applies are README.md
 "Stage 0 gate" and docs/evaluation-framework.md "Phase 0". `examples/agentdescent-trial/skill/SKILL.md` is an **excerpt** of
 them (it omits the CATEGORIZATION.md pointer and the Phase 0 AI-company routing bullet; its own header wrongly says
 verbatim, kept byte-identical to what was scored; see `skill/README.md`) plus a one-word output line; that is the
@@ -33,7 +33,7 @@ with the verdict removed. Stratified 2/3 split, seed 230 -> `train.jsonl` (41), 
 ## How to rerun
 
 ```
-cd $PFY_TMP/agentdescent-trial
+cd $DOLIOS_TMP/agentdescent-trial
 uv venv tmp/.venv --python 3.12 && VIRTUAL_ENV=tmp/.venv uv pip install agentdescent==0.5.1 dspy optuna
 python3 examples/agentdescent-trial/build_cases.py
 python3 examples/agentdescent-trial/harness.py --stage all   # or baseline | evolve | dspy; writes tmp/agentdescent-trial-run/

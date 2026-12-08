@@ -13,7 +13,7 @@ dest=$1
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   printf '%s\n' "not a git checkout" >&2
@@ -38,13 +38,13 @@ if [ ! -f "$GUARD" ]; then
   exit 1
 fi
 
-if [ -n "${PFY_DCG_BIN+x}" ]; then
-  bin=$PFY_DCG_BIN
+if [ -n "${DOLIOS_DCG_BIN+x}" ]; then
+  bin=$DOLIOS_DCG_BIN
 else
-  bin="${HOME}/.cache/pfy/tools/destructive-command-guard/unpack/dcg"
+  bin="${HOME}/.cache/dolios/tools/destructive-command-guard/unpack/dcg"
 fi
 if [ -f "$bin" ]; then
-  cache_home="${PFY_DCG_CACHE_HOME:-${HOME}/.cache/pfy/tools/destructive-command-guard/home}"
+  cache_home="${DOLIOS_DCG_CACHE_HOME:-${HOME}/.cache/dolios/tools/destructive-command-guard/home}"
   tool_version=$(
     env -i PATH="/usr/bin:/bin" LANG=C NO_COLOR=1 HOME="$cache_home" \
       "$bin" --version 2>/dev/null || true

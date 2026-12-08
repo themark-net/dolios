@@ -53,7 +53,7 @@ REPO_INCLUDE = (
     "bootstrap/grok-cli/skills",
     "bootstrap/grok-cli/skills-external/ponytail",
     ".grok/skills",
-    "pfylib",
+    "dolioslib",
     "scripts",
 )
 OURS = (
@@ -73,14 +73,14 @@ def default_src() -> Path:
     env = os.environ.get("ANTISLOP_SRC")
     if env:
         return Path(env)
-    return Path.home() / ".cache" / "pfy" / "tools" / "anti-slop" / "src"
+    return Path.home() / ".cache" / "dolios" / "tools" / "anti-slop" / "src"
 
 
 def cache_root() -> Path:
     env = os.environ.get("ANTISLOP_CACHE")
     if env:
         return Path(env)
-    return Path.home() / ".cache" / "pfy" / "tools" / "anti-slop"
+    return Path.home() / ".cache" / "dolios" / "tools" / "anti-slop"
 
 
 def sha256_file(path: Path) -> str | None:

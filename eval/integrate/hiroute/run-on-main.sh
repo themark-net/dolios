@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/hiroute/run-on-main.sh RECEIPT.json" >&2
@@ -22,7 +22,7 @@ if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
 fi
 
 dest=$1
-marker=${PFY_HIROUTE_LANE_MARKER:-$PFY_TMP/integrate2/hiroute.dispatched}
+marker=${DOLIOS_HIROUTE_LANE_MARKER:-$DOLIOS_TMP/integrate2/hiroute.dispatched}
 
 marker_pid_is_ancestor() {
   local file=$1
@@ -61,7 +61,7 @@ fi
 if [ -n "${HIROUTE_BIN+x}" ]; then
   bin=$HIROUTE_BIN
 else
-  bin=${HIROUTE_CACHE:-${HOME:-/nonexistent}/.cache/pfy/tools/hiroute}/home/.local/bin/hiroute
+  bin=${HIROUTE_CACHE:-${HOME:-/nonexistent}/.cache/dolios/tools/hiroute}/home/.local/bin/hiroute
 fi
 if [ ! -x "$bin" ]; then
   printf '%s\n' "hiroute binary missing; no receipt" >&2
@@ -86,7 +86,7 @@ if ! printf '%s\n' "$sha" | grep -E -q '^[0-9a-f]{40}$'; then
   exit 1
 fi
 
-cache=${HIROUTE_CACHE:-${HOME:-/nonexistent}/.cache/pfy/tools/hiroute}
+cache=${HIROUTE_CACHE:-${HOME:-/nonexistent}/.cache/dolios/tools/hiroute}
 trial_home=$cache/home
 runtime=$cache/run
 tmp_dir=$cache/tmp

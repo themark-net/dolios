@@ -44,7 +44,7 @@ class SandlockModularCITest(unittest.TestCase):
                 env = os.environ.copy()
                 env["SANDLOCK_BIN"] = str(fake)
                 env["MARKER"] = str(marker)
-                env["PFY_SANDLOCK"] = "auto"
+                env["DOLIOS_SANDLOCK"] = "auto"
                 proc = subprocess.run(
                     [sys.executable, str(WRAP), "--cache", str(cache), "--action", "install", "--", sys.executable, "-c", payload],
                     env=env,

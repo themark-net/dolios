@@ -91,7 +91,7 @@ class MidLaneReceiptTest(unittest.TestCase):
                     nonces.write_text(recorded)
                 subprocess.run(["python3", str(APPLY), "--root", str(clone), "--card", str(card),
                                 "--verdict", str(d / "VERDICT.json")], capture_output=True, text=True,
-                               env=dict(os.environ, PFY_APPLY_NONCES=str(nonces)))
+                               env=dict(os.environ, DOLIOS_APPLY_NONCES=str(nonces)))
                 return json.loads(card.read_text())["integration_stage"]
 
             self.assertEqual(apply(None, f"{SLUG} {'ab' * 16}\n"), "I2", "no nonce")
@@ -105,7 +105,7 @@ class MidLaneReceiptTest(unittest.TestCase):
             nonces.symlink_to(td / "elsewhere")
             subprocess.run(["python3", str(APPLY), "--root", str(clone), "--card", str(card),
                             "--verdict", str(d / "VERDICT.json")], capture_output=True, text=True,
-                           env=dict(os.environ, PFY_APPLY_NONCES=str(nonces)))
+                           env=dict(os.environ, DOLIOS_APPLY_NONCES=str(nonces)))
             self.assertEqual(json.loads(card.read_text())["integration_stage"], "I2", "followed a linked nonce file")
 
     def test_compat_pre_fu_lane_receipt_keeps_i3_under_the_fu_tick(self):
@@ -122,7 +122,7 @@ class MidLaneReceiptTest(unittest.TestCase):
             (d / "VERDICT.json").write_text(json.dumps(VERDICT_I3))
             (d / "receipt.json").write_text(json.dumps(_receipt(head, "ef" * 16)))
             card = clone / "data" / "stages" / f"{SLUG}.json"
-            env_old = {k: v for k, v in os.environ.items() if k != "PFY_APPLY_NONCES"}
+            env_old = {k: v for k, v in os.environ.items() if k != "DOLIOS_APPLY_NONCES"}
             # The pre-FU lane's own bound apply (no nonce file in play).
             subprocess.run(["python3", str(APPLY), "--root", str(clone), "--card", str(card),
                             "--verdict", str(d / "VERDICT.json"), "--bind-land", f"{head}:{'ef' * 16}"],
@@ -132,7 +132,7 @@ class MidLaneReceiptTest(unittest.TestCase):
             nonces = td / "state" / "integrate" / "land-nonces"
             nonces.parent.mkdir(parents=True)
             nonces.write_text(f"other {'ab' * 16}\n")  # FU tick, this nonce never recorded
-            env_new = dict(os.environ, PFY_APPLY_NONCES=str(nonces))
+            env_new = dict(os.environ, DOLIOS_APPLY_NONCES=str(nonces))
             # The FU tick skips a LANDED card already at the proposed stage.
             at = subprocess.run(["python3", str(APPLY), "--at-stage", "--card", str(card),
                                  "--verdict", str(d / "VERDICT.json")], capture_output=True, text=True)
@@ -163,7 +163,7 @@ class MidLaneReceiptTest(unittest.TestCase):
     def test_s1_tick_apply_paths_pass_the_nonce_file(self):
         """Behavior (T5): run the tick's own apply_verdict function and its
         --retry-refused step with a recording python3; both must carry
-        PFY_APPLY_NONCES=$STATE/integrate/land-nonces."""
+        DOLIOS_APPLY_NONCES=$STATE/integrate/land-nonces."""
         text = (REPO / "scripts" / "catalog_loop.sh").read_text()
         func = text[text.index("apply_verdict() {"):]
         func = func[: func.index("\n}\n") + 3]
@@ -174,7 +174,7 @@ class MidLaneReceiptTest(unittest.TestCase):
             (td / "bin").mkdir()
             log = td / "calls"
             (td / "bin" / "python3").write_text(
-                f"#!/bin/sh\nprintf '%s|%s\\n' \"${{PFY_APPLY_NONCES:-unset}}\" \"$*\" >> {log}\nexit 0\n")
+                f"#!/bin/sh\nprintf '%s|%s\\n' \"${{DOLIOS_APPLY_NONCES:-unset}}\" \"$*\" >> {log}\nexit 0\n")
             (td / "bin" / "python3").chmod(0o755)
             (td / "data" / "stages").mkdir(parents=True)
             (td / "data" / "stages" / "s.json").write_text("{}")
@@ -347,7 +347,7 @@ class SandboxSurfaceTest(unittest.TestCase):
             # And with the repo and cache under the planted HOME (F8).
             nested = fake_home / "work"
             nested.mkdir()
-            self.assertEqual(self._run(nested, body, env={"HOME": str(fake_home), "PFY_TOOL_CACHE": str(fake_home / "c")}),
+            self.assertEqual(self._run(nested, body, env={"HOME": str(fake_home), "DOLIOS_TOOL_CACHE": str(fake_home / "c")}),
                              (0, "check-pass"))
 
     @needs_sandbox
@@ -407,7 +407,7 @@ class RecheckPinResetTest(unittest.TestCase):
             state.mkdir()
             (state / f"{SLUG}.needs-main-check").write_text("x\n")
             tool = REPO / "scripts" / "integrate_main_recheck.py"
-            env = dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"))
+            env = dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache"))
             (td / "cache").mkdir()
             (td / "cache" / "gate").write_text("fail\n")
 
@@ -435,7 +435,7 @@ class RecheckPinResetTest(unittest.TestCase):
             (state / f"{SLUG}.main-check-failed").write_text("x\n")
             subprocess.run(["python3", str(REPO / "scripts" / "integrate_main_recheck.py"), "--repo", str(clone),
                             "--state", str(state)], check=True, capture_output=True,
-                           env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache")))
+                           env=dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache")))
             nonce = json.loads((clone / RECEIPT).read_text())["land_nonce"]
             self.assertIn(f"{SLUG} {nonce}", (state / "land-nonces").read_text())
 
@@ -482,7 +482,7 @@ class ReviewerFollowupsTest(unittest.TestCase):
         socks = []
         for base in (Path("/var/tmp"), run_dir):
             if base.is_dir() and os.access(base, os.W_OK):
-                path = base / f"pfy-f1-{os.getpid()}.sock"
+                path = base / f"dolios-f1-{os.getpid()}.sock"
                 path.unlink(missing_ok=True)
                 socks.append((path, _unix_listener(path)))
         self.assertTrue(socks, "no writable /var/tmp or /run dir to plant a socket")
@@ -714,7 +714,7 @@ class PendingMarkerTest(unittest.TestCase):
             pending.write_text("n\n")
             (td / "cache").mkdir()
             (td / "cache" / "gate").write_text("fail\n")
-            env = dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"))
+            env = dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache"))
             tool = REPO / "scripts" / "integrate_main_recheck.py"
             mtime = pending.stat().st_mtime
 

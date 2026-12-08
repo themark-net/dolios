@@ -25,7 +25,7 @@
     "clone": {
       "seconds": 0.137,
       "code": 0,
-      "stderr_tail": "Cloning into '$HOME/.cache/pfy/tools/openlore/probe/repo'...\ndone.\n"
+      "stderr_tail": "Cloning into '$HOME/.cache/dolios/tools/openlore/probe/repo'...\ndone.\n"
     },
     "init": {
       "seconds": 0.257,
@@ -41,7 +41,7 @@
       "code": 0,
       "timed_out": false,
       "stderr_tail": "(node:1390204) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
-      "stdout_tail": " config files: not generated\n    Tip: Re-run with --ai-configs to generate CLAUDE.md, .cursorrules, AGENTS.md, etc.\n\n    ? Function index built [keyword+vocabulary] (2915 call-graph functions + 2429 test functions + 1683 signature-only symbols; 7027 indexed repo symbols); vocabulary partial, 53666 candidate input(s) omitted\n    ? Text line index built 257831 lines across 2483 files\n    ? Spec index skipped: Spec directory $HOME/.cache/pfy/tools/openlore/probe/repo/openspec/specs exists but contains no spec.md files ? run 'openlore generate', or point openspecPath at your specs\n  Total time: 11.8s\n\n[ok] Ready for generation!\n\n  Next step: Run 'openlore generate' to create OpenSpec files\n",
+      "stdout_tail": " config files: not generated\n    Tip: Re-run with --ai-configs to generate CLAUDE.md, .cursorrules, AGENTS.md, etc.\n\n    ? Function index built [keyword+vocabulary] (2915 call-graph functions + 2429 test functions + 1683 signature-only symbols; 7027 indexed repo symbols); vocabulary partial, 53666 candidate input(s) omitted\n    ? Text line index built 257831 lines across 2483 files\n    ? Spec index skipped: Spec directory $HOME/.cache/dolios/tools/openlore/probe/repo/openspec/specs exists but contains no spec.md files ? run 'openlore generate', or point openspecPath at your specs\n  Total time: 11.8s\n\n[ok] Ready for generation!\n\n  Next step: Run 'openlore generate' to create OpenSpec files\n",
       "index": {
         "bytes": 93545740,
         "human": "13M"
@@ -69,7 +69,7 @@
           "STAGES_ROOT"
         ],
         "error": null,
-        "stderr_tail": "(node:1393906) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/pfy/tools/openlore/probe/repo\n"
+        "stderr_tail": "(node:1393906) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/dolios/tools/openlore/probe/repo\n"
       },
       "by_name_hit": true,
       "by_phrase": {
@@ -85,7 +85,7 @@
           "test_stage_cards_stay_i0_and_catalog_rows_stay_absent"
         ],
         "error": null,
-        "stderr_tail": "(node:1394220) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/pfy/tools/openlore/probe/repo\n"
+        "stderr_tail": "(node:1394220) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/dolios/tools/openlore/probe/repo\n"
       },
       "by_phrase_hit": true
     },
@@ -104,7 +104,7 @@
           "write_file"
         ],
         "error": null,
-        "stderr_tail": "(node:1394484) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/pfy/tools/openlore/probe/repo\n"
+        "stderr_tail": "(node:1394484) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/dolios/tools/openlore/probe/repo\n"
       },
       "by_name_hit": true,
       "by_phrase": {
@@ -120,7 +120,7 @@
           "evidence_for"
         ],
         "error": null,
-        "stderr_tail": "(node:1394625) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/pfy/tools/openlore/probe/repo\n"
+        "stderr_tail": "(node:1394625) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/dolios/tools/openlore/probe/repo\n"
       },
       "by_phrase_hit": true
     },
@@ -139,7 +139,7 @@
           "step_role"
         ],
         "error": null,
-        "stderr_tail": "(node:1394770) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/pfy/tools/openlore/probe/repo\n"
+        "stderr_tail": "(node:1394770) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/dolios/tools/openlore/probe/repo\n"
       },
       "by_name_hit": true,
       "by_phrase": {
@@ -155,7 +155,7 @@
           "WHY"
         ],
         "error": null,
-        "stderr_tail": "(node:1394965) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/pfy/tools/openlore/probe/repo\n"
+        "stderr_tail": "(node:1394965) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n[ok] Successfully validated directory: $HOME/.cache/dolios/tools/openlore/probe/repo\n"
       },
       "by_phrase_hit": true
     }
@@ -262,12 +262,12 @@
       "sha": "9bfc82fcf66c6738b5443bc9972ce7e6e49f251e",
       "parent": "25e488764894eb314424660b95ece131ffc9898d",
       "py_files": [
-        "scripts/pfy_attach_mode_208.py",
-        "scripts/pfy_build_cloud.py",
-        "scripts/pfy_code_graph_215.py",
-        "scripts/pfy_launch_wizard_225.py",
-        "scripts/pfy_session_compose_224.py",
-        "scripts/pfy_skill_scan.py",
+        "scripts/dolios_attach_mode_208.py",
+        "scripts/dolios_build_cloud.py",
+        "scripts/dolios_code_graph_215.py",
+        "scripts/dolios_launch_wizard_225.py",
+        "scripts/dolios_session_compose_224.py",
+        "scripts/dolios_skill_scan.py",
         "scripts/run_tests.py"
       ],
       "true_breaking": false,
@@ -413,7 +413,7 @@
           {
             "class": "breaking",
             "name": "load_stages",
-            "file": "pfylib/stage_registry.py",
+            "file": "dolioslib/stage_registry.py",
             "changeKind": "signature",
             "reasons": [
               "required parameter \"lane\" was added"
@@ -426,11 +426,11 @@
         "breaking": [
           {
             "name": "load_stages",
-            "file": "pfylib/stage_registry.py",
+            "file": "dolioslib/stage_registry.py",
             "consumers": [
               {
                 "name": "main",
-                "file": "pfylib/stage_registry.py"
+                "file": "dolioslib/stage_registry.py"
               },
               {
                 "name": "main",
@@ -441,8 +441,8 @@
                 "file": "scripts/catalog_stage_eval.py"
               },
               {
-                "name": "scripts/pfy_catalog_ask_queue_209.py",
-                "file": "scripts/pfy_catalog_ask_queue_209.py"
+                "name": "scripts/dolios_catalog_ask_queue_209.py",
+                "file": "scripts/dolios_catalog_ask_queue_209.py"
               },
               {
                 "name": "tests/test_catalog_stage_eval.py",
@@ -486,7 +486,7 @@
           {
             "class": "non-breaking",
             "name": "load_stages",
-            "file": "pfylib/stage_registry.py",
+            "file": "dolioslib/stage_registry.py",
             "changeKind": "signature",
             "reasons": [
               "optional trailing parameter \"lane\" was added"
@@ -547,7 +547,7 @@
           {
             "class": "breaking",
             "name": "load_stages",
-            "file": "pfylib/stage_registry.py",
+            "file": "dolioslib/stage_registry.py",
             "changeKind": "removed",
             "reasons": [
               "exported symbol was removed from the public surface"
@@ -560,11 +560,11 @@
         "breaking": [
           {
             "name": "load_stages",
-            "file": "pfylib/stage_registry.py",
+            "file": "dolioslib/stage_registry.py",
             "consumers": [
               {
                 "name": "main",
-                "file": "pfylib/stage_registry.py"
+                "file": "dolioslib/stage_registry.py"
               },
               {
                 "name": "main",
@@ -575,8 +575,8 @@
                 "file": "scripts/catalog_stage_eval.py"
               },
               {
-                "name": "scripts/pfy_catalog_ask_queue_209.py",
-                "file": "scripts/pfy_catalog_ask_queue_209.py"
+                "name": "scripts/dolios_catalog_ask_queue_209.py",
+                "file": "scripts/dolios_catalog_ask_queue_209.py"
               },
               {
                 "name": "tests/test_catalog_stage_eval.py",

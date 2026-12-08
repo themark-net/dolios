@@ -39,7 +39,7 @@ def tool_dir() -> Path:
     raw = os.environ.get("CHIASMUS_DIR", "").strip()
     if raw:
         return Path(raw)
-    return Path.home() / ".cache" / "pfy" / "tools" / "chiasmus"
+    return Path.home() / ".cache" / "dolios" / "tools" / "chiasmus"
 
 
 def du_bytes(path: Path, allocated: bool = False) -> int | None:
@@ -119,7 +119,7 @@ class Mcp:
             {
                 "protocolVersion": "2025-06-18",
                 "capabilities": {},
-                "clientInfo": {"name": "pfy-probe", "version": "0"},
+                "clientInfo": {"name": "dolios-probe", "version": "0"},
             },
         )
         self.notify("notifications/initialized")
@@ -248,7 +248,7 @@ def main() -> int:
         "chiasmus_cache": stamp(home / ".cache" / "chiasmus"),
     }
     started = time.perf_counter()
-    with tempfile.TemporaryDirectory(prefix="pfy-chiasmus-probe-") as raw:
+    with tempfile.TemporaryDirectory(prefix="dolios-chiasmus-probe-") as raw:
         td = Path(raw)
         proj = td / "proj"
         proj.mkdir()

@@ -62,11 +62,11 @@
     "OC1107_NOVEL_08": 0
   },
   "repo_known_files": {
-    "PFY_OPENCONTEXT_205_HELLO": 3,
+    "DOLIOS_OPENCONTEXT_205_HELLO": 3,
     "OPENCONTEXT_CONTEXTS_ROOT": 11,
     "0649e7134346f6f5038a9b29cc5c824ae6a54f3f": 1,
     "@aicontextlab/cli": 10,
-    "pfy-205-hello": 3,
+    "dolios-205-hello": 3,
     "Catalog HOLD this round": 2,
     "smoke-codebase-memory": 19,
     "opencontext.db": 7
@@ -171,8 +171,8 @@
       "h1_named": false
     },
     {
-      "file": "eval-harness-pfy.json",
-      "name": "eval-harness (pfy)",
+      "file": "eval-harness-dolios.json",
+      "name": "eval-harness (dolios)",
       "stage": "I1",
       "uses": "First-party structural and integration ladder.",
       "words": [],
@@ -361,7 +361,7 @@
       "file": "skill-up.json",
       "name": "skill-up",
       "stage": "I3",
-      "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a pfy run against a plain Build run.",
+      "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a dolios run against a plain Build run.",
       "words": [],
       "h1_named": true
     },

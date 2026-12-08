@@ -2,25 +2,25 @@
 
 Why: the 2026-11-03 trial (a private ops note, already committed on this branch by the driver from 31db5ff) showed a tools-off grill caught a real fail-open the exit test missed. We then never used it on pipeline changes, and the pipeline ran the full suite about 6 times per landing. The operator approved this on 2026-11-07.
 
-Lanes and tickets are cut in two places: (1) sandcastle-grok (`src/lanes.mts`, tickets `{id,title,body,blockedBy[],exitTest{path,content}}`, batches/*.json), a local repo with a worktree for you at $PFY_TMP/pk-2/tmp/sc (inside this worktree's ignored tmp/, so it is in your cwd) on branch bot/grill-step-1107 (node_modules symlinked; commit there too, do not touch $PFY_ROOT/sandcastle-grok itself), and (2) bot-written detached drivers that put a TICKET-<label>.md into a pfy-deanery worktree (see $PFY_TMP/pk1107/lane.sh for the pattern; read only).
+Lanes and tickets are cut in two places: (1) sandcastle-grok (`src/lanes.mts`, tickets `{id,title,body,blockedBy[],exitTest{path,content}}`, batches/*.json), a local repo with a worktree for you at $DOLIOS_TMP/pk-2/tmp/sc (inside this worktree's ignored tmp/, so it is in your cwd) on branch bot/grill-step-1107 (node_modules symlinked; commit there too, do not touch $DOLIOS_ROOT/sandcastle-grok itself), and (2) bot-written detached drivers that put a TICKET-<label>.md into a dolios worktree (see $DOLIOS_TMP/pk1107/lane.sh for the pattern; read only).
 
 ## DoD
-1. **scripts/grill_ticket.py** (stdlib Python) in pfy-deanery:
+1. **scripts/grill_ticket.py** (stdlib Python) in dolios:
    - Input: a ticket (markdown file, or a sandcastle JSON ticket/batch) plus touched paths (`--paths`, or parsed from the ticket body, or `--diff <ref>`).
    - Trigger: runs only when a touched path or the ticket text hits CI, pipeline or gate files: `.github/workflows/**`, `ci/**`, `pipelines/**`, `scripts/pregate*`, `scripts/run_tests.py`, `scripts/test_select.py`, `scripts/test_cache.py`, `scripts/*gate*`, `scripts/model_lock.sh`, Makefile CI/test targets, docs/ops/MODULAR-CI.md, docs/ops/PREGATE.md (keep the list in one place, data or constant, with a test). Otherwise exit 0 with "no grill needed".
    - Grill: one headless grok call with tools off (no tool use at all: use the CLI's flags to remove built-in tools, disable web search and subagents; verify on nimo which flags actually achieve this and record it), `--max-turns` hard cap of 12 or less (enforced in code, reject higher), prompt = the vendored grilling skill text (bootstrap/grok-cli/skills-external/mattpocock/grilling/SKILL.md if present on main; another lane is vendoring it now, so fall back to a short embedded summary and say which was used) + the ticket + seeds: software-factory Q5 "What stops two runs doing the same work?" and the Modular CI rule text (single source: AGENTS.md "Modular CI" section if present, else docs/ops/MODULAR-CI.md, else an embedded copy). Ask for structured output (`--json-schema`): numbered questions, each with a recommended answer and `behavior_change: true|false` plus, when true, a concrete testable assertion.
    - Coordinator answers (never the operator): default is a second tools-off capped call acting as coordinator that accepts or overrides each recommended answer using AGENTS.md rules; `--answers <file>` lets a bot coordinator supply answers instead. Total turns across both calls stay within the cap.
    - Behavior-changing answers become exit tests: append an "Exit tests from grill" section to a markdown ticket, and for sandcastle JSON tickets add executable exit-test cases (extend the contract to a list if needed, keeping the existing single `exitTest` working) so they are committed before Build and are not editable by the agent. Write the full grill record (questions, answers, which became tests, model, turns, cost if reported, which skill text was used) to `<ticket>.grill.json`.
-   - Binary via `PFY_GROK_BIN` (default ~/.local/bin/grok). Tests use a fake grok script (no network, no real model): trigger/no-trigger, cap enforcement, tools-off flags present, behavior-change answers turn into exit tests, fallback when the vendored skill is missing.
-2. **sandcastle-grok**: add an optional `--grill auto|off` (default auto) step in src/lanes.mts before a lane is cut: for tickets that touch CI, pipeline or gate files it calls `python3 <pfy-deanery checkout>/scripts/grill_ticket.py` (path configurable via env `PFY_MENTAT_DIR`, default $PFY_ROOT), merges the resulting exit tests into the ticket, and records the grill in the receipt (count, turns, cost). A grill failure blocks only that ticket with a clear reason; it never silently skips. Update README-INTEGRATION.md. Commit in the sandcastle worktree on bot/grill-step-1107 with a test or smoke run that proves the hook fires for a CI ticket and not for a plain one (use the fake grok).
+   - Binary via `DOLIOS_GROK_BIN` (default ~/.local/bin/grok). Tests use a fake grok script (no network, no real model): trigger/no-trigger, cap enforcement, tools-off flags present, behavior-change answers turn into exit tests, fallback when the vendored skill is missing.
+2. **sandcastle-grok**: add an optional `--grill auto|off` (default auto) step in src/lanes.mts before a lane is cut: for tickets that touch CI, pipeline or gate files it calls `python3 <dolios checkout>/scripts/grill_ticket.py` (path configurable via env `DOLIOS_DIR`, default $DOLIOS_ROOT), merges the resulting exit tests into the ticket, and records the grill in the receipt (count, turns, cost). A grill failure blocks only that ticket with a clear reason; it never silently skips. Update README-INTEGRATION.md. Commit in the sandcastle worktree on bot/grill-step-1107 with a test or smoke run that proves the hook fires for a CI ticket and not for a plain one (use the fake grok).
 3. **Bot drivers**: document in docs/ops/GRILL-STEP.md how a coordinator bot runs the grill before writing a TICKET-<label>.md for any CI/pipeline/gate lane, with the exact command, and add it as a short rule line in docs/ops/loop-engineering.md or the most relevant existing ops doc (not AGENTS.md; another lane edits AGENTS.md).
-4. **Real run**: run the grill once for real on nimo against this lane's own ticket (it touches gate tooling) and against $PFY_TMP/fp1107/TICKET-s3.md (read only; write outputs under docs/ops/grill-samples/ or tmp), report question count, behavior-changing answers, turns, wall time and cost in GRILL-STEP.md. No secrets.
+4. **Real run**: run the grill once for real on nimo against this lane's own ticket (it touches gate tooling) and against $DOLIOS_TMP/fp1107/TICKET-s3.md (read only; write outputs under docs/ops/grill-samples/ or tmp), report question count, behavior-changing answers, turns, wall time and cost in GRILL-STEP.md. No secrets.
 5. Keep a private ops note as committed (you may add a one-line pointer to GRILL-STEP.md at the end).
 6. Handoff: a private ops note (what changed in both repos, commands, real-run numbers, risks).
 
 ## Rules for every pk1107 lane
 - Commit on this branch in this worktree; do not push (the driver pushes). Clean `git status` at the end.
-- Never print, paste, echo or quote a secret value anywhere (chat, logs, commits). Refer to secrets by name only. No sudo. Never edit `~/.grok/config.toml`, never touch `$PFY_ROOT` (the operator's checkout) working tree, never stop processes you did not start.
+- Never print, paste, echo or quote a secret value anywhere (chat, logs, commits). Refer to secrets by name only. No sudo. Never edit `~/.grok/config.toml`, never touch `$DOLIOS_ROOT` (the operator's checkout) working tree, never stop processes you did not start.
 - Modular CI rule (standing): run only the tests your change can affect while you work, the selected or full suite once at the end; no new serialized or long CI job unless it is bound by local-model token speed; light jobs run in parallel. Do not add a step that re-runs work another step already did.
 - Pipeline changes check the catalog first: before adding or changing a pipeline, CI or gate step, check docs/eval/TOOLSET-RANKING.md and data/tool_integration_stages.json (or the per-tool files under the split registry, if present) for tools covering the job, and state in your handoff what you used or why not.
 - Other lanes are running in parallel: bot/fastpipe-1107 (scripts/run_tests.py, test_select.py, test_cache.py, pregate, AGENTS.md Modular CI), bot/stages-split-1107 (splits data/tool_integration_stages.json into per-tool files, edits catalog_check). Stay out of files outside your DoD to avoid conflicts.
@@ -86,7 +86,7 @@ class GrillIdempotencyTest(unittest.TestCase):
             count = d / "count"
             count.write_text("")
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["GRILL_COUNT_FILE"] = str(count)
             first = _run(ticket, env)
             self.assertEqual(first.returncode, 0, first.stderr)
@@ -106,7 +106,7 @@ class GrillIdempotencyTest(unittest.TestCase):
             count = d / "count"
             count.write_text("")
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["GRILL_COUNT_FILE"] = str(count)
             answers = d / "answers.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
@@ -201,7 +201,7 @@ class ToolsOffTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["ARGV_LOG"] = str(argv_log)
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "ci/pipeline.yml", "--answers", str(answers)],
@@ -251,7 +251,7 @@ class TurnCapTest(unittest.TestCase):
             ticket = d / "t.md"
             ticket.write_text("ci/x\n")
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["GRILL_COUNT_FILE"] = str(count)
             proc = subprocess.run(
                 [sys.executable, str(SCRIPT), str(ticket), "--paths", "ci/x.yml", "--max-turns", "13"],
@@ -281,7 +281,7 @@ class TurnCapTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["ARGV_LOG"] = str(argv_log)
             proc = subprocess.run(
                 [sys.executable, str(SCRIPT), str(ticket), "--paths", ".github/workflows/ci.yml", "--answers", str(answers)],
@@ -335,7 +335,7 @@ class AnswersFileTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes, block on empty assertion","behavior_change":true}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["GRILL_COUNT_FILE"] = str(count)
             proc = subprocess.run(
                 [sys.executable, str(SCRIPT), str(ticket), "--paths", "scripts/pregate.sh", "--answers", str(answers)],
@@ -401,7 +401,7 @@ class ExitTestsListTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":true}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             proc = subprocess.run(
                 [sys.executable, str(SCRIPT), str(ticket), "--paths", ".github/workflows/ci.yml", "--answers", str(answers)],
                 cwd=ROOT,
@@ -462,7 +462,7 @@ class BatchFailureTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             proc = subprocess.run(
                 [sys.executable, str(SCRIPT), str(batch), "--answers", str(answers)],
                 cwd=ROOT,
@@ -525,7 +525,7 @@ class TriggerGlobTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "Makefile", "--answers", str(answers)],
                 cwd=ROOT,
@@ -574,7 +574,7 @@ class SkillSourceTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["GRILL_SKILL_PATH"] = str(d / "missing-SKILL.md")
             proc = subprocess.run(
                 [sys.executable, str(SCRIPT), str(ticket), "--paths", "ci/pipeline.yml", "--answers", str(answers)],
@@ -624,7 +624,7 @@ class CostNullTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "pipelines/gate.yml", "--answers", str(answers)],
                 cwd=ROOT,
@@ -675,7 +675,7 @@ class CoordinatorOverrideTest(unittest.TestCase):
             ticket = d / "t.md"
             ticket.write_text("change ci/pipeline.yml\n")
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "ci/pipeline.yml"],
                 cwd=ROOT,
@@ -727,7 +727,7 @@ class PromptSeedTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["PROMPT_LOG"] = str(prompt)
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "ci/pipeline.yml", "--answers", str(answers)],
@@ -774,7 +774,7 @@ class NoTriggerTest(unittest.TestCase):
             ticket = d / "t.md"
             ticket.write_text("update the readme only\n")
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["GRILL_COUNT_FILE"] = str(count)
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "README.md"],
@@ -793,7 +793,7 @@ class NoTriggerTest(unittest.TestCase):
 
 - Answer: Yes. A required grill with no binary fails closed. The default binary path is ~/.local/bin/grok when the env var is unset and that file exists.
 - Behavior change: true
-- Assertion: When PFY_GROK_BIN points at a missing file and the path is ci/pipeline.yml, the process exits non-zero and writes no grill sidecar.
+- Assertion: When DOLIOS_GROK_BIN points at a missing file and the path is ci/pipeline.yml, the process exits non-zero and writes no grill sidecar.
 
 Test path: `tests/test_grill_missing_bin.py`
 
@@ -816,7 +816,7 @@ class MissingBinTest(unittest.TestCase):
             ticket = d / "t.md"
             ticket.write_text("ci/pipeline.yml\n")
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(d / "no-such-grok")
+            env["DOLIOS_GROK_BIN"] = str(d / "no-such-grok")
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "ci/pipeline.yml"],
                 cwd=ROOT,
@@ -864,7 +864,7 @@ class NoModelTestFilesTest(unittest.TestCase):
             answers = d / "a.json"
             answers.write_text('{"1":{"answer":"Yes","behavior_change":true}}')
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "grill_ticket.py"), str(ticket), "--paths", "scripts/model_lock.sh", "--answers", str(answers)],
                 cwd=ROOT,
@@ -881,9 +881,9 @@ class NoModelTestFilesTest(unittest.TestCase):
 
 ### Q16
 
-- Answer: Yes. Pass --model only when PFY_GROK_MODEL is non-empty, and then pass that value.
+- Answer: Yes. Pass --model only when DOLIOS_GROK_MODEL is non-empty, and then pass that value.
 - Behavior change: true
-- Assertion: With PFY_GROK_MODEL unset, grok argv has no --model flag; with PFY_GROK_MODEL=dummy, argv contains --model dummy.
+- Assertion: With DOLIOS_GROK_MODEL unset, grok argv has no --model flag; with DOLIOS_GROK_MODEL=dummy, argv contains --model dummy.
 
 Test path: `tests/test_grill_model_flag.py`
 
@@ -931,8 +931,8 @@ class ModelFlagTest(unittest.TestCase):
             answers.write_text('{"1":{"answer":"Yes","behavior_change":false}}')
             argv_log = d / "argv"
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
-            env.pop("PFY_GROK_MODEL", None)
+            env["DOLIOS_GROK_BIN"] = str(fake)
+            env.pop("DOLIOS_GROK_MODEL", None)
             first = run(env, ticket, answers, argv_log)
             self.assertEqual(first.returncode, 0, first.stderr)
             self.assertNotIn("--model", argv_log.read_text(encoding="utf-8"))
@@ -940,7 +940,7 @@ class ModelFlagTest(unittest.TestCase):
             sidecar = Path(str(ticket) + ".grill.json")
             if sidecar.exists():
                 sidecar.unlink()
-            env["PFY_GROK_MODEL"] = "dummy"
+            env["DOLIOS_GROK_MODEL"] = "dummy"
             second = run(env, ticket, answers, argv_log)
             self.assertEqual(second.returncode, 0, second.stderr)
             self.assertIn("--model dummy", argv_log.read_text(encoding="utf-8"))

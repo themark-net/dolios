@@ -9,7 +9,7 @@ skills:
     include:
       - SKILL.md
 engine:
-  name: pfy-local
+  name: dolios-local
   custom:
     transport: local
     response_format: session_result

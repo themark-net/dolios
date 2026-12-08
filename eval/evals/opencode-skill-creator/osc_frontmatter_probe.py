@@ -2,7 +2,7 @@
 """Sandlock trial for opencode-skill-creator 0.3.6.
 
 Install and skill_validate go through scripts/integrations/sandlock/wrap.py
-with PFY_SANDLOCK=all and SANDLOCK_BIN=confine.py. The fixture record is
+with DOLIOS_SANDLOCK=all and SANDLOCK_BIN=confine.py. The fixture record is
 written by scripts/integrations/sandlock/trial.py. The node driver is written
 under tmp/ at run time so the public tree has no unknown suffix. No host
 home path and no owner name in the public JSON.
@@ -131,7 +131,7 @@ process.exit(report.error ? 1 : 0);
 
 
 def cache_root() -> Path:
-    return Path(os.environ.get("HOME") or str(Path.home())) / ".cache" / "pfy" / "tools" / "osc"
+    return Path(os.environ.get("HOME") or str(Path.home())) / ".cache" / "dolios" / "tools" / "osc"
 
 
 def sha256(path: Path) -> str:
@@ -147,7 +147,7 @@ def unsandboxed_count(text: str) -> int:
 def run_wrap(cache: Path, stage: Path, action: str, cmd: list[str]) -> tuple[subprocess.CompletedProcess[str], int]:
     env = os.environ.copy()
     env.update({
-        "PFY_SANDLOCK": "all",
+        "DOLIOS_SANDLOCK": "all",
         "SANDLOCK_BIN": str(CONFINE),
         "SANDLOCK_STAGE": str(stage),
         "TMPDIR": str(stage / "tmp"),
@@ -528,7 +528,7 @@ def main() -> int:
         "- Supersede: `scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none`. "
         "Not a candidate. No watchlist row. The tool lints skill frontmatter. It does not track sources, "
         "keep stage cards, or score catalog tools.\n"
-        "- Install: `wrap.py --action install` with `PFY_SANDLOCK=all` and `SANDLOCK_BIN=confine.py`. "
+        "- Install: `wrap.py --action install` with `DOLIOS_SANDLOCK=all` and `SANDLOCK_BIN=confine.py`. "
         "The command copies the cache prefix whose `dist/skill-creator.js` matches tarball "
         f"`{PIN}` member `{DIST_MEMBER}`. Network stays deny. The package `install` command was not run.\n"
         "- Tool run: `scripts/integrations/sandlock/trial.py` runs `skill_validate` on the seven fixtures. "

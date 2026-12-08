@@ -2,7 +2,7 @@
   "slug": "destructive-command-guard",
   "run_kind": "sandbox-trial",
   "sandbox": "sandlock",
-  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, PFY_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
   "started": "2026-11-10T15:30:34Z",
   "finished": "2026-11-10T15:30:35Z",
   "command": [
@@ -10,7 +10,7 @@
     "./eval/integrate/destructive-command-guard/sandbox-trial.py",
     "./eval/evq1107/destructive-command-guard/results.json",
     "./scripts/integrations/dcg/guard.sh",
-    "$HOME/.cache/pfy/tools/destructive-command-guard/unpack/dcg",
+    "$HOME/.cache/dolios/tools/destructive-command-guard/unpack/dcg",
     "./tmp/sandlock-trial/destructive-command-guard/stage"
   ],
   "exit_code": 0,
@@ -24,7 +24,7 @@
       "/bin",
       "/etc",
       "/usr/bin",
-      "$HOME/.cache/pfy/tools/destructive-command-guard/unpack",
+      "$HOME/.cache/dolios/tools/destructive-command-guard/unpack",
       "./tmp/sandlock-trial/destructive-command-guard/stage",
       "./scripts/integrations/dcg",
       "./eval/integrate/destructive-command-guard",

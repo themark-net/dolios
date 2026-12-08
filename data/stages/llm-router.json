@@ -10,7 +10,7 @@
     "ollama-first-chain"
   ],
   "potential": "low",
-  "next_gate": "Stay I0. Do not wire into ./pfy. The heuristic matched 14 of 20 labels and the draft chain still led with Ollama, so it does not beat the HiRoute I2 result (20 of 20, decision median 746 ms). Reopen only if a later ticket shows a labeled local-versus-escalate set at that bar without a model call, and that ticket grills wiring first. The cache install is 437 MiB, so this is not an in-repo copy.",
+  "next_gate": "Stay I0. Do not wire into ./dolios. The heuristic matched 14 of 20 labels and the draft chain still led with Ollama, so it does not beat the HiRoute I2 result (20 of 20, decision median 746 ms). Reopen only if a later ticket shows a labeled local-versus-escalate set at that bar without a model call, and that ticket grills wiring first. The cache install is 437 MiB, so this is not an in-repo copy.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

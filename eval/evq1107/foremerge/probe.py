@@ -18,7 +18,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent / "results.json"
 # HOME is redirected into the cache for this lane, so do not use Path.home().
-CACHE = Path(os.environ.get("PFY_FOREMERGE_CACHE", str(Path.home() / ".cache/pfy/tools/foremerge")))
+CACHE = Path(os.environ.get("DOLIOS_FOREMERGE_CACHE", str(Path.home() / ".cache/dolios/tools/foremerge")))
 BIN = Path(os.environ.get("FOREMERGE_BIN", CACHE / "unpack" / "foremerge"))
 TARBALL = CACHE / "dl" / "foremerge-v0.5.1-x86_64-unknown-linux-gnu.tar.gz"
 SHA_FILE = CACHE / "dl" / "foremerge-v0.5.1-x86_64-unknown-linux-gnu.tar.gz.sha256"
@@ -66,15 +66,15 @@ CASES = [
      "file:scripts/test_select.py=modify", "Select modules from the changed paths only"),
     ("disjoint-top", "clean",
      "file:Makefile=modify", "Add a smoke target for catalog check",
-     "file:README.md=modify", "Point operators at pfy setup"),
+     "file:README.md=modify", "Point operators at dolios setup"),
     ("disjoint-symbol", "clean",
      "symbol:load_stages=extend", "Extend load_stages to accept a missing directory",
      "symbol:write_tool=extend", "Extend write_tool to keep key order"),
     ("unrelated", "clean",
-     "file:pfylib/stage_registry.py=modify", "Fill last_updated from git",
+     "file:dolioslib/stage_registry.py=modify", "Fill last_updated from git",
      "file:docs/DESIGN.md=modify", "State the non-goals for the catalog"),
     ("readme-license", "clean",
-     "file:README.md=modify", "Point operators at pfy setup",
+     "file:README.md=modify", "Point operators at dolios setup",
      "file:LICENSE=modify", "Update the copyright year"),
     ("short-py", "short",
      "file:a.py=modify", "Fix the off-by-one in the counter",
@@ -288,7 +288,7 @@ def merge_outcome(repo: Path, into: str, other: str) -> dict:
     t0 = time.perf_counter()
     p = run(["git", "-C", str(repo), "merge", "--no-edit", other])
     dt = (time.perf_counter() - t0) * 1000
-    text = (repo / "pfylib" / "stage_registry.py").read_text(encoding="utf-8", errors="replace")
+    text = (repo / "dolioslib" / "stage_registry.py").read_text(encoding="utf-8", errors="replace")
     return {
         "merge_ms": round(dt, 2),
         "returncode": p.returncode,
@@ -298,16 +298,16 @@ def merge_outcome(repo: Path, into: str, other: str) -> dict:
 
 def prepare_copy(repo: Path) -> None:
     init_repo(repo)
-    src = REPO / "pfylib" / "stage_registry.py"
-    dest = repo / "pfylib"
+    src = REPO / "dolioslib" / "stage_registry.py"
+    dest = repo / "dolioslib"
     dest.mkdir()
     shutil.copy(src, dest / "stage_registry.py")
-    run(["git", "-C", str(repo), "add", "pfylib/stage_registry.py"])
+    run(["git", "-C", str(repo), "add", "dolioslib/stage_registry.py"])
     run(["git", "-C", str(repo), "commit", "-q", "-m", "copy"])
 
 
 def git_baseline() -> dict:
-    src_name = "pfylib/stage_registry.py"
+    src_name = "dolioslib/stage_registry.py"
 
     def change_def(text: str, marker: str) -> str:
         lines = text.splitlines(keepends=True)
@@ -353,10 +353,10 @@ def git_baseline() -> dict:
     bid = bg["data"]["id"]
     fm(d, ["intent", "publish", "--agent", aid, "--task", "git",
            "--summary", "Fill last_updated from git when the card omits it",
-           "--scope", "file:pfylib/stage_registry.py=modify"], db)
+           "--scope", "file:dolioslib/stage_registry.py=modify"], db)
     dt, chk = fm(d, ["conflicts", "check", "--agent", bid,
                      "--intent", "Reject two tools that slug to the same file",
-                     "--scope", "file:pfylib/stage_registry.py=modify"], db)
+                     "--scope", "file:dolioslib/stage_registry.py=modify"], db)
     return {
         "file": src_name,
         "same_line": same_merge,

@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import unittest
 
-import tests.test_pfy_build_local as harness
+import tests.test_dolios_build_local as harness
 
 
 def _calc(extra_lines):
@@ -38,9 +38,9 @@ class SizeCapTests(unittest.TestCase):
     def _run(self, task, step, timeout=90, retries="0"):
         self.plan.write_text(json.dumps([step]), encoding="utf-8")
         env = {
-            "PFY_STUB_PLAN": str(self.plan),
-            "PFY_STUB_COUNT": str(self.count),
-            "PFY_LOCAL_BUILD_TEST_SEAM": "1",
+            "DOLIOS_STUB_PLAN": str(self.plan),
+            "DOLIOS_STUB_COUNT": str(self.count),
+            "DOLIOS_LOCAL_BUILD_TEST_SEAM": "1",
         }
         return self.inner.run_build(
             "plan",

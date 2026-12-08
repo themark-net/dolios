@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "eval" / "integrate" / "headson" / "run-on-main.sh"
-PINNED = Path.home() / ".cache" / "pfy" / "tools" / "headson" / "bin" / "hson"
+PINNED = Path.home() / ".cache" / "dolios" / "tools" / "headson" / "bin" / "hson"
 
 
 def _ancestor_repo(fixture_text: str) -> Path:

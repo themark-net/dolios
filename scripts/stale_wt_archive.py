@@ -5,7 +5,7 @@
   stale_wt_archive.py --wt WT --archive-dir DIR --slug SLUG [--dry-run]
 
 A parked lane can leave a worktree whose only content beyond git is ignored
-(pfylib/__pycache__/, tmp/ notes). Holding on it forever stops the slug from
+(dolioslib/__pycache__/, tmp/ notes). Holding on it forever stops the slug from
 ever relaunching. Classes (git status --porcelain --ignored --untracked-files=all):
   clean     nothing beyond the commit
   ignored   only ignored paths ("!!"): archive, then the caller removes it

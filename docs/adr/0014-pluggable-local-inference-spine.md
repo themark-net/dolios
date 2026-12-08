@@ -3,11 +3,11 @@
 **Status:** Accepted  
 **Date:** 2026-08-24  
 **Deciders:** CEO (org) · owner named the X engine  
-**Issue:** [#76](https://github.com/themark-net/pfy-deanery/issues/76) · PR [#77](https://github.com/themark-net/pfy-deanery/pull/77)
+**Issue:** [#76](https://github.com/themark-net/dolios/issues/76) · PR [#77](https://github.com/themark-net/dolios/pull/77)
 
 ## Context
 
-ADR-0011 made **Ollama** the local worker spine with Grok as monitor. G8 / ADR-0012 still wants `./pfy setup|status|start`: inference up once, harnesses attach.
+ADR-0011 made **Ollama** the local worker spine with Grok as monitor. G8 / ADR-0012 still wants `./dolios setup|status|start`: inference up once, harnesses attach.
 
 Ollama-only is stale. The engine people have been discussing on X as the Ollama replacement is **[FreeToken](https://github.com/FlashML-org/FreeToken)** (FlashML / Berkeley+MIT, `ft serve`, OpenAI + Anthropic on **:1919**). It is an edge-native MoE serving engine (bandwidth-adaptive CPU-GPU, FTW weights) claiming ~1.5-2.3× vs llama.cpp / Ollama / KTransformers on agentic decode, plus frontier MoE on a workstation GPU.
 
@@ -19,7 +19,7 @@ An earlier draft of this ADR named **Shimmy** (“FREE forever”) as that X eng
 
 Local inference is a **pluggable OpenAI-compatible (and, for FreeToken, Anthropic-compatible) endpoint**, not a vendor.
 
-**Detect order** (first healthy wins; override `PFY_LOCAL_RUNTIME` / `LOCAL_OPENAI_BASE_URL`):
+**Detect order** (first healthy wins; override `DOLIOS_LOCAL_RUNTIME` / `LOCAL_OPENAI_BASE_URL`):
 
 1. **FreeToken** (`ft` / `freetoken`, typically `http://127.0.0.1:1919/v1`) - preferred local spine for MoE / agent workers
 2. **llama-swap** or live **llama-server** - GGUF tok/s + hot-swap
@@ -28,7 +28,7 @@ Local inference is a **pluggable OpenAI-compatible (and, for FreeToken, Anthropi
 
 Workers talk to one `LOCAL_OPENAI_BASE_URL`. Grok remains monitor (ADR-0002, ADR-0011).
 
-`./pfy status` is `ready | partial | stub | missing`. Missing is honest.
+`./dolios status` is `ready | partial | stub | missing`. Missing is honest.
 
 Do not vendor FreeToken / llama.cpp / Shimmy (ADR-0003).
 

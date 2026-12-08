@@ -35,7 +35,7 @@ REWORDED_PATCH_IDS = {
     "d217349f1acc": "753d397bf8510701d92480e5d1d77d0c077f1b3b",
     "3eeab428e879": "1726ad83ff6e833cafe0c724c47a9f70ef1e8404",
 }
-TRAILER_PREFIX = "Built-by: ./pfy build (cloud) receipt "
+TRAILER_PREFIX = "Built-by: ./dolios build (cloud) receipt "
 
 
 def expected_subject(task: str) -> str:
@@ -49,7 +49,7 @@ def expected_subject(task: str) -> str:
 
 
 def runner_subject(task: str) -> str:
-    """Current runner subject (scripts/pfy_build_cloud.py commit_subject).
+    """Current runner subject (scripts/dolios_build_cloud.py commit_subject).
 
     Whole words, at most 72 characters, with "..." when cut. Kept in step
     with the runner by test_runner_subject_matches_the_cloud_runner.
@@ -168,7 +168,7 @@ class SelfhostBuiltByTests(unittest.TestCase):
         import importlib.util
 
         spec = importlib.util.spec_from_file_location(
-            "pfy_build_cloud_subject", ROOT / "scripts" / "pfy_build_cloud.py"
+            "dolios_build_cloud_subject", ROOT / "scripts" / "dolios_build_cloud.py"
         )
         mod = importlib.util.module_from_spec(spec)
         assert spec.loader is not None

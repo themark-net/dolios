@@ -2,8 +2,8 @@
 
 How this fails: the smoke dies on SIGTERM inside docker run, so docker rm
 and docker volume rm never run, and no receipt is written.
-How we recover: the logged arguments are exactly `rm -f pfy-hr-smoke` and
-`volume rm -f pfy-hr-smoke`, the process exits 1, and the receipt reason
+How we recover: the logged arguments are exactly `rm -f dolios-hr-smoke` and
+`volume rm -f dolios-hr-smoke`, the process exits 1, and the receipt reason
 contains SIGTERM. A leading `--` is not that volume command.
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ def _write_exe(path: Path, body: str) -> None:
 
 class HarnessRouterSigtermExactTests(unittest.TestCase):
     def test_sigterm_logs_the_real_rm_and_volume_rm(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-hr-sigterm-exact-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-hr-sigterm-exact-") as raw:
             td = Path(raw)
             home = td / "home"
             home.mkdir()
@@ -61,8 +61,8 @@ class HarnessRouterSigtermExactTests(unittest.TestCase):
             env = os.environ.copy()
             env["HOME"] = str(home)
             env["DOCKER_BIN"] = str(docker)
-            env["PFY_SMOKE_RECEIPT_DIR"] = str(receipts)
-            env["PFY_XINTAKE_TIMEOUT"] = "30"
+            env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(receipts)
+            env["DOLIOS_XINTAKE_TIMEOUT"] = "30"
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
                 sock.bind(("127.0.0.1", 0))
                 env["HR_SMOKE_PORT"] = str(sock.getsockname()[1])
@@ -104,9 +104,9 @@ class HarnessRouterSigtermExactTests(unittest.TestCase):
                 line.strip()
                 for line in (calls.read_text(encoding="utf-8") if calls.exists() else "").splitlines()
             ]
-            self.assertIn("rm -f pfy-hr-smoke", lines)
-            self.assertIn("volume rm -f pfy-hr-smoke", lines)
-            self.assertNotIn("-- volume rm -f pfy-hr-smoke", lines)
+            self.assertIn("rm -f dolios-hr-smoke", lines)
+            self.assertIn("volume rm -f dolios-hr-smoke", lines)
+            self.assertNotIn("-- volume rm -f dolios-hr-smoke", lines)
             receipt_path = receipts / "harnessrouter" / "latest.json"
             self.assertTrue(receipt_path.is_file(), stdout + stderr)
             got = json.loads(receipt_path.read_text(encoding="utf-8"))

@@ -49,10 +49,10 @@ class ScoredTaskPaidHostTest(unittest.TestCase):
         self.calls: list[str] = []
         self.saved = {
             key: os.environ.get(key)
-            for key in ("OPENAI_BASE_URL", "EVAL_MODEL", "PFY_MODEL_NO_PAID", "PFY_LLAMA_NGRAM")
+            for key in ("OPENAI_BASE_URL", "EVAL_MODEL", "DOLIOS_MODEL_NO_PAID", "DOLIOS_LLAMA_NGRAM")
         }
-        os.environ.pop("PFY_MODEL_NO_PAID", None)
-        os.environ.pop("PFY_LLAMA_NGRAM", None)
+        os.environ.pop("DOLIOS_MODEL_NO_PAID", None)
+        os.environ.pop("DOLIOS_LLAMA_NGRAM", None)
 
         def chat(**kwargs):
             self.calls.append(kwargs.get("base") or "")
@@ -113,11 +113,11 @@ class ScoredTaskPaidHostTest(unittest.TestCase):
         self.assertIn("No model was called", blob)
 
         self.calls.clear()
-        os.environ["PFY_MODEL_NO_PAID"] = "1"
+        os.environ["DOLIOS_MODEL_NO_PAID"] = "1"
         rec, err = self._score(model_name="gpt-6.1-sol", base=base, yes=True, max_usd=50, isatty=False)
         self.assertEqual(self.calls, [])
         self.assertIn("paid cloud call blocked", "\n".join(rec.get("failures") or []) + err)
-        os.environ.pop("PFY_MODEL_NO_PAID", None)
+        os.environ.pop("DOLIOS_MODEL_NO_PAID", None)
 
         self.calls.clear()
         with mock.patch("builtins.input", return_value="n") as asked:

@@ -29,12 +29,12 @@ def _env(home: Path, **extra: str) -> dict[str, str]:
     env = os.environ.copy()
     env["HOME"] = str(home)
     for key in list(env):
-        if key.startswith(("KANDER_", "MOIRA_", "DOCKER_")) or key == "PFY_XINTAKE_TIMEOUT":
+        if key.startswith(("KANDER_", "MOIRA_", "DOCKER_")) or key == "DOLIOS_XINTAKE_TIMEOUT":
             env.pop(key, None)
     env.update(extra)
     if _RECEIPTS is None:
-        raise RuntimeError("PFY_SMOKE_RECEIPT_DIR is unset")
-    env["PFY_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
+        raise RuntimeError("DOLIOS_SMOKE_RECEIPT_DIR is unset")
+    env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
     return env
 
 
@@ -66,7 +66,7 @@ PINNED = "ghcr.io/moira-mcp/moira@sha256:" + "0" * 64
 class XIntakeSmoke117118Tests(unittest.TestCase):
     def setUp(self) -> None:
         global _RECEIPTS
-        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="pfy-xintake-117-receipts-")
+        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="dolios-xintake-117-receipts-")
         self.addCleanup(self._receipt_tmp.cleanup)
         _RECEIPTS = Path(self._receipt_tmp.name)
 
@@ -75,7 +75,7 @@ class XIntakeSmoke117118Tests(unittest.TestCase):
         _RECEIPTS = None
 
     def test_wrong_kander_version_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-117-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-117-") as td:
             home = Path(td, "home")
             home.mkdir()
             calls = Path(td, "calls")
@@ -91,7 +91,7 @@ echo "kander version 0.0.1"
             self.assertNotIn("doctor", calls.read_text(encoding="utf-8") if calls.exists() else "")
 
     def test_unpinned_moira_image_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-118-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-118-") as td:
             home = Path(td, "home")
             home.mkdir()
             calls = Path(td, "calls")
@@ -105,7 +105,7 @@ echo "kander version 0.0.1"
             self.assertFalse(calls.exists(), "docker ran despite an unpinned image")
 
     def test_unpinned_traefik_image_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-118-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-118-") as td:
             home = Path(td, "home")
             home.mkdir()
             calls = Path(td, "calls")
@@ -119,7 +119,7 @@ echo "kander version 0.0.1"
             self.assertFalse(calls.exists(), "docker ran despite an unpinned traefik image")
 
     def test_kander_timeout_still_checks_real_home(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-117-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-117-") as td:
             home = Path(td, "home")
             (home / ".config/kander").mkdir(parents=True)
             kander = Path(td, "kander")
@@ -127,7 +127,7 @@ echo "kander version 0.0.1"
 for a in "$@"; do if [ "$a" = version ]; then echo "kander version 0.9.5"; exit 0; fi; done
 exec sleep 30
 """)
-            p = _run("kander", _env(home, KANDER_BIN=str(kander), KANDER_SHA256="skip", PFY_XINTAKE_TIMEOUT="1"))
+            p = _run("kander", _env(home, KANDER_BIN=str(kander), KANDER_SHA256="skip", DOLIOS_XINTAKE_TIMEOUT="1"))
             self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
             self.assertNotIn("Traceback", p.stderr)
             receipt = _receipt("kander")
@@ -135,7 +135,7 @@ exec sleep 30
             self.assertIs(receipt.get("checks", {}).get("real_home_untouched"), True, receipt)
 
     def test_missing_docker_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-118-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-118-") as td:
             home = Path(td, "home")
             home.mkdir()
             empty = Path(td, "empty-path")
@@ -147,7 +147,7 @@ exec sleep 30
             self.assertIn("docker", _receipt("moira")["reason"])
 
     def test_compose_down_v_runs_after_failed_up(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-118-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-118-") as td:
             home = Path(td, "home")
             home.mkdir()
             calls = Path(td, "calls")

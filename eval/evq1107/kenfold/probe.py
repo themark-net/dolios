@@ -3,7 +3,7 @@
 
 Stdio MCP, no API key. Postgres is rootless podman with the pinned
 pgvector image. HOME and the podman store stay under
-~/.cache/pfy/tools/kenfold/. No embeddings, no chat model, no OAuth.
+~/.cache/dolios/tools/kenfold/. No embeddings, no chat model, no OAuth.
 """
 
 from __future__ import annotations
@@ -26,8 +26,8 @@ PIN = "dfc18f9f1a7be98c5af8c0e7e1cbf566c37d51af"
 PIN_TAG = "v0.1.1"
 IMAGE = "docker.io/pgvector/pgvector:0.8.6-pg18-trixie"
 DB_URL = "postgres://kenfold@127.0.0.1:54329/kenfold?sslmode=disable"
-CONTAINER = "pfy-evq-kenfold-pg"
-PROJECT = "https://github.com/themark-net/pfy-deanery"
+CONTAINER = "dolios-evq-kenfold-pg"
+PROJECT = "https://github.com/themark-net/dolios"
 WRITER = "grok-build"
 READER = "opencode"
 
@@ -44,7 +44,7 @@ REPO_NEEDLES = (
 NOVEL = tuple("KF1107_NOVEL_%02d" % i for i in range(1, 9))
 
 OVERLAP_WORDS = ("memory", "context", "rag", "handoff", "vector", "postgres")
-H1_NAMES = ("skill-up", "harness2", "Harness Score", "eval-harness (pfy)", "neatroots")
+H1_NAMES = ("skill-up", "harness2", "Harness Score", "eval-harness (dolios)", "neatroots")
 
 
 def shaped_secret() -> str:
@@ -53,7 +53,7 @@ def shaped_secret() -> str:
 
 
 def cache_base() -> Path:
-    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "pfy" / "tools" / "kenfold"
+    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "dolios" / "tools" / "kenfold"
 
 
 def real_home() -> Path:
@@ -437,7 +437,7 @@ def open_session(binary: str, env: dict) -> Mcp | None:
         {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "pfy-kenfold-probe", "version": "0"},
+            "clientInfo": {"name": "dolios-kenfold-probe", "version": "0"},
         },
     )
     if not init or not ((init.get("result") or {}).get("serverInfo") or {}).get("name"):

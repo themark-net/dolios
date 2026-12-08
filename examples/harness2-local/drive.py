@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE))
 
 import cases  # noqa: E402
 import common  # noqa: E402
-import pfy_adapter  # noqa: E402
+import dolios_adapter  # noqa: E402
 
 # Exactly one worker. Two at k=1 overlaps bun calls; the sandbox lock then
 # rejects the second, and the trace shows the overlap.
@@ -215,7 +215,7 @@ def score_run(run_dir: Path, gold_rows: list[dict], mapping: dict[str, str], gat
         row = dict(case)
         row["opaque"] = mapping[case["id"]]
         attached.append(row)
-    from pfy_adapter import read_answers
+    from dolios_adapter import read_answers
 
     return cases.score_batch(attached, read_answers(run_dir), gate=gate)
 
@@ -450,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
         "split_sha256": hashlib.sha256(args.split.read_bytes()).hexdigest(),
         "id_map_sha256": sha256_text(canonical(mapping)),
         "stripped_sha256": sha256_text(cases.canonical_order(stripped_all)),
-        "install_mode": pfy_adapter.INSTALL_MODE,
+        "install_mode": dolios_adapter.INSTALL_MODE,
     }
     audit = RUNS / "_audit"
     write_pins(audit, pins)
@@ -460,7 +460,7 @@ def main(argv: list[str] | None = None) -> int:
         canonical({case["id"]: case["label"] for case in bank["cases"]}),
     )
 
-    adapter = pfy_adapter.PfyAdapter(
+    adapter = dolios_adapter.DoliosAdapter(
         batches=batches,
         train_ids=[name for name, _ids in train],
         runs=RUNS,
@@ -472,7 +472,7 @@ def main(argv: list[str] | None = None) -> int:
     H = harness_tree.read_tree(adapter.substrate.surface(), adapter.base_harness())
     receipt: dict = {
         "status": "draft",
-        "install_mode": pfy_adapter.INSTALL_MODE,
+        "install_mode": dolios_adapter.INSTALL_MODE,
         "propose_workers": PROPOSE_WORKERS,
         "rollout_workers": ROLLOUT_WORKERS,
         "k": args.k,
@@ -504,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     prop = make_proposer(model, audit, args.editor_timeout)
     lib = library_store.Library(
         root=RUNS / "library" / "agg",
-        domain="pfy-decisions",
+        domain="dolios-decisions",
         surface=adapter.substrate.surface(),
     )
     lib_dir = None

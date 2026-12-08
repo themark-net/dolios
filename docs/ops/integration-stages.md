@@ -145,7 +145,7 @@ I2 to I3 runs, tickets, and main-run receipts: [INTEGRATE.md](INTEGRATE.md).
 
 Each tool has its own card at `data/stages/<slug>.json`. Shared fields (`version`, `policy`, `default_stage`, `probe_path`, `coverage`, `handoff`) live in `data/stages/_registry.json`. Do not recreate `data/tool_integration_stages.json`. That single file made every parallel lane conflict on the same lines. `scripts/catalog_check.py` fails if the monolith is added back, and it checks every card: the file parses, `name` is set, the filename is the slug, and `integration_stage` is I0, I1, I2, I3, or I4.
 
-`last_updated` is not stored. `pfylib.stage_registry.load_stages` fills it with the latest per-tool `last_updated` or date field. When no card has one, it uses the git commit date of `data/stages` (`git log -1 --format=%cs -- data/stages`).
+`last_updated` is not stored. `dolioslib.stage_registry.load_stages` fills it with the latest per-tool `last_updated` or date field. When no card has one, it uses the git commit date of `data/stages` (`git log -1 --format=%cs -- data/stages`).
 
 Slug: lowercase the tool name, turn each run of non-alphanumeric characters into one `-`, and strip the ends. `name` in the file is the exact tool name. Two names that slug the same are an error; the message names both tools.
 
@@ -158,13 +158,13 @@ Add a tool by writing only its file. Leave every other card alone:
 }
 ```
 
-`write_tool(root, name, card)` in `pfylib.stage_registry` writes that file atomically (indent 2, original key order, trailing newline). Then run `python3 scripts/catalog_check.py`. `make stages-json` (or `python3 -m pfylib.stage_registry --dump`) prints the assembled document in the old shape. `--apply` rewrites only the cards whose facts changed.
+`write_tool(root, name, card)` in `dolioslib.stage_registry` writes that file atomically (indent 2, original key order, trailing newline). Then run `python3 scripts/catalog_check.py`. `make stages-json` (or `python3 -m dolioslib.stage_registry --dump`) prints the assembled document in the old shape. `--apply` rewrites only the cards whose facts changed.
 
 ## Self-pipeline rule (CI, testing, review)
 
-I0 to I4 measure how far a tool is built into the product. They do not ask whether we use the tool on ourselves. A tool whose uses, features, or tags cover CI, testing, or review cannot reach I3 until it has been applied to pfy-deanery's own pipeline, or a recorded reason says why not.
+I0 to I4 measure how far a tool is built into the product. They do not ask whether we use the tool on ourselves. A tool whose uses, features, or tags cover CI, testing, or review cannot reach I3 until it has been applied to dolios's own pipeline, or a recorded reason says why not.
 
-The field lives on the per-tool card `data/stages/<slug>.json`. `scripts/catalog_check.py` reads it through `pfylib.stage_registry.load_stages`. Do not put the field back into `data/tool_integration_stages.json`.
+The field lives on the per-tool card `data/stages/<slug>.json`. `scripts/catalog_check.py` reads it through `dolioslib.stage_registry.load_stages`. Do not put the field back into `data/tool_integration_stages.json`.
 
 ```json
 "self_pipeline": {

@@ -1,4 +1,4 @@
-# Overlays for pfy-deanery
+# Overlays for dolios
 
 Place docker-compose overrides, MCP server snippets, and Grok/LiteLLM wiring here as they stabilize.
 

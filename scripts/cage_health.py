@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inspect the agent-cage docker stack and say why it is down.
 
-PFY_DOCKER_BIN overrides the docker CLI so tests can pass a fake. This does
+DOLIOS_DOCKER_BIN overrides the docker CLI so tests can pass a fake. This does
 not trust RestartPolicy. It reads State.Status and NetworkSettings.Networks.
 
 Reasons (joined with "; "):
@@ -12,8 +12,8 @@ Reasons (joined with "; "):
   agent-cage-proxy has no agent-cage_external network
   agent-cage-proxy upstream unreachable
 
-Auto-recover is on when a state dir is passed (--state or PFY_LOOP_STATE)
-and PFY_CAGE_AUTO_RECOVER is not 0, false, no, or off (case and surrounding
+Auto-recover is on when a state dir is passed (--state or DOLIOS_LOOP_STATE)
+and DOLIOS_CAGE_AUTO_RECOVER is not 0, false, no, or off (case and surrounding
 space ignored). It runs `docker start` only for agent-cage-agent and
 agent-cage-mcp-host, at most once per 6 hours (stamp file
 cage-auto-recover.stamp in that state dir). The stamp is written and
@@ -76,7 +76,7 @@ def env_off(name: str) -> bool:
 
 
 def _docker(args: list[str], timeout: int = 15) -> subprocess.CompletedProcess:
-    binary = os.environ.get("PFY_DOCKER_BIN") or "docker"
+    binary = os.environ.get("DOLIOS_DOCKER_BIN") or "docker"
     return subprocess.run([binary, *args], capture_output=True, text=True, timeout=timeout)
 
 
@@ -146,7 +146,7 @@ def _upstream_unreachable() -> bool:
 
 
 def _state_dir(explicit: str) -> Path | None:
-    raw = explicit.strip() or os.environ.get("PFY_LOOP_STATE", "").strip()
+    raw = explicit.strip() or os.environ.get("DOLIOS_LOOP_STATE", "").strip()
     if not raw:
         return None
     return Path(raw).expanduser()
@@ -268,7 +268,7 @@ def inspect_cage(state: Path | None = None) -> tuple[int, str]:
     recoverable container is not running. An unwritable stamp starts nothing.
     """
     reasons: list[str] = []
-    recover_on = state is not None and not env_off("PFY_CAGE_AUTO_RECOVER")
+    recover_on = state is not None and not env_off("DOLIOS_CAGE_AUTO_RECOVER")
     seen: dict[str, str | None] = {}
     for name in ALLOW_RECOVER:
         status, err = _status(name)

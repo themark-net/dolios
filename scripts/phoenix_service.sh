@@ -32,15 +32,15 @@ abs_path() {
 }
 
 cache_dir() {
-  abs_path "${PFY_TOOL_CACHE:-$HOME/.cache/pfy}"
+  abs_path "${DOLIOS_TOOL_CACHE:-$HOME/.cache/dolios}"
 }
 
 state_dir() {
-  # Same rule as pfylib/registry.state_dir: PFY_STATE_DIR or ~/.pfy-mentat.
-  if [ -n "${PFY_STATE_DIR:-}" ]; then
-    abs_path "$PFY_STATE_DIR"
+  # Same rule as dolioslib/registry.state_dir: DOLIOS_STATE_DIR or ~/.dolios.
+  if [ -n "${DOLIOS_STATE_DIR:-}" ]; then
+    abs_path "$DOLIOS_STATE_DIR"
   else
-    abs_path "$HOME/.pfy-mentat"
+    abs_path "$HOME/.dolios"
   fi
 }
 
@@ -62,7 +62,7 @@ need_int() {
 }
 
 loopback_host() {
-  host=${PFY_PHOENIX_HOST:-127.0.0.1}
+  host=${DOLIOS_PHOENIX_HOST:-127.0.0.1}
   case $host in
     127.0.0.1|::1|localhost) printf '%s\n' "$host" ;;
     *) die "refusing host $host (only 127.0.0.1, ::1, or localhost)" ;;
@@ -70,20 +70,20 @@ loopback_host() {
 }
 
 http_port() {
-  need_int PFY_PHOENIX_PORT "${PFY_PHOENIX_PORT:-6006}" 1 65535
+  need_int DOLIOS_PHOENIX_PORT "${DOLIOS_PHOENIX_PORT:-6006}" 1 65535
 }
 
 grpc_port() {
-  need_int PFY_PHOENIX_GRPC_PORT "${PFY_PHOENIX_GRPC_PORT:-4317}" 1 65535
+  need_int DOLIOS_PHOENIX_GRPC_PORT "${DOLIOS_PHOENIX_GRPC_PORT:-4317}" 1 65535
 }
 
 retention_days() {
-  need_int PFY_PHOENIX_RETENTION_DAYS "${PFY_PHOENIX_RETENTION_DAYS:-30}" 0 3650
+  need_int DOLIOS_PHOENIX_RETENTION_DAYS "${DOLIOS_PHOENIX_RETENTION_DAYS:-30}" 0 3650
 }
 
 unit_path() {
   config=${XDG_CONFIG_HOME:-$HOME/.config}
-  printf '%s\n' "$config/systemd/user/pfy-phoenix.service"
+  printf '%s\n' "$config/systemd/user/dolios-phoenix.service"
 }
 
 emit_unit() {
@@ -101,7 +101,7 @@ emit_unit() {
   # host's user manager is not granted that, so the unit does not set them.
   cat <<EOF
 [Unit]
-Description=pfy Phoenix trace sink (arize-phoenix $ver, loopback)
+Description=dolios Phoenix trace sink (arize-phoenix $ver, loopback)
 After=network.target
 
 [Service]
@@ -161,12 +161,12 @@ enable_cmd() {
   mkdir -p "$(dirname "$dest")"
   printf '%s\n' "$text" > "$dest"
   systemctl --user daemon-reload
-  systemctl --user enable --now pfy-phoenix.service
+  systemctl --user enable --now dolios-phoenix.service
 }
 
 disable_cmd() {
   dest=$(unit_path)
-  systemctl --user disable --now pfy-phoenix.service || true
+  systemctl --user disable --now dolios-phoenix.service || true
   rm -f "$dest"
   systemctl --user daemon-reload
 }

@@ -9,7 +9,7 @@
     "tarball_sha256": "b6a94defc8ea1d42cf5e89110cf32d77c22cd5fa7fb992db23621e04ec333eec",
     "tarball_sha1": "0e91783ac0496ca9ebac60eb2e573189c1af349d",
     "package_version": "0.8.0",
-    "server": "$HOME/.cache/pfy/tools/charlotte/prefix/node_modules/@ticktockbent/charlotte/dist/index.js"
+    "server": "$HOME/.cache/dolios/tools/charlotte/prefix/node_modules/@ticktockbent/charlotte/dist/index.js"
   },
   "page_bytes": 17272,
   "frontend_bytes": 76470,
@@ -37,7 +37,7 @@
       "seconds": 0.197,
       "is_error": false,
       "has_ids": false,
-      "title": "pfy",
+      "title": "dolios",
       "interactive_total": 12,
       "labels": [],
       "label_count": 0,
@@ -54,7 +54,7 @@
       "seconds": 0.008,
       "is_error": false,
       "has_ids": true,
-      "title": "pfy",
+      "title": "dolios",
       "interactive_total": null,
       "labels": [
         "Loop",
@@ -68,7 +68,7 @@
         "Launch session",
         "Launch env",
         "Copy endpoint",
-        "Copy ./pfy status"
+        "Copy ./dolios status"
       ],
       "label_count": 12,
       "ids": [
@@ -97,7 +97,7 @@
       "seconds": 0.006,
       "is_error": false,
       "has_ids": true,
-      "title": "pfy",
+      "title": "dolios",
       "interactive_total": null,
       "labels": [
         "Loop",
@@ -111,7 +111,7 @@
         "Launch session",
         "Launch env",
         "Copy endpoint",
-        "Copy ./pfy status"
+        "Copy ./dolios status"
       ],
       "label_count": 12,
       "ids": [
@@ -140,7 +140,7 @@
       "seconds": 0.008,
       "is_error": false,
       "has_ids": false,
-      "title": "pfy",
+      "title": "dolios",
       "interactive_total": 12,
       "labels": [],
       "label_count": 0,
@@ -157,7 +157,7 @@
       "seconds": 0.008,
       "is_error": false,
       "has_ids": true,
-      "title": "pfy",
+      "title": "dolios",
       "interactive_total": null,
       "labels": [
         "Loop",
@@ -171,7 +171,7 @@
         "Launch session",
         "Launch env",
         "Copy endpoint",
-        "Copy ./pfy status"
+        "Copy ./dolios status"
       ],
       "label_count": 12,
       "ids": [
@@ -264,7 +264,7 @@
   "visible_expected": [
     "Attach",
     "Bulk \u2014 stay on this machine",
-    "Copy ./pfy status",
+    "Copy ./dolios status",
     "Copy endpoint",
     "Engine",
     "Hard \u2014 allow cloud",

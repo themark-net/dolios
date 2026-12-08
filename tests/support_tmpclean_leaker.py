@@ -1,9 +1,9 @@
-"""Planted temp leaks for tests.test_pfylib_tmp_cleanup.
+"""Planted temp leaks for tests.test_dolioslib_tmp_cleanup.
 
 unittest discover does not collect this file (the name does not match test*.py).
-`private` leaves a directory in TMPDIR. `host` creates /tmp/$PFY_TMPCLEAN_MARKER
+`private` leaves a directory in TMPDIR. `host` creates /tmp/$DOLIOS_TMPCLEAN_MARKER
 and ignores TMPDIR. `host-shell` does the same with /bin/mkdir so the Python
-mkdir hook cannot see it. `hold` creates /tmp/$PFY_TMPCLEAN_HOLD from this process
+mkdir hook cannot see it. `hold` creates /tmp/$DOLIOS_TMPCLEAN_HOLD from this process
 during the parent run, writes a ready file, and exits when the stop file appears
 or the parent pid changes.
 """
@@ -17,25 +17,25 @@ import time
 
 
 def leak_private() -> None:
-    tempfile.mkdtemp(prefix="pfy-tmpclean-leak-")
+    tempfile.mkdtemp(prefix="dolios-tmpclean-leak-")
 
 
 def leak_host() -> None:
-    marker = os.environ["PFY_TMPCLEAN_MARKER"]
+    marker = os.environ["DOLIOS_TMPCLEAN_MARKER"]
     os.mkdir("/tmp/" + marker)
 
 
 def leak_host_shell() -> None:
-    """Create /tmp/$PFY_TMPCLEAN_MARKER with /bin/mkdir, not os.mkdir."""
-    marker = os.environ["PFY_TMPCLEAN_MARKER"]
+    """Create /tmp/$DOLIOS_TMPCLEAN_MARKER with /bin/mkdir, not os.mkdir."""
+    marker = os.environ["DOLIOS_TMPCLEAN_MARKER"]
     subprocess.run(["/bin/mkdir", "/tmp/" + marker], check=True)
 
 
 def hold_host() -> int:
     """Create one host /tmp directory from this process and wait."""
-    path = os.environ["PFY_TMPCLEAN_HOLD"]
-    ready = os.environ["PFY_TMPCLEAN_HOLD_READY"]
-    stop = os.environ["PFY_TMPCLEAN_HOLD_STOP"]
+    path = os.environ["DOLIOS_TMPCLEAN_HOLD"]
+    ready = os.environ["DOLIOS_TMPCLEAN_HOLD_READY"]
+    stop = os.environ["DOLIOS_TMPCLEAN_HOLD_STOP"]
     parent = os.getppid()
     time.sleep(0.05)
     os.mkdir(path)

@@ -14,11 +14,11 @@
     "harness-creator skill and audit-harness script"
   ],
   "potential": "low",
-  "next_gate": "Trial tools/audit-harness.sh under $PFY_TMP on a scratch Deanery worktree and map its five-subsystem checklist onto the current rubric to see which improvement vectors are missing. No skill symlinks into real agent homes, no rewriting this repo's AGENTS.md from the scaffold. No Feature GO.",
+  "next_gate": "Trial tools/audit-harness.sh under $DOLIOS_TMP on a scratch Dolios worktree and map its five-subsystem checklist onto the current rubric to see which improvement vectors are missing. No skill symlinks into real agent homes, no rewriting this repo's AGENTS.md from the scaffold. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "skill symlinks into real agent homes",

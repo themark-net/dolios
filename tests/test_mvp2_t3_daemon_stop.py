@@ -68,8 +68,8 @@ class DaemonStopTimeoutTests(unittest.TestCase):
             env["TMPDIR"] = str(root)
             env["OVERTIME_DIR"] = str(root / "overtime-pkg")
             env["OVERTIME_NODE"] = str(node)
-            env["PFY_XINTAKE_TIMEOUT"] = "0.4"
-            env["PFY_SMOKE_RECEIPT_DIR"] = str(receipts)
+            env["DOLIOS_XINTAKE_TIMEOUT"] = "0.4"
+            env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(receipts)
             for key in ("OVERTIME_VERSION", "FEST_BIN", "FEST_SHA256", "CAMP_SHA256", "SLOPTRIM_DIR", "SLOPTRIM_COMMIT"):
                 env.pop(key, None)
             proc = subprocess.run(

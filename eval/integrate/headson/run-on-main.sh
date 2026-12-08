@@ -3,11 +3,11 @@
 # Write the receipt only when HEAD is an ancestor of origin/main and the preview exits 0.
 # Missing binary, bad output, or timeout: exit nonzero and write no receipt.
 #
-# The driver flock on $PFY_TMP/integrate2/push.lock
+# The driver flock on $DOLIOS_TMP/integrate2/push.lock
 # serializes the fast-forward. This script does not take that lock and does not create the lane marker.
 #
 # The lane marker is $HSON_LANE_MARKER, or
-# $PFY_TMP/integrate2/headson.dispatched.
+# $DOLIOS_TMP/integrate2/headson.dispatched.
 # A second start exits 2 and writes no receipt. The driver writes "pid <lane-pid>"
 # and still holds that file when it runs this script, so a marker whose pid is an
 # ancestor of this process is the admitted lane and the preview continues.
@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/headson/run-on-main.sh RECEIPT.json" >&2
@@ -28,7 +28,7 @@ if [ "${receipt#/}" = "$receipt" ]; then
   receipt="$PWD/$receipt"
 fi
 
-marker=${HSON_LANE_MARKER:-$PFY_TMP/integrate2/headson.dispatched}
+marker=${HSON_LANE_MARKER:-$DOLIOS_TMP/integrate2/headson.dispatched}
 
 marker_pid_is_ancestor() {
   local file=$1
@@ -91,7 +91,7 @@ fi
 if [ -n "${HSON_BIN:-}" ]; then
   bin=$HSON_BIN
 else
-  bin="${HOME}/.cache/pfy/tools/headson/bin/hson"
+  bin="${HOME}/.cache/dolios/tools/headson/bin/hson"
 fi
 if [ ! -x "$bin" ]; then
   printf '%s\n' "pinned headson binary missing" >&2

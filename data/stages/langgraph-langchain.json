@@ -28,14 +28,14 @@
     "eval/evq1107/langgraph-langchain/VERDICT"
   ],
   "tier_ceiling": "I1",
-  "uses": "Stateful agent graphs with superstep checkpoints. Reference read only. Gap B stays the pfy build timeout. Our loops already cover the operator path.",
+  "uses": "Stateful agent graphs with superstep checkpoints. Reference read only. Gap B stays Dolios build timeout. Our loops already cover the operator path.",
   "features": [
     "stateful graphs",
     "superstep checkpoints",
     "pending writes"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. Re-open only to copy one pattern name into docs/ops/loop-engineering.md, with no install and no code copy. Gap B stays the pfy build timeout. No gate wiring. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. Re-open only to copy one pattern name into docs/ops/loop-engineering.md, with no install and no code copy. Gap B stays Dolios build timeout. No gate wiring. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "orchestration runtime",

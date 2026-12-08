@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and requires no account sign-up or paid keys. It serves as an optional evaluation tool (MCP stdio/HTTP) with SQLite default, implying a safe default exists without permanent installation. Blast radius is low to medium but the explicit constraint against installation outside temp directories aligns with skip_install criteria for tools that do not fill a persistent gap.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and requires no account sign-up or paid keys. It serves as an optional evaluation tool (MCP stdio/HTTP) with SQLite default, implying a safe default exists without permanent installation. Blast radius is low to medium but the explicit constraint against installation outside temp directories aligns with skip_install criteria for tools that do not fill a persistent gap.",
   "slug": "nano-onto",
   "verdict": "skip_install"
 }

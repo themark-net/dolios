@@ -6,7 +6,7 @@ directory, and a later install writes through it. Or check creates nothing
 and the next lookup misses a path that should exist.
 Recovery: check creates missing directories, prints that the known binaries
 are absent, and exits 1 when a path exists and is not a directory.
-A bad argument exits 2. This test uses PFY_TOOL_CACHE, not the real home.
+A bad argument exits 2. This test uses DOLIOS_TOOL_CACHE, not the real home.
 """
 from __future__ import annotations
 
@@ -24,11 +24,11 @@ SCRIPT = ROOT / "scripts" / "tool_cache.sh"
 
 class ToolCacheTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfy-tools-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolios-tools-"))
         self.cache = self.tmp / "cache"
         self.env = os.environ.copy()
         self.env["HOME"] = str(self.tmp / "home")
-        self.env["PFY_TOOL_CACHE"] = str(self.cache)
+        self.env["DOLIOS_TOOL_CACHE"] = str(self.cache)
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp, ignore_errors=True)

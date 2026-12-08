@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[3]
 QUESTIONS = ROOT / "eval" / "evq1107" / "leann" / "questions.json"
 ONCE = Path(__file__).resolve().parent / "gpu_once.py"
 CPU_PROBE = ROOT / "eval" / "evq1107" / "leann" / "probe.py"
-CACHE = Path.home() / ".cache" / "pfy" / "tools" / "leann"
+CACHE = Path.home() / ".cache" / "dolios" / "tools" / "leann"
 OPS = ROOT / "tmp" / "ops" / "eval" / "evals" / "leann"
 PUBLIC = ROOT / "eval" / "evals" / "leann"
 PIN_LIMIT = 50 * 1024 * 1024
@@ -221,7 +221,7 @@ def _start_ollama(port: int, models: Path, log_path: Path) -> subprocess.Popen:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     handle = log_path.open("w", encoding="utf-8")
     env = os.environ.copy()
-    env.pop("PFY_MODEL_LOCK_HELD", None)
+    env.pop("DOLIOS_MODEL_LOCK_HELD", None)
     env["OLLAMA_HOST"] = "127.0.0.1:%s" % port
     env["OLLAMA_MODELS"] = str(models)
     env["OLLAMA_NOPRUNE"] = "1"

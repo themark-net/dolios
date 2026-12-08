@@ -7,7 +7,7 @@ description: Drive one catalog tool from I0 toward I2. The lane script writes th
 
 Use this when a card needs an eval verdict. The driver is `scripts/eval_lane.sh`. Follow that script. Do not reimplement the land, the apply, or the card guard.
 
-This driver is not `./pfy eval`. `./pfy eval` is the product structural gate (`make eval-integration-change`). It writes `pipelines/eval`. It does not call Grok and does not push `main`.
+This driver is not `./dolios eval`. `./dolios eval` is the product structural gate (`make eval-integration-change`). It writes `pipelines/eval`. It does not call Grok and does not push `main`.
 
 ## Inputs
 
@@ -15,18 +15,18 @@ This driver is not `./pfy eval`. `./pfy eval` is the product structural gate (`m
 - Optional `--date MMDD` (four digits). Default is UTC month and day.
 - Optional `--root`, `--state`, and `--ticket`.
 - Ticket file `tmp/TICKET-<slug>.md` in the lane worktree.
-- Grok binary: `PFY_GROK_BIN`, default `grok`, wrapped by `scripts/model_lock.sh`.
+- Grok binary: `DOLIOS_GROK_BIN`, default `grok`, wrapped by `scripts/model_lock.sh`.
 
 ## Outputs
 
 - `eval/evals/<slug>/VERDICT.json` matching `docs/ops/VERDICT.schema.json`
-- `eval/evals/<slug>/REPORT.md` is not public. Write it, traces, and raw logs under `tmp/ops/eval/evals/<slug>/`. `scripts/lane_ops_sync.py` copies them to `$PFY_OPS_ROOT` and commits them there, moves any committed record out, scrubs home paths and names from public outputs, and parks the lane if `scripts/check_public_paths.py` still fails.
+- `eval/evals/<slug>/REPORT.md` is not public. Write it, traces, and raw logs under `tmp/ops/eval/evals/<slug>/`. `scripts/lane_ops_sync.py` copies them to `$DOLIOS_OPS_ROOT` and commits them there, moves any committed record out, scrubs home paths and names from public outputs, and parks the lane if `scripts/check_public_paths.py` still fails.
 - The driver, not the Build, runs `scripts/catalog_apply_verdict.py` before land.
-- A missing card is created at I0 by `pfylib.stage_registry.write_tool`.
+- A missing card is created at I0 by `dolioslib.stage_registry.write_tool`.
 
 ## Markers
 
-Under the eval state dir (`--state`, or `$PFY_LOOP_STATE/eval`):
+Under the eval state dir (`--state`, or `$DOLIOS_LOOP_STATE/eval`):
 
 - `<slug>.dispatched` created with noclobber before work
 - `<slug>.parked` on failure
@@ -37,11 +37,11 @@ Worktree: `<state>/wt/<slug>`. Branch: `bot/eval-<slug>-<date>`.
 
 ## Duplicate-run guard
 
-The noclobber `.dispatched` file is the guard. A second start exits 2 when `PFY_LANE_FROM_LOOP` is not `1`. When the catalog loop already created the marker, it sets `PFY_LANE_FROM_LOOP=1` and the lane continues. Do not add another lock.
+The noclobber `.dispatched` file is the guard. A second start exits 2 when `DOLIOS_LANE_FROM_LOOP` is not `1`. When the catalog loop already created the marker, it sets `DOLIOS_LANE_FROM_LOOP=1` and the lane continues. Do not add another lock.
 
 ## Security tools
 
-When `PFY_LANE_SANDBOX=sandlock` is set (the loop sets it for a security scanner or guard), the ticket gains a Sandbox section: every install and tool run goes through `scripts/integrations/sandlock/wrap.py` with `PFY_SANDLOCK=all`. Record `"sandbox": "sandlock"` in VERDICT.json only when no run logged `sandlock: unsandboxed`. Write `eval/integrate/<slug>/sandbox-trial.json` with `scripts/integrations/sandlock/trial.py` so it carries the profile. I3 is decided by `data/promotion-rules.json` (security track: clean trial, read-only profile, advisory or deny-only wiring, main-run receipt, eval-structural green). Nobody signs off (see catalog-apply-and-ceiling).
+When `DOLIOS_LANE_SANDBOX=sandlock` is set (the loop sets it for a security scanner or guard), the ticket gains a Sandbox section: every install and tool run goes through `scripts/integrations/sandlock/wrap.py` with `DOLIOS_SANDLOCK=all`. Record `"sandbox": "sandlock"` in VERDICT.json only when no run logged `sandlock: unsandboxed`. Write `eval/integrate/<slug>/sandbox-trial.json` with `scripts/integrations/sandlock/trial.py` so it carries the profile. I3 is decided by `data/promotion-rules.json` (security track: clean trial, read-only profile, advisory or deny-only wiring, main-run receipt, eval-structural green). Nobody signs off (see catalog-apply-and-ceiling).
 
 A rule refusal writes only a `promotion_history` entry on the card. The lane commits that entry ("record the rule refusal") and lands it; any other card change after a refusal still parks.
 

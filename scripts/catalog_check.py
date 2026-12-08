@@ -5,7 +5,7 @@ T-0005: every TOOLS.md row has a stage card under data/stages/<slug>.json.
 
 Exit 0 if
   1. every JSON tool name appears in TOOLS.md (does not require row counts to match);
-  2. data/toolsets.json is well-formed against data/harnesses.json (pfylib.registry.validate);
+  2. data/toolsets.json is well-formed against data/harnesses.json (dolioslib.registry.validate);
   3. every tools.json `implementation` object names an existing toolset whose
      `catalog_tool` is this row's name, with a stage in I0-I4;
   4. every toolset with a non-null `catalog_tool` has exactly that reverse link;
@@ -27,8 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pfylib import registry  # noqa: E402
-from pfylib.stage_registry import VALID_STAGES, load_stages, validate_stage_files  # noqa: E402
+from dolioslib import registry  # noqa: E402
+from dolioslib.stage_registry import VALID_STAGES, load_stages, validate_stage_files  # noqa: E402
 
 STAGES = VALID_STAGES
 CARD = ("uses", "features", "potential", "non_goals", "next_gate")

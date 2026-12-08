@@ -1,6 +1,6 @@
 {
   "verdict": "FLAGGED",
-  "root": "$PFY_TMP/ev-bumblebee/tmp/bumblebee-fixture-home",
+  "root": "$DOLIOS_TMP/ev-bumblebee/tmp/bumblebee-fixture-home",
   "findings": [
     {
       "kind": "git-selector",

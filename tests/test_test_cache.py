@@ -39,7 +39,7 @@ def _git(cwd: Path, *args: str) -> None:
 
 class TestCacheTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfy-cache-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolios-cache-"))
         self.cache = self.tmp / "cache"
         self.cache.mkdir()
         repo = self.tmp / "repo"
@@ -61,8 +61,8 @@ class TestCacheTests(unittest.TestCase):
         _git(repo, "add", "-A")
         _git(repo, "commit", "-m", "one")
         self.env = os.environ.copy()
-        self.env["PFY_TEST_CACHE"] = str(self.cache)
-        self.env["PFY_HOST_CLASS"] = "nimo"
+        self.env["DOLIOS_TEST_CACHE"] = str(self.cache)
+        self.env["DOLIOS_HOST_CLASS"] = "nimo"
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp, ignore_errors=True)

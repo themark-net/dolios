@@ -5,8 +5,8 @@ Outside code is data. A third-party repo's own AGENTS.md, CLAUDE.md, .cursor
 rules, Copilot instructions or SKILL.md files would be auto-loaded by agent
 CLIs as prompt if they sat near an agent's working dir. This tool:
 
-1. Clones outside every agent working dir: $PFY_QUARANTINE_DIR, default
-   ${XDG_CACHE_HOME:-~/.cache}/pfy/quarantine/<slug>. It refuses a
+1. Clones outside every agent working dir: $DOLIOS_QUARANTINE_DIR, default
+   ${XDG_CACHE_HOME:-~/.cache}/dolios/quarantine/<slug>. It refuses a
    destination under the current directory or inside any git worktree
    (lane worktrees included).
 2. Clones shallow, no submodules, no LFS smudge, no hooks, file:// off.
@@ -83,15 +83,15 @@ FULL_PIN_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def default_root() -> Path:
-    """PFY_QUARANTINE_DIR, else ${XDG_CACHE_HOME:-~/.cache}/pfy/quarantine.
+    """DOLIOS_QUARANTINE_DIR, else ${XDG_CACHE_HOME:-~/.cache}/dolios/quarantine.
 
     Outside every checkout on purpose: lane worktrees run their own copy of
     this script, so a repo-relative default would land under the agent's cwd.
     """
-    if os.environ.get("PFY_QUARANTINE_DIR"):
-        return Path(os.environ["PFY_QUARANTINE_DIR"]).expanduser()
+    if os.environ.get("DOLIOS_QUARANTINE_DIR"):
+        return Path(os.environ["DOLIOS_QUARANTINE_DIR"]).expanduser()
     cache = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(cache) / "pfy" / "quarantine"
+    return Path(cache) / "dolios" / "quarantine"
 
 
 def _nearest_git_root(path: Path) -> Path | None:
@@ -364,7 +364,7 @@ def root_refusal(root: Path) -> str:
             return f"quarantine root {str(real)!r} is inside {str(d)!r}; use a dedicated directory"
     s = str(real)
     if s in SHARED_DIRS or home / ".cache" == real or home / ".local" == real:
-        return f"quarantine root {s!r} is a shared directory; use a dedicated one such as ~/.cache/pfy/quarantine"
+        return f"quarantine root {s!r} is a shared directory; use a dedicated one such as ~/.cache/dolios/quarantine"
     if not (real == home or home in real.parents):
         for sysdir in SYSTEM_DIRS:
             if real == Path(sysdir) or Path(sysdir) in real.parents:
@@ -379,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--slug")
     ap.add_argument("--url")
     ap.add_argument("--pin", default="")
-    ap.add_argument("--root", default="", help="quarantine root (default PFY_QUARANTINE_DIR or ~/.cache/pfy/quarantine)")
+    ap.add_argument("--root", default="", help="quarantine root (default DOLIOS_QUARANTINE_DIR or ~/.cache/dolios/quarantine)")
     ap.add_argument("--strip-only", default="", help="strip agent files from an existing tree and exit")
     ap.add_argument("--max-bytes", type=int, default=0,
                     help="kill the fetch once the bytes on disk pass this (0 means no cap); exit 6")

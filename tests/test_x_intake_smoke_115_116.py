@@ -25,7 +25,7 @@ SENTINELS = {
     "ANTHROPIC_API_KEY": "sentinel-anthropic",
     "GITHUB_TOKEN": "sentinel-gh",
     "AWS_SECRET_ACCESS_KEY": "sentinel-aws",
-    "PFY_LEAK_SENTINEL": "sentinel-parent",
+    "DOLIOS_LEAK_SENTINEL": "sentinel-parent",
 }
 
 
@@ -47,13 +47,13 @@ def _parent_env(home: Path, **extra: str) -> dict[str, str]:
     env = os.environ.copy()
     env["HOME"] = str(home)
     for key in list(env):
-        if key.startswith(("OPENQODEX_", "ASSAY_", "PLAYWRIGHT_")) or key == "PFY_XINTAKE_TIMEOUT":
+        if key.startswith(("OPENQODEX_", "ASSAY_", "PLAYWRIGHT_")) or key == "DOLIOS_XINTAKE_TIMEOUT":
             env.pop(key, None)
     env.update(SENTINELS)
     env.update(extra)
     if _RECEIPTS is None:
-        raise RuntimeError("PFY_SMOKE_RECEIPT_DIR is unset")
-    env["PFY_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
+        raise RuntimeError("DOLIOS_SMOKE_RECEIPT_DIR is unset")
+    env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
     return env
 
 
@@ -89,7 +89,7 @@ def _assert_child_clean(case: unittest.TestCase, probe: Path, parent_home: Path)
 class XIntakeSmoke115116Tests(unittest.TestCase):
     def setUp(self) -> None:
         global _RECEIPTS
-        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="pfy-xintake-115-receipts-")
+        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="dolios-xintake-115-receipts-")
         self.addCleanup(self._receipt_tmp.cleanup)
         _RECEIPTS = Path(self._receipt_tmp.name)
 
@@ -98,7 +98,7 @@ class XIntakeSmoke115116Tests(unittest.TestCase):
         _RECEIPTS = None
 
     def test_version_probes_drop_planted_keys(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-115-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-115-") as td:
             home = Path(td, "operator-home")
             home.mkdir()
             node_probe, assay_probe = Path(td, "node-env"), Path(td, "assay-env")
@@ -133,7 +133,7 @@ exit 1
             _assert_child_clean(self, assay_probe, home)
 
     def test_timeout_kills_stub_grandchild(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-115-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-115-") as td:
             home = Path(td, "operator-home")
             home.mkdir()
             node = Path(td, "node")
@@ -144,7 +144,7 @@ if [ "$1" = --child ]; then sleep 60; exit 0; fi
 sleep 60
 """)
             pkg = _openqodex_tree(Path(td, "openqodex"))
-            env = _parent_env(home, OPENQODEX_DIR=str(pkg), OPENQODEX_NODE=str(node), PFY_XINTAKE_TIMEOUT="1")
+            env = _parent_env(home, OPENQODEX_DIR=str(pkg), OPENQODEX_NODE=str(node), DOLIOS_XINTAKE_TIMEOUT="1")
             p = _run("openqodex", env)
             time.sleep(0.5)
             left = subprocess.run(["pgrep", "-f", str(node)], capture_output=True, text=True).stdout.split()
@@ -162,9 +162,9 @@ sleep 60
             self.assertEqual(left, [], "a forked tool grandchild outlived the smoke timeout")
 
     def test_openqodex_home_outside_temp_area_exits_2(self) -> None:
-        outside = Path("/opt/pfy-xintake-not-temp/home")
+        outside = Path("/opt/dolios-xintake-not-temp/home")
         self.assertFalse(outside.exists())
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-115-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-115-") as td:
             home = Path(td, "operator-home")
             home.mkdir()
             calls = Path(td, "calls")

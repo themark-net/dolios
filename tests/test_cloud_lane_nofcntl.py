@@ -9,7 +9,7 @@ import unittest
 
 from tests.test_cloud_lane_busy import REVIEW_OK, _Base
 HEAD = "#!/usr/bin/env python3\nimport os, sys\nfrom pathlib import Path\n"
-from tests.test_pfy_build_cloud import CLOUD, _git, _run, _write_exe
+from tests.test_dolios_build_cloud import CLOUD, _git, _run, _write_exe
 
 
 class RunnerWithoutFcntl(_Base):

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Classify one command. Do not execute it.
 # Exit 0 allows. Exit 126 denies.
-# PFY_DCG_DISABLE=1 is the only opt-out.
+# DOLIOS_DCG_DISABLE=1 is the only opt-out.
 # A missing binary, a dcg error, or a 2 second timeout prints dcg-fallback.
 # The built-in list still denies known destructive argv.
 
@@ -9,7 +9,7 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG="$HERE/config.toml"
 TIMEOUT_S=2
 
-if [ "${PFY_DCG_DISABLE:-}" = "1" ]; then
+if [ "${DOLIOS_DCG_DISABLE:-}" = "1" ]; then
   printf '%s\n' "dcg-disabled" >&2
   exit 0
 fi
@@ -113,10 +113,10 @@ fallback() {
   exit 0
 }
 
-if [ -n "${PFY_DCG_BIN+x}" ]; then
-  BIN=$PFY_DCG_BIN
+if [ -n "${DOLIOS_DCG_BIN+x}" ]; then
+  BIN=$DOLIOS_DCG_BIN
 else
-  BIN="${HOME}/.cache/pfy/tools/destructive-command-guard/unpack/dcg"
+  BIN="${HOME}/.cache/dolios/tools/destructive-command-guard/unpack/dcg"
 fi
 
 if [ ! -f "$BIN" ]; then
@@ -135,7 +135,7 @@ for arg in "$@"; do
   joined="$joined$arg"
 done
 
-cache_home="${PFY_DCG_CACHE_HOME:-${HOME}/.cache/pfy/tools/destructive-command-guard/home}"
+cache_home="${DOLIOS_DCG_CACHE_HOME:-${HOME}/.cache/dolios/tools/destructive-command-guard/home}"
 out=""
 status=0
 out=$(

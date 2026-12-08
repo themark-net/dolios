@@ -24,11 +24,11 @@ grok login   # OIDC → ~/.grok/auth.json (preferred over API key alone)
 
 Package README: [bootstrap/grok-cli/README.md](../../bootstrap/grok-cli/README.md)
 
-**Attach usable (#202):** HTML+tk **Attach grok** (and `python3 scripts/pfy-board.py --start grok`) re-probes FreeToken-first (`:1919`), sets child `LOCAL_OPENAI_BASE_URL` / `OPENAI_BASE_URL` to the live detect base, then proves models list + one smoke (`pfy_attach_usable_202.prove_developer_usable`, same bar as OpenCode #193 / Hermes #196) before `ok:True` / READY / “attached”. Failures: `usable:false`, session/attach state cleared, FAIL + next (`Launch env or ./pfy up`). No false attached paint. `start_monitor_sidecar` remains for a separate monitor role and is **not** used for Attach Grok.
+**Attach usable (#202):** HTML+tk **Attach grok** (and `python3 scripts/dolios-board.py --start grok`) re-probes FreeToken-first (`:1919`), sets child `LOCAL_OPENAI_BASE_URL` / `OPENAI_BASE_URL` to the live detect base, then proves models list + one smoke (`dolios_attach_usable_202.prove_developer_usable`, same bar as OpenCode #193 / Hermes #196) before `ok:True` / READY / “attached”. Failures: `usable:false`, session/attach state cleared, FAIL + next (`Launch env or ./dolios up`). No false attached paint. `start_monitor_sidecar` remains for a separate monitor role and is **not** used for Attach Grok.
 
-CLI `./pfy start grok` uses the same honesty: no live engine → FAIL + next (does not exec); prove (`python3 scripts/pfy_attach_usable_202.py --prove $LOCAL_OPENAI_BASE_URL`) must pass before exec. Inspect equivalent: `./pfy models` (list) + Test model / `--prove` (smoke).
+CLI `./dolios start grok` uses the same honesty: no live engine → FAIL + next (does not exec); prove (`python3 scripts/dolios_attach_usable_202.py --prove $LOCAL_OPENAI_BASE_URL`) must pass before exec. Inspect equivalent: `./dolios models` (list) + Test model / `--prove` (smoke).
 
-**OpenContext handoff (#205):** Attach / `./pfy start grok` inherit `OPENCONTEXT_*` when `oc` is on PATH. Prove with `./pfy context`. Optional Grok MCP snippet is printed on PASS (not auto-merged into `config.fragment.toml`, so a missing `oc` cannot break Grok). No OpenContext GUI in pfy chrome. Runbook: [opencontext.md](../ops/opencontext.md).
+**OpenContext handoff (#205):** Attach / `./dolios start grok` inherit `OPENCONTEXT_*` when `oc` is on PATH. Prove with `./dolios context`. Optional Grok MCP snippet is printed on PASS (not auto-merged into `config.fragment.toml`, so a missing `oc` cannot break Grok). No OpenContext GUI in dolios chrome. Runbook: [opencontext.md](../ops/opencontext.md).
 
 **Attach mode (#208 / #213 / #215):** `bare` is a local TUI. `orchestration` starts a multi-step local loop (`/agent-loops` + prove + monitor evidence). `code-graph` prefers Axon MCP (`axon serve --watch`) and falls back to `codebase-memory-mcp` painted as not Axon. Unwired → FAIL + next. [attach-mode.md](../ops/attach-mode.md) · [code-graph.md](code-graph.md).
 
@@ -61,4 +61,4 @@ ls ~/.grok/skills/
 ## Not yet
 
 - Replacing Grok’s binary, auth, or marketplace
-- Aborting `./pfy start` when grok is missing/unauth (env continues; next ready adapter may attach)
+- Aborting `./dolios start` when grok is missing/unauth (env continues; next ready adapter may attach)

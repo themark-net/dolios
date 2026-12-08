@@ -1,7 +1,7 @@
 """Entry 110 (brigade) smoke run as a subprocess with a stub binary: env stripping and timeout cleanup.
 
 Parent HOME is a temp dir this test owns so a stub cannot touch the operator's real home.
-Receipts go to PFY_SMOKE_RECEIPT_DIR, never pipelines/smoke in the repo.
+Receipts go to DOLIOS_SMOKE_RECEIPT_DIR, never pipelines/smoke in the repo.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ SMOLVM_PIN_DIGEST = "sha256:5291449c3df73caf6ed85e649dec1b9e818b39a5d8c871e97afc
 # "Using cached image <16hex> (host cache hit; no pull)" are stdout from
 # ensure_init_layer (machine.rs:1068/1082), gated by init or --oci-cache
 # (machine.rs:1570). The smoke's plain command never prints them.
-# PFY_SMOLVM_STUB_MODE=no-evidence prints neither. guest-blob also echoes a
+# DOLIOS_SMOLVM_STUB_MODE=no-evidence prints neither. guest-blob also echoes a
 # guest sha256. wrong-ref names alpine:3.21@sha256: + 64 a's instead of --image.
 SMOLVM_STUB = r'''#!/usr/bin/env python3
 import os, sys
@@ -42,7 +42,7 @@ if args[:2] != ["machine", "run"]:
     sys.stderr.write("unhandled\n")
     raise SystemExit(2)
 image = args[args.index("--image") + 1]
-mode = os.environ.get("PFY_SMOLVM_STUB_MODE", "")
+mode = os.environ.get("DOLIOS_SMOLVM_STUB_MODE", "")
 count_path = Path(__file__).resolve().parent / "smolvm-runs"
 n = int(count_path.read_text() or "0") + 1 if count_path.exists() else 1
 count_path.write_text(str(n))
@@ -68,7 +68,7 @@ if "--oci-cache" in args and mode != "no-evidence":
         print("Caching image 0123456789abcdef (one-time; reused on later runs)")
     else:
         print("Using cached image 0123456789abcdef (host cache hit; no pull)")
-print("pfy-smolvm-ok")
+print("dolios-smolvm-ok")
 print("6.6.0-guest")
 if mode == "guest-blob":
     print("blob sha256:" + ("e" * 64))
@@ -81,7 +81,7 @@ raise SystemExit(0)
 # Recover: the key is absent in the tool env, and no process running this stub is left after the smoke exits.
 STUB = """#!/bin/sh
 if [ "$1" = --version ]; then
-  if [ -n "${GROK_API_KEY+x}" ]; then echo present > "$PFY_PROBE_OUT"; else echo absent > "$PFY_PROBE_OUT"; fi
+  if [ -n "${GROK_API_KEY+x}" ]; then echo present > "$DOLIOS_PROBE_OUT"; else echo absent > "$DOLIOS_PROBE_OUT"; fi
   echo "brigade 0.27.0"
   exit 0
 fi
@@ -138,16 +138,16 @@ raise SystemExit(2)
 """
 
 # Records argv, rejects a missing --unshare-pid, and execs the first real binary (the brigade stub).
-# PFY_BWRAP_REJECT_UNSHARE=1 makes the probe fail the way an unsupported --unshare-pid does.
+# DOLIOS_BWRAP_REJECT_UNSHARE=1 makes the probe fail the way an unsupported --unshare-pid does.
 BWRAP_FAKE = r"""#!/usr/bin/env python3
 import os, sys
-log = os.environ.get("PFY_BWRAP_LOG")
+log = os.environ.get("DOLIOS_BWRAP_LOG")
 if log:
     with open(log, "a", encoding="utf-8") as fh:
         fh.write("\n".join(sys.argv[1:]) + "\n---\n")
 if "--unshare-pid" not in sys.argv[1:]:
     raise SystemExit(1)
-if os.environ.get("PFY_BWRAP_REJECT_UNSHARE") == "1":
+if os.environ.get("DOLIOS_BWRAP_REJECT_UNSHARE") == "1":
     raise SystemExit(1)
 for index, arg in enumerate(sys.argv[1:], 1):
     if os.path.isfile(arg) and os.access(arg, os.X_OK):
@@ -190,15 +190,15 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
         self.assertEqual(porcelain.stdout, "")
 
     def test_brigade_strips_grok_key_and_kills_process_group_on_timeout(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-parent-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-parent-") as td:
             home, stub, probe = Path(td, "home"), Path(td, "brigade-stub-109"), Path(td, "probe")
             receipts = Path(td, "receipts")
             home.mkdir()
             _write_exe(stub, STUB)
             env = {k: v for k, v in os.environ.items() if not k.startswith("BRIGADE_")}
-            env.update(HOME=str(home), BRIGADE_BIN=str(stub), PFY_PROBE_OUT=str(probe),
-                       GROK_API_KEY="must-not-leak", PFY_XINTAKE_TIMEOUT="1",
-                       PFY_SMOKE_RECEIPT_DIR=str(receipts))
+            env.update(HOME=str(home), BRIGADE_BIN=str(stub), DOLIOS_PROBE_OUT=str(probe),
+                       GROK_API_KEY="must-not-leak", DOLIOS_XINTAKE_TIMEOUT="1",
+                       DOLIOS_SMOKE_RECEIPT_DIR=str(receipts))
             before = _smoke_tree_sig()
             p = self._run(env)
             time.sleep(0.5)
@@ -227,15 +227,15 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
             _write_exe(bindir / name, {"bwrap": BWRAP_FAKE}[name])
 
     def _ok_env(self, home: Path, stub: Path, receipts: Path, path: str) -> dict[str, str]:
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("BRIGADE_", "PFY_"))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("BRIGADE_", "DOLIOS_"))}
         env.update(HOME=str(home), PATH=path, BRIGADE_BIN=str(stub),
-                   PFY_SMOKE_RECEIPT_DIR=str(receipts))
+                   DOLIOS_SMOKE_RECEIPT_DIR=str(receipts))
         return env
 
     def test_no_bwrap_records_real_home_snapshot(self) -> None:
         # Fail: bwrap missing and the smoke still claims the bwrap containment, or it skips the real-HOME check.
         # Recover: exit 0, containment real-home-snapshot, real_home_state_unchanged true. A changed snapshot FAILs.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-nobwrap-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-nobwrap-") as td:
             root = Path(td)
             home, receipts = root / "home", root / "receipts"
             home.mkdir()
@@ -257,7 +257,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
     def test_unshare_pid_is_passed_to_bwrap(self) -> None:
         # Fail: a working bwrap is invoked without --unshare-pid on the tool command.
         # Recover: the wrapped brigade command's argv contains --unshare-pid and the smoke passes.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-unshare-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-unshare-") as td:
             root = Path(td)
             home, receipts = root / "home", root / "receipts"
             home.mkdir()
@@ -267,7 +267,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
             self._tool_path(bindir, "bwrap")
             log = root / "bwrap.log"
             env = self._ok_env(home, stub, receipts, str(bindir))
-            env["PFY_BWRAP_LOG"] = str(log)
+            env["DOLIOS_BWRAP_LOG"] = str(log)
             before = _smoke_tree_sig()
             proc = self._run(env)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -283,7 +283,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
         # Fail: an unsupported --unshare-pid is retried without the flag, or the tool never runs.
         # Recover: the probe argv contains --unshare-pid, the prefix is dropped, containment is the
         # real-HOME snapshot, and the brigade stub still runs to a pass.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-unshare-no-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-unshare-no-") as td:
             root = Path(td)
             home, receipts = root / "home", root / "receipts"
             home.mkdir()
@@ -293,8 +293,8 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
             self._tool_path(bindir, "bwrap")
             log = root / "bwrap.log"
             env = self._ok_env(home, stub, receipts, str(bindir))
-            env["PFY_BWRAP_LOG"] = str(log)
-            env["PFY_BWRAP_REJECT_UNSHARE"] = "1"
+            env["DOLIOS_BWRAP_LOG"] = str(log)
+            env["DOLIOS_BWRAP_REJECT_UNSHARE"] = "1"
             before = _smoke_tree_sig()
             proc = self._run(env)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -309,7 +309,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
     def _run_smolvm(self, root: Path, *, image: str | None = None, mode: str | None = None,
                     plant: dict[str, str] | None = None):
         # Fail: the smoke needs /dev/kvm, or it trusts a sha256 printed by the guest.
-        # Recover: PFY_SMOLVM_KVM_PATH is a temp file, and the digest is the pinned ref.
+        # Recover: DOLIOS_SMOLVM_KVM_PATH is a temp file, and the digest is the pinned ref.
         home = root / "home"
         home.mkdir(exist_ok=True)
         kvm = root / "kvm"
@@ -322,12 +322,12 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
         receipts = root / "receipts"
         env = {k: v for k, v in os.environ.items() if not k.startswith("SMOLVM_")}
         env.update(HOME=str(home), SMOLVM_BIN=str(stub), SMOLVM_SHA256=digest,
-                   PFY_SMOKE_RECEIPT_DIR=str(receipts), PFY_SMOLVM_KVM_PATH=str(kvm))
-        env.pop("PFY_SMOLVM_STUB_MODE", None)
+                   DOLIOS_SMOKE_RECEIPT_DIR=str(receipts), DOLIOS_SMOLVM_KVM_PATH=str(kvm))
+        env.pop("DOLIOS_SMOLVM_STUB_MODE", None)
         if image is not None:
             env["SMOLVM_IMAGE"] = image
         if mode:
-            env["PFY_SMOLVM_STUB_MODE"] = mode
+            env["DOLIOS_SMOLVM_STUB_MODE"] = mode
         if plant:
             env.update(plant)
         before = _smoke_tree_sig()
@@ -341,7 +341,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
         return proc, receipt
 
     def test_a_smolvm_default_pin(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-") as td:
             proc, receipt = self._run_smolvm(Path(td))
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 0, blob)
@@ -356,7 +356,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
 
     def test_b_smolvm_env_override_is_pinned(self) -> None:
         override = "Example.com/alpine:3.19@SHA256:" + ("CD" * 32)
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-") as td:
             proc, receipt = self._run_smolvm(Path(td), image=override)
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 0, blob)
@@ -365,7 +365,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
             self.assertEqual(receipt.get("image_digest_source"), "env", blob)
 
     def test_c_smolvm_unpinned_env_exits_2(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-") as td:
             proc, receipt = self._run_smolvm(Path(td), image="alpine")
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 2, blob)
@@ -374,7 +374,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
 
     def test_d_smolvm_guest_sha_is_not_the_digest(self) -> None:
         guest = "sha256:" + ("e" * 64)
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-") as td:
             proc, receipt = self._run_smolvm(Path(td), mode="guest-blob")
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 0, blob)
@@ -383,7 +383,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
             self.assertNotIn(guest, json.dumps({k: receipt.get(k) for k in ("image_digest", "image")}))
 
     def test_e_smolvm_missing_evidence_exits_1(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-") as td:
             proc, receipt = self._run_smolvm(Path(td), mode="no-evidence")
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 1, blob)
@@ -397,7 +397,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
         # Fail: a second plain run is treated as a cache hit and drops the pull line.
         # Recover: upstream pulls on every plain run, so both receipts record the pull line.
         expected = "Pulling image " + SMOLVM_PIN + "..."
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-") as td:
             root = Path(td)
             first, first_receipt = self._run_smolvm(root)
             self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
@@ -410,7 +410,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
     def test_g_smolvm_wrong_ref_exits_1(self) -> None:
         # Fail: any "Pulling image " line counts, so a different ref still passes (M21).
         # Recover: exit 1 with the missing-evidence reason when the pull names another ref.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-") as td:
             proc, receipt = self._run_smolvm(Path(td), mode="wrong-ref")
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 1, blob)
@@ -436,7 +436,7 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
         assert spec.loader is not None
         spec.loader.exec_module(module)
         evidence = module.smolvm_image_evidence
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-oci-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-oci-") as td:
             stub = Path(td) / "smolvm"
             _write_exe(stub, SMOLVM_STUB)
             seen = []
@@ -458,9 +458,9 @@ class XIntakeSmoke109111Tests(unittest.TestCase):
             "NPM_TOKEN", "GITHUB_PAT", "GH_ENTERPRISE_TOKEN", "HF_TOKEN",
             "FOO_API_KEY", "DB_PASSWORD", "MY_SECRET", "AWS_CREDENTIALS",
         )
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-smolvm-env-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-smolvm-env-") as td:
             root = Path(td)
-            proc, _receipt = self._run_smolvm(root, plant={key: "pfy-test-dummy" for key in secret_names})
+            proc, _receipt = self._run_smolvm(root, plant={key: "dolios-test-dummy" for key in secret_names})
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 0, blob)
             seen = (root / "smolvm-env-names").read_text(encoding="utf-8").splitlines()

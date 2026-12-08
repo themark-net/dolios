@@ -19,7 +19,7 @@ class StrataStatusProbeTest(unittest.TestCase):
     def test_status_request_does_not_start_or_download(self):
         text = SCRIPT.read_text(encoding="utf-8")
         lowered = text.lower()
-        self.assertIn("PFY_STRATA_BASE", text)
+        self.assertIn("DOLIOS_STRATA_BASE", text)
         self.assertIn("status", lowered)
         self.assertNotIn("ollama pull", lowered)
         self.assertNotIn("systemctl", lowered)
@@ -37,7 +37,7 @@ class StrataStatusProbeTest(unittest.TestCase):
 
     def test_default_base_is_the_host_port(self):
         text = SCRIPT.read_text(encoding="utf-8")
-        self.assertIn("PFY_STRATA_BASE:-http://127.0.0.1:18158", text)
+        self.assertIn("DOLIOS_STRATA_BASE:-http://127.0.0.1:18158", text)
         self.assertNotIn("8080", text)
 
     def test_closed_port_and_foreign_host_write_nothing(self):
@@ -47,7 +47,7 @@ class StrataStatusProbeTest(unittest.TestCase):
             closed = _run(
                 repo,
                 receipt,
-                _env(repo, PFY_STRATA_BASE="http://127.0.0.1:1", PFY_STRATA_TIMEOUT="2"),
+                _env(repo, DOLIOS_STRATA_BASE="http://127.0.0.1:1", DOLIOS_STRATA_TIMEOUT="2"),
             )
             self.assertNotEqual(closed.returncode, 0, closed.stderr)
             self.assertFalse(receipt.exists())
@@ -56,7 +56,7 @@ class StrataStatusProbeTest(unittest.TestCase):
                 foreign = _run(
                     repo,
                     receipt,
-                    _env(repo, PFY_STRATA_BASE="http://192.0.2.1:9", PFY_STRATA_TIMEOUT="5"),
+                    _env(repo, DOLIOS_STRATA_BASE="http://192.0.2.1:9", DOLIOS_STRATA_TIMEOUT="5"),
                     timeout=3,
                 )
             except subprocess.TimeoutExpired:
@@ -75,8 +75,8 @@ class StrataStatusProbeTest(unittest.TestCase):
                     receipt,
                     _env(
                         repo,
-                        PFY_STRATA_BASE=f"http://127.0.0.1:{port}",
-                        PFY_STRATA_TIMEOUT="1",
+                        DOLIOS_STRATA_BASE=f"http://127.0.0.1:{port}",
+                        DOLIOS_STRATA_TIMEOUT="1",
                     ),
                     timeout=8,
                 )
@@ -90,9 +90,9 @@ class StrataStatusProbeTest(unittest.TestCase):
                         receipt,
                         _env(
                             repo,
-                            PFY_STRATA_BASE=f"http://127.0.0.1:{port}",
-                            PFY_STRATA_TIMEOUT="5",
-                            PFY_STRATA_API_KEY=SENTINEL,
+                            DOLIOS_STRATA_BASE=f"http://127.0.0.1:{port}",
+                            DOLIOS_STRATA_TIMEOUT="5",
+                            DOLIOS_STRATA_API_KEY=SENTINEL,
                         ),
                         timeout=3,
                     )
@@ -107,7 +107,7 @@ class StrataStatusProbeTest(unittest.TestCase):
                 other = _run(
                     repo,
                     receipt,
-                    _env(repo, PFY_STRATA_BASE=f"http://127.0.0.1:{port}/v1"),
+                    _env(repo, DOLIOS_STRATA_BASE=f"http://127.0.0.1:{port}/v1"),
                 )
             self.assertNotEqual(other.returncode, 0, other.stderr)
             self.assertFalse(receipt.exists())
@@ -133,8 +133,8 @@ class StrataStatusProbeTest(unittest.TestCase):
                     receipt,
                     _env(
                         repo,
-                        PFY_STRATA_BASE=f"http://127.0.0.1:{port}/v1",
-                        PFY_STRATA_API_KEY=SENTINEL,
+                        DOLIOS_STRATA_BASE=f"http://127.0.0.1:{port}/v1",
+                        DOLIOS_STRATA_API_KEY=SENTINEL,
                     ),
                 )
             self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -171,8 +171,8 @@ class StrataStatusProbeTest(unittest.TestCase):
                     echoed_path,
                     _env(
                         repo,
-                        PFY_STRATA_BASE=f"http://127.0.0.1:{port}",
-                        PFY_STRATA_API_KEY=SENTINEL,
+                        DOLIOS_STRATA_BASE=f"http://127.0.0.1:{port}",
+                        DOLIOS_STRATA_API_KEY=SENTINEL,
                     ),
                 )
             self.assertEqual(again.returncode, 0, again.stderr)
@@ -222,15 +222,15 @@ def _env(repo, **extra):
         "GIT_DIR",
         "GIT_WORK_TREE",
         "GIT_INDEX_FILE",
-        "PFY_STRATA_BASE",
-        "PFY_STRATA_TIMEOUT",
-        "PFY_STRATA_API_KEY",
+        "DOLIOS_STRATA_BASE",
+        "DOLIOS_STRATA_TIMEOUT",
+        "DOLIOS_STRATA_API_KEY",
         "STRATA_API_KEY",
-        "PFY_STRATA_LANE_MARKER",
-        "PFY_STRATA_STATUS_URL",
+        "DOLIOS_STRATA_LANE_MARKER",
+        "DOLIOS_STRATA_STATUS_URL",
     ):
         env.pop(key, None)
-    env["PFY_STRATA_LANE_MARKER"] = str(repo / "missing-marker")
+    env["DOLIOS_STRATA_LANE_MARKER"] = str(repo / "missing-marker")
     env.update(extra)
     return env
 

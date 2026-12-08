@@ -17,14 +17,14 @@ if ! git merge-base --is-ancestor "$sha" origin/main; then
   exit 1
 fi
 # Known local blob only. Never download. Unset stays unset when the file is absent.
-if [ -z "${PFY_LLAMA_NGRAM_MODEL:-}" ]; then
+if [ -z "${DOLIOS_LLAMA_NGRAM_MODEL:-}" ]; then
   known=/usr/share/ollama/.ollama/models/blobs/sha256-60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463
   if [ -f "$known" ]; then
-    PFY_LLAMA_NGRAM_MODEL=$known
-    export PFY_LLAMA_NGRAM_MODEL
+    DOLIOS_LLAMA_NGRAM_MODEL=$known
+    export DOLIOS_LLAMA_NGRAM_MODEL
   fi
 fi
-export PFY_LLAMA_NGRAM=1
-export PFY_LLAMA_NGRAM_SHA=$sha
-export PFY_LLAMA_NGRAM_RECEIPT=$out
+export DOLIOS_LLAMA_NGRAM=1
+export DOLIOS_LLAMA_NGRAM_SHA=$sha
+export DOLIOS_LLAMA_NGRAM_RECEIPT=$out
 exec "$root/scripts/model_lock.sh" python3 "$root/scripts/integrations/llama_ngram/run.py" --receipt-out "$out"

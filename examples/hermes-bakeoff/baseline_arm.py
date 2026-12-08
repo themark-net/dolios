@@ -2,7 +2,7 @@
 """Direct OpenAI-compatible tool loop. Same MCP server, same wire names as Hermes.
 
 This is the fallback when `opencode run` cannot be driven headless against Ollama.
-It is the loop pfy harnesses ride on: POST /v1/chat/completions with tools=.
+It is the loop dolios harnesses ride on: POST /v1/chat/completions with tools=.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ class McpSession:
         self._request("initialize", {
             "protocolVersion": "2024-11-05",
             "capabilities": {},
-            "clientInfo": {"name": "pfy-bakeoff-baseline", "version": "0.1.0"},
+            "clientInfo": {"name": "dolios-bakeoff-baseline", "version": "0.1.0"},
         })
         self._notify("notifications/initialized", {})
 

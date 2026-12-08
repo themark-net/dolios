@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exit 0 only for a pfy-cloud-build/1 PASS receipt. Otherwise exit 1.
+"""Exit 0 only for a dolios-cloud-build/1 PASS receipt. Otherwise exit 1.
 
 One reason line goes to stderr. The line names a secret marker class and
 does not echo the matched text. This checker does not read grok auth.
@@ -12,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-SCHEMA = "pfy-cloud-build/1"
+SCHEMA = "dolios-cloud-build/1"
 COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
 SK_RE = re.compile(r"sk_.{8,}", re.DOTALL)
 
@@ -32,7 +32,7 @@ def reason_for(raw: str) -> str | None:
     if not isinstance(data, dict):
         return "rejected: receipt is not a json object"
     if data.get("schema") != SCHEMA:
-        return "rejected: schema is not pfy-cloud-build/1"
+        return "rejected: schema is not dolios-cloud-build/1"
     if data.get("status") != "PASS":
         return "rejected: status is not PASS"
     if data.get("reason") != "ok":

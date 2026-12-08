@@ -9,10 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import attach, registry  # noqa: E402
+from dolioslib import attach, registry  # noqa: E402
 
 INSTALL = "npm install -g @google/gemini-cli"
-PFY = ROOT / "scripts" / "pfy"
+DOLIOS = ROOT / "scripts" / "dolios"
 
 
 class GeminiInstallTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class GeminiInstallTests(unittest.TestCase):
         self.assertIsNone(attach.profile("gemini", ROOT))
 
     def test_cli_stub_reads_setup_from_the_registry(self):
-        text = PFY.read_text(encoding="utf-8")
+        text = DOLIOS.read_text(encoding="utf-8")
         stub = text.split("STUB harness: gemini", 1)[1].split("exit 2", 1)[0]
         self.assertIn("json_field setup gemini", stub)
         self.assertNotIn("npm install", stub)

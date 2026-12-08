@@ -14,11 +14,11 @@
     "Ollama seat routing and OpenCode host mirror"
   ],
   "potential": "medium",
-  "next_gate": "Eval-auto trial: --duo on local models over a few logged Deanery decisions against the current single-pass decision layer, installer dirs under $PFY_TMP. No Feature GO.",
+  "next_gate": "Eval-auto trial: --duo on local models over a few logged Dolios decisions against the current single-pass decision layer, installer dirs under $DOLIOS_TMP. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

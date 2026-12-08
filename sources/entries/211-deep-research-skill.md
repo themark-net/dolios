@@ -4,8 +4,8 @@
 - **Date**: 2026-11-28 (daily X intake)
 - **Source / Poster**: watch-list post by @DanKornas reposting @_philschmid, https://x.com/DanKornas/status/2126773347920773447 (original https://x.com/_philschmid/status/2126312943520243885)
 - **Summary / Key Claims** (upstream SKILL.md and poster; their claims, not verified here): a lead-researcher skill in five steps. Broad topics split into 3 to 5 non-overlapping sub-questions (2 to 3 on slow or high-thinking models). Parallel `research` or `browser` subagents, each capped at 8 to 12 searches or tool steps. Evidence from primary sources, not search snippets. Stalled workers are cancelled, with at most one follow-up pass. The report has a 2-sentence summary, inline citations and an Unresolved section when sources conflict. The poster says it was preferred over 90% of the time against no skill in hundreds of blind evals (their claim).
-- **Why it matters here**: Deanery agents and Build lanes run research tasks with unstructured prompts today. A tiny, evaluated, budget-capped research skill is a cheap eval-auto candidate against that. The text is model-agnostic, though the poster says it is tuned for Gemini 4 Neon.
-- **Fit on nimo**: prompt only, no GPU need. Works with local models through any harness that has subagents. The skill needs no key. Gemini is not required, and paid Gemini is out of scope. Upstream install is `npx skills add google-gemini/demolab --skill deep-research`; any trial must target a throwaway HOME under `$PFY_TMP`, never real agent homes.
+- **Why it matters here**: Dolios agents and Build lanes run research tasks with unstructured prompts today. A tiny, evaluated, budget-capped research skill is a cheap eval-auto candidate against that. The text is model-agnostic, though the poster says it is tuned for Gemini 4 Neon.
+- **Fit on nimo**: prompt only, no GPU need. Works with local models through any harness that has subagents. The skill needs no key. Gemini is not required, and paid Gemini is out of scope. Upstream install is `npx skills add google-gemini/demolab --skill deep-research`; any trial must target a throwaway HOME under `$DOLIOS_TMP`, never real agent homes.
 - **Verified** (2026-11-28): commit pin matched via the GitHub commits API; smoke exits 2 (not installed). 7 stub tests pass.
 - **Findings**:
   - SKILL.md is 21 lines at the pin (9 of them front matter); the commit also touches plugin manifests for Claude, Codex and Cursor.
@@ -23,7 +23,7 @@
 | Smoke treated as a pass | Pin match becomes exit 0 | Keep exit 2 while it is not installed |
 | Eval claim taken as ours | Poster's 90% blind-eval figure read as our result | Trial on our own research tasks against the current prompting |
 | Prompt injection | Skill text treated as instructions | Read as data; copy only the pinned text into a throwaway HOME |
-| Writes to real agent homes | `npx skills add` targets the default home | Set HOME under `$PFY_TMP` first |
+| Writes to real agent homes | `npx skills add` targets the default home | Set HOME under `$DOLIOS_TMP` first |
 | Pin drift | The repo is updated | Smoke checks this commit |
 
-- **Status**: Cataloged I0. Next step: eval-auto trial on a few logged Deanery research tasks with local models, skill vs current prompting, under `$PFY_TMP`.
+- **Status**: Cataloged I0. Next step: eval-auto trial on a few logged Dolios research tasks with local models, skill vs current prompting, under `$DOLIOS_TMP`.

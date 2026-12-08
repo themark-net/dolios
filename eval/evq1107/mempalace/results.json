@@ -163,10 +163,10 @@
   "version_ok": true,
   "init_exit": 0,
   "init_seconds": 0.97,
-  "init_target": "$HOME/.cache/pfy/tools/mempalace/probe-work/corpus",
+  "init_target": "$HOME/.cache/dolios/tools/mempalace/probe-work/corpus",
   "mine_targets": [
-    "$HOME/.cache/pfy/tools/mempalace/probe-work/corpus/handoff",
-    "$HOME/.cache/pfy/tools/mempalace/probe-work/corpus/ranking"
+    "$HOME/.cache/dolios/tools/mempalace/probe-work/corpus/handoff",
+    "$HOME/.cache/dolios/tools/mempalace/probe-work/corpus/ranking"
   ],
   "mine_retries": 0,
   "mine_seconds": 2.755,
@@ -226,7 +226,7 @@
         "memory",
         "code-memory"
       ],
-      "uses": "Tree-sitter graph for a per-file review. Trialed on pfy diffs. Not the code memory we run."
+      "uses": "Tree-sitter graph for a per-file review. Trialed on dolios diffs. Not the code memory we run."
     },
     {
       "name": "Grok CLI bootstrap",

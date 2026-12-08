@@ -6,12 +6,12 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "eval" / "integrate" / "strata" / "run-on-main.sh"
-MARKER = "$PFY_TMP/integrate2/strata.dispatched"
+MARKER = "$DOLIOS_TMP/integrate2/strata.dispatched"
 
 
 def _run(marker_text, receipt):
     env = os.environ.copy()
-    env["PFY_STRATA_LANE_MARKER"] = str(receipt.parent / "marker")
+    env["DOLIOS_STRATA_LANE_MARKER"] = str(receipt.parent / "marker")
     (receipt.parent / "marker").write_text(marker_text, encoding="utf-8")
     return subprocess.run(
         ["bash", str(SCRIPT), str(receipt)],

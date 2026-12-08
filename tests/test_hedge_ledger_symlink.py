@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib import hedge
+from dolioslib import hedge
 
 ROOT = Path(__file__).resolve().parents[1]
 

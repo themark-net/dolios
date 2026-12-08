@@ -337,7 +337,7 @@
   "upstream_claims": {
     "frontend_67": true,
     "frontend_75": true,
-    "mentions_pfy": false,
+    "mentions_dolios": false,
     "names_gemini_4": true,
     "preference_over_90": true
   },

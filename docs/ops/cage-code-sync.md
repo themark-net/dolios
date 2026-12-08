@@ -8,15 +8,15 @@
 
 | Tree | Role |
 |------|------|
-| `$PFY_ROOT/…/pfy-mentat` (or `local-llm-dev-tools`) | Host catalog git - push to GitHub |
-| `~/.agentcage/workspace/pfy-mentat` | Isolated cage workspace (bind-mounted as `/workspace/pfy-mentat`) |
+| `$DOLIOS_ROOT/…/dolios` (or `local-llm-dev-tools`) | Host catalog git - push to GitHub |
+| `~/.agentcage/workspace/dolios` | Isolated cage workspace (bind-mounted as `/workspace/dolios`) |
 
 Agents commit **in the cage**. Host `workspace-sync` only rsyncs **host → cage** and used to leave cage-only commits stranded (or risk overwriting them). This tool automates a safe bridge while keeping isolation.
 
 ## Commands
 
 ```bash
-cd $PFY_ROOT/local-llm-dev-tools   # host catalog root
+cd $DOLIOS_ROOT/local-llm-dev-tools   # host catalog root
 
 make cage-code-status              # HEADs + divergence
 make cage-code-from-cage           # import agent commits → host
@@ -82,7 +82,7 @@ Legacy: `make cage-workspace-sync` remains **content-only rsync** (still useful 
 |-----|---------|
 | `CATALOG_ROOT` | repo root of this checkout |
 | `AGENTCAGE_DIR` | `~/.agentcage` |
-| `CAGE_WS` | `$AGENTCAGE_DIR/workspace/pfy-mentat` |
+| `CAGE_WS` | `$AGENTCAGE_DIR/workspace/dolios` |
 | `SYNC_BRANCH` | `main` |
 
 ## Related

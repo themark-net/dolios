@@ -7,7 +7,7 @@ of retrying qwen2.5:14b, or an explicit model silently falls back. How we
 recover: replay exits non-zero, unusable JSON escalates (exit 3) and is not
 fit, low confidence leaves promotion and the queue unchanged, a confident
 negative caps I1 and drops the queue row, a load error retries once and
-records fallback_from, and an explicit PFY_CATFIT_MODEL does not retry.
+records fallback_from, and an explicit DOLIOS_CATFIT_MODEL does not retry.
 A hard stop still fails first. pending writes exit 0 and 3, skips exit 1,
 and keeps going.
 """
@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts import catalog_auto_raise as ar  # noqa: E402
 from scripts import catalog_fit_triage as fit  # noqa: E402
-from scripts import pfy_jev_230 as jev  # noqa: E402
+from scripts import dolios_jev_230 as jev  # noqa: E402
 from scripts import promotion_rules as pr  # noqa: E402
 
 GATE = ROOT / "data" / "decision-gates" / "catalog-fit.v0.json"
@@ -85,8 +85,8 @@ def _mock_map(cases: list[dict], overrides: dict | None = None) -> dict:
 
 def _env() -> dict:
     env = os.environ.copy()
-    env["PFY_JEV_CONF_GATE"] = "0.85"
-    env.pop("PFY_CATFIT_MOCK", None)
+    env["DOLIOS_JEV_CONF_GATE"] = "0.85"
+    env.pop("DOLIOS_CATFIT_MOCK", None)
     return env
 
 
@@ -146,26 +146,26 @@ def _flags(results: list) -> list[tuple[str, bool]]:
 class CatalogFitTriageTest(unittest.TestCase):
     def setUp(self) -> None:
         from tests._model_choice_isolation import begin
-        self._iso, self._iso_saved = begin(prefix="pfy-catfit-")
-        self._gate = os.environ.get("PFY_JEV_CONF_GATE")
-        os.environ["PFY_JEV_CONF_GATE"] = "0.85"
+        self._iso, self._iso_saved = begin(prefix="dolios-catfit-")
+        self._gate = os.environ.get("DOLIOS_JEV_CONF_GATE")
+        os.environ["DOLIOS_JEV_CONF_GATE"] = "0.85"
         self._saved = {}
         for key in (
-            "PFY_CATFIT_MODEL",
-            "PFY_CATFIT_FALLBACK_MODEL",
-            "PFY_CATFIT_MOCK",
-            "PFY_CATFIT_HOST",
-            "PFY_CATFIT_TIMEOUT",
-            "PFY_CATFIT_PER_TICK",
+            "DOLIOS_CATFIT_MODEL",
+            "DOLIOS_CATFIT_FALLBACK_MODEL",
+            "DOLIOS_CATFIT_MOCK",
+            "DOLIOS_CATFIT_HOST",
+            "DOLIOS_CATFIT_TIMEOUT",
+            "DOLIOS_CATFIT_PER_TICK",
         ):
             self._saved[key] = os.environ.get(key)
             os.environ.pop(key, None)
 
     def tearDown(self) -> None:
         if self._gate is None:
-            os.environ.pop("PFY_JEV_CONF_GATE", None)
+            os.environ.pop("DOLIOS_JEV_CONF_GATE", None)
         else:
-            os.environ["PFY_JEV_CONF_GATE"] = self._gate
+            os.environ["DOLIOS_JEV_CONF_GATE"] = self._gate
         for key, value in self._saved.items():
             if value is None:
                 os.environ.pop(key, None)
@@ -176,11 +176,11 @@ class CatalogFitTriageTest(unittest.TestCase):
 
     def test_planted_home_cloud_choice_does_not_leak(self) -> None:
         """Fail: a cloud choice under a fake HOME becomes the triage model.
-        Recover: PFY_MODEL_CHOICE_PATH and XDG stay on the temp dirs, so the
+        Recover: DOLIOS_MODEL_CHOICE_PATH and XDG stay on the temp dirs, so the
         committed local model is what triage resolves.
         """
         home = self._iso / "planted-home"
-        planted = home / ".config" / "pfy" / "model-choice.json"
+        planted = home / ".config" / "dolios" / "model-choice.json"
         planted.parent.mkdir(parents=True)
         planted.write_text(
             json.dumps({"tasks": {"catalog-fit": {"backend": "cloud", "model": "grok-4.7"}}}) + "\n",
@@ -189,7 +189,7 @@ class CatalogFitTriageTest(unittest.TestCase):
         saved_home = os.environ.get("HOME")
         os.environ["HOME"] = str(home)
         try:
-            from pfylib.model_choice import user_config_path
+            from dolioslib.model_choice import user_config_path
             self.assertNotEqual(user_config_path(), planted)
             self.assertFalse(str(user_config_path()).startswith(str(home)))
             self.assertFalse(fit.cloud_selected())
@@ -525,7 +525,7 @@ class CatalogFitTriageTest(unittest.TestCase):
     def test_load_error_falls_back_once_unless_the_model_is_explicit(self) -> None:
         """Fail: qwen3.6:35b load error aborts, or an explicit model is replaced.
         Recover: one retry on qwen2.5:14b records model and fallback_from.
-        PFY_CATFIT_MODEL and a model argument do not retry."""
+        DOLIOS_CATFIT_MODEL and a model argument do not retry."""
         calls: list[str] = []
 
         def generate(prompt: str, *, model: str, host: str) -> str:
@@ -615,7 +615,7 @@ class CatalogFitTriageTest(unittest.TestCase):
             )
 
             calls.clear()
-            os.environ["PFY_CATFIT_FALLBACK_MODEL"] = "tiny:test"
+            os.environ["DOLIOS_CATFIT_FALLBACK_MODEL"] = "tiny:test"
 
             def tiny(prompt: str, *, model: str, host: str) -> str:
                 calls.append(model)
@@ -629,10 +629,10 @@ class CatalogFitTriageTest(unittest.TestCase):
             self.assertEqual(calls, ["tiny:test"])
             self.assertEqual(rec["model"], "tiny:test")
             self.assertEqual(rec["fallback_from"], "qwen3.6:35b")
-            os.environ.pop("PFY_CATFIT_FALLBACK_MODEL", None)
+            os.environ.pop("DOLIOS_CATFIT_FALLBACK_MODEL", None)
 
             calls.clear()
-            os.environ["PFY_CATFIT_MODEL"] = "kept:explicit"
+            os.environ["DOLIOS_CATFIT_MODEL"] = "kept:explicit"
 
             def refuse(prompt: str, *, model: str, host: str) -> str:
                 calls.append(model)
@@ -651,7 +651,7 @@ class CatalogFitTriageTest(unittest.TestCase):
             self.assertNotIn("catalog-fit: fallback", err.getvalue())
 
             calls.clear()
-            os.environ.pop("PFY_CATFIT_MODEL", None)
+            os.environ.pop("DOLIOS_CATFIT_MODEL", None)
             err = io.StringIO()
             with redirect_stderr(err):
                 with self.assertRaises(fit.FitBroken):
@@ -661,8 +661,8 @@ class CatalogFitTriageTest(unittest.TestCase):
         finally:
             fit.call_model = old_call
             fit.model_installed = old_tags
-            os.environ.pop("PFY_CATFIT_MODEL", None)
-            os.environ.pop("PFY_CATFIT_FALLBACK_MODEL", None)
+            os.environ.pop("DOLIOS_CATFIT_MODEL", None)
+            os.environ.pop("DOLIOS_CATFIT_FALLBACK_MODEL", None)
 
     def test_pending_writes_confident_and_low_and_skips_broken(self) -> None:
         """Fail: pending triages I1, excluded, or already-filed cards, drops a

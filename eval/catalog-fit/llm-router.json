@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly states 'Stay I0. Do not wire into ./pfy' and notes that it does not beat the existing HiRoute result (14/20 vs 20/20). It adds no unique gap, has low potential, and a safe default (HiRoute) exists.",
+  "reason": "The subject explicitly states 'Stay I0. Do not wire into ./dolios' and notes that it does not beat the existing HiRoute result (14/20 vs 20/20). It adds no unique gap, has low potential, and a safe default (HiRoute) exists.",
   "slug": "llm-router",
   "verdict": "skip_install"
 }

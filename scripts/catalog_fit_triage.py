@@ -2,7 +2,7 @@
 """Local-model catalog-fit triage. Jev gates the confidence. This is not a second engine.
 
 A small local model (Ollama, temperature 0, JSON) fills the rubric in
-data/decision-gates/catalog-fit.v0.json. scripts/pfy_jev_230.py decide_choice
+data/decision-gates/catalog-fit.v0.json. scripts/dolios_jev_230.py decide_choice
 checks the rubric is a Choice, then conf_gate / conf_chip / decision_exit_code
 gate the model's confidence. Exit 0 is a confident verdict. Exit 3 is escalate
 (conf low, or model JSON that is not a verdict). Exit 1 is broken. Unusable
@@ -15,18 +15,18 @@ not edit a stage card and does not pull a model.
   python3 scripts/catalog_fit_triage.py pending [--limit N] [--mock PATH] [--write]
   python3 scripts/catalog_fit_triage.py replay [--mock PATH] [--model NAME] [--out PATH]
 
-PFY_CATFIT_MOCK is a JSON object mapping slug to a response object (or a raw
-string). The model comes from pfylib.model_choice (config/model-choice.json,
-the saved operator choice, PFY_MODEL_CATALOG_FIT; PFY_CATFIT_MODEL is an
+DOLIOS_CATFIT_MOCK is a JSON object mapping slug to a response object (or a raw
+string). The model comes from dolioslib.model_choice (config/model-choice.json,
+the saved operator choice, DOLIOS_MODEL_CATALOG_FIT; DOLIOS_CATFIT_MODEL is an
 alias) and defaults to qwen3.6:35b. When that
 variable is unset, a missing tag or a generate load error retries once with
-qwen2.5:14b (PFY_CATFIT_FALLBACK_MODEL). A cloud choice prints the token
+qwen2.5:14b (DOLIOS_CATFIT_FALLBACK_MODEL). A cloud choice prints the token
 estimate and does not call until --yes with a covering --max-usd, or a
 covering cap alone. Off a TTY there is no prompt, so one of those is
 required. The catalog loop does not pass them, so a saved cloud choice
 does not spend from the loop.
 The host defaults to
-http://127.0.0.1:11434 (PFY_CATFIT_HOST, else OLLAMA_HOST). --write stores
+http://127.0.0.1:11434 (DOLIOS_CATFIT_HOST, else OLLAMA_HOST). --write stores
 eval/catalog-fit/<slug>.json for a schema-valid payload (exit 0 or 3). Exit 1
 writes nothing. pending triages I0 cards that have no fit file yet.
 """
@@ -46,8 +46,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import pfy_jev_230 as jev  # noqa: E402
-from pfylib.untrusted_text import PREAMBLE, fence  # noqa: E402
+from scripts import dolios_jev_230 as jev  # noqa: E402
+from dolioslib.untrusted_text import PREAMBLE, fence  # noqa: E402
 
 VERDICTS = ("fit", "skip_install", "redundant", "awareness")
 NEGATIVE = frozenset({"skip_install", "redundant", "awareness"})
@@ -62,7 +62,7 @@ CARD_KEYS = (
 )
 SLUG_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
 PROMPT_LEAD = (
-    "Catalog-fit Choice for Deanery (pfy-deanery). "
+    "Catalog-fit Choice for Dolios (dolios). "
     "Pick fit, skip_install, redundant, or awareness."
 )
 DEFAULT_HOST = "http://127.0.0.1:11434"
@@ -93,8 +93,8 @@ class ModelLoadError(FitBroken):
 
 
 def _resolved() -> tuple[str, str, str]:
-    """(backend, model, source) from pfylib.model_choice. PFY_CATFIT_MODEL is an alias."""
-    from pfylib.model_choice import resolve
+    """(backend, model, source) from dolioslib.model_choice. DOLIOS_CATFIT_MODEL is an alias."""
+    from dolioslib.model_choice import resolve
     return resolve("catalog-fit")
 
 
@@ -109,7 +109,7 @@ def cloud_selected() -> bool:
 
 
 def fallback_model() -> str:
-    raw = (os.environ.get("PFY_CATFIT_FALLBACK_MODEL") or DEFAULT_FALLBACK).strip()
+    raw = (os.environ.get("DOLIOS_CATFIT_FALLBACK_MODEL") or DEFAULT_FALLBACK).strip()
     return raw or DEFAULT_FALLBACK
 
 
@@ -119,7 +119,7 @@ def operator_set_model() -> bool:
 
 
 def call_timeout() -> float:
-    raw = (os.environ.get("PFY_CATFIT_TIMEOUT") or "120").strip()
+    raw = (os.environ.get("DOLIOS_CATFIT_TIMEOUT") or "120").strip()
     try:
         value = float(raw)
     except ValueError:
@@ -143,7 +143,7 @@ def _looks_like_load(text: str) -> bool:
 
 def default_host() -> str:
     raw = (
-        os.environ.get("PFY_CATFIT_HOST")
+        os.environ.get("DOLIOS_CATFIT_HOST")
         or os.environ.get("OLLAMA_HOST")
         or DEFAULT_HOST
     ).strip()
@@ -184,7 +184,7 @@ def build_prompt(slug: str, subject: dict, gate: dict) -> str:
     lines = [
         PREAMBLE,
         "",
-        "You are the local catalog-fit triage for Deanery (pfy-deanery).",
+        "You are the local catalog-fit triage for Dolios (dolios).",
         "Decide whether this subject fits the local-first catalog mission or should skip install.",
         "Weigh the rubric, then emit ONLY one JSON object. No markdown and no prose.",
         "Keys: slug, fit (boolean), overlap_with (string or null), verdict, reason, confidence.",
@@ -400,10 +400,10 @@ def default_call_model(prompt: str, *, model: str, host: str) -> str:
     """POST /api/generate. Does not pull a model.
 
     When the operator set catalog-fit to cloud, the call goes through
-    pfylib.model_choice (LiteLLM proxy, own keys) instead.
+    dolioslib.model_choice (LiteLLM proxy, own keys) instead.
     """
     if model.startswith("cloud:") or cloud_selected():
-        from pfylib.model_choice import ModelCallError, call_model as mc_call
+        from dolioslib.model_choice import ModelCallError, call_model as mc_call
         spec = model if model.startswith("cloud:") else "cloud:" + model
         try:
             text, _usage = mc_call(
@@ -432,7 +432,7 @@ def default_call_model(prompt: str, *, model: str, host: str) -> str:
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
     box = None
     try:
-        from pfylib.otel import llm_call, route_for
+        from dolioslib.otel import llm_call, route_for
 
         box = llm_call(model, "ollama", route_for("ollama", host), name="ollama.generate")
     except Exception:
@@ -541,7 +541,7 @@ def _otel_tokens(handle, data, text) -> None:
 def _traced_resolve(slug: str, prompt: str, model_name: str, host_name: str, *, allow_fallback: bool):
     """One CHAIN span per slug around the model call. Mock callers never get here."""
     try:
-        from pfylib.otel import bind, span
+        from dolioslib.otel import bind, span
     except Exception:
         return _resolve_text(prompt, model_name, host_name, allow_fallback=allow_fallback)
     try:
@@ -698,7 +698,7 @@ def resolve_out(path: Path) -> Path:
 
 
 def per_tick_limit(raw: str | None = None) -> int:
-    text = raw if raw is not None and str(raw).strip() else (os.environ.get("PFY_CATFIT_PER_TICK") or "4")
+    text = raw if raw is not None and str(raw).strip() else (os.environ.get("DOLIOS_CATFIT_PER_TICK") or "4")
     text = str(text).strip() or "4"
     try:
         value = int(text)
@@ -852,7 +852,7 @@ def load_mock_file(path: Path) -> dict:
 
 
 def _mock_from_args(flag: str) -> dict | None:
-    raw = (flag or os.environ.get("PFY_CATFIT_MOCK") or "").strip()
+    raw = (flag or os.environ.get("DOLIOS_CATFIT_MOCK") or "").strip()
     if not raw:
         return None
     return load_mock_file(Path(raw))

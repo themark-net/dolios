@@ -1,4 +1,4 @@
-# pfy-deanery — top-level operator entrypoints
+# dolios — top-level operator entrypoints
 # Prefer these from the repo root (avoids "no rule to make target 'test'").
 #
 # Agent cage is the integration lab. Prefer testing catalog tool installs
@@ -33,22 +33,22 @@ MODEL_LOCK := ./scripts/model_lock.sh
 	cage-code-sync cage-code-status cage-code-from-cage cage-code-to-cage
 
 help:
-	@echo "pfy-deanery"
+	@echo "dolios"
 	@echo ""
 	@echo "Product:"
-	@echo "  ./pfy setup                 attach this stack to a project"
-	@echo "  ./pfy build <task>          daily cloud build, review on, no push"
-	@echo "  ./pfy stage                 local env check"
-	@echo "  ./pfy ship                  verify; push if PRODUCT_REMOTE is set"
+	@echo "  ./dolios setup                 attach this stack to a project"
+	@echo "  ./dolios build <task>          daily cloud build, review on, no push"
+	@echo "  ./dolios stage                 local env check"
+	@echo "  ./dolios ship                  verify; push if PRODUCT_REMOTE is set"
 	@echo "  make project-onboard DIR=path"
 	@echo "  make env-stage"
 	@echo "  make product-ship"
 	@echo ""
-	@echo "Also: ./pfy status · ./pfy start"
+	@echo "Also: ./dolios status · ./dolios start"
 	@echo "Platform (cage, smoke, eval): make help-platform"
 
 help-platform:
-	@echo "pfy-deanery — platform"
+	@echo "dolios — platform"
 	@echo ""
 	@echo "Environment (secrets never in git):"
 	@echo "  make env-init         Create .env from bootstrap/env/env.example if missing (idempotent)"
@@ -68,7 +68,7 @@ help-platform:
 	@echo ""
 	@echo "Grok Build in cage (primary operator path — T-0045):"
 	@echo "  make cage-grok              # ensure up + workspace + MCP ready, print how to launch"
-	@echo "  make cage-grok-shell        # interactive bash at /workspace/pfy-mentat"
+	@echo "  make cage-grok-shell        # interactive bash at /workspace/dolios"
 	@echo "  make cage-grok-run PROMPT='…'   # new session; prompt is one string"
 	@echo "  make cage-grok-sessions         # list Grok sessions for cage repo cwd"
 	@echo "  make cage-grok-resume           # continue most recent (or ID=uuid)"
@@ -93,7 +93,7 @@ help-platform:
 	@echo "  make smoke-codebase-memory / smoke-repowise / smoke-context-tools"
 	@echo "  make smoke-write-guard      # T-0031 write-guard MCP policy smoke"
 	@echo "  make smoke-grok-skills      # first-party skill structure (manifest + SKILL.md)"
-	@echo "  make skill-scan             # static scan of all skill trees; also looks in ~/.cache/pfy/bin"
+	@echo "  make skill-scan             # static scan of all skill trees; also looks in ~/.cache/dolios/bin"
 	@echo "  make skill-pins             # BLOCKING: skills-external hash pins + scan no worse than accepted (CI, install.sh)"
 	@echo "  make untrusted-text-lint    # BLOCKING: no instruction-like text in cards or sources/entries (CI)"
 	@echo "  make test-image            # rootless podman image (python 3.12, git, rg, bwrap)"
@@ -115,7 +115,7 @@ help-platform:
 	@echo "  make eval-skillup              # Entry 146: contract tests, then the live case set"
 	@echo "  make eval-golden               # golden-task cards validate (no LLM)"
 	@echo "  make eval-unified-agents       # score claude-unified-agents pack"
-	@echo "  make eval-integration-change  # ./pfy eval product structural gate. Not scripts/eval_lane.sh"
+	@echo "  make eval-integration-change  # ./dolios eval product structural gate. Not scripts/eval_lane.sh"
 	@echo "  make eval-deploy-ready         # G1: structural+golden+soft smokes (HD #33)"
 	@echo "  make eval-select-models        # pick gate/matrix models that FIT RAM/disk (may pull)"
 	@echo "  make eval-select-tools-model   # T-0093: probe tools-capable Ollama tag + tool-split"
@@ -177,7 +177,7 @@ catalog-json:
 	@python3 -c "import json; json.load(open('data/tools.json')); print('data/tools.json: OK')"
 
 stages-json:
-	@python3 -m pfylib.stage_registry --dump
+	@python3 -m dolioslib.stage_registry --dump
 
 cage-grok-install:
 	@$(MAKE) -C $(HARNESS) grok-overlay-install
@@ -288,7 +288,7 @@ skill-scan:
 	if [ -d .opencode/skills ]; then trees="$$trees .opencode/skills"; fi; \
 	dirs="$$(find $$trees -name SKILL.md -printf '%h\n' | sort -u)"; \
 	if [ -z "$$dirs" ]; then echo "Next: no SKILL.md under the repo skill trees"; exit 2; fi; \
-	python3 scripts/pfy_skill_scan.py $$dirs
+	python3 scripts/dolios_skill_scan.py $$dirs
 
 # Blocking: vendored external skills match PINS.json and scan no worse than accepted.
 skill-pins:
@@ -423,7 +423,7 @@ eval-tier0:
 eval-tier1:
 	@model='$(EVAL_MODEL)'; \
 	if [ -z "$$model" ]; then \
-	  model="$$(python3 -m pfylib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
+	  model="$$(python3 -m dolioslib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
 	fi; \
 	if [ -z "$$model" ]; then model=qwen2.5:14b; fi; \
 	$(MODEL_LOCK) $(MAKE) -C $(HARNESS) eval-tier1 EVAL_MODEL="$$model"
@@ -432,7 +432,7 @@ eval-mvp:
 	@$(MODEL_LOCK) $(MAKE) -C $(HARNESS) eval-mvp
 
 # EVAL_MODEL on the command line or in the environment wins. Otherwise the
-# gate model comes from model_choice (PFY_MODEL_<TASK>, then the saved choice,
+# gate model comes from model_choice (DOLIOS_MODEL_<TASK>, then the saved choice,
 # then config/model-choice.json). --probe-tags lists local tags with GET
 # /api/tags and does not pull. If qwen3.6:35b is not listed and qwen2.5:14b
 # is, the resolver prints that fallback. A cloud choice is refused. The
@@ -440,7 +440,7 @@ eval-mvp:
 eval-suite:
 	@model='$(EVAL_MODEL)'; \
 	if [ -z "$$model" ]; then \
-	  model="$$(python3 -m pfylib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
+	  model="$$(python3 -m dolioslib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
 	fi; \
 	if [ -z "$$model" ]; then model=qwen2.5:14b; fi; \
 	$(MODEL_LOCK) $(MAKE) -C $(HARNESS) eval-suite EVAL_MODEL="$$model"
@@ -448,7 +448,7 @@ eval-suite:
 eval-matrix:
 	@model='$(EVAL_MODEL)'; \
 	if [ -z "$$model" ]; then \
-	  model="$$(python3 -m pfylib.model_choice resolve matrix --field model --transport ollama --probe-tags || true)"; \
+	  model="$$(python3 -m dolioslib.model_choice resolve matrix --field model --transport ollama --probe-tags || true)"; \
 	fi; \
 	if [ -z "$$model" ]; then model=qwen2.5:14b; fi; \
 	$(MODEL_LOCK) $(MAKE) -C $(HARNESS) eval-matrix EVAL_MODEL="$$model"
@@ -498,10 +498,10 @@ eval-select-models-body:
 	@python3 examples/eval-harness/select_ollama_models.py \
 	  $(if $(filter 0,$(EVAL_PULL_GATE)),,--pull-gate)
 	@python3 examples/eval-harness/select_ollama_models.py --exports 2>/dev/null \
-	  | grep -E '^(EVAL_|LITELLM_)' > /tmp/pfy-eval-model-exports.sh
-	@echo "==> shell exports → /tmp/pfy-eval-model-exports.sh"
-	@cat /tmp/pfy-eval-model-exports.sh
-	@echo "Re-run suite with:  set -a; . /tmp/pfy-eval-model-exports.sh; set +a; make eval-suite"
+	  | grep -E '^(EVAL_|LITELLM_)' > /tmp/dolios-eval-model-exports.sh
+	@echo "==> shell exports → /tmp/dolios-eval-model-exports.sh"
+	@cat /tmp/dolios-eval-model-exports.sh
+	@echo "Re-run suite with:  set -a; . /tmp/dolios-eval-model-exports.sh; set +a; make eval-suite"
 	@echo "(typo watch: set +a  not  set +1)"
 
 # Select fit models (pull gate if needed) then full v0.2 ladder.
@@ -586,7 +586,7 @@ local-bench:
 # Rootless podman. The repo is mounted read-only. Scratch is a container tmpfs.
 # TEST_MODULES defaults to a small selected subset. Override to run more.
 PODMAN ?= /usr/bin/podman
-TEST_IMAGE ?= pfy-test:3.12
+TEST_IMAGE ?= dolios-test:3.12
 TEST_MODULES ?= tests.test_run_tests
 
 .PHONY: test-image test-in-container local-bench
@@ -612,9 +612,9 @@ eval-integration-change:
 	@REASON="$(REASON)" python3 scripts/eval_integration_change.py
 
 # --- G8 simple surface (ADR-0012) -------------------------------------------
-.PHONY: pfy setup-simple
-pfy:
-	@./pfy $(ARGS)
+.PHONY: dolios setup-simple
+dolios:
+	@./dolios $(ARGS)
 
 setup-simple:
-	@./pfy setup $(PROFILE)
+	@./dolios setup $(PROFILE)

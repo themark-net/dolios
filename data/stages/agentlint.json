@@ -14,11 +14,11 @@
     "returns a correction on a block"
   ],
   "potential": "medium",
-  "next_gate": "Trial agentlint ci --diff under $PFY_TMP over recent Deanery commits plus a seeded set of bad diffs, scored against check_public_paths.py and destructive-command-guard on catches, false positives and wall time. No hook installs into real agent homes, no settings edits, no blocking CI gate on main. No Feature GO.",
+  "next_gate": "Trial agentlint ci --diff under $DOLIOS_TMP over recent Dolios commits plus a seeded set of bad diffs, scored against check_public_paths.py and destructive-command-guard on catches, false positives and wall time. No hook installs into real agent homes, no settings edits, no blocking CI gate on main. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "hook installs into real agent homes",

@@ -7,11 +7,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.paths import pfy_tmp
+from dolioslib.paths import dolios_tmp
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "eval/integrate/opencode-mem/run-on-main.sh"
-REAL_MARKER = (pfy_tmp() / "integrate2/opencode-mem.dispatched")
+REAL_MARKER = (dolios_tmp() / "integrate2/opencode-mem.dispatched")
 VERDICT = ROOT / "eval/integrate/opencode-mem/VERDICT.json"
 CARD = ROOT / "data/stages/opencode-mem.json"
 
@@ -32,8 +32,8 @@ with open(out, "w", encoding="utf-8") as handle:
 
 def _cache_ready() -> bool:
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-    pkg = home / ".cache/pfy/tools/opencode-mem/prefix/node_modules/opencode-mem/package.json"
-    onnx = home / ".cache/pfy/tools/opencode-mem/home/.opencode-mem/data/.cache"
+    pkg = home / ".cache/dolios/tools/opencode-mem/prefix/node_modules/opencode-mem/package.json"
+    onnx = home / ".cache/dolios/tools/opencode-mem/home/.opencode-mem/data/.cache"
     return pkg.is_file() and onnx.is_dir()
 
 
@@ -92,7 +92,7 @@ def _run(root: Path, receipt: Path) -> subprocess.CompletedProcess:
     env.pop("GIT_DIR", None)
     env.pop("GIT_WORK_TREE", None)
     env["OCM_LANE_MARKER"] = str(root / "missing-marker")
-    env["PFY_MODEL_LOCK"] = str(root / "model.lock")
+    env["DOLIOS_MODEL_LOCK"] = str(root / "model.lock")
     env["TMPDIR"] = str(root / "tmp")
     (root / "tmp").mkdir(exist_ok=True)
     return subprocess.run(

@@ -14,7 +14,7 @@ HOME stay under this worktree's tmp/xintake-160/. The scratch directory is
 removed when the smoke exits. `view` is never started. The published wheel
 sha256 is recorded; this smoke checks the version string, not the file hash.
 
-Receipt: $PFY_SMOKE_RECEIPT_DIR/agentplay/latest.json, else pipelines/smoke/agentplay/latest.json.
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/agentplay/latest.json, else pipelines/smoke/agentplay/latest.json.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ PIN_COMMIT = "ff5f83e37063a38ec55ab7dd2b0fcdc435f4a72c"
 # Published wheel sha256 for agentplay-0.2.6-py3-none-any.whl. The smoke pins
 # the version pip installs and checks `--version`. It does not re-hash the wheel.
 PIN_SHA256 = "b595890785649cb9fa8d83957fadcfbb1cfc47117bb1d60e21ebfdb0938ba4ee"
-SESSION_ID = "local:claude-code:pfy-smoke-160"
+SESSION_ID = "local:claude-code:dolios-smoke-160"
 WATCHED = (
     ".agentplay", ".claude", ".codex", ".cursor", ".grok",
     ".config/opencode", ".local/share/opencode", ".cache/pip",
@@ -43,15 +43,15 @@ MIN_PY = (3, 11)
 
 
 def _limit(default: float) -> float:
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "").strip()
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "").strip()
     if not raw:
         return default
     try:
         value = float(raw)
     except ValueError as exc:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number") from exc
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number") from exc
     if not math.isfinite(value) or value <= 0:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number")
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number")
     return value
 
 
@@ -215,7 +215,7 @@ def body(rec: dict, made: list[Path]) -> tuple[int, Path | None]:
     pinned(rec, "AGENTPLAY_SHA256", PIN_SHA256, lower=True)
     rec["checks"]["wheel_sha256_pin"] = PIN_SHA256
     command_timeout = _limit(30)
-    install_timeout = command_timeout if os.environ.get("PFY_XINTAKE_TIMEOUT") else _limit(120)
+    install_timeout = command_timeout if os.environ.get("DOLIOS_XINTAKE_TIMEOUT") else _limit(120)
     root = ROOT / "tmp" / "xintake-160"
     root.mkdir(parents=True, exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="agentplay-", dir=root))

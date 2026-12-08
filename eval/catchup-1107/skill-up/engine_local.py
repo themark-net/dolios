@@ -337,7 +337,7 @@ def _result(code: int, message: str, started: float, stderr: str = "", engine: s
         "exit_code": int(code),
         "final_message": msg,
         "duration_ms": int((time.monotonic() - started) * 1000),
-        "engine": engine or "pfy-local",
+        "engine": engine or "dolios-local",
     }
     if err:
         out["stderr"] = err

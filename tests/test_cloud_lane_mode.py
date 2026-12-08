@@ -18,8 +18,8 @@ class GateModeChanges(_Rewrite):
     def test_gate_that_drops_the_exec_bit_of_a_tracked_file_fails(self) -> None:
         self.commit_file("tool.sh", "echo tool\n")
         (self.repo / "tool.sh").chmod(0o755)
-        self.assertEqual(__import__("tests.test_pfy_build_cloud", fromlist=["_git"])._git(self.repo, "add", "tool.sh").returncode, 0)
-        __import__("tests.test_pfy_build_cloud", fromlist=["_git"])._git(self.repo, "commit", "-qm", "exec tool")
+        self.assertEqual(__import__("tests.test_dolios_build_cloud", fromlist=["_git"])._git(self.repo, "add", "tool.sh").returncode, 0)
+        __import__("tests.test_dolios_build_cloud", fromlist=["_git"])._git(self.repo, "commit", "-qm", "exec tool")
         r = self.build(
             "Path('k.py').write_text('k = 1\\n')\n",
             "p = Path('tool.sh')\nif Path('k.py').exists(): os.chmod(p, 0o644)\nprint('ok')\n",
@@ -32,7 +32,7 @@ class GateModeChanges(_Rewrite):
             "print('ok')\n",
         )
         self.assert_passed(r)
-        from tests.test_pfy_build_cloud import _git
+        from tests.test_dolios_build_cloud import _git
 
         entry = _git(self.repo, "ls-tree", r["commit"], "run.sh").stdout
         self.assertTrue(entry.startswith("100755 "), entry)

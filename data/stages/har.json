@@ -11,7 +11,7 @@
     "telemetry off switch"
   ],
   "potential": "low",
-  "next_gate": "Stay I0. A later probe can argue I2 only if a slot receipt beats a git worktree plus catalog_check on a real pfy build run. This probe was 0.837s against 0.222s, and gap B is still the 3h timeout. No gate wiring in this lane.",
+  "next_gate": "Stay I0. A later probe can argue I2 only if a slot receipt beats a git worktree plus catalog_check on a real dolios build run. This probe was 0.837s against 0.222s, and gap B is still the 3h timeout. No gate wiring in this lane.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

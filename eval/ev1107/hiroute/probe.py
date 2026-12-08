@@ -17,10 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 # Raw per-prompt logs are operator records. They go to the private ops checkout
-# (PFY_OPS_ROOT), or to gitignored tmp/ops when it is unset.
-_OPS = os.environ.get("PFY_OPS_ROOT", "").strip()
+# (DOLIOS_OPS_ROOT), or to gitignored tmp/ops when it is unset.
+_OPS = os.environ.get("DOLIOS_OPS_ROOT", "").strip()
 LOGS = (Path(_OPS).expanduser() if _OPS else ROOT / "tmp" / "ops") / "eval" / "ev1107" / "hiroute"
-CACHE = (Path.home() / ".cache/pfy/tools/hiroute")
+CACHE = (Path.home() / ".cache/dolios/tools/hiroute")
 GRANT = CACHE / "grant.token"
 DIAG = CACHE / "home/.local/state/hiroute/diagnostics/daemon/current.jsonl"
 GATEWAY_FILE = CACHE / "home/.local/state/hiroute/gateway-listener.json"
@@ -254,7 +254,7 @@ def kill_ours_on(port):
 def start_adapter(keep_alive):
     kill_ours_on(44564)
     env = os.environ.copy()
-    env["PFY_MODEL_LOCK_HELD"] = "1"
+    env["DOLIOS_MODEL_LOCK_HELD"] = "1"
     env["HIROUTE_DECISION_MODEL"] = MODEL
     if keep_alive:
         env["HIROUTE_KEEP_ALIVE"] = keep_alive
@@ -282,13 +282,13 @@ def start_adapter(keep_alive):
 
 
 def hedge_one(task):
-    # ./pfy is a shell wrapper. --state belongs to pfylib and is not a pfy command.
-    # PFY_STATE_DIR keeps the ledger out of ~/.pfy-mentat. No --record, so nothing is written.
+    # ./dolios is a shell wrapper. --state belongs to dolioslib and is not a dolios command.
+    # DOLIOS_STATE_DIR keeps the ledger out of ~/.dolios. No --record, so nothing is written.
     env = os.environ.copy()
-    env["PFY_STATE_DIR"] = str(HERE / "hedge-state")
+    env["DOLIOS_STATE_DIR"] = str(HERE / "hedge-state")
     proc = subprocess.run(
         [
-            str(ROOT / "pfy"),
+            str(ROOT / "dolios"),
             "hedge", "decide",
             "--task", task,
             "--local", "ready",
@@ -398,7 +398,7 @@ def summarize(rows, meta):
 
 
 def phase_live():
-    if os.environ.get("PFY_MODEL_LOCK_HELD") != "1":
+    if os.environ.get("DOLIOS_MODEL_LOCK_HELD") != "1":
         raise SystemExit("live phase requires scripts/model_lock.sh")
     need = model_bytes() + 25 * GIB
     loaded = model_loaded()

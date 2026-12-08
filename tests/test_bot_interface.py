@@ -17,8 +17,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BOT = ROOT / "pfylib" / "bot_interface.py"
-DRIVER = ROOT / "pfylib" / "hermes_bot_driver.py"
+BOT = ROOT / "dolioslib" / "bot_interface.py"
+DRIVER = ROOT / "dolioslib" / "hermes_bot_driver.py"
 
 
 def _fake(path: Path, body: str) -> None:
@@ -156,7 +156,7 @@ class _ChatStub(BaseHTTPRequestHandler):
 
 
 def _real_opencode() -> str:
-    explicit = (os.environ.get("PFY_BOT_OPENCODE") or "").strip()
+    explicit = (os.environ.get("DOLIOS_BOT_OPENCODE") or "").strip()
     if explicit and Path(explicit).exists():
         return explicit
     return shutil.which("opencode") or ""
@@ -200,8 +200,8 @@ class BotInterfaceTests(unittest.TestCase):
             "PATH": os.environ.get("PATH", "/usr/bin"),
             "HOME": os.environ.get("HOME", str(Path.home())),
             "LANG": "C.UTF-8",
-            "PFY_ROOT": str(ROOT),
-            "PFY_BOT_TIMEOUT": "5",
+            "DOLIOS_ROOT": str(ROOT),
+            "DOLIOS_BOT_TIMEOUT": "5",
         }
         env.update(extra)
         return env
@@ -222,8 +222,8 @@ class BotInterfaceTests(unittest.TestCase):
                 "hello",
                 self._env(
                     LOCAL_OPENAI_BASE_URL=base,
-                    PFY_HERMES_PYTHON=str(hermes),
-                    PFY_BOT_OPENCODE=str(opencode),
+                    DOLIOS_HERMES_PYTHON=str(hermes),
+                    DOLIOS_BOT_OPENCODE=str(opencode),
                 ),
             )
             self.assertFalse(stamp.exists())
@@ -246,19 +246,19 @@ class BotInterfaceTests(unittest.TestCase):
             proc = self._run(
                 "hello",
                 self._env(
-                    PFY_BOT_INTERFACE="hermes",
+                    DOLIOS_BOT_INTERFACE="hermes",
                     LOCAL_OPENAI_BASE_URL=base,
-                    PFY_HERMES_PYTHON=str(tmp_path / "missing-python"),
-                    PFY_HERMES_CHECKOUT=str(tmp_path / "missing-checkout"),
-                    PFY_HERMES_HOME=str(tmp_path / "home"),
-                    PFY_BOT_OPENCODE=str(opencode),
+                    DOLIOS_HERMES_PYTHON=str(tmp_path / "missing-python"),
+                    DOLIOS_HERMES_CHECKOUT=str(tmp_path / "missing-checkout"),
+                    DOLIOS_HERMES_HOME=str(tmp_path / "home"),
+                    DOLIOS_BOT_OPENCODE=str(opencode),
                 ),
             )
             self.assertTrue(seen.exists())
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("falling back to opencode", proc.stdout)
         self.assertIn("opencode-ok", proc.stdout)
-        self.assertIn("notice: PFY_BOT_INTERFACE=hermes was requested but Hermes is missing", proc.stderr)
+        self.assertIn("notice: DOLIOS_BOT_INTERFACE=hermes was requested but Hermes is missing", proc.stderr)
         self.assertNotIn("install.sh", proc.stdout + proc.stderr)
 
     def test_hermes_and_opencode_missing_names_the_attach_recovery(self):
@@ -270,18 +270,18 @@ class BotInterfaceTests(unittest.TestCase):
             proc = self._run(
                 "hello",
                 self._env(
-                    PFY_BOT_INTERFACE="hermes",
+                    DOLIOS_BOT_INTERFACE="hermes",
                     LOCAL_OPENAI_BASE_URL=base,
-                    PFY_HERMES_PYTHON=str(tmp_path / "missing-python"),
-                    PFY_HERMES_CHECKOUT=str(tmp_path / "missing-checkout"),
-                    PFY_HERMES_HOME=str(tmp_path / "home"),
-                    PFY_BOT_OPENCODE=str(tmp_path / "missing-opencode"),
+                    DOLIOS_HERMES_PYTHON=str(tmp_path / "missing-python"),
+                    DOLIOS_HERMES_CHECKOUT=str(tmp_path / "missing-checkout"),
+                    DOLIOS_HERMES_HOME=str(tmp_path / "home"),
+                    DOLIOS_BOT_OPENCODE=str(tmp_path / "missing-opencode"),
                 ),
             )
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         self.assertIn("falling back to opencode", proc.stdout)
         self.assertIn("bot interface: opencode", proc.stdout)
-        self.assertIn("./pfy attach opencode", proc.stdout)
+        self.assertIn("./dolios attach opencode", proc.stdout)
         self.assertNotIn("install.sh", proc.stdout + proc.stderr)
 
     def test_fallback_does_not_start_opencode_when_the_model_server_is_down(self):
@@ -295,18 +295,18 @@ class BotInterfaceTests(unittest.TestCase):
             proc = self._run(
                 "hello",
                 self._env(
-                    PFY_BOT_INTERFACE="hermes",
+                    DOLIOS_BOT_INTERFACE="hermes",
                     LOCAL_OPENAI_BASE_URL="http://127.0.0.1:9/v1",
-                    PFY_HERMES_PYTHON=str(tmp_path / "missing-python"),
-                    PFY_HERMES_CHECKOUT=str(tmp_path / "missing-checkout"),
-                    PFY_HERMES_HOME=str(tmp_path / "home"),
-                    PFY_BOT_OPENCODE=str(opencode),
+                    DOLIOS_HERMES_PYTHON=str(tmp_path / "missing-python"),
+                    DOLIOS_HERMES_CHECKOUT=str(tmp_path / "missing-checkout"),
+                    DOLIOS_HERMES_HOME=str(tmp_path / "home"),
+                    DOLIOS_BOT_OPENCODE=str(opencode),
                 ),
             )
             self.assertFalse(seen.exists())
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         self.assertIn("model server down", proc.stdout)
-        self.assertIn("./pfy up", proc.stdout)
+        self.assertIn("./dolios up", proc.stdout)
         self.assertNotIn("install.sh", proc.stdout + proc.stderr)
 
     def test_model_server_down_does_not_start_the_driver(self):
@@ -322,18 +322,18 @@ class BotInterfaceTests(unittest.TestCase):
             proc = self._run(
                 "hello",
                 self._env(
-                    PFY_BOT_INTERFACE="hermes",
+                    DOLIOS_BOT_INTERFACE="hermes",
                     LOCAL_OPENAI_BASE_URL="http://127.0.0.1:9/v1",
-                    PFY_HERMES_PYTHON=str(hermes),
-                    PFY_HERMES_CHECKOUT=str(checkout),
-                    PFY_HERMES_HOME=str(tmp_path / "home"),
-                    PFY_BOT_DRIVER=str(DRIVER),
+                    DOLIOS_HERMES_PYTHON=str(hermes),
+                    DOLIOS_HERMES_CHECKOUT=str(checkout),
+                    DOLIOS_HERMES_HOME=str(tmp_path / "home"),
+                    DOLIOS_BOT_DRIVER=str(DRIVER),
                 ),
             )
             self.assertFalse(pid.exists())
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         self.assertIn("model server down", proc.stdout)
-        self.assertIn("./pfy up", proc.stdout)
+        self.assertIn("./dolios up", proc.stdout)
 
     def test_malformed_tool_call_is_a_failure(self):
         import tempfile
@@ -348,11 +348,11 @@ class BotInterfaceTests(unittest.TestCase):
             proc = self._run(
                 "hello",
                 self._env(
-                    PFY_BOT_INTERFACE="hermes",
+                    DOLIOS_BOT_INTERFACE="hermes",
                     LOCAL_OPENAI_BASE_URL=base,
-                    PFY_HERMES_PYTHON=str(hermes),
-                    PFY_HERMES_CHECKOUT=str(checkout),
-                    PFY_HERMES_HOME=str(tmp_path / "home"),
+                    DOLIOS_HERMES_PYTHON=str(hermes),
+                    DOLIOS_HERMES_CHECKOUT=str(checkout),
+                    DOLIOS_HERMES_HOME=str(tmp_path / "home"),
                 ),
             )
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
@@ -372,12 +372,12 @@ class BotInterfaceTests(unittest.TestCase):
             proc = self._run(
                 "hello",
                 self._env(
-                    PFY_BOT_INTERFACE="hermes",
+                    DOLIOS_BOT_INTERFACE="hermes",
                     LOCAL_OPENAI_BASE_URL=base,
-                    PFY_HERMES_PYTHON=str(hermes),
-                    PFY_HERMES_CHECKOUT=str(checkout),
-                    PFY_HERMES_HOME=str(tmp_path / "home"),
-                    PFY_BOT_TIMEOUT="1",
+                    DOLIOS_HERMES_PYTHON=str(hermes),
+                    DOLIOS_HERMES_CHECKOUT=str(checkout),
+                    DOLIOS_HERMES_HOME=str(tmp_path / "home"),
+                    DOLIOS_BOT_TIMEOUT="1",
                 ),
                 timeout=10,
             )
@@ -401,9 +401,9 @@ class BotInterfaceTests(unittest.TestCase):
             _fake(opencode, _stdin_script(seen))
             env = self._env(
                 LOCAL_OPENAI_BASE_URL=base,
-                PFY_ROOT=str(tmp_path / "root"),
-                PFY_BOT_OPENCODE=str(opencode),
-                PFY_BOT_TIMEOUT="8",
+                DOLIOS_ROOT=str(tmp_path / "root"),
+                DOLIOS_BOT_OPENCODE=str(opencode),
+                DOLIOS_BOT_TIMEOUT="8",
             )
             started = time.monotonic()
             # stdin is a pipe this test never closes, as under a non-tty caller.
@@ -440,9 +440,9 @@ class BotInterfaceTests(unittest.TestCase):
                 "hello",
                 self._env(
                     LOCAL_OPENAI_BASE_URL=base,
-                    PFY_ROOT=str(root),
-                    PFY_BOT_OPENCODE=str(opencode),
-                    PFY_BOT_MODEL="some-model:7b",
+                    DOLIOS_ROOT=str(root),
+                    DOLIOS_BOT_OPENCODE=str(opencode),
+                    DOLIOS_BOT_MODEL="some-model:7b",
                     OPENCODE_CONFIG="/nonexistent/user/opencode.json",
                     OPENCODE_CONFIG_CONTENT='{"model": "anthropic/x"}',
                 ),
@@ -466,7 +466,7 @@ class BotInterfaceTests(unittest.TestCase):
         for key in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"):
             self.assertNotEqual(Path(env[key]).resolve().parent, real_home, key)
 
-    @unittest.skipUnless(_real_opencode(), "opencode binary not found on PATH or PFY_BOT_OPENCODE")
+    @unittest.skipUnless(_real_opencode(), "opencode binary not found on PATH or DOLIOS_BOT_OPENCODE")
     def test_real_opencode_resolves_the_provider_and_reaches_the_server(self):
         for flag in ("", "hermes"):
             with self.subTest(interface=flag or "default"):
@@ -481,19 +481,19 @@ class BotInterfaceTests(unittest.TestCase):
                         extra = {}
                         if flag:
                             extra = {
-                                "PFY_BOT_INTERFACE": flag,
-                                "PFY_HERMES_PYTHON": str(tmp_path / "missing-python"),
-                                "PFY_HERMES_CHECKOUT": str(tmp_path / "missing-checkout"),
-                                "PFY_HERMES_HOME": str(tmp_path / "hermes-home"),
+                                "DOLIOS_BOT_INTERFACE": flag,
+                                "DOLIOS_HERMES_PYTHON": str(tmp_path / "missing-python"),
+                                "DOLIOS_HERMES_CHECKOUT": str(tmp_path / "missing-checkout"),
+                                "DOLIOS_HERMES_HOME": str(tmp_path / "hermes-home"),
                             }
                         proc = self._run(
                             "Reply with one word.",
                             self._env(
                                 LOCAL_OPENAI_BASE_URL=base,
-                                PFY_ROOT=str(tmp_path / "root"),
-                                PFY_BOT_OPENCODE=_real_opencode(),
-                                PFY_BOT_MODEL="pfy-stub-model",
-                                PFY_BOT_TIMEOUT="90",
+                                DOLIOS_ROOT=str(tmp_path / "root"),
+                                DOLIOS_BOT_OPENCODE=_real_opencode(),
+                                DOLIOS_BOT_MODEL="dolios-stub-model",
+                                DOLIOS_BOT_TIMEOUT="90",
                                 **extra,
                             ),
                             timeout=120,
@@ -508,7 +508,7 @@ class BotInterfaceTests(unittest.TestCase):
                 posts = [row for row in _ChatStub.seen if row[0] == "POST"]
                 self.assertTrue(posts, out)
                 self.assertTrue(all(path == "/v1/chat/completions" for _, path, _ in posts), posts)
-                self.assertIn("pfy-stub-model", [model for _, _, model in posts])
+                self.assertIn("dolios-stub-model", [model for _, _, model in posts])
                 self.assertIn("stub-reply-ok", proc.stdout)
                 if flag:
                     self.assertIn("falling back to opencode", proc.stdout)
@@ -519,13 +519,13 @@ class BotInterfaceTests(unittest.TestCase):
         _fake(opencode, _opencode_script(tmp_path / "opencode-stamp"))
         env = self._env(
             LOCAL_OPENAI_BASE_URL=base,
-            PFY_ROOT=str(tmp_path / "root"),
-            PFY_HERMES_PYTHON=sys.executable,
-            PFY_HERMES_CHECKOUT=str(checkout),
-            PFY_HERMES_HOME=str(home),
-            PFY_BOT_OPENCODE=str(opencode),
+            DOLIOS_ROOT=str(tmp_path / "root"),
+            DOLIOS_HERMES_PYTHON=sys.executable,
+            DOLIOS_HERMES_CHECKOUT=str(checkout),
+            DOLIOS_HERMES_HOME=str(home),
+            DOLIOS_BOT_OPENCODE=str(opencode),
         )
-        env.pop("PFY_BOT_INTERFACE", None)
+        env.pop("DOLIOS_BOT_INTERFACE", None)
         env.update(extra)
         return env, home / "agent-started.json", tmp_path / "opencode-stamp"
 
@@ -533,7 +533,7 @@ class BotInterfaceTests(unittest.TestCase):
         base = self._server()
         # Positive control: the same stub is found and started when the flag is hermes.
         with tempfile.TemporaryDirectory() as tmp:
-            env, started, oc = self._stub_env(Path(tmp), base, PFY_BOT_INTERFACE="hermes")
+            env, started, oc = self._stub_env(Path(tmp), base, DOLIOS_BOT_INTERFACE="hermes")
             proc = self._run("hello", env)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertTrue(started.exists(), proc.stdout + proc.stderr)
@@ -543,7 +543,7 @@ class BotInterfaceTests(unittest.TestCase):
             with self.subTest(flag=label), tempfile.TemporaryDirectory() as tmp:
                 env, started, oc = self._stub_env(Path(tmp), base)
                 if value is not None:
-                    env["PFY_BOT_INTERFACE"] = value
+                    env["DOLIOS_BOT_INTERFACE"] = value
                 proc = self._run("hello", env)
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
                 self.assertFalse(started.exists(), label)
@@ -555,7 +555,7 @@ class BotInterfaceTests(unittest.TestCase):
     def test_hermes_driver_runs_with_no_toolsets(self):
         base = self._server()
         with tempfile.TemporaryDirectory() as tmp:
-            env, started, _oc = self._stub_env(Path(tmp), base, PFY_BOT_INTERFACE="hermes")
+            env, started, _oc = self._stub_env(Path(tmp), base, DOLIOS_BOT_INTERFACE="hermes")
             proc = self._run("hello", env)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             kwargs = json.loads(started.read_text(encoding="utf-8"))
@@ -567,7 +567,7 @@ class BotInterfaceTests(unittest.TestCase):
     def test_hermes_driver_failure_is_a_failure(self):
         base = self._server()
         with tempfile.TemporaryDirectory() as tmp:
-            env, started, oc = self._stub_env(Path(tmp), base, PFY_BOT_INTERFACE="hermes")
+            env, started, oc = self._stub_env(Path(tmp), base, DOLIOS_BOT_INTERFACE="hermes")
             proc = self._run("boom", env)
             self.assertTrue(started.exists())
             self.assertFalse(oc.exists())
@@ -578,21 +578,21 @@ class BotInterfaceTests(unittest.TestCase):
         base = self._server()
         for value in ("yes", "1", "hermes;rm -rf x", "h\u00e9rmes"):
             with self.subTest(flag=value), tempfile.TemporaryDirectory() as tmp:
-                env, started, oc = self._stub_env(Path(tmp), base, PFY_BOT_INTERFACE=value)
+                env, started, oc = self._stub_env(Path(tmp), base, DOLIOS_BOT_INTERFACE=value)
                 proc = self._run("hello", env)
                 self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
-                self.assertIn("PFY_BOT_INTERFACE must be opencode or hermes", proc.stdout)
+                self.assertIn("DOLIOS_BOT_INTERFACE must be opencode or hermes", proc.stdout)
                 self.assertFalse(started.exists())
                 self.assertFalse(oc.exists())
         with tempfile.TemporaryDirectory() as tmp:
-            env, started, _oc = self._stub_env(Path(tmp), base, PFY_BOT_INTERFACE=" HERMES ")
+            env, started, _oc = self._stub_env(Path(tmp), base, DOLIOS_BOT_INTERFACE=" HERMES ")
             proc = self._run("hello", env)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertTrue(started.exists())
 
     def test_bad_reasoning_and_empty_prompt_exit_2_and_start_nothing(self):
         base = self._server()
-        cases = (("hello", {"PFY_BOT_REASONING": "maybe"}, "PFY_BOT_REASONING must be off or on"), ("   ", {}, "prompt is empty"))
+        cases = (("hello", {"DOLIOS_BOT_REASONING": "maybe"}, "DOLIOS_BOT_REASONING must be off or on"), ("   ", {}, "prompt is empty"))
         for prompt, extra, message in cases:
             with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
                 env, started, oc = self._stub_env(Path(tmp), base, **extra)
@@ -610,7 +610,7 @@ class BotInterfaceTests(unittest.TestCase):
             _fake(opencode, "#!/bin/sh\necho broken >&2\nexit 7\n")
             proc = self._run(
                 "hello",
-                self._env(LOCAL_OPENAI_BASE_URL=base, PFY_ROOT=str(tmp_path / "root"), PFY_BOT_OPENCODE=str(opencode)),
+                self._env(LOCAL_OPENAI_BASE_URL=base, DOLIOS_ROOT=str(tmp_path / "root"), DOLIOS_BOT_OPENCODE=str(opencode)),
             )
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("FAIL: opencode exited 7", proc.stdout)
@@ -626,7 +626,7 @@ class BotInterfaceTests(unittest.TestCase):
             _fake(opencode, _env_script(dump))
             proc = self._run(
                 "hello",
-                self._env(LOCAL_OPENAI_BASE_URL=root_form, PFY_ROOT=str(tmp_path / "root"), PFY_BOT_OPENCODE=str(opencode)),
+                self._env(LOCAL_OPENAI_BASE_URL=root_form, DOLIOS_ROOT=str(tmp_path / "root"), DOLIOS_BOT_OPENCODE=str(opencode)),
             )
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             env = json.loads(dump.read_text(encoding="utf-8"))["env"]
@@ -645,18 +645,18 @@ class BotInterfaceTests(unittest.TestCase):
             proc = self._run(
                 "hello",
                 self._env(
-                    PFY_BOT_INTERFACE="hermes",
+                    DOLIOS_BOT_INTERFACE="hermes",
                     LOCAL_OPENAI_BASE_URL=base,
-                    PFY_ROOT=str(tmp_path / "root"),
-                    PFY_HERMES_PYTHON=sys.executable,
-                    PFY_HERMES_CHECKOUT=str(checkout),
-                    PFY_BOT_DRIVER=str(driver),
-                    PFY_HERMES_HOME=str(Path.home() / ".hermes"),
+                    DOLIOS_ROOT=str(tmp_path / "root"),
+                    DOLIOS_HERMES_PYTHON=sys.executable,
+                    DOLIOS_HERMES_CHECKOUT=str(checkout),
+                    DOLIOS_BOT_DRIVER=str(driver),
+                    DOLIOS_HERMES_HOME=str(Path.home() / ".hermes"),
                 ),
             )
             self.assertFalse(pid.exists())
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
-        self.assertIn("PFY_HERMES_HOME resolves under ~/.hermes", proc.stdout + proc.stderr)
+        self.assertIn("DOLIOS_HERMES_HOME resolves under ~/.hermes", proc.stdout + proc.stderr)
         self.assertNotIn("install.sh", proc.stdout + proc.stderr)
 
     def test_driver_missing_checkout_writes_an_error_and_does_not_call_out(self):

@@ -180,7 +180,7 @@ class SquadraProbeTest(unittest.TestCase):
             self.assertEqual(body["refuse_count"], 5)
             self.assertTrue(body["real_challenge_matched"])
             self.assertEqual(body["close_exit"], 0)
-            self.assertEqual(body["gap_b"]["pfy_build_invoked"], False)
+            self.assertEqual(body["gap_b"]["dolios_build_invoked"], False)
             self.assertTrue(body["real_home_untouched"])
 
 

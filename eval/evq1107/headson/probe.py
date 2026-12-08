@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT = Path(__file__).resolve().parent / "results.json"
-CACHE = Path(os.environ.get("HEADSON_CACHE", str(Path.home() / ".cache" / "pfy" / "tools" / "headson")))
+CACHE = Path(os.environ.get("HEADSON_CACHE", str(Path.home() / ".cache" / "dolios" / "tools" / "headson")))
 
 VERSION = "0.17.1"
 COMMIT = "26ccc98d9e90150ff4c2d9a7299f7ad85544cd23"

@@ -5,15 +5,15 @@ Stdlib only, self-contained.
 Usage: python3 examples/x-intake-local/smoke_154.py
 
 Exit 0 = PASS, 1 = the checks ran and one failed, 2 = can't run here (prereq missing; reason recorded).
-Receipt: $PFY_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/dsh-superagent/latest.json. Never installs or
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/dsh-superagent/latest.json. Never installs or
 downloads anything, never starts DeepSeek Harness, never talks to GitHub or Feishu, needs no model key.
 
 This is the upstream `pnpm check` (typecheck, vitest, tsdown build) run straight from the clone's node_modules/.bin,
 so neither pnpm nor corepack (which would fetch pnpm 11.7.0) is needed at smoke time.
-Clone: $DSH_SUPERAGENT_DIR, else $PFY_TMP/dsh-superagent, checked out at DSH_SUPERAGENT_COMMIT
+Clone: $DSH_SUPERAGENT_DIR, else $DOLIOS_TMP/dsh-superagent, checked out at DSH_SUPERAGENT_COMMIT
 (default the pinned commit below) with `pnpm install --frozen-lockfile` already done; otherwise exit 2.
 Node: $NODE_BIN, else `node` on PATH; must be ^22.19 or >=24 (upstream engines), else exit 2.
-Steps run with a temp HOME/TMPDIR, a clean env and a timeout ($PFY_XINTAKE_TIMEOUT, default 600 s per step), under
+Steps run with a temp HOME/TMPDIR, a clean env and a timeout ($DOLIOS_XINTAKE_TIMEOUT, default 600 s per step), under
 bwrap --unshare-net when it works. Checks: typecheck and build exit 0, the build writes lib/index.js, the vitest JSON
 report has at least MIN_TESTS passing and no failures other than the known timing-dependent upstream test below
 (recorded as a warning), tracked sources (src/, tests/, package.json, pnpm-lock.yaml) are byte-identical afterwards,
@@ -34,11 +34,11 @@ import time
 from pathlib import Path
 
 
-def _pfy_tmp() -> Path:
-    raw = os.environ.get("PFY_TMP")
+def _dolios_tmp() -> Path:
+    raw = os.environ.get("DOLIOS_TMP")
     if raw:
         return Path(raw)
-    root = os.environ.get("PFY_ROOT")
+    root = os.environ.get("DOLIOS_ROOT")
     if root:
         return Path(root) / "tmp"
     return Path(__file__).resolve().parents[2] / "tmp"
@@ -56,7 +56,7 @@ KNOWN_FLAKY = {"feishu event consumer takes in the event lines it reads, records
 
 
 def receipt_dir() -> Path:
-    env = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    env = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     return Path(env) if env else ROOT / "pipelines/smoke/dsh-superagent"
 
 
@@ -227,13 +227,13 @@ def body(rec: dict, repo: Path, node: str, tmp: Path, timeout: float) -> int:
 def main() -> int:
     rec: dict = {"entry": "154-dsh-superagent", "pin": PIN, "failed": [], "checks": {}, "warnings": []}
     try:
-        timeout = float(os.environ.get("PFY_XINTAKE_TIMEOUT", "600"))
+        timeout = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "600"))
         if timeout <= 0:
             raise ValueError
     except ValueError:
-        rec["reason"] = "bad PFY_XINTAKE_TIMEOUT"
+        rec["reason"] = "bad DOLIOS_XINTAKE_TIMEOUT"
         return finish(2, rec)
-    repo = Path(os.environ.get("DSH_SUPERAGENT_DIR") or _pfy_tmp() / "dsh-superagent")
+    repo = Path(os.environ.get("DSH_SUPERAGENT_DIR") or _dolios_tmp() / "dsh-superagent")
     rec["clone"] = str(repo)
     if not (repo / "package.json").is_file():
         rec["reason"] = f"dsh-superagent clone not staged at {repo}"
@@ -265,7 +265,7 @@ def main() -> int:
     before = home_sig(real_home)
     code = 1
     try:
-        with tempfile.TemporaryDirectory(prefix="pfy-smoke-154-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-smoke-154-") as td:
             code = body(rec, repo, node, Path(td), timeout)
     except Exception as e:  # any crash is a FAIL with a receipt
         rec["failed"].append(f"exception: {e!r}")

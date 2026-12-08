@@ -1,6 +1,6 @@
 """Bumblebee eval probe pins the hashed binary inside sandlock.
 
-confine.py --clean-env does not forward PFY_BUMBLEBEE_BIN or HOME. A PATH
+confine.py --clean-env does not forward DOLIOS_BUMBLEBEE_BIN or HOME. A PATH
 decoy must not satisfy the scan, and the home refuse must exit 2 before the
 sentinel starts. Recovery is the pin script in the sandboxed command.
 """

@@ -36,7 +36,7 @@ class MkdirParentTest(unittest.TestCase):
             wt = td / "loop" / "wt"
             self.assertFalse(wt.parent.exists())
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             r = subprocess.run(
                 ["bash", str(SCRIPT), "--wt", str(wt), "--", "touch", "loop-ran"],
                 env=env,

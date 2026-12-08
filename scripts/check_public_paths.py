@@ -14,10 +14,10 @@ Fails (exit 1) when the tracked tree has:
      "Mark it" as verbs and one cited third-party author are fine);
   8. an operator-private DEVELOP checkout path (tilde or $HOME or %h
      plus DEVELOP, /home/<user>/DEVELOP, or Path.home() / "DEVELOP").
-     Use $PFY_ROOT, $PFY_TMP, $PFY_LOOP_REPO and the other PFY_* env
+     Use $DOLIOS_ROOT, $DOLIOS_TMP, $DOLIOS_LOOP_REPO and the other DOLIOS_* env
      vars, or a generic $HOME/... / repo-relative path.
 
-Those files belong in the private ops checkout named by PFY_OPS_ROOT.
+Those files belong in the private ops checkout named by DOLIOS_OPS_ROOT.
 Exit 2 on a usage or git error. Runs in scripts/pregate.sh (lint), the
 eval-structural workflow, and the light path of scripts/test_select.py.
 
@@ -79,6 +79,8 @@ PRIVATE_GLOBS = (
 )
 # Templates that create these files in a new project are product code.
 TEMPLATE_PREFIXES = ("bootstrap/project-process/templates/",)
+# Owner 2026-12-07: the rebrand handoff stays in this public repo.
+PUBLIC_PATH_ALLOW = {"docs/HANDOFF-dolios-rebrand.md"}
 TSV_ALLOWED = {"eval/catalog-queue/queue.tsv", "eval/catalog-queue/exclusions.tsv"}
 TSV_ALLOWED_PREFIXES = ("tests/fixtures/",)
 
@@ -97,11 +99,17 @@ EVAL_PROSE_NAMES = {"report.md", "notes.md"}
 # like .../tools/x/home/.local and $HOME/... do not match.
 HOME_RE = re.compile(r"(?<![\w.~$}/-])/home/(?!agent\b)([A-Za-z_][A-Za-z0-9_-]*)")
 
-# Rule 8: operator-private DEVELOP checkout paths (pfy-deanery #9).
+# Rule 8: operator-private DEVELOP checkout paths (dolios #9).
 # Tilde, $HOME, ${HOME}, absolute /home/<user>, and Path.home() / "DEVELOP".
 DEVELOP_RE = re.compile(
     r"(?:~/DEVELOP|\$\{?HOME\}?/DEVELOP|%h/DEVELOP|/home/(?!agent\b)[^/\s]+/DEVELOP|"
     r"Path\.home\(\)\s*/\s*[\"']DEVELOP)"
+)
+
+# Fresh-install defaults named on 2026-12-07. Any other DEVELOP checkout still fails.
+DOLIOS_DEFAULT_RE = re.compile(
+    r"(?:~/DEVELOP|\$\{?HOME\}?/DEVELOP|%h/DEVELOP|/home/(?!agent\b)[^/\s]+/DEVELOP)"
+    r"/dolios(?:-ops)?(?![A-Za-z0-9_-])"
 )
 
 # Rule 7: built from parts so the guard does not flag itself.
@@ -133,17 +141,17 @@ def load_allow(root: Path) -> set[str]:
 
 
 def path_problems(rel: str, allow: set[str]) -> list[str]:
-    if rel.startswith(TEMPLATE_PREFIXES):
+    if rel in PUBLIC_PATH_ALLOW or rel.startswith(TEMPLATE_PREFIXES):
         return []
     found = []
     for glob in PRIVATE_GLOBS:
         if fnmatch.fnmatchcase(rel, glob):
-            found.append(f"{rel}: private-only path ({glob}); move it to PFY_OPS_ROOT")
+            found.append(f"{rel}: private-only path ({glob}); move it to DOLIOS_OPS_ROOT")
             break
     if not found and rel.startswith("docs/ops/") and rel not in allow:
-        found.append(f"{rel}: new docs/ops file; operator notes go to PFY_OPS_ROOT, reference docs go in {ALLOW_FILE}")
+        found.append(f"{rel}: new docs/ops file; operator notes go to DOLIOS_OPS_ROOT, reference docs go in {ALLOW_FILE}")
     if rel.endswith(".tsv") and rel not in TSV_ALLOWED and not rel.startswith(TSV_ALLOWED_PREFIXES):
-        found.append(f"{rel}: .tsv queue in the public repo; operator queues go to PFY_OPS_ROOT")
+        found.append(f"{rel}: .tsv queue in the public repo; operator queues go to DOLIOS_OPS_ROOT")
     found.extend(eval_problems(rel))
     return found
 
@@ -154,13 +162,13 @@ def eval_problems(rel: str) -> list[str]:
     parts = rel.split("/")
     name = parts[-1].lower()
     if "traces" in parts[:-1]:
-        return [f"{rel}: trace under eval/; traces go to PFY_OPS_ROOT"]
+        return [f"{rel}: trace under eval/; traces go to DOLIOS_OPS_ROOT"]
     if name.endswith(".jsonl") and "fixtures" not in parts[:-1]:
-        return [f"{rel}: .jsonl log under eval/; raw logs go to PFY_OPS_ROOT (inputs go under fixtures/)"]
+        return [f"{rel}: .jsonl log under eval/; raw logs go to DOLIOS_OPS_ROOT (inputs go under fixtures/)"]
     if name.endswith(".log"):
-        return [f"{rel}: .log under eval/; raw logs go to PFY_OPS_ROOT"]
+        return [f"{rel}: .log under eval/; raw logs go to DOLIOS_OPS_ROOT"]
     if name in EVAL_PROSE_NAMES:
-        return [f"{rel}: prose report under eval/; reports go to PFY_OPS_ROOT, public keeps VERDICT and receipt files"]
+        return [f"{rel}: prose report under eval/; reports go to DOLIOS_OPS_ROOT, public keeps VERDICT and receipt files"]
     return []
 
 
@@ -189,10 +197,10 @@ def text_problems(root: Path, rel: str) -> list[str]:
     for number, line in enumerate(text.splitlines(), 1):
         if HOME_RE.search(line):
             found.append(f"{rel}:{number}: absolute /home/<user> path; use $HOME, ~, or a repo-relative path")
-        if DEVELOP_RE.search(line):
+        if DEVELOP_RE.search(line) and DEVELOP_RE.search(DOLIOS_DEFAULT_RE.sub("", line)):
             found.append(
-                f"{rel}:{number}: private DEVELOP checkout path; use $PFY_ROOT, $PFY_TMP, "
-                "a PFY_* env var, or a generic $HOME/... / repo-relative path"
+                f"{rel}:{number}: private DEVELOP checkout path; use $DOLIOS_ROOT, $DOLIOS_TMP, "
+                "a DOLIOS_* env var, or a generic $HOME/... / repo-relative path"
             )
         if OWNER_RE.search(line):
             found.append(f"{rel}:{number}: owner name in public text; say the operator or the maintainer")

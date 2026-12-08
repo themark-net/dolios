@@ -18,7 +18,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.stage_registry import (
+from dolioslib.stage_registry import (
     MONOLITH_MESSAGE,
     load_stages,
     slug_for,
@@ -128,7 +128,7 @@ class StageRegistryTests(unittest.TestCase):
 
     def test_dump_prints_the_assembled_document(self):
         proc = subprocess.run(
-            [sys.executable, "-m", "pfylib.stage_registry", "--dump"],
+            [sys.executable, "-m", "dolioslib.stage_registry", "--dump"],
             cwd=ROOT,
             capture_output=True,
             text=True,

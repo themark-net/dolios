@@ -32,7 +32,7 @@
     "pre-mortem gate"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. The extract is docs/ops/auto-company-patterns.md (T-0055). Re-open only if a later ticket shows this pin contradicts that note, and that ticket still leaves the daemon out. No install, no gate. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. The extract is docs/ops/auto-company-patterns.md (T-0055). Re-open only if a later ticket shows this pin contradicts that note, and that ticket still leaves the daemon out. No install, no gate. Gap B stays Dolios build timeout. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "company daemon as primary runtime",

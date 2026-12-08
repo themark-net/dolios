@@ -1,5 +1,5 @@
 {
-  "pack": "$HOME/.cache/pfy/tools/open-steps/src/repo",
+  "pack": "$HOME/.cache/dolios/tools/open-steps/src/repo",
   "pin": "4fa744ba8ea06ccf128a39853824c46ac391dd00",
   "worktree_clean_session": {
     "start_exit": 0,
@@ -69,8 +69,8 @@
     "clean_exit": 0,
     "dirty_exit": 2,
     "dirty_asks": true,
-    "env_pfy_elapsed_s": "10800",
-    "env_pfy_pregate": "FAIL"
+    "env_dolios_elapsed_s": "10800",
+    "env_dolios_pregate": "FAIL"
   },
   "cursor": {
     "first_exit": 0,

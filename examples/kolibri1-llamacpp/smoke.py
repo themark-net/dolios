@@ -29,7 +29,7 @@ RECEIPT = ROOT / "pipelines/smoke/kolibri1/latest.json"
 
 def env_paths() -> dict:
     out = subprocess.run(["bash", "-c", f"source '{HERE}/env.sh' && env"], capture_output=True, text=True).stdout
-    return dict(l.split("=", 1) for l in out.splitlines() if l.startswith(("KOLIBRI_", "PFY_MAIN_ROOT")))
+    return dict(l.split("=", 1) for l in out.splitlines() if l.startswith(("KOLIBRI_", "DOLIOS_MAIN_ROOT")))
 
 
 def http(url: str, body: dict | None = None, key: str | None = None, timeout: float = 600) -> dict:
@@ -54,11 +54,11 @@ def up(base: str) -> bool:
 
 
 def write(receipt: dict, code: int) -> int:
-    override = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    override = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     if override:
         dest = Path(override)
         if not dest.is_absolute():
-            print("PFY_SMOKE_RECEIPT_DIR must be absolute")
+            print("DOLIOS_SMOKE_RECEIPT_DIR must be absolute")
             return 1
         path = dest / "latest.json"
     else:

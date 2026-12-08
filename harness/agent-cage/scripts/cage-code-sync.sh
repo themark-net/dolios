@@ -5,9 +5,9 @@
 # *automated bridge* so agent commits and host edits do not permanently diverge.
 #
 # Default locations (override with env):
-#   CATALOG_ROOT   host git clone (PFY_ROOT or local-llm-dev-tools)
+#   CATALOG_ROOT   host git clone (DOLIOS_ROOT or local-llm-dev-tools)
 #   AGENTCAGE_DIR  ~/.agentcage
-#   CAGE_WS        $AGENTCAGE_DIR/workspace/pfy-mentat
+#   CAGE_WS        $AGENTCAGE_DIR/workspace/dolios
 #
 # Usage (on HOST, not inside agent container):
 #   ./harness/agent-cage/scripts/cage-code-sync.sh status
@@ -24,7 +24,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # harness/agent-cage/scripts → catalog root
 CATALOG_ROOT="${CATALOG_ROOT:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
 AGENTCAGE_DIR="${AGENTCAGE_DIR:-${HOME}/.agentcage}"
-WORKSPACE_REPO_NAME="${WORKSPACE_REPO_NAME:-pfy-mentat}"
+WORKSPACE_REPO_NAME="${WORKSPACE_REPO_NAME:-dolios}"
 CAGE_WS="${CAGE_WS:-${AGENTCAGE_DIR}/workspace/${WORKSPACE_REPO_NAME}}"
 BRANCH="${SYNC_BRANCH:-main}"
 REMOTE_NAME="${CAGE_GIT_REMOTE:-cage-ws}"
@@ -225,7 +225,7 @@ prepare_cage_writable() {
   if command -v docker >/dev/null 2>&1 \
     && docker inspect agent-cage-agent --format '{{.State.Status}}' 2>/dev/null | grep -q running; then
     docker exec -u root agent-cage-agent bash -lc \
-      'chmod -R a+rwX /workspace/pfy-mentat 2>/dev/null; true' 2>/dev/null || true
+      'chmod -R a+rwX /workspace/dolios 2>/dev/null; true' 2>/dev/null || true
   fi
   chmod -R a+rwX "$CAGE_WS" 2>/dev/null || true
 }

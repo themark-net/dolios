@@ -23,7 +23,7 @@ Hard stops (the only rules that write a needs-mark row)
 
 --launch-check prints launch or skip with the failed rule ID. A security
 card below I2 with a ceiling of I2 or more launches with reason
-security-sandbox: the loop starts the eval lane with PFY_LANE_SANDBOX=sandlock.
+security-sandbox: the loop starts the eval lane with DOLIOS_LANE_SANDBOX=sandlock.
 
 Writes only tier_ceiling and ceiling_history. Never lowers a ceiling.
 Never edits a card whose ceiling is already I3 or I4. --dry-run writes nothing.
@@ -51,7 +51,7 @@ Word lists (whole tokens, hyphenated compounds kept)
 Latest verdict
     eval/**/<slug>/VERDICT.json, last path in sorted order. Both gates must
     pass. The date defaults to America/Los_Angeles today, or --date, or
-    PFY_LOOP_TODAY.
+    DOLIOS_LOOP_TODAY.
 
 Exclusions
     A slug listed in eval/catalog-queue/exclusions.tsv is refused. The card
@@ -104,7 +104,7 @@ class RaiseError(Exception):
 
 
 def pt_today() -> str:
-    override = os.environ.get("PFY_LOOP_TODAY", "").strip()
+    override = os.environ.get("DOLIOS_LOOP_TODAY", "").strip()
     if override:
         return override
     return datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
@@ -480,7 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Auto-raise tier_ceiling to I3 when the gates and risk class allow it.")
     parser.add_argument("--root", default=str(ROOT), help="Repo root. Verdicts are read under eval/.")
     parser.add_argument("--stages", default="", help="Stage card directory. Default: <root>/data/stages.")
-    parser.add_argument("--date", default="", help="YYYY-MM-DD stored on ceiling_history. Default: PT today or PFY_LOOP_TODAY.")
+    parser.add_argument("--date", default="", help="YYYY-MM-DD stored on ceiling_history. Default: PT today or DOLIOS_LOOP_TODAY.")
     parser.add_argument("--slug", default="", help="Only this card.")
     parser.add_argument("--dry-run", action="store_true", help="Print the plan. Write nothing.")
     parser.add_argument("--launch-check", default="", help="Print launch or skip for this slug and do not write.")

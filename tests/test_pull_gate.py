@@ -18,14 +18,14 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "scripts" / "pfy"
+DOLIOS = ROOT / "scripts" / "dolios"
 
 import sys
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib.pull_gate import (  # noqa: E402
+from dolioslib.pull_gate import (  # noqa: E402
     CAP_BYTES,
     decide,
     format_verdict,
@@ -35,7 +35,7 @@ from pfylib.pull_gate import (  # noqa: E402
 
 
 def _ensure_chunk(state: str) -> str:
-    text = PFY.read_text(encoding="utf-8")
+    text = DOLIOS.read_text(encoding="utf-8")
     start = text.index("ollama_base_url()")
     end = text.index("\nllama_swap_health(")
     head = (
@@ -85,17 +85,17 @@ def _adapter_env(tmp: str, bind: Path, log: Path, **extra: str) -> dict[str, str
     env["PATH"] = f"{bind}:/usr/bin:/bin"
     env["OLLAMA_LOG"] = str(log)
     env["ROOT"] = str(ROOT)
-    env["PFY_OLLAMA_MODEL"] = extra.pop("model", "tiny-test")
+    env["DOLIOS_OLLAMA_MODEL"] = extra.pop("model", "tiny-test")
     env["PYTHONPATH"] = str(ROOT) + (
         os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
     )
-    env["PFY_PULL_NO_REGISTRY"] = "1"
+    env["DOLIOS_PULL_NO_REGISTRY"] = "1"
     for key in (
         "LOCAL_OPENAI_BASE_URL",
         "LOCAL_CODER_MODEL",
-        "PFY_PULL_SIZE_BYTES",
-        "PFY_PULL_MAX_BYTES",
-        "PFY_PULL_ALLOW_OVER_25GB",
+        "DOLIOS_PULL_SIZE_BYTES",
+        "DOLIOS_PULL_MAX_BYTES",
+        "DOLIOS_PULL_ALLOW_OVER_25GB",
     ):
         env.pop(key, None)
     env.update(extra)
@@ -115,7 +115,7 @@ def _run_adapter(tmp: str, env: dict[str, str]) -> subprocess.CompletedProcess[s
 
 class PullGateDecideTests(unittest.TestCase):
     def test_over_cap_is_refused_until_opt_in(self) -> None:
-        env = {"PFY_PULL_SIZE_BYTES": str(CAP_BYTES + 1), "PFY_PULL_NO_REGISTRY": "1"}
+        env = {"DOLIOS_PULL_SIZE_BYTES": str(CAP_BYTES + 1), "DOLIOS_PULL_NO_REGISTRY": "1"}
         sentry = mock.Mock(side_effect=AssertionError("registry must not be contacted"))
         declined = decide(
             "huge-model", mode="explicit", env=env, get=sentry
@@ -139,7 +139,7 @@ class PullGateDecideTests(unittest.TestCase):
         sentry.assert_not_called()
 
     def test_auto_unknown_size_is_refused_and_explicit_unknown_is_warned(self) -> None:
-        env = {"PFY_PULL_NO_REGISTRY": "1"}
+        env = {"DOLIOS_PULL_NO_REGISTRY": "1"}
         sentry = mock.Mock(side_effect=AssertionError("registry must not be contacted"))
         auto = decide("mystery", mode="auto", env=env, get=sentry)
         self.assertEqual(auto["decision"], "refuse-unknown")
@@ -150,7 +150,7 @@ class PullGateDecideTests(unittest.TestCase):
         sentry.assert_not_called()
 
     def test_under_cap_is_allowed(self) -> None:
-        env = {"PFY_PULL_SIZE_BYTES": "1000000000", "PFY_PULL_NO_REGISTRY": "1"}
+        env = {"DOLIOS_PULL_SIZE_BYTES": "1000000000", "DOLIOS_PULL_NO_REGISTRY": "1"}
         verdict = decide("tiny-test", mode="auto", env=env)
         self.assertEqual(verdict["decision"], "allow")
         self.assertEqual(verdict["bytes"], 1_000_000_000)
@@ -158,10 +158,10 @@ class PullGateDecideTests(unittest.TestCase):
 
     def test_cli_over_cap_exits_without_a_registry_call(self) -> None:
         env = os.environ.copy()
-        env["PFY_PULL_SIZE_BYTES"] = str(30 * 10**9)
-        env["PFY_PULL_NO_REGISTRY"] = "1"
+        env["DOLIOS_PULL_SIZE_BYTES"] = str(30 * 10**9)
+        env["DOLIOS_PULL_NO_REGISTRY"] = "1"
         proc = subprocess.run(
-            [sys.executable, "-m", "pfylib.pull_gate", "check", "--tag", "huge", "--mode", "auto"],
+            [sys.executable, "-m", "dolioslib.pull_gate", "check", "--tag", "huge", "--mode", "auto"],
             cwd=ROOT,
             env=env,
             capture_output=True,
@@ -200,7 +200,7 @@ class EnsureOllamaPullGateTests(unittest.TestCase):
                 bind,
                 log,
                 model="huge-model",
-                PFY_PULL_SIZE_BYTES=str(30 * 10**9),
+                DOLIOS_PULL_SIZE_BYTES=str(30 * 10**9),
             )
             proc = _run_adapter(tmp, env)
             text = proc.stdout + proc.stderr
@@ -224,7 +224,7 @@ class EnsureOllamaPullGateTests(unittest.TestCase):
                 bind,
                 log,
                 model="tiny-test",
-                PFY_PULL_SIZE_BYTES="1000000",
+                DOLIOS_PULL_SIZE_BYTES="1000000",
             )
             proc = _run_adapter(tmp, env)
             text = proc.stdout + proc.stderr
@@ -248,7 +248,7 @@ class EnsureOllamaPullGateTests(unittest.TestCase):
 
     def test_opt_in_is_ignored_for_auto_default_pull(self) -> None:
         """ensure_ollama_adapter is unattended: even an env opt-in must not
-        auto-download a 30 GB tag. Explicit ./pfy models pull --opt-in-huge
+        auto-download a 30 GB tag. Explicit ./dolios models pull --opt-in-huge
         is the operator path."""
         with tempfile.TemporaryDirectory() as tmp:
             bind = Path(tmp) / "bin"
@@ -260,8 +260,8 @@ class EnsureOllamaPullGateTests(unittest.TestCase):
                 bind,
                 log,
                 model="huge-model",
-                PFY_PULL_SIZE_BYTES=str(30 * 10**9),
-                PFY_PULL_ALLOW_OVER_25GB="1",
+                DOLIOS_PULL_SIZE_BYTES=str(30 * 10**9),
+                DOLIOS_PULL_ALLOW_OVER_25GB="1",
             )
             proc = _run_adapter(tmp, env)
             text = proc.stdout + proc.stderr
@@ -292,7 +292,7 @@ class ExplicitPullGateTests(unittest.TestCase):
                 bind,
                 log,
                 model="huge-model",
-                PFY_PULL_SIZE_BYTES=str(30 * 10**9),
+                DOLIOS_PULL_SIZE_BYTES=str(30 * 10**9),
             )
             declined = self._run_gated(tmp, env, 'huge-model explicit')
             text = declined.stdout + declined.stderr
@@ -309,9 +309,9 @@ class ExplicitPullGateTests(unittest.TestCase):
             self.assertIn("pull huge-model", log.read_text(encoding="utf-8"))
 
 
-class ScriptsPfyWiringTests(unittest.TestCase):
+class ScriptsDoliosWiringTests(unittest.TestCase):
     def test_both_ollama_pull_sites_call_the_gate_first(self) -> None:
-        text = PFY.read_text(encoding="utf-8")
+        text = DOLIOS.read_text(encoding="utf-8")
         self.assertIn("gated_ollama_pull", text)
         # Every literal `ollama pull` in the operator script is inside the gate
         # wrapper, or is a printed hint (not executed).

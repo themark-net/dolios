@@ -68,10 +68,10 @@ class GrillTicketTest(unittest.TestCase):
         self.fake.chmod(0o755)
         self.log = self.dir / "calls.jsonl"
         self.env = os.environ.copy()
-        self.env["PFY_GROK_BIN"] = str(self.fake)
+        self.env["DOLIOS_GROK_BIN"] = str(self.fake)
         self.env["GRILL_FAKE_LOG"] = str(self.log)
-        self.env["PFY_CLOUD_YES"] = "1"
-        self.env["PFY_CLOUD_MAX_USD"] = "99"
+        self.env["DOLIOS_CLOUD_YES"] = "1"
+        self.env["DOLIOS_CLOUD_MAX_USD"] = "99"
         self.env.pop("GRILL_FAKE_MODE", None)
 
     def tearDown(self):

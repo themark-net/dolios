@@ -28,9 +28,9 @@ MD
   exit 0
 fi
 
-# Opt-in only. Unset PFY_LLAMA_NGRAM leaves the Ollama ladder below unchanged.
+# Opt-in only. Unset DOLIOS_LLAMA_NGRAM leaves the Ollama ladder below unchanged.
 # A nonzero check (duplicate receipt or a crash) must not abort that ladder.
-if [[ "${PFY_LLAMA_NGRAM:-}" == "1" ]]; then
+if [[ "${DOLIOS_LLAMA_NGRAM:-}" == "1" ]]; then
   python3 "$ROOT/scripts/integrations/llama_ngram/run.py" || echo "llama ngram: entry failed, baseline engine" >&2
 fi
 

@@ -37,7 +37,7 @@
     "verified-change spine"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. Re-open only if a scored gap beats Grok plus cage. This read did not. Gap B stays the pfy build timeout. No install, no daemon, no gate wiring. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. Re-open only if a scored gap beats Grok plus cage. This read did not. Gap B stays Dolios build timeout. No install, no daemon, no gate wiring. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "primary runtime",

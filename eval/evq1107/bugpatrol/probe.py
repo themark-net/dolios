@@ -5,7 +5,7 @@
   python3 eval/evq1107/bugpatrol/probe.py live
 
 gate is offline. live talks to Ollama and must run under scripts/model_lock.sh.
-Scratch checkouts stay under ~/.cache/pfy/tools/bugpatrol/tmp. This script writes
+Scratch checkouts stay under ~/.cache/dolios/tools/bugpatrol/tmp. This script writes
 only eval/evq1107/bugpatrol/results.json in the repo.
 """
 
@@ -25,12 +25,12 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
 FIXTURE = OUT / "fixture"
 RESULTS = OUT / "results.json"
-CACHE = Path.home() / ".cache/pfy/tools/bugpatrol"
+CACHE = Path.home() / ".cache/dolios/tools/bugpatrol"
 BIN = CACHE / "prefix/node_modules/.bin/bugpatrol"
 FRONTEND = ROOT / "gui/operator/frontend"
 TAURI = [
-    ROOT / "gui/operator/src-tauri/target/release/pfy-operator",
-    ROOT / "gui/operator/src-tauri/target/debug/pfy-operator",
+    ROOT / "gui/operator/src-tauri/target/release/dolios-operator",
+    ROOT / "gui/operator/src-tauri/target/debug/dolios-operator",
 ]
 PLANTED = "tauri binary absent"
 MODELS = ("qwen2.5-coder:7b-instruct", "qwen3.6:35b")
@@ -54,8 +54,8 @@ def cache_env() -> dict[str, str]:
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
     }
-    if os.environ.get("PFY_MODEL_LOCK_HELD") == "1":
-        env["PFY_MODEL_LOCK_HELD"] = "1"
+    if os.environ.get("DOLIOS_MODEL_LOCK_HELD") == "1":
+        env["DOLIOS_MODEL_LOCK_HELD"] = "1"
     return env
 
 
@@ -444,7 +444,7 @@ agents:
         encoding="utf-8",
     )
     env = cache_env()
-    env["BUGPATROL_MODEL_API_KEY"] = "pfy-local-dummy"
+    env["BUGPATROL_MODEL_API_KEY"] = "dolios-local-dummy"
     started = time.monotonic()
     try:
         proc = subprocess.run(

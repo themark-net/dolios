@@ -54,25 +54,25 @@ class RunningCountTest(unittest.TestCase):
                 check = state / "supersede_check"
                 runner = state / "systemd-run"
                 _exe(check, "#!/bin/sh\nexit 0\n")
-                _exe(runner, "#!/bin/sh\nprintf '%s\\n' launched >> \"$PFY_LAUNCH_LOG\"\n")
+                _exe(runner, "#!/bin/sh\nprintf '%s\\n' launched >> \"$DOLIOS_LAUNCH_LOG\"\n")
                 env = os.environ.copy()
                 for key in (
-                    "PFY_INTEGRATE_ROOT",
-                    "PFY_INTEGRATE2_ROOT",
-                    "PFY_EVQ_ROOT",
-                    "PFY_LOOP_WT",
-                    "PFY_LOOP_STATE",
-                    "PFY_LOOP_IN_WORKTREE",
-                    "PFY_CATALOG_STATE_DIR",
-                    "PFY_CATALOG_OFFLINE",
+                    "DOLIOS_INTEGRATE_ROOT",
+                    "DOLIOS_INTEGRATE2_ROOT",
+                    "DOLIOS_EVQ_ROOT",
+                    "DOLIOS_LOOP_WT",
+                    "DOLIOS_LOOP_STATE",
+                    "DOLIOS_LOOP_IN_WORKTREE",
+                    "DOLIOS_CATALOG_STATE_DIR",
+                    "DOLIOS_CATALOG_OFFLINE",
                 ):
                     env.pop(key, None)
                 env.update({
-                    "PFY_SUPERSEDE_CHECK": str(check),
-                    "PFY_SYSTEMD_RUN": str(runner),
-                    "PFY_LAUNCH_LOG": str(launch_log),
-                    "PFY_CATALOG_STATE_DIR": str(state),
-                    "PFY_CATALOG_OFFLINE": "1",
+                    "DOLIOS_SUPERSEDE_CHECK": str(check),
+                    "DOLIOS_SYSTEMD_RUN": str(runner),
+                    "DOLIOS_LAUNCH_LOG": str(launch_log),
+                    "DOLIOS_CATALOG_STATE_DIR": str(state),
+                    "DOLIOS_CATALOG_OFFLINE": "1",
                 })
                 proc = subprocess.run(
                     ["bash", str(ROOT / "scripts" / "catalog_loop.sh"), "tick"],

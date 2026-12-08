@@ -34,7 +34,7 @@ COPY_REL = (
     "scripts/catalog_auto_raise.py",
     "scripts/promotion_rules.py",
     "scripts/catalog_fit_triage.py",
-    "scripts/pfy_jev_230.py",
+    "scripts/dolios_jev_230.py",
     "data/promotion-rules.json",
     "scripts/catalog_needs_mark.py",
     "scripts/catalog_park_retry.py",
@@ -48,15 +48,15 @@ COPY_REL = (
     "scripts/catalog_card_guard.py",
     "scripts/integrate_intake.py",
     "scripts/catalog_check.py",
-    "pfylib/__init__.py",
-    "pfylib/version.py",
-    "pfylib/model_choice.py",
-    "pfylib/cloud_cost_gate.py",
+    "dolioslib/__init__.py",
+    "dolioslib/version.py",
+    "dolioslib/model_choice.py",
+    "dolioslib/cloud_cost_gate.py",
     "config/model-choice.json",
     "data/model-prices.json",
-    "pfylib/stage_registry.py",
-    "pfylib/registry.py",
-    "pfylib/untrusted_text.py",
+    "dolioslib/stage_registry.py",
+    "dolioslib/registry.py",
+    "dolioslib/untrusted_text.py",
     "scripts/integrate_ticket.py",
 )
 
@@ -164,55 +164,55 @@ def run_tick(td: Path, clone: Path, code: int = 0, ops: Path | None = None, extr
     write_stub(stub, log, code)
     env = os.environ.copy()
     env.update({
-        "PFY_LOOP_STATE": str(state),
-        "PFY_LOOP_REPO": str(clone),
-        "PFY_LOOP_WT": str(wt),
-        "PFY_LOOP_NO_PUSH": "1",
-        "PFY_SYSTEMD_RUN": str(stub),
-        "PFY_INTEGRATE_ROOT": str(td / "integrate"),
-        "PFY_INTEGRATE2_ROOT": str(td / "integrate2"),
-        "PFY_EVQ_ROOT": str(td / "evq"),
-        "PFY_GROK_BIN": str(td / "bin" / "grok"),
-        "PFY_DCG_DISABLE": "1",
+        "DOLIOS_LOOP_STATE": str(state),
+        "DOLIOS_LOOP_REPO": str(clone),
+        "DOLIOS_LOOP_WT": str(wt),
+        "DOLIOS_LOOP_NO_PUSH": "1",
+        "DOLIOS_SYSTEMD_RUN": str(stub),
+        "DOLIOS_INTEGRATE_ROOT": str(td / "integrate"),
+        "DOLIOS_INTEGRATE2_ROOT": str(td / "integrate2"),
+        "DOLIOS_EVQ_ROOT": str(td / "evq"),
+        "DOLIOS_GROK_BIN": str(td / "bin" / "grok"),
+        "DOLIOS_DCG_DISABLE": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "GIT_TERMINAL_PROMPT": "0",
     })
-    env.pop("PFY_OPS_ROOT", None)
-    env.pop("PFY_CLOUD_MAX_USD", None)
-    env.pop("PFY_I3_RECHECK", None)
-    env.pop("PFY_I3_RECHECK_FORCE", None)
-    env.pop("PFY_MAIN_GREEN", None)
+    env.pop("DOLIOS_OPS_ROOT", None)
+    env.pop("DOLIOS_CLOUD_MAX_USD", None)
+    env.pop("DOLIOS_I3_RECHECK", None)
+    env.pop("DOLIOS_I3_RECHECK_FORCE", None)
+    env.pop("DOLIOS_MAIN_GREEN", None)
     # The live tick inspects docker and may start the two allowlisted
     # containers. Tests opt in with a fake docker. A caller passes
     # "__unset__" to prove the code default.
-    env["PFY_CAGE_CHECK"] = "0"
-    env["PFY_CAGE_AUTO_RECOVER"] = "0"
-    env["PFY_MODEL_NO_PAID"] = "1"
-    env["PFY_MODEL_CHOICE_PATH"] = str(td / "model-choice.json")
-    env["PFY_COMPARE_STATE_PATH"] = str(td / "model-compare.json")
+    env["DOLIOS_CAGE_CHECK"] = "0"
+    env["DOLIOS_CAGE_AUTO_RECOVER"] = "0"
+    env["DOLIOS_MODEL_NO_PAID"] = "1"
+    env["DOLIOS_MODEL_CHOICE_PATH"] = str(td / "model-choice.json")
+    env["DOLIOS_COMPARE_STATE_PATH"] = str(td / "model-compare.json")
     env["XDG_CONFIG_HOME"] = str(td / "xdg-config")
     env["XDG_STATE_HOME"] = str(td / "xdg-state")
     for key in (
-        "PFY_MODEL_CATALOG_FIT",
-        "PFY_MODEL_EVAL_SUITE",
-        "PFY_MODEL_MATRIX",
-        "PFY_MODEL_DECISION_ROUTE",
-        "PFY_MODEL_BUILD_LANE",
-        "PFY_CATFIT_MODEL",
-        "PFY_JEV_MODEL",
+        "DOLIOS_MODEL_CATALOG_FIT",
+        "DOLIOS_MODEL_EVAL_SUITE",
+        "DOLIOS_MODEL_MATRIX",
+        "DOLIOS_MODEL_DECISION_ROUTE",
+        "DOLIOS_MODEL_BUILD_LANE",
+        "DOLIOS_CATFIT_MODEL",
+        "DOLIOS_JEV_MODEL",
     ):
         env.pop(key, None)
     for key in (
-        "PFY_CATFIT_MOCK",
-        "PFY_CATFIT_MODEL",
-        "PFY_CATFIT_FALLBACK_MODEL",
-        "PFY_CATFIT_HOST",
-        "PFY_CATFIT_TIMEOUT",
-        "PFY_CATFIT_PER_TICK",
+        "DOLIOS_CATFIT_MOCK",
+        "DOLIOS_CATFIT_MODEL",
+        "DOLIOS_CATFIT_FALLBACK_MODEL",
+        "DOLIOS_CATFIT_HOST",
+        "DOLIOS_CATFIT_TIMEOUT",
+        "DOLIOS_CATFIT_PER_TICK",
     ):
         env.pop(key, None)
     if ops is not None:
-        env["PFY_OPS_ROOT"] = str(ops)
+        env["DOLIOS_OPS_ROOT"] = str(ops)
     if extra:
         for key, value in extra.items():
             if value is None or value == "__unset__":
@@ -264,9 +264,9 @@ class CatalogLoopTickTest(unittest.TestCase):
             stub = td / "bin" / "systemd-run"
             write_stub(stub, log, 0)
             env = os.environ.copy()
-            env["PFY_LOOP_STATE"] = str(state)
-            env["PFY_LOOP_NO_PUSH"] = "1"
-            env["PFY_SYSTEMD_RUN"] = str(stub)
+            env["DOLIOS_LOOP_STATE"] = str(state)
+            env["DOLIOS_LOOP_NO_PUSH"] = "1"
+            env["DOLIOS_SYSTEMD_RUN"] = str(stub)
             proc = subprocess.run(
                 ["bash", str(LOOP)],
                 cwd=td,
@@ -326,16 +326,16 @@ class CatalogLoopTickTest(unittest.TestCase):
             # aa-sec: security scanner or guard, raised to I2 and launched under sandlock.
             self.assertEqual(launched, {"aa-iopen", "aa-raise", "aa-sec", "zz-open"})
             text = log.read_text(encoding="utf-8")
-            self.assertIn("--unit=pfy-lane-integrate-aa-iopen", text)
-            self.assertIn("--unit=pfy-lane-eval-aa-raise", text)
-            self.assertIn("--unit=pfy-lane-eval-zz-open", text)
+            self.assertIn("--unit=dolios-lane-integrate-aa-iopen", text)
+            self.assertIn("--unit=dolios-lane-eval-aa-raise", text)
+            self.assertIn("--unit=dolios-lane-eval-zz-open", text)
             self.assertIn("--property=Nice=10", text)
-            self.assertNotIn("PFY_CLOUD_MAX_USD", text)
-            self.assertEqual(text.count("--unit=pfy-lane-eval-zz-open"), 1)
-            sec_line = [line for line in text.splitlines() if "pfy-lane-eval-aa-sec" in line]
+            self.assertNotIn("DOLIOS_CLOUD_MAX_USD", text)
+            self.assertEqual(text.count("--unit=dolios-lane-eval-zz-open"), 1)
+            sec_line = [line for line in text.splitlines() if "dolios-lane-eval-aa-sec" in line]
             self.assertEqual(len(sec_line), 1, text)
-            self.assertIn("PFY_LANE_SANDBOX=sandlock", sec_line[0])
-            self.assertNotIn("PFY_LANE_SANDBOX", " ".join(line for line in text.splitlines() if "aa-sec" not in line))
+            self.assertIn("DOLIOS_LANE_SANDBOX=sandlock", sec_line[0])
+            self.assertNotIn("DOLIOS_LANE_SANDBOX", " ".join(line for line in text.splitlines() if "aa-sec" not in line))
             sec = json.loads((wt / "data" / "stages" / "aa-sec.json").read_text(encoding="utf-8"))
             self.assertEqual(sec["tier_ceiling"], "I2")
             self.assertEqual(sec["ceiling_history"][-1]["to"], "I2")
@@ -353,7 +353,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertEqual(stayed["integration_stage"], "I3")
             high = json.loads((wt / "data" / "stages" / "aa-stay.json").read_text(encoding="utf-8"))
             self.assertEqual(high["tier_ceiling"], "I4")
-            # Operator queue: never in the public tree. Unset PFY_OPS_ROOT puts
+            # Operator queue: never in the public tree. Unset DOLIOS_OPS_ROOT puts
             # it under the worktree's gitignored tmp/ops/.
             self.assertFalse((wt / "eval" / "catalog-queue" / "needs-mark.tsv").exists())
             needs = (wt / "tmp" / "ops" / "eval" / "catalog-queue" / "needs-mark.tsv").read_bytes()
@@ -381,7 +381,7 @@ class CatalogLoopTickTest(unittest.TestCase):
 
     def test_needs_mark_goes_to_the_ops_checkout_not_public(self):
         """Fail: needs-mark.tsv shows up in the public worktree or its commit list.
-        Recovery: write it under PFY_OPS_ROOT and drop it from path_allowed."""
+        Recovery: write it under DOLIOS_OPS_ROOT and drop it from path_allowed."""
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             clone = build_repo(td, {"aa-gpu": card("aa-gpu", uses="needs a gpu"), "zz-open": card("zz-open")})
@@ -547,7 +547,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertNotIn("zz-open", status["launched"])
             self.assertIn("zz-open", status["skipped_taken"])
             text = log.read_text(encoding="utf-8") if log.exists() else ""
-            self.assertNotIn("pfy-lane-eval-zz-open", text)
+            self.assertNotIn("dolios-lane-eval-zz-open", text)
 
     def test_stale_watchlist_queues_one_recheck_per_day(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -579,7 +579,7 @@ class CatalogLoopTickTest(unittest.TestCase):
 
     def test_tick_triages_i0_offline_safe_and_a_down_model_does_not_fail(self):
         """Fail: the tick calls Ollama, triages after the queue, or a broken
-        local model aborts the tick. Recover: PFY_CATFIT_MOCK writes fit files
+        local model aborts the tick. Recover: DOLIOS_CATFIT_MOCK writes fit files
         before the queue (a confident skip drops the slug) and a refused
         Ollama logs one line and still exits 0."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -620,9 +620,9 @@ class CatalogLoopTickTest(unittest.TestCase):
                 },
             }), encoding="utf-8")
             safe = {
-                "PFY_CATFIT_MOCK": str(mock),
-                "PFY_CATFIT_HOST": "http://127.0.0.1:9",
-                "PFY_CATFIT_TIMEOUT": "1",
+                "DOLIOS_CATFIT_MOCK": str(mock),
+                "DOLIOS_CATFIT_HOST": "http://127.0.0.1:9",
+                "DOLIOS_CATFIT_TIMEOUT": "1",
             }
             proc, state, wt, _log = run_tick(td, clone, extra=safe)
             blob = proc.stdout + "\n" + proc.stderr
@@ -647,8 +647,8 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertNotIn("bb-drop", status["launched"])
 
             down = {
-                "PFY_CATFIT_HOST": "http://127.0.0.1:9",
-                "PFY_CATFIT_TIMEOUT": "1",
+                "DOLIOS_CATFIT_HOST": "http://127.0.0.1:9",
+                "DOLIOS_CATFIT_TIMEOUT": "1",
             }
             again, state2, wt2, _log2 = run_tick(td, clone, extra=down)
             blob2 = again.stdout + "\n" + again.stderr
@@ -667,7 +667,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             td = Path(tmp)
             clone = build_repo(td, {"zz-open": card("zz-open")})
             proc, state, _wt, log = run_tick(
-                td, clone, extra={"PFY_CLOUD_MAX_USD": "0.01"},
+                td, clone, extra={"DOLIOS_CLOUD_MAX_USD": "0.01"},
             )
             blob = proc.stdout + "\n" + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-4000:])
@@ -675,22 +675,22 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertEqual(status["status"], "ok", blob[-2000:])
             self.assertIn("zz-open", status["launched"])
             text = log.read_text(encoding="utf-8")
-            self.assertIn("--setenv=PFY_CLOUD_MAX_USD=0.01", text)
+            self.assertIn("--setenv=DOLIOS_CLOUD_MAX_USD=0.01", text)
 
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             clone = build_repo(td, {"zz-open": card("zz-open")})
             proc, _state, _wt, log = run_tick(
-                td, clone, extra={"PFY_CLOUD_MAX_USD": ""},
+                td, clone, extra={"DOLIOS_CLOUD_MAX_USD": ""},
             )
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-            self.assertNotIn("PFY_CLOUD_MAX_USD", log.read_text(encoding="utf-8"))
+            self.assertNotIn("DOLIOS_CLOUD_MAX_USD", log.read_text(encoding="utf-8"))
 
 
     def test_launch_from_home_uses_worktree_working_directory(self):
         """A tick started with cwd=$HOME must still systemd-run lanes in $WT.
 
-        Failure: catalog-loop.service uses WorkingDirectory=%h, systemd-run
+        Failure: dolios-catalog-loop.service uses WorkingDirectory=%h, systemd-run
         inherits that, and quarantine_clone refuses the default root under
         $HOME/.cache. Recovery: every systemd-run lane start passes
         --working-directory=$WT.
@@ -711,31 +711,31 @@ class CatalogLoopTickTest(unittest.TestCase):
             env = os.environ.copy()
             env.update({
                 "HOME": str(fake_home),
-                "PFY_LOOP_STATE": str(state),
-                "PFY_LOOP_REPO": str(clone),
-                "PFY_LOOP_WT": str(wt),
-                "PFY_LOOP_NO_PUSH": "1",
-                "PFY_SYSTEMD_RUN": str(stub),
-                "PFY_INTEGRATE_ROOT": str(td / "integrate"),
-                "PFY_INTEGRATE2_ROOT": str(td / "integrate2"),
-                "PFY_EVQ_ROOT": str(td / "evq"),
-                "PFY_GROK_BIN": str(td / "bin" / "grok"),
-                "PFY_DCG_DISABLE": "1",
+                "DOLIOS_LOOP_STATE": str(state),
+                "DOLIOS_LOOP_REPO": str(clone),
+                "DOLIOS_LOOP_WT": str(wt),
+                "DOLIOS_LOOP_NO_PUSH": "1",
+                "DOLIOS_SYSTEMD_RUN": str(stub),
+                "DOLIOS_INTEGRATE_ROOT": str(td / "integrate"),
+                "DOLIOS_INTEGRATE2_ROOT": str(td / "integrate2"),
+                "DOLIOS_EVQ_ROOT": str(td / "evq"),
+                "DOLIOS_GROK_BIN": str(td / "bin" / "grok"),
+                "DOLIOS_DCG_DISABLE": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
                 "GIT_TERMINAL_PROMPT": "0",
-                "PFY_MODEL_NO_PAID": "1",
-                "PFY_MODEL_CHOICE_PATH": str(td / "model-choice.json"),
-                "PFY_COMPARE_STATE_PATH": str(td / "model-compare.json"),
+                "DOLIOS_MODEL_NO_PAID": "1",
+                "DOLIOS_MODEL_CHOICE_PATH": str(td / "model-choice.json"),
+                "DOLIOS_COMPARE_STATE_PATH": str(td / "model-compare.json"),
                 "XDG_CONFIG_HOME": str(td / "xdg-config"),
                 "XDG_STATE_HOME": str(td / "xdg-state"),
             })
-            env.pop("PFY_OPS_ROOT", None)
-            env.pop("PFY_CLOUD_MAX_USD", None)
+            env.pop("DOLIOS_OPS_ROOT", None)
+            env.pop("DOLIOS_CLOUD_MAX_USD", None)
             for key in (
-                "PFY_MODEL_CATALOG_FIT", "PFY_MODEL_EVAL_SUITE", "PFY_MODEL_MATRIX",
-                "PFY_MODEL_DECISION_ROUTE", "PFY_MODEL_BUILD_LANE", "PFY_CATFIT_MODEL",
-                "PFY_JEV_MODEL", "PFY_CATFIT_MOCK", "PFY_CATFIT_FALLBACK_MODEL",
-                "PFY_CATFIT_HOST", "PFY_CATFIT_TIMEOUT", "PFY_CATFIT_PER_TICK",
+                "DOLIOS_MODEL_CATALOG_FIT", "DOLIOS_MODEL_EVAL_SUITE", "DOLIOS_MODEL_MATRIX",
+                "DOLIOS_MODEL_DECISION_ROUTE", "DOLIOS_MODEL_BUILD_LANE", "DOLIOS_CATFIT_MODEL",
+                "DOLIOS_JEV_MODEL", "DOLIOS_CATFIT_MOCK", "DOLIOS_CATFIT_FALLBACK_MODEL",
+                "DOLIOS_CATFIT_HOST", "DOLIOS_CATFIT_TIMEOUT", "DOLIOS_CATFIT_PER_TICK",
             ):
                 env.pop(key, None)
             proc = subprocess.run(
@@ -756,7 +756,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertNotIn("--working-directory=%s" % fake_home, text)
 
     def test_launch_passes_ops_root_when_set(self):
-        """The parent has PFY_OPS_ROOT; child units only get explicit --setenv."""
+        """The parent has DOLIOS_OPS_ROOT; child units only get explicit --setenv."""
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             ops = td / "ops"
@@ -766,13 +766,13 @@ class CatalogLoopTickTest(unittest.TestCase):
             blob = proc.stdout + "\n" + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-4000:])
             self.assertIn("zz-open", json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))["launched"])
-            self.assertIn("--setenv=PFY_OPS_ROOT=%s" % ops, log.read_text(encoding="utf-8"))
+            self.assertIn("--setenv=DOLIOS_OPS_ROOT=%s" % ops, log.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             clone = build_repo(td, {"zz-open": card("zz-open")})
             proc, _state, _wt, log = run_tick(td, clone)
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-            self.assertNotIn("PFY_OPS_ROOT", log.read_text(encoding="utf-8"))
+            self.assertNotIn("DOLIOS_OPS_ROOT", log.read_text(encoding="utf-8"))
 
     def test_live_eval_pid_skips_integrate_and_a_dead_pid_launches(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -798,7 +798,7 @@ class CatalogLoopTickTest(unittest.TestCase):
                     reasons,
                 )
                 text = log.read_text(encoding="utf-8") if log.is_file() else ""
-                self.assertNotIn("pfy-lane-integrate-aa-iopen", text)
+                self.assertNotIn("dolios-lane-integrate-aa-iopen", text)
             finally:
                 sleeper.kill()
                 sleeper.wait()
@@ -817,7 +817,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertIn("aa-iopen", status.get("launched") or [], blob[-2000:])
             text = log.read_text(encoding="utf-8") if log.is_file() else ""
-            self.assertIn("pfy-lane-integrate-aa-iopen", text)
+            self.assertIn("dolios-lane-integrate-aa-iopen", text)
 
 
 class PidAliveTest(unittest.TestCase):

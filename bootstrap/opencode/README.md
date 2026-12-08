@@ -7,8 +7,8 @@
 ## Command path (T-0102)
 
 ```bash
-./pfy harness use opencode
-./pfy start opencode
+./dolios harness use opencode
+./dolios start opencode
 ```
 
 That:
@@ -19,13 +19,13 @@ That:
 4. Exports `OPENCODE_SKILLS` → `bootstrap/grok-cli/skills`.
 5. When the local runtime is ready, points the model provider at `LOCAL_OPENAI_BASE_URL` (`OPENAI_BASE_URL` defaults to that).
 
-Missing binary: honest STUB + https://github.com/themark-net/pfy-deanery/issues/55, exit 2. No fake ready.
+Missing binary: honest STUB + https://github.com/themark-net/dolios/issues/55, exit 2. No fake ready.
 
 ## Suggested host layout
 
 ```bash
 export OPENCODE_SKILLS="$PWD/bootstrap/grok-cli/skills"
-# model provider is set by ./pfy start opencode from the live detector
+# model provider is set by ./dolios start opencode from the live detector
 ```
 
 | Use | Endpoint |

@@ -2,19 +2,19 @@
 # Read one status from a server the operator already started.
 # Usage: eval/integrate/strata/run-on-main.sh RECEIPT.json
 #
-# PFY_STRATA_BASE if set, otherwise http://127.0.0.1:18158.
+# DOLIOS_STRATA_BASE if set, otherwise http://127.0.0.1:18158.
 # The request is GET /v1/status on a loopback host only. It does not start
 # the server and it does not fetch model files.
 # scripts/model_lock.sh wraps a generate call. This receipt uses status only.
 # A timeout is not a pass. Missing listener, error, or timeout writes no receipt.
 #
-# Lane marker: $PFY_TMP/integrate2/strata.dispatched
+# Lane marker: $DOLIOS_TMP/integrate2/strata.dispatched
 # An existing marker is a second start and exits 2, unless its pid line is an
 # ancestor of this process (the admitted lane). This script does not create
 # or remove the marker.
 #
 # The main push is a fast-forward under one flock:
-# $PFY_TMP/integrate2/push.lock
+# $DOLIOS_TMP/integrate2/push.lock
 # This script does not take that flock. No third global lock.
 #
 # Writes receipt.json only when HEAD is an ancestor of origin/main
@@ -22,9 +22,9 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
-MARKER=${PFY_STRATA_LANE_MARKER:-$PFY_TMP/integrate2/strata.dispatched}
+MARKER=${DOLIOS_STRATA_LANE_MARKER:-$DOLIOS_TMP/integrate2/strata.dispatched}
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/strata/run-on-main.sh RECEIPT.json" >&2
@@ -88,7 +88,7 @@ if ! printf '%s\n' "$sha" | grep -E -q '^[0-9a-f]{40}$'; then
   exit 1
 fi
 
-base=${PFY_STRATA_BASE:-http://127.0.0.1:18158}
+base=${DOLIOS_STRATA_BASE:-http://127.0.0.1:18158}
 base=${base%/}
 case $base in
   *[@[:space:]]*)
@@ -101,7 +101,7 @@ case $base in
   *) status_url=$base/v1/status ;;
 esac
 
-secs=${PFY_STRATA_TIMEOUT:-5}
+secs=${DOLIOS_STRATA_TIMEOUT:-5}
 case $secs in
   [1-9]|[12][0-9]|30) ;;
   *) secs=5 ;;
@@ -110,8 +110,8 @@ esac
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 set +e
 probe=$(
-  PFY_STRATA_STATUS_URL=$status_url \
-  PFY_STRATA_TIMEOUT=$secs \
+  DOLIOS_STRATA_STATUS_URL=$status_url \
+  DOLIOS_STRATA_TIMEOUT=$secs \
     timeout "$((secs + 1))s" python3 - <<'PY'
 import json
 import os
@@ -120,7 +120,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-url = os.environ.get("PFY_STRATA_STATUS_URL", "")
+url = os.environ.get("DOLIOS_STRATA_STATUS_URL", "")
 parsed = urllib.parse.urlparse(url)
 host = (parsed.hostname or "").lower().rstrip(".")
 if (
@@ -130,9 +130,9 @@ if (
     or host not in ("127.0.0.1", "localhost", "::1")
 ):
     sys.exit(1)
-key = os.environ.get("PFY_STRATA_API_KEY") or os.environ.get("STRATA_API_KEY") or ""
+key = os.environ.get("DOLIOS_STRATA_API_KEY") or os.environ.get("STRATA_API_KEY") or ""
 try:
-    sock_timeout = float(os.environ.get("PFY_STRATA_TIMEOUT", "5"))
+    sock_timeout = float(os.environ.get("DOLIOS_STRATA_TIMEOUT", "5"))
 except ValueError:
     sock_timeout = 5.0
 if sock_timeout < 1:
@@ -212,7 +212,7 @@ if [ -z "$tool_version" ]; then
   printf '%s\n' "status request failed; no receipt" >&2
   exit 1
 fi
-secret=${PFY_STRATA_API_KEY:-${STRATA_API_KEY:-}}
+secret=${DOLIOS_STRATA_API_KEY:-${STRATA_API_KEY:-}}
 if [ -n "$secret" ] && [ "${#secret}" -ge 8 ]; then
   case $probe in
     *"$secret"*)

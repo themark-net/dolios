@@ -17,7 +17,7 @@ from contextlib import redirect_stderr
 from pathlib import Path
 from unittest import mock
 
-from scripts import pfy_jev_230 as jev
+from scripts import dolios_jev_230 as jev
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,18 +46,18 @@ class TypeSafeCostGateTest(unittest.TestCase):
                 "TYPESAFE_API_KEY",
                 "TYPESAFE_KEY",
                 "JEV_API_KEY",
-                "PFY_JEV_TYPESAFE_URL",
-                "PFY_JEV_OFFLINE",
-                "PFY_JEV_MODEL",
-                "PFY_MODEL_NO_PAID",
-                "PFY_ROOT",
+                "DOLIOS_JEV_TYPESAFE_URL",
+                "DOLIOS_JEV_OFFLINE",
+                "DOLIOS_JEV_MODEL",
+                "DOLIOS_MODEL_NO_PAID",
+                "DOLIOS_ROOT",
             )
         }
-        os.environ.pop("PFY_JEV_TYPESAFE_URL", None)
-        os.environ.pop("PFY_JEV_OFFLINE", None)
-        os.environ.pop("PFY_JEV_MODEL", None)
-        os.environ.pop("PFY_MODEL_NO_PAID", None)
-        os.environ.pop("PFY_ROOT", None)
+        os.environ.pop("DOLIOS_JEV_TYPESAFE_URL", None)
+        os.environ.pop("DOLIOS_JEV_OFFLINE", None)
+        os.environ.pop("DOLIOS_JEV_MODEL", None)
+        os.environ.pop("DOLIOS_MODEL_NO_PAID", None)
+        os.environ.pop("DOLIOS_ROOT", None)
         os.environ["TYPESAFE_API_KEY"] = "test-not-a-real-key"
         os.environ.pop("TYPESAFE_KEY", None)
         os.environ.pop("JEV_API_KEY", None)
@@ -128,12 +128,12 @@ class TypeSafeCostGateTest(unittest.TestCase):
         self.assertNotIn("test-not-a-real-key", blob)
 
         self.calls.clear()
-        os.environ["PFY_JEV_MODEL"] = "grok-4.7"
+        os.environ["DOLIOS_JEV_MODEL"] = "grok-4.7"
         rec, err = self._eval(ROOT=ROOT, yes=True, max_usd=50, isatty=False)
         self.assertEqual(self.calls, [], err)
         self.assertIn("no TypeSafe price", (rec.get("error") or "") + err)
         self.assertIn("No model was called", rec.get("error") or "")
-        os.environ.pop("PFY_JEV_MODEL", None)
+        os.environ.pop("DOLIOS_JEV_MODEL", None)
 
         priced = self._price_root()
         self.calls.clear()
@@ -161,11 +161,11 @@ class TypeSafeCostGateTest(unittest.TestCase):
         self.assertIn("declined", (rec.get("error") or "") + err)
 
         self.calls.clear()
-        os.environ["PFY_MODEL_NO_PAID"] = "1"
+        os.environ["DOLIOS_MODEL_NO_PAID"] = "1"
         rec, err = self._eval(ROOT=priced, yes=True, max_usd=50, isatty=False)
         self.assertEqual(self.calls, [], err)
         self.assertIn("paid cloud call blocked", (rec.get("error") or "") + err)
-        os.environ.pop("PFY_MODEL_NO_PAID", None)
+        os.environ.pop("DOLIOS_MODEL_NO_PAID", None)
 
         stale = self._price_root(fetched="2020-01-01")
         self.calls.clear()
@@ -180,8 +180,8 @@ class TypeSafeCostGateTest(unittest.TestCase):
         self.assertEqual((rec.get("answers") or {}).get("q", {}).get("choice"), "a")
 
     def test_local_laya_url_posts_without_a_price_or_a_yes(self) -> None:
-        os.environ["PFY_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
-        os.environ["PFY_MODEL_NO_PAID"] = "1"
+        os.environ["DOLIOS_JEV_TYPESAFE_URL"] = "http://127.0.0.1:8765/v1/systemone"
+        os.environ["DOLIOS_MODEL_NO_PAID"] = "1"
         rec, err = self._eval()
         self.assertEqual(self.calls, ["http://127.0.0.1:8765/v1/systemone"])
         self.assertNotIn("cost estimate:", err)

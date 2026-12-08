@@ -19,7 +19,7 @@ from pathlib import Path
 
 WT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-BASE = (Path.home() / ".cache/pfy/tools/axon")
+BASE = (Path.home() / ".cache/dolios/tools/axon")
 CHIASMUS = WT / "eval" / "ev1107" / "chiasmus" / "results.json"
 TSA = WT / "eval" / "evq1107" / "tree-sitter-analyzer" / "results.json"
 CLONE = BASE / "probe" / "repo"
@@ -60,9 +60,9 @@ def tool_env() -> dict[str, str]:
         "COLUMNS": "400",
         "PYTHONDONTWRITEBYTECODE": "1",
         "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "pfy-probe",
+        "GIT_AUTHOR_NAME": "dolios-probe",
         "GIT_AUTHOR_EMAIL": "probe@localhost",
-        "GIT_COMMITTER_NAME": "pfy-probe",
+        "GIT_COMMITTER_NAME": "dolios-probe",
         "GIT_COMMITTER_EMAIL": "probe@localhost",
     }
     stub_log = os.environ.get("STUB_LOG", "")

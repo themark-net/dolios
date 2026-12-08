@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Copy host Grok sessions for this catalog repo into the cage session store
-# under the cage cwd key (/workspace/pfy-mentat), rewriting summary paths.
+# under the cage cwd key (/workspace/dolios), rewriting summary paths.
 #
 # Why: Grok keys sessions by absolute cwd. Host uses
 #   /home/.../local-llm-dev-tools  →  %2Fhome%2F...
 # Cage uses
-#   /workspace/pfy-mentat          →  %2Fworkspace%2Fpfy-mentat
+#   /workspace/dolios          →  %2Fworkspace%2Fdolios
 # Without this mapping, host "old" sessions never show in the cage.
 set -euo pipefail
 
@@ -13,7 +13,7 @@ set -euo pipefail
 : "${HOST_CWD:?set HOST_CWD to the host catalog checkout}"
 
 AGENTCAGE_DIR="${AGENTCAGE_DIR:-$HOME/.agentcage}"
-CAGE_CWD="${CAGE_CWD:-/workspace/pfy-mentat}"
+CAGE_CWD="${CAGE_CWD:-/workspace/dolios}"
 GROK_HOME_HOST="${GROK_HOME_HOST:-$HOME/.grok}"
 STATE_SESSIONS="${AGENTCAGE_DIR}/grok-state/sessions"
 

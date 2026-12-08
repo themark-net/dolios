@@ -4,7 +4,7 @@
 #   scripts/otel_span.sh NAME [k=v ...] -- CMD ARGS...
 #
 # Exit status, stdout, and stderr of CMD are unchanged. The span is emitted
-# in the background. PFY_OTEL=0, a closed Phoenix port, a missing SDK, and a
+# in the background. DOLIOS_OTEL=0, a closed Phoenix port, a missing SDK, and a
 # non-loopback endpoint are no-ops (non-loopback prints one stderr warning).
 # Do not set shell flags at source time: lane scripts source this under set -u.
 
@@ -22,7 +22,7 @@ if [ "${OTEL_STACK_READY:-}" != "1" ]; then
 fi
 
 otel_off() {
-  case "${PFY_OTEL:-}" in
+  case "${DOLIOS_OTEL:-}" in
     0 | false | no | off) return 0 ;;
   esac
   return 1
@@ -46,7 +46,7 @@ EOF
 }
 
 otel_parse_endpoint() {
-  local url="${PFY_OTEL_ENDPOINT:-http://127.0.0.1:6006/v1/traces}"
+  local url="${DOLIOS_OTEL_ENDPOINT:-http://127.0.0.1:6006/v1/traces}"
   local rest="${url#*://}"
   local hostport host port
   case "$rest" in
@@ -80,7 +80,7 @@ otel_port_open() {
 otel_sdk_present() {
   local py cache
   py=$(python3 -c 'import sys; print("%d%d" % (sys.version_info[0], sys.version_info[1]))' 2>/dev/null) || return 1
-  cache="${PFY_TOOL_CACHE:-$HOME/.cache/pfy}"
+  cache="${DOLIOS_TOOL_CACHE:-$HOME/.cache/dolios}"
   [ -d "$cache/tools/otel/site-py${py}/opentelemetry" ]
 }
 
@@ -133,7 +133,7 @@ otel_live() {
 }
 
 otel_py() {
-  PYTHONPATH="${OTEL_ROOT}${PYTHONPATH:+:$PYTHONPATH}" python3 -m pfylib.otel "$@"
+  PYTHONPATH="${OTEL_ROOT}${PYTHONPATH:+:$PYTHONPATH}" python3 -m dolioslib.otel "$@"
 }
 
 otel_emit_bg() {
@@ -245,17 +245,17 @@ otel_lane_trap() {
 otel_tick_begin() {
   local id
   id="tick-$(date -u +%Y%m%dT%H%M%SZ)"
-  export DEANERY_JOB_ID="$id"
-  export DEANERY_LANE_ID=catalog-loop
-  export DEANERY_ROUTE=local
-  export DEANERY_TASK_CLASS=catalog-loop
+  export DOLIOS_JOB_ID="$id"
+  export DOLIOS_LANE_ID=catalog-loop
+  export DOLIOS_ROUTE=local
+  export DOLIOS_TASK_CLASS=catalog-loop
   otel_span_begin "catalog-loop" \
-    deanery.lane_id=catalog-loop \
-    deanery.job_id="$id" \
-    deanery.route=local \
-    deanery.task_class=catalog-loop \
-    deanery.parent_lane= \
-    deanery.iteration=0
+    dolios.lane_id=catalog-loop \
+    dolios.job_id="$id" \
+    dolios.route=local \
+    dolios.task_class=catalog-loop \
+    dolios.parent_lane= \
+    dolios.iteration=0
 }
 
 otel_tick_finish() {
@@ -278,19 +278,19 @@ otel_launch_setenv() {
   [ -n "$tp" ] || return 0
   now=$(date +%s%N 2>/dev/null || echo 0)
   otel_emit_bg "lane.launch" "$tp" "$parent" "$now" "$now" ok CHAIN \
-    "deanery.lane_id=${kind}-${slug}" \
-    "deanery.job_id=${DEANERY_JOB_ID:-}" \
-    deanery.parent_lane=catalog-loop \
-    "deanery.task_class=${kind}" \
-    "deanery.route=${route}" \
-    deanery.iteration=0
+    "dolios.lane_id=${kind}-${slug}" \
+    "dolios.job_id=${DOLIOS_JOB_ID:-}" \
+    dolios.parent_lane=catalog-loop \
+    "dolios.task_class=${kind}" \
+    "dolios.route=${route}" \
+    dolios.iteration=0
   OTEL_LAUNCH_ENV=(
     --setenv=TRACEPARENT="$tp"
-    --setenv=DEANERY_JOB_ID="${DEANERY_JOB_ID:-}"
-    --setenv=DEANERY_PARENT_LANE=catalog-loop
-    --setenv=DEANERY_LANE_ID="${kind}-${slug}"
-    --setenv=DEANERY_ROUTE="$route"
-    --setenv=DEANERY_TASK_CLASS="$kind"
+    --setenv=DOLIOS_JOB_ID="${DOLIOS_JOB_ID:-}"
+    --setenv=DOLIOS_PARENT_LANE=catalog-loop
+    --setenv=DOLIOS_LANE_ID="${kind}-${slug}"
+    --setenv=DOLIOS_ROUTE="$route"
+    --setenv=DOLIOS_TASK_CLASS="$kind"
   )
   return 0
 }

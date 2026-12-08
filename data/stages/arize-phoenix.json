@@ -1,11 +1,11 @@
 {
   "name": "Arize Phoenix",
   "integration_stage": "I3",
-  "uses": "Keep lane spans in one loopback process and show them in its UI. Deanery adds only a thin lane-graph view on this store.",
+  "uses": "Keep lane spans in one loopback process and show them in its UI. Dolios adds only a thin lane-graph view on this store.",
   "features": [
     "UI, OTLP/HTTP, and GraphQL on one loopback port",
     "OTLP gRPC on the same loopback host",
-    "SQLite file under the pfy state directory",
+    "SQLite file under Dolios state directory",
     "pinned package install and a user unit"
   ],
   "potential": "high",

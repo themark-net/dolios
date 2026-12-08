@@ -1,19 +1,19 @@
 Cited excerpts for the recheck ticket. Source commit 83d204bede34634cb719e4600127e43c52052b52, the parent of the fix. Line numbers that jump mean unchanged lines were left out. Do not treat a missing line number as a missing file.
 
-## scripts/pfy_build_cloud.py lines 1-12
+## scripts/dolios_build_cloud.py lines 1-12
 
 ```
 1|#!/usr/bin/env python3
-2|"""pfy build "<task>": daily cloud Grok build.
+2|"""dolios build "<task>": daily cloud Grok build.
 3|
 4|The checkout this process was started from is never switched, reset, stashed,
 5|or committed. Work happens in a detached git worktree at a short 0700
-6|path outside /tmp and /run. The default is /var/tmp/pfyb-<stamp>-<pid>.
+6|path outside /tmp and /run. The default is /var/tmp/doliosb-<stamp>-<pid>.
 7|Nothing is pushed and no PR is opened. This runner does not read auth.json
 8|and does not start a local model.
 ```
 
-## scripts/pfy_build_cloud.py prepare_worktree lines 2136-2170
+## scripts/dolios_build_cloud.py prepare_worktree lines 2136-2170
 
 ```
 2136|    def prepare_worktree(self) -> str | None:
@@ -31,7 +31,7 @@ Cited excerpts for the recheck ticket. Source commit 83d204bede34634cb719e460012
 2170|        return None
 ```
 
-## scripts/pfy_build_cloud.py recheck_sha lines 1708-1772
+## scripts/dolios_build_cloud.py recheck_sha lines 1708-1772
 
 ```
 1708|    def recheck_sha(self, sha: str) -> tuple[str | None, str]:
@@ -77,7 +77,7 @@ The history check runs `git rev-parse --is-shallow-repository`. If stdout is `tr
 
 `_shallow(repo)` is the same rev-parse check. `test_real_tree_matches_receipts_and_trailers` skips only when the repo is shallow AND a referenced commit is missing (`git cat-file -e <sha>^{commit}`). A full clone still runs the checker.
 
-## docs/ops/pfy-build-daily.md
+## docs/ops/dolios-build-daily.md
 
 The ticket names this file as a doc to update. The cited table row for review records `impact.source` as `codebase-memory-mcp`, `tree-sitter-analyzer`, or `git-grep`. It does not describe `recheck_sha`.
 

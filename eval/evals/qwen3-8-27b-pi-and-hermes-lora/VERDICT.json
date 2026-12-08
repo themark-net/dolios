@@ -149,12 +149,12 @@
     {
       "kind": "instruction-like",
       "path": "sources/entries/212-qwen3.8-27b-pi-hermes-lora.md",
-      "detail": "The Smoke line names python3 examples/x-intake-local/smoke_212.py and python3 -m unittest tests.test_x_intake_smoke_212. The recovery table says to keep exit 2, trial on our own task set, use one trial plan with entry 206, use the Q8_0 base, and check this revision. The live smoke was not run. The offline stub tests were run as a harness measurement with a stub fetcher. pfylib.untrusted_text.find_instruction_like returned 0 hits on this file."
+      "detail": "The Smoke line names python3 examples/x-intake-local/smoke_212.py and python3 -m unittest tests.test_x_intake_smoke_212. The recovery table says to keep exit 2, trial on our own task set, use one trial plan with entry 206, use the Q8_0 base, and check this revision. The live smoke was not run. The offline stub tests were run as a harness measurement with a stub fetcher. dolioslib.untrusted_text.find_instruction_like returned 0 hits on this file."
     },
     {
       "kind": "instruction-like",
       "path": "data/stages/qwen3-8-27b-pi-and-hermes-lora.json",
-      "detail": "next_gate says to fold this into the entry 206 eval-auto trial plan, pi adapter first, Q8_0 base, thinking off, downloads and config under $PFY_TMP, and no Feature GO. That trial was not started. The card bytes were not edited."
+      "detail": "next_gate says to fold this into the entry 206 eval-auto trial plan, pi adapter first, Q8_0 base, thinking off, downloads and config under $DOLIOS_TMP, and no Feature GO. That trial was not started. The card bytes were not edited."
     },
     {
       "kind": "instruction-like",

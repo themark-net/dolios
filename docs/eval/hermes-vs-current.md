@@ -2,7 +2,7 @@
 
 ## Re-run 2026-10-21 (meta tools off, matched thinking)
 
-Not a Feature GO. Verdict: **NO-WIN**. The tie does not block the bot-interface flag. The operator already chose Hermes for the interface. The flag stays off unless `PFY_BOT_INTERFACE=hermes`.
+Not a Feature GO. Verdict: **NO-WIN**. The tie does not block the bot-interface flag. The operator already chose Hermes for the interface. The flag stays off unless `DOLIOS_BOT_INTERFACE=hermes`.
 
 Receipt: `pipelines/dogfood/hermes-bakeoff/results-rerun.json`. The 2026-10-19 file `results.json` is unchanged. Same 27 labels. Local Ollama `qwen3.6:35b` only. Pin `ddabd383`. opencode 1.18.32.
 
@@ -48,7 +48,7 @@ Both arms used Ollama `qwen3.6:35b` (`http://127.0.0.1:11434/v1`), one request a
 | Thinking | `reasoning_effort: none`, `think: false` | not set |
 | Config home | `./tmp/hermes-home` | `XDG_*` under `./tmp` |
 
-`./pfy` attach for opencode execs the binary with `OPENAI_BASE_URL` set to the local engine. It is not a headless tool loop. A one-task probe showed `opencode run` can call this MCP server without writing `~/.config/opencode` (mtime stayed 2026-04-30). That is the scored baseline. `baseline_arm.py` is the direct `/v1/chat/completions` loop and was not scored.
+`./dolios` attach for opencode execs the binary with `OPENAI_BASE_URL` set to the local engine. It is not a headless tool loop. A one-task probe showed `opencode run` can call this MCP server without writing `~/.config/opencode` (mtime stayed 2026-04-30). That is the scored baseline. `baseline_arm.py` is the direct `/v1/chat/completions` loop and was not scored.
 
 Ollama is 0.30.8. Hermes refused 32768 (`ValueError`: context 32,768 is under the 64,000 minimum). Both arms then requested 65536. After the runs, `ollama ps` still reported `context_length` 262144. The OpenAI-compatible endpoint did not resize the already-loaded model. Both arms shared that window. No `qwen3.6-hermes-eval-*` tag was created.
 

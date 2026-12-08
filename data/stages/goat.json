@@ -14,11 +14,11 @@
     "Fleet view of what is running and what needs you"
   ],
   "potential": "medium",
-  "next_gate": "Trial a single-host run under $PFY_TMP driving one Grok Build and one OpenCode lane from GOAT versus the current per-lane session checks. No goat service install, no cross-host auto-download, no cloud providers, no computer-use add-on. No Feature GO.",
+  "next_gate": "Trial a single-host run under $DOLIOS_TMP driving one Grok Build and one OpenCode lane from GOAT versus the current per-lane session checks. No goat service install, no cross-host auto-download, no cloud providers, no computer-use add-on. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "goat service install",

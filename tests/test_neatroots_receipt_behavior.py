@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "eval/integrate/neatroots/run-on-main.sh"
 FIXTURE = ROOT / "eval/integrate/neatroots/fixtures/trace.json"
 CARD = ROOT / "data/stages/neatroots.json"
-CACHE = Path.home() / ".cache/pfy/tools/neatroots"
+CACHE = Path.home() / ".cache/dolios/tools/neatroots"
 PINNED_NODE = CACHE / "node/bin/node"
 PINNED_APP = CACHE / "app"
 
@@ -91,7 +91,7 @@ def _env(repo, extra=None):
     env = os.environ.copy()
     for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "NEATROOTS_NODE", "NEATROOTS_APP"):
         env.pop(key, None)
-    env["PFY_NEATROOTS_LANE_MARKER"] = str(repo / "missing-marker")
+    env["DOLIOS_NEATROOTS_LANE_MARKER"] = str(repo / "missing-marker")
     if extra:
         env.update(extra)
     return env
@@ -150,7 +150,7 @@ class TestNeatrootsReceiptBehavior(unittest.TestCase):
                 marker.write_text(body, encoding="utf-8")
                 receipt = td / "receipt.json"
                 receipt.write_text("keep\n", encoding="utf-8")
-                env = _env(td, {"PFY_NEATROOTS_LANE_MARKER": str(marker)})
+                env = _env(td, {"DOLIOS_NEATROOTS_LANE_MARKER": str(marker)})
                 proc = _run(ROOT, receipt, env)
                 self.assertEqual(proc.returncode, 2, proc.stderr)
                 self.assertIn("already dispatched", proc.stderr)
@@ -165,7 +165,7 @@ class TestNeatrootsReceiptBehavior(unittest.TestCase):
             repo = _repo(td)
             stub = _stub(td)
             _git(repo, "commit", "--allow-empty", "-qm", "not on main")
-            env = _env(repo, {**stub, "PFY_NEATROOTS_LANE_MARKER": str(marker)})
+            env = _env(repo, {**stub, "DOLIOS_NEATROOTS_LANE_MARKER": str(marker)})
             proc = _run(repo, receipt, env)
             self.assertEqual(proc.returncode, 1, proc.stderr)
             self.assertNotIn("already dispatched", proc.stderr)

@@ -8,7 +8,7 @@ Otherwise the file is left untouched. One line names the provider and why.
 
 At most one attempt per 7 days. A failed fetch or parse still stamps the
 attempt. Not-due does not fetch and does not rewrite the stamp.
-PFY_CATALOG_OFFLINE=1 exits 0 before any fetch or state write.
+DOLIOS_CATALOG_OFFLINE=1 exits 0 before any fetch or state write.
 Always exits 0 except usage (2).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
-USER_AGENT = "pfy-model-prices/1"
+USER_AGENT = "dolios-model-prices/1"
 TIMEOUT_S = 10
 INTERVAL_DAYS = 7
 MAX_USD = Decimal("1000")
@@ -45,7 +45,7 @@ def state_file(state_dir: Path | None) -> Path:
     root = str(Path(__file__).resolve().parents[1])
     if root not in sys.path:
         sys.path.insert(0, root)
-    from pfylib.model_choice import compare_state_path
+    from dolioslib.model_choice import compare_state_path
     return compare_state_path().with_name(STATE_NAME)
 
 
@@ -345,7 +345,7 @@ def refresh(
 
 
 def main(argv: list[str] | None = None) -> int:
-    if os.environ.get("PFY_CATALOG_OFFLINE") == "1":
+    if os.environ.get("DOLIOS_CATALOG_OFFLINE") == "1":
         return 0
     parser = argparse.ArgumentParser(prog="model_prices_refresh")
     parser.add_argument("--state", default="", help="loop STATE dir for the 7-day stamp")

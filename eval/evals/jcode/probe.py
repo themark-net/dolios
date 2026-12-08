@@ -116,7 +116,7 @@ class Stub(BaseHTTPRequestHandler):
                 if not isinstance(msg, dict):
                     continue
                 roles.append(str(msg.get("role")))
-                if msg.get("role") == "tool" and "PFY-OK" in json.dumps(msg.get("content")):
+                if msg.get("role") == "tool" and "DOLIOS-OK" in json.dumps(msg.get("content")):
                     tool_output_marker = True
         rec["roles"] = roles
         rec["tool_output_marker"] = tool_output_marker
@@ -124,7 +124,7 @@ class Stub(BaseHTTPRequestHandler):
         self.server.hits.append(rec)  # type: ignore[attr-defined]
         name, args = pick_tool(tools if isinstance(tools, list) else [])
         if rec["saw_tool_result"]:
-            message = {"role": "assistant", "content": "PFY-OK-JCODE"}
+            message = {"role": "assistant", "content": "DOLIOS-OK-JCODE"}
             finish = "stop"
         else:
             message = {
@@ -210,17 +210,17 @@ def pick_tool(tools: list) -> tuple[str, str]:
                 continue
             low = key.lower()
             if any(part in low for part in ("command", "cmd", "input", "script")):
-                payload[key] = "printf PFY-OK"
+                payload[key] = "printf DOLIOS-OK"
             elif "path" in low or "file" in low:
                 payload[key] = "README.md"
             else:
-                payload[key] = "PFY-OK"
+                payload[key] = "DOLIOS-OK"
         if chosen is None or any(part in name.lower() for part in ("bash", "shell", "exec")):
             chosen = (name, json.dumps(payload))
             if any(part in name.lower() for part in ("bash", "shell", "exec")):
                 break
     if chosen is None:
-        return "bash", json.dumps({"command": "printf PFY-OK"})
+        return "bash", json.dumps({"command": "printf DOLIOS-OK"})
     return chosen
 
 
@@ -469,7 +469,7 @@ def main() -> int:
             turns.append(
                 {
                     "ok": bool(turned.get("ok")),
-                    "sentinel": "PFY-OK-JCODE" in blob,
+                    "sentinel": "DOLIOS-OK-JCODE" in blob,
                     "error": turned.get("error"),
                     "output_prefix": blob[:120],
                 }

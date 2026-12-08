@@ -48,7 +48,7 @@ NAMED_CARDS = (
     "skill-up.json",
     "harness2.json",
     "harness-score.json",
-    "eval-harness-pfy.json",
+    "eval-harness-dolios.json",
     "neatroots.json",
     "codebase-memory-mcp.json",
     "opencode-mem.json",
@@ -93,7 +93,7 @@ def real_home() -> Path:
 
 
 def cache_base() -> Path:
-    return real_home() / ".cache" / "pfy" / "tools" / "ai-memory"
+    return real_home() / ".cache" / "dolios" / "tools" / "ai-memory"
 
 
 def novel_tokens() -> list[str]:

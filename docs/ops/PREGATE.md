@@ -5,12 +5,12 @@ Run this before any Tester or Reviewer gate request and attach its summary. It c
 ## Rule
 
 1. Run pregate on the exact SHA you will gate (full run, no `--only`).
-2. Attach the summary the run prints (`Summary:`). The default folder is `$PFY_TMP/pregate-runs/<run-id>/pregate-summary.md`. `PREGATE_STATE_ROOT` moves that folder.
+2. Attach the summary the run prints (`Summary:`). The default folder is `$DOLIOS_TMP/pregate-runs/<run-id>/pregate-summary.md`. `PREGATE_STATE_ROOT` moves that folder.
 3. Do not spend Tester/Reviewer turns until overall is PASS, unless you have an explicit waiver for a documented known gap.
 
 ## How to run (nimo)
 
-From any pfy-deanery worktree that has this script:
+From any dolios worktree that has this script:
 
 ```bash
 ./scripts/pregate.sh                 # full run on HEAD in an isolated worktree
@@ -41,16 +41,16 @@ Limits:
 - Exit codes: 0 PASS; 1 FAIL, or no check passed; 2 usage or setup error (unknown check, missing `--only` value, bad ref, unknown `--base`, more than one REF, path too long, whitespace in path, dirty `--in-place`); 130/143 when interrupted by SIGINT/SIGTERM
 - Retention: each run keeps the newest 20 run folders (`PREGATE_KEEP_RUNS`) and deletes older ones. Only folders in `<state>/pregate-runs/` whose name matches the run-id pattern are ever removed. A folder whose trailing pid is still a live `pregate.sh`, or that still has a process under it, is kept. Copy a summary elsewhere if it must outlive that.
 
-The work happens in a detached worktree at `<state>/pg/<shortsha>-<HHMMSS>-<7 digit pid>` with scratch, `PFY_STATE_DIR` and `TMPDIR` under `<state>/pgs/` using the same tag. The pid is zero-padded to 7 digits so the path length stays stable. Both are removed on exit unless `--keep-worktree`. Paths stay short because harness2 sandbox sockets must fit sun_path (108 bytes). Pregate refuses to start (exit 2) if either path is over 60 characters (`>`: a path of exactly 60 is allowed). On this host the default scratch path is 60 characters. On SIGINT/SIGTERM it stops only its own child processes, writes a FAIL summary and cleans up. A run killed with SIGKILL leaves a stale worktree, and the next run prunes it once no live process uses it. The per-check watchdog only signals a process that is still a direct child of its pregate, so it never hits a reused PID or a child reparented after a SIGKILL. The orphan check compares processes under this run's root and scratch only.
+The work happens in a detached worktree at `<state>/pg/<shortsha>-<HHMMSS>-<7 digit pid>` with scratch, `DOLIOS_STATE_DIR` and `TMPDIR` under `<state>/pgs/` using the same tag. The pid is zero-padded to 7 digits so the path length stays stable. Both are removed on exit unless `--keep-worktree`. Paths stay short because harness2 sandbox sockets must fit sun_path (108 bytes). Pregate refuses to start (exit 2) if either path is over 60 characters (`>`: a path of exactly 60 is allowed). On this host the default scratch path is 60 characters. On SIGINT/SIGTERM it stops only its own child processes, writes a FAIL summary and cleans up. A run killed with SIGKILL leaves a stale worktree, and the next run prunes it once no live process uses it. The per-check watchdog only signals a process that is still a direct child of its pregate, so it never hits a reused PID or a child reparented after a SIGKILL. The orphan check compares processes under this run's root and scratch only.
 
 ## Checks
 
 | check | what it covers |
 |---|---|
-| lint | The CI lint surface (this repo has no ruff job): launcher mode 100755, `py_compile` of board/gui, `bash -n scripts/pfy`, `./pfy help`, `check_no_encoded_payloads`, `smoke_contract_lint`, `catalog_check`, and a workflow image pin (`scripts/check_workflow_image_pin.py`): GitHub-hosted `runs-on` must be `ubuntu-24.04` as a string, a list, or a matrix expression that resolves to that pin. Self-hosted label lists pass. Malformed YAML fails the check. A repeated mapping key fails the check, because the default loader would keep the last value and a later `ubuntu-24.04` could hide `ubuntu-latest`. A missing PyYAML fails the check. `eval-structural.yml` must install the ripgrep package in a run step (`apt-get` or `apt` `install`, package name `ripgrep` on that line) and invoke `rg` (`rg --version` or `command -v rg`). A comment, a step name, or `echo ripgrep` does not count |
+| lint | The CI lint surface (this repo has no ruff job): launcher mode 100755, `py_compile` of board/gui, `bash -n scripts/dolios`, `./dolios help`, `check_no_encoded_payloads`, `smoke_contract_lint`, `catalog_check`, and a workflow image pin (`scripts/check_workflow_image_pin.py`): GitHub-hosted `runs-on` must be `ubuntu-24.04` as a string, a list, or a matrix expression that resolves to that pin. Self-hosted label lists pass. Malformed YAML fails the check. A repeated mapping key fails the check, because the default loader would keep the last value and a later `ubuntu-24.04` could hide `ubuntu-latest`. A missing PyYAML fails the check. `eval-structural.yml` must install the ripgrep package in a run step (`apt-get` or `apt` `install`, package name `ripgrep` on that line) and invoke `rg` (`rg --version` or `command -v rg`). A comment, a step name, or `echo ripgrep` does not count |
 | ci-parity | bwrap hidden. A static pin that the two runtime-dir tests pass `auto_unsafe=False` (code only; comments do not count), plus a run of those two tests. Catches the 2fadea1 ubuntu failure in seconds. FAILs if the test file is missing |
 | gate-hash | `tests/` and gate files (`conftest.py`, `sitecustomize.py`, `pytest.ini`, ...) in the run tree match HEAD (catches modified, deleted, renamed, staged or untracked cheats with `--in-place`). Also FAILs on any committed add/modify/delete of a strict gate file vs the merge-base with `--base` (needs a reviewer waiver), and lists existing test files changed vs base as a NOTE for the reviewer |
-| ubuntu-parity | The selected unittest modules, once, with bwrap hidden: the caller's PATH mirrored minus `bwrap`, with `PFY_STATE_DIR` set as in the ubuntu job. This mirrors the pinned `ubuntu-24.04` image, where bwrap is unusable and bwrap-gated tests skip. The selection comes from `scripts/test_select.py` against `--base` (default `origin/main`). Mode `structural` or `none` runs no unittest modules. `--full` forces every `tests/test_*.py`. If the G0 image changes, revisit this check. Any selected test that passes only when bwrap is present fails here, as it would on ubuntu CI |
+| ubuntu-parity | The selected unittest modules, once, with bwrap hidden: the caller's PATH mirrored minus `bwrap`, with `DOLIOS_STATE_DIR` set as in the ubuntu job. This mirrors the pinned `ubuntu-24.04` image, where bwrap is unusable and bwrap-gated tests skip. The selection comes from `scripts/test_select.py` against `--base` (default `origin/main`). Mode `structural` or `none` runs no unittest modules. `--full` forces every `tests/test_*.py`. If the G0 image changes, revisit this check. Any selected test that passes only when bwrap is present fails here, as it would on ubuntu CI |
 | eval-structural | The G0 ubuntu job's non-suite steps with the host PATH: `run_structural.py --skip-unittests` (the unittest row is printed `SKIP`, not a silent pass), golden, gab/jev/launch-wizard selftests, catalog_check, toolset matrix/plan, hedge decide, launcher exec, encoded payloads, and the structural checks for the selection. Modules whose source contains `bwrap` then run again with the host PATH, so sandbox tests still execute on nimo. That is a subset, not a second full suite |
 | suite | Same selected modules with the host PATH. Skipped by default because ubuntu-parity already ran that selection once. Use `--force-suite` or `--only suite` |
 | orphans | Runs last. Compares a process snapshot taken before the checks with one taken after. Any new live process of this user whose argv or cwd is under this run's root or scratch FAILs, as do `orphan*.pid` / heartbeat files. Fails closed if `ps` fails. Other worktrees' processes are never matched or signalled |
@@ -71,7 +71,7 @@ The summary line `selection: mode=... modules=...` is the diff `ubuntu-parity` r
 
 ## What pregate does not replace
 
-- Live model eval (`./pfy eval-local-build`)
+- Live model eval (`./dolios eval-local-build`)
 - Tester/Reviewer judgment, including reading the gate-hash NOTEs about edited tests
 - The ubuntu CI run itself: the Python version (3.12 on CI) and missing grok/Ollama are not emulated
 

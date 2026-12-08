@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load():
-    path = ROOT / "scripts" / "pfy_enterable_162.py"
-    spec = importlib.util.spec_from_file_location("pfy_enterable_162_not_ok", path)
+    path = ROOT / "scripts" / "dolios_enterable_162.py"
+    spec = importlib.util.spec_from_file_location("dolios_enterable_162_not_ok", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

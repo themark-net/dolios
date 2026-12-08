@@ -14,11 +14,11 @@
     "web explorer; installer for opencode, Claude Code, Codex"
   ],
   "potential": "medium",
-  "next_gate": "Eval-auto trial: decision recall with vs without MegaMemory on one Deanery repo, alongside codebase-memory-mcp, throwaway HOME under $PFY_TMP. No Feature GO.",
+  "next_gate": "Eval-auto trial: decision recall with vs without MegaMemory on one Dolios repo, alongside codebase-memory-mcp, throwaway HOME under $DOLIOS_TMP. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "replace codebase-memory-mcp"

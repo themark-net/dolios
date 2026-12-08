@@ -195,7 +195,7 @@ class AiderProbeTest(unittest.TestCase):
                 "lock.sh",
                 """\
                 #!/bin/sh
-                export PFY_MODEL_LOCK_HELD=1
+                export DOLIOS_MODEL_LOCK_HELD=1
                 exec "$@"
                 """,
             )
@@ -253,7 +253,7 @@ class AiderProbeTest(unittest.TestCase):
                 "lock.sh",
                 """\
                 #!/bin/sh
-                export PFY_MODEL_LOCK_HELD=1
+                export DOLIOS_MODEL_LOCK_HELD=1
                 exec "$@"
                 """,
             )

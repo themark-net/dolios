@@ -2,7 +2,7 @@
 """Offline GraphJin probe. Cache install, a slice of this repo, results.json.
 
 No account, no model, no network. HOME and XDG for the binary stay under
-~/.cache/pfy/tools/graphjin/.
+~/.cache/dolios/tools/graphjin/.
 """
 
 from __future__ import annotations
@@ -23,11 +23,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-BASE = Path.home() / ".cache" / "pfy" / "tools" / "graphjin"
+BASE = Path.home() / ".cache" / "dolios" / "tools" / "graphjin"
 BIN = BASE / "bin" / "graphjin"
 SLICE_REL = (
     "scripts/catalog_check.py",
-    "pfylib/stage_registry.py",
+    "dolioslib/stage_registry.py",
     "examples/x-intake-local/smoke_103_105.py",
     "data/stages/write-guard-mcp.json",
     "data/stages/codebase-memory-mcp.json",
@@ -164,14 +164,14 @@ def write_config(cfg: Path, port: int, db: Path, slice_root: Path, *, read_only:
     read_only: true
 """
     (cfg / "dev.yml").write_text(
-        f"""app_name: pfy graphjin probe
+        f"""app_name: dolios graphjin probe
 host_port: 127.0.0.1:{port}
 web_ui: false
 log_level: warn
 log_format: simple
 mode: {mode}
 production: {prod}
-secret_key: pfy-probe-not-a-secret
+secret_key: dolios-probe-not-a-secret
 auth:
   type: none
   development: true
@@ -495,7 +495,7 @@ def mcp_once(cfg: Path, env: dict, framing: str) -> dict:
             "params": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {},
-                "clientInfo": {"name": "pfy-graphjin-probe", "version": "0"},
+                "clientInfo": {"name": "dolios-graphjin-probe", "version": "0"},
             },
         }, framing)
         init_msgs = read_mcp(proc, 10)

@@ -7,7 +7,7 @@
   "kanbots_executed": false,
   "appimage_reweighed": false,
   "npm_requeried": false,
-  "pfy_build_invoked": false,
+  "dolios_build_invoked": false,
   "prefetch_classify": {
     "kind": "skip",
     "reason": "card has no pin"

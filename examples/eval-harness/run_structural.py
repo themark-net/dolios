@@ -9,11 +9,11 @@ Checks:
   3. data/tools.json parses and has required schema fields
   4. Key design/coding skill SKILL.md files exist (agent-loops, investigate, one-shot, adr)
   5. Golden-task cards validate (validate_golden_tasks.py) when present
-  6. pfy and scripts/pfy are git 100755, +x, and ./pfy help execs
-  7. No encoded payloads / runtime-assembled shards under scripts/, pfy, gui/
+  6. dolios and scripts/dolios are git 100755, +x, and ./dolios help execs
+  7. No encoded payloads / runtime-assembled shards under scripts/, dolios, gui/
      (scripts/check_no_encoded_payloads.py)
-  8. pfylib unit tests: python3 -m unittest discover -s tests (ADR-0017; offline).
-     --skip-unittests or PFY_SKIP_UNITTESTS=1 reports this check as SKIP.
+  8. dolioslib unit tests: python3 -m unittest discover -s tests (ADR-0017; offline).
+     --skip-unittests or DOLIOS_SKIP_UNITTESTS=1 reports this check as SKIP.
   9. Catalog <-> implementation link (scripts/catalog_check.py; ADR-0015/0017)
   10. Catalog item v2 (scripts/catalog_item_validate.py)
 
@@ -195,11 +195,11 @@ def check_external_skills() -> tuple[bool, str]:
 
 
 
-LAUNCHERS = ("pfy", "scripts/pfy")
+LAUNCHERS = ("dolios", "scripts/dolios")
 
 
 def check_launcher_filemode() -> tuple[bool, str]:
-    """pfy and scripts/pfy must be git 100755 and +x after clone/pull."""
+    """dolios and scripts/dolios must be git 100755 and +x after clone/pull."""
     bad: list[str] = []
     for rel in LAUNCHERS:
         code, out = run(["git", "ls-files", "-s", "--", rel])
@@ -214,31 +214,31 @@ def check_launcher_filemode() -> tuple[bool, str]:
             bad.append(f"{rel} not executable")
     if bad:
         return False, "; ".join(bad)
-    return True, "ok 100755 pfy scripts/pfy"
+    return True, "ok 100755 dolios scripts/dolios"
 
 
 def check_launcher_runs() -> tuple[bool, str]:
-    """Bare ./pfy must exec. Permission denied / not-executable is FAIL."""
-    path = ROOT / "pfy"
+    """Bare ./dolios must exec. Permission denied / not-executable is FAIL."""
+    path = ROOT / "dolios"
     if not path.is_file():
-        return False, "pfy missing"
+        return False, "dolios missing"
     if not os.access(path, os.X_OK):
-        return False, "permission denied ./pfy"
+        return False, "permission denied ./dolios"
     proc = subprocess.run([str(path), "help"], cwd=ROOT, capture_output=True, text=True)
     out = (proc.stdout or "") + (proc.stderr or "")
     if proc.returncode == 126 or "Permission denied" in out:
-        return False, "permission denied ./pfy"
+        return False, "permission denied ./dolios"
     if proc.returncode != 0:
         tail = out.strip().replace("\n", " ")[-200:]
-        return False, f"./pfy help exit {proc.returncode} {tail}"
-    return True, "ok ./pfy help"
+        return False, f"./dolios help exit {proc.returncode} {tail}"
+    return True, "ok ./dolios help"
 
 
 NO_PAYLOADS = ROOT / "scripts/check_no_encoded_payloads.py"
 
 
 def check_no_encoded_payloads() -> tuple[bool, str]:
-    """No base64/gzip payloads or runtime-concatenated shards under scripts/, pfy, gui/."""
+    """No base64/gzip payloads or runtime-concatenated shards under scripts/, dolios, gui/."""
     if not NO_PAYLOADS.is_file():
         return False, "check_no_encoded_payloads.py missing"
     code, out = run([sys.executable, str(NO_PAYLOADS)])
@@ -250,25 +250,25 @@ def check_no_encoded_payloads() -> tuple[bool, str]:
 
 
 def _skip_unittests() -> bool:
-    if os.environ.get("PFY_STRUCTURAL_SKIP_UNITTESTS", "").strip() in {"1", "true", "TRUE", "yes"}:
+    if os.environ.get("DOLIOS_STRUCTURAL_SKIP_UNITTESTS", "").strip() in {"1", "true", "TRUE", "yes"}:
         return True
-    return os.environ.get("PFY_SKIP_UNITTESTS", "").strip() in {"1", "true", "TRUE", "yes"}
+    return os.environ.get("DOLIOS_SKIP_UNITTESTS", "").strip() in {"1", "true", "TRUE", "yes"}
 
 
-def check_pfylib_unittests() -> tuple[bool, str] | tuple[str, str]:
-    """ADR-0017: tests/ (stdlib unittest) must pass offline; isolated state dir so nothing touches ~/.pfy-mentat.
+def check_dolioslib_unittests() -> tuple[bool, str] | tuple[str, str]:
+    """ADR-0017: tests/ (stdlib unittest) must pass offline; isolated state dir so nothing touches ~/.dolios.
 
     SKIP is named. Callers that run the suite themselves pass --skip-unittests
-    or PFY_SKIP_UNITTESTS=1. A skipped check is not a pass of the suite.
+    or DOLIOS_SKIP_UNITTESTS=1. A skipped check is not a pass of the suite.
     """
     if _skip_unittests():
-        return "SKIP", "named skip: caller runs the suite separately (--skip-unittests or PFY_SKIP_UNITTESTS=1)"
+        return "SKIP", "named skip: caller runs the suite separately (--skip-unittests or DOLIOS_SKIP_UNITTESTS=1)"
     tests_dir = ROOT / "tests"
     if not tests_dir.is_dir():
         return False, "tests/ missing"
     env = dict(os.environ)
-    with tempfile.TemporaryDirectory(prefix="pfy-structural-state-") as state:
-        env["PFY_STATE_DIR"] = state
+    with tempfile.TemporaryDirectory(prefix="dolios-structural-state-") as state:
+        env["DOLIOS_STATE_DIR"] = state
         p = subprocess.run(
             [sys.executable, "-m", "unittest", "discover", "-s", str(tests_dir), "-t", str(ROOT)],
             cwd=ROOT, capture_output=True, text=True, env=env,
@@ -313,11 +313,11 @@ def main() -> int:
     ap.add_argument(
         "--skip-unittests",
         action="store_true",
-        help="report pfylib_unittests as SKIP; the caller runs the suite",
+        help="report dolioslib_unittests as SKIP; the caller runs the suite",
     )
     args = ap.parse_args()
     if args.skip_unittests:
-        os.environ["PFY_STRUCTURAL_SKIP_UNITTESTS"] = "1"
+        os.environ["DOLIOS_STRUCTURAL_SKIP_UNITTESTS"] = "1"
 
     checks = [
         ("skills_manifest", check_skills),
@@ -330,7 +330,7 @@ def main() -> int:
         ("launcher_filemode", check_launcher_filemode),
         ("launcher_runs", check_launcher_runs),
         ("no_encoded_payloads", check_no_encoded_payloads),
-        ("pfylib_unittests", check_pfylib_unittests),
+        ("dolioslib_unittests", check_dolioslib_unittests),
         ("catalog_implementation_link", check_catalog_link),
         ("catalog_item_v2", check_catalog_item_v2),
     ]

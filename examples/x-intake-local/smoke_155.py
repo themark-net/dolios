@@ -5,15 +5,15 @@ Stdlib only, self-contained.
 Usage: python3 examples/x-intake-local/smoke_155.py
 
 Exit 0 = PASS, 1 = the bench ran but a check failed, 2 = can't run here (prereq missing; reason recorded).
-Receipt: $PFY_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/robrain/latest.json. Never installs or downloads
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/robrain/latest.json. Never installs or downloads
 anything, never starts Docker/Postgres/Perception, never calls an LLM (no --live, no keys in the child env).
 
 Runs VetoBench's offline retrieval layer (packages/vetobench, deterministic hash embedder, no API key) from a
-pre-built clone: $ROBRAIN_DIR, else $PFY_TMP/robrain, checked out at ROBRAIN_COMMIT (default the
+pre-built clone: $ROBRAIN_DIR, else $DOLIOS_TMP/robrain, checked out at ROBRAIN_COMMIT (default the
 pinned commit below) with `pnpm install --filter "@robrain/vetobench..."` and the shared + vetobench builds done
 (packages/vetobench/dist/run.js and packages/shared/dist present); otherwise exit 2.
 Node: $NODE_BIN, else `node` on PATH, major >= 20, else exit 2.
-Steps (temp HOME/TMPDIR, clean env, timeout $PFY_XINTAKE_TIMEOUT default 120 s, bwrap --unshare-net when it works):
+Steps (temp HOME/TMPDIR, clean env, timeout $DOLIOS_XINTAKE_TIMEOUT default 120 s, bwrap --unshare-net when it works):
 `node dist/run.js` (default suite), `node dist/run.js --suite lifecycle`, and the package's node:test files.
 Checks: each exits 0 with "PASS", veto recall@5 with files known meets the upstream gate (>= 0.80) and both recall
 numbers match the values pinned for this commit (deterministic, so drift means the bench changed), every scenario
@@ -35,11 +35,11 @@ import time
 from pathlib import Path
 
 
-def _pfy_tmp() -> Path:
-    raw = os.environ.get("PFY_TMP")
+def _dolios_tmp() -> Path:
+    raw = os.environ.get("DOLIOS_TMP")
     if raw:
         return Path(raw)
-    root = os.environ.get("PFY_ROOT")
+    root = os.environ.get("DOLIOS_ROOT")
     if root:
         return Path(root) / "tmp"
     return Path(__file__).resolve().parents[2] / "tmp"
@@ -59,7 +59,7 @@ ROW_RE = re.compile(r"^(s\w+)\s+\S+\s+\d+\s+[✓✗]\s+\d+\s+[✓✗]\s*$", re.M
 
 
 def receipt_dir() -> Path:
-    env = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    env = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     return Path(env) if env else ROOT / "pipelines/smoke/robrain"
 
 
@@ -216,13 +216,13 @@ def body(rec: dict, repo: Path, node: str, tmp: Path, timeout: float) -> int:
 def main() -> int:
     rec: dict = {"entry": "155-robrain", "pin": PIN, "failed": [], "checks": {}}
     try:
-        timeout = float(os.environ.get("PFY_XINTAKE_TIMEOUT", "120"))
+        timeout = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "120"))
         if timeout <= 0:
             raise ValueError
     except ValueError:
-        rec["reason"] = "bad PFY_XINTAKE_TIMEOUT"
+        rec["reason"] = "bad DOLIOS_XINTAKE_TIMEOUT"
         return finish(2, rec)
-    repo = Path(os.environ.get("ROBRAIN_DIR") or _pfy_tmp() / "robrain")
+    repo = Path(os.environ.get("ROBRAIN_DIR") or _dolios_tmp() / "robrain")
     rec["clone"] = str(repo)
     if not (repo / "packages/vetobench/package.json").is_file():
         rec["reason"] = f"robrain clone not staged at {repo}"
@@ -258,7 +258,7 @@ def main() -> int:
     before = home_sig(real_home)
     code = 1
     try:
-        with tempfile.TemporaryDirectory(prefix="pfy-smoke-155-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-smoke-155-") as td:
             code = body(rec, repo, node, Path(td), timeout)
     except Exception as e:  # any crash is a FAIL with a receipt
         rec["failed"].append(f"exception: {e!r}")

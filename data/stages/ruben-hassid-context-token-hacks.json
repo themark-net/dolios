@@ -26,7 +26,7 @@
     "cheap model for a short task"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. Re-open only if a later ticket copies one habit into an existing pfy doc (a short standing brief, or a session note before compaction) and grills that copy. No newsletter prompt copy. H1 stays with skill-up. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. Re-open only if a later ticket copies one habit into an existing dolios doc (a short standing brief, or a session note before compaction) and grills that copy. No newsletter prompt copy. H1 stays with skill-up. Not a Feature GO.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

@@ -42,7 +42,7 @@ def build(td: Path, approvals: str) -> Path:
     return root
 
 
-NO_OPS = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+NO_OPS = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
 
 
 def check(root: Path, slug: str) -> str:
@@ -67,7 +67,7 @@ class GpuApprovalsTest(unittest.TestCase):
             self.assertEqual(check(root, "gpu-no"), "skip\tgpu-no\tHS-gpu-unapproved")
             self.assertEqual(check(root, "both"), "skip\tboth\tHS-gpu-unapproved")  # pull approved, gpu not
             self.assertEqual(check(root, "rel"), "skip\trel\tHS-release-deploy")
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             out = root / "nm.tsv"
             proc = subprocess.run(["python3", str(NEEDS), "--root", str(root), "--out", str(out)], capture_output=True, text=True, timeout=30, env=env)
             self.assertEqual(proc.returncode, 0, proc.stderr)

@@ -12,7 +12,7 @@
     "blast-radius briefing"
   ],
   "potential": "low",
-  "next_gate": "Stay I1. The prefix allocates 708 MB, over the 50 MB I2 copy limit. Reopen only if a later pin is under that limit, flags a required parameter on an indented public method (pfylib/build_phase_clock.py PhaseClock.phase), and still names the seven load_stages consumers. Do not wire a gate.",
+  "next_gate": "Stay I1. The prefix allocates 708 MB, over the 50 MB I2 copy limit. Reopen only if a later pin is under that limit, flags a required parameter on an indented public method (dolioslib/build_phase_clock.py PhaseClock.phase), and still names the seven load_stages consumers. Do not wire a gate.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

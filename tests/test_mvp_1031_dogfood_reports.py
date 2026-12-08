@@ -44,7 +44,7 @@ def _report(rows: list[tuple[str, str, str]]) -> str:
 
 def _receipt(status: str, exit_code: int, extra: str = "") -> str:
     payload = {
-        "schema": "pfy-cloud-build/1",
+        "schema": "dolios-cloud-build/1",
         "status": status,
         "reason": "ok" if status == "PASS" else status.lower(),
         "exit_code": exit_code,

@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $PFY_TMP' and 'account sign-up' as non-goals. It requires no persistent service or high blast radius configuration but adds no unique gap that cannot be filled by existing local-first tools without installation overhead.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' and 'account sign-up' as non-goals. It requires no persistent service or high blast radius configuration but adds no unique gap that cannot be filled by existing local-first tools without installation overhead.",
   "slug": "loopforge",
   "verdict": "skip_install"
 }

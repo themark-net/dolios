@@ -28,7 +28,7 @@
     {
       "name": "Grok CLI bootstrap",
       "primary_category": "Pipeline & CI/CD Components",
-      "github": "https://github.com/themark-net/pfy-deanery",
+      "github": "https://github.com/themark-net/dolios",
       "scores": {
         "s1": 95,
         "s2": 90,
@@ -118,7 +118,7 @@
         "rag"
       ],
       "pinned_commit": "ee68144",
-      "notes": "Primary code-graph MCP for Grok (ADR-0002); scores copied from TOOLS.md row. Implemented as the `code-graph` toolset (Axon preferred, codebase-memory equivalent) via scripts/pfy_code_graph_215.py; `./pfy toolset plan code-graph --harness <h>`.",
+      "notes": "Primary code-graph MCP for Grok (ADR-0002); scores copied from TOOLS.md row. Implemented as the `code-graph` toolset (Axon preferred, codebase-memory equivalent) via scripts/dolios_code_graph_215.py; `./dolios toolset plan code-graph --harness <h>`.",
       "integration_stage": "I2",
       "implementation": {
         "toolset": "code-graph",
@@ -146,7 +146,7 @@
         "exits"
       ],
       "bootstrap_path": "bootstrap/grok-cli/skills/agent-loops",
-      "notes": "Pattern row (no upstream repo); scores copied from TOOLS.md. Ported first-party as `/agent-loops` skill (T-0050) and the `orchestration` toolset (scripts/pfy_orchestration_213.py + attach_mode_208). Row stage stays I1 per data/tool_integration_stages.json; the implementation is a lightweight first-party copy (I2). Reconcile under T-0123.",
+      "notes": "Pattern row (no upstream repo); scores copied from TOOLS.md. Ported first-party as `/agent-loops` skill (T-0050) and the `orchestration` toolset (scripts/dolios_orchestration_213.py + attach_mode_208). Row stage stays I1 per data/tool_integration_stages.json; the implementation is a lightweight first-party copy (I2). Reconcile under T-0123.",
       "integration_stage": "I1",
       "implementation": {
         "toolset": "orchestration",

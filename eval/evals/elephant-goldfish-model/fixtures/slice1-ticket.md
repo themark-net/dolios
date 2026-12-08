@@ -1,6 +1,6 @@
 # Slice 1: per-file review with a change-impact map (replaces the 12k raw-diff cap)
 
-Context: scripts/pfy_build_cloud.py has DIFF_CAP = 12000 and review_refusal() refuses any diff over it
+Context: scripts/dolios_build_cloud.py has DIFF_CAP = 12000 and review_refusal() refuses any diff over it
 (reason review-diff-too-large). The 2026-11-05 slice-2 trial made a ~24 KB, 5-file diff and was refused
 after 7081 s with no commit (receipt: tmp/headless-1105/tmp/trial-receipt/receipt.json in the parent tmp dir).
 
@@ -13,7 +13,7 @@ after 7081 s with no commit (receipt: tmp/headless-1105/tmp/trial-receipt/receip
    Tree-sitter Analyzer (catalog entry 121, --change-impact) if available; if neither is available, a plain
    `git grep` of changed symbol names, and record which source was used in the receipt (impact.source).
    Never fail the build only because the impact tool is missing.
-3. Per-file size guard, configurable: PFY_REVIEW_FILE_CAP (chars, default 12000) and a --review-file-cap
+3. Per-file size guard, configurable: DOLIOS_REVIEW_FILE_CAP (chars, default 12000) and a --review-file-cap
    flag. A file over the cap is refused with reason review-file-too-large naming the file.
 4. Check the guard EARLY: right after the agent finishes and before the full gate runs, so an oversize
    change fails in seconds, not after the 35-minute gate. Receipt records phase=precheck.

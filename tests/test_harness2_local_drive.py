@@ -627,7 +627,7 @@ class EndpointTests(unittest.TestCase):
 
 
 class RuleTests(unittest.TestCase):
-    """Pure rules in drive.py and pfy_adapter.py. No staged harness2, no bwrap."""
+    """Pure rules in drive.py and dolios_adapter.py. No staged harness2, no bwrap."""
 
     def test_tie_adopts_and_any_regression_keeps_the_base(self) -> None:
         drive = _load("h2drive_rules", DRIVE)
@@ -638,7 +638,7 @@ class RuleTests(unittest.TestCase):
         self.assertFalse(drive.adopts({"n_correct": 4, "parse_ok": 0.5}, base))
 
     def test_task_files_writes_train_only(self) -> None:
-        adapter_mod = _load("h2adapt_rules", REPO / "examples" / "harness2-local" / "pfy_adapter.py")
+        adapter_mod = _load("h2adapt_rules", REPO / "examples" / "harness2-local" / "dolios_adapter.py")
         scratch = REPO / "tmp" / "h2drv" / self._testMethodName
         shutil.rmtree(scratch, ignore_errors=True)
         self.addCleanup(shutil.rmtree, scratch, True)
@@ -647,7 +647,7 @@ class RuleTests(unittest.TestCase):
         fake.batches = {"train-1": rows, "heldout": rows}
         fake.train_ids = ["train-1"]
         fake._src_root = scratch / "sources"
-        task_files = adapter_mod.PfyAdapter.task_files
+        task_files = adapter_mod.DoliosAdapter.task_files
         self.assertIsNone(task_files(fake, "heldout"))
         self.assertFalse((fake._src_root / "heldout").exists())
         dest = task_files(fake, "train-1")

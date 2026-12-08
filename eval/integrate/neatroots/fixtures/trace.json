@@ -1,6 +1,6 @@
 {
-  "name": "pfy-clean",
-  "project": "pfy-smoke",
+  "name": "dolios-clean",
+  "project": "dolios-smoke",
   "input": "status of order 7",
   "output": "Order 7 shipped.",
   "children": [

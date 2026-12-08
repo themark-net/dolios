@@ -252,7 +252,7 @@ def cache_root() -> Path:
     raw = os.environ.get("LLAMA_NGRAM_CACHE")
     if raw:
         return Path(raw)
-    return Path.home() / ".cache" / "pfy" / "tools" / "llama-cpp-ngram-mod"
+    return Path.home() / ".cache" / "dolios" / "tools" / "llama-cpp-ngram-mod"
 
 
 def opener():

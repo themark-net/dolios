@@ -18,7 +18,7 @@
 # bumblebee-main-ff.lock is the flock for the main fast-forward only.
 # It is not a global CI lock and it is not scripts/model_lock.sh.
 #
-# The scan reads tmp/bumblebee-fixture only. It calls scripts/pfy_mcp_scan.py.
+# The scan reads tmp/bumblebee-fixture only. It calls scripts/dolios_mcp_scan.py.
 # Missing binary, scan error, or timeout: exit nonzero and write no receipt.
 # A timeout is not a pass. The scanner's own --out file is a temp file, not
 # this receipt. Version text is read with a scratch HOME. When this script is
@@ -26,7 +26,7 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/bumblebee/run-on-main.sh RECEIPT.json" >&2
@@ -154,7 +154,7 @@ trap cleanup EXIT
 
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 set +e
-timeout --foreground 150 python3 "$root/scripts/pfy_mcp_scan.py" \
+timeout --foreground 150 python3 "$root/scripts/dolios_mcp_scan.py" \
   --root "$fix" \
   --out "$scan_out"
 rc=$?
@@ -181,7 +181,7 @@ fi
 bin=$(python3 - <<'PY'
 import importlib.util
 
-spec = importlib.util.spec_from_file_location("pfy_mcp_scan", "scripts/pfy_mcp_scan.py")
+spec = importlib.util.spec_from_file_location("dolios_mcp_scan", "scripts/dolios_mcp_scan.py")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 found = mod.find_binary()
@@ -202,7 +202,7 @@ if [ -z "$version" ] || [ "${#version}" -gt 80 ] || printf '%s' "$version" | gre
 fi
 
 finished=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-did="Scanned tmp/bumblebee-fixture with scripts/pfy_mcp_scan.py. Verdict CLEAN. Findings 0."
+did="Scanned tmp/bumblebee-fixture with scripts/dolios_mcp_scan.py. Verdict CLEAN. Findings 0."
 run_id="bumblebee-${head:0:12}-$(date -u +%Y%m%dT%H%M%SZ)"
 
 dest_dir=$(dirname -- "$receipt")

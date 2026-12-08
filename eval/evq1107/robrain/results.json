@@ -3,7 +3,7 @@
   "head": "ac53011016e5f7dd42bae9c00c1a9b7d207a68b8",
   "pin_match": true,
   "node": "/usr/bin/node",
-  "vetobench": "$HOME/.cache/pfy/tools/robrain/src/robrain/packages/vetobench",
+  "vetobench": "$HOME/.cache/dolios/tools/robrain/src/robrain/packages/vetobench",
   "built": true,
   "corpus_rows": 16,
   "scenarios": 10,
@@ -24,9 +24,9 @@
       "lifecycle"
     ],
     [
-      "$PFY_TMP/evq/wt/robrain/eval/evq1107/robrain/rank.mjs",
-      "$PFY_TMP/evq/wt/robrain/eval/evq1107/robrain/corpus.json",
-      "$PFY_TMP/evq/wt/robrain/eval/evq1107/robrain/scenarios.json"
+      "$DOLIOS_TMP/evq/wt/robrain/eval/evq1107/robrain/rank.mjs",
+      "$DOLIOS_TMP/evq/wt/robrain/eval/evq1107/robrain/corpus.json",
+      "$DOLIOS_TMP/evq/wt/robrain/eval/evq1107/robrain/scenarios.json"
     ]
   ],
   "upstream": {
@@ -459,7 +459,7 @@
       "hits": [
         "memory"
       ],
-      "uses": "Tree-sitter graph for a per-file review. Trialed on pfy diffs. Not the code memory we run."
+      "uses": "Tree-sitter graph for a per-file review. Trialed on dolios diffs. Not the code memory we run."
     },
     {
       "file": "grok-cli-bootstrap.json",

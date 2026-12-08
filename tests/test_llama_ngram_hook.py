@@ -29,7 +29,7 @@ class TestLlamaNgramHook(unittest.TestCase):
             spawns = root / "spawns"
             fake = root / "llama-server"
             fake.write_text(
-                "#!/bin/sh\nprintf x >> \"$PFY_NGRAM_SPAWNS\"\nprintf 'BASELINE\\n'\n",
+                "#!/bin/sh\nprintf x >> \"$DOLIOS_NGRAM_SPAWNS\"\nprintf 'BASELINE\\n'\n",
                 encoding="utf-8",
             )
             fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
@@ -37,19 +37,19 @@ class TestLlamaNgramHook(unittest.TestCase):
             model.write_bytes(b"gguf")
             saved = os.environ.copy()
             try:
-                os.environ["PFY_LLAMA_NGRAM"] = "1"
-                os.environ["PFY_LLAMA_NGRAM_MODEL"] = str(model)
-                os.environ["PFY_LLAMA_NGRAM_FAKE_SERVER"] = str(fake)
-                os.environ["PFY_LLAMA_NGRAM_BASELINE_TEXT"] = "BASELINE"
-                os.environ["PFY_NGRAM_SPAWNS"] = str(spawns)
-                os.environ["PFY_LLAMA_NGRAM_LOCK_DIR"] = str(root / "lock")
-                os.environ.pop("PFY_LLAMA_NGRAM_RECEIPT", None)
-                os.environ.pop("PFY_LLAMA_NGRAM_SHA", None)
+                os.environ["DOLIOS_LLAMA_NGRAM"] = "1"
+                os.environ["DOLIOS_LLAMA_NGRAM_MODEL"] = str(model)
+                os.environ["DOLIOS_LLAMA_NGRAM_FAKE_SERVER"] = str(fake)
+                os.environ["DOLIOS_LLAMA_NGRAM_BASELINE_TEXT"] = "BASELINE"
+                os.environ["DOLIOS_NGRAM_SPAWNS"] = str(spawns)
+                os.environ["DOLIOS_LLAMA_NGRAM_LOCK_DIR"] = str(root / "lock")
+                os.environ.pop("DOLIOS_LLAMA_NGRAM_RECEIPT", None)
+                os.environ.pop("DOLIOS_LLAMA_NGRAM_SHA", None)
                 text = mod._llama_ngram_or_none("task prompt", 32)
                 self.assertEqual(text, "BASELINE")
                 self.assertTrue(spawns.is_file())
                 spawns.unlink()
-                os.environ["PFY_LLAMA_NGRAM_MAX_BYTES"] = "1"
+                os.environ["DOLIOS_LLAMA_NGRAM_MAX_BYTES"] = "1"
                 again = mod._llama_ngram_or_none("task prompt", 32)
                 self.assertIsNone(again)
                 self.assertFalse(spawns.exists())

@@ -1,6 +1,6 @@
 # Entry 194 local trial
 
-Deanery check wrapper for a solo agent versus a coder/reviewer pair. It does not install upstream `multi-agents`, and it does not pull a model.
+Dolios check wrapper for a solo agent versus a coder/reviewer pair. It does not install upstream `multi-agents`, and it does not pull a model.
 
 Default worker: `sdk@litellm/ollama/qwen3.6:35b`. Chat goes to local Ollama (`OLLAMA_HOST`, else `http://127.0.0.1:11434`) at `/api/chat`. That path is priced at $0.
 

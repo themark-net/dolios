@@ -14,8 +14,8 @@ RUN_ON_MAIN = ROOT / "eval" / "integrate" / "destructive-command-guard" / "run-o
 
 def _git_env():
     env = os.environ.copy()
-    env.pop("PFY_DCG_DISABLE", None)
-    env["PFY_DCG_BIN"] = "/nonexistent/dcg"
+    env.pop("DOLIOS_DCG_DISABLE", None)
+    env["DOLIOS_DCG_BIN"] = "/nonexistent/dcg"
     env.update({
         "GIT_AUTHOR_NAME": "dcg-test",
         "GIT_AUTHOR_EMAIL": "dcg-test@example.com",

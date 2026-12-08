@@ -150,7 +150,7 @@ class Dogfood2ReportTests(unittest.TestCase):
             _git(repo, ["add", "keep.txt"])
             _git(repo, [
                 "commit", "-q", "-m", "plant",
-                "-m", "Built-by: ./pfy build (cloud) receipt other/receipt.json",
+                "-m", "Built-by: ./dolios build (cloud) receipt other/receipt.json",
             ])
             sha = subprocess.check_output(
                 ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True,

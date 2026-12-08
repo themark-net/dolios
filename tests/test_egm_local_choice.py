@@ -92,9 +92,9 @@ class EgmLocalChoiceTest(unittest.TestCase):
 
     def run_review(self, extra=None, env_extra=None, timeout=20):
         env = os.environ.copy()
-        env["PFY_GROK_BIN"] = str(self.fake)
+        env["DOLIOS_GROK_BIN"] = str(self.fake)
         env["EGM_FAKE_LOG"] = str(self.log)
-        env["PFY_EGM_LOCAL_URL"] = self.local_url
+        env["DOLIOS_EGM_LOCAL_URL"] = self.local_url
         if env_extra:
             env.update(env_extra)
         argv = [
@@ -143,7 +143,7 @@ class EgmLocalChoiceTest(unittest.TestCase):
             self.out.unlink()
         down = self.run_review(
             extra=["--local"],
-            env_extra={"PFY_EGM_LOCAL_URL": "http://127.0.0.1:9/api/generate"},
+            env_extra={"DOLIOS_EGM_LOCAL_URL": "http://127.0.0.1:9/api/generate"},
         )
         blob = down.stdout + down.stderr
         self.assertEqual(down.returncode, 2, blob)
@@ -155,7 +155,7 @@ class EgmLocalChoiceTest(unittest.TestCase):
             self.out.unlink()
         public = self.run_review(
             extra=["--local"],
-            env_extra={"PFY_EGM_LOCAL_URL": "http://203.0.113.9/api/generate"},
+            env_extra={"DOLIOS_EGM_LOCAL_URL": "http://203.0.113.9/api/generate"},
             timeout=10,
         )
         blob = public.stdout + public.stderr

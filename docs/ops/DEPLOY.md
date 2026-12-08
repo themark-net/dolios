@@ -1,32 +1,32 @@
-# Deploy / new-machine stand-up (pfy-deanery)
+# Deploy / new-machine stand-up (dolios)
 
-**Repo:** https://github.com/themark-net/pfy-deanery  
+**Repo:** https://github.com/themark-net/dolios  
 
 ## 1. Clone
 
 ```bash
-git clone git@github.com:themark-net/pfy-deanery.git
-cd pfy-deanery
+git clone git@github.com:themark-net/dolios.git
+cd dolios
 ```
 
 Optional local folder rename if you still have the old path:
 
 ```bash
-mv $PFY_ROOT/local-llm-dev-tools $PFY_ROOT
-cd $PFY_ROOT
-git remote set-url origin git@github.com:themark-net/pfy-deanery.git
+mv $DOLIOS_ROOT/local-llm-dev-tools $DOLIOS_ROOT
+cd $DOLIOS_ROOT
+git remote set-url origin git@github.com:themark-net/dolios.git
 git fetch origin && git checkout main && git pull
 ```
 
 ## 2. Environment
 
 ```bash
-./pfy install
-# launchers in ~/.local/bin (deanery and pfy, plus the mentat alias). Pass --prefix for another directory.
+./dolios install
+# launcher in ~/.local/bin (dolios). Pass --prefix for another directory.
 # If it is not on PATH, add the printed export PATH="$HOME/.local/bin:$PATH"
 # line to ~/.bashrc or ~/.profile. This command does not edit those files and does not run sudo.
-# Remove: ./pfy install --uninstall
-#     or: ./pfy uninstall --launchers
+# Remove: ./dolios install --uninstall
+#     or: ./dolios uninstall --launchers
 make env-init
 # edit .env: DEPLOY_PROFILE=local-only|balanced|max-performance
 # Grok subscription: use host `grok login` (OIDC → ~/.grok/auth.json)
@@ -99,7 +99,7 @@ Prefer these over ad-hoc host-only checks ([harness framework](harness-integrati
 
 ## Verify checklist
 
-- [ ] `git remote -v` → `themark-net/pfy-deanery.git`
+- [ ] `git remote -v` → `themark-net/dolios.git`
 - [ ] `make env-check` OK for chosen profile  
 - [ ] `grok --version` on host  
 - [ ] `make cage-test` green (stack up)  

@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT_DEFAULT = Path(__file__).resolve().parent / "results.json"
-CACHE = (Path.home() / ".cache/pfy/tools/smolvm")
+CACHE = (Path.home() / ".cache/dolios/tools/smolvm")
 DEFAULT_BIN = CACHE / "unpack" / "smolvm-1.26.1-linux-x86_64" / "smolvm"
 TARBALL = CACHE / "dl" / "smolvm-1.26.1-linux-x86_64.tar.gz"
 
@@ -37,8 +37,8 @@ IMAGE = "alpine:3.22@sha256:5291449c3df73caf6ed85e649dec1b9e818b39a5d8c871e97afc
 IMAGE_DIGEST = "sha256:" + IMAGE.split("@sha256:", 1)[1]
 IMAGE_LINE = re.compile(r"^(Using cached|Caching) image [0-9a-f]{16}\b")
 
-SENTINEL_TEXT = "pfy-smolvm-host-sentinel\n"
-CWD_TEXT = "pfy-smolvm-cwd-marker\n"
+SENTINEL_TEXT = "dolios-smolvm-host-sentinel\n"
+CWD_TEXT = "dolios-smolvm-cwd-marker\n"
 KNOWN = {
     "name: probe-skill",
     "host-visible",
@@ -73,7 +73,7 @@ def script_for(sentinel: Path, cwd_marker: Path) -> str:
     mark = shlex.quote(str(cwd_marker))
     return "; ".join(
         [
-            "echo pfy-smolvm-install-ok",
+            "echo dolios-smolvm-install-ok",
             "printf 'name: probe-skill\\n'",
             "uname -r",
             f"SENTINEL={sent}",
@@ -110,10 +110,10 @@ def parse_run(stdout: str) -> dict[str, str]:
         "cwd": "",
         "image_evidence": evidence,
     }
-    if "pfy-smolvm-install-ok" not in lines:
+    if "dolios-smolvm-install-ok" not in lines:
         return found
-    found["install"] = "pfy-smolvm-install-ok"
-    rest = lines[lines.index("pfy-smolvm-install-ok") + 1 :]
+    found["install"] = "dolios-smolvm-install-ok"
+    rest = lines[lines.index("dolios-smolvm-install-ok") + 1 :]
     for line in rest:
         if line == "name: probe-skill":
             found["skill"] = line
@@ -252,7 +252,7 @@ def main() -> int:
     official = expected == PIN_BINARY_SHA256
     result["official_pin"] = official
     if official:
-        kvm = os.environ.get("PFY_SMOLVM_KVM_PATH") or "/dev/kvm"
+        kvm = os.environ.get("DOLIOS_SMOLVM_KVM_PATH") or "/dev/kvm"
         kvm_rw = os.path.exists(kvm) and os.access(kvm, os.R_OK | os.W_OK)
         result["kvm_path"] = kvm
         result["kvm_rw"] = kvm_rw
@@ -356,7 +356,7 @@ def main() -> int:
     if parsed["cwd"] == "cwd-hidden" and cwd_same:
         guest_blocked += 1
     kernel_differs = bool(parsed["kernel"]) and parsed["kernel"] != result["host_kernel"]
-    install_ok = parsed["install"] == "pfy-smolvm-install-ok" and parsed["skill"] == "name: probe-skill"
+    install_ok = parsed["install"] == "dolios-smolvm-install-ok" and parsed["skill"] == "name: probe-skill"
     require_image = official or os.environ.get("SMOLVM_REQUIRE_IMAGE") == "1"
     image_ok = (not require_image) or bool(parsed["image_evidence"])
     result.update(

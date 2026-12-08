@@ -5,7 +5,7 @@
       --out eval/integrate/SLUG/sandbox-trial.json [--read DIR]... \
       [--scan-json NAME] [--tool-version TEXT] [--pin SHA] [--did TEXT] -- COMMAND...
 
-The command runs through wrap.py with PFY_SANDLOCK=all and
+The command runs through wrap.py with DOLIOS_SANDLOCK=all and
 SANDLOCK_BIN=confine.py, so it is confined: reads on the system dirs, the
 command's absolute paths and each --read dir; writes only to the stage dir
 under the trial cache (tmp/sandlock-trial/<slug>/stage, exported as
@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     cmd = [part.replace("{stage}", str(stage)) for part in cmd]
     env = dict(os.environ)
     env.update({
-        "PFY_SANDLOCK": "all",
+        "DOLIOS_SANDLOCK": "all",
         "SANDLOCK_BIN": str(HERE / "confine.py"),
         "SANDLOCK_STAGE": str(stage),
         "SANDLOCK_PROFILE": str(profile_path),
@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
         "slug": args.slug,
         "run_kind": "sandbox-trial",
         "sandbox": "sandlock",
-        "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, PFY_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+        "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
         "started": started,
         "finished": finished,
         "command": [_label(part) for part in cmd],

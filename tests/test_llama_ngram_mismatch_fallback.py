@@ -20,7 +20,7 @@ class TestLlamaNgramMismatchFallback(unittest.TestCase):
             pidfile = root / "server.pid"
             fake = root / "llama-server"
             fake.write_text(
-                "#!/bin/sh\necho $$ > \"$PFY_NGRAM_PIDFILE\"\n"
+                "#!/bin/sh\necho $$ > \"$DOLIOS_NGRAM_PIDFILE\"\n"
                 "printf 'NOT-BASELINE\\n'\n"
                 "while true; do sleep 1; done\n",
                 encoding="utf-8",
@@ -31,12 +31,12 @@ class TestLlamaNgramMismatchFallback(unittest.TestCase):
             env = os.environ.copy()
             env.update(
                 {
-                    "PFY_LLAMA_NGRAM": "1",
-                    "PFY_LLAMA_NGRAM_MODEL": str(model),
-                    "PFY_LLAMA_NGRAM_FAKE_SERVER": str(fake),
-                    "PFY_NGRAM_PIDFILE": str(pidfile),
-                    "PFY_LLAMA_NGRAM_BASELINE_TEXT": "BASELINE",
-                    "PFY_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
+                    "DOLIOS_LLAMA_NGRAM": "1",
+                    "DOLIOS_LLAMA_NGRAM_MODEL": str(model),
+                    "DOLIOS_LLAMA_NGRAM_FAKE_SERVER": str(fake),
+                    "DOLIOS_NGRAM_PIDFILE": str(pidfile),
+                    "DOLIOS_LLAMA_NGRAM_BASELINE_TEXT": "BASELINE",
+                    "DOLIOS_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
                 }
             )
             proc = subprocess.run(

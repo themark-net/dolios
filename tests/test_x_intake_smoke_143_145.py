@@ -9,7 +9,7 @@ inspect.mjs by the script name it is given. gitai: a real git repo with stub _bu
 that calls `make -C <repo> build` and builds the demo bare repo with plain git. Muxin: one fake binary answering
 --version, paths, machines --demo --json and mcp --demo (newline JSON-RPC). Parent HOME is a temp dir this test owns;
 tests that plant a real-HOME write set PATH to an empty dir so bwrap is not found (children use a fixed system PATH).
-Receipts go to a temp $PFY_SMOKE_RECEIPT_DIR.
+Receipts go to a temp $DOLIOS_SMOKE_RECEIPT_DIR.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "examples/x-intake-local/smoke_143_145.py"
-_RECEIPTS = tempfile.TemporaryDirectory(prefix="pfy-xintake-143-receipts-")
+_RECEIPTS = tempfile.TemporaryDirectory(prefix="dolios-xintake-143-receipts-")
 RECEIPT_DIR = Path(_RECEIPTS.name)
 SYS_PATH = "/usr/local/bin:/usr/bin:/bin"
 CHROMES = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable")
@@ -218,7 +218,7 @@ class Base(unittest.TestCase):
     PREFIXES = ("TASTE_", "GITAI_", "MUXIN_")
 
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-xintake-143-test-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-xintake-143-test-")
         self.base = Path(self._td.name)
         self.home = self.base / "realhome"
         self.home.mkdir()
@@ -231,10 +231,10 @@ class Base(unittest.TestCase):
     def env(self, *, no_bwrap: bool = False, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
         for key in list(env):
-            if key.startswith(self.PREFIXES) or key == "PFY_XINTAKE_TIMEOUT":
+            if key.startswith(self.PREFIXES) or key == "DOLIOS_XINTAKE_TIMEOUT":
                 env.pop(key, None)
         env["HOME"] = str(self.home)
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
         env["PATH"] = str(self.nobwrap) if no_bwrap else env.get("PATH", "/usr/bin:/bin")
         env.update(extra)
         return env
@@ -427,16 +427,16 @@ class TasteTests(Base):
 
     def test_timeout_fails_with_home_check(self) -> None:
         extra = self.stub(sleep=5)
-        code, r = self.run_entry("taste-skill", self.env(PFY_XINTAKE_TIMEOUT="1", **extra))
+        code, r = self.run_entry("taste-skill", self.env(DOLIOS_XINTAKE_TIMEOUT="1", **extra))
         self.assertEqual(code, 1, r)
         self.assertFalse(r["checks"]["body_completed"])
         self.assertTrue(r["checks"]["real_home_untouched"])
         self.assertIn("timeout after", r["reason"])
 
     def test_bad_timeout_exits_2(self) -> None:
-        code, r = self.run_entry("taste-skill", self.env(PFY_XINTAKE_TIMEOUT="abc", **self.stub()))
+        code, r = self.run_entry("taste-skill", self.env(DOLIOS_XINTAKE_TIMEOUT="abc", **self.stub()))
         self.assertEqual(code, 2)
-        self.assertIn("PFY_XINTAKE_TIMEOUT", r["reason"])
+        self.assertIn("DOLIOS_XINTAKE_TIMEOUT", r["reason"])
 
 
 # ---------------------------------------------------------------- gitai
@@ -460,7 +460,7 @@ class GitaiTests(Base):
     def go(self, no_bwrap: bool = False, timeout: str = "", **kw) -> tuple[int, dict]:
         extra = self.stub(**kw)
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry("gitai", self.env(no_bwrap=no_bwrap, **extra))
 
     def test_happy_path_passes(self) -> None:
@@ -643,7 +643,7 @@ class MuxinTests(Base):
 
     def test_timeout_fails(self) -> None:
         extra = self.stub(sleep=5)
-        code, r = self.run_entry("muxin", self.env(PFY_XINTAKE_TIMEOUT="1", **extra))
+        code, r = self.run_entry("muxin", self.env(DOLIOS_XINTAKE_TIMEOUT="1", **extra))
         self.assertEqual(code, 1, r)
         self.assertFalse(r["checks"]["body_completed"])
         self.assertIn("timeout after", r["reason"])

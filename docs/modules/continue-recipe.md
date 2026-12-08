@@ -9,8 +9,8 @@ Copy [`bootstrap/continue/config.json`](../../bootstrap/continue/config.json) in
 Detect order: FreeToken `:1919` first, llama-swap `:9292`, llama-server `:8080`, Ollama `:11434` last. Not Ollama-only.
 
 ```bash
-./pfy harness show continue   # json dump of the registry recipe entry
-./pfy start continue          # always STUB exit 2 + issue #61
+./dolios harness show continue   # json dump of the registry recipe entry
+./dolios start continue          # always STUB exit 2 + issue #61
 ```
 
 Registry `status` is **partial** (docs recipe). Live start stays stub. `detect` is `[]`.
@@ -19,7 +19,7 @@ Upstream: [continuedev/continue](https://github.com/continuedev/continue)
 
 ## Not yet
 
-- Exec Continue from `./pfy start continue`
+- Exec Continue from `./dolios start continue`
 - Vendoring Continue into git
 - Marking the registry **ready**
 - Other harness adapters

@@ -1,8 +1,8 @@
-# pfy operator desktop app (spec)
+# dolios operator desktop app (spec)
 
 **Status:** Design for implementer. Curriculum: `UX-SCHOOL.md` dump-vs-app.
 **Ticket:** GitHub **#228** - cite that issue only on this PR. **#76 CLOSED** - do not reopen. Catalog **70-75 HOLD**. Ix **#198** parked. #225 wizard + Launch session stay. #207/#211 recommend/try stay the local surface.
-**Bar:** Gab cloud lane attach-usable; local recommend syncs Gab open-weight family signals → Ollama tags sized for nimo; honesty chips never equate Gab `auto` with local ranking. Product copy only. Title `pfy`. Operate-or-FAIL.
+**Bar:** Gab cloud lane attach-usable; local recommend syncs Gab open-weight family signals → Ollama tags sized for nimo; honesty chips never equate Gab `auto` with local ranking. Product copy only. Title `dolios`. Operate-or-FAIL.
 **Host:** Linux first (nimo: ~64 GiB 8060S VRAM pool). The maintainer is not the CLI operator and is not the installer.
 **Not this bot:** Design Bot does not implement. Prefer Grok Build on nimo. Copy-reviews when PM pastes a PR URL.
 
@@ -47,7 +47,7 @@ Honesty chips (not banners):
 
 ## 2. Launch (window)
 
-Bare `./pfy` → native window titled `pfy`. Window stay-open. Unchanged from #225.
+Bare `./dolios` → native window titled `dolios`. Window stay-open. Unchanged from #225.
 
 ---
 
@@ -76,7 +76,7 @@ chip       gab auto ≠ local ranking
 Wireframe (product paint):
 
 ```
-pfy
+dolios
  Loop ●
  lane     cloud/subscription
  endpoint Gab  https://gab.ai/v1
@@ -134,7 +134,7 @@ Comfortable tiers (nimo): prefer ≤~32B Q4 for snappy agent loops; allow 70B-12
 
 ### 4c. Pull path
 
-- One-click Engine **Pull** or `./pfy` action → `ollama pull <tag>` for recommended-not-yet-local that **fits**
+- One-click Engine **Pull** or `./dolios` action → `ollama pull <tag>` for recommended-not-yet-local that **fits**
 - `tight` → confirm gate
 - `won't-fit` → control disabled + FAIL + next (smaller tag)
 - Never auto-pull 405B-class without explicit opt-in
@@ -162,7 +162,7 @@ Ban: “Gab best local model”, “download from Gab”, scrape private pages, 
 - Claiming Gab hosts downloadable weights
 - Auto-pull / silent pull of 405B-class
 - Scraping Gab private HTML
-- Consultant chrome (adapter / nimo theology / honest-state / `pfy board` / `:8765`)
+- Consultant chrome (adapter / nimo theology / honest-state / `dolios board` / `:8765`)
 - Env nav tab; fake green; credential fields beyond Gab key path already used for cloud attach
 - Implying local toolsets on Gab cloud lane
 

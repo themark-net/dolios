@@ -31,8 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 REVIEW = (
-    "tests/test_pfy_build_local_review.py",
-    "tests/test_pfy_build_local_review_ci.py",
+    "tests/test_dolios_build_local_review.py",
+    "tests/test_dolios_build_local_review_ci.py",
 )
 
 try:
@@ -215,7 +215,7 @@ def job_kind(job_id: str, job: dict) -> str | None:
     if (
         isinstance(runs, list)
         and "self-hosted" in runs
-        and "pfy-mentat" in runs  # self-hosted runner label (unchanged by the Deanery rename)
+        and "dolios" in runs  # self-hosted runner label
         and (name == "G0 (self-hosted nimo)" or job_id == "structural-local")
     ):
         return "nimo"
@@ -335,10 +335,10 @@ jobs:
         run: python3 -m unittest tests.test_kept
   structural-local:
     name: G0 (self-hosted nimo)
-    runs-on: [self-hosted, Linux, X64, pfy-mentat]
+    runs-on: [self-hosted, Linux, X64, dolios]
     steps:
       - name: all
-        run: PFY_STATE_DIR="$RUNNER_TEMP/pfy-state" python3 -m unittest discover -s tests -t .
+        run: DOLIOS_STATE_DIR="$RUNNER_TEMP/dolios-state" python3 -m unittest discover -s tests -t .
 """
 
 _DISCOVER = """\
@@ -354,10 +354,10 @@ jobs:
         run: python3 -m unittest discover -s tests -t .
   structural-local:
     name: G0 (self-hosted nimo)
-    runs-on: [self-hosted, Linux, X64, pfy-mentat]
+    runs-on: [self-hosted, Linux, X64, dolios]
     steps:
       - name: all
-        run: PFY_STATE_DIR="$RUNNER_TEMP/pfy-state" python3 -m unittest discover -s tests -t .
+        run: DOLIOS_STATE_DIR="$RUNNER_TEMP/dolios-state" python3 -m unittest discover -s tests -t .
 """
 
 _NARROW = """\
@@ -370,7 +370,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -p 'test_old*.py'
   structural-local:
     name: G0 (self-hosted nimo)
-    runs-on: [self-hosted, Linux, X64, pfy-mentat]
+    runs-on: [self-hosted, Linux, X64, dolios]
     steps:
       - run: python3 -m unittest discover --start-directory=tests --pattern=test_old*.py
 """
@@ -433,7 +433,7 @@ def load_default_module_files():
     import importlib.util
 
     path = ROOT / "scripts" / "run_tests.py"
-    spec = importlib.util.spec_from_file_location("pfy_run_tests_cover", path)
+    spec = importlib.util.spec_from_file_location("dolios_run_tests_cover", path)
     if spec is None or spec.loader is None:
         raise AssertionError(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
@@ -480,7 +480,7 @@ jobs:
     name: G0 launcher 100755
     runs-on: ubuntu-24.04
     steps:
-      - run: ./pfy help
+      - run: ./dolios help
 """
         jobs = suite_jobs([load_text(text)])
         self.assertEqual(jobs["ubuntu"], [])
@@ -510,8 +510,8 @@ jobs:
             self.assertIn("scripts/run_tests.py", blob)
             self.assertIn("--skip-unittests", blob)
             self.assertIn("scripts/ci_selected_tests.sh", blob)
-        self.assertIn("PFY_CI_USE_CACHE=0", ubuntu_blob)
-        self.assertIn("PFY_CI_USE_CACHE=1", nimo_blob)
+        self.assertIn("DOLIOS_CI_USE_CACHE=0", ubuntu_blob)
+        self.assertIn("DOLIOS_CI_USE_CACHE=1", nimo_blob)
         self.assertIn("cache hit", nimo_blob)
         for name in AUDIT:
             self.assertIn(name, ubuntu_blob)

@@ -8,7 +8,7 @@ scripts/quarantine_clone.py with the full pin, which fetches just that commit
 (shallow, blobless, no submodules, hooks off, file:// off, https GitHub, GitLab
 or Codeberg only), strips agent instruction files, writes QUARANTINE.json and
 makes the tree read-only. lane_cage.py mounts the quarantine root read-only and
-sets PFY_QUARANTINE_DIR to it, so the agent reads $PFY_QUARANTINE_DIR/<slug>.
+sets DOLIOS_QUARANTINE_DIR to it, so the agent reads $DOLIOS_QUARANTINE_DIR/<slug>.
 
 Upstream content is untrusted data. This script never reads, runs or prints any
 of it. Card strings are shown only after they pass a strict pattern.
@@ -24,9 +24,9 @@ One line on stdout, and the exit code:
 A skip, fail or oversize also removes any older tree at <root>/<slug>, so the
 cage never shows a tree for a different pin.
 
-The size cap (PFY_PREFETCH_MAX_BYTES, default 512 MiB) is enforced DURING the
+The size cap (DOLIOS_PREFETCH_MAX_BYTES, default 512 MiB) is enforced DURING the
 fetch: quarantine_clone runs git in its own process group and kills the whole
-group once the bytes on disk pass the cap, or after PFY_PREFETCH_TIMEOUT_SECS
+group once the bytes on disk pass the cap, or after DOLIOS_PREFETCH_TIMEOUT_SECS
 (default 900). A timeout parks (exit 1); it never falls back to card-only.
 """
 from __future__ import annotations
@@ -57,7 +57,7 @@ def _clean(text: str, limit: int = 160) -> str:
 
 
 def max_bytes() -> int:
-    raw = os.environ.get("PFY_PREFETCH_MAX_BYTES", "")
+    raw = os.environ.get("DOLIOS_PREFETCH_MAX_BYTES", "")
     try:
         value = int(raw)
     except ValueError:
@@ -66,7 +66,7 @@ def max_bytes() -> int:
 
 
 def timeout_secs() -> float:
-    raw = os.environ.get("PFY_PREFETCH_TIMEOUT_SECS", "")
+    raw = os.environ.get("DOLIOS_PREFETCH_TIMEOUT_SECS", "")
     try:
         value = float(raw)
     except ValueError:
@@ -161,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Host-side pinned prefetch for a lane (data only).")
     ap.add_argument("--slug", required=True)
     ap.add_argument("--card", required=True)
-    ap.add_argument("--root", default="", help="quarantine root (default PFY_QUARANTINE_DIR or ~/.cache/pfy/quarantine)")
+    ap.add_argument("--root", default="", help="quarantine root (default DOLIOS_QUARANTINE_DIR or ~/.cache/dolios/quarantine)")
     args = ap.parse_args(argv)
     root = Path(args.root).expanduser() if args.root else qc.default_root()
     bad = qc.root_refusal(root)

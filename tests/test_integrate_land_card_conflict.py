@@ -42,7 +42,7 @@ def _card(path: Path) -> dict:
 # The check runs sandboxed (read-only FS), so it reports through stdout only.
 CHECK = """\
 import json, os, pathlib
-gate = pathlib.Path(os.environ["PFY_TOOL_CACHE"]) / "gate"
+gate = pathlib.Path(os.environ["DOLIOS_TOOL_CACHE"]) / "gate"
 print(json.dumps({"outcome": gate.read_text().strip() if gate.exists() else "pass"}))
 """
 
@@ -61,10 +61,10 @@ SANDBOX = _imc().sandbox_ok()
 # Skip only where bwrap is absent (CI, pregate's bwrap-hidden pass). On a host
 # with bwrap on PATH (nimo, pregate's host-PATH re-run) a broken sandbox fails
 # these tests instead of skipping them (fix-3 FU S4).
-# PFY_SANDBOX_MUST_RUN=1 (the CI sandbox job) turns a skip into a failure.
+# DOLIOS_SANDBOX_MUST_RUN=1 (the CI sandbox job) turns a skip into a failure.
 _MUST_RUN = ((bool(__import__("shutil").which("bwrap")) and not os.environ.get("GITHUB_ACTIONS")
-              and os.environ.get("PFY_TEST_HIDE_SANDBOX") != "1")
-             or os.environ.get("PFY_SANDBOX_MUST_RUN") == "1")
+              and os.environ.get("DOLIOS_TEST_HIDE_SANDBOX") != "1")
+             or os.environ.get("DOLIOS_SANDBOX_MUST_RUN") == "1")
 
 
 def needs_sandbox(fn):
@@ -85,7 +85,7 @@ def install_main_check(repo: Path, slug: str = SLUG, body: str = CHECK) -> None:
     script.parent.mkdir(parents=True, exist_ok=True)
     script.write_text(body, encoding="utf-8")
     (repo / "data" / "main-checks.json").write_text(json.dumps({
-        "schema": "pfy.main-checks.v1",
+        "schema": "dolios.main-checks.v1",
         "checks": {slug: {"script": f"scripts/main_checks/{slug}.py", "timeout": 30, "cache": ["gate", "sleep"],
                           "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest()}},
     }, indent=2) + "\n", encoding="utf-8")
@@ -185,17 +185,17 @@ def _write_grok(path: Path, move_main: bool, run_kind: str = "pipeline") -> None
 
 
 def _env(td: Path, grok: Path) -> dict:
-    env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+    env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
     env.update({
         "PATH": str(grok.parent) + os.pathsep + env.get("PATH", ""),
-        "PFY_GROK_BIN": str(grok),
-        "PFY_MODEL_LOCK": str(td / "model.lock"),
-        "PFY_CLOUD_YES": "1",
-        "PFY_CLOUD_MAX_USD": "99",
-        "PFY_LOOP_STATE": str(td / "loopstate"),
-        "PFY_DCG_DISABLE": "1",
+        "DOLIOS_GROK_BIN": str(grok),
+        "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
+        "DOLIOS_CLOUD_YES": "1",
+        "DOLIOS_CLOUD_MAX_USD": "99",
+        "DOLIOS_LOOP_STATE": str(td / "loopstate"),
+        "DOLIOS_DCG_DISABLE": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
-        "PFY_TOOL_CACHE": str(td / "cache"),
+        "DOLIOS_TOOL_CACHE": str(td / "cache"),
     })
     return env
 
@@ -345,7 +345,7 @@ class MainCheckTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             clone, _bare = _to_i2(td)
-            env = dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"))
+            env = dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache"))
             out = td / "r.json"
 
             def runner_rc(sha: str) -> subprocess.CompletedProcess:

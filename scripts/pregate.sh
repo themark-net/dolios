@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local pre-gate for themark-net/pfy-deanery: catch Tester/Reviewer failure
+# Local pre-gate for themark-net/dolios: catch Tester/Reviewer failure
 # classes on nimo before spending bot gate rounds. See docs/ops/PREGATE.md.
 #
 # Usage:
@@ -27,8 +27,8 @@
 set -euo pipefail
 
 # Generic path defaults (no private checkout layout).
-: "${PFY_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 ALL_CHECKS="lint ci-parity ubuntu-parity eval-structural suite orphans gate-hash"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -127,7 +127,7 @@ fi
 # built under the run root and TMPDIR. Measured: 51-54 char roots pass, 76+ fail.
 for p in "$RUN_ROOT" "$SCRATCH"; do
   if [[ ${#p} -gt $MAX_ROOT_LEN ]]; then
-    die2 "path too long (${#p} > $MAX_ROOT_LEN chars): $p. Use a checkout whose git common dir is short (e.g. $PFY_ROOT) or set PREGATE_MAX_ROOT_LEN."
+    die2 "path too long (${#p} > $MAX_ROOT_LEN chars): $p. Use a checkout whose git common dir is short (e.g. $DOLIOS_ROOT) or set PREGATE_MAX_ROOT_LEN."
   fi
 done
 [[ "$IN_PLACE" -eq 1 || ! -e "$RUN_ROOT" ]] || die2 "run root already exists: $RUN_ROOT"
@@ -245,9 +245,9 @@ if [[ "$IN_PLACE" -eq 0 ]]; then
 fi
 
 # Report-only. Detached so a shadow failure cannot change the exit status
-# and the index does not sit on the pregate clock. PFY_CBM_SHADOW=0 skips.
+# and the index does not sit on the pregate clock. DOLIOS_CBM_SHADOW=0 skips.
 launch_cbm_shadow() {
-  if [[ "${PFY_CBM_SHADOW:-1}" == "0" ]]; then
+  if [[ "${DOLIOS_CBM_SHADOW:-1}" == "0" ]]; then
     return 0
   fi
   if [[ -z "${BASE_SHA:-}" || -z "${SHA:-}" ]]; then
@@ -410,10 +410,10 @@ ORPHAN_SEEN="$LOG_DIR/orphan-seen.txt"; : >"$ORPHAN_SEEN"; touch "$LOG_DIR/.orph
 python3 "$SCRIPT_DIR/pregate_orphans.py" watch "$ORPHAN_SEEN" "$LOG_DIR/.orphan-sample" "$RUN_ROOT" "$SCRATCH" &
 SAMPLER_PID=$!
 
-export PFY_STATE_DIR="$SCRATCH/state"
-mkdir -p "$PFY_STATE_DIR"
+export DOLIOS_STATE_DIR="$SCRATCH/state"
+mkdir -p "$DOLIOS_STATE_DIR"
 # TMPDIR: product tmp/ scratch, never /tmp. Exception: a checkout under
-# /workspace/* (box/agentcage) where scripts/pfy treats /workspace paths as the
+# /workspace/* (box/agentcage) where scripts/dolios treats /workspace paths as the
 # cage tree and test_lab_stage false-fails; there the caller's TMPDIR is kept.
 case "$MAIN_ROOT" in
   /workspace/*) TMPDIR_POLICY="inherited (repo under /workspace)" ;;
@@ -437,7 +437,7 @@ done
 nobwrap_env() {
   export PATH="$CI_PATH"
   # integrate_main_check.py finds bwrap/pasta by absolute path; hide them there too.
-  export PFY_TEST_HIDE_SANDBOX=1
+  export DOLIOS_TEST_HIDE_SANDBOX=1
   if command -v bwrap >/dev/null 2>&1; then echo "FAIL: bwrap still visible"; return 1; fi
   echo "bwrap hidden: OK"
 }
@@ -446,21 +446,23 @@ nobwrap_env() {
 check_lint() {
   local fail=0 p mode
   echo "== filemode =="
-  for p in pfy scripts/pfy scripts/detect-local-runtime.sh; do
+  for p in dolios scripts/dolios scripts/detect-local-runtime.sh; do
     mode="$(git ls-files -s -- "$p" | awk '{print $1}')"
     echo "$p gitmode=$mode"
     if [[ "$mode" != "100755" ]]; then echo "FAIL: $p is ${mode:-missing}"; fail=1; fi
     if [[ ! -x "$p" ]]; then echo "FAIL: $p not executable"; fail=1; fi
   done
   echo "== launchers =="
-  python3 -m py_compile scripts/pfy-board.py scripts/pfy-gui.py
-  bash -n scripts/pfy
-  ./pfy help >/dev/null
+  python3 -m py_compile scripts/dolios-board.py scripts/dolios-gui.py
+  bash -n scripts/dolios
+  ./dolios help >/dev/null
   echo "== encoded payloads =="
   python3 scripts/check_no_encoded_payloads.py --selftest
   python3 scripts/check_no_encoded_payloads.py
   echo "== public paths (no operator notes, queues, or employer names) =="
   python3 scripts/check_public_paths.py
+  echo "== legacy names =="
+  python3 scripts/check_legacy_names.py
   echo "== smoke_contract_lint =="
   python3 scripts/smoke_contract_lint.py
   echo "== catalog_check =="
@@ -494,14 +496,14 @@ check_lint() {
 
 check_ci_parity() {
   nobwrap_env
-  export PFY_STATE_DIR="$SCRATCH/state-ci"; mkdir -p "$PFY_STATE_DIR"
+  export DOLIOS_STATE_DIR="$SCRATCH/state-ci"; mkdir -p "$DOLIOS_STATE_DIR"
   local static_rc=0
   python3 - <<'PY' || static_rc=1
 import re, sys
 from pathlib import Path
-p = Path("tests/test_pfy_build_local.py")
+p = Path("tests/test_dolios_build_local.py")
 if not p.exists():
-    print("FAIL: tests/test_pfy_build_local.py is missing")
+    print("FAIL: tests/test_dolios_build_local.py is missing")
     sys.exit(1)
 text = p.read_text(encoding="utf-8")
 fail = []
@@ -521,8 +523,8 @@ print("PASS static: runtime-dir tests pin auto_unsafe=False")
 PY
   # Behavioral: run them with bwrap hidden even if the static pin failed.
   python3 -m unittest -v \
-    tests.test_pfy_build_local.LocalBuildTests.test_missing_runtime_dir_is_not_reported_as_missing_bwrap \
-    tests.test_pfy_build_local.LocalBuildTests.test_runtime_dir_under_system_tmp_is_blocked
+    tests.test_dolios_build_local.LocalBuildTests.test_missing_runtime_dir_is_not_reported_as_missing_bwrap \
+    tests.test_dolios_build_local.LocalBuildTests.test_runtime_dir_under_system_tmp_is_blocked
   return "$static_rc"
 }
 
@@ -541,7 +543,7 @@ check_ubuntu_parity() {
     return 0
   fi
   nobwrap_env
-  export PFY_STATE_DIR="$SCRATCH/state-ubuntu"; mkdir -p "$PFY_STATE_DIR"
+  export DOLIOS_STATE_DIR="$SCRATCH/state-ubuntu"; mkdir -p "$DOLIOS_STATE_DIR"
   python3 scripts/run_tests.py --receipt "$RECEIPTS/ubuntu-tests.json" "${SEL_MODULES[@]}"
 }
 
@@ -557,20 +559,21 @@ check_eval_structural() {
   fi
   python3 examples/eval-harness/run_structural.py --skip-unittests --write-md "$RECEIPTS/structural.latest.md"
   python3 examples/eval-harness/run_golden.py --write-md "$RECEIPTS/golden.latest.md"
-  PFY_GAB_OFFLINE=1 python3 scripts/pfy_gab_228.py --selftest
-  PFY_JEV_OFFLINE=1 python3 scripts/pfy_jev_230.py --selftest
-  python3 scripts/pfy_launch_wizard_225.py --selftest
+  DOLIOS_GAB_OFFLINE=1 python3 scripts/dolios_gab_228.py --selftest
+  DOLIOS_JEV_OFFLINE=1 python3 scripts/dolios_jev_230.py --selftest
+  python3 scripts/dolios_launch_wizard_225.py --selftest
   python3 scripts/catalog_check.py
-  ./pfy toolset matrix
-  ./pfy toolset plan jev --harness opencode
-  ./pfy hedge decide --task bulk --local ready --budget 0
-  git ls-files -s -- pfy scripts/pfy
-  test -x pfy && test -x scripts/pfy
-  bash -n scripts/pfy
-  python3 -m py_compile scripts/pfy-board.py scripts/pfy-gui.py
-  ./pfy help >/dev/null
+  ./dolios toolset matrix
+  ./dolios toolset plan jev --harness opencode
+  ./dolios hedge decide --task bulk --local ready --budget 0
+  git ls-files -s -- dolios scripts/dolios
+  test -x dolios && test -x scripts/dolios
+  bash -n scripts/dolios
+  python3 -m py_compile scripts/dolios-board.py scripts/dolios-gui.py
+  ./dolios help >/dev/null
   python3 scripts/check_no_encoded_payloads.py --selftest
   python3 scripts/check_no_encoded_payloads.py
+  python3 scripts/check_legacy_names.py
   if [[ -f "$SEL_JSON" ]]; then
     python3 scripts/test_select.py --structural-checks --selection "$SEL_JSON"
   fi
@@ -584,12 +587,12 @@ check_eval_structural() {
     return 0
   fi
   echo "bwrap-sensitive re-run: ${#BWRAP_MODS[@]} module(s) with host PATH"
-  export PFY_STATE_DIR="$SCRATCH/state-bwrap"; mkdir -p "$PFY_STATE_DIR"
+  export DOLIOS_STATE_DIR="$SCRATCH/state-bwrap"; mkdir -p "$DOLIOS_STATE_DIR"
   python3 scripts/run_tests.py --receipt "$RECEIPTS/bwrap-host.json" "${BWRAP_MODS[@]}"
 }
 
 check_suite() {
-  export PFY_STATE_DIR="$SCRATCH/state-suite"; mkdir -p "$PFY_STATE_DIR"
+  export DOLIOS_STATE_DIR="$SCRATCH/state-suite"; mkdir -p "$DOLIOS_STATE_DIR"
   if [[ "${SEL_COUNT:-0}" -eq 0 ]]; then
     echo "selection mode=$SEL_MODE has no modules"
     return 0

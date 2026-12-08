@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Centralized idempotent local agent environment check for pfy-mentat.
+Centralized idempotent local agent environment check for dolios.
 
 Authoritative operator path (ADR-0002, ADR-0010, T-0045/T-0047):
   Grok Build CLI + agent-cage (+ optional host Ollama/LiteLLM)
@@ -159,7 +159,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    print("pfy-deanery local agent environment check (idempotent)")
+    print("dolios local agent environment check (idempotent)")
     print(f"Repo: {REPO_ROOT}")
     print(f"Components: {args.components}")
 

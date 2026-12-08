@@ -112,7 +112,7 @@ class ReceiptFailClosedTest(unittest.TestCase):
             env["ATG_REPO"] = str(repo)
             env["ATG_BASE_URL"] = "http://127.0.0.1:9"
             env["ATG_MODEL_CMD"] = f"sh -c 'echo called >> {calls}'"
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
             env.pop("ATG_FORCE_NOT_ANCESTOR", None)
             env.pop("ATG_LANE_MARKER", None)
             proc = subprocess.run(

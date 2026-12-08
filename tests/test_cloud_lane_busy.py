@@ -11,11 +11,11 @@ import sys
 import time
 import unittest
 
-from tests.test_pfy_build_cloud import CLOUD, SCRATCH, _git, _init_repo, _run, _write_exe
+from tests.test_dolios_build_cloud import CLOUD, SCRATCH, _git, _init_repo, _run, _write_exe
 
 REVIEW_OK = (
     "blob = '\\n'.join(sys.argv)\n"
-    "if 'PFY-CLOUD-REVIEW' in blob:\n"
+    "if 'DOLIOS-CLOUD-REVIEW' in blob:\n"
     "    print('verdict: accept')\n"
     "    raise SystemExit(0)\n"
 )
@@ -70,7 +70,7 @@ class SecondCloudBuildIsBusy(_Base):
         head = _git(self.repo, "rev-parse", "HEAD").stdout.strip()
         env = os.environ.copy()
         env["PYTHONDONTWRITEBYTECODE"] = "1"
-        env["PFY_BUILD_YES"] = "1"
+        env["DOLIOS_BUILD_YES"] = "1"
         self.proc = subprocess.Popen(self.argv("add alpha", grok_a, gate, "receipt-a"), cwd=str(self.repo),
                                      env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                      start_new_session=True)
@@ -85,7 +85,7 @@ class SecondCloudBuildIsBusy(_Base):
         self.assertEqual(b["reason"], "build-busy")
         self.assertEqual(b["exit_code"], 1)
         self.assertIsNone(b["commit"])
-        self.assertIn("Wait for it to finish, then rerun ./pfy build", b["recovery"])
+        self.assertIn("Wait for it to finish, then rerun ./dolios build", b["recovery"])
         self.assertNotIn("--local", b["recovery"])
         self.assertFalse(second_marker.exists(), "the busy build started grok")
         out, err = self.proc.communicate(timeout=30)

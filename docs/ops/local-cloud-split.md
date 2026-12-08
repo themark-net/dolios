@@ -3,7 +3,7 @@
 **Status:** Active (ADR-0011, **ADR-0014**)  
 **Profiles:** [deployment-profiles.md](deployment-profiles.md) · ADR-0006  
 **Smokes:** `make smoke-litellm-ollama` · `make eval-structural` · `make eval-suite` (needs a local OpenAI-compat server)  
-**Detect:** `./scripts/detect-local-runtime.sh` · `./pfy status`
+**Detect:** `./scripts/detect-local-runtime.sh` · `./dolios status`
 
 ## Intent
 
@@ -20,7 +20,7 @@ Grok remains **primary** for bootstrap and cage lab. OpenCode is **first-class s
 
 ## Pick a local runtime (ADR-0014)
 
-Detect order (first healthy wins). Override: `PFY_LOCAL_RUNTIME`, `LOCAL_OPENAI_BASE_URL`.
+Detect order (first healthy wins). Override: `DOLIOS_LOCAL_RUNTIME`, `LOCAL_OPENAI_BASE_URL`.
 
 | Order | Engine | Typical URL | Notes |
 |-------|--------|-------------|-------|
@@ -28,12 +28,12 @@ Detect order (first healthy wins). Override: `PFY_LOCAL_RUNTIME`, `LOCAL_OPENAI_
 | 2 | **Shimmy** | `http://127.0.0.1:11435/v1` | tiny Rust drop-in (“FREE forever”); candidate, honest stub if missing |
 | 3 | **Ollama** | `http://127.0.0.1:11434/v1` | first-class adapter (T-0101), not deleted |
 
-Missing runtimes are **stub/missing**, never fake-healthy. Do not vendor engines (ADR-0003). Product surface stays `./pfy setup|status|start|stage|ship`.
+Missing runtimes are **stub/missing**, never fake-healthy. Do not vendor engines (ADR-0003). Product surface stays `./dolios setup|status|start|stage|ship`.
 
 ```bash
 ./scripts/detect-local-runtime.sh   # {"engine","base_url","status"}
-./pfy status
-./pfy start                         # uses detected LOCAL_OPENAI_BASE_URL
+./dolios status
+./dolios start                         # uses detected LOCAL_OPENAI_BASE_URL
 ```
 
 ## Topology
@@ -73,7 +73,7 @@ ollama serve   # if using the Ollama adapter
 ollama pull deepseek-coder:latest   # or qwen2.5:14b for eval gate
 
 # 2. Gateway so cage can reach localhost Ollama (adapter-specific)
-cd /path/to/pfy-mentat
+cd /path/to/dolios
 ./examples/litellm-ollama/host-ollama-gateway.sh start
 curl -sS http://127.0.0.1:11434/api/tags | head
 
@@ -168,4 +168,4 @@ Before a multi-step loop, set exit card **budget** and **model tier**:
 - ADR-0014 (pluggable local spine) · ADR-0011 · ADR-0002 · ADR-0006 · ADR-0003 (no vendoring)  
 - [human-decision-inventory.md](human-decision-inventory.md)  
 - [loop-engineering.md](loop-engineering.md)  
-- Issue [#76](https://github.com/themark-net/pfy-deanery/issues/76)
+- Issue [#76](https://github.com/themark-net/dolios/issues/76)

@@ -99,7 +99,7 @@
   },
   "Ollama": {
     "potential": "high",
-    "uses": "Local OpenAI-compatible server. Named pfy start ollama checks health and the default model.",
+    "uses": "Local OpenAI-compatible server. Named dolios start ollama checks health and the default model.",
     "features": [
       "openai shim",
       "tool calling"
@@ -173,7 +173,7 @@
   },
   "llama.cpp (server mode)": {
     "potential": "high",
-    "uses": "GGUF server already in the pfy up order, after llama-swap and before Ollama.",
+    "uses": "GGUF server already in Dolios up order, after llama-swap and before Ollama.",
     "features": [
       "gguf",
       "openai shim"
@@ -359,7 +359,7 @@
     ],
     "next_gate": "Stay I0."
   },
-  "eval-harness (pfy)": {
+  "eval-harness (dolios)": {
     "potential": "high",
     "uses": "First-party structural and integration ladder.",
     "features": [
@@ -624,7 +624,7 @@
   },
   "skill-up": {
     "potential": "high",
-    "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a pfy run against a plain Build run.",
+    "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a dolios run against a plain Build run.",
     "features": [
       "custom local-command engine",
       "with and without skill baseline",
@@ -641,7 +641,7 @@
       "docker_or_opensandbox",
       "catalog_hold_70_75"
     ],
-    "next_gate": "Stay I3. This set was 5/5 on both arms (delta 0, flake 0/10), so it cannot show a skill gain. Next use is a harder set or the pfy vs plain Build comparison. Not a Feature GO."
+    "next_gate": "Stay I3. This set was 5/5 on both arms (delta 0, flake 0/10), so it cannot show a skill gain. Next use is a harder set or Dolios vs plain Build comparison. Not a Feature GO."
   },
   "DeepSeek-V4.1-Flash-1017 GGUF": {
     "potential": "low",
@@ -679,11 +679,11 @@
   },
   "Arize Phoenix": {
     "potential": "high",
-    "uses": "Keep lane spans in one loopback process and show them in its UI. Deanery adds only a thin lane-graph view on this store.",
+    "uses": "Keep lane spans in one loopback process and show them in its UI. Dolios adds only a thin lane-graph view on this store.",
     "features": [
       "UI, OTLP/HTTP, and GraphQL on one loopback port",
       "OTLP gRPC on the same loopback host",
-      "SQLite file under the pfy state directory",
+      "SQLite file under Dolios state directory",
       "pinned package install and a user unit"
     ],
     "non_goals": [

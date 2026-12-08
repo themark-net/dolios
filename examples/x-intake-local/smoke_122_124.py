@@ -9,26 +9,26 @@ Never installs anything (harnessrouter's `docker run` may pull the pinned image 
 through `run_isolated` in smoke.py (fresh temp HOME, env limited to PATH/HOME/TERM/LANG/NO_COLOR plus the variables
 named below; nothing copied from this process, so no provider key is ever seen; a timeout SIGKILLs the process
 group). No smoke calls a model, adds a provider key or starts an agent CLI.
-PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
+DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
 Real HOME: llmrouter and squadra snapshot the real-HOME dirs the tool writes by default (~/.llm-router;
 ~/.local/state/squadra, ~/.cache/squadra and ~/.squadra; content-hashed) and compare them in a finally, also on timeout:
 checks.real_home_untouched, and any change FAILs (exit 1), even when bwrap is unavailable.
 
-  llmrouter      $LLMROUTER_BIN, then $PFY_TMP/llm-router/.venv/bin/llm-router (a venv with
+  llmrouter      $LLMROUTER_BIN, then $DOLIOS_TMP/llm-router/.venv/bin/llm-router (a venv with
                  `pip install llm-routing==15.4.0`), then PATH. The package version, read with the python next to
                  the binary, is pinned to 15.4.0 ($LLMROUTER_VERSION overrides). Under bwrap with no network when that
                  works: the offline heuristic classifier (`llm_router.classify.classify_signals`, no model) must call
                  "what does os.path.join do?" a confident simple query and "implement a Redis-backed rate limiter ..."
                  confident code; `llm-router demo` must exit 0 and print its routing table; the temp HOME must stay
                  empty (no ~/.llm-router written). `install` is never run, so no host config or hook is touched.
-  harnessrouter  Needs docker ($DOCKER_BIN, $PFY_TMP/docker/docker, or PATH); exit 2 without it, or
+  harnessrouter  Needs docker ($DOCKER_BIN, $DOLIOS_TMP/docker/docker, or PATH); exit 2 without it, or
                  if 127.0.0.1:$HR_SMOKE_PORT (default 3917) already answers. Runs the image pinned by digest
-                 ($HR_IMAGE overrides, with a WARN) as container "pfy-hr-smoke" with volume "pfy-hr-smoke" bound to that loopback
+                 ($HR_IMAGE overrides, with a WARN) as container "dolios-hr-smoke" with volume "dolios-hr-smoke" bound to that loopback
                  port only (exit 2, removing nothing, if that container or volume already exists), waits for the Console to answer (< 500), then POST /api/harness/v1/responses with no key
                  must be refused (401 or 403). Always removes the container and the volume after, including when
                  SIGTERM arrives during docker run (exit 1, reason names SIGTERM). No provider key,
                  no CE API key, no task. For a non-default socket set $HR_DOCKER_HOST.
-  squadra        $SQUADRA_DIR, then $PFY_TMP/squadra: a checkout of dagoSte/squadra at tag v3.10.1
+  squadra        $SQUADRA_DIR, then $DOLIOS_TMP/squadra: a checkout of dagoSte/squadra at tag v3.10.1
                  holding scripts/squadra.py; `--version` pinned to 3.10.1 ($SQUADRA_VERSION overrides). Needs
                  python3 >= 3.12 and git. Under bwrap when it works, in a temp git repo with one commit and a registry
                  outside it: `init --temporary`, register a coordinator and a builder (client "manual"), record one
@@ -57,13 +57,13 @@ from smoke import TMP, find_bin, pinned, run_isolated, timeout_reason, write
 LR_PIN = "15.4.0"
 HR_IMAGE = "harnessrouter/harnessrouter@sha256:db412234ea41162e70ecf92f0140402f7cf1fc2a7e00db9180906c7447eb9ad5"  # 0.34.2
 SQ_PIN = "3.10.1"
-GIT_ID = {"GIT_AUTHOR_NAME": "pfy-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
-          "GIT_COMMITTER_NAME": "pfy-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
+GIT_ID = {"GIT_AUTHOR_NAME": "dolios-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
+          "GIT_COMMITTER_NAME": "dolios-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
 
 
 def tmo() -> float:
     try:
-        v = float(os.environ.get("PFY_XINTAKE_TIMEOUT", ""))
+        v = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", ""))
         return v if v > 0 else 600.0
     except ValueError:
         return 600.0
@@ -181,7 +181,7 @@ def smoke_llmrouter(r: dict) -> int:
 
 def _llmrouter(r: dict, b: str, py: Path, checks: dict) -> int | None:
     want = pinned(r, "LLMROUTER_VERSION", LR_PIN)
-    with tempfile.TemporaryDirectory(prefix="pfy-llmrouter-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-llmrouter-") as td:
         home = Path(td, "home")
         home.mkdir()
         kw = {"home": str(home), "cwd": td, "bwrap_writable": [td]}
@@ -253,7 +253,7 @@ def smoke_harnessrouter(r: dict) -> int:
         extra["DOCKER_HOST"] = os.environ["HR_DOCKER_HOST"]
         r["docker_host"] = extra["DOCKER_HOST"]
     checks: dict[str, bool] = {}
-    with tempfile.TemporaryDirectory(prefix="pfy-hr-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-hr-") as home:
 
         def dk(*args: str, tag: str) -> subprocess.CompletedProcess:
             return iso([docker, *args], tag, home=home, path=path, extra=extra, bwrap_writable=None)
@@ -262,18 +262,18 @@ def smoke_harnessrouter(r: dict) -> int:
             r["reason"] = "the docker daemon is not reachable"
             return 2
         # never adopt or delete someone else's container or volume
-        if dk("container", "inspect", "pfy-hr-smoke", tag="docker container inspect").returncode == 0:
-            r["reason"] = "a container named pfy-hr-smoke already exists; remove it yourself (nothing was removed)"
+        if dk("container", "inspect", "dolios-hr-smoke", tag="docker container inspect").returncode == 0:
+            r["reason"] = "a container named dolios-hr-smoke already exists; remove it yourself (nothing was removed)"
             return 2
-        if dk("volume", "inspect", "pfy-hr-smoke", tag="docker volume inspect").returncode == 0:
-            r["reason"] = "a volume named pfy-hr-smoke already exists; remove it yourself (nothing was removed)"
+        if dk("volume", "inspect", "dolios-hr-smoke", tag="docker volume inspect").returncode == 0:
+            r["reason"] = "a volume named dolios-hr-smoke already exists; remove it yourself (nothing was removed)"
             return 2
         # Default SIGTERM ends the process inside docker run, so this finally never starts and the
         # container stays. Raising lets the same rm and volume rm below still run.
         previous_sigterm = signal.signal(signal.SIGTERM, _on_sigterm)
         try:
-            up = dk("run", "-d", "--name", "pfy-hr-smoke", "-p", f"127.0.0.1:{port}:3000",
-                    "-v", "pfy-hr-smoke:/data", image, tag="docker run")
+            up = dk("run", "-d", "--name", "dolios-hr-smoke", "-p", f"127.0.0.1:{port}:3000",
+                    "-v", "dolios-hr-smoke:/data", image, tag="docker run")
             r["run_tail"] = (up.stdout + up.stderr).strip().splitlines()[-4:]
             if up.returncode != 0:
                 r["reason"] = "docker run failed"
@@ -299,8 +299,8 @@ def smoke_harnessrouter(r: dict) -> int:
             r["checks"] = checks  # partial checks survive a timeout
             # each cleanup step runs even if the one before timed out; a cleanup timeout never replaces an
             # earlier failure reason (it is kept in cleanup_reason)
-            for key, args, tag in (("rm_rc", ("rm", "-f", "pfy-hr-smoke"), "docker rm"),
-                                   ("volume_rm_rc", ("volume", "rm", "-f", "pfy-hr-smoke"), "docker volume rm")):
+            for key, args, tag in (("rm_rc", ("rm", "-f", "dolios-hr-smoke"), "docker rm"),
+                                   ("volume_rm_rc", ("volume", "rm", "-f", "dolios-hr-smoke"), "docker volume rm")):
                 try:
                     r[key] = dk(*args, tag=tag).returncode
                 except TimeoutError as e:
@@ -332,7 +332,7 @@ def smoke_squadra(r: dict) -> int:
 
 def _squadra(r: dict, script: Path, py: str, git: str, checks: dict) -> int | None:
     want = pinned(r, "SQUADRA_VERSION", SQ_PIN)
-    with tempfile.TemporaryDirectory(prefix="pfy-squadra-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-squadra-") as td:
         home, proj, reg = Path(td, "home"), Path(td, "proj"), Path(td, "reg")
         home.mkdir()
         proj.mkdir()
@@ -357,12 +357,12 @@ def _squadra(r: dict, script: Path, py: str, git: str, checks: dict) -> int | No
         scope.write_text('["a.py"]\n')
         root = ["--root", str(reg)]
         steps = {
-            "init": ["init", "--name", "pfy-smoke", "--project", str(proj), "--lang", "en", "--temporary"],
+            "init": ["init", "--name", "dolios-smoke", "--project", str(proj), "--lang", "en", "--temporary"],
             "agent_coordinator": ["agent", "--id", "c1", "--identity", "c1", "--role", "coordinator",
                                   "--client", "manual", "--repo", str(proj)],
             "agent_builder": ["agent", "--id", "w1", "--identity", "w1", "--role", "builder",
                               "--client", "manual", "--repo", str(proj)],
-            "task": ["task", "--id", "T1", "--title", "pfy smoke task", "--actor", "c1", "--owner", "w1",
+            "task": ["task", "--id", "T1", "--title", "dolios smoke task", "--actor", "c1", "--owner", "w1",
                      "--repo", str(proj), "--scope-file", str(scope)],
         }
         for name, argv in steps.items():
@@ -380,7 +380,7 @@ def _squadra(r: dict, script: Path, py: str, git: str, checks: dict) -> int | No
         checks["doctor_integrity_passed"] = doc.returncode == 0 and dj.get("integrity") == "passed"
         checks["doctor_assignment_pending"] = "assign-T1" in (dj.get("pending_ack") or [])
         st = iso(sq + ["status"] + root, "squadra status", **kw)
-        checks["status_shows_task"] = st.returncode == 0 and "pfy smoke task" in st.stdout
+        checks["status_shows_task"] = st.returncode == 0 and "dolios smoke task" in st.stdout
         cl = iso([git, "-C", str(proj), "status", "--porcelain"], "git status", **kw)
         checks["project_repo_clean"] = cl.returncode == 0 and cl.stdout.strip() == ""
         checks["home_untouched"] = not any(home.iterdir())

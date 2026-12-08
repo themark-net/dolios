@@ -4,14 +4,14 @@
 - **Date**: 2026-10-15 (daily X intake)
 - **Source / Poster**: @DanKornas, https://x.com/DanKornas/status/2110822774390309058
 - **Summary / Key Claims** (upstream README and `--help`): indexes a codebase with tree-sitter (13 languages) and serves symbol search, structure, call graphs, change impact, file and project health, a refactor queue and a "safe to edit" check to coding agents over MCP (8 facade tools) and a CLI, locally with no telemetry. Its call graph is "family-gated" so a call in one language is not wired to a same-name function in another; `miswire-audit` measures how often a name-only resolver would get that wrong on your repo. Ships `tsa-*` agent skills (`--install-skills`).
-- **Why it matters here**: pfy-mentat already catalogs codebase-memory-mcp (`examples/codebase-memory-mcp`, compared with Graphify in `docs/evaluation/codebase-memory-vs-graphify.md`) and Graphify (Entry 017). TSA is a third local option in the same slot, and its `--safe-to-edit`, `--change-impact` and `--trace-from` modes map to what Build and the orchestrator need before editing. Worth adding to that comparison, not replacing anything yet.
-- **Fit on nimo**: Yes. Pure Python in a venv under `$PFY_TMP/tree-sitter-analyzer/`. No model, no GPU, no network after install.
+- **Why it matters here**: dolios already catalogs codebase-memory-mcp (`examples/codebase-memory-mcp`, compared with Graphify in `docs/evaluation/codebase-memory-vs-graphify.md`) and Graphify (Entry 017). TSA is a third local option in the same slot, and its `--safe-to-edit`, `--change-impact` and `--trace-from` modes map to what Build and the orchestrator need before editing. Worth adding to that comparison, not replacing anything yet.
+- **Fit on nimo**: Yes. Pure Python in a venv under `$DOLIOS_TMP/tree-sitter-analyzer/`. No model, no GPU, no network after install.
 - **Verified on the Grok Bot box** (uv venv in `/tmp`, bubblewrap read-only root, no network, temp HOME): `--version` printed 2.2.0; `--structure --output-format json` on a small fixture listed exactly its two functions; `miswire-audit .` indexed python and javascript files, analysed 5 call edges and reported 0 mis-wires for TSA. On this tiny fixture a name-only resolver also scored 0, so the fixture proves the tool runs, not the claimed advantage.
 - **Finding**: `miswire-audit` writes `.ast-cache/` into the repo it audits, so run it on a throwaway worktree or gitignore that folder. The README's one-line installer pipes a mutable `uv` installer into bash; use a pinned `pip install` in a venv instead (the smoke expects that).
 - **Extracted Repos / Tools**: https://github.com/aimasteracc/tree-sitter-analyzer · https://pypi.org/project/tree-sitter-analyzer/
 - **TOOLS.md Link**: None. No TOOLS.md row, no `data/tools.json` row. Stage card `data/stages/tree-sitter-analyzer.json`.
-- **Smoke**: `python3 examples/x-intake-local/smoke_119_121.py --entry tsa`. Uses `$TSA_BIN`, then `$PFY_TMP/tree-sitter-analyzer/.venv/bin/tree-sitter-analyzer`, then PATH; `miswire-audit` must be next to it; version pinned 2.2.0 (`$TSA_VERSION` overrides). Receipt: `pipelines/smoke/tsa/latest.json`.
-- **Non-goals**: No MCP wiring into any host, no skills installed, no run on pfy-mentat itself in this slice.
+- **Smoke**: `python3 examples/x-intake-local/smoke_119_121.py --entry tsa`. Uses `$TSA_BIN`, then `$DOLIOS_TMP/tree-sitter-analyzer/.venv/bin/tree-sitter-analyzer`, then PATH; `miswire-audit` must be next to it; version pinned 2.2.0 (`$TSA_VERSION` overrides). Receipt: `pipelines/smoke/tsa/latest.json`.
+- **Non-goals**: No MCP wiring into any host, no skills installed, no run on dolios itself in this slice.
 - **How this fails / how we recover**:
 
 | Risk | How it fails | Recovery |

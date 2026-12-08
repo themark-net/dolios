@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exo-inspired self-mod eval for catalog/skill/smoke ingestion (pfy-deanery).
+"""Exo-inspired self-mod eval for catalog/skill/smoke ingestion (dolios).
 
 Hard gates → adopt | soft-only → hold | hard fail → rollback.
 Writes pipelines/eval/integration-change.latest.{md,json}

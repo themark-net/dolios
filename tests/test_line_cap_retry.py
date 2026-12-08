@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import unittest
 
-import tests.test_pfy_build_local as harness
+import tests.test_dolios_build_local as harness
 
 
 def _calc(extra_lines):
@@ -49,10 +49,10 @@ class LineCapRetryTests(unittest.TestCase):
 
     def _env(self):
         return {
-            "PFY_STUB_PLAN": str(self.plan),
-            "PFY_STUB_COUNT": str(self.count),
-            "PFY_STUB_PROMPTS": str(self.prompts),
-            "PFY_LOCAL_BUILD_TEST_SEAM": "1",
+            "DOLIOS_STUB_PLAN": str(self.plan),
+            "DOLIOS_STUB_COUNT": str(self.count),
+            "DOLIOS_STUB_PROMPTS": str(self.prompts),
+            "DOLIOS_LOCAL_BUILD_TEST_SEAM": "1",
         }
 
     def _run(self, task, steps, retries, timeout=90):

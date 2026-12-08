@@ -20,12 +20,12 @@ _RECEIPTS: Path | None = None
 ALLOW = {"HOME", "PATH", "TERM", "LANG", "NO_COLOR"}
 # Fake values only. A child that still sees the parent env fails the test.
 SENTINELS = {
-    "GROK_API_KEY": "pfy-sentinel-grok",
-    "OPENAI_API_KEY": "pfy-sentinel-openai",
-    "ANTHROPIC_API_KEY": "pfy-sentinel-anthropic",
-    "AWS_SECRET_ACCESS_KEY": "pfy-sentinel-aws",
-    "GITHUB_TOKEN": "pfy-sentinel-github",
-    "PFY_SENTINEL_PARENT": "pfy-sentinel-parent",
+    "GROK_API_KEY": "dolios-sentinel-grok",
+    "OPENAI_API_KEY": "dolios-sentinel-openai",
+    "ANTHROPIC_API_KEY": "dolios-sentinel-anthropic",
+    "AWS_SECRET_ACCESS_KEY": "dolios-sentinel-aws",
+    "GITHUB_TOKEN": "dolios-sentinel-github",
+    "DOLIOS_SENTINEL_PARENT": "dolios-sentinel-parent",
 }
 
 # --version dumps the execve environment and prints a new-enough Node. Any other command exits 0
@@ -122,13 +122,13 @@ def _parent_env(home: Path) -> dict[str, str]:
         "OVERTIME_DIR", "OVERTIME_NODE", "OVERTIME_VERSION",
         "FEST_BIN", "FEST_SHA256", "CAMP_SHA256",
         "SLOPTRIM_DIR", "SLOPTRIM_COMMIT",
-        "PFY_XINTAKE_TIMEOUT",
+        "DOLIOS_XINTAKE_TIMEOUT",
     ):
         env.pop(key, None)
     env.update(SENTINELS)
     if _RECEIPTS is None:
-        raise RuntimeError("PFY_SMOKE_RECEIPT_DIR is unset")
-    env["PFY_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
+        raise RuntimeError("DOLIOS_SMOKE_RECEIPT_DIR is unset")
+    env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(_RECEIPTS)
     return env
 
 
@@ -156,7 +156,7 @@ def _seen(text: str) -> dict[str, str]:
 class XIntakeSmoke112114Tests(unittest.TestCase):
     def setUp(self) -> None:
         global _RECEIPTS
-        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="pfy-xintake-112-receipts-")
+        self._receipt_tmp = tempfile.TemporaryDirectory(prefix="dolios-xintake-112-receipts-")
         self.addCleanup(self._receipt_tmp.cleanup)
         _RECEIPTS = Path(self._receipt_tmp.name)
 
@@ -168,7 +168,7 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
         # Fail: node --version or sloptrim's git rev-parse inherits the parent env, so a planted
         # key is visible or HOME is still the parent HOME.
         # Recover: the child env is only PATH/HOME/TERM/LANG/NO_COLOR and HOME is a different temp dir.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-112-env-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-112-env-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -214,15 +214,15 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
                 self.assertNotEqual(Path(seen["HOME"]).resolve(), home.resolve())
 
     def test_timeout_kills_grandchild_and_still_checks_real_home(self) -> None:
-        # Fail: PFY_XINTAKE_TIMEOUT kills only the direct child, so the stub's grandchild is still
+        # Fail: DOLIOS_XINTAKE_TIMEOUT kills only the direct child, so the stub's grandchild is still
         # alive, or the timeout returns before the ~/overtime compare.
         # Recover: the grandchild is dead and the receipt reports that the real HOME changed.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-112-gc-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-112-gc-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
             parent_ot = home / "overtime"
-            marker = f"pfy-grandchild-112-{os.getpid()}"
+            marker = f"dolios-grandchild-112-{os.getpid()}"
             ot = _overtime_tree(root / "overtime-pkg")
             node = root / "node-stub"
             body = GRANDCHILD_STUB.replace("__PARENT_OT__", str(parent_ot)).replace("__MARKER__", marker)
@@ -230,7 +230,7 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
             env = _parent_env(home)
             env["OVERTIME_DIR"] = str(ot)
             env["OVERTIME_NODE"] = str(node)
-            env["PFY_XINTAKE_TIMEOUT"] = "1"
+            env["DOLIOS_XINTAKE_TIMEOUT"] = "1"
             left: list[str] = []
             try:
                 proc = _run("overtime", env)
@@ -262,8 +262,8 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
         from smoke import PAID_KEYS
 
         real_home = Path.home()
-        paid = {key: f"pfy-fake-{key}" for key in PAID_KEYS}
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-112-bwrap-") as td:
+        paid = {key: f"dolios-fake-{key}" for key in PAID_KEYS}
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-112-bwrap-") as td:
             root = Path(td)
             operator = root / "operator-home"
             operator.mkdir()
@@ -302,7 +302,7 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
             sys.path.insert(0, loc)
         import smoke_112_114
 
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-112-nodeok-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-112-nodeok-") as td:
             root = Path(td)
             bindir = root / "bin"
             bindir.mkdir()
@@ -310,16 +310,16 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
             _write_exe(bindir / "node", HANGING_NODE.replace("__PIDFILE__", str(pidfile)))
             found = shutil.which("node", path=str(bindir) + os.pathsep + os.environ.get("PATH", ""))
             self.assertEqual(found, str(bindir / "node"))
-            previous = os.environ.get("PFY_XINTAKE_TIMEOUT")
-            os.environ["PFY_XINTAKE_TIMEOUT"] = "0.4"
+            previous = os.environ.get("DOLIOS_XINTAKE_TIMEOUT")
+            os.environ["DOLIOS_XINTAKE_TIMEOUT"] = "0.4"
             ok, detail = True, ""
             try:
                 ok, detail = smoke_112_114.node_ok(found)
             finally:
                 if previous is None:
-                    os.environ.pop("PFY_XINTAKE_TIMEOUT", None)
+                    os.environ.pop("DOLIOS_XINTAKE_TIMEOUT", None)
                 else:
-                    os.environ["PFY_XINTAKE_TIMEOUT"] = previous
+                    os.environ["DOLIOS_XINTAKE_TIMEOUT"] = previous
                 time.sleep(0.2)
                 alive = _pid_alive(pidfile)
                 if alive and pidfile.is_file():
@@ -335,7 +335,7 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
     def test_overtime_timeout_reason_is_shared_text(self) -> None:
         # Fail: a timed-out `new` records "new timeout after 0.4s" and drops the entry name.
         # Recover: exit 1 and the receipt reason is "overtime new timeout after 0.4s".
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-112-to-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-112-to-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -345,7 +345,7 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
             env = _parent_env(home)
             env["OVERTIME_DIR"] = str(ot)
             env["OVERTIME_NODE"] = str(node)
-            env["PFY_XINTAKE_TIMEOUT"] = "0.4"
+            env["DOLIOS_XINTAKE_TIMEOUT"] = "0.4"
             proc = _run("overtime", env)
             blob = proc.stdout + proc.stderr
             self.assertNotIn("Traceback", proc.stderr, blob)
@@ -356,7 +356,7 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
     def test_festival_timeout_reason_is_shared_text(self) -> None:
         # Fail: a timed-out fest --version records "version timeout after 0.4s" and drops the entry name.
         # Recover: smoke_festival returns 1 and the reason is "festival --version timeout after 0.4s".
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-112-fest-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-112-fest-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -372,7 +372,7 @@ class XIntakeSmoke112114Tests(unittest.TestCase):
             env["FEST_BIN"] = str(fest)
             env["FEST_SHA256"] = digest(fest)
             env["CAMP_SHA256"] = digest(camp)
-            env["PFY_XINTAKE_TIMEOUT"] = "0.4"
+            env["DOLIOS_XINTAKE_TIMEOUT"] = "0.4"
             proc = _run("festival", env)
             blob = proc.stdout + proc.stderr
             self.assertNotIn("Traceback", proc.stderr, blob)
@@ -408,7 +408,7 @@ case "$sub" in
 esac
 exit 0
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-112-dstop-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-112-dstop-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -418,7 +418,7 @@ exit 0
             env = _parent_env(home)
             env["OVERTIME_DIR"] = str(ot)
             env["OVERTIME_NODE"] = str(node)
-            env["PFY_XINTAKE_TIMEOUT"] = "0.4"
+            env["DOLIOS_XINTAKE_TIMEOUT"] = "0.4"
             proc = _run("overtime", env)
             blob = proc.stdout + proc.stderr
             self.assertNotIn("Traceback", proc.stderr, blob)

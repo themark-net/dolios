@@ -8,7 +8,7 @@
   "value": 1,
   "outcome": "pass",
   "endpoint": "http://127.0.0.1:6006",
-  "project": "deanery",
+  "project": "dolios",
   "project_id": "UHJvamVjdDo0",
   "trace_id": "ee359665ec49158fde6e2a6d3137c893",
   "span_id": "e2f525d72bed1555",

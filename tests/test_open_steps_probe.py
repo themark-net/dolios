@@ -21,7 +21,7 @@ RECEIPT = ROOT / "eval" / "evq1107" / "open-steps" / "results.json"
 class MissingPackTest(unittest.TestCase):
     def test_missing_pack_exits_2_and_keeps_the_receipt(self) -> None:
         before = RECEIPT.read_bytes()
-        with tempfile.TemporaryDirectory(prefix="pfy-open-steps-home-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="dolios-open-steps-home-") as tmp:
             env = os.environ.copy()
             env["HOME"] = tmp
             env["XDG_CONFIG_HOME"] = str(Path(tmp) / "xdg-config")

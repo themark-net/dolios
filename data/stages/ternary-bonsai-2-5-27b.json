@@ -14,11 +14,11 @@
     "Q2_0 GGUF runs on stock llama.cpp"
   ],
   "potential": "medium",
-  "next_gate": "Eval-auto trial on nimo with stock llama.cpp and the Q2_0 GGUF on a small task set against qwen3.6:35b and the entry 206 adapter, downloads under $PFY_TMP; Q2_0 on Vulkan or ROCm is unverified. No Feature GO.",
+  "next_gate": "Eval-auto trial on nimo with stock llama.cpp and the Q2_0 GGUF on a small task set against qwen3.6:35b and the entry 206 adapter, downloads under $DOLIOS_TMP; Q2_0 on Vulkan or ROCm is unverified. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

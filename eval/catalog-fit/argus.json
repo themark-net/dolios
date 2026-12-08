@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly defines non_goals including 'install outside $PFY_TMP' and restricts usage to a throwaway container. It adds no unique gap for the local-first catalog as it is designed for temporary, isolated testing rather than persistent integration or configuration management.",
+  "reason": "The subject explicitly defines non_goals including 'install outside $DOLIOS_TMP' and restricts usage to a throwaway container. It adds no unique gap for the local-first catalog as it is designed for temporary, isolated testing rather than persistent integration or configuration management.",
   "slug": "argus",
   "verdict": "skip_install"
 }

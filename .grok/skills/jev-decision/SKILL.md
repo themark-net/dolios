@@ -1,7 +1,7 @@
 ---
 name: jev-decision
 description: >
-  Jev-style typed Choice/Score decision layer for pfy: CUA-S1-FORMS primary
+  Jev-style typed Choice/Score decision layer for dolios: CUA-S1-FORMS primary
   local, TypeSafe optional cloud, mini-jev teaching fallback. Confidence is a
   margin chip, never percent-correct. Use when /jev-decision, decision layer,
   CUA-S1-FORMS, TypeSafe Jev attach, or compaction/routing middleware.
@@ -25,23 +25,23 @@ Official TypeSafe agent skill (cloud cookbook, not this product surface): https:
 ## Operate
 
 ```bash
-./pfy decision smoke
-python3 scripts/pfy_jev_230.py --selftest
+./dolios decision smoke
+python3 scripts/dolios_jev_230.py --selftest
 ```
 
 Loop wizard: decision off | CUA-S1-FORMS | TypeSafe | mini-jev. Launch session stays #225 when decision is off.
 
 ## Headless implement
 
-On pfy-deanery slices, prefer **`./pfy build -p "<prompt>"`** over bare `grok -p`. The wrapper applies the local jev toolset, logs a decision shadow, then runs plain `grok -p`.
+On dolios slices, prefer **`./dolios build -p "<prompt>"`** over bare `grok -p`. The wrapper applies the local jev toolset, logs a decision shadow, then runs plain `grok -p`.
 
 Receipt: `pipelines/dogfood/build/`.
 
 ```bash
-./pfy build -p "Implement …"
+./dolios build -p "Implement …"
 ```
 
-## `./pfy decision route` exits
+## `./dolios decision route` exits
 
 **0** = ready, **3** = escalate (conf low — valid, not broken; no silent auto-act), **1** = fail.
 
@@ -52,4 +52,4 @@ Receipt: `pipelines/dogfood/build/`.
 - Require a TypeSafe key for default smoke
 - Lift catalog 70–75 or reopen #76
 - Treat exit 3 / escalate as a broken tool, or auto-act on conf low
-- Use bare `grok -p` for headless pfy-deanery implement when `./pfy build -p` can run
+- Use bare `grok -p` for headless dolios implement when `./dolios build -p` can run

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run one fetched-tool install or tool run, optionally under sandlock.
 
-PFY_SANDLOCK=auto (the default) sandboxes action=install only, and only
-after SANDLOCK_BIN passes a self-test of `true`. PFY_SANDLOCK=all also
-sandboxes action=run. PFY_SANDLOCK=off keeps the direct command.
+DOLIOS_SANDLOCK=auto (the default) sandboxes action=install only, and only
+after SANDLOCK_BIN passes a self-test of `true`. DOLIOS_SANDLOCK=all also
+sandboxes action=run. DOLIOS_SANDLOCK=off keeps the direct command.
 
 A missing binary, a failed self-test, a timeout before the command starts,
 or a sandlock exit before exec logs `sandlock: unsandboxed` and runs the
@@ -58,7 +58,7 @@ def parse_args(argv: list[str]) -> tuple[Path, str, list[str]]:
 
 
 def sandbox_wanted(action: str) -> bool:
-    mode = os.environ.get("PFY_SANDLOCK", "auto").strip().lower()
+    mode = os.environ.get("DOLIOS_SANDLOCK", "auto").strip().lower()
     if mode in ("", "auto"):
         return action == "install"
     if mode == "all":

@@ -119,14 +119,14 @@ class ProbeScoreTests(unittest.TestCase):
             env["XDG_CONFIG_HOME"] = str(Path(tmp) / "xdg-config")
             if cache_mode == "home":
                 env.pop("XDG_CACHE_HOME", None)
-                cache = home / ".cache" / "pfy" / "tools" / "asm-agent-skill-manager"
+                cache = home / ".cache" / "dolios" / "tools" / "asm-agent-skill-manager"
             else:
                 env["XDG_CACHE_HOME"] = str(xdg)
-                cache = xdg / "pfy" / "tools" / "asm-agent-skill-manager"
+                cache = xdg / "dolios" / "tools" / "asm-agent-skill-manager"
             # The old probe always mkdir'd this login path. A hosted runner
             # has no operator home. Missing stays missing. An existing dir must
             # not be rewritten.
-            hard = (Path.home() / ".cache/pfy/tools/asm-agent-skill-manager/tmp/asm-probe")
+            hard = (Path.home() / ".cache/dolios/tools/asm-agent-skill-manager/tmp/asm-probe")
             before = hard.stat().st_mtime_ns if hard.exists() else None
             proc = subprocess.run(
                 [sys.executable, str(dest / "probe.py")],
@@ -142,7 +142,7 @@ class ProbeScoreTests(unittest.TestCase):
             self.assertTrue((cache / "tmp" / "asm-probe").is_dir(), proc.stderr + proc.stdout)
             if cache_mode != "home":
                 self.assertFalse(
-                    (home / ".cache" / "pfy" / "tools" / "asm-agent-skill-manager").exists()
+                    (home / ".cache" / "dolios" / "tools" / "asm-agent-skill-manager").exists()
                 )
             return json.loads((dest / "results.json").read_text(encoding="utf-8"))
 

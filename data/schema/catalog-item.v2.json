@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://pfy-mentat.local/schema/catalog-item.v2.json",
+  "$id": "https://dolios.local/schema/catalog-item.v2.json",
   "title": "Catalog item v2",
   "description": "One installable catalog item (skill, mcp, external, env, or bundle). A non-empty presets array requires secrets maxItems 0: preset items declare no secrets.",
   "$comment": "A non-empty presets array requires secrets maxItems 0.",
@@ -10,7 +10,7 @@
     "id": {"type": "string", "minLength": 1},
     "title": {"type": "string", "minLength": 1},
     "kind": {
-      "description": "kind classifies the item: skill (SKILL.md dir), mcp (server pfy writes), external (delegate to the tool's own setup), env (launch-only process env), or bundle (a set of other items).",
+      "description": "kind classifies the item: skill (SKILL.md dir), mcp (server dolios writes), external (delegate to the tool's own setup), env (launch-only process env), or bundle (a set of other items).",
       "type": "string",
       "enum": ["skill", "mcp", "external", "env", "bundle"]
     },

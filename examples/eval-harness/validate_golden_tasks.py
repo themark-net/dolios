@@ -54,9 +54,9 @@ def check_oq_answered(text: str) -> bool | None:
         return None
     path = ROOT / m.group(1)
     if not path.is_file():
-        # OQ records moved to the private ops checkout (PFY_OPS_ROOT), which
+        # OQ records moved to the private ops checkout (DOLIOS_OPS_ROOT), which
         # mirrors public paths. Without it the claim cannot be checked here.
-        ops = os.environ.get("PFY_OPS_ROOT", "").strip()
+        ops = os.environ.get("DOLIOS_OPS_ROOT", "").strip()
         alt = Path(ops).expanduser() / m.group(1) if ops else None
         if alt is None or not alt.is_file():
             return None

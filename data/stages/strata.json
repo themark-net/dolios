@@ -12,14 +12,14 @@
     "gfx1151 HIP engine 0.1.58"
   ],
   "potential": "high",
-  "next_gate": "Stay I2 until a later same-prompt trial reaches at least 0.9x Ollama decode on this host. Then add an opt-in that detects a server the operator already started (PFY_STRATA_BASE and optional strata --status). pfy must not start, stop, download, or update Strata. Ollama stays the default.",
+  "next_gate": "Stay I2 until a later same-prompt trial reaches at least 0.9x Ollama decode on this host. Then add an opt-in that detects a server the operator already started (DOLIOS_STRATA_BASE and optional strata --status). dolios must not start, stop, download, or update Strata. Ollama stays the default.",
   "tier_ceiling": "I3",
   "non_goals": [
     "appimage",
     "deepseek_on_strix_halo_linux",
     "default_engine_change",
     "weights_in_git",
-    "pfy_starts_stops_downloads_or_updates_strata",
+    "dolios_starts_stops_downloads_or_updates_strata",
     "feature_go",
     "catalog_hold_70_75",
     "tools_md_row"

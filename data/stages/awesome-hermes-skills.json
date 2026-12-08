@@ -21,14 +21,14 @@
     "pin:9fb166c3548ca7befb579c525991255bb6daac83"
   ],
   "tier_ceiling": "I1",
-  "uses": "Hermes skill index in one README. Reference read only. The H2 scan stays scripts/pfy_skill_scan.py.",
+  "uses": "Hermes skill index in one README. Reference read only. The H2 scan stays scripts/dolios_skill_scan.py.",
   "features": [
     "skill index",
     "immutable GitHub repo id",
     "weekly canonical-name rewrite"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. One README of Hermes install lines. H2 stays scripts/pfy_skill_scan.py. Do not bulk-import. Re-open only to record immutable GitHub repo ids beside catalog_github. No install and no gate. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. One README of Hermes install lines. H2 stays scripts/dolios_skill_scan.py. Do not bulk-import. Re-open only to record immutable GitHub repo ids beside catalog_github. No install and no gate. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "import the whole list",

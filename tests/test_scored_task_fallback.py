@@ -52,7 +52,7 @@ class ScoredTaskFallbackTests(unittest.TestCase):
         self.calls: list[str] = []
         self.saved = {
             key: os.environ.get(key)
-            for key in ("EVAL_MODE", "EVAL_MODEL", "PFY_MODEL_NO_PAID", "PFY_LLAMA_NGRAM")
+            for key in ("EVAL_MODE", "EVAL_MODEL", "DOLIOS_MODEL_NO_PAID", "DOLIOS_LLAMA_NGRAM")
         }
         for key in self.saved:
             os.environ.pop(key, None)

@@ -86,7 +86,7 @@ else
     echo "  pkg install termux-api  + install Termux:API app" >&2
     exit 2
   fi
-  WAV="${TMPDIR:-/data/data/com.termux/files/usr/tmp}/pfy-voice-$$.wav"
+  WAV="${TMPDIR:-/data/data/com.termux/files/usr/tmp}/dolios-voice-$$.wav"
   # termux-api: -f file -l limit seconds
   echo "  recording ${SECS}s — speak now…"
   termux-microphone-record -f "$WAV" -l "$SECS" >/dev/null

@@ -9,7 +9,7 @@
   "release_commit": "756c2a53741121e728f4cc3066c8a19e575b4919",
   "license": "Apache-2.0",
   "notes_doc": "ops:eval/evq1107/agent-substrate/REPORT.md",
-  "uses": "Checkpoint and restore one process that was started under runsc. The 2026-11-07 probe did not move the pfy build timeout.",
+  "uses": "Checkpoint and restore one process that was started under runsc. The 2026-11-07 probe did not move Dolios build timeout.",
   "features": [
     "runsc checkpoint",
     "runsc restore",

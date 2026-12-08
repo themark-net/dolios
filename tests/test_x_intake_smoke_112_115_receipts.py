@@ -34,7 +34,7 @@ def _snapshot() -> str:
 class XIntakeSmoke112115ReceiptTests(unittest.TestCase):
     def test_both_modules_leave_pipelines_smoke_unchanged(self) -> None:
         # Fail: a 112 or 115 test writes pipelines/smoke/<entry>/latest.json in the repo.
-        # Recover: every smoke run sets PFY_SMOKE_RECEIPT_DIR to a temp dir and reads it there.
+        # Recover: every smoke run sets DOLIOS_SMOKE_RECEIPT_DIR to a temp dir and reads it there.
         before = _snapshot()
         ran = []
         for module in MODULES:

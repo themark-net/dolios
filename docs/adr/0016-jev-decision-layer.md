@@ -3,7 +3,7 @@
 - **Date:** 2026-09-18
 - **Status:** Accepted
 - **Deciders:** Founder locks on #230
-- **Issue:** [#230](https://github.com/themark-net/pfy-deanery/issues/230)
+- **Issue:** [#230](https://github.com/themark-net/dolios/issues/230)
 
 ## Context
 
@@ -38,7 +38,7 @@ Rejected alternatives:
 
 ## References
 
-- `scripts/pfy_jev_230.py`
+- `scripts/dolios_jev_230.py`
 - a private ops note
 - `docs/design/JEV-230-CUA-S1-FORMS-LOCK.md`
 - `docs/design/DESKTOP-SPEC.md`

@@ -15,11 +15,11 @@
     "OpenCode listed as an executor"
   ],
   "potential": "medium",
-  "next_gate": "Design reference: compare its SOP node and send-back model with Deanery's lane stages and operator queue. No install, no service on 0.0.0.0, no account. No Feature GO.",
+  "next_gate": "Design reference: compare its SOP node and send-back model with Dolios's lane stages and operator queue. No install, no service on 0.0.0.0, no account. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

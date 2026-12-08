@@ -36,13 +36,13 @@ b4ccf17 Document how a bot runs headless launch, status, stop, and build.
 ```
 # Handoff: headless bot use (2026-11-05)
 
-How a bot launches a pfy session with no display, checks it, stops it, and runs the daily cloud build. The feature commits below are on main. This note does not change those commands.
+How a bot launches a dolios session with no display, checks it, stops it, and runs the daily cloud build. The feature commits below are on main. This note does not change those commands.
 
 ## Commands a bot runs
 
-./pfy launch --headless
-./pfy launch status
-./pfy launch stop
+./dolios launch --headless
+./dolios launch status
+./dolios launch stop
 ```
 
 The file exists. The ticket says to point this note at the new handoff.

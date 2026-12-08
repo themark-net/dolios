@@ -183,7 +183,7 @@
     "atg_framework_point_at": {
       "local_coding": "qwen3.6:35b",
       "local_coding_fallback": "qwen3-coder:30b",
-      "local_decision": "cua-s1-forms (not a weight tag \u2014 pfy decision path)",
+      "local_decision": "cua-s1-forms (not a weight tag \u2014 dolios decision path)",
       "avoid": [
         "glm-4.7-flash:latest",
         "gpt-oss:120b until OLLAMA_LOAD_TIMEOUT raised",

@@ -14,7 +14,7 @@
 set -euo pipefail
 STAGE=$(realpath -m "$1"); SRC=$(realpath "$2"); NODE_DIR=$(realpath "$3"); PORT=${4:-3391}
 HERE=$(cd "$(dirname "$0")" && pwd)
-SANDLOCK=${SANDLOCK_REAL:-$HOME/.cache/pfy/tools/sandlock/unpack/sandlock}
+SANDLOCK=${SANDLOCK_REAL:-$HOME/.cache/dolios/tools/sandlock/unpack/sandlock}
 rm -rf "$STAGE"; mkdir -p "$STAGE"
 python3 "$HERE/sock_proxy.py" "$STAGE/ollama.sock" 127.0.0.1:11434 &
 PROXY=$!

@@ -7,13 +7,13 @@
 #   docs: https://github.com/tetsuo-ai/agenc-core/blob/main/docs/install.md
 #
 # Requires Node.js >= 25 (upstream). If system Node is older, this helper can
-# fetch a user-local Node 25 under ~/.local/share/pfy-mentat/node (no root).
+# fetch a user-local Node 25 under ~/.local/share/dolios/node (no root).
 set -euo pipefail
 
 MIN_NODE_MAJOR="${AGENC_MIN_NODE_MAJOR:-25}"
 PREFIX="${AGENC_INSTALL_PREFIX:-$HOME/.local}"
 AGENC_HOME="${AGENC_HOME:-$HOME/.agenc}"
-NODE_CACHE="${AGENC_NODE_CACHE:-$HOME/.local/share/pfy-mentat/node}"
+NODE_CACHE="${AGENC_NODE_CACHE:-$HOME/.local/share/dolios/node}"
 METHOD="${AGENC_INSTALL_METHOD:-official}"  # official | npm
 INSTALL_DAEMON="${AGENC_INSTALL_DAEMON:-0}"  # 0 = --no-daemon (safer for smoke/labs)
 PIN_VERSION="${AGENC_VERSION:-}"             # empty = latest

@@ -12,7 +12,7 @@
     "warn-only exit unless block_on_severity is set"
   ],
   "potential": "low",
-  "next_gate": "Stay I1. Potential is low, so I2 does not apply. The npm tree is 15.3MB. The scanner install is 524MB of binaries, which the I2 size gate also forbids. A later probe has to catch a real pfy diff the review skill misses. Do not wire a gate. A gate that trusts the exit code without review.block_on_severity stays open: this probe's default finalize exited 0 with major findings.",
+  "next_gate": "Stay I1. Potential is low, so I2 does not apply. The npm tree is 15.3MB. The scanner install is 524MB of binaries, which the I2 size gate also forbids. A later probe has to catch a real dolios diff the review skill misses. Do not wire a gate. A gate that trusts the exit code without review.block_on_severity stays open: this probe's default finalize exited 0 with major findings.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

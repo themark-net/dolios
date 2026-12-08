@@ -13,11 +13,11 @@
     "upstream token-reduction claims in its performance doc"
   ],
   "potential": "medium",
-  "next_gate": "Trial under $PFY_TMP in a scratch HOME: convert the Deanery product docs into one skill, then answer ten fixed questions with the local default model, skill vs plain doc paste, scored on correctness and prompt tokens. No writes to real agent skill homes, no GitHub publish. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP in a scratch HOME: convert the house rules product docs into one skill, then answer ten fixed questions with the local default model, skill vs plain doc paste, scored on correctness and prompt tokens. No writes to real agent skill homes, no GitHub publish. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "writes to real agent skill homes",

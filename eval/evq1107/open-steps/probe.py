@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline probe of the pinned open-steps stop hook. No model, no account.
 
-The question is gap B: a ./pfy build lane that hits the 3 hour timeout or a
+The question is gap B: a ./dolios build lane that hits the 3 hour timeout or a
 parked pregate failure. The hook claims to keep the session open until an
 os-done-or-not report exists. This probe counts how often a second stop is
 still blocked when that report file is absent.
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-CACHE = Path.home() / ".cache/pfy/tools/open-steps"
+CACHE = Path.home() / ".cache/dolios/tools/open-steps"
 PACK = CACHE / "src/repo"
 HOOKS = PACK / "hooks"
 REAL_STATE = (Path.home() / ".claude/open-steps")
@@ -43,7 +43,7 @@ def base_env(home: Path) -> dict[str, str]:
     e["GIT_COMMITTER_NAME"] = "probe"
     e["GIT_COMMITTER_EMAIL"] = "probe@localhost"
     for key in ("OPEN_STEPS_DISABLE", "OPEN_STEPS_COOLDOWN", "OPEN_STEPS_MIN_FILES",
-                "OPEN_STEPS_NO_SESSION_START", "PFY_ELAPSED_S", "PFY_PREGATE"):
+                "OPEN_STEPS_NO_SESSION_START", "DOLIOS_ELAPSED_S", "DOLIOS_PREGATE"):
         e.pop(key, None)
     return e
 
@@ -279,7 +279,7 @@ def case_min_files(scratch: Path) -> dict:
 
 def case_gap_b_env(scratch: Path) -> dict:
     repo, home = new_repo(scratch, "gap-b-env")
-    extra = {"PFY_ELAPSED_S": "10800", "PFY_PREGATE": "FAIL"}
+    extra = {"DOLIOS_ELAPSED_S": "10800", "DOLIOS_PREGATE": "FAIL"}
     hook("session-start.sh", "s", repo, home)
     clean = hook("stop-report.sh", "s", repo, home, extra=extra)
     edit(repo)
@@ -288,8 +288,8 @@ def case_gap_b_env(scratch: Path) -> dict:
         "clean_exit": clean["exit"],
         "dirty_exit": dirty["exit"],
         "dirty_asks": dirty["asks"],
-        "env_pfy_elapsed_s": "10800",
-        "env_pfy_pregate": "FAIL",
+        "env_dolios_elapsed_s": "10800",
+        "env_dolios_pregate": "FAIL",
     }
 
 

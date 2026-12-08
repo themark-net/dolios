@@ -14,11 +14,11 @@
     "llama.cpp GGUF (Q8_0, IQ4_NL)"
   ],
   "potential": "high",
-  "next_gate": "Eval-auto trial in the OpenCode lane against qwen3.6:35b and the entry 206 adapter on the same small task set, Q8_0 GGUF, downloads and config under $PFY_TMP. No Feature GO.",
+  "next_gate": "Eval-auto trial in the OpenCode lane against qwen3.6:35b and the entry 206 adapter on the same small task set, Q8_0 GGUF, downloads and config under $DOLIOS_TMP. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

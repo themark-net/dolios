@@ -5,7 +5,7 @@
   "value_gate": "fail",
   "modularity_gate": "pass",
   "proposed_stage": "I0",
-  "why": "reference: AGPL run queue, and gap B stays the pfy build timeout",
+  "why": "reference: AGPL run queue, and gap B stays Dolios build timeout",
   "source": "eval/evq1107/kanzo/VERDICT",
   "pin": "005424d4d0b4c2971278a14de6fbca6189605e6c"
 }

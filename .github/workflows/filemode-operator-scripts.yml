@@ -1,4 +1,4 @@
-# G0: FAIL the PR if pfy / scripts/pfy / scripts/detect-local-runtime.sh are not 100755.
+# G0: FAIL the PR if dolios / scripts/dolios / scripts/detect-local-runtime.sh are not 100755.
 # Contents API writes 100644; this feature-branch job restores 100755 via git.
 # Check is ubuntu-hosted (nimo G0 red is not a substitute). No cargo/pip as UI.
 name: operator-launch-filemode
@@ -17,11 +17,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: FAIL unless pfy, scripts/pfy, detect-local-runtime.sh are 100755 and ./pfy help runs
+      - name: FAIL unless dolios, scripts/dolios, detect-local-runtime.sh are 100755 and ./dolios help runs
         run: |
           set -euo pipefail
           fail=0
-          for p in pfy scripts/pfy scripts/detect-local-runtime.sh; do
+          for p in dolios scripts/dolios scripts/detect-local-runtime.sh; do
             mode="$(git ls-files -s -- "$p" | awk '{print $1}')"
             echo "$p gitmode=$mode"
             if [[ "$mode" != "100755" ]]; then
@@ -34,18 +34,18 @@ jobs:
             fi
           done
           set +e
-          ./pfy help > /tmp/pfy-help.out 2> /tmp/pfy-help.err
+          ./dolios help > /tmp/dolios-help.out 2> /tmp/dolios-help.err
           rc=$?
           set -e
-          echo "----- ./pfy help stdout -----"
-          cat /tmp/pfy-help.out || true
-          echo "----- ./pfy help stderr -----"
-          cat /tmp/pfy-help.err || true
-          if [[ "$rc" -eq 126 ]] || grep -qi 'permission denied' /tmp/pfy-help.err /tmp/pfy-help.out; then
-            echo "FAIL: ./pfy permission denied / not executable"
+          echo "----- ./dolios help stdout -----"
+          cat /tmp/dolios-help.out || true
+          echo "----- ./dolios help stderr -----"
+          cat /tmp/dolios-help.err || true
+          if [[ "$rc" -eq 126 ]] || grep -qi 'permission denied' /tmp/dolios-help.err /tmp/dolios-help.out; then
+            echo "FAIL: ./dolios permission denied / not executable"
             fail=1
           elif [[ "$rc" -ne 0 ]]; then
-            echo "FAIL: ./pfy help exit $rc"
+            echo "FAIL: ./dolios help exit $rc"
             fail=1
           fi
           exit "$fail"
@@ -53,7 +53,7 @@ jobs:
   chmod-launchers:
     name: git filemode 100755
     # Contents/MCP push always writes 100644; restore +x on any feature-branch push.
-    # (Previously hard-coded to feat/pfy-executable only — skipped on feat/161-local-usage.)
+    # (Previously hard-coded to feat/dolios-executable only — skipped on feat/161-local-usage.)
     if: github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master'
     runs-on: ubuntu-24.04
     permissions:
@@ -66,7 +66,7 @@ jobs:
       - name: git update-index --chmod=+x (no-op if already 100755)
         run: |
           set -euo pipefail
-          paths=(pfy scripts/pfy scripts/detect-local-runtime.sh)
+          paths=(dolios scripts/dolios scripts/detect-local-runtime.sh)
           need=0
           for p in "${paths[@]}"; do
             [[ -e "$p" ]] || { echo "missing $p"; exit 1; }
@@ -84,5 +84,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "fix(#169): mark pfy, scripts/pfy, detect-local-runtime.sh executable (100755)"
+          git commit -m "fix(#169): mark dolios, scripts/dolios, detect-local-runtime.sh executable (100755)"
           git push

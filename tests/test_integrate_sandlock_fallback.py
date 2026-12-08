@@ -45,7 +45,7 @@ class SandlockFallbackTest(unittest.TestCase):
         env["SANDLOCK_LOG"] = str(log)
         env["COUNTER"] = str(counter)
         env["EXIT_CODE"] = str(code)
-        env["PFY_SANDLOCK"] = "auto"
+        env["DOLIOS_SANDLOCK"] = "auto"
         if fail_before:
             env["SANDLOCK_FAIL_BEFORE"] = "1"
         else:

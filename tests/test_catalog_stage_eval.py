@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.stage_registry import load_stages, write_registry, write_tool
+from dolioslib.stage_registry import load_stages, write_registry, write_tool
 
 ROOT = Path(__file__).resolve().parents[1]
 

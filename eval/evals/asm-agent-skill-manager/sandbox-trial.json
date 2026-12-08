@@ -2,7 +2,7 @@
   "slug": "asm-agent-skill-manager",
   "run_kind": "sandbox-trial",
   "sandbox": "sandlock",
-  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, PFY_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
   "started": "2026-12-07T09:06:34Z",
   "finished": "2026-12-07T09:06:34Z",
   "command": [

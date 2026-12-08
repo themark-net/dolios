@@ -18,7 +18,7 @@ from tests._ops import OPS, require  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = OPS / "eval" / "mutation-1031" / "cloud" / "run_mutants.py"
-RUNNER = ROOT / "scripts" / "pfy_build_cloud.py"
+RUNNER = ROOT / "scripts" / "dolios_build_cloud.py"
 FIXTURES = ROOT / "tmp" / "mutation-1031" / "cloud" / "fixtures"
 
 
@@ -140,7 +140,7 @@ class HarnessBehaviorTests(unittest.TestCase):
             mutant=None,
             modules=["tests.test_mut_cloud_harness"],
             timeout=5,
-            script_rel="scripts/pfy_build_cloud.py",
+            script_rel="scripts/dolios_build_cloud.py",
         )
         self.assertEqual(row["status"], "error", row)
         self.assertNotEqual(row["status"], "survived")

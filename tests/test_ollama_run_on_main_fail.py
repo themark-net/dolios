@@ -77,8 +77,8 @@ def install_probe(repo: Path, url: str) -> Path:
 
 def run_probe(script: Path, repo: Path, dest: Path, lock: Path) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
-    env["PFY_MODEL_LOCK"] = str(lock)
-    env.pop("PFY_MODEL_LOCK_HELD", None)
+    env["DOLIOS_MODEL_LOCK"] = str(lock)
+    env.pop("DOLIOS_MODEL_LOCK_HELD", None)
     env["GIT_TERMINAL_PROMPT"] = "0"
     return subprocess.run(
         ["bash", str(script), str(dest)],

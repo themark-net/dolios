@@ -84,7 +84,7 @@ class EgmReviewTest(unittest.TestCase):
         self.ticket.write_text("Do the ticket.\n", encoding="utf-8")
         self.cited.write_text("cited line\n", encoding="utf-8")
         self.env = os.environ.copy()
-        self.env["PFY_GROK_BIN"] = str(self.fake)
+        self.env["DOLIOS_GROK_BIN"] = str(self.fake)
         self.env["EGM_FAKE_LOG"] = str(self.log)
         self.env.pop("EGM_FAKE_FAIL", None)
 
@@ -333,7 +333,7 @@ class EgmReviewTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 2, proc.stderr)
         self.assertIn("next step:", proc.stderr)
         self.assertIn("ticket or cited file is missing", proc.stderr)
-        self.assertNotIn("PFY_GROK_BIN", proc.stderr)
+        self.assertNotIn("DOLIOS_GROK_BIN", proc.stderr)
         self.assertNotIn("EGM plugin", proc.stderr)
         self.assertFalse(self.log.exists())
         report = json.loads(self.out.read_text(encoding="utf-8"))
@@ -342,7 +342,7 @@ class EgmReviewTest(unittest.TestCase):
 
     def test_missing_binary_exits_2_with_a_next_step(self):
         env = self.env.copy()
-        env["PFY_GROK_BIN"] = str(self.root / "missing-grok")
+        env["DOLIOS_GROK_BIN"] = str(self.root / "missing-grok")
         proc = self.run_review(env=env)
         self.assertEqual(proc.returncode, 2, proc.stderr)
         self.assertIn("next step:", proc.stderr)

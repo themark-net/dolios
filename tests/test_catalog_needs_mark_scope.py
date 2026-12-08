@@ -32,7 +32,7 @@ class NeedsMarkScopeTest(unittest.TestCase):
         self.excl = self.root / "eval" / "catalog-queue" / "exclusions.tsv"
         self.excl.parent.mkdir(parents=True)
         self._env = dict(os.environ)
-        os.environ["PFY_OPS_ROOT"] = str(self.root / "ops")
+        os.environ["DOLIOS_OPS_ROOT"] = str(self.root / "ops")
 
     def tearDown(self) -> None:
         os.environ.clear()

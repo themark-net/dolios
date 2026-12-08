@@ -42,9 +42,9 @@ class SandlockFlagTest(unittest.TestCase):
             "p.write_text(str(int(p.read_text())+1))"
         )
         env = os.environ.copy()
-        env.pop("PFY_SANDLOCK", None)
+        env.pop("DOLIOS_SANDLOCK", None)
         if mode is not None:
-            env["PFY_SANDLOCK"] = mode
+            env["DOLIOS_SANDLOCK"] = mode
         if binary is not None:
             env["SANDLOCK_BIN"] = str(binary)
         else:

@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The tool is explicitly scoped to $PFY_TMP with no install outside it. It serves as a structured deliberation skill for high-stakes calls but does not fill a unique gap in the local-first catalog's core evaluation or integration stages. A safe default (standard multi-agent simulation or manual review) exists without installing this specific utility, and its potential is rated medium.",
+  "reason": "The tool is explicitly scoped to $DOLIOS_TMP with no install outside it. It serves as a structured deliberation skill for high-stakes calls but does not fill a unique gap in the local-first catalog's core evaluation or integration stages. A safe default (standard multi-agent simulation or manual review) exists without installing this specific utility, and its potential is rated medium.",
   "slug": "council-of-high-intelligence",
   "verdict": "skip_install"
 }

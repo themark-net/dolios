@@ -61,22 +61,22 @@ def _sample_busy(sample: dict) -> bool:
 
 
 def state_file() -> Path:
-    override = os.environ.get("PFY_LITELLM_STATE")
+    override = os.environ.get("DOLIOS_LITELLM_STATE")
     if override:
         return Path(override)
-    return Path.home() / ".cache" / "pfy" / "tools" / "litellm" / "next_gate.state"
+    return Path.home() / ".cache" / "dolios" / "tools" / "litellm" / "next_gate.state"
 
 
 def other_lock_held() -> bool:
     """True when some other process holds the model lock.
 
-    A nested command inside scripts/model_lock.sh sees PFY_MODEL_LOCK_HELD=1.
+    A nested command inside scripts/model_lock.sh sees DOLIOS_MODEL_LOCK_HELD=1.
     That process already owns the lock, so it is not a second run.
     """
-    if os.environ.get("PFY_MODEL_LOCK_HELD") == "1":
+    if os.environ.get("DOLIOS_MODEL_LOCK_HELD") == "1":
         return False
-    raw = os.environ.get("PFY_MODEL_LOCK")
-    path = Path(raw) if raw else Path.home() / ".cache" / "pfy" / "locks" / "local-model.lock"
+    raw = os.environ.get("DOLIOS_MODEL_LOCK")
+    path = Path(raw) if raw else Path.home() / ".cache" / "dolios" / "locks" / "local-model.lock"
     if not path.is_file():
         return False
     import fcntl
@@ -258,10 +258,10 @@ def _claim_state(path: Path) -> bool:
 
 
 def _venv_python() -> str:
-    override = os.environ.get("PFY_LITELLM_PYTHON")
+    override = os.environ.get("DOLIOS_LITELLM_PYTHON")
     if override:
         return override
-    path = Path.home() / ".cache" / "pfy" / "tools" / "litellm" / "venv" / "bin" / "python"
+    path = Path.home() / ".cache" / "dolios" / "tools" / "litellm" / "venv" / "bin" / "python"
     return str(path) if path.is_file() else ""
 
 
@@ -401,7 +401,7 @@ def _reason(measured: dict) -> str:
 def run_trial(root: Path, verdict_path: Path, log_dir: Path) -> dict:
     log_dir.mkdir(parents=True, exist_ok=True)
     surface = product_surface(root)
-    cache = Path.home() / ".cache" / "pfy" / "tools" / "litellm"
+    cache = Path.home() / ".cache" / "dolios" / "tools" / "litellm"
     disk = disk_facts(cache)
     state = state_file()
     lock_held = other_lock_held()

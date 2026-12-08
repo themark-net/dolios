@@ -57,7 +57,7 @@ if K.get("probe"):
         pass
 if K.get("expect_temp_home"):
     h = os.environ.get("HOME", "")
-    if h == K["expect_temp_home"] or "pfy-smoke-149-" not in h or not pathlib.Path(h, K["model_rel"]).is_dir():
+    if h == K["expect_temp_home"] or "dolios-smoke-149-" not in h or not pathlib.Path(h, K["model_rel"]).is_dir():
         sys.exit(9)
 if K.get("touch_real"):
     try:
@@ -90,7 +90,7 @@ class Smoke149(unittest.TestCase):
             if model:
                 (mh / ".cache/chroma/onnx_models/all-MiniLM-L6-v2").mkdir(parents=True)
             env2 = {"PATH": os.environ.get("PATH", ""), "HOME": str(real), "MEMPALACE_HOME": str(mh),
-                    "PFY_SMOKE_RECEIPT_DIR": str(td / "r")}
+                    "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r")}
             if os.environ.get("TMPDIR"):
                 env2["TMPDIR"] = os.environ["TMPDIR"]
             if knobs is not None:
@@ -142,7 +142,7 @@ class Smoke149(unittest.TestCase):
                 "HOME": str(real),
                 "MEMPALACE_HOME": str(mh),
                 "MEMPALACE_BIN": str(stub),
-                "PFY_SMOKE_RECEIPT_DIR": str(td / "r"),
+                "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r"),
             }
             if saved.get("TMPDIR"):
                 kept["TMPDIR"] = saved["TMPDIR"]
@@ -162,7 +162,7 @@ class Smoke149(unittest.TestCase):
 
         def fake_main():
             seen["got"] = os.environ.get("TMPDIR")
-            seen["path"] = tempfile.mkdtemp(prefix="pfy-smoke-149-")
+            seen["path"] = tempfile.mkdtemp(prefix="dolios-smoke-149-")
             return 0
 
         mod.main = fake_main
@@ -189,7 +189,7 @@ class Smoke149(unittest.TestCase):
 
         def fake_run(argv, **kwargs):
             captured["env"] = kwargs["env"]
-            receipt_dir = Path(kwargs["env"]["PFY_SMOKE_RECEIPT_DIR"])
+            receipt_dir = Path(kwargs["env"]["DOLIOS_SMOKE_RECEIPT_DIR"])
             receipt_dir.mkdir(parents=True, exist_ok=True)
             (receipt_dir / "latest.json").write_text('{"verdict":"FAIL"}', encoding="utf-8")
             return subprocess.CompletedProcess(argv, 2, "", "")
@@ -269,7 +269,7 @@ class Smoke149(unittest.TestCase):
         self.assertIn("not cached", rec["reason"])
 
     def test_bad_timeout_exit_2(self):
-        self.assertEqual(self.run_smoke(dict(BASE), {"PFY_XINTAKE_TIMEOUT": "nope"})[0], 2)
+        self.assertEqual(self.run_smoke(dict(BASE), {"DOLIOS_XINTAKE_TIMEOUT": "nope"})[0], 2)
 
     @needs_bwrap
     def test_version_pin_exit_2(self):
@@ -338,7 +338,7 @@ class Smoke149(unittest.TestCase):
                     "TMPDIR": str(scratch),
                     "MEMPALACE_HOME": str(mh),
                     "MEMPALACE_BIN": str(stub),
-                    "PFY_SMOKE_RECEIPT_DIR": str(td / "r"),
+                    "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r"),
                 })
                 code = mod.main()
             finally:
@@ -391,8 +391,8 @@ class Smoke149(unittest.TestCase):
 
     @needs_bwrap
     def test_real_home_env_hook_does_not_bind(self):
-        # A leftover PFY_SMOKE_REAL_HOME_BIND must not make the real HOME writable.
-        code, rec = self.run_smoke(dict(BASE, touch_real=True), {"PFY_SMOKE_REAL_HOME_BIND": "1"})
+        # A leftover DOLIOS_SMOKE_REAL_HOME_BIND must not make the real HOME writable.
+        code, rec = self.run_smoke(dict(BASE, touch_real=True), {"DOLIOS_SMOKE_REAL_HOME_BIND": "1"})
         self.assertEqual(code, 0, rec)
         self.assertEqual(rec["real_home_changed"], [])
 
@@ -595,15 +595,15 @@ class Smoke149(unittest.TestCase):
 
     def test_zero_timeout_exit_2(self):
         # The reason matters: without the <=0 guard a zero timeout still exits 2, via a --version TimeoutExpired.
-        code, rec = self.run_smoke(dict(BASE), {"PFY_XINTAKE_TIMEOUT": "0"})
+        code, rec = self.run_smoke(dict(BASE), {"DOLIOS_XINTAKE_TIMEOUT": "0"})
         self.assertEqual(code, 2, rec)
-        self.assertEqual(rec["reason"], "bad PFY_XINTAKE_TIMEOUT")
+        self.assertEqual(rec["reason"], "bad DOLIOS_XINTAKE_TIMEOUT")
 
     def test_negative_timeout_exit_2(self):
         # The reason matters: without the <=0 guard a zero timeout still exits 2, via a --version TimeoutExpired.
-        code, rec = self.run_smoke(dict(BASE), {"PFY_XINTAKE_TIMEOUT": "-5"})
+        code, rec = self.run_smoke(dict(BASE), {"DOLIOS_XINTAKE_TIMEOUT": "-5"})
         self.assertEqual(code, 2, rec)
-        self.assertEqual(rec["reason"], "bad PFY_XINTAKE_TIMEOUT")
+        self.assertEqual(rec["reason"], "bad DOLIOS_XINTAKE_TIMEOUT")
 
     @needs_bwrap
     def test_version_pin_is_exact(self):

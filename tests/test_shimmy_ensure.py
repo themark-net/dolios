@@ -1,4 +1,4 @@
-"""Shimmy is the last engine ./pfy up will start (ADR-0014)."""
+"""Shimmy is the last engine ./dolios up will start (ADR-0014)."""
 from __future__ import annotations
 
 import os
@@ -9,11 +9,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "scripts" / "pfy"
+DOLIOS = ROOT / "scripts" / "dolios"
 
 
 def _chunk(state: str) -> str:
-    text = PFY.read_text(encoding="utf-8")
+    text = DOLIOS.read_text(encoding="utf-8")
     start = text.index("shimmy_health()")
     end = text.index("\nprint_live_models(")
     head = (
@@ -26,7 +26,7 @@ def _chunk(state: str) -> str:
 
 class ShimmyEnsureTests(unittest.TestCase):
     def test_cold_start_tries_shimmy_after_ollama(self):
-        text = PFY.read_text(encoding="utf-8")
+        text = DOLIOS.read_text(encoding="utf-8")
         cold = text.split("Cold start", 1)[1].split("rt=$(local_runtime)", 1)[0]
         self.assertLess(cold.index("ensure_ollama_adapter"), cold.index("ensure_shimmy"))
         self.assertIn("shimmy) ensure_shimmy", text)
@@ -35,7 +35,7 @@ class ShimmyEnsureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = os.environ.copy()
             env["PATH"] = "/usr/bin:/bin"
-            env["PFY_STATE_DIR"] = tmp
+            env["DOLIOS_STATE_DIR"] = tmp
             env.pop("LOCAL_OPENAI_BASE_URL", None)
             proc = subprocess.run(
                 ["bash", "-c", _chunk(tmp) + "\nensure_shimmy\n"],
@@ -81,7 +81,7 @@ class ShimmyEnsureTests(unittest.TestCase):
             os.chmod(bind / "curl", 0o755)
             env = os.environ.copy()
             env["PATH"] = f"{bind}:/usr/bin:/bin"
-            env["PFY_STATE_DIR"] = tmp
+            env["DOLIOS_STATE_DIR"] = tmp
             env["SHIMMY_LOG"] = str(log)
             env.pop("LOCAL_OPENAI_BASE_URL", None)
             proc = subprocess.run(

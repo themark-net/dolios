@@ -454,7 +454,7 @@ def _run_live(args) -> int:
             "ollama_version": _ollama_version(args.base_url),
             "baseline_driver": "opencode run",
             "baseline_note": (
-                "./pfy attach opencode execs the opencode binary with OPENAI_BASE_URL set to the "
+                "./dolios attach opencode execs the opencode binary with OPENAI_BASE_URL set to the "
                 "local engine. It is not a headless tool loop. This bake-off drives `opencode run` "
                 "against the same MCP server, with XDG_CONFIG_HOME under ./tmp. A one-task probe "
                 "called submit_choice through that server. opencode run does not expose Ollama "

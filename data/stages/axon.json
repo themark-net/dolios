@@ -5,7 +5,7 @@
   "entry": "sources/entries/082-axon.md",
   "github": "https://github.com/harshkedia177/axon",
   "pin": "2b386fb38a468201ab2ec825ddea5ebf4c33f513 axoniq==1.0.1 mcp==1.30.0",
-  "uses": "Local call-graph impact for a per-file review. Trialed on pfy diffs. Not a test selector.",
+  "uses": "Local call-graph impact for a per-file review. Trialed on dolios diffs. Not a test selector.",
   "features": [
     "tree-sitter knowledge graph",
     "impact analysis",

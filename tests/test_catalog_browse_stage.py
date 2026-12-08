@@ -21,15 +21,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.stage_registry import load_stages, write_tool
+from dolioslib.stage_registry import load_stages, write_tool
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load():
     spec = importlib.util.spec_from_file_location(
-        "pfy_catalog_ask_queue_209",
-        ROOT / "scripts" / "pfy_catalog_ask_queue_209.py",
+        "dolios_catalog_ask_queue_209",
+        ROOT / "scripts" / "dolios_catalog_ask_queue_209.py",
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -164,8 +164,8 @@ class CatalogBrowseStageTests(unittest.TestCase):
             self.assertTrue(asked.get("skipped") or asked.get("live") == "SKIP")
             self.assertEqual(gum_path.read_text(encoding="utf-8"), gum_before)
             env = {
-                "PFY_ROOT": str(root),
-                "PFY_STATE_DIR": str(state),
+                "DOLIOS_ROOT": str(root),
+                "DOLIOS_STATE_DIR": str(state),
             }
             old = {k: os.environ.get(k) for k in env}
             os.environ.update(env)

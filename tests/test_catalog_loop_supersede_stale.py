@@ -26,14 +26,14 @@ class SupersedeStaleTest(unittest.TestCase):
                 check,
                 "#!/bin/sh\nprintf '%s\\n' 'stale: old-tool' 'note: ignore' 'stale: other-tool'\nexit 0\n",
             )
-            _exe(runner, "#!/bin/sh\nprintf '%s\\n' launched >> \"$PFY_LAUNCH_LOG\"\n")
+            _exe(runner, "#!/bin/sh\nprintf '%s\\n' launched >> \"$DOLIOS_LAUNCH_LOG\"\n")
             env = os.environ.copy()
             env.update({
-                "PFY_SUPERSEDE_CHECK": str(check),
-                "PFY_SYSTEMD_RUN": str(runner),
-                "PFY_LAUNCH_LOG": str(launch_log),
-                "PFY_CATALOG_STATE_DIR": str(state),
-                "PFY_CATALOG_OFFLINE": "1",
+                "DOLIOS_SUPERSEDE_CHECK": str(check),
+                "DOLIOS_SYSTEMD_RUN": str(runner),
+                "DOLIOS_LAUNCH_LOG": str(launch_log),
+                "DOLIOS_CATALOG_STATE_DIR": str(state),
+                "DOLIOS_CATALOG_OFFLINE": "1",
             })
             isolate_env(env, state)
             proc = subprocess.run(

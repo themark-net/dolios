@@ -6,7 +6,7 @@ The node binary is a /bin/sh stub ($NODE_BIN) that answers like the real CLI for
 Node or npm package is needed. Parent HOME is a temp dir this test owns; children get a different temp HOME, so a
 planted real-HOME write uses the parent HOME's absolute path inside the stub. bwrap is found with shutil.which on the
 smoke process PATH, so tests that need a write to land set PATH to an empty dir (the smoke's children use a fixed
-/usr/local/bin:/usr/bin:/bin). Receipts go to a temp $PFY_SMOKE_RECEIPT_DIR.
+/usr/local/bin:/usr/bin:/bin). Receipts go to a temp $DOLIOS_SMOKE_RECEIPT_DIR.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "examples/x-intake-local/smoke_128_130.py"
-_RECEIPTS = tempfile.TemporaryDirectory(prefix="pfy-xintake-128-receipts-")
+_RECEIPTS = tempfile.TemporaryDirectory(prefix="dolios-xintake-128-receipts-")
 RECEIPT_DIR = Path(_RECEIPTS.name)
 
 
@@ -122,7 +122,7 @@ def _ol_prefix(base: Path, version: str = "3.3.1") -> Path:
 
 class Base(unittest.TestCase):
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-xintake-128-test-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-xintake-128-test-")
         self.base = Path(self._td.name)
         self.home = self.base / "realhome"
         self.home.mkdir()
@@ -135,10 +135,10 @@ class Base(unittest.TestCase):
     def env(self, *, no_bwrap: bool = False, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
         for key in list(env):
-            if key.startswith(("HARNESS_SCORE_", "OPENLORE_", "NODE_BIN")) or key == "PFY_XINTAKE_TIMEOUT":
+            if key.startswith(("HARNESS_SCORE_", "OPENLORE_", "NODE_BIN")) or key == "DOLIOS_XINTAKE_TIMEOUT":
                 env.pop(key, None)
-        env["HOME"] = str(self.home)  # so $PFY_TMP lookups find nothing
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
+        env["HOME"] = str(self.home)  # so $DOLIOS_TMP lookups find nothing
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
         if no_bwrap:
             env["PATH"] = str(self.nobwrap)
         env.update(extra)
@@ -187,7 +187,7 @@ class Base(unittest.TestCase):
         else:
             node, envx = _ol_node(base, plant=plant, **node_kw), {"OPENLORE_DIR": str(_ol_prefix(base))}
         if timeout:
-            envx["PFY_XINTAKE_TIMEOUT"] = timeout
+            envx["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry(entry, self.env(no_bwrap=True, NODE_BIN=str(node), **envx))
 
     def assert_home_changed(self, r: dict, d: str) -> None:
@@ -465,7 +465,7 @@ class OpenLoreTests(Base):
         plant = f"mkdir -p '{target}' && echo x >> '{target}/update-check.json'"
         node, prefix = _ol_node(self.base, sleep_on="analyze", plant=plant), _ol_prefix(self.base)
         code, r = self.run_entry("openlore", self.env(no_bwrap=True, NODE_BIN=str(node), OPENLORE_DIR=str(prefix),
-                                                      PFY_XINTAKE_TIMEOUT="1"))
+                                                      DOLIOS_XINTAKE_TIMEOUT="1"))
         self.assertEqual(code, 1)
         self.assertIn("openlore analyze timeout after 1s", r["reason"])
         self.assertFalse(r["checks"]["real_home_untouched"])

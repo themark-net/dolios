@@ -1,5 +1,5 @@
 {
   "verdict": "CLEAN",
-  "root": "$PFY_TMP/ev-bumblebee",
+  "root": "$DOLIOS_TMP/ev-bumblebee",
   "findings": []
 }

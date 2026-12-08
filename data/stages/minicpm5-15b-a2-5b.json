@@ -14,11 +14,11 @@
     "Apache-2.0, not gated"
   ],
   "potential": "high",
-  "next_gate": "Eval-auto trial in the OpenCode lane: Q8_0 vs qwen3.6:35b on the same small task set, downloads and config under $PFY_TMP. No Feature GO.",
+  "next_gate": "Eval-auto trial in the OpenCode lane: Q8_0 vs qwen3.6:35b on the same small task set, downloads and config under $DOLIOS_TMP. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

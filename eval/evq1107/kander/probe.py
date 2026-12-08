@@ -27,14 +27,14 @@ SCAN_WORDS = ("worktree", "kanban", "review", "reviewer", "parallel", "orchestra
 
 
 def real_home() -> Path:
-    explicit = os.environ.get("PFY_REAL_HOME", "").strip()
+    explicit = os.environ.get("DOLIOS_REAL_HOME", "").strip()
     if explicit:
         return Path(explicit)
     return Path(pwd.getpwuid(os.getuid()).pw_dir)
 
 
 def cache_root() -> Path:
-    return Path(os.environ.get("KANDER_CACHE", str(real_home() / ".cache" / "pfy" / "tools" / "kander")))
+    return Path(os.environ.get("KANDER_CACHE", str(real_home() / ".cache" / "dolios" / "tools" / "kander")))
 
 
 def sha256_file(path: Path) -> str:

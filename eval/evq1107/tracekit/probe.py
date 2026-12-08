@@ -2,7 +2,7 @@
 """Offline probe: does Tracekit gate a fetched-skill load, and does verify catch an edited record?
 
 Commands are decided and not executed. Install is the pinned wheel under
-~/.cache/pfy/tools/tracekit/. No account, no key, no hosted call.
+~/.cache/dolios/tools/tracekit/. No account, no key, no hosted call.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ TAG_COMMIT = "a94af452db0862ceb990c079fff17b6fed223ad3"
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent / "results.json"
-BASE = Path(os.environ.get("TRACEKIT_BASE", str(Path.home() / ".cache/pfy/tools/tracekit")))
+BASE = Path(os.environ.get("TRACEKIT_BASE", str(Path.home() / ".cache/dolios/tools/tracekit")))
 VENV = Path(os.environ.get("TRACEKIT_VENV", str(BASE / "venv")))
 WHEEL = BASE / "wheels" / "tracekit_ai-1.4.1-py3-none-any.whl"
 
@@ -224,7 +224,7 @@ def decide_pack(pack_name: str, policy_path: Path, cli: Path, export: bool) -> d
         path, srv = demo._serve(str(work), service)
         client = Client(path)
         t0 = time.perf_counter()
-        with client.run(agent="pfy-evq-tracekit") as run:
+        with client.run(agent="dolios-evq-tracekit") as run:
             for call_id, bucket, tool, args in CALLS:
                 started = time.perf_counter()
                 result = run.decide(call_id, tool, args)

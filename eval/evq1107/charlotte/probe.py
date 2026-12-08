@@ -47,8 +47,8 @@ VOID_TAGS = {
     "meta", "param", "source", "track", "wbr",
 }
 TAURI_PATHS = (
-    "gui/operator/src-tauri/target/release/pfy-operator",
-    "gui/operator/src-tauri/target/debug/pfy-operator",
+    "gui/operator/src-tauri/target/release/dolios-operator",
+    "gui/operator/src-tauri/target/debug/dolios-operator",
 )
 CHROME_NAMES = {
     "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome",
@@ -275,7 +275,7 @@ class Mcp:
         response = self.req("initialize", {
             "protocolVersion": "2025-06-18",
             "capabilities": {},
-            "clientInfo": {"name": "pfy-charlotte-probe", "version": "0"},
+            "clientInfo": {"name": "dolios-charlotte-probe", "version": "0"},
         }, timeout=30)
         self.notify("notifications/initialized")
         return (response.get("result") or {}).get("serverInfo") or {}

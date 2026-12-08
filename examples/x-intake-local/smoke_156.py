@@ -4,12 +4,12 @@
 Usage: python3 examples/x-intake-local/smoke_156.py
 
 Exit 0 = PASS, 1 = the tool ran but a check failed, 2 = can't run here (prereq missing; reason recorded).
-Receipt: $PFY_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/kanzo/latest.json. Never installs or downloads
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/kanzo/latest.json. Never installs or downloads
 anything, never starts the web board, never runs `sync`, `update` or `service`.
 
-Binary: $KANZO_BIN, else $PFY_TMP/kanzo/bin/kanzo, else `kanzo` on PATH. `--version` must print
+Binary: $KANZO_BIN, else $DOLIOS_TMP/kanzo/bin/kanzo, else `kanzo` on PATH. `--version` must print
 `kanzo $KANZO_VERSION` (default 0.2.1) or the smoke exits 2.
-Flow (temp data folder via --home, temp HOME, clean env without KANZO_HOME, timeout $PFY_XINTAKE_TIMEOUT default
+Flow (temp data folder via --home, temp HOME, clean env without KANZO_HOME, timeout $DOLIOS_XINTAKE_TIMEOUT default
 60 s, bwrap --unshare-net when it works): `init --home`, then `mcp --home` over stdio driven one request at a time
 (initialize, tools/list, create_project, create_task, list_tasks; replies matched by id because Kanzo answers
 concurrently), then `export -f json` and `export` (Markdown). Checks: each step exits 0, the agent tool list has the
@@ -30,11 +30,11 @@ import time
 from pathlib import Path
 
 
-def _pfy_tmp() -> Path:
-    raw = os.environ.get("PFY_TMP")
+def _dolios_tmp() -> Path:
+    raw = os.environ.get("DOLIOS_TMP")
     if raw:
         return Path(raw)
-    root = os.environ.get("PFY_ROOT")
+    root = os.environ.get("DOLIOS_ROOT")
     if root:
         return Path(root) / "tmp"
     return Path(__file__).resolve().parents[2] / "tmp"
@@ -45,11 +45,11 @@ PIN = os.environ.get("KANZO_VERSION", "0.2.1")
 SYS_PATH = "/usr/local/bin:/usr/bin:/bin"
 WATCHED = ["kanzo", ".config/kanzo", ".local/share/kanzo"]
 CORE_TOOLS = {"create_project", "create_task", "list_tasks", "next_task", "update_task", "add_comment"}
-TITLE = "pfy smoke task"
+TITLE = "dolios smoke task"
 
 
 def receipt_dir() -> Path:
-    env = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    env = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     return Path(env) if env else ROOT / "pipelines/smoke/kanzo"
 
 
@@ -68,7 +68,7 @@ def find_bin() -> str | None:
     env = os.environ.get("KANZO_BIN")
     if env:
         return env if os.access(env, os.X_OK) else None
-    local = _pfy_tmp() / "kanzo/bin/kanzo"
+    local = _dolios_tmp() / "kanzo/bin/kanzo"
     if os.access(local, os.X_OK):
         return str(local)
     return shutil.which("kanzo")
@@ -224,7 +224,7 @@ def body(rec: dict, binary: str, tmp: Path, sandbox: bool, timeout: float) -> in
         mcp = Mcp(wrap([binary, "mcp", "--home", data], tmp, sandbox), child_env(tmp), str(tmp), timeout)
         try:
             init = mcp.call("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                           "clientInfo": {"name": "pfy-smoke-156", "version": "0"}})
+                                           "clientInfo": {"name": "dolios-smoke-156", "version": "0"}})
             rec["server_info"] = (init.get("result") or {}).get("serverInfo")
             mcp.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
             tools = mcp.call("tools/list")
@@ -272,11 +272,11 @@ def body(rec: dict, binary: str, tmp: Path, sandbox: bool, timeout: float) -> in
 def main() -> int:
     rec: dict = {"entry": "156-kanzo", "pin": PIN, "failed": [], "checks": {}}
     try:
-        timeout = float(os.environ.get("PFY_XINTAKE_TIMEOUT", "60"))
+        timeout = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "60"))
         if timeout <= 0:
             raise ValueError
     except ValueError:
-        rec["reason"] = "bad PFY_XINTAKE_TIMEOUT"
+        rec["reason"] = "bad DOLIOS_XINTAKE_TIMEOUT"
         return finish(2, rec)
     binary = find_bin()
     if not binary:
@@ -289,7 +289,7 @@ def main() -> int:
     before = home_sig(real_home)
     code = 1
     try:
-        with tempfile.TemporaryDirectory(prefix="pfy-smoke-156-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-smoke-156-") as td:
             code = body(rec, binary, Path(td), sandbox, timeout)
     except Exception as e:  # any crash is a FAIL with a receipt, never a traceback without one
         rec["failed"].append(f"exception: {e!r}")

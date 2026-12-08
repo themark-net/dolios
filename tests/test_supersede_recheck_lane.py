@@ -58,7 +58,7 @@ def write_grok(path: Path, extra: bool) -> None:
     path.write_text(
         "#!/bin/sh\n"
         "set -e\n"
-        "if [ \"${PFY_MODEL_LOCK_HELD:-}\" != \"1\" ]; then\n"
+        "if [ \"${DOLIOS_MODEL_LOCK_HELD:-}\" != \"1\" ]; then\n"
         "  echo \"model lock not held\" >&2\n"
         "  exit 1\n"
         "fi\n"
@@ -90,7 +90,7 @@ def make_repo(td: Path):
         "scripts/supersede_check.py",
         "scripts/model_lock.sh",
         "scripts/gate_cloud_call.sh",
-        "pfylib/untrusted_text.py",
+        "dolioslib/untrusted_text.py",
         "scripts/lane_cage.py",
         "scripts/quarantine_clone.py",  # lane_cage imports root_refusal / SLUG_RE from it
         "scripts/lane_cage_entry.sh",
@@ -122,14 +122,14 @@ def run_lane(td: Path, clone: Path, grok: Path):
     (state / "supersede" / "stale.txt").write_text("Old Tool (1 days)\n", encoding="utf-8")
     env = os.environ.copy()
     env.update({
-        "PFY_LOOP_STATE": str(state),
-        "PFY_LOOP_REPO": str(clone),
-        "PFY_GROK_BIN": str(grok),
-        "PFY_MODEL_LOCK": str(td / "model.lock"),
+        "DOLIOS_LOOP_STATE": str(state),
+        "DOLIOS_LOOP_REPO": str(clone),
+        "DOLIOS_GROK_BIN": str(grok),
+        "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
         "GATE_CLOUD_ROOT": str(ROOT),
-        "PFY_CLOUD_YES": "1",
-        "PFY_CLOUD_MAX_USD": "99",
-        "PFY_DCG_DISABLE": "1",
+        "DOLIOS_CLOUD_YES": "1",
+        "DOLIOS_CLOUD_MAX_USD": "99",
+        "DOLIOS_DCG_DISABLE": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "GIT_TERMINAL_PROMPT": "0",
     })

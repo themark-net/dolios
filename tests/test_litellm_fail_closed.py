@@ -33,7 +33,7 @@ class TestLitellmFailClosed(unittest.TestCase):
             marker = Path(tmp) / "marker"
             marker.write_text("pid 1\n", encoding="utf-8")
             env = os.environ.copy()
-            env["PFY_LITELLM_LANE_MARKER"] = str(marker)
+            env["DOLIOS_LITELLM_LANE_MARKER"] = str(marker)
             held = subprocess.run(
                 ["bash", str(SCRIPT), str(dest)],
                 cwd=ROOT,
@@ -50,7 +50,7 @@ class TestLitellmFailClosed(unittest.TestCase):
             bindir.mkdir()
             self._write_exec(bindir / "git", _GIT_STUB_NOT_ANCESTOR)
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_LITELLM_LANE_MARKER"] = str(Path(tmp) / "absent-marker")
+            env["DOLIOS_LITELLM_LANE_MARKER"] = str(Path(tmp) / "absent-marker")
             blocked = subprocess.run(
                 ["bash", str(SCRIPT), str(dest)],
                 cwd=ROOT,
@@ -77,7 +77,7 @@ class TestLitellmFailClosed(unittest.TestCase):
             self._write_exec(bindir / "curl", _CURL_STUB)
             env = os.environ.copy()
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_LITELLM_LANE_MARKER"] = str(Path(tmp) / "absent-marker")
+            env["DOLIOS_LITELLM_LANE_MARKER"] = str(Path(tmp) / "absent-marker")
             env["CURL_LOG"] = str(log)
             env.pop("SS_LISTEN", None)
             env.pop("CURL_MODE", None)

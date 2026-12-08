@@ -1,6 +1,6 @@
-"""smoke_098_100 exits 2 before the entry when PFY_XINTAKE_TIMEOUT is set and is not a finite number of seconds > 0.
+"""smoke_098_100 exits 2 before the entry when DOLIOS_XINTAKE_TIMEOUT is set and is not a finite number of seconds > 0.
 
-Unset or empty still reaches the sponsio prereq miss. A bad value names PFY_XINTAKE_TIMEOUT and is not reported as a missing sponsio.
+Unset or empty still reaches the sponsio prereq miss. A bad value names DOLIOS_XINTAKE_TIMEOUT and is not reported as a missing sponsio.
 """
 from __future__ import annotations
 
@@ -15,15 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "examples/x-intake-local/smoke_098_100.py"
 SPONSIO_MISS = (
-    "no Python with sponsio. Operator: python3 -m venv $PFY_TMP/sponsio/.venv && "
-    "$PFY_TMP/sponsio/.venv/bin/pip install --pre sponsio (Apache-2.0, alpha). "
+    "no Python with sponsio. Operator: python3 -m venv $DOLIOS_TMP/sponsio/.venv && "
+    "$DOLIOS_TMP/sponsio/.venv/bin/pip install --pre sponsio (Apache-2.0, alpha). "
     "No `sponsio init` in a real repo, no `sponsio push` (hosted console)"
 )
 
 
 class BadTimeoutTests(unittest.TestCase):
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-smoke098-timeout-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-smoke098-timeout-")
         self.base = Path(self._td.name)
         self.home = self.base / "home"
         self.home.mkdir()
@@ -42,15 +42,15 @@ class BadTimeoutTests(unittest.TestCase):
             "OPEN_STEPS_DIR",
             "HARNESS_BIN",
             "HARNESS_SHA256",
-            "PFY_XINTAKE_TIMEOUT",
-            "PFY_PROBE_OUT",
+            "DOLIOS_XINTAKE_TIMEOUT",
+            "DOLIOS_PROBE_OUT",
         ):
             env.pop(key, None)
         env["HOME"] = str(self.home)
         env["PATH"] = str(self.path)
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(self.receipts)
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(self.receipts)
         if timeout is not None:
-            env["PFY_XINTAKE_TIMEOUT"] = timeout
+            env["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         proc = subprocess.run(
             [sys.executable, SCRIPT, "--entry", "sponsio"],
             cwd=str(ROOT),
@@ -71,7 +71,7 @@ class BadTimeoutTests(unittest.TestCase):
             with self.subTest(timeout=bad):
                 code, receipt = self.run_smoke(bad)
                 self.assertEqual(code, 2, receipt)
-                self.assertIn("PFY_XINTAKE_TIMEOUT", receipt["reason"])
+                self.assertIn("DOLIOS_XINTAKE_TIMEOUT", receipt["reason"])
                 self.assertNotIn("no Python with sponsio", receipt["reason"])
                 self.assertNotIn("checks", receipt)
 

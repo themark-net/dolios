@@ -29,7 +29,7 @@ full=$(mktemp "${TMPDIR:-/tmp}/build-lane-prompt.XXXXXX")
 cage_log=$(mktemp "${TMPDIR:-/tmp}/build-lane-cage.XXXXXX")
 trap 'rm -f "$full" "$cage_log"' EXIT
 {
-  python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble
+  python3 "$SCRIPT_DIR/../dolioslib/untrusted_text.py" preamble
   printf '\n'
   cat "$PROMPT"
 } > "$full"

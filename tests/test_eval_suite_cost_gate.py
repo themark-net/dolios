@@ -65,8 +65,8 @@ class SuiteCostGateTests(unittest.TestCase):
             key: os.environ.get(key)
             for key in (
                 "OPENAI_BASE_URL", "EVAL_MODEL", "EVAL_MODELS", "EVAL_MODE",
-                "EVAL_GATE_MODEL", "PFY_MODEL_NO_PAID", "PFY_LLAMA_NGRAM",
-                "LITELLM_SMOKE_MODEL", "PFY_MODEL_EVAL_SUITE", "PFY_MODEL_MATRIX",
+                "EVAL_GATE_MODEL", "DOLIOS_MODEL_NO_PAID", "DOLIOS_LLAMA_NGRAM",
+                "LITELLM_SMOKE_MODEL", "DOLIOS_MODEL_EVAL_SUITE", "DOLIOS_MODEL_MATRIX",
             )
         }
         for key in self.saved:
@@ -107,7 +107,7 @@ class SuiteCostGateTests(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def _quote_sum(self, names: list[str]) -> str:
-        from pfylib.model_choice import count_tokens, quote
+        from dolioslib.model_choice import count_tokens, quote
 
         total = Decimal("0")
         for name in names:

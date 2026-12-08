@@ -11,7 +11,7 @@ provider key is ever seen; a timeout SIGKILLs the process group, grandchildren i
 when bwrap works. No smoke calls a model, adds a key, opens a network listener, runs an installer (`npm install -g`,
 `claude mcp add`, `tracekit init`/`up`, `uvx`) or touches an agent's MCP config. The two MCP servers (Chiasmus,
 Charlotte) are spoken to over stdio by a small stdlib driver that the smoke starts; the driver starts the server.
-PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout; any other value (`abc`, 0, -1,
+DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout; any other value (`abc`, 0, -1,
 nan) exits 2 before anything runs. An explicit $CHIASMUS_NODE, $CHARLOTTE_NODE or $CHARLOTTE_CHROME that is not an
 executable file exits 2 too, instead of falling back to the default lookup.
 Real HOME: each entry fingerprints the real-HOME paths the tool could write (chiasmus: ~/.chiasmus, ~/.cache/chiasmus;
@@ -21,7 +21,7 @@ changed entry FAILs (exit 1) and is listed in real_home_changed, even when bwrap
 watched: a write elsewhere in HOME is not seen. checks.body_completed is false and `exception` names it when the run
 raised.
 
-  chiasmus   $CHIASMUS_DIR, else $PFY_TMP/chiasmus (an `npm install --prefix <dir> --ignore-scripts
+  chiasmus   $CHIASMUS_DIR, else $DOLIOS_TMP/chiasmus (an `npm install --prefix <dir> --ignore-scripts
              --omit=optional chiasmus@0.1.40` tree; node_modules/chiasmus/package.json pinned to 0.1.40,
              $CHIASMUS_VERSION overrides). Node 22+: $CHIASMUS_NODE, else tmp/chiasmus/node/bin/node, else `node` on
              PATH. The driver starts dist/mcp-server.js on stdio with CHIASMUS_HOME and CHIASMUS_CACHE_DIR in the temp
@@ -32,7 +32,7 @@ raised.
              impact(connect) = {query, handle}; chiasmus_lint reports the unbalanced parenthesis; chiasmus_skills finds
              a starter template for an access-control question. Its skill DB lands in the temp CHIASMUS_HOME only.
              Fixtures unchanged, temp HOME empty.
-  tracekit   $TRACEKIT_VENV, else $PFY_TMP/tracekit/venv (a venv with `pip install tracekit-ai==1.4.1`;
+  tracekit   $TRACEKIT_VENV, else $DOLIOS_TMP/tracekit/venv (a venv with `pip install tracekit-ai==1.4.1`;
              note `tracekit` on PyPI is an unrelated project). `tracekit --version` and tracekit.__version__ pinned
              to 1.4.1 ($TRACEKIT_VERSION). A driver run by the venv's python starts a same-user dev signer on a Unix
              socket in the temp dir with an in-process test witness (the pieces `tracekit demo --server` uses; that
@@ -45,7 +45,7 @@ raised.
              manifest re-hashed so only the signatures can catch it), and the real bundle against a trust file pinning
              another witness, must each exit non-zero with the named check failing. Signer data, client home, XDG
              dirs and runtime dir all in the temp dir. Temp HOME empty.
-  charlotte  $CHARLOTTE_DIR, else $PFY_TMP/charlotte (an `npm install --prefix <dir>
+  charlotte  $CHARLOTTE_DIR, else $DOLIOS_TMP/charlotte (an `npm install --prefix <dir>
              @ticktockbent/charlotte@0.8.0` tree with PUPPETEER_SKIP_DOWNLOAD=1; package.json pinned to 0.8.0,
              $CHARLOTTE_VERSION). Node 20+: $CHARLOTTE_NODE, else tmp/charlotte/node/bin/node, else PATH. A Chrome or
              Chromium binary: $CHARLOTTE_CHROME, else tmp/charlotte/chrome/chrome, else chromium, chromium-browser,
@@ -94,7 +94,7 @@ CHI_TOOLS = ["chiasmus_craft", "chiasmus_formalize", "chiasmus_graph", "chiasmus
 CH_TOOLS = ["charlotte_click", "charlotte_find", "charlotte_navigate", "charlotte_observe", "charlotte_submit",
             "charlotte_tools", "charlotte_type"]
 CHROMES = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable")
-MARKER = "PFY-SMOKE-MARKER-142"
+MARKER = "DOLIOS-SMOKE-MARKER-142"
 
 
 def iso(argv: list[str], tag: str, **kw) -> subprocess.CompletedProcess:
@@ -153,8 +153,8 @@ def bad_override(*names: str) -> str | None:
 
 
 def timeout_problem() -> str | None:
-    """PFY_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; tmo() would quietly use 600 s instead."""
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "")
+    """DOLIOS_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; tmo() would quietly use 600 s instead."""
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "")
     if not raw:
         return None
     try:
@@ -163,7 +163,7 @@ def timeout_problem() -> str | None:
         v = math.nan
     if math.isfinite(v) and v > 0:
         return None
-    return f"PFY_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
+    return f"DOLIOS_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
 
 
 def node_major(node: str, home: str, cwd: str) -> int | None:
@@ -229,7 +229,7 @@ class Mcp:
 
     def init(self):
         r = self.req("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                    "clientInfo": {"name": "pfy-smoke", "version": "0"}})
+                                    "clientInfo": {"name": "dolios-smoke", "version": "0"}})
         self.notify("notifications/initialized")
         return (r.get("result") or {}).get("serverInfo") or {}
 
@@ -339,7 +339,7 @@ def _chiasmus(r: dict, node: str, python: str, pkg: Path, server: Path, want: st
     if have != want:
         r["reason"] = f"chiasmus package.json is {have!r}, not {want} (set $CHIASMUS_VERSION)"
         return 2
-    with tempfile.TemporaryDirectory(prefix="pfy-chiasmus-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-chiasmus-") as tdn:
         td = Path(tdn)
         home, chome, cache, proj, ntmp = td / "home", td / "chome", td / "ccache", td / "proj", td / "tmp"
         for p in (home, chome, cache, proj, ntmp):
@@ -418,7 +418,7 @@ try:
     path, srv = D._serve(d, service)
     client = Client(path)
     dec = {}
-    with client.run(agent="pfy-smoke") as run:
+    with client.run(agent="dolios-smoke") as run:
         for cid, cmd in spec["calls"]:
             args = {"command": cmd}
             res = run.decide(cid, "Bash", args)
@@ -513,7 +513,7 @@ def smoke_tracekit(r: dict) -> int:
 
 
 def _tracekit(r: dict, py: Path, cli: Path, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-tk-") as tdn:   # short: the signer's Unix socket lives in here
+    with tempfile.TemporaryDirectory(prefix="dolios-tk-") as tdn:   # short: the signer's Unix socket lives in here
         td = Path(tdn)
         home, w, ntmp, xdg, run = td / "home", td / "w", td / "tmp", td / "xdg", td / "run"
         for p in (home, w, ntmp, xdg, run):
@@ -609,7 +609,7 @@ finally:
     out["stopped"] = m.stop()
 print(json.dumps(out))
 '''
-CH_PAGE = """<!doctype html><html><head><title>PFY Smoke Form</title></head><body>
+CH_PAGE = """<!doctype html><html><head><title>DOLIOS Smoke Form</title></head><body>
 <header><h1>Order lookup</h1></header>
 <main><h2>Find an order</h2>
 <form id="f" onsubmit="event.preventDefault(); document.getElementById('out').textContent = 'Result for ' +
@@ -673,7 +673,7 @@ def _charlotte(r: dict, node: str, python: str, chrome: str, pkg: Path, server: 
     if have != want:
         r["reason"] = f"charlotte package.json is {have!r}, not {want} (set $CHARLOTTE_VERSION)"
         return 2
-    with tempfile.TemporaryDirectory(prefix="pfy-charlotte-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-charlotte-") as tdn:
         td = Path(tdn)
         home, site, ntmp, xdg, cache, data, cwd = (td / n for n in ("home", "site", "tmp", "xdg", "cache", "data", "cwd"))
         for p in (home, site, ntmp, xdg, cache, data, cwd):
@@ -715,7 +715,7 @@ def _charlotte(r: dict, node: str, python: str, chrome: str, pkg: Path, server: 
         r["bad_click"] = str(bad.get("body"))[:200]
         checks["server_version_pinned"] = (o.get("server") or {}).get("version") == want
         checks["exact_7_core_tools"] = o.get("tools") == CH_TOOLS
-        checks["navigate_minimal"] = (nav.get("title") == "PFY Smoke Form"
+        checks["navigate_minimal"] = (nav.get("title") == "DOLIOS Smoke Form"
                                       and (nav.get("interactive_summary") or {}).get("total") == 3
                                       and "inp-" not in nav_text and "btn-" not in nav_text and MARKER not in nav_text)
         checks["observe_lists_form"] = labels.get("text_input") == "Order number" and labels.get("button") == "Look up"

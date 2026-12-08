@@ -5,7 +5,7 @@
   "value_gate": "fail",
   "modularity_gate": "pass",
   "proposed_stage": "I0",
-  "why": "reference: team-source emitter does not move the pfy build timeout",
+  "why": "reference: team-source emitter does not move Dolios build timeout",
   "source": "eval/evq1107/multi-agent-generator/VERDICT",
   "pin": "2bf55b5a665340295ab8d3fc28e684cbc9256c06"
 }

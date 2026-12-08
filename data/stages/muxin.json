@@ -8,7 +8,7 @@
   "release": "v0.6.0",
   "license": "Apache-2.0",
   "notes_doc": "ops:eval/evq1107/muxin/REPORT.md",
-  "uses": "Fleet desktop and MCP. Machines are reached with host ssh, then Muxin's agent. Reference read only. Off the pfy build path.",
+  "uses": "Fleet desktop and MCP. Machines are reached with host ssh, then Muxin's agent. Reference read only. Off Dolios build path.",
   "features": [
     "demo machines",
     "readOnlyHint and destructiveHint",
@@ -16,7 +16,7 @@
     "status attention list"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. Re-open only for a demo-only status read, as a user with no gh login, with no destructive tool exposed. No install.sh, no real host, no SSH key, no cloud account, no gate. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. Re-open only for a demo-only status read, as a user with no gh login, with no destructive tool exposed. No install.sh, no real host, no SSH key, no cloud account, no gate. Gap B stays Dolios build timeout. Not a Feature GO.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

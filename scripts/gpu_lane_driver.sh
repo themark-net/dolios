@@ -5,29 +5,29 @@
 #   scripts/gpu_lane_driver.sh --check-lock
 #   scripts/gpu_lane_driver.sh --gpu-preflight
 #
-# --check-lock exits 75 when PFY_MODEL_LOCK_HELD=1 and names PFY_TOOL.
+# --check-lock exits 75 when DOLIOS_MODEL_LOCK_HELD=1 and names DOLIOS_TOOL.
 # --gpu-preflight exits 0 when the GPU is under the busy cap and free RAM
 # meets the floor. If the probe is still over the cap when
-# PFY_GPU_WAIT_BOUND_SEC elapses, it writes a non-pass verdict to
-# PFY_VERDICT_PATH and exits 1. Neither flag starts a model.
+# DOLIOS_GPU_WAIT_BOUND_SEC elapses, it writes a non-pass verdict to
+# DOLIOS_VERDICT_PATH and exits 1. Neither flag starts a model.
 #
 # Slugs default to eval/catalog-queue/approvals.tsv in the private ops
-# checkout ($PFY_OPS_ROOT, else $ROOT/tmp/ops), first-seen order. The
+# checkout ($DOLIOS_OPS_ROOT, else $ROOT/tmp/ops), first-seen order. The
 # catalog loop skips these slugs (--launch-check prints gpu-driver), so this
 # driver is the only thing that starts them, and it starts one lane at a
 # time: no two GPU runs compete.
 #
 # Before each lane:
 #   - STOP: $STATE/STOP, $GPU_STATE/STOP, or $ROOT/tmp/STOP stops the driver.
-#   - GPU and RAM headroom: three samples PFY_GPU_SAMPLE_SEC apart must all
-#     show GPU busy <= PFY_GPU_BUSY_MAX percent (rocm-smi, else
+#   - GPU and RAM headroom: three samples DOLIOS_GPU_SAMPLE_SEC apart must all
+#     show GPU busy <= DOLIOS_GPU_BUSY_MAX percent (rocm-smi, else
 #     /sys/class/drm/card*/device/gpu_busy_percent, else nvidia-smi) and
-#     MemAvailable >= PFY_GPU_MIN_RAM_GIB. Otherwise wait PFY_GPU_WAIT_SEC and
-#     check again, up to PFY_GPU_MAX_WAITS times, then park "no headroom".
+#     MemAvailable >= DOLIOS_GPU_MIN_RAM_GIB. Otherwise wait DOLIOS_GPU_WAIT_SEC and
+#     check again, up to DOLIOS_GPU_MAX_WAITS times, then park "no headroom".
 #     The driver never stops, signals, or reconfigures another process.
 #   - Disk: a slug approved for pull-over-25gb needs the largest GB figure on
-#     its card (default 40) plus PFY_GPU_DISK_MARGIN_GB free under
-#     PFY_GPU_PULL_DIR (default ~/.cache/pfy/tools), else park "no disk".
+#     its card (default 40) plus DOLIOS_GPU_DISK_MARGIN_GB free under
+#     DOLIOS_GPU_PULL_DIR (default ~/.cache/dolios/tools), else park "no disk".
 # Then it writes the lane marker (noclobber), a GPU ticket in
 # $STATE/tickets/TICKET-<slug>.md, and runs scripts/eval_lane.sh in the
 # foreground. The lane writes VERDICT.json, its receipt, and ops traces the
@@ -43,11 +43,11 @@
 set -u
 
 # Generic path defaults (no private checkout layout).
-: "${PFY_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 ROOT=""
-STATE="${PFY_LOOP_STATE:-$PFY_TMP/loop}/eval"
+STATE="${DOLIOS_LOOP_STATE:-$DOLIOS_TMP/loop}/eval"
 SLUGS=""
 ONCE=0
 CHECK_LOCK=0
@@ -68,21 +68,21 @@ done
 # --check-lock: a held model lock is busy for this tool (exit 75).
 # --gpu-preflight: a busy GPU past the wait bound writes a non-pass verdict.
 if [ "$CHECK_LOCK" -eq 1 ]; then
-  if [ "${PFY_MODEL_LOCK_HELD:-}" = "1" ]; then
-    printf '%s state is busy\n' "${PFY_TOOL:-}" >&2
+  if [ "${DOLIOS_MODEL_LOCK_HELD:-}" = "1" ]; then
+    printf '%s state is busy\n' "${DOLIOS_TOOL:-}" >&2
     exit 75
   fi
   exit 0
 fi
 
 if [ "$GPU_PREFLIGHT" -eq 1 ]; then
-  bound="${PFY_GPU_WAIT_BOUND_SEC:-0}"
-  busy_max="${PFY_GPU_BUSY_MAX:-30}"
-  min_ram="${PFY_GPU_MIN_RAM_GIB:-24}"
+  bound="${DOLIOS_GPU_WAIT_BOUND_SEC:-0}"
+  busy_max="${DOLIOS_GPU_BUSY_MAX:-30}"
+  min_ram="${DOLIOS_GPU_MIN_RAM_GIB:-24}"
   start=$(date +%s)
   while true; do
-    if [ -n "${PFY_GPU_USE_PCT:-}" ]; then
-      use="$PFY_GPU_USE_PCT"
+    if [ -n "${DOLIOS_GPU_USE_PCT:-}" ]; then
+      use="$DOLIOS_GPU_USE_PCT"
     else
       use=$(rocm-smi --showuse --showmemuse 2>/dev/null | sed -n 's/.*GPU use (%): *\([0-9][0-9]*\).*/\1/p' | sort -n | tail -n 1)
       if [ -z "$use" ]; then
@@ -90,8 +90,8 @@ if [ "$GPU_PREFLIGHT" -eq 1 ]; then
       fi
       use="${use:-100}"
     fi
-    if [ -n "${PFY_FREE_GIB:-}" ]; then
-      free_gib="$PFY_FREE_GIB"
+    if [ -n "${DOLIOS_FREE_GIB:-}" ]; then
+      free_gib="$DOLIOS_FREE_GIB"
     else
       free_gib=$(free -g | awk '/^Mem:/ {print $7}')
       free_gib="${free_gib:-0}"
@@ -102,7 +102,7 @@ if [ "$GPU_PREFLIGHT" -eq 1 ]; then
     fi
     now=$(date +%s)
     if [ $((now - start)) -ge "$bound" ]; then
-      python3 - "$use" "$free_gib" "${PFY_VERDICT_PATH:-}" <<'PY'
+      python3 - "$use" "$free_gib" "${DOLIOS_VERDICT_PATH:-}" <<'PY'
 import json
 import sys
 
@@ -141,16 +141,16 @@ fi
 [ -n "$ROOT" ] || { printf '%s\n' "missing --root" >&2; exit 2; }
 ROOT=$(cd "$ROOT" && pwd) || exit 2
 HERE=$(cd "$(dirname "$0")" && pwd) || exit 2
-GPU_STATE="${PFY_GPU_STATE:-$(dirname "$STATE")/gpu}"
-BUSY_MAX="${PFY_GPU_BUSY_MAX:-30}"
-MIN_RAM="${PFY_GPU_MIN_RAM_GIB:-24}"
-SAMPLE_SEC="${PFY_GPU_SAMPLE_SEC:-10}"
-WAIT_SEC="${PFY_GPU_WAIT_SEC:-300}"
-MAX_WAITS="${PFY_GPU_MAX_WAITS:-36}"
-MARGIN="${PFY_GPU_DISK_MARGIN_GB:-50}"
-PULL_DIR="${PFY_GPU_PULL_DIR:-$HOME/.cache/pfy/tools}"
-LANE="${PFY_GPU_LANE:-$ROOT/scripts/eval_lane.sh}"
-APPROVALS="${PFY_OPS_ROOT:-$ROOT/tmp/ops}/eval/catalog-queue/approvals.tsv"
+GPU_STATE="${DOLIOS_GPU_STATE:-$(dirname "$STATE")/gpu}"
+BUSY_MAX="${DOLIOS_GPU_BUSY_MAX:-30}"
+MIN_RAM="${DOLIOS_GPU_MIN_RAM_GIB:-24}"
+SAMPLE_SEC="${DOLIOS_GPU_SAMPLE_SEC:-10}"
+WAIT_SEC="${DOLIOS_GPU_WAIT_SEC:-300}"
+MAX_WAITS="${DOLIOS_GPU_MAX_WAITS:-36}"
+MARGIN="${DOLIOS_GPU_DISK_MARGIN_GB:-50}"
+PULL_DIR="${DOLIOS_GPU_PULL_DIR:-$HOME/.cache/dolios/tools}"
+LANE="${DOLIOS_GPU_LANE:-$ROOT/scripts/eval_lane.sh}"
+APPROVALS="${DOLIOS_OPS_ROOT:-$ROOT/tmp/ops}/eval/catalog-queue/approvals.tsv"
 mkdir -p "$GPU_STATE" "$STATE/tickets" "$PULL_DIR"
 
 progress() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >> "$GPU_STATE/progress.md"; }
@@ -240,7 +240,7 @@ bootstrap/grok-cli/skills/catalog-apply-and-ceiling/SKILL.md first.
   system packages, no services, no port binds other than 127.0.0.1 on a free port.
 - Before any download over 25 GB, run df -h on the target directory. If free
   space is less than the download plus ${MARGIN} GB, do not download: propose STAY
-  with the reason "no disk". Put downloads under ~/.cache/pfy/tools/${slug}/.
+  with the reason "no disk". Put downloads under ~/.cache/dolios/tools/${slug}/.
 - Stop every process this lane started before it finishes.
 - A timeout is not a pass. Record the measured numbers in VERDICT.json.
 T
@@ -286,16 +286,16 @@ for slug in $SLUGS; do
   if [ "$slug" = "leann" ]; then
     # One leann lane holds scripts/model_lock.sh leann-model.lock across the trial and VERDICT.json.
     # An inherited held flag would skip this flock. The child drops the flag and
-    # PFY_MODEL_LOCK so the lane still takes the shared model lock instead of
-    # waiting on this same file. Light jobs never set PFY_LEANN_MODEL_LOCK and
+    # DOLIOS_MODEL_LOCK so the lane still takes the shared model lock instead of
+    # waiting on this same file. Light jobs never set DOLIOS_LEANN_MODEL_LOCK and
     # do not take this flock.
-    env -u PFY_MODEL_LOCK_HELD \
-      PFY_MODEL_LOCK="${PFY_LEANN_MODEL_LOCK:-$HOME/.cache/pfy/locks/leann-model.lock}" \
-      bash "$HERE/model_lock.sh" env -u PFY_MODEL_LOCK_HELD -u PFY_MODEL_LOCK PFY_LEANN_LANE=leann PFY_LANE_FROM_LOOP=1 "PFY_LOOP_STATE=$(dirname "$STATE")" \
+    env -u DOLIOS_MODEL_LOCK_HELD \
+      DOLIOS_MODEL_LOCK="${DOLIOS_LEANN_MODEL_LOCK:-$HOME/.cache/dolios/locks/leann-model.lock}" \
+      bash "$HERE/model_lock.sh" env -u DOLIOS_MODEL_LOCK_HELD -u DOLIOS_MODEL_LOCK DOLIOS_LEANN_LANE=leann DOLIOS_LANE_FROM_LOOP=1 "DOLIOS_LOOP_STATE=$(dirname "$STATE")" \
       bash "$LANE" --slug leann --root "$ROOT" --state "$STATE" --ticket "$ticket" \
       > "$GPU_STATE/$slug.out" 2>&1
   else
-    PFY_LANE_FROM_LOOP=1 PFY_LOOP_STATE="$(dirname "$STATE")" \
+    DOLIOS_LANE_FROM_LOOP=1 DOLIOS_LOOP_STATE="$(dirname "$STATE")" \
       bash "$LANE" --slug "$slug" --root "$ROOT" --state "$STATE" --ticket "$ticket" \
       > "$GPU_STATE/$slug.out" 2>&1
   fi

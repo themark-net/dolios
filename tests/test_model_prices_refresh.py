@@ -41,7 +41,7 @@ refresh_mod = _load()
 
 class PriceRefreshTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfy-prices-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolios-prices-"))
         self.root = self.tmp / "repo"
         (self.root / "data").mkdir(parents=True)
         self.prices = self.root / "data" / "model-prices.json"
@@ -147,8 +147,8 @@ class PriceRefreshTests(unittest.TestCase):
         fresh = self.tmp / "offline-state"
         fresh.mkdir()
         env = os.environ.copy()
-        env["PFY_CATALOG_OFFLINE"] = "1"
-        env["PFY_MODEL_NO_PAID"] = "1"
+        env["DOLIOS_CATALOG_OFFLINE"] = "1"
+        env["DOLIOS_MODEL_NO_PAID"] = "1"
         proc = subprocess.run(
             [
                 sys.executable,

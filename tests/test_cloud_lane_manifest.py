@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from tests.test_cloud_lane_busy import REVIEW_OK, _Base
-from tests.test_pfy_build_cloud import _git, _run, _write_exe
+from tests.test_dolios_build_cloud import _git, _run, _write_exe
 
 HEAD = "#!/usr/bin/env python3\nimport os, sys, subprocess, time\nfrom pathlib import Path\n"
 
@@ -106,7 +106,7 @@ class GateArtifactsThatCannotBeCommittedPass(_Rewrite):
             "Path('k.py').write_text('k = 1\\n')\n",
             "subprocess.run(['git', 'status'], capture_output=True)\n"
             "subprocess.run(['git', 'update-index', '--refresh'], capture_output=True)\n"
-            "subprocess.run(['git', 'config', 'pfy.gateprobe', '1'], capture_output=True)\nprint('ok')\n",
+            "subprocess.run(['git', 'config', 'dolios.gateprobe', '1'], capture_output=True)\nprint('ok')\n",
         )
         self.assert_passed(r)
 

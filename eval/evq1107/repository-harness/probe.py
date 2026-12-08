@@ -18,13 +18,13 @@ import tempfile
 import time
 from pathlib import Path
 
-MARKER = "pfy-local-edit-1107"
+MARKER = "dolios-local-edit-1107"
 AUTHORITY = (
     "docs/DESIGN.md",
     "docs/adr/README.md",
     "docs/TODO.md",
     "docs/OPEN_QUESTIONS.md",
-    "docs/QUICKSTART-pfy-build.md",
+    "docs/QUICKSTART-dolios-build.md",
 )
 SEED_FILES = AUTHORITY + ("AGENTS.md",)
 MAP_FILES = ("docs/README.md", "docs/WORKFLOW.md")
@@ -222,7 +222,7 @@ def project_process(repo: Path, scratch: Path, env: dict[str, str]) -> dict:
 
 
 def measure(repo: Path, bin_path: Path) -> dict:
-    with tempfile.TemporaryDirectory(prefix="pfy-repository-harness-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="dolios-repository-harness-") as tmp:
         root = Path(tmp)
         home = root / "home"
         env = tool_env(home)

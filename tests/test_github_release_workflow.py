@@ -32,7 +32,7 @@ def _run_checker(root: Path, tag: str, *extra: str, cwd: Path | None = None) -> 
 
 def _write_tree(tmp: Path, *, version: str, notes_tag: str | None, notes_body: str = "notes\n") -> None:
     (tmp / "pyproject.toml").write_text(
-        "[project]\nname = \"pfy-deanery\"\nversion = \"%s\"\n" % version,
+        "[project]\nname = \"dolios\"\nversion = \"%s\"\n" % version,
         encoding="utf-8",
     )
     if notes_tag is not None:
@@ -82,7 +82,7 @@ class ReleaseWorkflowStructure(unittest.TestCase):
         self.assertIn("check_github_release.py", text)
         self.assertIn("--notes-file", text)
         self.assertIn("already exists", text)
-        self.assertIn("Deanery", text)
+        self.assertIn("Dolios", text)
         # No third-party actions besides the pinned checkout already used in the repo.
         uses = []
         for job in (self.data.get("jobs") or {}).values():
@@ -101,7 +101,7 @@ class ReleaseNotesGate(unittest.TestCase):
         self.assertTrue(CHECKER.is_file(), "missing scripts/check_github_release.py")
 
     def test_missing_notes_fails(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-release-miss-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-release-miss-") as raw:
             root = Path(raw)
             _write_tree(root, version="0.5.0", notes_tag=None)
             proc = _run_checker(root, "v0.5.0")
@@ -111,7 +111,7 @@ class ReleaseNotesGate(unittest.TestCase):
             self.assertIn("v0.5.0", text)
 
     def test_version_mismatch_fails(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-release-ver-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-release-ver-") as raw:
             root = Path(raw)
             _write_tree(root, version="0.4.0", notes_tag="v0.5.0")
             proc = _run_checker(root, "v0.5.0")
@@ -121,14 +121,14 @@ class ReleaseNotesGate(unittest.TestCase):
             self.assertIn("0.5.0", text)
 
     def test_matching_tag_and_notes_pass(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-release-ok-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-release-ok-") as raw:
             root = Path(raw)
             _write_tree(root, version="0.5.0", notes_tag="v0.5.0")
             proc = _run_checker(root, "v0.5.0")
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_root_flag_reads_that_tree_not_cwd(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-release-root-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-release-root-") as raw:
             base = Path(raw)
             tagged = base / "tag"
             other = base / "other"

@@ -72,7 +72,7 @@ def _link_tools(bin_dir: Path, names: list[str]) -> None:
 
 def _run(repo: Path, receipt: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     run_env = dict(env)
-    run_env["PFY_REPOWISE_LANE_MARKER"] = str(receipt.parent / "missing-marker")
+    run_env["DOLIOS_REPOWISE_LANE_MARKER"] = str(receipt.parent / "missing-marker")
     bash = shutil.which("bash")
     if not bash:
         raise AssertionError("bash is missing")

@@ -2,10 +2,10 @@
 """Where private operator files live.
 
 The public repo holds code. Operator queues, handoffs, and run logs live in a
-private sibling checkout named by PFY_OPS_ROOT. The private repo mirrors public
+private sibling checkout named by DOLIOS_OPS_ROOT. The private repo mirrors public
 paths, so eval/catalog-queue/needs-mark.tsv sits at the same relative path there.
 
-When PFY_OPS_ROOT is unset, operator files go to tmp/ops/ under the repo root.
+When DOLIOS_OPS_ROOT is unset, operator files go to tmp/ops/ under the repo root.
 tmp/ is gitignored, so nothing private lands in a public commit.
 
 CLI: python3 scripts/ops_paths.py [--root DIR] [REL]
@@ -22,8 +22,8 @@ NEEDS_MARK_REL = "eval/catalog-queue/needs-mark.tsv"
 
 
 def configured() -> Path | None:
-    """PFY_OPS_ROOT as a path, or None when unset or empty."""
-    raw = os.environ.get("PFY_OPS_ROOT", "").strip()
+    """DOLIOS_OPS_ROOT as a path, or None when unset or empty."""
+    raw = os.environ.get("DOLIOS_OPS_ROOT", "").strip()
     if not raw:
         return None
     return Path(raw).expanduser()

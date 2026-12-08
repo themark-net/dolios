@@ -28,7 +28,7 @@
     "advisor dossiers"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. The council is bootstrap/grok-cli/skills/marketing-council at pin 5139746081be. Re-open only if that pin's council text contradicts the port, and still leave the other 46 skills out. No install and no gate. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. The council is bootstrap/grok-cli/skills/marketing-council at pin 5139746081be. Re-open only if that pin's council text contradicts the port, and still leave the other 46 skills out. No install and no gate. Gap B stays Dolios build timeout. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "product runtime",

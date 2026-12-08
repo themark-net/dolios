@@ -3,7 +3,7 @@
 
 Runs the pinned dispatcher worktree helpers on a throwaway git repo.
 Does not spawn Claude, Codex, OpenCode, or Electron, and does not start
-./pfy build. Writes results.json next to this file.
+./dolios build. Writes results.json next to this file.
 """
 
 from __future__ import annotations
@@ -43,14 +43,14 @@ CLIS = [
 ]
 
 GAP = (
-    "Gap B: ./pfy build is not proven bot-usable. "
+    "Gap B: ./dolios build is not proven bot-usable. "
     "The 2026-11-06 trial hit the 3 hour timeout. "
     "The recheck fix is parked after two pregate FAILs.\n"
 )
 
 
 def cache_base() -> Path:
-    return Path.home() / ".cache" / "pfy" / "tools" / "kanbots"
+    return Path.home() / ".cache" / "dolios" / "tools" / "kanbots"
 
 
 def real_home() -> Path:

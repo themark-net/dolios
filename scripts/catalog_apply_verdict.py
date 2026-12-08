@@ -55,7 +55,7 @@ equal to the last one apart from the date is not appended again.
 
 Retry: --retry-refused re-applies the recorded verdict for every card whose
 last stage entry is a refusal with no hard-stop rule and no failed verdict
-gate, once eval-structural is green on origin/main (PFY_MAIN_GREEN=1 or 0
+gate, once eval-structural is green on origin/main (DOLIOS_MAIN_GREEN=1 or 0
 overrides, as in catalog_park_retry.py). The catalog loop calls it each tick.
 
 Receipt link: when a verdict proposes I3 or I4 and the card lists no valid
@@ -101,7 +101,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pfylib.stage_registry import VALID_STAGES, load_stages, slug_for  # noqa: E402
+from dolioslib.stage_registry import VALID_STAGES, load_stages, slug_for  # noqa: E402
 from scripts.catalog_eval_queue import QueueError, exclusion_reason  # noqa: E402
 
 STAGES = VALID_STAGES
@@ -361,14 +361,14 @@ def _sha_on_origin_main(repo: Path, sha: str) -> str | None:
 # main cannot stand in for a check that failed or never ran. Kept in the
 # process env too: promotion_rules imports this module under another name.
 # It can only make a receipt stricter, never looser.
-_BIND_ENV = "PFY_APPLY_BIND_LAND"
+_BIND_ENV = "DOLIOS_APPLY_BIND_LAND"
 
 
-_NONCES_ENV = "PFY_APPLY_NONCES"
+_NONCES_ENV = "DOLIOS_APPLY_NONCES"
 
 
 def _recorded_nonce_problem(rel: str, slug: str, data: dict) -> str | None:
-    """With PFY_APPLY_NONCES=FILE (the tick), the integrate main-run receipt
+    """With DOLIOS_APPLY_NONCES=FILE (the tick), the integrate main-run receipt
     eval/integrate/<slug>/receipt.json counts only when FILE has the line
     "<slug> <land_nonce>", recorded by a land (integrate_lane.sh) or a tick
     main-check re-run. Other receipt paths are not affected."""

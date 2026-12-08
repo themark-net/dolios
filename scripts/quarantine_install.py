@@ -12,10 +12,10 @@ install scripts off:
 
 There is no host fallback. Missing podman exits 2 ("can't run here").
 
-  python3 scripts/quarantine_install.py --tree ~/.cache/pfy/quarantine/foo --kind npm
+  python3 scripts/quarantine_install.py --tree ~/.cache/dolios/quarantine/foo --kind npm
   python3 scripts/quarantine_install.py --tree DIR --kind pip [--dry-run]
 
-Env: PFY_PODMAN (default podman), PFY_QI_NODE_IMAGE, PFY_QI_PY_IMAGE.
+Env: DOLIOS_PODMAN (default podman), DOLIOS_QI_NODE_IMAGE, DOLIOS_QI_PY_IMAGE.
 """
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-NODE_IMAGE = os.environ.get("PFY_QI_NODE_IMAGE", "docker.io/library/node:22-bookworm-slim")
-PY_IMAGE = os.environ.get("PFY_QI_PY_IMAGE", "docker.io/library/python:3.12-slim")
+NODE_IMAGE = os.environ.get("DOLIOS_QI_NODE_IMAGE", "docker.io/library/node:22-bookworm-slim")
+PY_IMAGE = os.environ.get("DOLIOS_QI_PY_IMAGE", "docker.io/library/python:3.12-slim")
 
 
 def install_command(kind: str, tree: Path) -> list[str] | None:
@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     if cmd is None:
         print(f"nothing to install: no {args.kind} manifest", file=sys.stderr)
         return 0
-    podman = os.environ.get("PFY_PODMAN", "podman")
+    podman = os.environ.get("DOLIOS_PODMAN", "podman")
     if shutil.which(podman) is None:
         print("can't run here: podman is missing. Installs never run on the host.", file=sys.stderr)
         return 2

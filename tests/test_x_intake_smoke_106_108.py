@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "examples" / "x-intake-local"))
 from smoke import PAID_KEYS  # noqa: E402
 from smoke_106_108 import CM_V050_SHA256  # noqa: E402
 
-DUMMY_PAID = "pfy-test-dummy"
+DUMMY_PAID = "dolios-test-dummy"
 
 OTHER_SHA = "0123456789abcdef" * 4
 REAL_NODE = shutil.which("node") or ""
@@ -47,7 +47,7 @@ class XIntakeSmoke106108Tests(unittest.TestCase):
         # Each test writes its smoke receipts to its own temp dir. A shared
         # pipelines/smoke/<entry>/latest.json raced with other modules that
         # run the same entry in parallel (modular CI: one state file per run).
-        self._receipt_dir = tempfile.TemporaryDirectory(prefix="pfy-xintake-receipts-")
+        self._receipt_dir = tempfile.TemporaryDirectory(prefix="dolios-xintake-receipts-")
         self.receipts = Path(self._receipt_dir.name)
 
     def tearDown(self) -> None:
@@ -61,15 +61,15 @@ class XIntakeSmoke106108Tests(unittest.TestCase):
             "CM_SHA256",
             "HAR_BIN",
             "HAR_NODE",
-            "PFY_XINTAKE_TIMEOUT",
-            "PFY_PROBE_OUT",
+            "DOLIOS_XINTAKE_TIMEOUT",
+            "DOLIOS_PROBE_OUT",
             "XDG_CONFIG_HOME",
             "XDG_CACHE_HOME",
             "XDG_DATA_HOME",
             "npm_config_cache",
         ):
             env.pop(key, None)
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(self.receipts)
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(self.receipts)
         return env
 
     def _run(self, entry: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -90,7 +90,7 @@ class XIntakeSmoke106108Tests(unittest.TestCase):
     def _cm_sha(self, override: str | None) -> None:
         # Fail: a mismatched pin still execs, or the receipt omits expected source/value,
         # or an override is silent. Recover: exit 2, no exec, source pin or env, WARN only for env.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-cm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-cm-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -129,7 +129,7 @@ class XIntakeSmoke106108Tests(unittest.TestCase):
         # Recover: exit 2, no exec, source env, value is the pin, stderr has no WARN.
         for override in (CM_V050_SHA256, CM_V050_SHA256.upper()):
             with self.subTest(override=override[:12]):
-                with tempfile.TemporaryDirectory(prefix="pfy-xintake-cm-eq-") as td:
+                with tempfile.TemporaryDirectory(prefix="dolios-xintake-cm-eq-") as td:
                     root = Path(td)
                     home = root / "home"
                     home.mkdir()
@@ -175,7 +175,7 @@ if (args[0] === 'env' && args[1] === 'launch') {
 if (args[0] === 'env' && args[1] === 'teardown') process.exit(0);
 process.exit(3);
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-har-out-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-har-out-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -203,20 +203,20 @@ if (args[0] === 'env' && args[1] === 'init') {
 if (args[0] === 'env' && args[1] === 'launch') {
   const home = process.env.HOME;
   const work = home + '-evil';
-  fs.writeFileSync(process.env.PFY_PROBE_OUT, JSON.stringify({home: home, work: work}));
+  fs.writeFileSync(process.env.DOLIOS_PROBE_OUT, JSON.stringify({home: home, work: work}));
   console.log('make ALL file edits under: ' + work);
   process.exit(0);
 }
 if (args[0] === 'env' && args[1] === 'teardown') process.exit(0);
 process.exit(3);
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-har-sib-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-har-sib-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
             probe = root / "probe.json"
             env = self._base_env(home)
-            env["PFY_PROBE_OUT"] = str(probe)
+            env["DOLIOS_PROBE_OUT"] = str(probe)
             env.update(self._har_bins(root, js))
             proc = self._run("har", env)
             blob = proc.stdout + proc.stderr
@@ -243,16 +243,16 @@ const fs = require('fs');
 const keys = ['HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'XDG_DATA_HOME', 'npm_config_cache'];
 const out = {};
 for (const k of keys) out[k] = process.env[k] || '';
-fs.writeFileSync(process.env.PFY_PROBE_OUT, JSON.stringify(out));
+fs.writeFileSync(process.env.DOLIOS_PROBE_OUT, JSON.stringify(out));
 process.exit(0);
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-har-env-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-har-env-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
             probe = root / "probe.json"
             env = self._base_env(home)
-            env["PFY_PROBE_OUT"] = str(probe)
+            env["DOLIOS_PROBE_OUT"] = str(probe)
             env["XDG_CONFIG_HOME"] = str(home / ".config")
             env["XDG_CACHE_HOME"] = str(home / ".cache")
             env["XDG_DATA_HOME"] = str(home / ".local" / "share")
@@ -310,7 +310,7 @@ if (args[0] === 'env' && args[1] === 'teardown') {
 }
 done(3, 'unexpected ' + args.join(' '));
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-har-otel-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-har-otel-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -345,10 +345,10 @@ done(3, 'unexpected ' + args.join(' '));
         # Recover: HOME is a fresh temp dir and the four dirs sit under that HOME.
         stub = """#!/bin/sh
 if [ "$1" = --version ]; then echo v22.0.0; exit 0; fi
-{ env; echo "cwd=$(pwd)"; } > "$PFY_PROBE_OUT"
+{ env; echo "cwd=$(pwd)"; } > "$DOLIOS_PROBE_OUT"
 exit 0
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-rulora-env-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-rulora-env-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -359,7 +359,7 @@ exit 0
             _write_exe(node, stub)
             probe = root / "probe.txt"
             env = self._base_env(home)
-            env["PFY_PROBE_OUT"] = str(probe)
+            env["DOLIOS_PROBE_OUT"] = str(probe)
             env["RULORA_DIR"] = str(root / "rulora")
             env["RULORA_NODE"] = str(node)
             proc = self._run("rulora", env)
@@ -372,11 +372,11 @@ exit 0
         # Fail: the cm child inherits the parent HOME or XDG/npm paths outside its HOME.
         # Recover: HOME is a fresh temp dir and the four dirs sit under that HOME.
         stub = """#!/bin/sh
-{ env; echo "cwd=$(pwd)"; } > "$PFY_PROBE_OUT"
+{ env; echo "cwd=$(pwd)"; } > "$DOLIOS_PROBE_OUT"
 echo '{"success": false}'
 exit 1
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-cm-env-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-cm-env-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -385,7 +385,7 @@ exit 1
             digest = hashlib.sha256(binary.read_bytes()).hexdigest()
             probe = root / "probe.txt"
             env = self._base_env(home)
-            env["PFY_PROBE_OUT"] = str(probe)
+            env["DOLIOS_PROBE_OUT"] = str(probe)
             env["CM_BIN"] = str(binary)
             env["CM_SHA256"] = digest
             proc = self._run("cassmemory", env)
@@ -397,7 +397,7 @@ exit 1
     def test_node_version_uses_clean_env(self) -> None:
         # Fail: `node --version` inherits PAID_KEYS or the parent HOME.
         # Recover: the version probe runs, its HOME is a fresh temp dir, and no paid name or dummy value is present.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-nodever-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-nodever-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -412,7 +412,7 @@ exit 1
                 env[key] = DUMMY_PAID
             for key in ("GH_TOKEN", "GITHUB_TOKEN", "NPM_TOKEN", "FOO_API_KEY"):
                 env[key] = DUMMY_PAID
-            env["PFY_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
+            env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
             env["RULORA_DIR"] = str(root / "rulora")
             env["RULORA_NODE"] = str(node)
             proc = self._run("rulora", env)
@@ -449,7 +449,7 @@ here = Path(__file__).resolve().parent
 (here / "cm-home-value").write_text(os.environ.get("HOME", ""))
 raise SystemExit(1)
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-cm-envscrub-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-cm-envscrub-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -458,7 +458,7 @@ raise SystemExit(1)
             env = self._base_env(home)
             env["CM_BIN"] = str(stub)
             env["CM_SHA256"] = hashlib.sha256(stub.read_bytes()).hexdigest()
-            env["PFY_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
+            env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
             for key in secret_names:
                 env[key] = DUMMY_PAID
             proc = self._run("cassmemory", env)
@@ -479,11 +479,11 @@ raise SystemExit(1)
     def test_cassmemory_receipt_stays_in_this_tests_dir(self) -> None:
         # Fail: the smoke writes the shared repo receipt, so a parallel module
         # reading pipelines/smoke/cassmemory/latest.json sees this test's run.
-        # Recover: the receipt lands under PFY_SMOKE_RECEIPT_DIR and the repo
+        # Recover: the receipt lands under DOLIOS_SMOKE_RECEIPT_DIR and the repo
         # file keeps its bytes.
         shared = ROOT / "pipelines" / "smoke" / "cassmemory" / "latest.json"
         before = shared.read_bytes() if shared.exists() else None
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-cm-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-cm-") as td:
             home = Path(td) / "home"
             home.mkdir()
             env = self._base_env(home)

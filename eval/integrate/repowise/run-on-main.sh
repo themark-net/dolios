@@ -6,14 +6,14 @@
 #   bash eval/integrate/repowise/run-on-main.sh eval/integrate/repowise/receipt.json
 #
 # A second start that finds
-# $PFY_TMP/integrate2/repowise.dispatched
+# $DOLIOS_TMP/integrate2/repowise.dispatched
 # exits 2 and writes no receipt, unless that marker's pid is an ancestor of
 # this process. The driver writes "pid <lane-pid>" and still holds the marker
 # when it runs this one-argument receipt call, so that admitted lane continues.
 # This script does not create or remove the marker.
 #
 # The main push is a fast-forward under one flock. The extra lock is
-# $PFY_TMP/integrate2/push.lock
+# $DOLIOS_TMP/integrate2/push.lock
 # This script does not take that flock and does not add a lock.
 # The smoke temp dir is the only in-script lock.
 #
@@ -24,9 +24,9 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
-MARKER=${PFY_REPOWISE_LANE_MARKER:-$PFY_TMP/integrate2/repowise.dispatched}
+MARKER=${DOLIOS_REPOWISE_LANE_MARKER:-$DOLIOS_TMP/integrate2/repowise.dispatched}
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/repowise/run-on-main.sh eval/integrate/repowise/receipt.json" >&2

@@ -3,22 +3,22 @@
 #
 #   scripts/model_lock.sh <command> [args...]
 #
-# Lock file: ${PFY_MODEL_LOCK:-$HOME/.cache/pfy/locks/local-model.lock}
+# Lock file: ${DOLIOS_MODEL_LOCK:-$HOME/.cache/dolios/locks/local-model.lock}
 # Landings (pregate, G0, scripts/run_tests.py) do not call this and do not
-# wait on it. A nested call sees PFY_MODEL_LOCK_HELD=1 and runs the command
+# wait on it. A nested call sees DOLIOS_MODEL_LOCK_HELD=1 and runs the command
 # without taking the lock again, so a Make target can wrap a recipe that
 # itself calls model_lock.sh.
 #
-# The old $PFY_TMP/heavy-1030.lock file is not used here.
+# The old $DOLIOS_TMP/heavy-1030.lock file is not used here.
 # Light jobs must not flock that path either.
 set -eu
 if [ "$#" -lt 1 ]; then
   echo "usage: scripts/model_lock.sh <command> [args...]" >&2
   exit 2
 fi
-if [ "${PFY_MODEL_LOCK_HELD:-}" = "1" ]; then
+if [ "${DOLIOS_MODEL_LOCK_HELD:-}" = "1" ]; then
   exec "$@"
 fi
-lock="${PFY_MODEL_LOCK:-$HOME/.cache/pfy/locks/local-model.lock}"
+lock="${DOLIOS_MODEL_LOCK:-$HOME/.cache/dolios/locks/local-model.lock}"
 mkdir -p "$(dirname "$lock")"
-exec flock "$lock" env PFY_MODEL_LOCK_HELD=1 "$@"
+exec flock "$lock" env DOLIOS_MODEL_LOCK_HELD=1 "$@"

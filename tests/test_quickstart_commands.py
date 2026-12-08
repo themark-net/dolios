@@ -1,8 +1,8 @@
-"""Re-run the safe commands in the pfy build quickstart.
+"""Re-run the safe commands in Dolios build quickstart.
 
 Fail: a runnable fence documents the wrong exit code, or a fence would
 start a real build or pass --local.
-Recovery: set exit= to the code ./pfy returns, and leave live builds
+Recovery: set exit= to the code ./dolios returns, and leave live builds
 out of runnable fences. The planted-exit test is the fail case.
 """
 
@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-QUICKSTART = ROOT / "docs" / "QUICKSTART-pfy-build.md"
+QUICKSTART = ROOT / "docs" / "QUICKSTART-dolios-build.md"
 FENCE_RE = re.compile(r"```bash runnable exit=(\d+)\n(.*?)```", re.S)
 MIN_SAFE = 3
 
@@ -32,12 +32,12 @@ def _command_lines(body: str) -> list[str]:
 
 
 def _classify(line: str) -> str:
-    """safe: help, dry-run, or usage. refuse: would start work. skip: not pfy build."""
+    """safe: help, dry-run, or usage. refuse: would start work. skip: not dolios build."""
     try:
         argv = shlex.split(line)
     except ValueError:
         return "refuse"
-    if len(argv) < 2 or argv[0] != "./pfy" or argv[1] != "build":
+    if len(argv) < 2 or argv[0] != "./dolios" or argv[1] != "build":
         return "skip"
     rest = argv[2:]
     if "--local" in rest or "--reap" in rest:
@@ -94,7 +94,7 @@ def mismatches(text: str, cwd: Path, runner=_run) -> list[str]:
 
 class QuickstartCommandTests(unittest.TestCase):
     def test_safe_commands_match_documented_exits(self) -> None:
-        """Fail: ./pfy build --help is documented as exit 2, or the no-task
+        """Fail: ./dolios build --help is documented as exit 2, or the no-task
         command is documented as exit 0.
         Recovery: put the real exit code in the fence tag."""
         text = QUICKSTART.read_text(encoding="utf-8")
@@ -105,15 +105,15 @@ class QuickstartCommandTests(unittest.TestCase):
         Recovery: the checker compares the fence to the process, so the plant fails."""
         text = QUICKSTART.read_text(encoding="utf-8")
         planted = text.replace(
-            "```bash runnable exit=2\n./pfy build\n```",
-            "```bash runnable exit=0\n./pfy build\n```",
+            "```bash runnable exit=2\n./dolios build\n```",
+            "```bash runnable exit=0\n./dolios build\n```",
             1,
         )
         self.assertNotEqual(planted, text)
         problems = mismatches(planted, ROOT)
         self.assertTrue(problems, problems)
         self.assertTrue(
-            any("exit 2 != documented 0" in item and "./pfy build" in item for item in problems),
+            any("exit 2 != documented 0" in item and "./dolios build" in item for item in problems),
             problems,
         )
 
@@ -124,8 +124,8 @@ class QuickstartCommandTests(unittest.TestCase):
         def boom(_body: str, _cwd: Path) -> int:
             raise AssertionError("subprocess ran")
 
-        local = '```bash runnable exit=0\n./pfy build --local "nope" --dry-run\n```\n'
-        reap = "```bash runnable exit=0\n./pfy build --reap\n```\n"
+        local = '```bash runnable exit=0\n./dolios build --local "nope" --dry-run\n```\n'
+        reap = "```bash runnable exit=0\n./dolios build --reap\n```\n"
         for text in (local, reap):
             problems = mismatches(text, ROOT, runner=boom)
             self.assertTrue(any(item.startswith("refusing live command:") for item in problems), problems)

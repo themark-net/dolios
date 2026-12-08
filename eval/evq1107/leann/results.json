@@ -119,7 +119,7 @@
         "tests/test_registry.py",
         "tests/test_mut_review_harness.py",
         "tests/test_cloud_lane_mode.py",
-        "tests/test_pfy_build_local.py"
+        "tests/test_dolios_build_local.py"
       ],
       "cm_grep_top": [],
       "vector_top": [
@@ -204,7 +204,7 @@
         "tests/test_pregate_orphans.py",
         "tests/test_cloud_lane_mode.py",
         "tests/test_eval_auto_candidates.py",
-        "tests/test_pfy_build_local.py",
+        "tests/test_dolios_build_local.py",
         "tests/test_cloud_lane_isolated_gitdir.py"
       ],
       "cm_grep_top": [],
@@ -288,7 +288,7 @@
       "cm_hit": false,
       "cm_graph_top": [
         "tests/test_catalog_self_pipeline.py",
-        "pfylib/attach.py",
+        "dolioslib/attach.py",
         "tests/test_build_preflight.py",
         "tests/test_hermes_bakeoff.py",
         "tests/test_cloud_lane_isolated_gitdir.py"
@@ -374,10 +374,10 @@
       "cm_hit": false,
       "cm_graph_top": [
         "tests/test_bot_interface.py",
-        "tests/test_pfy_build_local_review.py",
+        "tests/test_dolios_build_local_review.py",
         "tests/test_mut_preflight_survivors.py",
         "tests/test_mvp_1031_realfail3_receipts.py",
-        "tests/test_pfy_build_local_review.py"
+        "tests/test_dolios_build_local_review.py"
       ],
       "cm_grep_top": [],
       "vector_top": [
@@ -423,7 +423,7 @@
           "id": "p0022",
           "path": "docs/eval/TOOLSET-RANKING.md",
           "score": 13.579818925110965,
-          "text": "## Ranking  | # | Candidate | Value for pfy-mentat (local-only) | Effort | API key? | Status | |---|---|---|---|---|---| | 1 | **llama-server `--no-mmap` lane** (llama.cpp server m"
+          "text": "## Ranking  | # | Candidate | Value for dolios (local-only) | Effort | API key? | Status | |---|---|---|---|---|---| | 1 | **llama-server `--no-mmap` lane** (llama.cpp server m"
         },
         {
           "id": "p0164",
@@ -461,8 +461,8 @@
       "cm_graph_top": [
         "tests/test_fs_nav.py",
         "tests/test_workflow_image_pin.py",
-        "tests/test_pfy_build_local_review.py",
-        "tests/test_pfy_build_local_review.py",
+        "tests/test_dolios_build_local_review.py",
+        "tests/test_dolios_build_local_review.py",
         "tests/test_mut_review_size_cap.py"
       ],
       "cm_grep_top": [],
@@ -625,11 +625,11 @@
       "cm_grep_hit": false,
       "cm_hit": false,
       "cm_graph_top": [
-        "tests/test_pfy_build_cloud.py",
+        "tests/test_dolios_build_cloud.py",
         "tests/test_registry.py",
         "tests/test_cloud_lane_mode.py",
         "tests/test_launch_session_e2e.py",
-        "tests/test_pfy_build_local.py"
+        "tests/test_dolios_build_local.py"
       ],
       "cm_grep_top": [],
       "vector_top": [
@@ -797,11 +797,11 @@
       "cm_grep_hit": false,
       "cm_hit": false,
       "cm_graph_top": [
-        "tests/test_pfy_build_local_review.py",
-        "pfylib/loop_paint.py",
-        "pfylib/loop_paint.py",
+        "tests/test_dolios_build_local_review.py",
+        "dolioslib/loop_paint.py",
+        "dolioslib/loop_paint.py",
         "tests/test_test_select.py",
-        "tests/test_pfy_build_cloud_slice2.py"
+        "tests/test_dolios_build_cloud_slice2.py"
       ],
       "cm_grep_top": [],
       "vector_top": [
@@ -883,11 +883,11 @@
       "cm_grep_hit": false,
       "cm_hit": false,
       "cm_graph_top": [
-        "tests/test_pfy_build_local_review.py",
+        "tests/test_dolios_build_local_review.py",
         "tests/test_mvp_1031_realfail2_receipts.py",
-        "tests/test_pfy_build_local_review.py",
-        "tests/test_pfy_build_cloud.py",
-        "tests/test_pfy_build_cloud.py"
+        "tests/test_dolios_build_local_review.py",
+        "tests/test_dolios_build_cloud.py",
+        "tests/test_dolios_build_cloud.py"
       ],
       "cm_grep_top": [],
       "vector_top": [

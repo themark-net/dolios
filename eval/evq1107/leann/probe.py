@@ -19,9 +19,9 @@ from pathlib import Path
 ROOT_DEFAULT = Path(__file__).resolve().parents[3]
 ADAPTER = Path(__file__).resolve().parent / "leann_once.py"
 QUESTIONS_DEFAULT = Path(__file__).resolve().parent / "questions.json"
-LEANN_PY_DEFAULT = str(Path.home() / ".cache/pfy/tools/leann/venv/bin/python")
-CBM_CACHE_DEFAULT = str(Path.home() / ".cache/pfy/cbm-shadow/db")
-CBM_PROJECT_DEFAULT = "pfy-mentat-cbm-shadow"
+LEANN_PY_DEFAULT = str(Path.home() / ".cache/dolios/tools/leann/venv/bin/python")
+CBM_CACHE_DEFAULT = str(Path.home() / ".cache/dolios/cbm-shadow/db")
+CBM_PROJECT_DEFAULT = "dolios-cbm-shadow"
 
 DOCS = (
     "docs/ops/memory-assist-patterns.md",

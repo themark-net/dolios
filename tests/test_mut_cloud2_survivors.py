@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = ROOT / "tmp" / "mut-cloud2-tests"
-CLOUD = ROOT / "scripts" / "pfy_build_cloud.py"
+CLOUD = ROOT / "scripts" / "dolios_build_cloud.py"
 
 
 def _run(
@@ -39,8 +39,8 @@ def _run(
     merged["PYTHONDONTWRITEBYTECODE"] = "1"
     if env:
         merged.update(env)
-    if env is None or "PFY_BUILD_YES" not in env:
-        merged["PFY_BUILD_YES"] = "1"
+    if env is None or "DOLIOS_BUILD_YES" not in env:
+        merged["DOLIOS_BUILD_YES"] = "1"
     return subprocess.run(
         argv,
         cwd=cwd,
@@ -194,7 +194,7 @@ class Cloud2SurvivorTests(unittest.TestCase):
             "#!/usr/bin/env python3\n"
             "import os, time\n"
             "from pathlib import Path\n"
-            "path = Path(os.environ['PFY_GATE_COUNT'])\n"
+            "path = Path(os.environ['DOLIOS_GATE_COUNT'])\n"
             "n = int(path.read_text()) + 1 if path.exists() else 1\n"
             "path.write_text(str(n))\n"
             "if n >= 4:\n"
@@ -229,7 +229,7 @@ class Cloud2SurvivorTests(unittest.TestCase):
                 str(grok),
             ],
             self.repo,
-            env={"PFY_GATE_COUNT": str(count)},
+            env={"DOLIOS_GATE_COUNT": str(count)},
             timeout=20,
         )
         text = (proc.stdout or "") + (proc.stderr or "")
@@ -300,7 +300,7 @@ class Cloud2SurvivorTests(unittest.TestCase):
             "import sys, time\n"
             "from pathlib import Path\n"
             "blob = '\\n'.join(sys.argv)\n"
-            "if 'PFY-CLOUD-REVIEW' in blob:\n"
+            "if 'DOLIOS-CLOUD-REVIEW' in blob:\n"
             "    time.sleep(30)\n"
             "Path('kept.py').write_text('value = 1\\n', encoding='utf-8')\n"
             "raise SystemExit(0)\n",

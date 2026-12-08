@@ -13,11 +13,11 @@
     "Python and Rust APIs"
   ],
   "potential": "medium",
-  "next_gate": "Trial under $PFY_TMP that indexes a copy of recent lane sessions and answers five post-mortem questions, timed against the current grep-the-logs method. No integrations install into real agent homes, no MCP registration in those homes. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP that indexes a copy of recent lane sessions and answers five post-mortem questions, timed against the current grep-the-logs method. No integrations install into real agent homes, no MCP registration in those homes. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "integrations install into real agent homes",

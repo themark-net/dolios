@@ -6,7 +6,7 @@
     "docs/adr/README.md",
     "docs/TODO.md",
     "docs/OPEN_QUESTIONS.md",
-    "docs/QUICKSTART-pfy-build.md",
+    "docs/QUICKSTART-dolios-build.md",
     "docs/PENDING-HANDOFF.md",
     "AGENTS.md",
     "docs/plans/MVP-1031-STATUS.md",
@@ -63,7 +63,7 @@
       "docs/adr/README.md",
       "docs/TODO.md",
       "docs/OPEN_QUESTIONS.md",
-      "docs/QUICKSTART-pfy-build.md",
+      "docs/QUICKSTART-dolios-build.md",
       "docs/PENDING-HANDOFF.md"
     ],
     "in_agents": [

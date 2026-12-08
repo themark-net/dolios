@@ -6,7 +6,7 @@ The trigger list lives in one place: `TRIGGER_GLOBS` and `TEXT_NEEDLES` in `scri
 
 ## Command
 
-From a pfy-deanery checkout:
+From a dolios checkout:
 
 ```bash
 python3 scripts/grill_ticket.py path/to/TICKET-<label>.md
@@ -25,7 +25,7 @@ python3 scripts/grill_ticket.py path/to/TICKET-<label>.md \
 
 `--max-turns` above 12 is rejected before any model call. With no `--answers` file the budget is split: the question call gets N-1 and the coordinator call gets 1. `--answers` skips the coordinator call and uses the whole budget for the question call.
 
-The grok binary is `PFY_GROK_BIN`, default `~/.local/bin/grok`. Each call runs with its working directory under `/tmp` (not `TMPDIR`, and not the checkout) so the repo `AGENTS.md` is not injected. `HOME` is left as the caller's so login still works.
+The grok binary is `DOLIOS_GROK_BIN`, default `~/.local/bin/grok`. Each call runs with its working directory under `/tmp` (not `TMPDIR`, and not the checkout) so the repo `AGENTS.md` is not injected. `HOME` is left as the caller's so login still works.
 
 On success the ticket gains an `## Exit tests from grill` section (markdown) or an `exitTests` list (sandcastle JSON, leaving the original `exitTest` in place). The record is `<ticket>.grill.json` (questions, answers, which became tests, model, turns, cost, and which skill text was used). A second successful run replaces that section instead of appending another copy. A grok failure leaves the ticket unchanged and exits non-zero. Run the command again after fixing the ticket or the answers file.
 
@@ -79,11 +79,11 @@ Seeds in every grill prompt: software-factory Q5 "What stops two runs doing the 
 
 ## Sandcastle
 
-`npx tsx src/lanes.mts --grill auto` (default) calls this script once per ticket before the exit-test commit. `--grill off` skips it. `PFY_MENTAT_DIR` selects the checkout (default `$PFY_ROOT`). A failure blocks only that ticket. The lane receipt field `grill` has `count`, `turns`, and `costUsd`.
+`npx tsx src/lanes.mts --grill auto` (default) calls this script once per ticket before the exit-test commit. `--grill off` skips it. `DOLIOS_DIR` selects the checkout (default `$DOLIOS_ROOT`). A failure blocks only that ticket. The lane receipt field `grill` has `count`, `turns`, and `costUsd`.
 
 ## Real run (nimo)
 
-Samples are copies under `docs/ops/grill-samples/`. `tmp/TICKET-pk2.md` and `$PFY_TMP/fp1107/TICKET-s3.md` were not modified. Both runs used the embedded skill summary and the embedded Modular CI rule. Model `grok-4.7-build`. Each call was one turn and stopped with `end_turn`. The coordinator accepted every recommended answer.
+Samples are copies under `docs/ops/grill-samples/`. `tmp/TICKET-pk2.md` and `$DOLIOS_TMP/fp1107/TICKET-s3.md` were not modified. Both runs used the embedded skill summary and the embedded Modular CI rule. Model `grok-4.7-build`. Each call was one turn and stopped with `end_turn`. The coordinator accepted every recommended answer.
 
 | Sample | Questions | Behavior changes | Turns | Wall | Cost |
 |---|---|---|---|---|---|

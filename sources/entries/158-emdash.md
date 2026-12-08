@@ -4,7 +4,7 @@
 - **Date**: 2026-11-02 (X intake)
 - **Source / Poster**: https://x.com/DanKornas/status/2117382748692197498
 - **Summary / Key Claims** (upstream repo description and the pinned release; their claims except where marked verified): a desktop app for running several coding agents at once, one git worktree per task, with a choice of model provider. It is an Electron GUI. The pinned Linux build is an AppImage of about 233 MB.
-- **Why it matters here**: pfy-mentat already runs parallel agent work in separate git worktrees (this slice is one). Emdash is a primary-dev-environment reference for that shape: many agents, one worktree each, provider chosen per run. Comparison only. It does not replace the catalog harness, the worktree checkout, or `./pfy`.
+- **Why it matters here**: dolios already runs parallel agent work in separate git worktrees (this slice is one). Emdash is a primary-dev-environment reference for that shape: many agents, one worktree each, provider chosen per run. Comparison only. It does not replace the catalog harness, the worktree checkout, or `./dolios`.
 - **Fit on nimo**: AMD Strix Halo, Radeon 8060S, no NVIDIA. Launching the AppImage is a GUI desktop session and a 233 MB download. This smoke does not do either. The metadata check is CPU and network only, and it fits.
 - **Verified on nimo** (2026-11-02, this worktree, no sudo): `python3 examples/x-intake-local/smoke_158.py` exited 2. Receipt verdict `FAIL_CANNOT_RUN_HERE`. The GitHub release JSON matched the pin (name, size, digest, and commit). Reason: `Linux release asset emdash-x86_64.AppImage matches pin v1.2.10 (sha256 274586c70ba70466667fa811c5ead49610493859bed8c51e4f9abc0850c26d7d, 233276140 bytes) at commit ab766e8fbb436584dcf0f299740e79d559b8ed31; Emdash is an Electron GUI desktop app and was not launched`. The AppImage was not downloaded. No local `emdash` binary was launched. Real-HOME paths `.config/emdash`, `.local/share/emdash`, and `.emdash` were unchanged.
 - **Findings**:
@@ -24,4 +24,4 @@
 | Provider keys in a trial | "Any provider" pulls a hosted account into this repo | Stay at I0. A trial needs its own checkout and the operator's GO |
 | Pin drift | A newer tag replaces `v1.2.10` on `main` | The smoke checks this tag's asset digest, not floating `main` |
 
-- **Status**: STAY I0 reference (read 2026-11-07). Pin `ab766e8fbb436584dcf0f299740e79d559b8ed31` is tag v1.2.10, Apache-2.0. No install and no code copy. The GUI was not launched (entry smoke exit 2). Gap B stays the pfy build timeout. Receipt: `ops:eval/evq1107/emdash/REPORT.md`. No Feature GO.
+- **Status**: STAY I0 reference (read 2026-11-07). Pin `ab766e8fbb436584dcf0f299740e79d559b8ed31` is tag v1.2.10, Apache-2.0. No install and no code copy. The GUI was not launched (entry smoke exit 2). Gap B stays Dolios build timeout. Receipt: `ops:eval/evq1107/emdash/REPORT.md`. No Feature GO.

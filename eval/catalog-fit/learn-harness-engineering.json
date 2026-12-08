@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject is explicitly a course and educational resource rather than a functional tool. It lacks unique gap value for the catalog as it does not provide runtime capabilities or infrastructure. The non_goals section restricts installation to $PFY_TMP and prohibits feature integration, confirming it adds no persistent value to the local-first catalog.",
+  "reason": "The subject is explicitly a course and educational resource rather than a functional tool. It lacks unique gap value for the catalog as it does not provide runtime capabilities or infrastructure. The non_goals section restricts installation to $DOLIOS_TMP and prohibits feature integration, confirming it adds no persistent value to the local-first catalog.",
   "slug": "learn-harness-engineering",
   "verdict": "skip_install"
 }

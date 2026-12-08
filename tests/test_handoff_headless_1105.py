@@ -1,13 +1,13 @@
 """The headless bot handoff matches the CLI and the commits that landed it.
 
-How this fails: the note is missing, a command is not the one `./pfy` help
+How this fails: the note is missing, a command is not the one `./dolios` help
 advertises, a cited SHA is not the commit with that subject, an em dash
 slips in, or Still open is empty. A bot then runs the wrong command or
 treats a closed gap as open.
 A shallow checkout (CI fetch-depth 1) has no history, so the SHA check
 skips there and runs in pregate on full history.
 Recover: put the four commands back, cite the git SHAs, and list what is
-still open in ASCII hyphens. Point the prior handoff, the pfy module map,
+still open in ASCII hyphens. Point the prior handoff, Dolios module map,
 and the README simple path at this note.
 """
 from __future__ import annotations
@@ -19,22 +19,22 @@ from tests._ops import OPS, require  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 HANDOFF = OPS / "docs" / "HANDOFF-headless-1105.md"
-HELP = ROOT / "scripts" / "pfy"
+HELP = ROOT / "scripts" / "dolios"
 
 # Exact bot commands. They are the ticket, not a copy of the doc.
 COMMANDS = (
-    './pfy launch --headless',
-    './pfy launch status',
-    './pfy launch stop',
-    './pfy build "<task>"',
+    './dolios launch --headless',
+    './dolios launch status',
+    './dolios launch stop',
+    './dolios build "<task>"',
 )
 
 # Help lines that make those commands real. A doc that invents a flag
 # the CLI does not advertise fails here.
 HELP_LINES = (
-    "pfy launch [--headless]",
-    "pfy launch status|stop",
-    'pfy build "<task>"',
+    "dolios launch [--headless]",
+    "dolios launch status|stop",
+    'dolios build "<task>"',
 )
 
 LANDED = (

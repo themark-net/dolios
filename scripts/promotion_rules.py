@@ -489,14 +489,14 @@ def wiring_problems(card: dict, root: Path, slug: str) -> list[str]:
         return []
     if where.startswith(".github/workflows/"):
         lines = path.read_text(encoding="utf-8").splitlines()
-        marker = f"# pfy-advisory: {slug}"
+        marker = f"# dolios-advisory: {slug}"
         for index, line in enumerate(lines):
             if line.strip() != marker:
                 continue
             for follow in lines[index + 1:index + 30]:
                 if follow.strip() == "continue-on-error: true":
                     return []
-                if follow.strip().startswith("- name:") or follow.strip().startswith("# pfy-advisory:"):
+                if follow.strip().startswith("- name:") or follow.strip().startswith("# dolios-advisory:"):
                     break
             return [f"{where}: step {marker!r} lacks continue-on-error: true"]
         return [f"{where}: no step marked {marker!r}"]

@@ -15,7 +15,7 @@ services:
     # (host port 127.0.0.1:9090 already bound) is detected by scripts/cage_health.py
     # and needs a compose change outside this repo.
     restart: unless-stopped
-    image: pfy-mentat/agent-cage-grok:0.1.0
+    image: dolios/agent-cage-grok:0.1.0
     build:
       context: ./overlays-grok
       dockerfile: Dockerfile

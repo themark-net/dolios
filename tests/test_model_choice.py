@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import cli, model_choice as mc  # noqa: E402
-from pfylib import toolsets  # noqa: E402
+from dolioslib import cli, model_choice as mc  # noqa: E402
+from dolioslib import toolsets  # noqa: E402
 from scripts import catalog_fit_triage as fit  # noqa: E402
 from tests._model_choice_isolation import begin as iso_begin, end as iso_end  # noqa: E402
 
@@ -59,7 +59,7 @@ def _cloud_text(prompt: str, labels: dict[str, str]) -> str:
 
 class Isolated(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp, self.iso_saved = iso_begin(prefix="pfy-model-choice-")
+        self.tmp, self.iso_saved = iso_begin(prefix="dolios-model-choice-")
         self._home = os.environ.get("HOME")
         os.environ["HOME"] = str(self.tmp / "home")
         (self.tmp / "home").mkdir(exist_ok=True)
@@ -138,20 +138,20 @@ class ResolveTests(Isolated):
 
     def test_env_beats_user_file_and_alias_and_bare_names_stay_local(self) -> None:
         mc.save_task("catalog-fit", "cloud", "grok-4.7")
-        os.environ["PFY_CATFIT_MODEL"] = "cloud:grok-4.3"
-        os.environ["PFY_MODEL_CATALOG_FIT"] = "local:qwen2.5:14b"
+        os.environ["DOLIOS_CATFIT_MODEL"] = "cloud:grok-4.3"
+        os.environ["DOLIOS_MODEL_CATALOG_FIT"] = "local:qwen2.5:14b"
         backend, model, source = mc.resolve("catalog-fit", root=ROOT)
         self.assertEqual((backend, model, source), ("local", "qwen2.5:14b", "env"))
 
-        os.environ.pop("PFY_MODEL_CATALOG_FIT")
+        os.environ.pop("DOLIOS_MODEL_CATALOG_FIT")
         backend, model, source = mc.resolve("catalog-fit", root=ROOT)
         self.assertEqual((backend, model, source), ("cloud", "grok-4.3", "alias"))
 
-        os.environ.pop("PFY_CATFIT_MODEL")
+        os.environ.pop("DOLIOS_CATFIT_MODEL")
         backend, model, source = mc.resolve("catalog-fit", root=ROOT)
         self.assertEqual((backend, model, source), ("cloud", "grok-4.7", "user"))
 
-        os.environ["PFY_MODEL_CATALOG_FIT"] = "grok-4.7"
+        os.environ["DOLIOS_MODEL_CATALOG_FIT"] = "grok-4.7"
         backend, model, source = mc.resolve("catalog-fit", root=ROOT)
         self.assertEqual((backend, model, source), ("local", "grok-4.7", "env"))
 
@@ -308,7 +308,7 @@ class ResolveTests(Isolated):
 
     def test_paid_cloud_socket_is_blocked_when_no_transport_is_injected(self) -> None:
         """Off a TTY the estimate gate stops first. A covering yes still cannot
-        open a real cloud socket while PFY_MODEL_NO_PAID=1 and no transport
+        open a real cloud socket while DOLIOS_MODEL_NO_PAID=1 and no transport
         is injected.
         """
         mc._TRANSPORT = None
@@ -378,12 +378,12 @@ class ResolveTests(Isolated):
         env.pop("XAI_API_KEY", None)
         env.pop("OPENAI_API_KEY", None)
         env.pop("LITELLM_MASTER_KEY", None)
-        env["PFY_MODEL_NO_PAID"] = "1"
+        env["DOLIOS_MODEL_NO_PAID"] = "1"
         proc = subprocess.run(
             [
                 sys.executable,
                 "-m",
-                "pfylib",
+                "dolioslib",
                 "--root",
                 str(ROOT),
                 "compare",
@@ -424,7 +424,7 @@ class ResolveTests(Isolated):
         self.assertEqual(self.calls, [])
 
         self.calls.clear()
-        os.environ["PFY_MODEL_CATALOG_FIT"] = "cloud:grok-4.7"
+        os.environ["DOLIOS_MODEL_CATALOG_FIT"] = "cloud:grok-4.7"
         try:
             self.assertTrue(fit.cloud_selected())
             self.assertTrue(fit.operator_set_model())
@@ -432,7 +432,7 @@ class ResolveTests(Isolated):
             text = fit.default_call_model("prompt", model="grok-4.7", host="http://127.0.0.1:9")
         finally:
             fit.set_paid_gate(False, None)
-            os.environ.pop("PFY_MODEL_CATALOG_FIT", None)
+            os.environ.pop("DOLIOS_MODEL_CATALOG_FIT", None)
         self.assertIn("ok", text)
         self.assertEqual(self.calls[0]["backend"], "cloud")
         self.assertIn("/chat/completions", self.calls[0]["url"])
@@ -495,7 +495,7 @@ class SetupTests(Isolated):
         committed default stays local, and does not write the user file.
         """
         text = mc.off_tty_setup_hint()
-        self.assertIn("./pfy model-choice set <task> <local:model|cloud:model>", text)
+        self.assertIn("./dolios model-choice set <task> <local:model|cloud:model>", text)
         self.assertIn("committed default stays local", text)
         self.assertNotIn("make env-init", text)
         buf = io.StringIO()
@@ -505,12 +505,12 @@ class SetupTests(Isolated):
         self.assertFalse(mc.user_config_path().exists())
         backend, model, source = mc.resolve("catalog-fit", root=ROOT)
         self.assertEqual((backend, model, source), ("local", "qwen3.6:35b", "default"))
-        pfy = (ROOT / "scripts" / "pfy").read_text(encoding="utf-8")
-        hint_at = pfy.find("print_off_tty_setup_hint")
-        init_at = pfy.find("make env-init")
+        dolios = (ROOT / "scripts" / "dolios").read_text(encoding="utf-8")
+        hint_at = dolios.find("print_off_tty_setup_hint")
+        init_at = dolios.find("make env-init")
         self.assertNotEqual(hint_at, -1)
         self.assertGreater(init_at, hint_at)
-        self.assertIn("model-choice prompt", pfy)
+        self.assertIn("model-choice prompt", dolios)
 
     def test_prompt_enter_keeps_the_row_and_a_value_persists(self) -> None:
         answers = iter(["", "cloud:grok-4.7", "", "", ""])
@@ -680,10 +680,10 @@ class CompareTests(Isolated):
 
     def test_cli_no_tty_and_unknown_model_exit_without_a_call(self) -> None:
         env = os.environ.copy()
-        env["PFY_MODEL_NO_PAID"] = "1"
-        env["PFY_MODEL_CHOICE_PATH"] = str(self.tmp / "cli-choice.json")
-        env["PFY_COMPARE_STATE_PATH"] = str(self.tmp / "cli-state.json")
-        base = [sys.executable, "-m", "pfylib", "--root", str(ROOT), "compare", "catalog-fit", "--against"]
+        env["DOLIOS_MODEL_NO_PAID"] = "1"
+        env["DOLIOS_MODEL_CHOICE_PATH"] = str(self.tmp / "cli-choice.json")
+        env["DOLIOS_COMPARE_STATE_PATH"] = str(self.tmp / "cli-state.json")
+        base = [sys.executable, "-m", "dolioslib", "--root", str(ROOT), "compare", "catalog-fit", "--against"]
         refused = subprocess.run(
             base + ["grok-4.7", "--run", str(self.run_dir)],
             cwd=ROOT,
@@ -730,16 +730,16 @@ class ReminderTests(Isolated):
         self.assertRegex(
             line,
             r"It will cost ~\$\d+\.\d{2} to check your last local catalog-fit run with "
-            r"grok-4\.7, gpt-6\.1-sol: \./pfy compare catalog-fit --against grok-4\.7",
+            r"grok-4\.7, gpt-6\.1-sol: \./dolios compare catalog-fit --against grok-4\.7",
         )
         self.assertEqual(self.calls, [])
         self.assertFalse(mc._lock_path().exists())
 
-        os.environ["PFY_ROOT"] = str(root)
+        os.environ["DOLIOS_ROOT"] = str(root)
         buf = io.StringIO()
         with redirect_stdout(buf):
             mc.print_compare_reminder()
-        self.assertIn("./pfy compare catalog-fit --against grok-4.7", buf.getvalue())
+        self.assertIn("./dolios compare catalog-fit --against grok-4.7", buf.getvalue())
         self.assertEqual(self.calls, [])
 
     def test_recent_compare_or_older_local_run_stays_quiet(self) -> None:
@@ -772,8 +772,8 @@ class ReminderTests(Isolated):
 class ToolsetTests(Isolated):
     def test_jev_plan_exports_the_decision_route_choice(self) -> None:
         planned = toolsets.plan("jev", "grok", "local", root_dir=ROOT, state=self.tmp / "state")
-        self.assertEqual(planned["env"]["PFY_MODEL_DECISION_ROUTE"], "local:qwen3.6:35b")
-        self.assertIn("PFY_DECISION_PATH", planned["env"])
+        self.assertEqual(planned["env"]["DOLIOS_MODEL_DECISION_ROUTE"], "local:qwen3.6:35b")
+        self.assertIn("DOLIOS_DECISION_PATH", planned["env"])
 
 
 class DecisionCompareTests(Isolated):
@@ -852,7 +852,7 @@ class DecisionCompareTests(Isolated):
         self.assertEqual(payload["usage"], {"prompt_tokens": 480, "completion_tokens": 240})
         self.assertEqual(payload["cost_usd"], 0.0024)
         labels = self._labels()
-        from scripts import pfy_jev_230 as jev
+        from scripts import dolios_jev_230 as jev
         raw = json.loads((ROOT / "data" / "decision-gates" / "laya-trial.cases.v0.json").read_text(encoding="utf-8"))
         sample = next(row for row in raw["cases"] if row["id"] == "ph-03-ci-red")
         local = jev.decide_choice(sample["state"], sample["criteria"], instructions=sample["instructions"])
@@ -961,27 +961,27 @@ class TokenTests(Isolated):
         venv = self.tmp / "tokvenv"
         site = venv / "lib" / "python3.12" / "site-packages"
         site.mkdir(parents=True)
-        (site / "pfy_fake_tok.py").write_text("MARKER = 1\n", encoding="utf-8")
-        os.environ["PFY_VENV"] = str(venv)
+        (site / "dolios_fake_tok.py").write_text("MARKER = 1\n", encoding="utf-8")
+        os.environ["DOLIOS_VENV"] = str(venv)
         os.environ.pop("TIKTOKEN_CACHE_DIR", None)
-        sys.modules.pop("pfy_fake_tok", None)
+        sys.modules.pop("dolios_fake_tok", None)
         before = list(sys.path)
         try:
-            mod = mc._import_mod("pfy_fake_tok")
+            mod = mc._import_mod("dolios_fake_tok")
             self.assertEqual(mod.MARKER, 1)
             self.assertIn(str(site), sys.path)
             self.assertEqual(os.environ["TIKTOKEN_CACHE_DIR"], str(venv / "tiktoken-cache"))
             sys.path[:] = before
-            sys.modules.pop("pfy_fake_tok", None)
+            sys.modules.pop("dolios_fake_tok", None)
             os.environ["TIKTOKEN_CACHE_DIR"] = str(self.tmp / "preset-cache")
-            again = mc._import_mod("pfy_fake_tok")
+            again = mc._import_mod("dolios_fake_tok")
             self.assertEqual(again.MARKER, 1)
             self.assertEqual(os.environ["TIKTOKEN_CACHE_DIR"], str(self.tmp / "preset-cache"))
         finally:
             sys.path[:] = before
-            sys.modules.pop("pfy_fake_tok", None)
+            sys.modules.pop("dolios_fake_tok", None)
             os.environ.pop("TIKTOKEN_CACHE_DIR", None)
-            os.environ.pop("PFY_VENV", None)
+            os.environ.pop("DOLIOS_VENV", None)
 
 
 def time_old() -> float:

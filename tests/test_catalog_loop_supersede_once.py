@@ -23,14 +23,14 @@ class TwoTickSupersedeTest(unittest.TestCase):
             check = state / "supersede_check"
             runner = state / "systemd-run"
             _exe(check, "#!/bin/sh\nprintf '%s\\n' 'sample-proj'\nexit 1\n")
-            _exe(runner, "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$PFY_LAUNCH_LOG\"\n")
+            _exe(runner, "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$DOLIOS_LAUNCH_LOG\"\n")
             env = os.environ.copy()
             env.update({
-                "PFY_SUPERSEDE_CHECK": str(check),
-                "PFY_SYSTEMD_RUN": str(runner),
-                "PFY_LAUNCH_LOG": str(launch_log),
-                "PFY_CATALOG_STATE_DIR": str(state),
-                "PFY_CATALOG_OFFLINE": "1",
+                "DOLIOS_SUPERSEDE_CHECK": str(check),
+                "DOLIOS_SYSTEMD_RUN": str(runner),
+                "DOLIOS_LAUNCH_LOG": str(launch_log),
+                "DOLIOS_CATALOG_STATE_DIR": str(state),
+                "DOLIOS_CATALOG_OFFLINE": "1",
             })
             isolate_env(env, state)
             for _ in range(2):

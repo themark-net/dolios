@@ -55,7 +55,7 @@ class BusyLockTest(unittest.TestCase):
                 self.assertIsNone(holder.poll(), "could not hold the lock")
                 marker = td / "ran"
                 env = os.environ.copy()
-                env["PFY_LOOP_REPO"] = str(repo)
+                env["DOLIOS_LOOP_REPO"] = str(repo)
                 try:
                     r = subprocess.run(
                         ["bash", str(SCRIPT), "--wt", str(wt), "--", "bash", "-c", f"touch {marker}"],

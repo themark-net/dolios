@@ -1,15 +1,15 @@
 Cited excerpts for the per-file review ticket. Source commit 8a587e24ed156b127b088777328c6af83d26c233, the parent of the slice that landed. Line numbers that jump mean unchanged lines were left out. Do not treat a missing line number as a missing file.
 
-## scripts/pfy_build_cloud.py lines 80-84
+## scripts/dolios_build_cloud.py lines 80-84
 
 ```
 80|DIFF_CAP = 12000
 81|TAIL_CAP = 4000
-83|IMPLEMENT_MARKER = "PFY-CLOUD-IMPLEMENT"
-84|REVIEW_MARKER = "PFY-CLOUD-REVIEW"
+83|IMPLEMENT_MARKER = "DOLIOS-CLOUD-IMPLEMENT"
+84|REVIEW_MARKER = "DOLIOS-CLOUD-REVIEW"
 ```
 
-## scripts/pfy_build_cloud.py review_refusal and review_prompt lines 738-765
+## scripts/dolios_build_cloud.py review_refusal and review_prompt lines 738-765
 
 ```
 738|def review_refusal(diff_text: str) -> str | None:

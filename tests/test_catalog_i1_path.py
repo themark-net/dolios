@@ -265,17 +265,17 @@ class ClampAndIntegrateTest(unittest.TestCase):
             log = td / "grok.log"
             grok = td / "bin" / "grok"
             _write_integrate_grok(grok, log)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             env.update({
                 "PATH": str(td / "bin") + os.pathsep + env.get("PATH", ""),
-                "PFY_GROK_BIN": str(grok),
-                "PFY_MODEL_LOCK": str(td / "model.lock"),
-                "PFY_CLOUD_YES": "1",
-                "PFY_CLOUD_MAX_USD": "99",
-                "PFY_LOOP_STATE": str(td / "loopstate"),
-                "PFY_DCG_DISABLE": "1",
+                "DOLIOS_GROK_BIN": str(grok),
+                "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
+                "DOLIOS_CLOUD_YES": "1",
+                "DOLIOS_CLOUD_MAX_USD": "99",
+                "DOLIOS_LOOP_STATE": str(td / "loopstate"),
+                "DOLIOS_DCG_DISABLE": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
-                "PFY_TOOL_CACHE": str(td / "cache"),
+                "DOLIOS_TOOL_CACHE": str(td / "cache"),
             })
             (clone / "tmp").mkdir(exist_ok=True)
             (clone / "tmp" / "TICKET-arize-shape.md").write_text("arize-shape ticket\n", encoding="utf-8")
@@ -431,7 +431,7 @@ class DirtyAfterGrokTest(unittest.TestCase):
             self.assertTrue((wt / "scripts" / "foo.sh").is_file())
             aged = time.time() - 3 * HOUR
             os.utime(state / "widget.parked", (aged, aged))
-            env = dict(os.environ, PFY_MAIN_GREEN="1")
+            env = dict(os.environ, DOLIOS_MAIN_GREEN="1")
             retry = subprocess.run(
                 ["python3", str(PARK_RETRY), "--repo", str(clone), "--dir", f"eval={state}", "--now", str(time.time())],
                 capture_output=True, text=True, env=env, timeout=60,
@@ -474,7 +474,7 @@ class DirtyAfterGrokTest(unittest.TestCase):
             _write_tree(evil, "evil", "v\n")
             (evil / "scripts").mkdir()
             (evil / "scripts" / "foo.sh").write_text("echo bad\n", encoding="utf-8")
-            env = dict(os.environ, PFY_MAIN_GREEN="1")
+            env = dict(os.environ, DOLIOS_MAIN_GREEN="1")
             out = subprocess.run(
                 ["python3", str(PARK_RETRY), "--repo", str(repo), "--dir", f"eval={state}", "--now", str(now)],
                 capture_output=True, text=True, env=env, timeout=60,
@@ -697,9 +697,9 @@ class RecheckTest(unittest.TestCase):
             _fake_docker(fake)
             state_path = root / "docker.json"
             state_path.write_text(json.dumps(_docker_state(agent="exited")), encoding="utf-8")
-            env = dict(os.environ, PFY_DOCKER_BIN=str(fake), FAKE_DOCKER_STATE=str(state_path))
-            env["PFY_CAGE_AUTO_RECOVER"] = "0"
-            env.pop("PFY_LOOP_STATE", None)
+            env = dict(os.environ, DOLIOS_DOCKER_BIN=str(fake), FAKE_DOCKER_STATE=str(state_path))
+            env["DOLIOS_CAGE_AUTO_RECOVER"] = "0"
+            env.pop("DOLIOS_LOOP_STATE", None)
             proc = subprocess.run(
                 ["python3", str(RECHECK), "--root", str(root), "--state", str(root / "state"), "--force"],
                 capture_output=True, text=True, env=env, timeout=30,
@@ -781,11 +781,11 @@ class RecheckTest(unittest.TestCase):
 
 
 def _cage_env(fake: Path, state_path: Path, loop_state: Path | None = None) -> dict:
-    env = dict(os.environ, PFY_DOCKER_BIN=str(fake), FAKE_DOCKER_STATE=str(state_path))
-    env.pop("PFY_CAGE_AUTO_RECOVER", None)
-    env.pop("PFY_LOOP_STATE", None)
+    env = dict(os.environ, DOLIOS_DOCKER_BIN=str(fake), FAKE_DOCKER_STATE=str(state_path))
+    env.pop("DOLIOS_CAGE_AUTO_RECOVER", None)
+    env.pop("DOLIOS_LOOP_STATE", None)
     if loop_state is not None:
-        env["PFY_LOOP_STATE"] = str(loop_state)
+        env["DOLIOS_LOOP_STATE"] = str(loop_state)
     return env
 
 
@@ -853,7 +853,7 @@ class CageHealthTest(unittest.TestCase):
             body["status"]["agent-cage-mcp-host"] = "exited"
             frozen = list(body["started"])
             state_path.write_text(json.dumps(body), encoding="utf-8")
-            env["PFY_CAGE_AUTO_RECOVER"] = "0"
+            env["DOLIOS_CAGE_AUTO_RECOVER"] = "0"
             opted = subprocess.run(
                 ["python3", str(CAGE), "--state", str(loop_state)],
                 capture_output=True, text=True, env=env, timeout=20,
@@ -888,9 +888,9 @@ class CageHealthTest(unittest.TestCase):
             }), encoding="utf-8")
             _stage(root, "caged", "I3")
             _stage(root, "plain", "I3")
-            env = dict(os.environ, PFY_DOCKER_BIN=str(root / "missing-docker"))
-            env["PFY_CAGE_AUTO_RECOVER"] = "0"
-            env.pop("PFY_LOOP_STATE", None)
+            env = dict(os.environ, DOLIOS_DOCKER_BIN=str(root / "missing-docker"))
+            env["DOLIOS_CAGE_AUTO_RECOVER"] = "0"
+            env.pop("DOLIOS_LOOP_STATE", None)
             proc = subprocess.run(
                 ["python3", str(RECHECK), "--root", str(root), "--state", str(root / "state"), "--force"],
                 capture_output=True, text=True, env=env, timeout=30,
@@ -972,19 +972,19 @@ class CageHealthTest(unittest.TestCase):
             self.assertEqual(readonly.returncode, 1, readonly.stdout + readonly.stderr)
             self.assertIn("auto-recover stamp invalid", readonly.stdout)
             self.assertEqual(json.loads(state_path.read_text(encoding="utf-8"))["started"], [])
-            saved = {name: os.environ.get(name) for name in ("PFY_CAGE_AUTO_RECOVER", "PFY_CAGE_CHECK", "PFY_I3_RECHECK")}
+            saved = {name: os.environ.get(name) for name in ("DOLIOS_CAGE_AUTO_RECOVER", "DOLIOS_CAGE_CHECK", "DOLIOS_I3_RECHECK")}
             try:
                 for value in ("False", "NO", "Off", "  0 "):
                     for name in saved:
                         os.environ[name] = value
-                    self.assertTrue(cage.env_off("PFY_CAGE_AUTO_RECOVER"), value)
-                    self.assertTrue(cage.env_off("PFY_CAGE_CHECK"), value)
-                    self.assertTrue(cage.env_off("PFY_I3_RECHECK"), value)
+                    self.assertTrue(cage.env_off("DOLIOS_CAGE_AUTO_RECOVER"), value)
+                    self.assertTrue(cage.env_off("DOLIOS_CAGE_CHECK"), value)
+                    self.assertTrue(cage.env_off("DOLIOS_I3_RECHECK"), value)
                 for name in saved:
                     os.environ.pop(name, None)
-                self.assertFalse(cage.env_off("PFY_CAGE_AUTO_RECOVER"))
-                self.assertFalse(cage.env_off("PFY_CAGE_CHECK"))
-                self.assertFalse(cage.env_off("PFY_I3_RECHECK"))
+                self.assertFalse(cage.env_off("DOLIOS_CAGE_AUTO_RECOVER"))
+                self.assertFalse(cage.env_off("DOLIOS_CAGE_CHECK"))
+                self.assertFalse(cage.env_off("DOLIOS_I3_RECHECK"))
             finally:
                 for name, previous in saved.items():
                     if previous is None:
@@ -1011,10 +1011,10 @@ class CageHealthTest(unittest.TestCase):
             state_path = td / "docker.json"
             state_path.write_text(json.dumps(_docker_state(agent="exited")), encoding="utf-8")
             extra = {
-                "PFY_DOCKER_BIN": str(fake),
+                "DOLIOS_DOCKER_BIN": str(fake),
                 "FAKE_DOCKER_STATE": str(state_path),
-                "PFY_CAGE_CHECK": "1",
-                "PFY_CAGE_AUTO_RECOVER": "0",
+                "DOLIOS_CAGE_CHECK": "1",
+                "DOLIOS_CAGE_AUTO_RECOVER": "0",
             }
             proc, state, wt, _log = run_tick(td, clone, extra=extra)
             blob = proc.stdout + "\n" + proc.stderr
@@ -1026,14 +1026,14 @@ class CageHealthTest(unittest.TestCase):
             needs = (wt / "tmp" / "ops" / "eval" / "catalog-queue" / "needs-mark.tsv").read_text(encoding="utf-8")
             self.assertIn("cage-tool\tcage-down\t", needs)
             shutil.rmtree(state)
-            extra["PFY_CAGE_AUTO_RECOVER"] = "1"
+            extra["DOLIOS_CAGE_AUTO_RECOVER"] = "1"
             again, state2, _wt2, log2 = run_tick(td, clone, extra=extra)
             self.assertEqual(again.returncode, 0, (again.stdout + again.stderr)[-4000:])
             status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertIn("cage-tool", status2["launched"])
             self.assertEqual(status2["cage"], "ok")
             self.assertIn("agent-cage-agent", json.loads(state_path.read_text(encoding="utf-8"))["started"])
-            self.assertIn("--unit=pfy-lane-eval-cage-tool", log2.read_text(encoding="utf-8"))
+            self.assertIn("--unit=dolios-lane-eval-cage-tool", log2.read_text(encoding="utf-8"))
 
 
 def _apply(repo: Path, card_path: Path, verdict: Path) -> subprocess.CompletedProcess:
@@ -1106,7 +1106,7 @@ def _write_integrate_grok(path: Path, log: Path) -> None:
     path.write_text(textwrap.dedent(f"""\
         #!/bin/sh
         set -e
-        if [ "${{PFY_MODEL_LOCK_HELD:-}}" != "1" ]; then
+        if [ "${{DOLIOS_MODEL_LOCK_HELD:-}}" != "1" ]; then
           echo "model lock not held" >&2
           exit 1
         fi
@@ -1187,12 +1187,12 @@ def _install_probe(root: Path) -> None:
 
         def main() -> None:
             tool = sys.argv[1] if len(sys.argv) > 1 else ""
-            log = os.environ.get("PFY_PROBE_LOG", "")
+            log = os.environ.get("DOLIOS_PROBE_LOG", "")
             if log:
                 with Path(log).open("a", encoding="utf-8") as handle:
                     handle.write(tool + "\\n")
-            gate = Path(os.environ["PFY_GATE_FILE"]) if os.environ.get("PFY_GATE_FILE") else Path("gate.txt")
-            failing = set(filter(None, os.environ.get("PFY_FAIL_TOOLS", "drop").split(",")))
+            gate = Path(os.environ["DOLIOS_GATE_FILE"]) if os.environ.get("DOLIOS_GATE_FILE") else Path("gate.txt")
+            failing = set(filter(None, os.environ.get("DOLIOS_FAIL_TOOLS", "drop").split(",")))
             if tool in failing:
                 text = gate.read_text(encoding="utf-8").strip() if gate.is_file() else "fail"
                 if text != "pass":
@@ -1269,14 +1269,14 @@ class ProbeRegistryTest(unittest.TestCase):
             ok = subprocess.run(
                 ["python3", str(probe), "bumblebee"],
                 capture_output=True, text=True, timeout=15,
-                env=dict(os.environ, PFY_BUMBLEBEE_BIN=str(binary)),
+                env=dict(os.environ, DOLIOS_BUMBLEBEE_BIN=str(binary)),
             )
             self.assertEqual(ok.returncode, 0, ok.stderr)
             self.assertIn("bumblebee v9", ok.stdout)
             missing = subprocess.run(
                 ["python3", str(probe), "bumblebee"],
                 capture_output=True, text=True, timeout=15,
-                env=dict(os.environ, PFY_BUMBLEBEE_BIN=str(td / "missing")),
+                env=dict(os.environ, DOLIOS_BUMBLEBEE_BIN=str(td / "missing")),
             )
             self.assertNotEqual(missing.returncode, 0)
             self.assertIn("bumblebee binary missing", missing.stderr)
@@ -1306,7 +1306,7 @@ class ProbeRegistryTest(unittest.TestCase):
             ok = subprocess.run(
                 ["python3", str(probe), "ollama"],
                 capture_output=True, text=True, timeout=15,
-                env=dict(os.environ, PFY_OLLAMA_URL="http://127.0.0.1:%s/api/tags" % port),
+                env=dict(os.environ, DOLIOS_OLLAMA_URL="http://127.0.0.1:%s/api/tags" % port),
             )
         finally:
             server.shutdown()
@@ -1320,14 +1320,14 @@ class ProbeRegistryTest(unittest.TestCase):
         closed = subprocess.run(
             ["python3", str(probe), "ollama"],
             capture_output=True, text=True, timeout=15,
-            env=dict(os.environ, PFY_OLLAMA_URL="http://127.0.0.1:%s/api/tags" % closed_port),
+            env=dict(os.environ, DOLIOS_OLLAMA_URL="http://127.0.0.1:%s/api/tags" % closed_port),
         )
         self.assertNotEqual(closed.returncode, 0)
         self.assertIn("unreachable", closed.stderr)
         refused = subprocess.run(
             ["python3", str(probe), "ollama"],
             capture_output=True, text=True, timeout=15,
-            env=dict(os.environ, PFY_OLLAMA_URL="http://example.invalid/api/tags"),
+            env=dict(os.environ, DOLIOS_OLLAMA_URL="http://example.invalid/api/tags"),
         )
         self.assertNotEqual(refused.returncode, 0)
         self.assertIn("non-loopback", refused.stderr)
@@ -1351,10 +1351,10 @@ class TickLivePathTest(unittest.TestCase):
             state_path = td / "docker.json"
             state_path.write_text(json.dumps(_docker_state(agent="exited")), encoding="utf-8")
             extra = {
-                "PFY_DOCKER_BIN": str(fake),
+                "DOLIOS_DOCKER_BIN": str(fake),
                 "FAKE_DOCKER_STATE": str(state_path),
-                "PFY_CAGE_CHECK": "__unset__",
-                "PFY_CAGE_AUTO_RECOVER": "0",
+                "DOLIOS_CAGE_CHECK": "__unset__",
+                "DOLIOS_CAGE_AUTO_RECOVER": "0",
             }
             proc, state, _wt, _log = run_tick(td, clone, extra=extra)
             blob = proc.stdout + "\n" + proc.stderr
@@ -1363,7 +1363,7 @@ class TickLivePathTest(unittest.TestCase):
             self.assertNotIn("cage-tool", status["launched"])
             self.assertTrue(_reasons(status)["cage-tool"].startswith("cage-down:"))
             shutil.rmtree(state)
-            extra["PFY_CAGE_CHECK"] = "0"
+            extra["DOLIOS_CAGE_CHECK"] = "0"
             again, state2, _wt2, _log2 = run_tick(td, clone, extra=extra)
             self.assertEqual(again.returncode, 0, (again.stdout + again.stderr)[-4000:])
             status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
@@ -1410,10 +1410,10 @@ class TickLivePathTest(unittest.TestCase):
                 }},
             }), encoding="utf-8")
             extra = {
-                "PFY_LOOP_NO_PUSH": "0",
-                "PFY_GATE_FILE": str(gate),
-                "PFY_CAGE_CHECK": "0",
-                "PFY_CAGE_AUTO_RECOVER": "0",
+                "DOLIOS_LOOP_NO_PUSH": "0",
+                "DOLIOS_GATE_FILE": str(gate),
+                "DOLIOS_CAGE_CHECK": "0",
+                "DOLIOS_CAGE_AUTO_RECOVER": "0",
             }
             proc, state, _wt, _log = run_tick(td, clone, extra=extra)
             blob = proc.stdout + "\n" + proc.stderr
@@ -1471,7 +1471,7 @@ class TickLivePathTest(unittest.TestCase):
             git(clone, "add", "-A")
             git(clone, "commit", "-m", "fixture false check")
             git(clone, "push", "origin", "HEAD:main")
-            proc, state, wt, _log = run_tick(td, clone, extra={"PFY_I3_RECHECK": "0"})
+            proc, state, wt, _log = run_tick(td, clone, extra={"DOLIOS_I3_RECHECK": "0"})
             blob = proc.stdout + "\n" + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-4000:])
             card_now = json.loads((wt / "data" / "stages" / "drop-i3.json").read_text(encoding="utf-8"))
@@ -1523,10 +1523,10 @@ class TickLivePathTest(unittest.TestCase):
             stamp = state_dir / "cage-auto-recover.stamp"
             stamp.write_text("recover\n", encoding="utf-8")
             extra = {
-                "PFY_DOCKER_BIN": str(fake),
+                "DOLIOS_DOCKER_BIN": str(fake),
                 "FAKE_DOCKER_STATE": str(state_path),
-                "PFY_CAGE_CHECK": "1",
-                "PFY_CAGE_AUTO_RECOVER": "1",
+                "DOLIOS_CAGE_CHECK": "1",
+                "DOLIOS_CAGE_AUTO_RECOVER": "1",
             }
             proc, state, wt, log = run_tick(td, clone, extra=extra)
             blob = proc.stdout + "\n" + proc.stderr
@@ -1536,7 +1536,7 @@ class TickLivePathTest(unittest.TestCase):
             self.assertNotIn("recheck_failed", updated)
             status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertNotIn("cage-tool", status["launched"])
-            self.assertNotIn("pfy-lane-integrate-cage-tool", _systemd_log(log))
+            self.assertNotIn("dolios-lane-integrate-cage-tool", _systemd_log(log))
             self.assertEqual(json.loads(state_path.read_text(encoding="utf-8")).get("started", []), [])
             self.assertEqual(status["i3_recheck"]["demoted"], 0)
 
@@ -1576,13 +1576,13 @@ class TickLivePathTest(unittest.TestCase):
                     "checked_week": now.strftime("%G-W%V"),
                 }},
             }), encoding="utf-8")
-            extra = {"PFY_CAGE_CHECK": "0", "PFY_CAGE_AUTO_RECOVER": "0", "PFY_I3_RECHECK": "0"}
+            extra = {"DOLIOS_CAGE_CHECK": "0", "DOLIOS_CAGE_AUTO_RECOVER": "0", "DOLIOS_I3_RECHECK": "0"}
             proc, state, _wt, log = run_tick(td, clone, extra=extra)
             self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
             status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertNotIn("drop-i3", status["launched"])
             self.assertEqual(_reasons(status).get("drop-i3"), "demoted-by-recheck")
-            self.assertNotIn("pfy-lane-integrate-drop-i3", _systemd_log(log))
+            self.assertNotIn("dolios-lane-integrate-drop-i3", _systemd_log(log))
             again, state2, _wt2, log2 = run_tick(td, clone, extra=extra)
             self.assertEqual(again.returncode, 0, (again.stdout + again.stderr)[-3000:])
             status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
@@ -1621,11 +1621,11 @@ class TickLivePathTest(unittest.TestCase):
             state_dir.mkdir()
             (state_dir / "cage-auto-recover.stamp").mkdir()
             extra = {
-                "PFY_DOCKER_BIN": str(fake),
+                "DOLIOS_DOCKER_BIN": str(fake),
                 "FAKE_DOCKER_STATE": str(state_path),
-                "PFY_CAGE_CHECK": "1",
-                "PFY_CAGE_AUTO_RECOVER": "1",
-                "PFY_I3_RECHECK": "0",
+                "DOLIOS_CAGE_CHECK": "1",
+                "DOLIOS_CAGE_AUTO_RECOVER": "1",
+                "DOLIOS_I3_RECHECK": "0",
             }
             for _tick in range(3):
                 proc, state, _wt, log = run_tick(td, clone, extra=extra)
@@ -1635,8 +1635,8 @@ class TickLivePathTest(unittest.TestCase):
                 self.assertNotIn("cage-tool", status["launched"])
                 self.assertIn("auto-recover stamp invalid", status["cage"])
                 text = _systemd_log(log)
-                self.assertNotIn("pfy-lane-integrate-cage-tool", text)
-                self.assertNotIn("pfy-lane-eval-cage-tool", text)
+                self.assertNotIn("dolios-lane-integrate-cage-tool", text)
+                self.assertNotIn("dolios-lane-eval-cage-tool", text)
             self.assertEqual(json.loads(state_path.read_text(encoding="utf-8")).get("started", []), [])
 
     def test_cage_health_crash_fails_closed_and_blocks_cage_lanes(self):
@@ -1652,14 +1652,14 @@ class TickLivePathTest(unittest.TestCase):
             git(clone, "add", "-A")
             git(clone, "commit", "-m", "crash the cage check")
             git(clone, "push", "origin", "HEAD:main")
-            proc, state, _wt, log = run_tick(td, clone, extra={"PFY_CAGE_CHECK": "1", "PFY_I3_RECHECK": "0"})
+            proc, state, _wt, log = run_tick(td, clone, extra={"DOLIOS_CAGE_CHECK": "1", "DOLIOS_I3_RECHECK": "0"})
             blob = proc.stdout + "\n" + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-3000:])
             status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertEqual(status["cage"], "cage health failed")
             self.assertNotIn("cage-tool", status["launched"])
             self.assertTrue(_reasons(status)["cage-tool"].startswith("cage-down:"))
-            self.assertNotIn("pfy-lane-eval-cage-tool", _systemd_log(log))
+            self.assertNotIn("dolios-lane-eval-cage-tool", _systemd_log(log))
 
     def test_hung_cage_health_is_killed_by_the_timeout_and_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1671,16 +1671,16 @@ class TickLivePathTest(unittest.TestCase):
             git(clone, "push", "origin", "HEAD:main")
             started = time.time()
             proc, state, _wt, log = run_tick(td, clone, extra={
-                "PFY_CAGE_CHECK": "1",
-                "PFY_I3_RECHECK": "0",
-                "PFY_CAGE_HEALTH_TIMEOUT": "2",
+                "DOLIOS_CAGE_CHECK": "1",
+                "DOLIOS_I3_RECHECK": "0",
+                "DOLIOS_CAGE_HEALTH_TIMEOUT": "2",
             })
             self.assertLess(time.time() - started, 100)
             blob = proc.stdout + "\n" + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-3000:])
             status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertEqual(status["cage"], "cage health failed")
-            self.assertNotIn("pfy-lane-eval-cage-tool", _systemd_log(log))
+            self.assertNotIn("dolios-lane-eval-cage-tool", _systemd_log(log))
 
     def test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3(self):
         from tests.test_integrate_land_card_conflict import _MUST_RUN, SANDBOX
@@ -1763,10 +1763,10 @@ class TickLivePathTest(unittest.TestCase):
             (td / "state").mkdir()
             (td / "state" / ("started-%s" % day)).write_text("20\n", encoding="utf-8")
             extra = {
-                "PFY_LOOP_NO_PUSH": "0",
-                "PFY_MAIN_GREEN": "1",
-                "PFY_CAGE_CHECK": "0",
-                "PFY_CAGE_AUTO_RECOVER": "0",
+                "DOLIOS_LOOP_NO_PUSH": "0",
+                "DOLIOS_MAIN_GREEN": "1",
+                "DOLIOS_CAGE_CHECK": "0",
+                "DOLIOS_CAGE_AUTO_RECOVER": "0",
             }
             first, state, _wt, log1 = run_tick(td, clone, extra=extra)
             blob = first.stdout + "\n" + first.stderr
@@ -1800,18 +1800,18 @@ class TickLivePathTest(unittest.TestCase):
             grok_log = td / "grok.log"
             grok = td / "bin" / "grok"
             _write_integrate_grok(grok, grok_log)
-            env = {key: value for key, value in os.environ.items() if key != "PFY_OPS_ROOT"}
+            env = {key: value for key, value in os.environ.items() if key != "DOLIOS_OPS_ROOT"}
             env.update({
                 "PATH": str(td / "bin") + os.pathsep + env.get("PATH", ""),
-                "PFY_GROK_BIN": str(grok),
-                "PFY_MODEL_LOCK": str(td / "model.lock"),
-                "PFY_CLOUD_YES": "1",
-                "PFY_CLOUD_MAX_USD": "99",
-                "PFY_LOOP_STATE": str(td / "loopstate"),
-                "PFY_DCG_DISABLE": "1",
-                "PFY_MAIN_GREEN": "1",
+                "DOLIOS_GROK_BIN": str(grok),
+                "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
+                "DOLIOS_CLOUD_YES": "1",
+                "DOLIOS_CLOUD_MAX_USD": "99",
+                "DOLIOS_LOOP_STATE": str(td / "loopstate"),
+                "DOLIOS_DCG_DISABLE": "1",
+                "DOLIOS_MAIN_GREEN": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
-                "PFY_TOOL_CACHE": str(td / "cache"),
+                "DOLIOS_TOOL_CACHE": str(td / "cache"),
             })
             (clone / "tmp").mkdir(exist_ok=True)
             (clone / "tmp" / "TICKET-arize-shape.md").write_text("arize-shape ticket\n", encoding="utf-8")

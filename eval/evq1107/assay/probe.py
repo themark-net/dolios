@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "gui" / "operator" / "frontend"
 PLANTED = Path(__file__).resolve().parent / "fixture" / "planted.html"
 TAURI = (
-    ROOT / "gui" / "operator" / "src-tauri" / "target" / "release" / "pfy-operator",
-    ROOT / "gui" / "operator" / "src-tauri" / "target" / "debug" / "pfy-operator",
+    ROOT / "gui" / "operator" / "src-tauri" / "target" / "release" / "dolios-operator",
+    ROOT / "gui" / "operator" / "src-tauri" / "target" / "debug" / "dolios-operator",
 )
 VOID = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",

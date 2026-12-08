@@ -12,7 +12,7 @@
     "router": "config/litellm/",
     "profiles": ["local-only", "balanced", "max-performance"]
   },
-  "command_path": ["./pfy harness use opencode", "./pfy start opencode"],
+  "command_path": ["./dolios harness use opencode", "./dolios start opencode"],
   "not_included": [
     "OpenCode binary",
     "Hermes Agent runtime",

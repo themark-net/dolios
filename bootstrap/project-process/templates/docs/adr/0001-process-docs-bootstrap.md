@@ -6,7 +6,7 @@
 
 ## Context
 
-New project needs durable process so multi-session agents do not re-litigate decisions or lose TBDs. This layout is the portable standard from `pfy-deanery` project-process bootstrap.
+New project needs durable process so multi-session agents do not re-litigate decisions or lose TBDs. This layout is the portable standard from `dolios` project-process bootstrap.
 
 ## Decision
 
@@ -43,4 +43,4 @@ Rejected alternatives:
 
 ## References
 
-- Scaffolded by `bootstrap/project-process` from pfy-deanery
+- Scaffolded by `bootstrap/project-process` from dolios

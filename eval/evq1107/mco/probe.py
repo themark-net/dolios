@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = Path("eval/evq1107/mco/fixture/gap-b.txt")
 STUB = Path(__file__).resolve().parent / "stubs" / "lane_review.py"
-CACHE = Path(os.environ.get("MCO_CACHE", Path.home() / ".cache/pfy/tools/mco"))
+CACHE = Path(os.environ.get("MCO_CACHE", Path.home() / ".cache/dolios/tools/mco"))
 MCO = CACHE / "venv/bin/mco"
 PY = CACHE / "venv/bin/python"
 OUT = Path(__file__).resolve().parent / "results.json"

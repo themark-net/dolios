@@ -6,7 +6,7 @@ or .log, prose eval report, /home/<user> path, or the owner's name exits 0,
 so a lane can publish operator history again. Or the real tree fails, so pregate blocks
 every change.
 Recover: put the private glob or rule back in scripts/check_public_paths.py,
-or move the flagged file to PFY_OPS_ROOT.
+or move the flagged file to DOLIOS_OPS_ROOT.
 """
 from __future__ import annotations
 
@@ -125,15 +125,15 @@ class PublicPathsGuardTests(unittest.TestCase):
         self.assertIn("tests/test_x.py:1: absolute /home/<user> path", proc.stdout)
 
     def test_home_placeholders_and_cage_user_pass(self) -> None:
-        self._write("docs/z.md", "Use $HOME/.cache/pfy, $PFY_ROOT, /home/agent in the cage, "
-                    "and ${HOME}/.cache/pfy/tools/x/home/.local/bin.\n")
+        self._write("docs/z.md", "Use $HOME/.cache/dolios, $DOLIOS_ROOT, /home/agent in the cage, "
+                    "and ${HOME}/.cache/dolios/tools/x/home/.local/bin.\n")
         self.assertEqual(_run(self.repo).returncode, 0, _run(self.repo).stdout)
 
     def test_develop_checkout_path_fails(self) -> None:
         # Split so this test file itself does not contain the forbidden strings.
-        devel = "DEVELOP/pfy-mentat"
+        devel = "DEVELOP/" + "private-checkout"
         self._write("docs/a.md", "clone at ~/%s\n" % devel)
-        self._write("scripts/b.sh", 'REPO="${PFY_LOOP_REPO:-$HOME/%s}"\n' % devel)
+        self._write("scripts/b.sh", 'REPO="${DOLIOS_LOOP_REPO:-$HOME/%s}"\n' % devel)
         self._write("tests/c.py", 'p = Path.home() / "%s/tmp/lock"\n' % devel)
         self._write("ops/systemd/x.service", "GIT_DIR=%%h/%s/.git\n" % devel)
         proc = _run(self.repo)
@@ -164,7 +164,7 @@ class PublicPathsGuardTests(unittest.TestCase):
 
 # Reviewer F5: older planning and operator notes leave only a pointer in the
 # public tree. Product reference docs, and files that tests or evals read as
-# fixtures, stay in full. The bodies live in pfy-mentat-ops at the same path.
+# fixtures, stay in full. The bodies live in dolios-ops at the same path.
 F5_POINTER_DOCS = (
     "docs/ops/CBM-SHADOW-1107.md",
     "docs/ops/adr-tools-companion.md",
@@ -193,7 +193,7 @@ F5_POINTER_DOCS = (
 class PublicOpsPointerTests(unittest.TestCase):
     def test_older_planning_notes_are_pointers_to_private_ops(self) -> None:
         """Fail: an older planning note still has its full public body.
-        Recover: the public file is a short pointer to PFY_OPS_ROOT.
+        Recover: the public file is a short pointer to DOLIOS_OPS_ROOT.
         """
         for rel in F5_POINTER_DOCS:
             path = ROOT / rel
@@ -202,8 +202,8 @@ class PublicOpsPointerTests(unittest.TestCase):
             lines = text.splitlines()
             self.assertLessEqual(len(lines), 20, rel)
             blob = text.lower()
-            self.assertIn("pfy_ops_root", blob, rel)
-            self.assertIn("pfy-mentat-ops", blob, rel)
+            self.assertIn("dolios_ops_root", blob, rel)
+            self.assertIn("dolios-ops", blob, rel)
             self.assertNotIn("\u2014", text, rel)
             self.assertNotIn("\u2013", text, rel)
 

@@ -12,7 +12,7 @@
     "notes_doc:docs/ops/exo-self-mod-patterns.md",
     "pin:372602d1b553af06e9843e19f31fa8a7f749ab6e"
   ],
-  "uses": "Reference read of a full agent harness for recursive self-improvement: an append-only event log, sandbox snapshot and rewind, and a guarded rebuild. Patterns already live in docs/ops/exo-self-mod-patterns.md. It does not move the pfy build timeout.",
+  "uses": "Reference read of a full agent harness for recursive self-improvement: an append-only event log, sandbox snapshot and rewind, and a guarded rebuild. Patterns already live in docs/ops/exo-self-mod-patterns.md. It does not move Dolios build timeout.",
   "features": [
     "append-only event log that survives sandbox rewind",
     "filesystem snapshot and rewind",

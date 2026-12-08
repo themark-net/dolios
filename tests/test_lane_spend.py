@@ -1,4 +1,4 @@
-"""Behavior of `./pfy lanes spend` against fixture Grok session dirs.
+"""Behavior of `./dolios lanes spend` against fixture Grok session dirs.
 
 Spend is local and read-only: usage.json ticks and updates.jsonl for sessions
 that are still open. No network and no auth files.
@@ -39,20 +39,20 @@ class LaneSpendTests(unittest.TestCase):
         self.sessions.mkdir()
         self.env_base = os.environ.copy()
         self.env_base["HOME"] = str(self.tmp)
-        self.env_base["PFY_STATE_DIR"] = str(self.tmp / "state")
+        self.env_base["DOLIOS_STATE_DIR"] = str(self.tmp / "state")
         self.env_base.pop("GROK_HOME", None)
-        self.env_base.pop("PFY_LANE_USD_PER_POINT", None)
-        self.env_base.pop("PFY_LANE_SPEND_THRESHOLD", None)
+        self.env_base.pop("DOLIOS_LANE_USD_PER_POINT", None)
+        self.env_base.pop("DOLIOS_LANE_SPEND_THRESHOLD", None)
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def run_pfy(self, *args, extra_env=None):
+    def run_dolios(self, *args, extra_env=None):
         env = dict(self.env_base)
         if extra_env:
             env.update(extra_env)
         return subprocess.run(
-            [str(ROOT / "pfy"), *args],
+            [str(ROOT / "dolios"), *args],
             cwd=str(ROOT),
             env=env,
             capture_output=True,
@@ -61,7 +61,7 @@ class LaneSpendTests(unittest.TestCase):
         )
 
     def spend(self, *args, extra_env=None):
-        return self.run_pfy("lanes", "spend", *args, extra_env=extra_env)
+        return self.run_dolios("lanes", "spend", *args, extra_env=extra_env)
 
     def session(self, cwd: str, sid: str) -> Path:
         path = self.sessions / _encode(cwd) / sid
@@ -331,7 +331,7 @@ class LaneSpendTests(unittest.TestCase):
         custom = json.loads(self.spend(*base, "--usd-per-point", "2.20").stdout)
         self.assertAlmostEqual(custom["projected_percent"], 2.0, places=4)
         from_env = json.loads(
-            self.spend(*base, extra_env={"PFY_LANE_USD_PER_POINT": "2.20"}).stdout
+            self.spend(*base, extra_env={"DOLIOS_LANE_USD_PER_POINT": "2.20"}).stdout
         )
         self.assertAlmostEqual(from_env["projected_percent"], 2.0, places=4)
         flag_wins = json.loads(
@@ -339,7 +339,7 @@ class LaneSpendTests(unittest.TestCase):
                 *base,
                 "--usd-per-point",
                 "4.40",
-                extra_env={"PFY_LANE_USD_PER_POINT": "2.20"},
+                extra_env={"DOLIOS_LANE_USD_PER_POINT": "2.20"},
             ).stdout
         )
         self.assertAlmostEqual(flag_wins["projected_percent"], 1.0, places=4)
@@ -391,7 +391,7 @@ class LaneSpendTests(unittest.TestCase):
         negative = self.spend("--sessions", str(self.sessions), "--threshold", "-1")
         self.assertEqual(negative.returncode, 2)
         self.assertIn("threshold must be zero or positive", negative.stderr)
-        bare = self.run_pfy("lanes")
+        bare = self.run_dolios("lanes")
         self.assertEqual(bare.returncode, 2)
 
     def test_read_only_skips_secrets_and_outside_links(self):
@@ -429,12 +429,12 @@ class LaneSpendTests(unittest.TestCase):
         self.assertEqual(self._snapshot(self.sessions), before)
 
     def test_help_and_module_entry(self):
-        help_proc = self.run_pfy("help")
+        help_proc = self.run_dolios("help")
         self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
-        self.assertIn("pfy lanes spend", help_proc.stdout)
+        self.assertIn("dolios lanes spend", help_proc.stdout)
         self.assertIn("threshold", help_proc.stdout)
         module = subprocess.run(
-            [sys.executable, "-m", "pfylib", "lanes", "spend", "--sessions", str(self.sessions), "--json"],
+            [sys.executable, "-m", "dolioslib", "lanes", "spend", "--sessions", str(self.sessions), "--json"],
             cwd=str(ROOT),
             env=self.env_base,
             capture_output=True,
@@ -457,7 +457,7 @@ class LaneSpendTests(unittest.TestCase):
             "0.062",
         ):
             self.assertIn(phrase, text, phrase)
-        self.assertIn("pfy lanes spend", (ROOT / "docs" / "modules" / "pfy.md").read_text(encoding="utf-8"))
+        self.assertIn("dolios lanes spend", (ROOT / "docs" / "modules" / "dolios.md").read_text(encoding="utf-8"))
         self.assertIn("lane-spend.md", (ROOT / "docs" / "modules" / "README.md").read_text(encoding="utf-8"))
 
     def _snapshot(self, root: Path):

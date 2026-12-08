@@ -42,7 +42,7 @@ class LoopWorktreeBehaviorTest(unittest.TestCase):
             (repo / "repo-stray").write_text("stay\n")
             wt = td / "wt"
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             first = subprocess.run(
                 ["bash", str(SCRIPT), "--wt", str(wt), "--", "true"],
                 env=env,
@@ -84,7 +84,7 @@ class LoopWorktreeBehaviorTest(unittest.TestCase):
             (repo / "README").write_text("repo-dirty\n")
             marker = td / "ran"
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             r = subprocess.run(
                 ["bash", str(SCRIPT), "--wt", str(repo), "--", "touch", str(marker)],
                 env=env,
@@ -112,7 +112,7 @@ class LoopWorktreeBehaviorTest(unittest.TestCase):
             (other / "README").write_text("dirty-other\n")
             marker = td / "ran"
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             r = subprocess.run(
                 ["bash", str(SCRIPT), "--wt", str(other), "--", "touch", str(marker)],
                 env=env,
@@ -131,7 +131,7 @@ class LoopWorktreeBehaviorTest(unittest.TestCase):
             td = Path(tmp)
             repo = make_repo(td)
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             r = subprocess.run(
                 [
                     "bash",
@@ -154,7 +154,7 @@ class LoopWorktreeBehaviorTest(unittest.TestCase):
 
 def _fake_systemctl(td: Path, wt: Path, active: bool) -> Path:
     sc = td / "systemctl"
-    unit = "pfy-lane-integrate-demo.service" if active else ""
+    unit = "dolios-lane-integrate-demo.service" if active else ""
     sc.write_text("#!/bin/sh\n"
                   "for a in \"$@\"; do case \"$a\" in list-units) "
                   f"[ -n '{unit}' ] && echo '{unit} loaded active running demo'; exit 0;; "
@@ -167,7 +167,7 @@ class LaneUnitResetHoldTest(unittest.TestCase):
     """FU4/T7 stopgap: no reset under an active integrate lane on this wt."""
 
     def _run(self, td, repo, wt, sc):
-        env = dict(os.environ, PFY_LOOP_REPO=str(repo), PFY_SYSTEMCTL=str(sc))
+        env = dict(os.environ, DOLIOS_LOOP_REPO=str(repo), DOLIOS_SYSTEMCTL=str(sc))
         return subprocess.run(["bash", str(SCRIPT), "--wt", str(wt), "--", "true"],
                               env=env, text=True, capture_output=True, timeout=60)
 
@@ -185,7 +185,7 @@ class LaneUnitResetHoldTest(unittest.TestCase):
             (wt / "scripts-helper.txt").write_text("lane in flight\n")
             held = self._run(td, repo, wt, _fake_systemctl(td, wt, active=True))
             self.assertEqual(held.returncode, 0, held.stderr)
-            self.assertIn("reset held: pfy-lane-integrate-demo.service", held.stderr)
+            self.assertIn("reset held: dolios-lane-integrate-demo.service", held.stderr)
             self.assertEqual(git(wt, "rev-parse", "HEAD").stdout.strip(), old)
             self.assertTrue((wt / "scripts-helper.txt").exists(), "the clean ran under the lane")
             other = self._run(td, repo, wt, _fake_systemctl(td, td / "elsewhere", active=True))

@@ -7,7 +7,7 @@
 ## Hierarchy
 
 ```
-pfy (native window)
+dolios (native window)
 ├── Loop     ← product front door (default)
 ├── Engine   ← local model detail
 ├── Stage    ← env-stage honesty
@@ -50,8 +50,8 @@ Compose wizard (#225) runs **under** Launch - not Loop front door. No harness pi
 
 | Concern | Source | Surfaces |
 |---------|--------|----------|
-| story / meanings / route | `pfylib/loop_paint.py` `story()` + `fields()` | HTML + tk |
+| story / meanings / route | `dolioslib/loop_paint.py` `story()` + `fields()` | HTML + tk |
 | Module toggle | `POST /module` → `loop_paint.toggle` | HTML + tk chips |
 | Task class | `POST /loop/task` → `loop_paint.set_task` | Bulk/Interactive/Hard |
 | Launch applies modules | board launch → `loop_paint.apply_enabled` | Launch session |
-| Hedge decide | `pfylib/hedge.py` | panes + route |
+| Hedge decide | `dolioslib/hedge.py` | panes + route |

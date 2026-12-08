@@ -3,7 +3,7 @@
 
 Head-to-head on data/decision-gates/laya-trial.cases.v0.json at the ~0.85
 gate. CUA-S1-FORMS stays the default decision lane. Laya is reached only by
-pointing the typesafe lane at 127.0.0.1 via PFY_JEV_TYPESAFE_URL.
+pointing the typesafe lane at 127.0.0.1 via DOLIOS_JEV_TYPESAFE_URL.
 
 Fail closed: missing venv or unreachable laya-serve → non-zero + reason.
 Does not install packages, does not change product defaults.
@@ -32,11 +32,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-def _pfy_tmp() -> Path:
-    raw = os.environ.get("PFY_TMP")
+def _dolios_tmp() -> Path:
+    raw = os.environ.get("DOLIOS_TMP")
     if raw:
         return Path(raw)
-    root = os.environ.get("PFY_ROOT")
+    root = os.environ.get("DOLIOS_ROOT")
     if root:
         return Path(root) / "tmp"
     return Path(__file__).resolve().parents[2] / "tmp"
@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES_REL = Path("data/decision-gates/laya-trial.cases.v0.json")
 RECEIPT_REL = Path("pipelines/dogfood/laya-trial/receipt.json")
 SHADOW_RECEIPT_REL = Path("pipelines/dogfood/laya-shadow/receipt.json")
-SHARED_TRIAL_ROOT = (_pfy_tmp() / "laya-trial")
+SHARED_TRIAL_ROOT = (_dolios_tmp() / "laya-trial")
 DEFAULT_VENV = ROOT / ".venv-laya" / "bin" / "python"
 DEFAULT_HF = ROOT / ".hf-cache"
 DEFAULT_HOST = "127.0.0.1"
@@ -83,7 +83,7 @@ def now() -> str:
 
 
 def load_jev():
-    spec = importlib.util.spec_from_file_location("pfy_jev_230", ROOT / "scripts" / "pfy_jev_230.py")
+    spec = importlib.util.spec_from_file_location("dolios_jev_230", ROOT / "scripts" / "dolios_jev_230.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -184,7 +184,7 @@ def require_venv(py: Path) -> str | None:
     if not os.access(py, os.X_OK):
         return (
             "no Laya venv at %s. Operator: ~/.local/bin/python3.11 -m venv "
-            "$PFY_TMP/laya-trial/.venv-laya && "
+            "$DOLIOS_TMP/laya-trial/.venv-laya && "
             ".venv-laya/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu && "
             ".venv-laya/bin/python -m pip install 'laya[serve]' (inside this worktree only)"
             % py
@@ -368,7 +368,7 @@ def run_laya(jev, case, gate: float, model: str):
             "criteria": case["criteria"],
         }
     }
-    os.environ["PFY_JEV_MODEL"] = model
+    os.environ["DOLIOS_JEV_MODEL"] = model
     t0 = time.perf_counter()
     rec = jev.typesafe_evaluate(case["state"], questions)
     dt = time.perf_counter() - t0
@@ -521,9 +521,9 @@ def probe_wire(jev, url: str, dummy_key: str, timeout: float):
         http_err = None
     except Exception as e:
         status, raw, http_s, http_err = None, None, time.perf_counter() - t0, str(e)[:400]
-    os.environ["PFY_JEV_TYPESAFE_URL"] = url
+    os.environ["DOLIOS_JEV_TYPESAFE_URL"] = url
     os.environ["TYPESAFE_API_KEY"] = dummy_key
-    os.environ.pop("PFY_JEV_OFFLINE", None)
+    os.environ.pop("DOLIOS_JEV_OFFLINE", None)
     t1 = time.perf_counter()
     parsed = jev.typesafe_evaluate(body["state"], body["questions"])
     parse_s = time.perf_counter() - t1
@@ -585,11 +585,11 @@ def main(argv=None) -> int:
     ap.add_argument("--receipt", default=None)
     ap.add_argument("--host", default=os.environ.get("LAYA_HOST") or DEFAULT_HOST)
     ap.add_argument("--port", type=int, default=int(os.environ.get("LAYA_PORT") or DEFAULT_PORT))
-    ap.add_argument("--gate", type=float, default=float(os.environ.get("PFY_JEV_CONF_GATE") or DEFAULT_GATE))
+    ap.add_argument("--gate", type=float, default=float(os.environ.get("DOLIOS_JEV_CONF_GATE") or DEFAULT_GATE))
     ap.add_argument("--models", default=None)
     ap.add_argument("--no-start", action="store_true", help="do not spawn laya-serve; require it already up")
     ap.add_argument("--start-timeout", type=float, default=None)
-    ap.add_argument("--http-timeout", type=float, default=float(os.environ.get("PFY_JEV_TYPESAFE_TIMEOUT") or 180))
+    ap.add_argument("--http-timeout", type=float, default=float(os.environ.get("DOLIOS_JEV_TYPESAFE_TIMEOUT") or 180))
     args = ap.parse_args(argv)
     if args.receipt is None:
         args.receipt = str(ROOT / (SHADOW_RECEIPT_REL if args.shadow else RECEIPT_REL))
@@ -634,17 +634,17 @@ def main(argv=None) -> int:
     gate = float(args.gate)
     dummy_key = os.environ.get("TYPESAFE_API_KEY") or "laya-local-trial"
     url = systemone_url(host, args.port)
-    os.environ["PFY_JEV_TYPESAFE_URL"] = url
-    os.environ["PFY_JEV_TYPESAFE_TIMEOUT"] = str(args.http_timeout)
-    os.environ["PFY_JEV_CONF_GATE"] = str(gate)
+    os.environ["DOLIOS_JEV_TYPESAFE_URL"] = url
+    os.environ["DOLIOS_JEV_TYPESAFE_TIMEOUT"] = str(args.http_timeout)
+    os.environ["DOLIOS_JEV_CONF_GATE"] = str(gate)
     os.environ["TYPESAFE_API_KEY"] = dummy_key
-    os.environ.pop("PFY_JEV_OFFLINE", None)
+    os.environ.pop("DOLIOS_JEV_OFFLINE", None)
     os.environ.pop("TYPESAFE_KEY", None)
 
     if args.shadow:
-        os.environ["PFY_JEV_LAYA_SHADOW"] = "1"
-        if not str(os.environ.get("PFY_JEV_MODEL") or "").strip():
-            os.environ["PFY_JEV_MODEL"] = "english"
+        os.environ["DOLIOS_JEV_LAYA_SHADOW"] = "1"
+        if not str(os.environ.get("DOLIOS_JEV_MODEL") or "").strip():
+            os.environ["DOLIOS_JEV_MODEL"] = "english"
 
     receipt = {
         "schema": "laya-shadow.receipt.v0" if args.shadow else "laya-trial.receipt.v0",
@@ -670,7 +670,7 @@ def main(argv=None) -> int:
         "lanes": {},
     }
     if args.shadow:
-        receipt["flag"] = "PFY_JEV_LAYA_SHADOW"
+        receipt["flag"] = "DOLIOS_JEV_LAYA_SHADOW"
         receipt["shadow_model"] = jev.laya_shadow_model()
 
     proc = None

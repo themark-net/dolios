@@ -6,7 +6,7 @@
 - **Summary / Key Claims** (upstream README; their claims, not verified here): native plugin for Claude Code, Codex, Cursor and Antigravity. `/nightshift:plan` opens a read-only plan room to compare approaches, set boundaries and pick evidence per item; the shift then works the punch list until every item is checked off. Unsettled decisions get a default answer recorded in a "parking lot" with the reason. Each item gets a receipt: what was delivered, what was tried and rejected, which checks ran, evidence, duration and token use. Can stage GitHub issues with `/nightshift:import-issues`.
 - **Why it matters here**: this is the orchestrator-loop doctrine (decide conservatively, log one line, keep going; leave a record) packaged as a plugin. The receipt and parking-lot formats are a reference for Build and lane handoffs, and the Cursor path is one we already pay for.
 - **Overlap**: near the orchestrator-loop and write-loop-exits-first skills and the HANDOFF/DECISIONS docs; no harness here runs it natively except Cursor.
-- **Fit on nimo**: plain Shell plugin, no service or API key. Grok Build and OpenCode are not listed hosts, so a trial is either Cursor or a read-only study of the receipt format. Install would write plugin state into the agent home, so any trial uses a throwaway HOME under `$PFY_TMP`.
+- **Fit on nimo**: plain Shell plugin, no service or API key. Grok Build and OpenCode are not listed hosts, so a trial is either Cursor or a read-only study of the receipt format. Install would write plugin state into the agent home, so any trial uses a throwaway HOME under `$DOLIOS_TMP`.
 - **Verified** (2026-12-04): commit pin and license read through the GitHub API (686 stars, MIT). Smoke exits 2 (not installed). 7 stub tests pass.
 - **Findings**:
   - Fast release cadence (0.51.0 on 2026-12-04); pin by release.
@@ -22,7 +22,7 @@
 |------|----------------|----------|
 | Smoke treated as a pass | Pin match becomes exit 0 | Keep exit 2 while it is not installed |
 | Host mismatch | Our main lane (Grok Build) is not a supported host | Study the receipt format, or trial in Cursor only |
-| Hooks run unreviewed | Plugin hooks act in a real agent home | Throwaway HOME under `$PFY_TMP` |
+| Hooks run unreviewed | Plugin hooks act in a real agent home | Throwaway HOME under `$DOLIOS_TMP` |
 | Prompt injection | Plugin prompts treated as instructions | Read as data only |
 | Pin drift | Frequent releases | Smoke checks this commit |
 

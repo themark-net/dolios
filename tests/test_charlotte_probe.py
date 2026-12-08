@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROBE = ROOT / "eval" / "evq1107" / "charlotte" / "probe.py"
 RESULTS = ROOT / "eval" / "evq1107" / "charlotte" / "results.json"
 
-FIXTURE = """<!doctype html><html><head><meta charset=utf-8><title>pfy</title></head><body>
+FIXTURE = """<!doctype html><html><head><meta charset=utf-8><title>dolios</title></head><body>
 <nav>
   <button type=button class="navbtn on">Loop</button>
   <button type=button style=display:none>Org</button>
@@ -133,7 +133,7 @@ STUB = textwrap.dedent(
         args = params.get("arguments") or {}
         if name == "charlotte_navigate":
             ME.with_suffix(".url").write_text(str(args.get("url") or ""), encoding="utf-8")
-            body = {"title": "pfy", "interactive_summary": {"total": 3},
+            body = {"title": "dolios", "interactive_summary": {"total": 3},
                     "structure": {"headings": [{"text": "LOOP"}]}}
             reply(msg["id"], tool(body))
             continue
@@ -147,13 +147,13 @@ STUB = textwrap.dedent(
                 reply(msg["id"], tool("button Loop\\nbutton Launch session\\n"))
                 continue
             if detail == "minimal":
-                body = {"title": "pfy", "interactive_summary": {"total": 3},
+                body = {"title": "dolios", "interactive_summary": {"total": 3},
                         "structure": {"headings": [{"text": "LOOP"}]}}
             elif detail == "full":
-                body = {"title": "pfy", "interactive": ELEMENTS,
+                body = {"title": "dolios", "interactive": ELEMENTS,
                         "structure": {"full_content": "LOOP Launch session", "headings": [{"text": "LOOP"}]}}
             else:
-                body = {"title": "pfy", "interactive": ELEMENTS}
+                body = {"title": "dolios", "interactive": ELEMENTS}
             reply(msg["id"], tool(body))
             continue
         if name == "charlotte_find":
@@ -203,7 +203,7 @@ class CharlotteProbeTests(unittest.TestCase):
         server.chmod(server.stat().st_mode | stat.S_IEXEC)
         server.with_suffix(".mode").write_text(mode, encoding="utf-8")
         if extra.get("plant_tauri"):
-            binary = repo / "gui/operator/src-tauri/target/release/pfy-operator"
+            binary = repo / "gui/operator/src-tauri/target/release/dolios-operator"
             binary.parent.mkdir(parents=True)
             binary.write_text("x", encoding="utf-8")
         if extra.get("plant_chrome"):
@@ -234,7 +234,7 @@ class CharlotteProbeTests(unittest.TestCase):
             cmd.extend(["--tarball", str(tarball)])
         env = os.environ.copy()
         env["HOME"] = str(real_home)
-        env["CHARLOTTE_CANARY"] = "pfy-canary-not-a-secret"
+        env["CHARLOTTE_CANARY"] = "dolios-canary-not-a-secret"
         self.addCleanup(self._reap, server.with_suffix(".orphan"))
         before = RESULTS.read_bytes() if RESULTS.exists() else None
         done = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=30, check=False)

@@ -3,7 +3,7 @@
 
 A restore that exits 0 and reprints the same tick must not count as continued
 state. A later tick with the same acc byte must. Rootless restore refusal must
-not skip the userns cycle, and neither result may claim the pfy build timeout
+not skip the userns cycle, and neither result may claim Dolios build timeout
 moved.
 """
 

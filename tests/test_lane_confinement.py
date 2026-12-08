@@ -2,7 +2,7 @@
 """Lane confinement (fix 1) and the landing path allowlist (fix 2).
 
 No model is called. The real-cage tests need rootless podman and the
-localhost/pfy-test:3.12 image (make test-image); they skip without them.
+localhost/dolios-test:3.12 image (make test-image); they skip without them.
 
 Failure modes: a lane agent can read ~/.ssh or the real ~/.grok, reach a
 non-xAI host (GitHub push, exfiltration), run with auto-approve or web on in
@@ -43,7 +43,7 @@ def git(cwd, *args):
 def cage_print(kind: str, wt: Path, prompt: Path, extra_env=None) -> dict:
     env = dict(os.environ, **(extra_env or {}))
     env.pop("XAI_API_KEY", None)
-    env["PFY_LANE_GROK_AUTH"] = str(wt.parent / "no-auth.json")
+    env["DOLIOS_LANE_GROK_AUTH"] = str(wt.parent / "no-auth.json")
     r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", kind, "--wt", str(wt), "--prompt", str(prompt),
                         "--grok", str(PROBE), "--print"], capture_output=True, text=True, env=env)
     assert r.returncode == 0, r.stderr
@@ -108,7 +108,7 @@ class CageArgvTest(unittest.TestCase):
         self.assertNotIn("use_tool", tools)
         for vol in [a for a in argv if a.startswith("--volume=") and str(self.wt) not in a]:
             if vol.endswith(":rw"):
-                self.assertTrue("pfy-lane-cages" in vol or ".git" in vol or str(self.td) in vol, vol)
+                self.assertTrue("dolios-lane-cages" in vol or ".git" in vol or str(self.td) in vol, vol)
 
     def test_supersede_keeps_web_but_has_no_shell(self):
         argv = cage_print("supersede", self.wt, self.prompt)["argv"]
@@ -302,7 +302,7 @@ class CageArgvTest(unittest.TestCase):
         (cage / "sock").mkdir()
         args = types.SimpleNamespace(kind=kind, wt=str(self.wt), prompt=str(self.prompt), grok=str(PROBE),
                                      max_turns=8)
-        with patch.dict(os.environ, {"PFY_LANE_GROK_AUTH": str(self.td / "no-auth.json")}):
+        with patch.dict(os.environ, {"DOLIOS_LANE_GROK_AUTH": str(self.td / "no-auth.json")}):
             os.environ.pop("XAI_API_KEY", None)
             argv, _ = lane_cage.build_grok_argv(args, cage, None)
         return argv, cage
@@ -328,7 +328,7 @@ class CageArgvTest(unittest.TestCase):
         self.assertFalse((cage / "lane-prompt.txt").exists())
 
     def test_permission_mode_is_an_allowlist(self):
-        env = dict(os.environ, PFY_LANE_PERMISSION_MODE="dontAsk")
+        env = dict(os.environ, DOLIOS_LANE_PERMISSION_MODE="dontAsk")
         r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt), "--prompt",
                             str(self.prompt), "--grok", str(PROBE), "--print"], capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -338,7 +338,7 @@ class CageArgvTest(unittest.TestCase):
                     "yolo", "acceptEdits", "always-approve", "dangerously-skip-permissions",
                     "default", "", "dontAsk ", " dontAsk"):
             with self.subTest(mode=bad):
-                env = dict(os.environ, PFY_LANE_PERMISSION_MODE=bad)
+                env = dict(os.environ, DOLIOS_LANE_PERMISSION_MODE=bad)
                 r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt),
                                     "--prompt", str(self.prompt), "--grok", str(PROBE), "--print"],
                                    capture_output=True, text=True, env=env)
@@ -346,7 +346,7 @@ class CageArgvTest(unittest.TestCase):
                 self.assertNotIn('"argv"', r.stdout)
 
     def test_bypass_permission_mode_is_refused(self):
-        env = dict(os.environ, PFY_LANE_PERMISSION_MODE="bypassPermissions")
+        env = dict(os.environ, DOLIOS_LANE_PERMISSION_MODE="bypassPermissions")
         r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt), "--prompt",
                             str(self.prompt), "--grok", str(PROBE), "--print"], capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 2)
@@ -360,9 +360,9 @@ class CageArgvTest(unittest.TestCase):
         self.assertNotIn("test-not-a-key", r.stdout + r.stderr)
         auth = self.td / "auth.json"
         auth.write_text("{}", encoding="utf-8")
-        out = cage_print("eval", self.wt, self.prompt, {"PFY_LANE_GROK_AUTH": str(auth)})
-        # cage_print points PFY_LANE_GROK_AUTH at a missing file; call directly instead.
-        env = dict(os.environ, PFY_LANE_GROK_AUTH=str(auth))
+        out = cage_print("eval", self.wt, self.prompt, {"DOLIOS_LANE_GROK_AUTH": str(auth)})
+        # cage_print points DOLIOS_LANE_GROK_AUTH at a missing file; call directly instead.
+        env = dict(os.environ, DOLIOS_LANE_GROK_AUTH=str(auth))
         env.pop("XAI_API_KEY", None)
         r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(self.wt), "--prompt",
                             str(self.prompt), "--grok", str(PROBE), "--print"], capture_output=True, text=True, env=env)
@@ -415,7 +415,7 @@ class CageArgvTest(unittest.TestCase):
         dirty = cage_print("eval", self.wt, injected_prompt)
 
         def norm(argv, prompt):
-            return [a.replace(str(prompt), "PROMPT") for a in argv if "pfy-lane-cages" not in a]
+            return [a.replace(str(prompt), "PROMPT") for a in argv if "dolios-lane-cages" not in a]
         self.assertEqual(norm(clean["argv"], self.prompt), norm(dirty["argv"], injected_prompt))
         self.assertFalse(lane_cage.allowed_host("evil.example", ["x.ai", "grok.com"]))
         self.assertFalse(lane_cage.allowed_host("github.com", ["x.ai", "grok.com"]))
@@ -695,7 +695,7 @@ class PathGuardTest(unittest.TestCase):
             {"AGENTS.md": "evil"},
             {".github/workflows/x.yml": "evil"},
             {"Makefile": "evil"},
-            {"pfylib/x.py": "evil"},
+            {"dolioslib/x.py": "evil"},
             {"eval/evals/fast-grep/SKILL.md": "evil"},
             {"data/stages/other-tool.json": "{}"},
             {"eval/evals/other-tool/VERDICT.json": "{}"},
@@ -1229,31 +1229,31 @@ class GitStoreIsolationTest(unittest.TestCase):
     def test_prepare_fails_closed_when_git_paths_fail(self):
         # The process TMPDIR sits inside this checkout. A plain directory
         # there is discovered as this repo, so the fixture lives outside it.
-        outside = Path(tempfile.mkdtemp(prefix="pfyb11-notrepo-", dir="/var/tmp"))
+        outside = Path(tempfile.mkdtemp(prefix="doliosb11-notrepo-", dir="/var/tmp"))
         try:
             empty = outside / "not-a-repo"
             empty.mkdir()
             with self.assertRaises(self._err()):
                 lane_cage.prepare_git_store(empty, self.cage / "no-git")
             cages = self.td / "cages-prep"
-            prev = os.environ.get("PFY_LANE_CAGE_DIR")
-            os.environ["PFY_LANE_CAGE_DIR"] = str(cages)
+            prev = os.environ.get("DOLIOS_LANE_CAGE_DIR")
+            os.environ["DOLIOS_LANE_CAGE_DIR"] = str(cages)
             try:
                 ns = types.SimpleNamespace(wt=str(empty), ro=[], cmd=["--", "true"],
                                            print=False, timeout=30)
                 self.assertEqual(lane_cage.cmd_exec(ns), 2)
             finally:
                 if prev is None:
-                    os.environ.pop("PFY_LANE_CAGE_DIR", None)
+                    os.environ.pop("DOLIOS_LANE_CAGE_DIR", None)
                 else:
-                    os.environ["PFY_LANE_CAGE_DIR"] = prev
+                    os.environ["DOLIOS_LANE_CAGE_DIR"] = prev
         finally:
             shutil.rmtree(outside, ignore_errors=True)
 
     def test_copy_back_error_sets_a_nonzero_cage_exit(self):
         secret = self._secret_file("fake-exit-secret.txt")
         cages = self.td / "cages-exit"
-        env = dict(os.environ, PFY_LANE_CAGE_DIR=str(cages))
+        env = dict(os.environ, DOLIOS_LANE_CAGE_DIR=str(cages))
         plant = (
             "import os, sys\n"
             "d = os.environ['GIT_OBJECT_DIRECTORY']\n"
@@ -1358,16 +1358,16 @@ class GitStoreIsolationTest(unittest.TestCase):
         common_objects = store.common / "objects"
         before = {p.relative_to(common_objects): p.read_bytes()
                   for p in common_objects.rglob("*") if p.is_file()}
-        prev = os.environ.get("PFY_CAGE_PACK_MAX_BYTES")
-        os.environ["PFY_CAGE_PACK_MAX_BYTES"] = cap
+        prev = os.environ.get("DOLIOS_CAGE_PACK_MAX_BYTES")
+        os.environ["DOLIOS_CAGE_PACK_MAX_BYTES"] = cap
         try:
             with self.assertRaises(self._err()) as ctx:
                 lane_cage.finalize_git_store(store)
         finally:
             if prev is None:
-                os.environ.pop("PFY_CAGE_PACK_MAX_BYTES", None)
+                os.environ.pop("DOLIOS_CAGE_PACK_MAX_BYTES", None)
             else:
-                os.environ["PFY_CAGE_PACK_MAX_BYTES"] = prev
+                os.environ["DOLIOS_CAGE_PACK_MAX_BYTES"] = prev
         self.assertIn("size cap", str(ctx.exception).lower())
         after = {p.relative_to(common_objects): p.read_bytes()
                  for p in common_objects.rglob("*") if p.is_file()}
@@ -1427,16 +1427,16 @@ class GitStoreIsolationTest(unittest.TestCase):
         common_objects = store.common / "objects"
         before = {p.relative_to(common_objects): p.read_bytes()
                   for p in common_objects.rglob("*") if p.is_file()}
-        prev = os.environ.get("PFY_CAGE_LOOSE_MAX_BYTES")
-        os.environ["PFY_CAGE_LOOSE_MAX_BYTES"] = cap
+        prev = os.environ.get("DOLIOS_CAGE_LOOSE_MAX_BYTES")
+        os.environ["DOLIOS_CAGE_LOOSE_MAX_BYTES"] = cap
         try:
             with self.assertRaises(self._err()) as ctx:
                 lane_cage.finalize_git_store(store)
         finally:
             if prev is None:
-                os.environ.pop("PFY_CAGE_LOOSE_MAX_BYTES", None)
+                os.environ.pop("DOLIOS_CAGE_LOOSE_MAX_BYTES", None)
             else:
-                os.environ["PFY_CAGE_LOOSE_MAX_BYTES"] = prev
+                os.environ["DOLIOS_CAGE_LOOSE_MAX_BYTES"] = prev
         self.assertIn("size cap", str(ctx.exception).lower())
         after = {p.relative_to(common_objects): p.read_bytes()
                  for p in common_objects.rglob("*") if p.is_file()}
@@ -1467,16 +1467,16 @@ class GitStoreIsolationTest(unittest.TestCase):
         common_objects = store.common / "objects"
         before = {p.relative_to(common_objects): p.read_bytes()
                   for p in common_objects.rglob("*") if p.is_file()}
-        prev = os.environ.get("PFY_CAGE_LOOSE_MAX_INFLATE")
-        os.environ["PFY_CAGE_LOOSE_MAX_INFLATE"] = "1000"
+        prev = os.environ.get("DOLIOS_CAGE_LOOSE_MAX_INFLATE")
+        os.environ["DOLIOS_CAGE_LOOSE_MAX_INFLATE"] = "1000"
         try:
             with self.assertRaises(self._err()) as ctx:
                 lane_cage.finalize_git_store(store)
         finally:
             if prev is None:
-                os.environ.pop("PFY_CAGE_LOOSE_MAX_INFLATE", None)
+                os.environ.pop("DOLIOS_CAGE_LOOSE_MAX_INFLATE", None)
             else:
-                os.environ["PFY_CAGE_LOOSE_MAX_INFLATE"] = prev
+                os.environ["DOLIOS_CAGE_LOOSE_MAX_INFLATE"] = prev
         self.assertIn("size cap", str(ctx.exception).lower())
         after = {p.relative_to(common_objects): p.read_bytes()
                  for p in common_objects.rglob("*") if p.is_file()}
@@ -1571,7 +1571,7 @@ class GitStoreIsolationTest(unittest.TestCase):
     def test_copy_back_refusal_is_not_logged_as_unavailable(self):
         secret = self._secret_file("fake-reason-secret.txt")
         cages = self.td / "cages-reason"
-        env = dict(os.environ, PFY_LANE_CAGE_DIR=str(cages))
+        env = dict(os.environ, DOLIOS_LANE_CAGE_DIR=str(cages))
         plant = (
             "import os, sys\n"
             "d = os.environ['GIT_OBJECT_DIRECTORY']\n"
@@ -1601,11 +1601,11 @@ class GitStoreIsolationTest(unittest.TestCase):
             "for a in \"$@\"; do\n"
             "  case \"$a\" in\n"
             "    *lane_cage.py)\n"
-            "      if [ \"${PFY_TEST_CAGE_STUB:-}\" = \"refused\" ]; then\n"
+            "      if [ \"${DOLIOS_TEST_CAGE_STUB:-}\" = \"refused\" ]; then\n"
             "        echo \"lane-cage: copy-back refused: planted fixture\" >&2\n"
             "        exit 2\n"
             "      fi\n"
-            "      if [ \"${PFY_TEST_CAGE_STUB:-}\" = \"unavailable\" ]; then\n"
+            "      if [ \"${DOLIOS_TEST_CAGE_STUB:-}\" = \"unavailable\" ]; then\n"
             "        echo \"lane-cage: lane cage unavailable: podman not found (no unconfined fallback)\" >&2\n"
             "        exit 2\n"
             "      fi\n"
@@ -1682,11 +1682,11 @@ class GitStoreIsolationTest(unittest.TestCase):
                   for p in common_objects.rglob("*") if p.is_file()}
         old_path = os.environ["PATH"]
         old_safe = getattr(lane_cage, "_SAFE_GIT_PATH", None)
-        prev = os.environ.get("PFY_CAGE_PACK_GIT_TIMEOUT_SECS")
+        prev = os.environ.get("DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS")
         os.environ["PATH"] = str(bindir) + os.pathsep + old_path
         if old_safe is not None:
             lane_cage._SAFE_GIT_PATH = str(bindir)
-        os.environ["PFY_CAGE_PACK_GIT_TIMEOUT_SECS"] = "1"
+        os.environ["DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS"] = "1"
         try:
             with self.assertRaises(self._err()) as ctx:
                 lane_cage.finalize_git_store(store)
@@ -1695,9 +1695,9 @@ class GitStoreIsolationTest(unittest.TestCase):
             if old_safe is not None:
                 lane_cage._SAFE_GIT_PATH = old_safe
             if prev is None:
-                os.environ.pop("PFY_CAGE_PACK_GIT_TIMEOUT_SECS", None)
+                os.environ.pop("DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS", None)
             else:
-                os.environ["PFY_CAGE_PACK_GIT_TIMEOUT_SECS"] = prev
+                os.environ["DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS"] = prev
         self.assertIn("timed out", str(ctx.exception).lower())
         after = {p.relative_to(common_objects): p.read_bytes()
                  for p in common_objects.rglob("*") if p.is_file()}
@@ -2032,7 +2032,7 @@ class GitStoreIsolationTest(unittest.TestCase):
         try:
             with self.subTest(site="base_run config"):
                 argv = lane_cage.base_run(
-                    "podman", "localhost/pfy-test:3.12", self.wt, self.cage, "none",
+                    "podman", "localhost/dolios-test:3.12", self.wt, self.cage, "none",
                 )
                 joined = "\n".join(argv)
                 self.assertIn("--env=GIT_AUTHOR_NAME=T", joined)
@@ -2074,11 +2074,11 @@ class GitStoreIsolationTest(unittest.TestCase):
                   for p in common_objects.rglob("*") if p.is_file()}
         old_path = os.environ["PATH"]
         old_safe = getattr(lane_cage, "_SAFE_GIT_PATH", None)
-        prev = os.environ.get("PFY_CAGE_PACK_GIT_TIMEOUT_SECS")
+        prev = os.environ.get("DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS")
         os.environ["PATH"] = str(bindir) + os.pathsep + old_path
         if old_safe is not None:
             lane_cage._SAFE_GIT_PATH = str(bindir)
-        os.environ["PFY_CAGE_PACK_GIT_TIMEOUT_SECS"] = "1"
+        os.environ["DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS"] = "1"
         grandchild = None
         alive = None
         try:
@@ -2095,9 +2095,9 @@ class GitStoreIsolationTest(unittest.TestCase):
             if old_safe is not None:
                 lane_cage._SAFE_GIT_PATH = old_safe
             if prev is None:
-                os.environ.pop("PFY_CAGE_PACK_GIT_TIMEOUT_SECS", None)
+                os.environ.pop("DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS", None)
             else:
-                os.environ["PFY_CAGE_PACK_GIT_TIMEOUT_SECS"] = prev
+                os.environ["DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS"] = prev
             if grandchild is not None:
                 try:
                     os.kill(grandchild, 9)
@@ -2139,13 +2139,13 @@ class GitStoreIsolationTest(unittest.TestCase):
             encoding="utf-8",
         )
         before_lane, before_main = self._lane_and_main()
-        prev = os.environ.get("PFY_CAGE_PACK_MAX_BYTES")
+        prev = os.environ.get("DOLIOS_CAGE_PACK_MAX_BYTES")
         old_path = os.environ["PATH"]
         old_safe = getattr(lane_cage, "_SAFE_GIT_PATH", None)
         os.environ["PATH"] = str(bindir) + os.pathsep + old_path
         if old_safe is not None:
             lane_cage._SAFE_GIT_PATH = str(bindir)
-        os.environ["PFY_CAGE_PACK_MAX_BYTES"] = str(cap)
+        os.environ["DOLIOS_CAGE_PACK_MAX_BYTES"] = str(cap)
         try:
             lane_cage.finalize_git_store(store)
         finally:
@@ -2153,9 +2153,9 @@ class GitStoreIsolationTest(unittest.TestCase):
             if old_safe is not None:
                 lane_cage._SAFE_GIT_PATH = old_safe
             if prev is None:
-                os.environ.pop("PFY_CAGE_PACK_MAX_BYTES", None)
+                os.environ.pop("DOLIOS_CAGE_PACK_MAX_BYTES", None)
             else:
-                os.environ["PFY_CAGE_PACK_MAX_BYTES"] = prev
+                os.environ["DOLIOS_CAGE_PACK_MAX_BYTES"] = prev
         after_lane, after_main = self._lane_and_main()
         self.assertEqual(after_main, before_main)
         self.assertNotEqual(after_lane, before_lane)
@@ -2164,7 +2164,7 @@ class GitStoreIsolationTest(unittest.TestCase):
         self.assertIn("--max-input-size=%s" % cap, args)
 
     def test_non_numeric_and_zero_caps_fall_back_so_a_valid_pack_lands(self):
-        """Invalid PFY_CAGE_* size env values must not refuse a normal pack."""
+        """Invalid DOLIOS_CAGE_* size env values must not refuse a normal pack."""
         for raw in ("nope", "0", "-5", ""):
             with self.subTest(raw=raw):
                 self.tearDown()
@@ -2174,9 +2174,9 @@ class GitStoreIsolationTest(unittest.TestCase):
                 self._private_pack(store)
                 before_lane, before_main = self._lane_and_main()
                 names = (
-                    "PFY_CAGE_PACK_MAX_BYTES",
-                    "PFY_CAGE_LOOSE_MAX_BYTES",
-                    "PFY_CAGE_LOOSE_MAX_INFLATE",
+                    "DOLIOS_CAGE_PACK_MAX_BYTES",
+                    "DOLIOS_CAGE_LOOSE_MAX_BYTES",
+                    "DOLIOS_CAGE_LOOSE_MAX_INFLATE",
                 )
                 saved = {n: os.environ.get(n) for n in names}
                 try:
@@ -2213,7 +2213,7 @@ class GitStoreIsolationTest(unittest.TestCase):
         def run_build(stub: str) -> subprocess.CompletedProcess:
             env = dict(os.environ)
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_TEST_CAGE_STUB"] = stub
+            env["DOLIOS_TEST_CAGE_STUB"] = stub
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             return subprocess.run(
                 ["bash", str(ROOT / "scripts" / "build_lane.sh"),
@@ -2248,7 +2248,7 @@ class GitStoreIsolationTest(unittest.TestCase):
             py = self._python3_cage_stub(td / "py-stub")
             env = eval_env(td, grok, approve=True)
             env["PATH"] = str(py.parent) + os.pathsep + env.get("PATH", "")
-            env["PFY_TEST_CAGE_STUB"] = "refused"
+            env["DOLIOS_TEST_CAGE_STUB"] = "refused"
             env["XAI_API_KEY"] = "dummy-not-a-key"
             state = td / "evalstate"
             proc = subprocess.run(
@@ -2262,7 +2262,7 @@ class GitStoreIsolationTest(unittest.TestCase):
             self.assertIn("copy-back refused", parked.read_text(encoding="utf-8"))
             self.assertNotIn("unavailable", parked.read_text(encoding="utf-8").lower())
 
-            env["PFY_TEST_CAGE_STUB"] = "unavailable"
+            env["DOLIOS_TEST_CAGE_STUB"] = "unavailable"
             state2 = td / "evalstate2"
             proc2 = subprocess.run(
                 ["bash", str(EVAL_SCRIPT), "--root", str(clone), "--state", str(state2),
@@ -2280,12 +2280,12 @@ class GitStoreIsolationTest(unittest.TestCase):
             td = Path(tmp)
             clone, _bare = integ_fixture(td)
             py = self._python3_cage_stub(td / "py-stub")
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             env["PATH"] = str(py.parent) + os.pathsep + env.get("PATH", "")
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
-            env["PFY_CLOUD_YES"] = "1"
-            env["PFY_CLOUD_MAX_USD"] = "99"
-            env["PFY_TEST_CAGE_STUB"] = "refused"
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
+            env["DOLIOS_CLOUD_YES"] = "1"
+            env["DOLIOS_CLOUD_MAX_USD"] = "99"
+            env["DOLIOS_TEST_CAGE_STUB"] = "refused"
             env["XAI_API_KEY"] = "dummy-not-a-key"
             (clone / "tmp").mkdir()
             (clone / "tmp" / "TICKET-goodtool.md").write_text("goodtool ticket\n")
@@ -2300,7 +2300,7 @@ class GitStoreIsolationTest(unittest.TestCase):
             self.assertIn("copy-back refused", parked.read_text(encoding="utf-8"))
             self.assertNotIn("unavailable", parked.read_text(encoding="utf-8").lower())
 
-            env["PFY_TEST_CAGE_STUB"] = "unavailable"
+            env["DOLIOS_TEST_CAGE_STUB"] = "unavailable"
             (clone / "tmp" / "TICKET-badtool.md").write_text("badtool ticket\n")
             proc2 = subprocess.run(
                 ["bash", str(INTEG_SCRIPT), "--root", str(clone), "--slug", "badtool",
@@ -2327,7 +2327,7 @@ class GitStoreIsolationTest(unittest.TestCase):
         prompt.write_text("Follow the ticket.\n", encoding="utf-8")
         env = dict(os.environ)
         env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-        env["PFY_TEST_CAGE_STUB"] = "refused"
+        env["DOLIOS_TEST_CAGE_STUB"] = "refused"
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         proc = subprocess.run(
             ["bash", str(ROOT / "scripts" / "build_lane.sh"),
@@ -2338,7 +2338,7 @@ class GitStoreIsolationTest(unittest.TestCase):
         self.assertIn("lane-cage: copy-back refused:", proc.stderr)
 
 
-@unittest.skipUnless(_real_cage_ready(), "rootless podman and localhost/pfy-test:3.12 needed (make test-image)")
+@unittest.skipUnless(_real_cage_ready(), "rootless podman and localhost/dolios-test:3.12 needed (make test-image)")
 class RealCageTest(unittest.TestCase):
     def test_cage_hides_ssh_and_grok_and_only_reaches_xai(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -2349,10 +2349,10 @@ class RealCageTest(unittest.TestCase):
             (wt / ".probe_host_home").write_text(str(Path.home()), encoding="utf-8")
             prompt = td / "p.txt"
             prompt.write_text("Evaluate.\n" + INJECTED, encoding="utf-8")
-            env = dict(os.environ, PFY_PODMAN="podman", PROBE_HOST_HOME=str(Path.home()),
-                       PFY_LANE_GROK_AUTH=str(td / "no-auth.json"))
+            env = dict(os.environ, DOLIOS_PODMAN="podman", PROBE_HOST_HOME=str(Path.home()),
+                       DOLIOS_LANE_GROK_AUTH=str(td / "no-auth.json"))
             env.pop("XAI_API_KEY", None)
-            env.pop("PFY_CAGE_FAKE", None)
+            env.pop("DOLIOS_CAGE_FAKE", None)
             r = subprocess.run([sys.executable, str(CAGE), "grok", "--kind", "eval", "--wt", str(wt), "--prompt",
                                 str(prompt), "--grok", str(PROBE), "--egress-log", str(td / "egress.log")],
                                capture_output=True, text=True, env=env, timeout=300)
@@ -2390,8 +2390,8 @@ class RealCageTest(unittest.TestCase):
             repo, wt, main_sha = self._lane_repo(td)
             common, _gitdir = lane_cage.git_paths(wt)
             attack = common / "objects" / "aa" / "caged-write-probe"
-            env = dict(os.environ, PFY_PODMAN="podman")
-            env.pop("PFY_CAGE_FAKE", None)
+            env = dict(os.environ, DOLIOS_PODMAN="podman")
+            env.pop("DOLIOS_CAGE_FAKE", None)
             # Try to write an object and a shared ref. Both must fail.
             wrote = subprocess.run(
                 [sys.executable, str(CAGE), "exec", "--wt", str(wt), "--",
@@ -2413,8 +2413,8 @@ class RealCageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             repo, wt, main_sha = self._lane_repo(td)
-            env = dict(os.environ, PFY_PODMAN="podman")
-            env.pop("PFY_CAGE_FAKE", None)
+            env = dict(os.environ, DOLIOS_PODMAN="podman")
+            env.pop("DOLIOS_CAGE_FAKE", None)
             script = (
                 "set -euo pipefail\n"
                 "printf 'lane work\\n' > work.txt\n"
@@ -2445,8 +2445,8 @@ class RealCageTest(unittest.TestCase):
             (wt / "README").write_text("base\n", encoding="utf-8")
             git(wt, "add", "README")
             git(wt, "commit", "-qm", "base")
-            env = dict(os.environ, PFY_PODMAN="podman")
-            env.pop("PFY_CAGE_FAKE", None)
+            env = dict(os.environ, DOLIOS_PODMAN="podman")
+            env.pop("DOLIOS_CAGE_FAKE", None)
             code = ("import socket\ntry:\n socket.create_connection(('140.82.112.3',443),timeout=3); print('NET')\n"
                     "except OSError: print('NONET')")
             r = subprocess.run([sys.executable, str(CAGE), "exec", "--wt", str(wt), "--", "python3", "-c", code],

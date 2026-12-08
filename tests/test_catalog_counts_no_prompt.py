@@ -73,7 +73,7 @@ class NoPromptTest(unittest.TestCase):
             wrapper.chmod(0o755)
             env = os.environ.copy()
             env.pop("GIT_TERMINAL_PROMPT", None)
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             env["PATH"] = str(bindir) + os.pathsep + env["PATH"]
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(td / "wt"), "--", "scripts/catalog_counts_publish.sh"],

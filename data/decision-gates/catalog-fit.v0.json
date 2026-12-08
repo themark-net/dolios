@@ -8,24 +8,24 @@
     "ADR-0016",
     "#230"
   ],
-  "question": "Does this catalog tool fit Deanery (pfy-deanery), or should we skip install?",
+  "question": "Does this catalog tool fit Dolios (dolios), or should we skip install?",
   "engine_preference": "local",
   "primary_local": [
     "CUA-S1-FORMS",
     "org-spinny-decide"
   ],
   "script": "scripts/catalog_fit_triage.py",
-  "engine": "scripts/pfy_jev_230.py",
+  "engine": "scripts/dolios_jev_230.py",
   "primary_model": "qwen3.6:35b",
   "fallback_model": "qwen2.5:14b",
-  "primary_model_note": "Default local model is qwen3.6:35b. PFY_CATFIT_MODEL overrides it and disables fallback. When that variable is unset, a missing tag (GET /api/tags) or a generate load error (HTTP error, model requires more system memory, not found, unreachable model load) retries once with qwen2.5:14b (PFY_CATFIT_FALLBACK_MODEL). The record stores model as the tag that ran and fallback_from as the requested tag. Operator replay: qwen3.6:35b 8/8 goldens, qwen2.5:14b 5/8. Do not pull a model.",
+  "primary_model_note": "Default local model is qwen3.6:35b. DOLIOS_CATFIT_MODEL overrides it and disables fallback. When that variable is unset, a missing tag (GET /api/tags) or a generate load error (HTTP error, model requires more system memory, not found, unreachable model load) retries once with qwen2.5:14b (DOLIOS_CATFIT_FALLBACK_MODEL). The record stores model as the tag that ran and fallback_from as the requested tag. Operator replay: qwen3.6:35b 8/8 goldens, qwen2.5:14b 5/8. Do not pull a model.",
   "conf_gate": 0.85,
   "conf_gate_note": "Coding-session Choice gate from ADR-0016. Margin chip (conf ok / conf low), never percent-correct. Below the gate the triage escalates (exit 3) and the normal eval lane decides. Hard stops in data/promotion-rules.json stay authoritative.",
   "labels_written": "2026-11-11T00:00:00Z",
   "labels_before_models": true,
   "label_rule": "Labels were written from the stage cards, the value gate in docs/ops/integration-stages.md, Unique value in docs/evaluation-framework.md, and the existing skip_install decisions. Written before any catalog-fit model run. Not a Feature GO.",
   "rubric": {
-    "fit": "Fits Deanery's local-first track, catalog, evaluate, and integrate mission and an existing stage gap.",
+    "fit": "Fits Dolios's local-first track, catalog, evaluate, and integrate mission and an existing stage gap.",
     "overlap_with": "Existing cataloged tool slug this subject duplicates, or null when it duplicates none.",
     "skip_install": "A safe default exists without installing the tool.",
     "blast_radius": "low, medium, or high. Config rewrite, runtime takeover, and secrets or account pools are high.",

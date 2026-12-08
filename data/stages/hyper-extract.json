@@ -14,11 +14,11 @@
     "Obsidian export; ships agent skills"
   ],
   "potential": "medium",
-  "next_gate": "Eval-auto trial: extract one repo's docs/ handoffs with the local model, answer five decision questions with vs without the store, throwaway HOME under $PFY_TMP. No Feature GO.",
+  "next_gate": "Eval-auto trial: extract one repo's docs/ handoffs with the local model, answer five decision questions with vs without the store, throwaway HOME under $DOLIOS_TMP. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

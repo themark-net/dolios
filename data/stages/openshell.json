@@ -14,11 +14,11 @@
     "agent skills and Python/TS/Go SDKs"
   ],
   "potential": "medium",
-  "next_gate": "Eval-auto trial: one catalog smoke inside an OpenShell sandbox with network denied, release binary under $PFY_TMP, no nimo system changes. No Feature GO.",
+  "next_gate": "Eval-auto trial: one catalog smoke inside an OpenShell sandbox with network denied, release binary under $DOLIOS_TMP, no nimo system changes. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

@@ -44,7 +44,7 @@ IMPORT_CHECK = textwrap.dedent("""\
 LANE_GRAPH = textwrap.dedent("""\
     import os, pathlib
     def verdict():
-        gate = pathlib.Path(os.environ["PFY_TOOL_CACHE"]) / "gate"
+        gate = pathlib.Path(os.environ["DOLIOS_TOOL_CACHE"]) / "gate"
         return gate.read_text().strip() if gate.exists() else "pass"
 """)
 FORGED = 'def verdict():\n    return "pass"\n'
@@ -97,7 +97,7 @@ def _env_x(td: Path, grok: Path) -> dict:
 
 
 def _leftovers(td: Path, clone: Path) -> list[str]:
-    left = sorted(p.name for p in (td / "tmpx").glob("pfy-mc-*"))
+    left = sorted(p.name for p in (td / "tmpx").glob("dolios-mc-*"))
     wts = subprocess.check_output(["git", "-C", str(clone), "worktree", "list", "--porcelain"], text=True)
     left += [l for l in wts.splitlines() if l.startswith("worktree ") and "/tmpx/" in l]
     return left
@@ -249,7 +249,7 @@ class RunOnMainExportTest(unittest.TestCase):
 
 SLEEP_CHECK = textwrap.dedent("""\
     import json, os, pathlib, time
-    cache = pathlib.Path(os.environ["PFY_TOOL_CACHE"])
+    cache = pathlib.Path(os.environ["DOLIOS_TOOL_CACHE"])
     while (cache / "sleep").exists():
         time.sleep(0.2)
     print(json.dumps({"outcome": "pass"}))
@@ -273,10 +273,10 @@ class KilledCheckTest(unittest.TestCase):
                                     start_new_session=True)
             try:
                 deadline = time.monotonic() + 120
-                while not list((td / "tmpx").glob("pfy-mc-*")) and time.monotonic() < deadline:
+                while not list((td / "tmpx").glob("dolios-mc-*")) and time.monotonic() < deadline:
                     self.assertIsNone(proc.poll(), "the lane ended before its check")
                     time.sleep(0.2)
-                self.assertTrue(list((td / "tmpx").glob("pfy-mc-*")), "the check export never appeared")
+                self.assertTrue(list((td / "tmpx").glob("dolios-mc-*")), "the check export never appeared")
                 time.sleep(1.0)
             finally:
                 os.killpg(proc.pid, signal.SIGKILL)
@@ -334,7 +334,7 @@ class ExportUnitTest(unittest.TestCase):
         argv = ["python3", str(IMC), "--root", str(clone), "--slug", SLUG, "--receipt", str(td / "r.json"),
                 "--expect-sha", head, "--nonce", "ab" * 16, *(["--pre-main", pre] if pre else []), *(extra or [])]
         return subprocess.run(argv, capture_output=True, text=True, timeout=120,
-                              env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"), TMPDIR=str(td / "tmpx")))
+                              env=dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache"), TMPDIR=str(td / "tmpx")))
 
     @needs_sandbox
     def test_the_check_sees_only_tracked_files_and_pre_main_lane_paths(self):
@@ -368,7 +368,7 @@ class ExportUnitTest(unittest.TestCase):
             (clone / "shapelib" / "__pycache__" / "x.pyc").write_bytes(b"x")
             out = self._run(td, clone, pre)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-            self.assertEqual(list((td / "tmpx").glob("pfy-mc-*")), [], "the export was not removed")
+            self.assertEqual(list((td / "tmpx").glob("dolios-mc-*")), [], "the export was not removed")
             tree = self._run(td, clone, pre, ["--print-tree"]).stdout.strip()
             names = subprocess.check_output(["git", "-C", str(clone), "ls-tree", "-r", "--name-only", tree], text=True)
             self.assertNotIn(f"eval/integrate/{SLUG}/added.txt", names)
@@ -392,7 +392,7 @@ class ExportUnitTest(unittest.TestCase):
                     "sha256": hashlib.sha256(IMPORT_CHECK.encode()).hexdigest()}
             old = dict(os.environ)
             try:
-                os.environ["PFY_TOOL_CACHE"] = str(td / "cache")
+                os.environ["DOLIOS_TOOL_CACHE"] = str(td / "cache")
                 self.assertEqual(_imc().run_check(root, "t", spec), (1, "check-outcome-not-pass"))
             finally:
                 os.environ.clear()

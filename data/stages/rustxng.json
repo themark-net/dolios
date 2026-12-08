@@ -14,11 +14,11 @@
     "robots.txt and non-public address refusal"
   ],
   "potential": "medium",
-  "next_gate": "Trial rustxng mcp --profile standard under $PFY_TMP, bound to 127.0.0.1, as a grounding tool for one catalog fit-check lane; measure hit rate, latency and token cost against no search. No full profile, no public bind, no vendored AGPL. No Feature GO.",
+  "next_gate": "Trial rustxng mcp --profile standard under $DOLIOS_TMP, bound to 127.0.0.1, as a grounding tool for one catalog fit-check lane; measure hit rate, latency and token cost against no search. No full profile, no public bind, no vendored AGPL. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "full profile or billed Exa",

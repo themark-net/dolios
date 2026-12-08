@@ -278,7 +278,7 @@
     {
       "name": "unrelated",
       "group": "clean",
-      "scope_a": "file:pfylib/stage_registry.py=modify",
+      "scope_a": "file:dolioslib/stage_registry.py=modify",
       "scope_b": "file:docs/DESIGN.md=modify",
       "ok": true,
       "blocking": false,
@@ -397,7 +397,7 @@
     "used_database_override": false
   },
   "git_baseline": {
-    "file": "pfylib/stage_registry.py",
+    "file": "dolioslib/stage_registry.py",
     "same_line": {
       "merge_ms": 3.52,
       "returncode": 1,
@@ -417,7 +417,7 @@
           "kind": "shared_contract",
           "rule": "FM-C003",
           "score": 0.97,
-          "explanation": "Both intents change `pfylib/stage_registry.py` (both declare the same semantic scope); their implementations may depend on the same contract.",
+          "explanation": "Both intents change `dolioslib/stage_registry.py` (both declare the same semantic scope); their implementations may depend on the same contract.",
           "blocking_policy_field": false
         }
       ]
@@ -446,7 +446,7 @@
         "newer": "7db8c4f73377",
         "older": "340344cca129",
         "files": [
-          "scripts/pfy_build_cloud.py"
+          "scripts/dolios_build_cloud.py"
         ]
       }
     ],

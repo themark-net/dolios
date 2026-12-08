@@ -30,7 +30,7 @@ class WalkNoFollowTests(unittest.TestCase):
     def test_each_site_lists_symlinks_and_skips_the_linked_file(self) -> None:
         if str(LOCAL) not in sys.path:
             sys.path.insert(0, str(LOCAL))
-        with tempfile.TemporaryDirectory(prefix="pfy-walk-nofollow-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-walk-nofollow-") as raw:
             base = Path(raw)
             root = base / "tree"
             root.mkdir()
@@ -71,7 +71,7 @@ class WalkNoFollowTests(unittest.TestCase):
             sys.path.insert(0, str(LOCAL))
         import xintake_walk
 
-        with tempfile.TemporaryDirectory(prefix="pfy-walk-unreadable-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-walk-unreadable-") as raw:
             root = Path(raw) / "tree"
             locked = root / "locked"
             locked.mkdir(parents=True)

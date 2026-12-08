@@ -136,7 +136,7 @@ class TasteSkillProbeTest(unittest.TestCase):
         return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
     def test_blind_lint_fails_and_a_flagged_page_recovers(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-taste-blind-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-taste-blind-") as raw:
             folder = Path(raw)
             blind = folder / "blind-node"
             _stub(blind, leak=False, blind=True)
@@ -166,7 +166,7 @@ class TasteSkillProbeTest(unittest.TestCase):
             self.assertEqual(fixed["tauri_bins"], [])
 
     def test_history_leak_fails_and_the_temp_history_path_recovers(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-taste-leak-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-taste-leak-") as raw:
             folder = Path(raw)
             leaking = folder / "leak-node"
             _stub(leaking, leak=True, blind=False)
@@ -178,7 +178,7 @@ class TasteSkillProbeTest(unittest.TestCase):
             self.assertGreater(leaked["separation_app"], 0)
             self.assertTrue((folder / "home" / ".taste-skill" / "history.json").is_file())
 
-        with tempfile.TemporaryDirectory(prefix="pfy-taste-held-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-taste-held-") as raw:
             folder = Path(raw)
             seeded = folder / "tmp"
             seeded.mkdir()

@@ -21,7 +21,7 @@
     "receipt:eval/integrate/ollama/receipt.json"
   ],
   "tier_ceiling": "I3",
-  "uses": "Local OpenAI-compatible server. Named pfy start ollama checks health and the default model.",
+  "uses": "Local OpenAI-compatible server. Named dolios start ollama checks health and the default model.",
   "features": [
     "openai shim",
     "tool calling"

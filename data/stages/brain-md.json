@@ -13,11 +13,11 @@
     "agent-agnostic file layout"
   ],
   "potential": "low",
-  "next_gate": "Trial under $PFY_TMP on a scratch repo: a local-model lane resumes a task from brain/ versus from the current handoff file, scoring how many recorded decisions it honours. Compare with the ADR skill before adding structure. No global npm, no brain setup against the real HOME, no brain init in this repo. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP on a scratch repo: a local-model lane resumes a task from brain/ versus from the current handoff file, scoring how many recorded decisions it honours. Compare with the ADR skill before adding structure. No global npm, no brain setup against the real HOME, no brain init in this repo. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "global npm install",

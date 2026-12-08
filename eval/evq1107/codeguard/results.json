@@ -85,7 +85,7 @@
     "src/artifact_targets.py"
   ],
   "plants": {
-    "control_source": "pfylib/__init__.py",
+    "control_source": "dolioslib/__init__.py",
     "control_sha256": "e4463127db9075040d0de87f2d0912708a00e24ae988f39222577978d237d8c0",
     "per_file": {
       "control.py": {
@@ -132,19 +132,19 @@
     },
     "examples": [
       {
-        "path": "tests/test_pfy_build_cloud.py",
+        "path": "tests/test_dolios_build_cloud.py",
         "line": 2212,
         "prefix": "AKIA",
         "area": "tests"
       },
       {
-        "path": "tests/test_pfy_build_cloud.py",
+        "path": "tests/test_dolios_build_cloud.py",
         "line": 2213,
         "prefix": "sk_live_",
         "area": "tests"
       },
       {
-        "path": "tests/test_pfy_build_cloud.py",
+        "path": "tests/test_dolios_build_cloud.py",
         "line": 2216,
         "prefix": "private-key-block",
         "area": "tests"
@@ -180,31 +180,31 @@
         "area": "tests"
       },
       {
-        "path": "tests/test_pfy_build_local.py",
+        "path": "tests/test_dolios_build_local.py",
         "line": 591,
         "prefix": "ghp_",
         "area": "tests"
       },
       {
-        "path": "tests/test_pfy_build_local.py",
+        "path": "tests/test_dolios_build_local.py",
         "line": 592,
         "prefix": "AKIA",
         "area": "tests"
       },
       {
-        "path": "tests/test_pfy_build_local.py",
+        "path": "tests/test_dolios_build_local.py",
         "line": 1844,
         "prefix": "AKIA",
         "area": "tests"
       },
       {
-        "path": "tests/test_pfy_build_local.py",
+        "path": "tests/test_dolios_build_local.py",
         "line": 1845,
         "prefix": "AKIA",
         "area": "tests"
       },
       {
-        "path": "tests/test_pfy_build_local.py",
+        "path": "tests/test_dolios_build_local.py",
         "line": 1846,
         "prefix": "private-key-block",
         "area": "tests"

@@ -1,5 +1,5 @@
 # Self-hosted lab: deploy-ready, eval-auto soft, model pool, product levers, integration umbrella.
-# Uses runner labels: self-hosted + pfy-mentat (machine: nimo).
+# Uses runner labels: self-hosted + dolios (machine: nimo).
 name: local-lab
 
 on:
@@ -27,18 +27,18 @@ on:
 # scripts/model_lock.sh is the host lock that serializes the model step
 # across workflows and Make targets.
 concurrency:
-  group: pfy-local-model
+  group: dolios-local-model
   cancel-in-progress: false
 
 jobs:
   lab:
     name: lab (${{ github.event.inputs.mode || 'auto' }})
-    # Live scheduled lab belongs on pfy-deanery (this repo). Same repo
-    # guard is on pfy-mentat so the frozen pointer is a no-op. Also gate
-    # on PFY_DEANERY_NIMO_RUNNER so the job skips (does not queue) until
-    # a self-hosted runner is registered for pfy-deanery.
-    if: vars.PFY_DEANERY_NIMO_RUNNER == 'true' && github.repository == 'themark-net/pfy-deanery'
-    runs-on: [self-hosted, Linux, X64, pfy-mentat]
+    # Live scheduled lab belongs on dolios (this repo). Same repo
+    # guard is on dolios so the frozen pointer is a no-op. Also gate
+    # on DOLIOS_NIMO_RUNNER so the job skips (does not queue) until
+    # a self-hosted runner is registered for dolios.
+    if: vars.DOLIOS_NIMO_RUNNER == 'true' && github.repository == 'themark-net/dolios'
+    runs-on: [self-hosted, Linux, X64, dolios]
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

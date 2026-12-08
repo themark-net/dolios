@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline probe of openlore 3.3.1 on this repo.
 
-The clone and the index stay under ~/.cache/pfy/tools/openlore/probe.
+The clone and the index stay under ~/.cache/dolios/tools/openlore/probe.
 This script never runs install, connect, setup, or embed.
 It writes results.json beside itself.
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent / "results.json"
-CACHE = (Path.home() / ".cache/pfy/tools/openlore")
+CACHE = (Path.home() / ".cache/dolios/tools/openlore")
 PREFIX = CACHE / "prefix"
 CLI = PREFIX / "node_modules" / "openlore" / "dist" / "cli" / "index.js"
 CLONE = CACHE / "probe" / "repo"
@@ -45,7 +45,7 @@ CALLER_MARKS = (
     "catalog_stage_eval.py",
     "test_catalog_stage_eval.py",
     "test_voice_stage0_ref.py",
-    "pfy_catalog_ask_queue_209.py",
+    "dolios_catalog_ask_queue_209.py",
 )
 
 DOC = {
@@ -595,21 +595,21 @@ def main() -> int:
 
     plant(
         "required_param",
-        "pfylib/stage_registry.py",
+        "dolioslib/stage_registry.py",
         "def load_stages(root: str | os.PathLike) -> dict:\n",
         "def load_stages(root: str | os.PathLike, lane: str) -> dict:\n",
         "breaking",
     )
     # blast-radius while the required edit is NOT still applied. Re-apply for that one call.
     replace_once(
-        "pfylib/stage_registry.py",
+        "dolioslib/stage_registry.py",
         "def load_stages(root: str | os.PathLike) -> dict:\n",
         "def load_stages(root: str | os.PathLike, lane: str) -> dict:\n",
     )
     blast = ol(["blast-radius", "--base", "HEAD", "--json"], 180)
     blast_json = parse_json(blast["stdout"])
     select = run(
-        ["/usr/bin/python3", str(ROOT / "scripts" / "test_select.py"), "--paths", "pfylib/stage_registry.py"],
+        ["/usr/bin/python3", str(ROOT / "scripts" / "test_select.py"), "--paths", "dolioslib/stage_registry.py"],
         ROOT,
         120,
     )
@@ -630,26 +630,26 @@ def main() -> int:
         "modules": None if not select_json else select_json.get("modules"),
         "reason": None if not select_json else select_json.get("reason"),
     }
-    git(["checkout", "--", "pfylib/stage_registry.py"])
+    git(["checkout", "--", "dolioslib/stage_registry.py"])
     save(doc)
 
     plant(
         "optional_param",
-        "pfylib/stage_registry.py",
+        "dolioslib/stage_registry.py",
         "def load_stages(root: str | os.PathLike) -> dict:\n",
         'def load_stages(root: str | os.PathLike, lane: str = "") -> dict:\n',
         "non-breaking",
     )
     plant(
         "docstring",
-        "pfylib/stage_registry.py",
+        "dolioslib/stage_registry.py",
         '"""Old monolith shape: registry fields, computed last_updated, tools by name."""',
         '"""Old monolith shape: registry fields, computed last_updated, tools by name. Probe note."""',
         "non-breaking",
     )
     plant(
         "export_removed",
-        "pfylib/stage_registry.py",
+        "dolioslib/stage_registry.py",
         "def load_stages(root: str | os.PathLike) -> dict:\n",
         "def _load_stages(root: str | os.PathLike) -> dict:\n",
         "breaking",
@@ -658,7 +658,7 @@ def main() -> int:
     # method_overall records whether the break was visible.
     plant(
         "method_required_param",
-        "pfylib/build_phase_clock.py",
+        "dolioslib/build_phase_clock.py",
         "    def phase(self, name: str):\n",
         "    def phase(self, name: str, lane: str):\n",
         None,

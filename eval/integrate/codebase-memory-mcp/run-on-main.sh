@@ -3,14 +3,14 @@
 # The receipt is written only after that check and the fixture smoke exit 0.
 #
 # A second start that finds
-# $PFY_TMP/integrate2/codebase-memory-mcp.dispatched
+# $DOLIOS_TMP/integrate2/codebase-memory-mcp.dispatched
 # exits 2 and writes no receipt, unless that marker's pid is an ancestor of
 # this process. The driver writes "pid <lane-pid>" and still holds the marker
 # when it runs the one-argument receipt call, so that admitted lane continues.
 # This script does not create or remove the marker.
 #
 # The main push is one flock fast-forward on
-# $PFY_TMP/integrate2/push.lock.
+# $DOLIOS_TMP/integrate2/push.lock.
 # This script does not take that lock. The smoke lock is the fixture
 # directory only (flock). No model call.
 #
@@ -22,9 +22,9 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
-MARKER=${PFY_CBM_LANE_MARKER:-$PFY_TMP/integrate2/codebase-memory-mcp.dispatched}
+MARKER=${DOLIOS_CBM_LANE_MARKER:-$DOLIOS_TMP/integrate2/codebase-memory-mcp.dispatched}
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/codebase-memory-mcp/run-on-main.sh RECEIPT_PATH" >&2
@@ -90,8 +90,8 @@ if [ ! -d "$fixture" ]; then
   exit 1
 fi
 
-if [ -n "${PFY_CODEBASE_MEMORY+x}" ]; then
-  bin=$PFY_CODEBASE_MEMORY
+if [ -n "${DOLIOS_CODEBASE_MEMORY+x}" ]; then
+  bin=$DOLIOS_CODEBASE_MEMORY
 else
   bin=
   if command -v codebase-memory-mcp >/dev/null 2>&1; then
@@ -99,7 +99,7 @@ else
   elif [ -x "${HOME}/.local/bin/codebase-memory-mcp" ]; then
     bin=${HOME}/.local/bin/codebase-memory-mcp
   else
-    bin=${PFY_TOOL_CACHE:-${HOME}/.cache/pfy}/bin/codebase-memory-mcp
+    bin=${DOLIOS_TOOL_CACHE:-${HOME}/.cache/dolios}/bin/codebase-memory-mcp
   fi
 fi
 if [ -z "$bin" ] || [ ! -x "$bin" ]; then
@@ -131,7 +131,7 @@ export CBM_CACHE_DIR=$cache/db
 export CBM_MEM_BUDGET_MB=${CBM_MEM_BUDGET_MB:-8192}
 export CBM_WORKERS=${CBM_WORKERS:-2}
 export CBM_LOG_LEVEL=${CBM_LOG_LEVEL:-error}
-project=pfy-mentat-cm-smoke
+project=dolios-cm-smoke
 
 set +e
 version=$(timeout 30 "$bin" --version 2>/dev/null)

@@ -4,16 +4,16 @@
 Usage: python3 examples/x-intake-local/smoke_149.py
 
 Exit 0 = PASS, 1 = the tool ran but a check failed, 2 = can't run here (prereq missing; reason recorded).
-Receipt: $PFY_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/mempalace/latest.json. Never installs anything,
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/mempalace/latest.json. Never installs anything,
 never downloads a model, never calls an LLM.
 
-Binary: $MEMPALACE_BIN, else $PFY_TMP/mempalace/.venv/bin/mempalace, else `mempalace` on PATH.
+Binary: $MEMPALACE_BIN, else $DOLIOS_TMP/mempalace/.venv/bin/mempalace, else `mempalace` on PATH.
 `--version` must report exactly MEMPALACE_VERSION (default 3.12.0) or the smoke exits 2.
 Model cache: the default embedder (ChromaDB's all-MiniLM-L6-v2 ONNX) must already sit in
 $MEMPALACE_HOME/.cache/chroma/onnx_models/all-MiniLM-L6-v2 (MEMPALACE_HOME default
-$PFY_TMP/mempalace/home); without it the smoke exits 2 rather than fetch ~80 MB.
+$DOLIOS_TMP/mempalace/home); without it the smoke exits 2 rather than fetch ~80 MB.
 The smoke copies that HOME into a temp dir, writes a two-note fixture project, then runs `init --yes`, `mine` and two
-`search` queries against a temp palace with a clean env and a timeout ($PFY_XINTAKE_TIMEOUT, default 180 s). Every
+`search` queries against a temp palace with a clean env and a timeout ($DOLIOS_XINTAKE_TIMEOUT, default 180 s). Every
 step runs under bwrap with no network and a read-only root. If bwrap is missing or unusable (it cannot bind the
 temp dir, die with its parent, or mount `/proc` or a tmpfs `/dev/shm`), or a required `/proc` or `/dev/shm`
 mount cannot be made, the smoke exits 2 and never runs MemPalace unsandboxed (same rule as Entry 148). Checks:
@@ -33,11 +33,11 @@ import time
 from pathlib import Path
 
 
-def _pfy_tmp() -> Path:
-    raw = os.environ.get("PFY_TMP")
+def _dolios_tmp() -> Path:
+    raw = os.environ.get("DOLIOS_TMP")
     if raw:
         return Path(raw)
-    root = os.environ.get("PFY_ROOT")
+    root = os.environ.get("DOLIOS_ROOT")
     if root:
         return Path(root) / "tmp"
     return Path(__file__).resolve().parents[2] / "tmp"
@@ -58,15 +58,15 @@ QUERIES = {"why did we switch auth provider": "auth.md", "which test runner does
 
 
 def receipt_dir() -> Path:
-    env = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    env = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     return Path(env) if env else ROOT / "pipelines/smoke/mempalace"
 
 
 def finish(code: int, rec: dict) -> int:
     # Unset or empty keeps pipelines/smoke/mempalace. A relative path is refused: resolving it from cwd can clobber a real receipt.
-    raw = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    raw = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     if raw and not Path(raw).is_absolute():
-        print(f"PFY_SMOKE_RECEIPT_DIR must be absolute; directory refused: {raw}")
+        print(f"DOLIOS_SMOKE_RECEIPT_DIR must be absolute; directory refused: {raw}")
         return 1
     rec["status"] = {0: "PASS", 1: "FAIL", 2: "SKIP"}[code]
     rec["exit"] = code
@@ -82,7 +82,7 @@ def find_bin() -> str | None:
     env = os.environ.get("MEMPALACE_BIN")
     if env:
         return env if os.access(env, os.X_OK) else None
-    local = _pfy_tmp() / "mempalace/.venv/bin/mempalace"
+    local = _dolios_tmp() / "mempalace/.venv/bin/mempalace"
     if os.access(local, os.X_OK):
         return str(local)
     return shutil.which("mempalace")
@@ -97,7 +97,7 @@ def bwrap_ok(timeout: float = 2.0) -> bool:
     # A hung bwrap must not hang the smoke: the probe has a short timeout.
     probe_dir = None
     try:
-        probe_dir = tempfile.mkdtemp(prefix="pfy-smoke-149-probe-")
+        probe_dir = tempfile.mkdtemp(prefix="dolios-smoke-149-probe-")
         p = subprocess.run(
             ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--tmpfs", SHM_PATH,
              "--proc", PROC_PATH, "--bind", probe_dir, probe_dir, "--unshare-net",
@@ -225,18 +225,18 @@ def top_source(out: str) -> str | None:
 def main() -> int:
     rec: dict = {"entry": "149-mempalace", "pin": PIN, "failed": [], "checks": {}}
     try:
-        timeout = float(os.environ.get("PFY_XINTAKE_TIMEOUT", "180"))
+        timeout = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "180"))
         if timeout <= 0:
             raise ValueError
     except ValueError:
-        rec["reason"] = "bad PFY_XINTAKE_TIMEOUT"
+        rec["reason"] = "bad DOLIOS_XINTAKE_TIMEOUT"
         return finish(2, rec)
     binary = find_bin()
     if not binary:
-        rec["reason"] = "mempalace not staged (set MEMPALACE_BIN or stage $PFY_TMP/mempalace/.venv)"
+        rec["reason"] = "mempalace not staged (set MEMPALACE_BIN or stage $DOLIOS_TMP/mempalace/.venv)"
         return finish(2, rec)
     rec["binary"] = binary
-    src_home = Path(os.environ.get("MEMPALACE_HOME") or _pfy_tmp() / "mempalace/home")
+    src_home = Path(os.environ.get("MEMPALACE_HOME") or _dolios_tmp() / "mempalace/home")
     if not (src_home / MODEL_REL).is_dir():
         rec["reason"] = f"embedding model not cached at {src_home / MODEL_REL} (warm it once inside DEVELOP)"
         return finish(2, rec)
@@ -250,7 +250,7 @@ def main() -> int:
     rec["sandbox"] = "bwrap --unshare-net"
     real_home = Path.home()
     before = home_sig(real_home)
-    with tempfile.TemporaryDirectory(prefix="pfy-smoke-149-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-smoke-149-") as td:
         tmp = Path(td)
         (tmp / "t").mkdir()
         shutil.copytree(src_home, tmp / "home", symlinks=True)

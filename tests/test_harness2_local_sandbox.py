@@ -31,7 +31,7 @@ H2_SKIP = (
     "a fresh CI checkout has none"
 )
 # sun_path is 108 bytes with the NUL. A deep checkout (the nimo runner's
-# _work/pfy-mentat/pfy-mentat) pushes some test socket paths past it.
+# _work/dolios/dolios) pushes some test socket paths past it.
 SUN_PATH_MAX = 107
 
 
@@ -65,7 +65,7 @@ NO_BWRAP = frozenset({
     "test_py312_glob_fallback_takes_another_patch",
     "test_sbun_heldout_passes_heldout_and_not_runs",
 })
-# Tests that build a PfyAdapter, which imports the staged upstream package.
+# Tests that build a DoliosAdapter, which imports the staged upstream package.
 NEEDS_H2 = frozenset({
     "test_executor_launcher_xdg_is_inside_the_workspace",
     "test_executor_prompt_names_systemprompt",
@@ -1714,11 +1714,11 @@ print("ok")
         # so a later sbun test does not inherit HARNESS2_RUNS_DIR from the stage .env.
         saved_env = dict(os.environ)
         self.addCleanup(lambda: (os.environ.clear(), os.environ.update(saved_env)))
-        path = REPO / "examples" / "harness2-local" / "pfy_adapter.py"
+        path = REPO / "examples" / "harness2-local" / "dolios_adapter.py"
         spec = importlib.util.spec_from_file_location("h2adapt_xdg", path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        adapter = mod.PfyAdapter(
+        adapter = mod.DoliosAdapter(
             batches={}, train_ids=[], runs=self.box.runs, model="llamacpp/qwen3.6-35b",
         )
         previous_timeout = os.environ.get("HARNESS2_EXEC_TIMEOUT")
@@ -1758,11 +1758,11 @@ print("ok")
         saved_env = dict(os.environ)
         self.addCleanup(lambda: (os.environ.clear(), os.environ.update(saved_env)))
         import importlib.util
-        path = REPO / "examples" / "harness2-local" / "pfy_adapter.py"
+        path = REPO / "examples" / "harness2-local" / "dolios_adapter.py"
         spec = importlib.util.spec_from_file_location("h2adapt_prompt", path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        adapter = mod.PfyAdapter(
+        adapter = mod.DoliosAdapter(
             batches={}, train_ids=[], runs=self.box.runs, model="llamacpp/qwen3.6-35b",
         )
         os.environ["HARNESS2_EXEC_TIMEOUT"] = "30"

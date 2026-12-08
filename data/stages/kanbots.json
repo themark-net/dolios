@@ -29,7 +29,7 @@
     "probe:eval/evals/kanbots/results.json"
   ],
   "tier_ceiling": "I1",
-  "uses": "Kanban GUI that fans coding CLIs into git worktrees. The 2026-11-07 probe did not move the pfy build timeout.",
+  "uses": "Kanban GUI that fans coding CLIs into git worktrees. The 2026-11-07 probe did not move Dolios build timeout.",
   "features": [
     "kanban",
     "worktrees"

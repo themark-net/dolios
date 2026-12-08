@@ -4,11 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.paths import pfy_tmp
+from dolioslib.paths import dolios_tmp
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "eval" / "integrate" / "headson" / "run-on-main.sh"
-REAL_MARKER = (pfy_tmp() / "integrate2/headson.dispatched")
+REAL_MARKER = (dolios_tmp() / "integrate2/headson.dispatched")
 
 
 def _run(marker: Path | None, receipt: Path):
@@ -32,7 +32,7 @@ class TestHeadsonSingleFlight(unittest.TestCase):
     def test_second_start_exits_2_without_new_lock(self):
         script = Path("eval/integrate/headson/run-on-main.sh").read_text()
         self.assertIn(
-            "$PFY_TMP/integrate2/headson.dispatched",
+            "$DOLIOS_TMP/integrate2/headson.dispatched",
             script,
         )
         self.assertIn("exit 2", script)

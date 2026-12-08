@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts usage to throwaway environments. It adds no unique gap for the local-first catalog mission as it is designed for temporary handoff docs rather than persistent integration, and a safe default (manual diagramming or existing static tools) exists without installation.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and restricts usage to throwaway environments. It adds no unique gap for the local-first catalog mission as it is designed for temporary handoff docs rather than persistent integration, and a safe default (manual diagramming or existing static tools) exists without installation.",
   "slug": "drawio-skill",
   "verdict": "skip_install"
 }

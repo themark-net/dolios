@@ -11,7 +11,7 @@ is selected when it imports a changed module (transitively) or when its
 source contains the changed path or a specific basename. codebase-memory-mcp
 is not consulted: a host-only index would make ubuntu and nimo select
 different modules for the same tree. Path strings are the git-grep fallback
-from scripts/pfy_build_cloud.py change_impact_map.
+from scripts/dolios_build_cloud.py change_impact_map.
 
 mode none: nothing changed.
 mode structural: only docs and catalog intake data that tests do not reference.
@@ -30,7 +30,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-SCAN_DIRS = ("tests", "scripts", "pfylib", "harness", "examples", "eval", "bootstrap", "gui")
+SCAN_DIRS = ("tests", "scripts", "dolioslib", "harness", "examples", "eval", "bootstrap", "gui")
 DATA_SUFFIXES = {".json", ".md", ".yml", ".yaml", ".txt", ".csv"}
 GENERIC_BASENAMES = {
     "__init__.py",
@@ -419,7 +419,7 @@ def known_text_suffix(rel: str) -> bool:
     if suffix in {".py", ".json", ".md", ".yml", ".yaml", ".txt", ".sh", ".toml", ".ini", ".cfg", ".csv"}:
         return True
     name = rel.rsplit("/", 1)[-1]
-    return name in {"Makefile", "pfy", "Dockerfile"} or name.startswith("Dockerfile")
+    return name in {"Makefile", "dolios", "Dockerfile"} or name.startswith("Dockerfile")
 
 
 def select(root: Path, changes: list[dict[str, str]], config: dict, graph: Graph | None = None) -> dict:
@@ -636,12 +636,12 @@ def run_structural_checks(root: Path, changed: list[str]) -> int:
             rc = 1
         else:
             print(f"PASS {script}")
-    proc = subprocess.run(["./pfy", "help"], cwd=root, capture_output=True, text=True)
+    proc = subprocess.run(["./dolios", "help"], cwd=root, capture_output=True, text=True)
     if proc.returncode != 0:
-        print("FAIL ./pfy help")
+        print("FAIL ./dolios help")
         rc = 1
     else:
-        print("PASS ./pfy help")
+        print("PASS ./dolios help")
     return rc
 
 

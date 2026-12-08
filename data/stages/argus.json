@@ -14,11 +14,11 @@
     "SARIF output"
   ],
   "potential": "medium",
-  "next_gate": "Trial argus-probe quickstart and mcp-trap under $PFY_TMP in a container with the local judge, then scan-skill on two catalog skills, and compare findings with the current catalog checks. No cloud judge, no API keys, no probes against any live or external agent, no payment testbed. No Feature GO.",
+  "next_gate": "Trial argus-probe quickstart and mcp-trap under $DOLIOS_TMP in a container with the local judge, then scan-skill on two catalog skills, and compare findings with the current catalog checks. No cloud judge, no API keys, no probes against any live or external agent, no payment testbed. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "cloud judge",

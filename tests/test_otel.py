@@ -26,7 +26,7 @@ _SITE = Path("tools") / "otel" / ("site-py%d%d" % sys.version_info[:2])
 
 def _sdk_cache() -> Path:
     """./tmp/toolcache first, then the operator tool cache (read only here)."""
-    for base in (ROOT / "tmp" / "toolcache", Path(os.environ.get("PFY_TOOL_CACHE") or Path.home() / ".cache" / "pfy")):
+    for base in (ROOT / "tmp" / "toolcache", Path(os.environ.get("DOLIOS_TOOL_CACHE") or Path.home() / ".cache" / "dolios")):
         if (base / _SITE / "opentelemetry").is_dir():
             return base
     return ROOT / "tmp" / "toolcache"
@@ -37,8 +37,8 @@ SDK_SITE = SDK_CACHE / _SITE
 
 sys.path.insert(0, str(ROOT))
 
-import pfylib.otel as otel  # noqa: E402
-from pfylib.redact import redact  # noqa: E402
+import dolioslib.otel as otel  # noqa: E402
+from dolioslib.redact import redact  # noqa: E402
 
 
 def _sentinel() -> str:
@@ -47,15 +47,15 @@ def _sentinel() -> str:
 
 def _quiet_env(**extra: str) -> dict[str, str]:
     env = os.environ.copy()
-    env["PFY_OTEL"] = "0"
-    env.pop("PFY_OTEL_ENDPOINT", None)
+    env["DOLIOS_OTEL"] = "0"
+    env.pop("DOLIOS_OTEL_ENDPOINT", None)
     env.update(extra)
     return env
 
 
 class RedactionTests(unittest.TestCase):
     def setUp(self) -> None:
-        os.environ["PFY_OTEL"] = "0"
+        os.environ["DOLIOS_OTEL"] = "0"
         otel._reset()
         self.mark = _sentinel()
 
@@ -100,40 +100,40 @@ class RedactionTests(unittest.TestCase):
         self.assertNotIn("Authorization", handle.attributes)
         self.assertEqual(handle.attributes["llm.token_count.prompt"], 3)
         self.assertIn("[REDACTED]", dumped)
-        self.assertIn("deanery.route", handle.attributes)
-        self.assertEqual(handle.attributes["deanery.iteration"], 0)
-        self.assertEqual(handle.attributes["deanery.round_id"], "")
+        self.assertIn("dolios.route", handle.attributes)
+        self.assertEqual(handle.attributes["dolios.iteration"], 0)
+        self.assertEqual(handle.attributes["dolios.round_id"], "")
 
     def test_round_id_survives_when_iteration_is_the_wrap_attempt(self) -> None:
-        """The eval round stays on deanery.round_id when the span records the attempt.
+        """The eval round stays on dolios.round_id when the span records the attempt.
 
-        Fail: deanery.iteration is overwritten with the attempt and the round
+        Fail: dolios.iteration is overwritten with the attempt and the round
         env is dropped, so rounds can only be told apart by time.
         Recover: iteration stays the attempt, and round_id keeps the env.
-        DEANERY_ROUND wins over DEANERY_ITERATION when both are set.
+        DOLIOS_ROUND wins over DOLIOS_ITERATION when both are set.
         """
-        os.environ["DEANERY_ITERATION"] = "4"
-        os.environ.pop("DEANERY_ROUND", None)
-        os.environ.pop("DEANERY_TASK_ID", None)
+        os.environ["DOLIOS_ITERATION"] = "4"
+        os.environ.pop("DOLIOS_ROUND", None)
+        os.environ.pop("DOLIOS_TASK_ID", None)
         try:
-            with otel.span("grok", **{"deanery.iteration": 1}) as handle:
+            with otel.span("grok", **{"dolios.iteration": 1}) as handle:
                 pass
-            self.assertEqual(handle.attributes["deanery.iteration"], 1)
-            self.assertEqual(handle.attributes["deanery.round_id"], "4")
-            os.environ["DEANERY_ROUND"] = "R2"
-            with otel.span("grok", **{"deanery.iteration": 2}) as handle:
+            self.assertEqual(handle.attributes["dolios.iteration"], 1)
+            self.assertEqual(handle.attributes["dolios.round_id"], "4")
+            os.environ["DOLIOS_ROUND"] = "R2"
+            with otel.span("grok", **{"dolios.iteration": 2}) as handle:
                 pass
-            self.assertEqual(handle.attributes["deanery.iteration"], 2)
-            self.assertEqual(handle.attributes["deanery.round_id"], "R2")
-            os.environ["DEANERY_TASK_ID"] = "task-9"
-            os.environ.pop("DEANERY_ROUND", None)
-            with otel.span("grok", **{"deanery.iteration": 1}) as handle:
+            self.assertEqual(handle.attributes["dolios.iteration"], 2)
+            self.assertEqual(handle.attributes["dolios.round_id"], "R2")
+            os.environ["DOLIOS_TASK_ID"] = "task-9"
+            os.environ.pop("DOLIOS_ROUND", None)
+            with otel.span("grok", **{"dolios.iteration": 1}) as handle:
                 pass
-            self.assertEqual(handle.attributes["deanery.round_id"], "task-9")
+            self.assertEqual(handle.attributes["dolios.round_id"], "task-9")
         finally:
-            os.environ.pop("DEANERY_ITERATION", None)
-            os.environ.pop("DEANERY_ROUND", None)
-            os.environ.pop("DEANERY_TASK_ID", None)
+            os.environ.pop("DOLIOS_ITERATION", None)
+            os.environ.pop("DOLIOS_ROUND", None)
+            os.environ.pop("DOLIOS_TASK_ID", None)
 
     def test_ordinary_words_and_file_paths_stay(self) -> None:
         mark = self.mark
@@ -153,8 +153,8 @@ class RedactionTests(unittest.TestCase):
             handle.event("edit", patch=mark)
         dumped = json.dumps({"attributes": handle.attributes, "events": handle.events})
         self.assertNotIn(mark, dumped)
-        self.assertEqual(handle.attributes["deanery.file.path"], "/tmp/a.py")
-        self.assertEqual(handle.attributes["deanery.file.op"], "write")
+        self.assertEqual(handle.attributes["dolios.file.path"], "/tmp/a.py")
+        self.assertEqual(handle.attributes["dolios.file.op"], "write")
         self.assertNotIn("content", handle.attributes)
         self.assertNotIn("contents", handle.attributes)
         self.assertEqual(handle.events[0]["attributes"], {})
@@ -162,27 +162,27 @@ class RedactionTests(unittest.TestCase):
 
 class NoopTests(unittest.TestCase):
     def tearDown(self) -> None:
-        os.environ["PFY_OTEL"] = "0"
-        os.environ.pop("PFY_OTEL_ENDPOINT", None)
-        os.environ.pop("PFY_TOOL_CACHE", None)
+        os.environ["DOLIOS_OTEL"] = "0"
+        os.environ.pop("DOLIOS_OTEL_ENDPOINT", None)
+        os.environ.pop("DOLIOS_TOOL_CACHE", None)
         otel._reset()
 
     def test_closed_port_span_is_silent_and_records_locally(self) -> None:
-        os.environ.pop("PFY_OTEL", None)
-        os.environ["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
-        os.environ["PFY_TOOL_CACHE"] = str(ROOT / "tmp" / "toolcache")
+        os.environ.pop("DOLIOS_OTEL", None)
+        os.environ["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
+        os.environ["DOLIOS_TOOL_CACHE"] = str(ROOT / "tmp" / "toolcache")
         otel._reset()
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             with otel.span("quiet", kind="CHAIN") as handle:
-                handle.set("deanery.lane_id", "eval-x")
+                handle.set("dolios.lane_id", "eval-x")
         self.assertEqual(err.getvalue(), "")
-        self.assertEqual(handle.attributes["deanery.lane_id"], "eval-x")
+        self.assertEqual(handle.attributes["dolios.lane_id"], "eval-x")
         self.assertEqual(otel._mode, "off")
 
     def test_non_loopback_warns_once_and_does_not_raise(self) -> None:
-        os.environ.pop("PFY_OTEL", None)
-        os.environ["PFY_OTEL_ENDPOINT"] = "http://example.com/v1/traces"
+        os.environ.pop("DOLIOS_OTEL", None)
+        os.environ["DOLIOS_OTEL_ENDPOINT"] = "http://example.com/v1/traces"
         otel._reset()
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
@@ -196,9 +196,9 @@ class NoopTests(unittest.TestCase):
         self.assertEqual(otel._mode, "off")
 
     def test_missing_sdk_is_a_silent_noop(self) -> None:
-        os.environ.pop("PFY_OTEL", None)
-        os.environ["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:9/v1/traces"
-        os.environ["PFY_TOOL_CACHE"] = str(ROOT / "tmp" / "otel-empty-cache")
+        os.environ.pop("DOLIOS_OTEL", None)
+        os.environ["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:9/v1/traces"
+        os.environ["DOLIOS_TOOL_CACHE"] = str(ROOT / "tmp" / "otel-empty-cache")
         otel._reset()
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
@@ -209,7 +209,7 @@ class NoopTests(unittest.TestCase):
         self.assertEqual(otel._mode, "off")
 
     def test_user_exception_still_propagates(self) -> None:
-        os.environ["PFY_OTEL"] = "0"
+        os.environ["DOLIOS_OTEL"] = "0"
         otel._reset()
         with self.assertRaises(RuntimeError):
             with otel.span("boom") as handle:
@@ -218,9 +218,9 @@ class NoopTests(unittest.TestCase):
 
     def test_wrapper_preserves_exit_and_output_on_a_closed_port(self) -> None:
         env = os.environ.copy()
-        env.pop("PFY_OTEL", None)
-        env["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
-        env["PFY_TOOL_CACHE"] = str(ROOT / "tmp" / "toolcache")
+        env.pop("DOLIOS_OTEL", None)
+        env["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
+        env["DOLIOS_TOOL_CACHE"] = str(ROOT / "tmp" / "toolcache")
         cases = [
             (0, ["true"], b"", b""),
             (1, ["false"], b"", b""),
@@ -245,8 +245,8 @@ class NoopTests(unittest.TestCase):
 
     def test_wrapper_forwards_sigterm(self) -> None:
         env = os.environ.copy()
-        env.pop("PFY_OTEL", None)
-        env["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
+        env.pop("DOLIOS_OTEL", None)
+        env["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -288,12 +288,12 @@ class NoopTests(unittest.TestCase):
 
     def test_sourced_non_loopback_does_not_abort_under_set_e(self) -> None:
         env = os.environ.copy()
-        env.pop("PFY_OTEL", None)
-        env["PFY_OTEL_ENDPOINT"] = "http://example.com/v1/traces"
+        env.pop("DOLIOS_OTEL", None)
+        env["DOLIOS_OTEL_ENDPOINT"] = "http://example.com/v1/traces"
         script = (
             "set -euo pipefail\n"
             ". scripts/otel_span.sh\n"
-            "otel_span_begin demo deanery.route=cloud\n"
+            "otel_span_begin demo dolios.route=cloud\n"
             "printf ok\n"
             "otel_span_end 0\n"
         )
@@ -310,8 +310,8 @@ class NoopTests(unittest.TestCase):
 
     def test_wrapper_non_loopback_warns_and_still_runs(self) -> None:
         env = os.environ.copy()
-        env.pop("PFY_OTEL", None)
-        env["PFY_OTEL_ENDPOINT"] = "http://example.com/v1/traces"
+        env.pop("DOLIOS_OTEL", None)
+        env["DOLIOS_OTEL_ENDPOINT"] = "http://example.com/v1/traces"
         proc = subprocess.run(
             [str(WRAPPER), "remote", "--", "printf", "hi"],
             cwd=ROOT,
@@ -326,7 +326,7 @@ class NoopTests(unittest.TestCase):
     def test_traceparent_and_emit_noop_safely(self) -> None:
         env = _quiet_env()
         minted = subprocess.run(
-            [sys.executable, "-m", "pfylib.otel", "traceparent"],
+            [sys.executable, "-m", "dolioslib.otel", "traceparent"],
             cwd=ROOT,
             env=env,
             capture_output=True,
@@ -335,12 +335,12 @@ class NoopTests(unittest.TestCase):
         )
         self.assertEqual(minted.returncode, 0)
         self.assertEqual(minted.stdout, "")
-        env.pop("PFY_OTEL")
-        env["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
+        env.pop("DOLIOS_OTEL")
+        env["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:1/v1/traces"
         parent = "00-" + ("ab" * 16) + "-" + ("cd" * 8) + "-01"
         env["TRACEPARENT"] = parent
         again = subprocess.run(
-            [sys.executable, "-m", "pfylib.otel", "traceparent"],
+            [sys.executable, "-m", "dolioslib.otel", "traceparent"],
             cwd=ROOT,
             env=env,
             capture_output=True,
@@ -355,7 +355,7 @@ class NoopTests(unittest.TestCase):
             [
                 sys.executable,
                 "-m",
-                "pfylib.otel",
+                "dolioslib.otel",
                 "emit",
                 "--name",
                 "n",
@@ -460,17 +460,17 @@ class ProtobufTreeTests(unittest.TestCase):
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.port = self.server.server_address[1]
-        os.environ.pop("PFY_OTEL", None)
-        os.environ["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:%d/v1/traces" % self.port
-        os.environ["PFY_TOOL_CACHE"] = str(SDK_CACHE)
+        os.environ.pop("DOLIOS_OTEL", None)
+        os.environ["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:%d/v1/traces" % self.port
+        os.environ["DOLIOS_TOOL_CACHE"] = str(SDK_CACHE)
         otel._reset()
 
     def tearDown(self) -> None:
         otel._reset()
         self.server.shutdown()
         self.server.server_close()
-        os.environ.pop("PFY_OTEL_ENDPOINT", None)
-        os.environ.pop("PFY_TOOL_CACHE", None)
+        os.environ.pop("DOLIOS_OTEL_ENDPOINT", None)
+        os.environ.pop("DOLIOS_TOOL_CACHE", None)
 
     def _wait_spans(self) -> list[dict]:
         deadline = time.monotonic() + 5
@@ -493,10 +493,10 @@ class ProtobufTreeTests(unittest.TestCase):
         lock.parent.mkdir(parents=True, exist_ok=True)
         script = (
             'exec 8>>"$1"; flock -n 8 || exit 9; '
-            '. "$2"; otel_span_begin held deanery.lane_id=lock-probe; otel_span_end 0'
+            '. "$2"; otel_span_begin held dolios.lane_id=lock-probe; otel_span_end 0'
         )
         env = os.environ.copy()
-        env.pop("PFY_OTEL", None)
+        env.pop("DOLIOS_OTEL", None)
         proc = subprocess.run(["bash", "-c", script, "x", str(lock), str(WRAPPER)], env=env, timeout=10)
         self.assertEqual(proc.returncode, 0)
         try:
@@ -520,8 +520,8 @@ class ProtobufTreeTests(unittest.TestCase):
         mark = _sentinel()
         child = (
             "import os\n"
-            "from pfylib.otel import file_op, flush, llm_call, span, tool_call\n"
-            "with span('lane', kind='CHAIN', **{'deanery.lane_id': 'eval-demo', 'deanery.route': 'local'}):\n"
+            "from dolioslib.otel import file_op, flush, llm_call, span, tool_call\n"
+            "with span('lane', kind='CHAIN', **{'dolios.lane_id': 'eval-demo', 'dolios.route': 'local'}):\n"
             "    with llm_call('demo-model', 'ollama', 'local', name='fit-llm'):\n"
             "        pass\n"
             "    with tool_call('grep'):\n"
@@ -534,14 +534,14 @@ class ProtobufTreeTests(unittest.TestCase):
         ) % mark
         # The secret is planted on the lane span from inside the child.
         child = child.replace(
-            "with span('lane', kind='CHAIN', **{'deanery.lane_id': 'eval-demo', 'deanery.route': 'local'}):\n",
-            "with span('lane', kind='CHAIN', **{'deanery.lane_id': 'eval-demo', 'deanery.route': 'local', 'note': %r}):\n"
+            "with span('lane', kind='CHAIN', **{'dolios.lane_id': 'eval-demo', 'dolios.route': 'local'}):\n",
+            "with span('lane', kind='CHAIN', **{'dolios.lane_id': 'eval-demo', 'dolios.route': 'local', 'note': %r}):\n"
             % ("sk-" + "AbCdEfGh" + mark),
         )
         env = os.environ.copy()
-        env.pop("PFY_OTEL", None)
-        env["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:%d/v1/traces" % self.port
-        env["PFY_TOOL_CACHE"] = str(SDK_CACHE)
+        env.pop("DOLIOS_OTEL", None)
+        env["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:%d/v1/traces" % self.port
+        env["DOLIOS_TOOL_CACHE"] = str(SDK_CACHE)
         proc = subprocess.run(
             [str(WRAPPER), "wrap", "--", sys.executable, "-c", child],
             cwd=ROOT,
@@ -569,18 +569,18 @@ class ProtobufTreeTests(unittest.TestCase):
         self.assertEqual(llm["parent"], lane["span_id"])
         self.assertEqual(tool["parent"], lane["span_id"])
         self.assertEqual(file_span["parent"], lane["span_id"])
-        self.assertEqual(llm["attrs"].get("deanery.route"), "local")
+        self.assertEqual(llm["attrs"].get("dolios.route"), "local")
         self.assertEqual(llm["attrs"].get("llm.model_name"), "demo-model")
         self.assertEqual(llm["attrs"].get("openinference.span.kind"), "LLM")
         self.assertEqual(tool["attrs"].get("tool.name"), "grep")
         self.assertEqual(tool["attrs"].get("openinference.span.kind"), "TOOL")
-        self.assertEqual(file_span["attrs"].get("deanery.file.path"), "src/a.py")
-        self.assertEqual(file_span["attrs"].get("deanery.file.op"), "read")
+        self.assertEqual(file_span["attrs"].get("dolios.file.path"), "src/a.py")
+        self.assertEqual(file_span["attrs"].get("dolios.file.op"), "read")
         self.assertNotIn("contents", file_span["attrs"])
         raw = b"".join(self.server.posts)
         self.assertNotIn(mark.encode(), raw)
-        self.assertEqual(lane["resource"].get("service.name"), "deanery")
-        self.assertEqual(lane["resource"].get("openinference.project.name"), "deanery")
+        self.assertEqual(lane["resource"].get("service.name"), "dolios")
+        self.assertEqual(lane["resource"].get("openinference.project.name"), "dolios")
 
     def test_open_socket_without_sdk_stays_silent(self) -> None:
         # The class skip requires the SDK. This case points the cache at an empty dir
@@ -590,9 +590,9 @@ class ProtobufTreeTests(unittest.TestCase):
         sock.listen(1)
         port = sock.getsockname()[1]
         env = os.environ.copy()
-        env.pop("PFY_OTEL", None)
-        env["PFY_OTEL_ENDPOINT"] = "http://127.0.0.1:%d/v1/traces" % port
-        env["PFY_TOOL_CACHE"] = str(ROOT / "tmp" / "otel-empty-cache")
+        env.pop("DOLIOS_OTEL", None)
+        env["DOLIOS_OTEL_ENDPOINT"] = "http://127.0.0.1:%d/v1/traces" % port
+        env["DOLIOS_TOOL_CACHE"] = str(ROOT / "tmp" / "otel-empty-cache")
         try:
             proc = subprocess.run(
                 [str(WRAPPER), "nosdk", "--", "printf", "ok"],

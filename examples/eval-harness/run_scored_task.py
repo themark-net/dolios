@@ -100,7 +100,7 @@ def load_tests(path: Path):
 
 
 def _host_is_local_stdlib(url: str) -> bool:
-    """Same rule as pfylib.model_choice.host_is_local. Used when that import fails."""
+    """Same rule as dolioslib.model_choice.host_is_local. Used when that import fails."""
     raw = (url or "").strip()
     if not raw:
         return False
@@ -123,7 +123,7 @@ def _host_is_local_stdlib(url: str) -> bool:
 
 def _host_is_local(url: str) -> bool:
     try:
-        from pfylib.model_choice import host_is_local
+        from dolioslib.model_choice import host_is_local
     except ImportError:
         return _host_is_local_stdlib(url)
     return host_is_local(url)
@@ -145,7 +145,7 @@ def _public_quote(model_name: str, prompt: str, max_tokens: int) -> dict:
     or a local $0 row. A priced cell returns priced, token counts, and stale.
     """
     try:
-        from pfylib.model_choice import (
+        from dolioslib.model_choice import (
             PriceCoverageError,
             UnknownModelPrice,
             count_tokens,
@@ -248,7 +248,7 @@ def _paid_host_block(
             except EOFError:
                 answer = ""
         try:
-            from pfylib.model_choice import ModelCallError, _confirm
+            from dolioslib.model_choice import ModelCallError, _confirm
 
             block = _confirm(
                 yes=bool(yes),
@@ -264,7 +264,7 @@ def _paid_host_block(
             return "%s. No model was called. %s" % (exc, local_alt)
         if block:
             return "%s. No model was called. %s %s" % (block, line, local_alt)
-    from pfylib.model_choice import _paid_blocked
+    from dolioslib.model_choice import _paid_blocked
 
     if _paid_blocked():
         return "paid cloud call blocked. No model was called. %s" % local_alt
@@ -291,7 +291,7 @@ def resolve_model(local_tags: list[str] | None = None, *, probe: bool = False) -
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     try:
-        from pfylib.model_choice import detect_local_models, runner_choice
+        from dolioslib.model_choice import detect_local_models, runner_choice
         tags = local_tags
         if tags is None and probe:
             tags = detect_local_models()
@@ -334,7 +334,7 @@ def _chat_completion(
     max_tokens: int = 512,
 ) -> str:
     """OpenAI-compatible chat; litellm optional (self-hosted runners often lack it)."""
-    if os.environ.get("PFY_LLAMA_NGRAM") == "1":
+    if os.environ.get("DOLIOS_LLAMA_NGRAM") == "1":
         routed = _llama_ngram_or_none(prompt, max_tokens)
         if routed is not None:
             return routed
@@ -419,7 +419,7 @@ def _committed_fallback(model_name: str) -> tuple[str, str] | None:
     """(task label, fallback) when model_name is that task's committed default."""
     label = "matrix" if (os.environ.get("EVAL_MODE") or "").strip() == "matrix" else "eval-suite"
     try:
-        from pfylib.model_choice import committed_tasks
+        from dolioslib.model_choice import committed_tasks
     except ImportError:
         return None
     row = committed_tasks().get(label) or {}

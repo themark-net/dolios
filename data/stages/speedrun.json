@@ -13,11 +13,11 @@
     "MCP mode for agents"
   ],
   "potential": "medium",
-  "next_gate": "Trial one Deanery GUI launch flow (web) under $PFY_TMP in Speedrun versus the current launch check. No curl-to-bash, no Homebrew, no tests against production accounts. No Feature GO.",
+  "next_gate": "Trial one Dolios GUI launch flow (web) under $DOLIOS_TMP in Speedrun versus the current launch check. No curl-to-bash, no Homebrew, no tests against production accounts. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "curl-to-bash",

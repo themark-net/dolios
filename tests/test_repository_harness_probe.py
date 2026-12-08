@@ -75,8 +75,8 @@ STUB = textwrap.dedent(
                 if not path.is_file():
                     continue
                 text = path.read_text(encoding="utf-8", errors="replace")
-                if "pfy-local-edit-1107" in text:
-                    path.write_text(text.replace("pfy-local-edit-1107", ""), encoding="utf-8")
+                if "dolios-local-edit-1107" in text:
+                    path.write_text(text.replace("dolios-local-edit-1107", ""), encoding="utf-8")
         emit({
             "applied": True,
             "from_version": "0.1.10",

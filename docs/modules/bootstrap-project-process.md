@@ -6,7 +6,7 @@
 
 ```bash
 mkdir -p ~/work/my-app && cd ~/work/my-app && git init
-/path/to/pfy-mentat/bootstrap/project-process/init.sh . \
+/path/to/dolios/bootstrap/project-process/init.sh . \
   --name my-app \
   --vision "One-line product vision" \
   --install-skills

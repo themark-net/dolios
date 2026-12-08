@@ -10,7 +10,7 @@ import os
 import unittest
 
 from tests.test_cloud_lane_manifest import _Rewrite
-from tests.test_pfy_build_cloud import _git
+from tests.test_dolios_build_cloud import _git
 
 
 class NonUtf8Changes(_Rewrite):

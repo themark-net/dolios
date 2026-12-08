@@ -1,7 +1,7 @@
 """SoT jev-decision skill keeps the headless wrap and the escalate exit.
 
 Reads bootstrap/grok-cli/skills/jev-decision/SKILL.md. Delete the prefer
-`./pfy build -p` guidance or the exit-3 escalate contract and this goes red.
+`./dolios build -p` guidance or the exit-3 escalate contract and this goes red.
 """
 from __future__ import annotations
 
@@ -22,15 +22,15 @@ _ROUTE_EXIT = re.compile(
     r".{0,160}\b1\b.{0,16}fail"
 )
 _PREFER_BUILD = re.compile(
-    r"(?is)prefer\b.{0,300}\./pfy build -p.{0,300}grok -p"
+    r"(?is)prefer\b.{0,300}\./dolios build -p.{0,300}grok -p"
 )
 
 
 class JevDecisionSkillContractTest(unittest.TestCase):
-    def test_sot_prefers_pfy_build_p_and_documents_exit_3_escalate(self):
+    def test_sot_prefers_dolios_build_p_and_documents_exit_3_escalate(self):
         text = SOT.read_text(encoding="utf-8")
         # Fail: headless line dropped → bots call bare grok -p and skip the receipt.
-        # Recover: put back prefer `./pfy build -p` over `grok -p` and the receipt path.
+        # Recover: put back prefer `./dolios build -p` over `grok -p` and the receipt path.
         self.assertRegex(text, _PREFER_BUILD)
         self.assertIn("pipelines/dogfood/build/", text)
         # Fail: exit 3 dropped → conf-low looks like a crash and scripts may auto-act.

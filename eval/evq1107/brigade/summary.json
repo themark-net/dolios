@@ -69,5 +69,5 @@
     "$HOME/.local/state/brigade": 0
   },
   "update_notify_in_cache_home": false,
-  "throwaway": "$HOME/.cache/pfy/tools/brigade/tmp/probe-20261108T025244Z/repo"
+  "throwaway": "$HOME/.cache/dolios/tools/brigade/tmp/probe-20261108T025244Z/repo"
 }

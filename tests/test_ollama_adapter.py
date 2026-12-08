@@ -1,4 +1,4 @@
-"""Named ./pfy start ollama is health + default model (T-0101)."""
+"""Named ./dolios start ollama is health + default model (T-0101)."""
 from __future__ import annotations
 
 import os
@@ -9,11 +9,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "scripts" / "pfy"
+DOLIOS = ROOT / "scripts" / "dolios"
 
 
 def _ensure_chunk(state: str) -> str:
-    text = PFY.read_text(encoding="utf-8")
+    text = DOLIOS.read_text(encoding="utf-8")
     start = text.index("ollama_base_url()")
     end = text.index("\nllama_swap_health(")
     head = (
@@ -26,7 +26,7 @@ def _ensure_chunk(state: str) -> str:
 
 class OllamaAdapterTests(unittest.TestCase):
     def test_named_start_calls_ensure_before_exec(self):
-        text = PFY.read_text(encoding="utf-8")
+        text = DOLIOS.read_text(encoding="utf-8")
         arm = text.split("attach_operator_harness()", 1)[1].split("attach_operator_harness()", 1)[0]
         # The function body runs until the next top-level def-like cmd. Take the case arm.
         case = arm.split("ollama)", 1)[1].split("freetoken|shimmy", 1)[0]
@@ -36,7 +36,7 @@ class OllamaAdapterTests(unittest.TestCase):
         ollama_exec = exec_body.split("\n    ollama)\n", 1)[1].split("freetoken|shimmy", 1)[0]
         self.assertIn("ollama_health", ollama_exec)
         self.assertIn("$(ollama_base_url)/v1", ollama_exec)
-        self.assertIn("PFY_OLLAMA_BASE:-http://127.0.0.1:11434", text)
+        self.assertIn("DOLIOS_OLLAMA_BASE:-http://127.0.0.1:11434", text)
 
     def test_missing_binary_is_stub(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -93,9 +93,9 @@ class OllamaAdapterTests(unittest.TestCase):
             env["OLLAMA_LOG"] = str(log)
             env["ROOT"] = str(ROOT)
             env["PYTHONPATH"] = str(ROOT) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
-            env["PFY_OLLAMA_MODEL"] = "tiny-test"
-            env["PFY_PULL_SIZE_BYTES"] = "1000000"
-            env["PFY_PULL_NO_REGISTRY"] = "1"
+            env["DOLIOS_OLLAMA_MODEL"] = "tiny-test"
+            env["DOLIOS_PULL_SIZE_BYTES"] = "1000000"
+            env["DOLIOS_PULL_NO_REGISTRY"] = "1"
             env.pop("LOCAL_OPENAI_BASE_URL", None)
             env.pop("LOCAL_CODER_MODEL", None)
             proc = subprocess.run(

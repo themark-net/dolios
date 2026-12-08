@@ -5,7 +5,7 @@
   "endpoint": "http://127.0.0.1:6006",
   "graphql": {
     "num_spans": 1,
-    "project": "deanery",
+    "project": "dolios",
     "span_name": "eval-arize-phoenix",
     "trace_id": "ee359665ec49158fde6e2a6d3137c893"
   },
@@ -22,7 +22,7 @@
   "metric": "span_roundtrip",
   "ok": true,
   "pin": "21.0.0",
-  "project": "deanery",
+  "project": "dolios",
   "project_id": "UHJvamVjdDo0",
   "rest": {
     "found": true,

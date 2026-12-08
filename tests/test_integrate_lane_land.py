@@ -43,7 +43,7 @@ STUBS = {
 
 
 def git(repo, *args, env=None):
-    run_env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+    run_env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
     run_env.update(
         {
             "GIT_AUTHOR_NAME": "Lane",
@@ -89,7 +89,7 @@ def write_grok(bindir: Path, log: Path) -> None:
     path.write_text(textwrap.dedent(f"""\
         #!/bin/sh
         set -e
-        if [ "${{PFY_MODEL_LOCK_HELD:-}}" != "1" ]; then
+        if [ "${{DOLIOS_MODEL_LOCK_HELD:-}}" != "1" ]; then
           echo "model lock not held" >&2
           exit 1
         fi
@@ -147,11 +147,11 @@ class LaneLandTest(unittest.TestCase):
             log = td / "grok.log"
             bindir = td / "bin"
             write_grok(bindir, log)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
-            env["PFY_CLOUD_YES"] = "1"
-            env["PFY_CLOUD_MAX_USD"] = "99"
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
+            env["DOLIOS_CLOUD_YES"] = "1"
+            env["DOLIOS_CLOUD_MAX_USD"] = "99"
             env.setdefault("XAI_API_KEY", "test-not-a-key")
             before = subprocess.check_output(["git", "--git-dir", str(bare), "rev-parse", "main"], text=True).strip()
             (clone / "tmp").mkdir()
@@ -178,11 +178,11 @@ class LaneLandTest(unittest.TestCase):
             log = td / "grok.log"
             bindir = td / "bin"
             write_grok(bindir, log)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
-            env["PFY_CLOUD_YES"] = "1"
-            env["PFY_CLOUD_MAX_USD"] = "99"
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
+            env["DOLIOS_CLOUD_YES"] = "1"
+            env["DOLIOS_CLOUD_MAX_USD"] = "99"
             before = subprocess.check_output(
                 ["git", "--git-dir", str(bare), "rev-parse", "main"], text=True
             ).strip()
@@ -272,7 +272,7 @@ class LaneLandTest(unittest.TestCase):
                 path = bindir / name
                 path.write_text(fake)
                 path.chmod(path.stat().st_mode | stat.S_IEXEC)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
             result = subprocess.run(
                 ["bash", str(SCRIPT), "--root", str(root), "--slug", "stop-slug", "--date", "1108"],
@@ -297,7 +297,7 @@ class LaneLandTest(unittest.TestCase):
             grok.write_text(textwrap.dedent("""\
                 #!/bin/sh
                 set -e
-                if [ "${PFY_MODEL_LOCK_HELD:-}" != "1" ]; then
+                if [ "${DOLIOS_MODEL_LOCK_HELD:-}" != "1" ]; then
                   echo "model lock not held" >&2
                   exit 1
                 fi
@@ -317,11 +317,11 @@ class LaneLandTest(unittest.TestCase):
                 exit 0
             """))
             grok.chmod(grok.stat().st_mode | stat.S_IEXEC)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
-            env["PFY_CLOUD_YES"] = "1"
-            env["PFY_CLOUD_MAX_USD"] = "99"
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
+            env["DOLIOS_CLOUD_YES"] = "1"
+            env["DOLIOS_CLOUD_MAX_USD"] = "99"
             before = subprocess.check_output(
                 ["git", "--git-dir", str(bare), "rev-parse", "main"], text=True
             ).strip()

@@ -1,6 +1,6 @@
 """Launch session owns the process it spawned, and the smoke accepts a reasoning reply.
 
-Drives ./pfy launch in a temp HOME and PFY_STATE_DIR. The fake engine is the
+Drives ./dolios launch in a temp HOME and DOLIOS_STATE_DIR. The fake engine is the
 only model endpoint. A grok process started before launch stands in for the
 operator session and must still be alive at the end.
 
@@ -26,7 +26,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "pfy"
+DOLIOS = ROOT / "dolios"
 REASON_MODEL = "reason-first"
 CODER_MODEL = "coder-second"
 MISSING_MODEL = "not-listed"
@@ -179,13 +179,13 @@ class _Handler(BaseHTTPRequestHandler):
             message = {
                 "role": "assistant",
                 "content": "",
-                "reasoning": "PFY_ATTACH_SMOKE_OK",
+                "reasoning": "DOLIOS_ATTACH_SMOKE_OK",
                 "reasoning_content": "",
             }
         else:
             message = {
                 "role": "assistant",
-                "content": "PFY_ATTACH_SMOKE_OK",
+                "content": "DOLIOS_ATTACH_SMOKE_OK",
                 "reasoning": "",
                 "reasoning_content": "",
             }
@@ -195,8 +195,8 @@ class _Handler(BaseHTTPRequestHandler):
 
 TERMINAL_SHIM = """#!/bin/sh
 # Fake terminal. Runs the harness command as a child and stays the parent.
-echo $$ > "${PFY_TEST_TERMINAL_PID}"
-if [ "${PFY_TEST_TERMINAL_EXIT:-}" = "1" ]; then
+echo $$ > "${DOLIOS_TEST_TERMINAL_PID}"
+if [ "${DOLIOS_TEST_TERMINAL_EXIT:-}" = "1" ]; then
   exit 0
 fi
 cmd=""
@@ -229,14 +229,14 @@ wait
 
 GROK_SHIM = """#!/bin/sh
 # Stays named grok (no exec) so a cmdline scan can see this process.
-echo $$ >> "${PFY_TEST_PIDS}"
+echo $$ >> "${DOLIOS_TEST_PIDS}"
 sleep 300
 """
 
 
 class LaunchSessionE2E(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="pfy-launch-e2e-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="dolios-launch-e2e-")
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.home = self.root / "home"
@@ -282,12 +282,12 @@ class LaunchSessionE2E(unittest.TestCase):
         env = {
             "PATH": "%s:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" % self.bindir,
             "HOME": str(self.home),
-            "PFY_STATE_DIR": str(self.state),
-            "PFY_TEST_OPENAI_BASE": self.base,
+            "DOLIOS_STATE_DIR": str(self.state),
+            "DOLIOS_TEST_OPENAI_BASE": self.base,
             "LOCAL_OPENAI_BASE_URL": self.base,
             "DISPLAY": ":99",
-            "PFY_TEST_TERMINAL_PID": str(self.term_pid_path),
-            "PFY_TEST_PIDS": str(self.pids_path),
+            "DOLIOS_TEST_TERMINAL_PID": str(self.term_pid_path),
+            "DOLIOS_TEST_PIDS": str(self.pids_path),
             "GROK_HOME": str(self.home / ".grok"),
             "XDG_CONFIG_HOME": str(self.home / ".config"),
             "TMPDIR": os.environ.get("TMPDIR") or str(ROOT / "tmp"),
@@ -296,7 +296,7 @@ class LaunchSessionE2E(unittest.TestCase):
             "PYTHONDONTWRITEBYTECODE": "1",
         }
         if terminal_exit:
-            env["PFY_TEST_TERMINAL_EXIT"] = "1"
+            env["DOLIOS_TEST_TERMINAL_EXIT"] = "1"
         if extra:
             env.update(extra)
         return env
@@ -360,7 +360,7 @@ class LaunchSessionE2E(unittest.TestCase):
     def _run(self, args, env, timeout):
         try:
             return subprocess.run(
-                [str(PFY), *args],
+                [str(DOLIOS), *args],
                 cwd=str(ROOT),
                 env=env,
                 capture_output=True,
@@ -418,9 +418,9 @@ class LaunchSessionE2E(unittest.TestCase):
         self.assertEqual(self.engine.posts[-1].get("model"), REASON_MODEL)
         self._assert_foreign_untouched()
 
-    def test_pfy_ollama_model_wins_when_it_is_on_the_live_list(self):
+    def test_dolios_ollama_model_wins_when_it_is_on_the_live_list(self):
         proc, body = self._launch(extra={
-            "PFY_OLLAMA_MODEL": CODER_MODEL,
+            "DOLIOS_OLLAMA_MODEL": CODER_MODEL,
             "LOCAL_CODER_MODEL": REASON_MODEL,
         })
         blob = (proc.stdout or "") + (proc.stderr or "")
@@ -452,12 +452,12 @@ class LaunchSessionE2E(unittest.TestCase):
         self._assert_foreign_untouched()
 
     def test_model_missing_from_the_live_list_names_the_pull(self):
-        proc, body = self._launch(extra={"PFY_OLLAMA_MODEL": MISSING_MODEL})
+        proc, body = self._launch(extra={"DOLIOS_OLLAMA_MODEL": MISSING_MODEL})
         blob = (proc.stdout or "") + (proc.stderr or "")
         self.assertNotEqual(proc.returncode, 0, blob[-2000:])
         self.assertFalse(body.get("ok"))
         self.assertIn("model %s not on live endpoint" % MISSING_MODEL, blob)
-        self.assertIn("./pfy models pull %s" % MISSING_MODEL, blob)
+        self.assertIn("./dolios models pull %s" % MISSING_MODEL, blob)
         self._assert_foreign_untouched()
 
     def test_empty_completion_fails(self):
@@ -519,7 +519,7 @@ class LaunchSessionE2E(unittest.TestCase):
         self.assertFalse(body.get("ok"))
         self.assertEqual(body.get("live"), "FAIL")
         self.assertEqual(body.get("error"), "smoke empty completion")
-        self.assertIn("./pfy up", body.get("next_step") or "", blob[-2000:])
+        self.assertIn("./dolios up", body.get("next_step") or "", blob[-2000:])
         spawned = [pid for pid in _pid_list(self.pids_path) if pid not in before and pid != self.foreign.pid]
         self.assertTrue(spawned, "launch did not spawn a harness before smoke failed\n%s" % blob[-2000:])
         self.assertTrue(self.term_pid_path.is_file(), blob[-2000:])

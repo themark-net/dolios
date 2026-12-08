@@ -9,7 +9,7 @@
   "release": "v3.10.1",
   "tag_object": "acd9e6d6099903e5fd128eb0906f061a4e72e88e",
   "script_sha256": "fdef7bf4b459f42a5e1d91ec4fe2a9b58092d76ea80fb5e7afa14ac78d626261",
-  "uses": "Local registry for manual seats on one task. The builder must acknowledge before start. An always-passing defect check is refused. Close waits for a non-author review. The 3 hour pfy build timeout stays put.",
+  "uses": "Local registry for manual seats on one task. The builder must acknowledge before start. An always-passing defect check is refused. Close waits for a non-author review. The 3 hour dolios build timeout stays put.",
   "features": [
     "assignment acknowledgement",
     "always-passing challenge refused",

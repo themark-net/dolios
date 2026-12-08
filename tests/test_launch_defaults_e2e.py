@@ -1,6 +1,6 @@
-"""One-command ./pfy launch fills wizard defaults. Real CLI, temp HOME.
+"""One-command ./dolios launch fills wizard defaults. Real CLI, temp HOME.
 
-Does not open a window, touch ~/.pfy-mentat, or the host Ollama on
+Does not open a window, touch ~/.dolios, or the host Ollama on
 127.0.0.1:11434. DISPLAY is unset so the terminal step FAILs; the
 review state is what must be complete.
 """
@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "pfy"
+DOLIOS = ROOT / "dolios"
 INSTALL_HINT = "curl -fsSL https://x.ai/cli/install.sh | bash"
 HOST_PORTS = (11434, 11435, 1919, 8080, 9292)
 
@@ -123,7 +123,7 @@ class LaunchDefaultsE2E(unittest.TestCase):
 
         parent = ROOT / "tmp"
         parent.mkdir(parents=True, exist_ok=True)
-        path = tempfile.mkdtemp(prefix="pfy-launch-", dir=str(parent))
+        path = tempfile.mkdtemp(prefix="dolios-launch-", dir=str(parent))
         self.addCleanup(self._rm, path)
         return path
 
@@ -147,9 +147,9 @@ class LaunchDefaultsE2E(unittest.TestCase):
     def _env(self, **extra) -> dict:
         env = os.environ.copy()
         for key in (
-            "PFY_START_ENGINE",
-            "PFY_START_ENGINE_FLAG",
-            "PFY_LOCAL_RUNTIME",
+            "DOLIOS_START_ENGINE",
+            "DOLIOS_START_ENGINE_FLAG",
+            "DOLIOS_LOCAL_RUNTIME",
             "DISPLAY",
             "WAYLAND_DISPLAY",
             "XAI_API_KEY",
@@ -158,13 +158,13 @@ class LaunchDefaultsE2E(unittest.TestCase):
         env.update(
             {
                 "HOME": str(self.home),
-                "PFY_STATE_DIR": str(self.state),
+                "DOLIOS_STATE_DIR": str(self.state),
                 "PATH": "%s:%s" % (self.bindir, self.realbin),
                 "TMPDIR": str(ROOT / "tmp"),
-                "PFY_SKIP_WINDOW": "1",
-                "PFY_SKIP_STAGE": "1",
-                "PFY_DETECT_SKIP_HOST": "1",
-                "PFY_OLLAMA_BASE": "http://127.0.0.1:%d" % _closed_port(),
+                "DOLIOS_SKIP_WINDOW": "1",
+                "DOLIOS_SKIP_STAGE": "1",
+                "DOLIOS_DETECT_SKIP_HOST": "1",
+                "DOLIOS_OLLAMA_BASE": "http://127.0.0.1:%d" % _closed_port(),
             }
         )
         env.update(extra)
@@ -172,7 +172,7 @@ class LaunchDefaultsE2E(unittest.TestCase):
 
     def _run(self, args, env=None):
         proc = subprocess.Popen(
-            [str(PFY), *args],
+            [str(DOLIOS), *args],
             cwd=str(ROOT),
             env=env or self._env(),
             stdout=subprocess.PIPE,

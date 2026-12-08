@@ -65,7 +65,7 @@ class RecheckNotSteerableTest(unittest.TestCase):
             git(clone, "reset", "-q", "--hard", "origin/main")
             out = subprocess.run([sys.executable, str(RECHECK), "--repo", str(clone), "--state", str(state),
                                   "--now", "4102444800"], capture_output=True, text=True, timeout=300,
-                                 env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"), TMPDIR=str(td / "tmpx")))
+                                 env=dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache"), TMPDIR=str(td / "tmpx")))
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertNotIn("main-check-pass", out.stdout, "the recheck read the lane's helper")
             nonces = state / "land-nonces"
@@ -94,7 +94,7 @@ class LaneEditableUnionTest(unittest.TestCase):
                     allowed = any(g._match(rel, p) for p in g.allow_globs(kind, slug)) or g._smoke_ok(rel, slug)
                     self.assertTrue(allowed, (kind, rel))
                     self.assertTrue(g.lane_editable_any(rel), rel)
-        for rel in ("pfylib/lane_graph.py", "scripts/main_checks/arize-phoenix.py", "data/main-checks.json",
+        for rel in ("dolioslib/lane_graph.py", "scripts/main_checks/arize-phoenix.py", "data/main-checks.json",
                     "config/phoenix/version.txt", "eval/integrate/x", "data/stages/a/b.json"):
             self.assertFalse(g.lane_editable_any(rel), rel)
 
@@ -110,10 +110,10 @@ class SweepScopeTest(unittest.TestCase):
             grok = td / "bin" / "grok"
             _grok(grok, "")
             tmpx = td / "tmpx"
-            tag = f"pfy-mc-{SLUG}-" + hashlib.sha256(str(clone).encode()).hexdigest()[:8]
+            tag = f"dolios-mc-{SLUG}-" + hashlib.sha256(str(clone).encode()).hexdigest()[:8]
             mine = tmpx / f"{tag}.AAAAAA"
             other_slug = tmpx / (tag.replace(SLUG, SLUG + "x", 1) + ".BBBBBB")
-            other_root = tmpx / f"pfy-mc-{SLUG}-00000000.CCCCCC"
+            other_root = tmpx / f"dolios-mc-{SLUG}-00000000.CCCCCC"
             victim = td / "victim"
             for d in (mine, other_slug, other_root, victim):
                 d.mkdir()
@@ -175,7 +175,7 @@ class ExportUnitTest2(unittest.TestCase):
             out = subprocess.run([sys.executable, str(REPO / "scripts" / "integrate_main_check.py"), "--root", str(clone),
                                   "--slug", SLUG, "--receipt", str(td / "r.json"), "--expect-sha", head,
                                   "--nonce", "ab" * 16], capture_output=True, text=True, timeout=120,
-                                 env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"), TMPDIR=str(td / "tmpx")))
+                                 env=dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache"), TMPDIR=str(td / "tmpx")))
             self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
             self.assertIn("check-outcome-not-pass", out.stdout + out.stderr)
             self.assertFalse((td / "r.json").exists())
@@ -278,7 +278,7 @@ class DeadLaneSweepTest(unittest.TestCase):
                                     start_new_session=True)
             try:
                 deadline = time.monotonic() + 120
-                while not list((td / "tmpx").glob("pfy-mc-*")) and time.monotonic() < deadline:
+                while not list((td / "tmpx").glob("dolios-mc-*")) and time.monotonic() < deadline:
                     self.assertIsNone(proc.poll(), "the lane ended before its check")
                     time.sleep(0.2)
             finally:
@@ -294,7 +294,7 @@ class DeadLaneSweepTest(unittest.TestCase):
             self.assertEqual(_sweep(td, dirs, inactive), "", "a fresh marker must be held")
             out = _sweep(td, dirs, inactive, now=time.time() + 3600)
             self.assertEqual(out.split(), ["dead-lane", "integrate", SLUG, "inactive"])
-            self.assertIn(f"--user is-active pfy-lane-integrate-{SLUG}", (td / "systemctl.calls").read_text())
+            self.assertIn(f"--user is-active dolios-lane-integrate-{SLUG}", (td / "systemctl.calls").read_text())
             self.assertFalse((state / f"{SLUG}.dispatched").exists())
             self.assertFalse((lane_marks / f"{SLUG}.dispatched").exists())
             self.assertEqual(len(list(lane_marks.glob(f"{SLUG}.dispatched.dead-*"))), 1, "the marker was not kept aside")
@@ -338,7 +338,7 @@ class CacheBindTest(unittest.TestCase):
 
     PROBE = textwrap.dedent("""\
         import json, os, socket
-        c = os.environ["PFY_TOOL_CACHE"]
+        c = os.environ["DOLIOS_TOOL_CACHE"]
         seen = [r for r in ("tools/a/x", "tools/b/x", "gate", "sock") if os.path.exists(os.path.join(c, r))]
         print(json.dumps({"outcome": "pass" if seen == ["tools/a/x"] else ",".join(seen) or "none"}))
     """)
@@ -367,7 +367,7 @@ class CacheBindTest(unittest.TestCase):
             spec["cache"] = cache_spec
         old = dict(os.environ)
         try:
-            os.environ["PFY_TOOL_CACHE"] = str(cache)
+            os.environ["DOLIOS_TOOL_CACHE"] = str(cache)
             return _imc().run_check(root, "t", spec)
         finally:
             os.environ.clear()
@@ -397,7 +397,7 @@ class CacheBindTest(unittest.TestCase):
 
 
 class HideSandboxSwitchTest(unittest.TestCase):
-    """T3 pregate parity: PFY_TEST_HIDE_SANDBOX=1 hides the absolute-path
+    """T3 pregate parity: DOLIOS_TEST_HIDE_SANDBOX=1 hides the absolute-path
     bwrap and pasta (disable-only: the check fails closed)."""
 
     def test_the_switch_hides_bwrap_and_pasta_and_the_check_fails_closed(self):
@@ -410,7 +410,7 @@ class HideSandboxSwitchTest(unittest.TestCase):
                     "sha256": hashlib.sha256(probe.encode()).hexdigest()}
             old = dict(os.environ)
             try:
-                os.environ["PFY_TEST_HIDE_SANDBOX"] = "1"
+                os.environ["DOLIOS_TEST_HIDE_SANDBOX"] = "1"
                 imc = _imc()
                 self.assertIsNone(imc.bwrap_path())
                 self.assertIsNone(imc.pasta_path())
@@ -466,7 +466,7 @@ class RealTickLandedTest(unittest.TestCase):
 def _stale_lane_shape(td: Path, tracked_dirty: bool = False, untracked: bool = False):
     """What a parked real lane leaves (the live arize 03:02 shape): the loop
     and lane-root park markers, a worktree on bot/integrate-<slug>-1206 that
-    is not on origin, holding only ignored pfylib/__pycache__ and tmp/ notes."""
+    is not on origin, holding only ignored dolioslib/__pycache__ and tmp/ notes."""
     from tests.test_integrate_land_card_conflict import _to_i2
     clone, bare = _to_i2(td)
     (td / "tmpx").mkdir(exist_ok=True)
@@ -482,8 +482,8 @@ def _stale_lane_shape(td: Path, tracked_dirty: bool = False, untracked: bool = F
     wt = lane_root / "wt" / SLUG
     wt.parent.mkdir(parents=True, exist_ok=True)
     git(clone, "worktree", "add", "-q", "-b", f"bot/integrate-{SLUG}-1206", str(wt), "origin/main")
-    (wt / "pfylib" / "__pycache__").mkdir(parents=True)
-    (wt / "pfylib" / "__pycache__" / "mod.cpython-312.pyc").write_bytes(b"\x00pyc")
+    (wt / "dolioslib" / "__pycache__").mkdir(parents=True)
+    (wt / "dolioslib" / "__pycache__" / "mod.cpython-312.pyc").write_bytes(b"\x00pyc")
     notes = wt / "tmp" / "ops" / "eval" / "integrate" / SLUG
     notes.mkdir(parents=True)
     (notes / "NOTES.md").write_text("lane notes worth keeping\n")
@@ -510,7 +510,7 @@ def _park_retry(clone: Path, state: Path) -> list[str]:
         ["python3", str(REPO / "scripts" / "catalog_park_retry.py"), "--repo", str(clone),
          "--dir", f"integrate={state}", "--wt-root", f"integrate={clone / 'tmp' / 'integrate' / 'wt'}",
          "--history", str(state.parent / "h.tsv")],
-        capture_output=True, text=True, env=dict(os.environ, PFY_MAIN_GREEN="1"), check=True,
+        capture_output=True, text=True, env=dict(os.environ, DOLIOS_MAIN_GREEN="1"), check=True,
         timeout=120).stdout.splitlines()
 
 
@@ -552,7 +552,7 @@ class StaleIgnoredWorktreeTest(unittest.TestCase):
             # Relaunch (the real lane, new day): the handshake re-opens the lane
             # park and the lane gets past the worktree step on -1207.
             env = _env_x(td, td / "bin" / "grok")
-            env["PFY_LOOP_STATE"] = str(state.parent)
+            env["DOLIOS_LOOP_STATE"] = str(state.parent)
             _grok_stub(td / "bin" / "grok")
             (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
             run = subprocess.run(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1207"],
@@ -574,7 +574,7 @@ class StaleIgnoredWorktreeTest(unittest.TestCase):
             (state / f"{SLUG}.dispatched").unlink()
             (state / f"{SLUG}.retry-count").write_text("1\n")
             env = _env_x(td, td / "bin" / "grok")
-            env["PFY_LOOP_STATE"] = str(state.parent)
+            env["DOLIOS_LOOP_STATE"] = str(state.parent)
             _grok_stub(td / "bin" / "grok")
             run = subprocess.run(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
                                  cwd=clone, env=env, capture_output=True, text=True, timeout=180)
@@ -596,7 +596,7 @@ class StaleIgnoredWorktreeTest(unittest.TestCase):
                 (state / f"{SLUG}.dispatched").unlink()
                 (state / f"{SLUG}.retry-count").write_text("1\n")
                 env = _env_x(td, td / "bin" / "grok")
-                env["PFY_LOOP_STATE"] = str(state.parent)
+                env["DOLIOS_LOOP_STATE"] = str(state.parent)
                 _grok_stub(td / "bin" / "grok")
                 run = subprocess.run(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
                                      cwd=clone, env=env, capture_output=True, text=True, timeout=180)
@@ -645,7 +645,7 @@ class StaleArchiveLimitsTest(unittest.TestCase):
                    "--history", str(state.parent / "h.tsv")]
             t0 = time.time()
             r = subprocess.run(["python3", "-c", probe, *cmd], capture_output=True, text=True, timeout=120,
-                               env=dict(os.environ, PFY_MAIN_GREEN="1"))
+                               env=dict(os.environ, DOLIOS_MAIN_GREEN="1"))
             self.assertLess(time.time() - t0, 20)
             self.assertIn(f"hold integrate {SLUG} stale-worktree-oversize", r.stdout)
             maxrss_kb = int(r.stdout.rsplit("MAXRSS", 1)[1].split()[0])
@@ -739,17 +739,17 @@ class StaleArchiveLimitsTest(unittest.TestCase):
                 if slug == "aa-boom":
                     raise MemoryError("planted")
                 return real(kind, slug, wt)
-            old_env = os.environ.get("PFY_MAIN_GREEN")
-            os.environ["PFY_MAIN_GREEN"] = "1"
+            old_env = os.environ.get("DOLIOS_MAIN_GREEN")
+            os.environ["DOLIOS_MAIN_GREEN"] = "1"
             cpr._tree_state = boom
             try:
                 lines = cpr.run(repo, [("eval", state)], td / "loop" / "h.tsv", now, 2, 2.0)
             finally:
                 cpr._tree_state = real
                 if old_env is None:
-                    os.environ.pop("PFY_MAIN_GREEN", None)
+                    os.environ.pop("DOLIOS_MAIN_GREEN", None)
                 else:
-                    os.environ["PFY_MAIN_GREEN"] = old_env
+                    os.environ["DOLIOS_MAIN_GREEN"] = old_env
             self.assertIn("hold eval aa-boom error-MemoryError", lines)
             self.assertIn("retry eval bb-ok 1", lines)
             self.assertTrue((state / "aa-boom.parked").exists())
@@ -764,7 +764,7 @@ def _swa():
 
 def _lane_env(td: Path, state: Path) -> dict:
     env = _env_x(td, td / "bin" / "grok")
-    env["PFY_LOOP_STATE"] = str(state.parent)
+    env["DOLIOS_LOOP_STATE"] = str(state.parent)
     _grok_stub(td / "bin" / "grok")
     return env
 
@@ -796,13 +796,13 @@ class StaleRemovalSafetyTest(unittest.TestCase):
                 (w / "late.txt").write_text("unignored, made after classify\n")
                 return out
             cpr.stale_wt_archive.archive = archive_then_dirty
-            os.environ["PFY_MAIN_GREEN"] = "1"
+            os.environ["DOLIOS_MAIN_GREEN"] = "1"
             try:
                 lines = cpr.run(clone, [("integrate", state)], state.parent / "h.tsv", time.time(), 2, 2.0,
                                 {"integrate": clone / "tmp" / "integrate" / "wt"})
             finally:
                 cpr.stale_wt_archive.archive = real
-                os.environ.pop("PFY_MAIN_GREEN", None)
+                os.environ.pop("DOLIOS_MAIN_GREEN", None)
             self.assertIn(f"hold integrate {SLUG} worktree-remove-failed", lines)
             self.assertTrue((wt / "late.txt").is_file(), "git --force removed a dirty worktree")
             self.assertTrue((state / f"{SLUG}.parked").exists())
@@ -837,7 +837,7 @@ exit $rc
                 ["python3", str(REPO / "scripts" / "catalog_park_retry.py"), "--repo", str(clone),
                  "--dir", f"integrate={state}", "--wt-root", f"integrate={clone / 'tmp' / 'integrate' / 'wt'}",
                  "--history", str(state.parent / "h.tsv"), "--now", now],
-                capture_output=True, text=True, env=dict(os.environ, PFY_MAIN_GREEN="1"), check=True,
+                capture_output=True, text=True, env=dict(os.environ, DOLIOS_MAIN_GREEN="1"), check=True,
                 timeout=120).stdout.splitlines()
             self.assertIn(f"hold integrate {SLUG} archive-failed", lines)
             self.assertTrue(wt.is_dir(), "the worktree was removed after a failed archive")

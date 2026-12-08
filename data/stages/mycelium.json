@@ -13,11 +13,11 @@
     "agents write learned notes back to the room"
   ],
   "potential": "medium",
-  "next_gate": "Check for Grok Build or OpenCode adapters; if present, trial one two-lane task sharing a room under $PFY_TMP versus today's hand-off notes. No curl-to-bash installer, no agent-followed remote runbook, no hub beyond localhost. No Feature GO.",
+  "next_gate": "Check for Grok Build or OpenCode adapters; if present, trial one two-lane task sharing a room under $DOLIOS_TMP versus today's hand-off notes. No curl-to-bash installer, no agent-followed remote runbook, no hub beyond localhost. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "curl-to-bash installer",

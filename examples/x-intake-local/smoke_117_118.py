@@ -8,9 +8,9 @@ the check failed, 2 = can't run here (prereq missing; reason recorded). Writes p
 Never installs anything (compose up may pull the pinned Moira image). Every child process starts through `run_isolated` in smoke.py (fresh temp HOME,
 env limited to PATH/HOME/TERM/LANG/NO_COLOR plus the variables named below; nothing copied from this process; a
 timeout SIGKILLs the process group). No provider keys. No smoke calls a model or starts an agent.
-PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
+DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
 
-  kander  $KANDER_BIN, then $PFY_TMP/kander/kander (the release tarball kander-linux-amd64.tar.gz
+  kander  $KANDER_BIN, then $DOLIOS_TMP/kander/kander (the release tarball kander-linux-amd64.tar.gz
           unpacked there), then PATH. `kander version` pinned to 0.9.5 ($KANDER_VERSION overrides) and the binary's
           sha256 pinned to the v0.9.5 linux-amd64 build ($KANDER_SHA256 overrides; set it to "skip" to only check
           the version). Runs with a fresh temp HOME and GH_CONFIG_DIR (so no gh login is seen), PATH=/usr/bin:/bin and the
@@ -21,9 +21,9 @@ PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
           print "ok: 1 tasks"; `show` of an unknown id must exit nonzero. No `start`, `pick`, `orchestrate` or
           `review` (those launch agents). The real HOME's ~/.agents/kander and ~/.config/kander must not change.
           Records which agents doctor detected (`agents_detected`) without failing.
-  moira   $MOIRA_DIR, then $PFY_TMP/moira, holding upstream's docker-compose.yml,
+  moira   $MOIRA_DIR, then $DOLIOS_TMP/moira, holding upstream's docker-compose.yml,
           config/traefik-self-host.yml and an operator-made .env (never committed; the smoke never reads or prints
-          its secrets). Needs docker ($DOCKER_BIN, $PFY_TMP/docker/docker, or
+          its secrets). Needs docker ($DOCKER_BIN, $DOLIOS_TMP/docker/docker, or
           PATH) with the compose plugin; exit 2 without them. The image must be pinned by digest:
           $MOIRA_IMAGE, or MOIRA_IMAGE in the .env, must contain "@sha256:" (upstream defaults to :latest), else exit 2.
           The traefik image line in the staged docker-compose.yml must also be digest-pinned (upstream ships a
@@ -32,7 +32,7 @@ PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout.
           /var/run/docker.sock is used; for another socket (e.g. rootless unix:///run/user/$UID/docker.sock)
           set $MOIRA_DOCKER_HOST, which is passed to compose as DOCKER_HOST.
           Passes only MOIRA_PORT, MOIRA_IMAGE (and TRAEFIK_IMAGE / DOCKER_HOST when set) to compose (no bwrap: it needs the docker socket). Brings the
-          stack up as compose project "pfy-moira-smoke" on $MOIRA_PORT (default 18080), waits up to the
+          stack up as compose project "dolios-moira-smoke" on $MOIRA_PORT (default 18080), waits up to the
           timeout for the ingress, then GET /docs/ must be 200 and POST /mcp (an MCP initialize with no login) must
           answer with an HTTP status (recorded as `mcp_status`; 401/403 is fine). Always runs `compose down -v` after (named volumes removed).
 """
@@ -56,13 +56,13 @@ from smoke import TMP, find_bin, pinned, run_isolated, timeout_reason, record_wa
 
 KANDER_PIN = "0.9.5"
 KANDER_SHA = "3a5f8979f94fc1325dbcf9aa30e73831d1db907302c13b5273362313c327e254"  # v0.9.5 kander-linux-amd64
-GIT_ID = {"GIT_AUTHOR_NAME": "pfy-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
-          "GIT_COMMITTER_NAME": "pfy-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
+GIT_ID = {"GIT_AUTHOR_NAME": "dolios-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
+          "GIT_COMMITTER_NAME": "dolios-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
 
 
 def tmo() -> float:
     try:
-        v = float(os.environ.get("PFY_XINTAKE_TIMEOUT", ""))
+        v = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", ""))
         return v if v > 0 else 600.0
     except ValueError:
         return 600.0
@@ -113,7 +113,7 @@ def smoke_kander(r: dict) -> int:
     b = find_bin("KANDER_BIN", "kander/kander", "kander")
     if not b:
         r["reason"] = ("kander not found: set $KANDER_BIN or unpack kander-linux-amd64.tar.gz (v0.9.5) into "
-                       "$PFY_TMP/kander/")
+                       "$DOLIOS_TMP/kander/")
         return 2
     r["binary"] = b
     want_sha = pinned(r, "KANDER_SHA256", KANDER_SHA, lower=True)
@@ -145,7 +145,7 @@ def smoke_kander(r: dict) -> int:
 
 
 def _kander_board(r: dict, b: str, want_v: str, checks: dict) -> int:
-    with tempfile.TemporaryDirectory(prefix="pfy-kander-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-kander-") as td:
         home, repo = Path(td, "home"), Path(td, "repo")
         home.mkdir()
         repo.mkdir()
@@ -247,7 +247,7 @@ def smoke_moira(r: dict) -> int:
         return 2
     port = os.environ.get("MOIRA_PORT", "18080")
     checks: dict[str, bool] = {}
-    with tempfile.TemporaryDirectory(prefix="pfy-moira-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-moira-") as home:
         extra = {"MOIRA_PORT": port, "MOIRA_IMAGE": image}
         if timg:
             extra["TRAEFIK_IMAGE"] = timg
@@ -258,7 +258,7 @@ def smoke_moira(r: dict) -> int:
 
         def dc(*args: str, tag: str) -> subprocess.CompletedProcess:
             try:
-                return run_isolated([docker, "compose", "-p", "pfy-moira-smoke", *args], home=home, cwd=str(d),
+                return run_isolated([docker, "compose", "-p", "dolios-moira-smoke", *args], home=home, cwd=str(d),
                                     timeout=tmo(), path=path, extra=extra, bwrap_writable=None)
             except subprocess.TimeoutExpired as e:
                 raise TimeoutError(timeout_reason(tag, float(e.timeout)))
@@ -282,7 +282,7 @@ def smoke_moira(r: dict) -> int:
             checks["docs_200"] = docs == 200
             init = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                                "params": {"protocolVersion": "2025-03-26", "capabilities": {},
-                                          "clientInfo": {"name": "pfy-smoke", "version": "0"}}}).encode()
+                                          "clientInfo": {"name": "dolios-smoke", "version": "0"}}}).encode()
             st = http("POST", f"http://127.0.0.1:{port}/mcp", init,
                       {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
             r["mcp_status"] = st

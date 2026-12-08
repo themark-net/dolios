@@ -5,7 +5,7 @@
   "started": "2026-10-06T07:53:13Z",
   "finished": "2026-10-06T07:54:13Z",
   "host": "nimo",
-  "worktree": "$PFY_TMP/local-bench-5",
+  "worktree": "$DOLIOS_TMP/local-bench-5",
   "base_url": "http://127.0.0.1:11434",
   "ollama_version": "0.30.8",
   "gate": 0.85,

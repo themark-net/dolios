@@ -65,7 +65,7 @@ class ContextCap(BaseException):
 
 
 def cache_root() -> Path:
-    return Path(os.environ.get("PFY_DSPY_CACHE") or os.path.expanduser("~/.cache/pfy/tools/dspy"))
+    return Path(os.environ.get("DOLIOS_DSPY_CACHE") or os.path.expanduser("~/.cache/dolios/tools/dspy"))
 
 
 def isolate_home() -> None:

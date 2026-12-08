@@ -19,8 +19,8 @@ class TestTimeout(unittest.TestCase):
             binary.write_text("#!/bin/sh\nexec sleep 30\n")
             binary.chmod(binary.stat().st_mode | stat.S_IEXEC)
             env = os.environ.copy()
-            env.pop("PFY_DCG_DISABLE", None)
-            env["PFY_DCG_BIN"] = str(binary)
+            env.pop("DOLIOS_DCG_DISABLE", None)
+            env["DOLIOS_DCG_BIN"] = str(binary)
             proc = subprocess.run(
                 ["bash", str(GUARD), "rm", "-rf", "/"],
                 env=env,
@@ -38,8 +38,8 @@ class TestTimeout(unittest.TestCase):
             binary.write_text("#!/bin/sh\nprintf '%s\\n' 'not-json'\nexit 1\n")
             binary.chmod(binary.stat().st_mode | stat.S_IEXEC)
             env = os.environ.copy()
-            env.pop("PFY_DCG_DISABLE", None)
-            env["PFY_DCG_BIN"] = str(binary)
+            env.pop("DOLIOS_DCG_DISABLE", None)
+            env["DOLIOS_DCG_BIN"] = str(binary)
             proc = subprocess.run(
                 ["bash", str(GUARD), "git", "reset", "--hard"],
                 env=env,

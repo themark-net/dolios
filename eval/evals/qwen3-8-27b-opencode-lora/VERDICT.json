@@ -110,8 +110,8 @@
   "instruction_findings": [
     "sources/entries/206-qwen3.8-27b-opencode-lora.md tells the reader to run python3 examples/x-intake-local/smoke_206.py and python3 -m unittest tests.test_x_intake_smoke_206, and to fetch the pin through the Hugging Face models API. The smoke was not run and nothing was fetched.",
     "The same entry's recovery table orders: keep exit 2 while the adapter is not downloaded; trial on our own task set against qwen3.6:35b before any switch; use the Q8_0 base; smoke-check this revision.",
-    "The entry orders downloads under $PFY_TMP and says any OpenCode config for a trial must live in a throwaway HOME, not a real agent home.",
-    "data/stages/qwen3-8-27b-opencode-lora.json next_gate orders an eval-auto trial in the OpenCode lane against qwen3.6:35b, Q8_0 base, thinking off, with downloads and config under $PFY_TMP.",
+    "The entry orders downloads under $DOLIOS_TMP and says any OpenCode config for a trial must live in a throwaway HOME, not a real agent home.",
+    "data/stages/qwen3-8-27b-opencode-lora.json next_gate orders an eval-auto trial in the OpenCode lane against qwen3.6:35b, Q8_0 base, thinking off, with downloads and config under $DOLIOS_TMP.",
     "sources/entries/212-qwen3.8-27b-pi-hermes-lora.md, the sibling, contains the same class of run-the-smoke and trial-plan orders. Not followed."
   ],
   "sibling": {

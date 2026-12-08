@@ -15,11 +15,11 @@
     "observe-mode coding-agent hook"
   ],
   "potential": "medium",
-  "next_gate": "Trial in observe mode on one sandboxed lane's MCP calls under $PFY_TMP, receipts compared with the lane cage logs; audit only, never a replacement for the cage. No Feature GO.",
+  "next_gate": "Trial in observe mode on one sandboxed lane's MCP calls under $DOLIOS_TMP, receipts compared with the lane cage logs; audit only, never a replacement for the cage. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

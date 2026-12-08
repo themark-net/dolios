@@ -88,9 +88,9 @@
     "task": 13
   },
   "step_count": 32,
-  "pfy_build_invoked": false,
-  "goal_argument": "Name the unfinished pfy build step after a session ends. Success is fest next returning that step from files, with no second 3 hour build.",
-  "goal_invokes_pfy": false,
+  "dolios_build_invoked": false,
+  "goal_argument": "Name the unfinished dolios build step after a session ends. Success is fest next returning that step from files, with no second 3 hour build.",
+  "goal_invokes_dolios": false,
   "promote_step_rcs": [0, 0, 1, 1],
   "final_festival_dir": "active",
   "step_seconds_sum": 0.546,

@@ -4,7 +4,7 @@
 - **Date**: 2026-11-07 (daily X intake)
 - **Source / Poster**: watch-list post by @DanKornas, https://x.com/DanKornas/status/2118968179145748718 (GitHub reply https://x.com/DanKornas/status/2118968350550474833)
 - **Summary / Key Claims** (upstream README; not verified here): desktop workspace and control plane for Pi. Pi runs the agent loop; Pi-Harness adds Runs, Trace, Replay, Run Compare and Evaluation for investigating failures from recorded evidence; Policy, Budget, Checkpoints and Recovery to resume, fork or retry work; and Agent Teams with a task DAG, review gates and isolated worktrees. Installers bundle Pi and Node.js for macOS, Windows and Linux.
-- **Why it matters here**: Pi can drive local models, so this is one of the few harness control planes that could run against nimo's Ollama without paid keys. The run/trace/replay/compare model is what pfy-mentat's lane receipts and eval verdict files approximate. Worth comparing against our lane drivers before building more run inspection in-house.
+- **Why it matters here**: Pi can drive local models, so this is one of the few harness control planes that could run against nimo's Ollama without paid keys. The run/trace/replay/compare model is what dolios's lane receipts and eval verdict files approximate. Worth comparing against our lane drivers before building more run inspection in-house.
 - **Fit on nimo**: Electron-style desktop app; nimo is mostly headless, so a trial would need a display or the box desktop. AGPL means reference-only unless we keep any use internal and unmodified. Catalog-only.
 - **Verified on the Grok Bot box** (2026-11-07): commit pin matched; smoke exits 2. 7 stub tests pass.
 - **Findings**:
@@ -19,7 +19,7 @@
 | Risk | How it fails | Recovery |
 |------|----------------|----------|
 | Smoke treated as a pass | Commit match becomes exit 0 | Keep exit 2 while not installed |
-| AGPL obligations | code copied into pfy-mentat | Reference only; no code reuse |
+| AGPL obligations | code copied into dolios | Reference only; no code reuse |
 | Desktop app on headless nimo | no display | Trial on a desktop host or skip |
 | Pin drift | `main` moves fast | Smoke checks this SHA |
 

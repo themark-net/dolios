@@ -1,4 +1,4 @@
-# Design: pfy-deanery
+# Design: dolios
 
 **Status:** Active  
 **Last updated:** 2026-08-24  
@@ -17,7 +17,7 @@ One-line purpose: **Track · Categorize · Rank · Integrate** tools for robust 
 
 **No reinvention:** if another project does track, catalog, evaluate and integrate better, we stop and adopt it. See [supersede-watch.md](ops/supersede-watch.md) and `data/supersede-watchlist.json`.
 
-The **product you ship** is the operator stack (`./pfy` onboard / stage / ship). The catalog is how we choose pieces, not the end-user surface.
+The **product you ship** is the operator stack (`./dolios` onboard / stage / ship). The catalog is how we choose pieces, not the end-user surface.
 
 ---
 
@@ -32,7 +32,7 @@ The **product you ship** is the operator stack (`./pfy` onboard / stage / ship).
 | G5 | Grok-first interface | Operator env and agent skills bootstrapped from this repo; hybrid/fallback to other harnesses when scored higher for a task |
 | G6 | Lean tracking | Prefer pinned SHA + shallow clone; embed only when criteria in `SUBTREES.md` are met |
 | G7 | Durable process | Design + ADR + TODO + open questions keep multithreaded agents from re-litigating or losing TBDs |
-| **G8** | **Simple deploy path** | Bare clone → `./pfy setup` → `./pfy start` : **local inference up once** (FreeToken first, then llama-swap/llama-server, Ollama adapter), any harness attaches; stubs for unfinished adapters |
+| **G8** | **Simple deploy path** | Bare clone → `./dolios setup` → `./dolios start` : **local inference up once** (FreeToken first, then llama-swap/llama-server, Ollama adapter), any harness attaches; stubs for unfinished adapters |
 
 ### G8 detail - harness-agnostic simplicity
 
@@ -41,17 +41,17 @@ The **product you ship** is the operator stack (`./pfy` onboard / stage / ship).
 **Shape:**
 
 ```text
-./pfy setup     → env + skills + detect local runtime
-./pfy status    → ready | partial | stub | missing  (honest; missing ≠ partial)
-./pfy start     → inference → env-stage → active harness (default grok)
-./pfy harness use <id>
+./dolios setup     → env + skills + detect local runtime
+./dolios status    → ready | partial | stub | missing  (honest; missing ≠ partial)
+./dolios start     → inference → env-stage → active harness (default grok)
+./dolios harness use <id>
 ```
 
 **Inference detect order** (ADR-0014): FreeToken (`ft` :1919) → llama-swap (:9292) → llama-server (:8080) → Ollama (:11434). Shimmy optional.
 
 **Harness slots** (see `data/harnesses.json`): freetoken, llama-swap, llama.cpp, ollama, grok, opencode, hermes, claude-code, codex, gemini, exo, continue, agent-cage.
 
-Grok stays **default harness** (ADR-0002). Local **worker** uses `LOCAL_OPENAI_BASE_URL`. The product structural gate (`./pfy eval`, `make eval-integration-change`) stays available. It writes `pipelines/eval`. It is not the catalog verdict lane (`scripts/eval_lane.sh`) and it is not the first screen for newcomers.
+Grok stays **default harness** (ADR-0002). Local **worker** uses `LOCAL_OPENAI_BASE_URL`. The product structural gate (`./dolios eval`, `make eval-integration-change`) stays available. It writes `pipelines/eval`. It is not the catalog verdict lane (`scripts/eval_lane.sh`) and it is not the first screen for newcomers.
 
 **Authority:** [ADR-0012 simple launch](adr/0012-simple-harness-agnostic-launch.md) · [ADR-0014](adr/0014-pluggable-local-inference-spine.md) · [local-runtime.md](ops/local-runtime.md)
 
@@ -120,7 +120,7 @@ Grok stays **default harness** (ADR-0002). Local **worker** uses `LOCAL_OPENAI_B
 - **Deployment profiles** - ADR-0006
 - **Write-guard MCP** - ADR-0007; **implemented** (T-0031)
 - **One-shot workflow** - ADR-0008 · `/one-shot`
-- **`./pfy` simple surface** - ADR-0012 (G8)
+- **`./dolios` simple surface** - ADR-0012 (G8)
 
 ### Near-term (see TODO)
 

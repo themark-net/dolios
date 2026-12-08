@@ -39,9 +39,9 @@ class DocsHygieneTests(unittest.TestCase):
         missing = _missing_relative_links()
         self.assertEqual(missing, [])
         self.assertFalse((DOCS / "adr" / MISSING_ADR).exists())
-        cited = (DOCS / "modules" / "pfylib.md").read_text(encoding="utf-8")
+        cited = (DOCS / "modules" / "dolioslib.md").read_text(encoding="utf-8")
         self.assertNotIn(MISSING_ADR, cited)
-        self.assertTrue((DOCS / "design" / "pfy-launcher.md").is_file())
+        self.assertTrue((DOCS / "design" / "dolios-launcher.md").is_file())
 
     def test_closed_eval_rows_are_done_with_the_main_sha(self):
         """Fail: T-0070 or T-0074 is doing again while the landed files are gone,

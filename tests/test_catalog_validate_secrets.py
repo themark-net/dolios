@@ -1,4 +1,4 @@
-"""pfy catalog validate rejects manifest args/env values that look like a key.
+"""dolios catalog validate rejects manifest args/env values that look like a key.
 
 Offline fakes only. Never prints the secret. provides.env name lists and
 env-ref values are allowed. The repo catalog must still PASS.
@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "scripts" / "pfy"
+DOLIOS = ROOT / "scripts" / "dolios"
 VALIDATE = ROOT / "scripts" / "catalog_item_validate.py"
 
 # Obviously fake tokens for fixtures. Validate output must not echo them.
@@ -35,7 +35,7 @@ def _catalog_mod():
 
 class LooksLikeKeyTests(unittest.TestCase):
     def test_token_values_and_allowed_refs(self):
-        from pfylib.redact import looks_like_key
+        from dolioslib.redact import looks_like_key
 
         self.assertTrue(looks_like_key(FAKE_SK))
         self.assertTrue(looks_like_key(FAKE_XAI))
@@ -108,7 +108,7 @@ class SecretFieldTests(unittest.TestCase):
 class CliTests(unittest.TestCase):
     def test_repo_catalog_passes(self):
         proc = subprocess.run(
-            ["bash", str(PFY), "catalog", "validate"],
+            ["bash", str(DOLIOS), "catalog", "validate"],
             cwd=str(ROOT),
             capture_output=True,
             text=True,

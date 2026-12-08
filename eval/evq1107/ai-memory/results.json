@@ -389,7 +389,7 @@
         "present": true,
         "name": "skill-up",
         "stage": "I3",
-        "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a pfy run against a plain Build run."
+        "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a dolios run against a plain Build run."
       },
       {
         "file": "harness2.json",
@@ -406,9 +406,9 @@
         "uses": "Offline L0-L4 grade of repo harness files: context, skills, hooks, sensors, CI, and hygiene."
       },
       {
-        "file": "eval-harness-pfy.json",
+        "file": "eval-harness-dolios.json",
         "present": true,
-        "name": "eval-harness (pfy)",
+        "name": "eval-harness (dolios)",
         "stage": "I1",
         "uses": "First-party structural and integration ladder."
       },
@@ -494,7 +494,7 @@
         "present": true,
         "name": "Graphify",
         "stage": "I0",
-        "uses": "Tree-sitter graph for a per-file review. Trialed on pfy diffs. Not the code memory we run."
+        "uses": "Tree-sitter graph for a per-file review. Trialed on dolios diffs. Not the code memory we run."
       },
       {
         "file": "chroma-or-lancedb.json",

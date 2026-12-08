@@ -113,7 +113,7 @@ class Smoke156(unittest.TestCase):
             td = Path(td)
             real = td / "realhome"
             real.mkdir()
-            env2 = {"PATH": os.environ.get("PATH", ""), "HOME": str(real), "PFY_SMOKE_RECEIPT_DIR": str(td / "r")}
+            env2 = {"PATH": os.environ.get("PATH", ""), "HOME": str(real), "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r")}
             if knobs is not None:
                 k = dict(knobs)
                 if k.get("touch_real"):
@@ -148,7 +148,7 @@ class Smoke156(unittest.TestCase):
         self.assertIn("version pin", rec["reason"])
 
     def test_bad_timeout_exit_2(self):
-        self.assertEqual(self.run_smoke({}, {"PFY_XINTAKE_TIMEOUT": "soon"})[0], 2)
+        self.assertEqual(self.run_smoke({}, {"DOLIOS_XINTAKE_TIMEOUT": "soon"})[0], 2)
 
     def test_init_failure_fails(self):
         code, rec = self.run_smoke({"init_exit": 1})
@@ -172,7 +172,7 @@ class Smoke156(unittest.TestCase):
         self.assertEqual(rec["failed"], ["export_md_has_task"])
 
     def test_server_hang_times_out_and_fails(self):
-        code, rec = self.run_smoke({"hang": True}, {"PFY_XINTAKE_TIMEOUT": "2"})
+        code, rec = self.run_smoke({"hang": True}, {"DOLIOS_XINTAKE_TIMEOUT": "2"})
         self.assertEqual(code, 1)
         self.assertTrue(any(f.startswith("mcp: no reply") for f in rec["failed"]), rec["failed"])
 

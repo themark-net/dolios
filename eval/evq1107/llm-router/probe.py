@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-CACHE = (Path.home() / ".cache/pfy/tools/llm-router")
+CACHE = (Path.home() / ".cache/dolios/tools/llm-router")
 VENV_PY = CACHE / "venv/bin/python"
 WHEEL = CACHE / "wheels/llm_routing-15.4.0-py3-none-any.whl"
 WHEEL_SHA256 = "72938a98e11bb75311b741afc6a1337f38ef712b891dba319160be1712cf6a41"
@@ -68,7 +68,7 @@ def isolate():
     os.environ["LLM_ROUTER_HOME"] = str(home / ".llm-router")
     os.environ["LLM_ROUTER_DIRECT_EXECUTION"] = "false"
     os.environ["LLM_ROUTER_OLLAMA_MODEL"] = MODEL
-    os.environ["PFY_STATE_DIR"] = str(ROOT / "tmp" / "llm-router-hedge")
+    os.environ["DOLIOS_STATE_DIR"] = str(ROOT / "tmp" / "llm-router-hedge")
     dropped = 0
     for name in KEY_ENV:
         if os.environ.pop(name, None) is not None:
@@ -174,7 +174,7 @@ def classify_rows(prompts):
 
 def hedge_rows(rows):
     sys.path.insert(0, str(ROOT))
-    from pfylib.hedge import decide
+    from dolioslib.hedge import decide
 
     local = {"engine": "ollama", "base_url": "http://127.0.0.1:11434", "status": "ready"}
     state = ROOT / "tmp" / "llm-router-hedge"
@@ -324,7 +324,7 @@ def offline():
         "pattern_rows": len(secrets),
         "pii_production_caller": False,
         "real_state_absent": not REAL_STATE.exists(),
-        "provider_keys_dropped": int(os.environ.get("PFY_LLM_ROUTER_KEYS_DROPPED") or "0"),
+        "provider_keys_dropped": int(os.environ.get("DOLIOS_LLM_ROUTER_KEYS_DROPPED") or "0"),
         "direct_execution_env": os.environ.get("LLM_ROUTER_DIRECT_EXECUTION"),
         **timing,
         "demo": demo,
@@ -431,7 +431,7 @@ def ollama_chat(prompt, keep, n_predict):
 
 
 def live():
-    if os.environ.get("PFY_MODEL_LOCK_HELD") != "1":
+    if os.environ.get("DOLIOS_MODEL_LOCK_HELD") != "1":
         raise SystemExit("live phase requires scripts/model_lock.sh")
     results_path = HERE / "results.json"
     if not results_path.is_file():
@@ -488,8 +488,8 @@ def live():
 def main():
     # Count key removals once, before re-exec. The venv process inherits the
     # cleaned environment, so a second isolate() would report zero.
-    if "PFY_LLM_ROUTER_KEYS_DROPPED" not in os.environ:
-        os.environ["PFY_LLM_ROUTER_KEYS_DROPPED"] = str(isolate())
+    if "DOLIOS_LLM_ROUTER_KEYS_DROPPED" not in os.environ:
+        os.environ["DOLIOS_LLM_ROUTER_KEYS_DROPPED"] = str(isolate())
     else:
         isolate()
     reexec_venv()

@@ -10,14 +10,14 @@
 # A worktree-only diff is not the receipt.
 #
 # A second start that finds
-# $PFY_TMP/integrate2/neatroots.dispatched
+# $DOLIOS_TMP/integrate2/neatroots.dispatched
 # exits 2 and writes no receipt, unless that marker's pid is an ancestor of
 # this process. The driver writes "pid <lane-pid>" and still holds the marker
 # when it runs this one-argument receipt call, so that admitted lane continues.
 # This script does not create or remove the marker.
 #
 # The main push is one flock fast-forward. The extra lock is
-# $PFY_TMP/integrate2/neatroots.push.lock.
+# $DOLIOS_TMP/integrate2/neatroots.push.lock.
 # This script does not take that lock. The check lock is the fixture file
 # only (flock).
 #
@@ -27,9 +27,9 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
-MARKER=${PFY_NEATROOTS_LANE_MARKER:-$PFY_TMP/integrate2/neatroots.dispatched}
+MARKER=${DOLIOS_NEATROOTS_LANE_MARKER:-$DOLIOS_TMP/integrate2/neatroots.dispatched}
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/neatroots/run-on-main.sh RECEIPT.json" >&2
@@ -102,7 +102,7 @@ fi
 if [ -n "${NEATROOTS_NODE+x}" ]; then
   node=$NEATROOTS_NODE
 else
-  node=${HOME}/.cache/pfy/tools/neatroots/node/bin/node
+  node=${HOME}/.cache/dolios/tools/neatroots/node/bin/node
   if [ ! -x "$node" ]; then
     node=$(command -v node || true)
   fi
@@ -110,7 +110,7 @@ fi
 if [ -n "${NEATROOTS_APP+x}" ]; then
   cli=${NEATROOTS_APP}/neatroots/dist/cli.js
 else
-  cli=${HOME}/.cache/pfy/tools/neatroots/app/neatroots/dist/cli.js
+  cli=${HOME}/.cache/dolios/tools/neatroots/app/neatroots/dist/cli.js
 fi
 if [ -z "${node:-}" ] || [ ! -x "$node" ] || [ ! -f "$cli" ]; then
   printf '%s\n' "neatroots binary missing" >&2

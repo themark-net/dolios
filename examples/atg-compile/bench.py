@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib.hedge import health_llamacpp_nommap  # noqa: E402
+from dolioslib.hedge import health_llamacpp_nommap  # noqa: E402
 
 PINNED_SHA = "543e778ed24fbf3fc903eb961feb627039019832"
 PINNED_BRANCH = "main"
@@ -103,7 +103,7 @@ def load_cases(path: Path, limit: int) -> list[dict]:
 
 def peak_sampler_cls():
     path = ROOT / "examples" / "local-bench" / "bench.py"
-    spec = importlib.util.spec_from_file_location("pfy_local_bench_089", path)
+    spec = importlib.util.spec_from_file_location("dolios_local_bench_089", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.PeakSampler

@@ -23,11 +23,11 @@ class TestLlamaNgramFailRecover(unittest.TestCase):
             env = os.environ.copy()
             env.update(
                 {
-                    "PFY_LLAMA_NGRAM": "1",
-                    "PFY_LLAMA_NGRAM_MODEL": str(model),
-                    "PFY_LLAMA_NGRAM_FAKE_SERVER": str(root / "missing-llama-server"),
-                    "PFY_NGRAM_SPAWNS": str(spawns),
-                    "PFY_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
+                    "DOLIOS_LLAMA_NGRAM": "1",
+                    "DOLIOS_LLAMA_NGRAM_MODEL": str(model),
+                    "DOLIOS_LLAMA_NGRAM_FAKE_SERVER": str(root / "missing-llama-server"),
+                    "DOLIOS_NGRAM_SPAWNS": str(spawns),
+                    "DOLIOS_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
                 }
             )
             proc = subprocess.run(
@@ -49,18 +49,18 @@ class TestLlamaNgramFailRecover(unittest.TestCase):
             spawns = root / "spawns"
             fake = root / "llama-server"
             fake.write_text(
-                "#!/bin/sh\nprintf x >> \"$PFY_NGRAM_SPAWNS\"\nprintf 'ok\\n'\n",
+                "#!/bin/sh\nprintf x >> \"$DOLIOS_NGRAM_SPAWNS\"\nprintf 'ok\\n'\n",
                 encoding="utf-8",
             )
             fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
             env = os.environ.copy()
             env.update(
                 {
-                    "PFY_LLAMA_NGRAM": "1",
-                    "PFY_LLAMA_NGRAM_MODEL": str(root / "no-such.gguf"),
-                    "PFY_LLAMA_NGRAM_FAKE_SERVER": str(fake),
-                    "PFY_NGRAM_SPAWNS": str(spawns),
-                    "PFY_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
+                    "DOLIOS_LLAMA_NGRAM": "1",
+                    "DOLIOS_LLAMA_NGRAM_MODEL": str(root / "no-such.gguf"),
+                    "DOLIOS_LLAMA_NGRAM_FAKE_SERVER": str(fake),
+                    "DOLIOS_NGRAM_SPAWNS": str(spawns),
+                    "DOLIOS_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
                 }
             )
             proc = subprocess.run(
@@ -93,7 +93,7 @@ class TestLlamaNgramFailRecover(unittest.TestCase):
             fake_git.chmod(fake_git.stat().st_mode | stat.S_IEXEC)
             fake = root / "llama-server"
             fake.write_text(
-                "#!/bin/sh\nprintf x >> \"$PFY_NGRAM_SPAWNS\"\nprintf 'ok\\n'\n",
+                "#!/bin/sh\nprintf x >> \"$DOLIOS_NGRAM_SPAWNS\"\nprintf 'ok\\n'\n",
                 encoding="utf-8",
             )
             fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
@@ -103,10 +103,10 @@ class TestLlamaNgramFailRecover(unittest.TestCase):
             env["PATH"] = str(root) + os.pathsep + env.get("PATH", "")
             env.update(
                 {
-                    "PFY_LLAMA_NGRAM_MODEL": str(model),
-                    "PFY_LLAMA_NGRAM_FAKE_SERVER": str(fake),
-                    "PFY_NGRAM_SPAWNS": str(spawns),
-                    "PFY_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
+                    "DOLIOS_LLAMA_NGRAM_MODEL": str(model),
+                    "DOLIOS_LLAMA_NGRAM_FAKE_SERVER": str(fake),
+                    "DOLIOS_NGRAM_SPAWNS": str(spawns),
+                    "DOLIOS_LLAMA_NGRAM_LOCK_DIR": str(root / "lock"),
                 }
             )
             proc = subprocess.run(

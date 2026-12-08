@@ -1,13 +1,13 @@
 # Hermes bake-off (Entry 134)
 
-Stdlib harness that compares two tool-calling arms on the same tasks, the same model, and the same MCP server. Not a Feature GO. No gateway. `./pfy bot` can opt into Hermes with `PFY_BOT_INTERFACE=hermes`. The default stays opencode (a private ops note).
+Stdlib harness that compares two tool-calling arms on the same tasks, the same model, and the same MCP server. Not a Feature GO. No gateway. `./dolios bot` can opt into Hermes with `DOLIOS_BOT_INTERFACE=hermes`. The default stays opencode (a private ops note).
 
 ## Arms
 
 Both arms use `qwen3.6:35b` on Ollama at `http://127.0.0.1:11434/v1`, temperature 0, seed 1 when the server accepts it, `think: false` / Hermes `reasoning_effort: none`, per-task wall timeout 180s, and at most 6 tool rounds.
 
 - **Hermes.** Pinned source checkout under `./tmp/hermes-agent`, driven by `AIAgent.run_conversation` (`examples/hermes-bakeoff/hermes_arm.py`). `HERMES_HOME` is `./tmp/hermes-home`. The runner refuses to start if `HERMES_HOME` is unset or resolves under `~/.hermes`.
-- **Current pfy local path.** `./pfy` attach for `opencode` execs the `opencode` binary with `OPENAI_BASE_URL` set to the detected local engine. It is not itself a headless tool loop. The primary baseline attempted here is `opencode run` when that can be pointed at Ollama and this MCP server without writing `~/.config/opencode`. If that cannot be driven inside the turn cap, the arm is the direct OpenAI-compatible loop in `baseline_arm.py` (`POST /v1/chat/completions` with `tools=`). The results file names which one ran.
+- **Current dolios local path.** `./dolios` attach for `opencode` execs the `opencode` binary with `OPENAI_BASE_URL` set to the detected local engine. It is not itself a headless tool loop. The primary baseline attempted here is `opencode run` when that can be pointed at Ollama and this MCP server without writing `~/.config/opencode`. If that cannot be driven inside the turn cap, the arm is the direct OpenAI-compatible loop in `baseline_arm.py` (`POST /v1/chat/completions` with `tools=`). The results file names which one ran.
 
 `num_ctx` starts at 32768 for both. Hermes refuses tool use below 64,000 tokens (`MINIMUM_CONTEXT_LENGTH` at the pinned checkout). When the probe returns that refusal, both arms move to 65536. The chosen value is recorded in the results.
 

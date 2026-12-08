@@ -2,8 +2,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVICE = ROOT / "ops" / "systemd" / "catalog-counts.service"
-TIMER = ROOT / "ops" / "systemd" / "catalog-counts.timer"
+SERVICE = ROOT / "ops" / "systemd" / "dolios-catalog-counts.service"
+TIMER = ROOT / "ops" / "systemd" / "dolios-catalog-counts.timer"
 
 
 class UnitKeptTest(unittest.TestCase):

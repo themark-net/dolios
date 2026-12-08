@@ -8,7 +8,7 @@ import unittest
 
 from tests.test_cloud_lane_busy import REVIEW_OK
 from tests.test_cloud_lane_manifest import HEAD, _Rewrite
-from tests.test_pfy_build_cloud import _git, _run, _write_exe
+from tests.test_dolios_build_cloud import _git, _run, _write_exe
 
 
 class LsFilesFailureFailsClosed(_Rewrite):

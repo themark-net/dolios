@@ -10,7 +10,7 @@
   "release_commit": "f1aaf69582c50645de257f3da859fb6a03ddaa5e",
   "license": "AGPL-3.0-only",
   "notes_doc": "ops:eval/evq1107/kanzo/REPORT.md",
-  "uses": "Local kanban and MCP on one SQLite folder. Reference read only. The pfy build timeout stays where it is.",
+  "uses": "Local kanban and MCP on one SQLite folder. Reference read only. Dolios build timeout stays where it is.",
   "features": [
     "one data folder",
     "next_task skips human rows",
@@ -18,7 +18,7 @@
     "markdown or json export"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. AGPL-3.0-only, cite only. Re-open only as an external binary at pin 005424d4d0b4c2971278a14de6fbca6189605e6c, with --home on a temp dir, an explicit project slug, and no update, service, or sync. Compare one next_task with docs/TODO.md. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. AGPL-3.0-only, cite only. Re-open only as an external binary at pin 005424d4d0b4c2971278a14de6fbca6189605e6c, with --home on a temp dir, an explicit project slug, and no update, service, or sync. Compare one next_task with docs/TODO.md. Gap B stays Dolios build timeout. Not a Feature GO.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

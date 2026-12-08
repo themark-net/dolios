@@ -81,7 +81,7 @@ def _handle(message: dict, log_path: Path, task_id: str) -> dict | None:
             "result": {
                 "protocolVersion": version,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "pfy-hermes-bakeoff", "version": "0.1.0"},
+                "serverInfo": {"name": "dolios-hermes-bakeoff", "version": "0.1.0"},
                 "instructions": "Fixture-backed read-only tools. submit_* records the answer.",
             },
         }

@@ -82,7 +82,7 @@ class PushRebaseTest(unittest.TestCase):
             '''))
             wrapper.chmod(0o755)
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             env["PATH"] = str(bindir) + os.pathsep + env["PATH"]
             wt = td / "wt"
             r = subprocess.run(

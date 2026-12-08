@@ -31,7 +31,7 @@ def private_tmp(case, prefix: str) -> Path:
     So: no TMPDIR, the default temp dir, a fake HOME under the temp dir, and no exported quarantine
     dir, all restored at cleanup. The dir itself is removed at cleanup (prefetched trees are read-only).
     """
-    for var in ("TMPDIR", "PFY_QUARANTINE_DIR"):
+    for var in ("TMPDIR", "DOLIOS_QUARANTINE_DIR"):
         os.environ.pop(var, None)
     p_tmp = patch.object(tempfile, "tempdir", None)
     p_tmp.start()

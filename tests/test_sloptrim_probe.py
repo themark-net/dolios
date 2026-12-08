@@ -124,7 +124,7 @@ class SloptrimProbeTest(unittest.TestCase):
 
 class SloptrimCorpusExistsTest(unittest.TestCase):
     def test_corpus_paths_exist_in_the_repo(self) -> None:
-        # Fail: CORPUS still names ops docs that moved to pfy-mentat-ops,
+        # Fail: CORPUS still names ops docs that moved to dolios-ops,
         # so a full probe run exits 1 with "corpus file missing".
         # Recover: every CORPUS entry is a file in this repo. The test
         # reads the live list, so a later moved-ops path is a failure.

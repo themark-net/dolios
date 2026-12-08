@@ -61,7 +61,7 @@ class Smoke215(unittest.TestCase):
             env2 = {
                 "PATH": os.environ.get("PATH", ""),
                 "HOME": str(real),
-                "PFY_SMOKE_RECEIPT_DIR": str(td / "r"),
+                "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r"),
             }
             stub_path = td / "fetch"
             if knobs is not None:
@@ -90,12 +90,12 @@ class Smoke215(unittest.TestCase):
         self.assertIn("not executable", rec["reason"])
 
     def test_hang_is_killed(self):
-        code, rec = self.run_smoke({"hang": True}, {"PFY_XINTAKE_TIMEOUT": "2"})
+        code, rec = self.run_smoke({"hang": True}, {"DOLIOS_XINTAKE_TIMEOUT": "2"})
         self.assertEqual(code, 2, rec)
         self.assertIn("timeout after 2s", rec["reason"])
 
     def test_grandchild_does_not_survive(self):
-        code, _rec = self.run_smoke({"orphan": True}, {"PFY_XINTAKE_TIMEOUT": "5"})
+        code, _rec = self.run_smoke({"orphan": True}, {"DOLIOS_XINTAKE_TIMEOUT": "5"})
         self.assertEqual(code, 2)
 
     def test_match_exits_2_catalog_only(self):
@@ -109,9 +109,9 @@ class Smoke215(unittest.TestCase):
         self.assertIn("mismatch", rec["reason"])
 
     def test_bad_timeout_exits_2(self):
-        code, rec = self.run_smoke({}, {"PFY_XINTAKE_TIMEOUT": "nope"})
+        code, rec = self.run_smoke({}, {"DOLIOS_XINTAKE_TIMEOUT": "nope"})
         self.assertEqual(code, 2)
-        self.assertIn("PFY_XINTAKE_TIMEOUT", rec["reason"])
+        self.assertIn("DOLIOS_XINTAKE_TIMEOUT", rec["reason"])
 
     def test_fetch_error_payload_exits_2(self):
         code, rec = self.run_smoke({"payload": {"error": "boom", "sha": ""}})

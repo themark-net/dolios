@@ -6,7 +6,7 @@ commits as eval/ev1107/chiasmus/results.json. Code-only extract, no model,
 no API key, no graphify prs (that command needs gh auth).
 
 Writes results.json next to this file. The clone and graphs stay under
-~/.cache/pfy/tools/graphify/. Does not register a git worktree.
+~/.cache/dolios/tools/graphify/. Does not register a git worktree.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pathlib import Path
 
 WT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-BASE = (Path.home() / ".cache/pfy/tools/graphify")
+BASE = (Path.home() / ".cache/dolios/tools/graphify")
 BIN = BASE / "venv" / "bin" / "graphify"
 PY = BASE / "venv" / "bin" / "python"
 WHEEL = BASE / "src" / "graphifyy-0.9.104-py3-none-any.whl"

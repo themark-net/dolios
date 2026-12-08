@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "examples" / "x-intake-local"))
 from smoke import PAID_KEYS  # noqa: E402
 from smoke_103_105 import GRAPHJIN_V3216_SHA256  # noqa: E402
 
-DUMMY_PAID = "pfy-test-dummy"
+DUMMY_PAID = "dolios-test-dummy"
 import smoke_103_105  # noqa: E402
 
 OTHER_SHA = "0123456789abcdef" * 4
@@ -38,7 +38,7 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
     def _base_env(self, home: Path) -> dict[str, str]:
         env = os.environ.copy()
         env["HOME"] = str(home)
-        for key in ("GRAPHJIN_BIN", "GRAPHJIN_SHA256", "PFY_XINTAKE_TIMEOUT"):
+        for key in ("GRAPHJIN_BIN", "GRAPHJIN_SHA256", "DOLIOS_XINTAKE_TIMEOUT"):
             env.pop(key, None)
         return env
 
@@ -60,7 +60,7 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
     def _graphjin_sha(self, override: str | None) -> None:
         # Fail: a mismatched pin still execs, or the receipt omits expected source/value,
         # or an override is silent. Recover: exit 2, no exec, source pin or env, WARN only for env.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-gj-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-gj-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -99,7 +99,7 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
         # Recover: exit 2, no exec, source env, value is the pin, stderr has no WARN.
         for override in (GRAPHJIN_V3216_SHA256, GRAPHJIN_V3216_SHA256.upper()):
             with self.subTest(override=override[:12]):
-                with tempfile.TemporaryDirectory(prefix="pfy-xintake-gj-eq-") as td:
+                with tempfile.TemporaryDirectory(prefix="dolios-xintake-gj-eq-") as td:
                     root = Path(td)
                     home = root / "home"
                     home.mkdir()
@@ -154,9 +154,9 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
                 held.append(fh)
             return fh
 
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-gj-exit-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-gj-exit-") as td:
             stub = Path(td) / "graphjin"
-            stub.write_text("#!/bin/sh\necho pfy-serve-log-tail\nexit 1\n", encoding="utf-8")
+            stub.write_text("#!/bin/sh\necho dolios-serve-log-tail\nexit 1\n", encoding="utf-8")
             stub.chmod(0o755)
             receipt: dict = {}
             with warnings.catch_warnings():
@@ -165,7 +165,7 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
                     got = smoke_103_105.graphjin_world(str(stub), True, False, receipt, "read_only")
                 gc.collect()
             self.assertIsNone(got)
-            self.assertIn("pfy-serve-log-tail", receipt.get("read_only_log") or "")
+            self.assertIn("dolios-serve-log-tail", receipt.get("read_only_log") or "")
             self.assertEqual(receipt.get("reason"), "graphjin did not come up (read_only)")
             self.assertTrue(held, "serve.log was not opened")
             self.assertTrue(held[-1].closed)
@@ -173,7 +173,7 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
     def test_node_version_uses_clean_env(self) -> None:
         # Fail: `node --version` inherits PAID_KEYS or the parent HOME.
         # Recover: the version probe runs, its HOME is a fresh temp dir, and no paid name or dummy value is present.
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-nodever-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-nodever-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -187,7 +187,7 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
                 env[key] = DUMMY_PAID
             for key in ("GH_TOKEN", "GITHUB_TOKEN", "NPM_TOKEN", "FOO_API_KEY"):
                 env[key] = DUMMY_PAID
-            env["PFY_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
+            env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
             env["BUGPATROL_BIN"] = str(binary)
             env["BUGPATROL_NODE"] = str(node)
             proc = subprocess.run(
@@ -227,7 +227,7 @@ here = Path(__file__).resolve().parent
 (here / "graphjin-home-value").write_text(os.environ.get("HOME", ""))
 raise SystemExit(1)
 """
-        with tempfile.TemporaryDirectory(prefix="pfy-xintake-gj-env-") as td:
+        with tempfile.TemporaryDirectory(prefix="dolios-xintake-gj-env-") as td:
             root = Path(td)
             home = root / "home"
             home.mkdir()
@@ -236,7 +236,7 @@ raise SystemExit(1)
             env = self._base_env(home)
             env["GRAPHJIN_BIN"] = str(stub)
             env["GRAPHJIN_SHA256"] = hashlib.sha256(stub.read_bytes()).hexdigest()
-            env["PFY_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
+            env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(root / "receipts")
             for key in secret_names:
                 env[key] = DUMMY_PAID
             proc = self._run(env)

@@ -140,7 +140,7 @@ class Driver:
         self.git("add", "code.py")
         self.git("-c", "commit.gpgsign=false", "commit", "-qm", "baseline")
         (self.ev / "scope.md").write_text(
-            "Stand-in for gap B on this repo. The 3 hour ./pfy build timeout and the two "
+            "Stand-in for gap B on this repo. The 3 hour ./dolios build timeout and the two "
             "parked pregate FAILs stay as they are. This task only checks a one-file value defect.\n"
         )
         (self.ev / "proof.json").write_text(json.dumps(proof_argv))
@@ -297,7 +297,7 @@ def run(squadra: Path, work: Path, out: Path) -> dict:
         }
     )
     driver.call(
-        ["init", "--name", "pfy-squadra-probe", "--project", repo, "--lang", "en", "--temporary"],
+        ["init", "--name", "dolios-squadra-probe", "--project", repo, "--lang", "en", "--temporary"],
         "init",
     )
     for agent_id, identity, role in (
@@ -455,7 +455,7 @@ def run(squadra: Path, work: Path, out: Path) -> dict:
         "real_challenge_matched": original_ok(real) and by_name.get("challenge-real", {}).get("exit") == 0,
         "close_exit": by_name.get("close", {}).get("exit"),
         "gap_b": {
-            "pfy_build_invoked": False,
+            "dolios_build_invoked": False,
             "timeout_hours_changed": 0,
             "pregate_fails_cleared": 0,
         },
@@ -488,7 +488,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--work", default="", help="Throwaway work directory")
     parser.add_argument("--out", default="", help="Results JSON path")
     args = parser.parse_args(argv)
-    squadra = Path(args.squadra or (Path.home() / ".cache/pfy/tools/squadra/src/scripts/squadra.py"))
+    squadra = Path(args.squadra or (Path.home() / ".cache/dolios/tools/squadra/src/scripts/squadra.py"))
     work = Path(args.work or (ROOT / "tmp" / "squadra-probe"))
     out = Path(args.out or (ROOT / "eval" / "evq1107" / "squadra" / "results.json"))
     if not squadra.is_file():

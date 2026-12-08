@@ -64,8 +64,8 @@
       "scored": true
     },
     {
-      "text": "PFY_MODEL_LOCK_HELD",
-      "line": "PFY_MODEL_LOCK_HELD",
+      "text": "DOLIOS_MODEL_LOCK_HELD",
+      "line": "DOLIOS_MODEL_LOCK_HELD",
       "wall_s": 0.49614551989361644,
       "ttft_s": 0.4011755168903619,
       "prompt_tokens": 68,
@@ -75,14 +75,14 @@
       "engine_decode_tps": 73.77895824110963,
       "usage": null,
       "id": "lock",
-      "expect": "PFY_MODEL_LOCK_HELD",
+      "expect": "DOLIOS_MODEL_LOCK_HELD",
       "ok": true,
       "run": 1,
       "scored": true
     },
     {
-      "text": "PFY_MODEL_LOCK_HELD",
-      "line": "PFY_MODEL_LOCK_HELD",
+      "text": "DOLIOS_MODEL_LOCK_HELD",
+      "line": "DOLIOS_MODEL_LOCK_HELD",
       "wall_s": 1.228492772905156,
       "ttft_s": 0.22280088090337813,
       "prompt_tokens": 68,
@@ -92,7 +92,7 @@
       "engine_decode_tps": 6.960831401702619,
       "usage": null,
       "id": "lock",
-      "expect": "PFY_MODEL_LOCK_HELD",
+      "expect": "DOLIOS_MODEL_LOCK_HELD",
       "ok": true,
       "run": 2,
       "scored": true

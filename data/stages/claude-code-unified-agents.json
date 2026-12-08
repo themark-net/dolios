@@ -18,14 +18,14 @@
     "docs/ops/unified-agents-recipes.md",
     "pipelines/eval/unified-agents-eval.latest.md"
   ],
-  "uses": "Curated specialist posture pack already on skills.paths, including a code-review posture that stays off the gate. Reference read only. Gap B stays the pfy build timeout.",
+  "uses": "Curated specialist posture pack already on skills.paths, including a code-review posture that stays off the gate. Reference read only. Gap B stays Dolios build timeout.",
   "features": [
     "frontmatter name description and tool list",
     "category folders",
     "overlap map to first-party skills"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. Re-open only if a later ticket shows this pin is no longer upstream HEAD or docs/ops/unified-agents-recipes.md no longer matches the 16 files, and that ticket still does not run install.sh and adds no gate. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. Re-open only if a later ticket shows this pin is no longer upstream HEAD or docs/ops/unified-agents-recipes.md no longer matches the 16 files, and that ticket still does not run install.sh and adds no gate. Gap B stays Dolios build timeout. Not a Feature GO.",
   "non_goals": [
     "claude code primary",
     "full pack first-party",

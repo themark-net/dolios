@@ -23,7 +23,7 @@
     "S-sandlock-verdict": {"modes": ["apply"], "check": "the verdict records \"sandbox\": \"sandlock\" (every trial run went through scripts/integrations/sandlock/wrap.py)"},
     "S-sandlock-trial-clean": {"modes": ["apply", "scan", "ceiling"], "check": "eval/integrate/<slug>/sandbox-trial.json: run_kind sandbox-trial, sandbox sandlock, outcome ok, exit_code 0, unsandboxed_lines 0, scan_verdict CLEAN when present"},
     "S-profile-readonly": {"modes": ["apply", "scan", "ceiling"], "check": "the trial's profile (written by confine.py): writes only under ./tmp/, /tmp/ or $TMPDIR (plus /dev/null), network deny or the pinned fetch only, no sudo, clean env, no read of the real home root or a secrets path"},
-    "S-wiring": {"modes": ["apply", "scan", "ceiling"], "check": "card wiring is advisory or non-blocking (a CI step marked '# pfy-advisory: <slug>' with continue-on-error: true), or deny-only with an existing fail_open_test"},
+    "S-wiring": {"modes": ["apply", "scan", "ceiling"], "check": "card wiring is advisory or non-blocking (a CI step marked '# dolios-advisory: <slug>' with continue-on-error: true), or deny-only with an existing fail_open_test"},
     "S-ci-green": {"modes": ["apply"], "check": "eval-structural concluded success on origin/main"},
     "R-catalog-fit": {"modes": ["apply", "ceiling", "launch"], "check": "when eval/catalog-fit/<slug>.json is a confident skip_install, redundant, or awareness, cap the stage at I1 and block launch. A missing file or a confidence under the Jev gate passes"},
     "HS-live-money": {"modes": ["apply", "ceiling", "launch"], "hard_stop": true, "check": "risk_class live-money, or trading, broker, payment, wallet, invoice, bank, funds, stripe words"},

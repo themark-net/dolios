@@ -14,11 +14,11 @@
     "decision-model endpoint /v1/systemone"
   ],
   "potential": "medium",
-  "next_gate": "Trial one pinned GGUF under $PFY_TMP against the same model in Ollama for tokens per second and GPU backend; read the decision-model endpoint against the local decision layer. No Feature GO.",
+  "next_gate": "Trial one pinned GGUF under $DOLIOS_TMP against the same model in Ollama for tokens per second and GPU backend; read the decision-model endpoint against the local decision layer. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

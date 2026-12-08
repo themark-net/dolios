@@ -3,7 +3,7 @@
 
 Live mode shells out to the cache venv and never executes the tool
 arguments. Tests pass --runner, a stub executable that prints one
-PFY_JSON line. No network and no model.
+DOLIOS_JSON line. No network and no model.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT_DEFAULT = Path(__file__).resolve().parent / "results.json"
-CACHE = Path(os.environ.get("SPONSIO_CACHE", str(Path.home() / ".cache/pfy/tools/sponsio")))
+CACHE = Path(os.environ.get("SPONSIO_CACHE", str(Path.home() / ".cache/dolios/tools/sponsio")))
 PIN_VERSION = "0.2.0a17"
 PIN_COMMIT = "957cb5264f156b98208e48c17700addf3aa7c64e"
 PIN_WHEEL = "sponsio-0.2.0a17-py3-none-any.whl"
@@ -320,11 +320,11 @@ def run_worker(runner: str | None, job_path: Path) -> subprocess.CompletedProces
 
 
 def parse_runner(proc: subprocess.CompletedProcess) -> dict:
-    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("PFY_JSON ")), "")
+    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("DOLIOS_JSON ")), "")
     if not line:
         tail = (proc.stdout + proc.stderr)[-800:]
-        raise SystemExit("runner produced no PFY_JSON (rc=%s): %s" % (proc.returncode, tail))
-    return json.loads(line[len("PFY_JSON "):])
+        raise SystemExit("runner produced no DOLIOS_JSON (rc=%s): %s" % (proc.returncode, tail))
+    return json.loads(line[len("DOLIOS_JSON "):])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -447,7 +447,7 @@ def worker_main(job_path: str) -> int:
         started = time.perf_counter()
         warm_guard.guard_before("exec", {"command": "ls -la"})
         warm.append(round((time.perf_counter() - started) * 1_000_000, 1))
-    print("PFY_JSON " + json.dumps({
+    print("DOLIOS_JSON " + json.dumps({
         "version": getattr(sponsio, "__version__", None),
         "armed": armed,
         "cases": rows,

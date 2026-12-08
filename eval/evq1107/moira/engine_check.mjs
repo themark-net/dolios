@@ -51,7 +51,7 @@ for (const row of job.cases) {
   const input = row.input;
   const result = SchemaValidator.validate(input, schema, {
     executionId: "probe",
-    workflowId: "pfy-build-lane",
+    workflowId: "dolios-build-lane",
   });
   let output = null;
   if (result.isValid && input !== null && typeof input === "object" && !Array.isArray(input)) {
@@ -65,7 +65,7 @@ for (const row of job.cases) {
       {
         variables: { ...input },
         executionId: "probe",
-        workflowId: "pfy-build-lane",
+        workflowId: "dolios-build-lane",
       },
       undefined,
       "moira-probe",
@@ -82,7 +82,7 @@ for (const row of job.cases) {
 
 const elapsedUs = Number(process.hrtime.bigint() - started) / 1000;
 process.stdout.write(
-  "PFY_JSON " +
+  "DOLIOS_JSON " +
     JSON.stringify({
       engine: "SchemaValidator.validate+routeNode",
       ajv: ajvVersion,

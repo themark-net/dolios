@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.adapters.base import remove_created_file, restore_file
+from dolioslib.adapters.base import remove_created_file, restore_file
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,7 +34,7 @@ class AdapterSymlinkFileOpsTests(unittest.TestCase):
             self.assertFalse(live.exists())
 
             live.write_bytes(body)
-            backup = root / "live.toml.pfy.backup"
+            backup = root / "live.toml.dolios.backup"
             backup.write_bytes(b"backup config\n")
             self.assertEqual(restore_file(live, str(backup), sha), "restored")
             self.assertEqual(live.read_bytes(), b"backup config\n")

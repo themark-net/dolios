@@ -14,7 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.adapters.base import MARKER, MARKER_NAME, install_skill_tree
+from dolioslib.adapters.base import MARKER, MARKER_NAME, install_skill_tree
 
 ROOT = Path(__file__).resolve().parents[1]
 

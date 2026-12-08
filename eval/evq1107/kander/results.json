@@ -21,7 +21,7 @@
     }
   },
   "tmux_on_path_usr_bin": false,
-  "fixture": "$HOME/.cache/pfy/tools/kander/tmp/probe-20261108T032545Z/repo",
+  "fixture": "$HOME/.cache/dolios/tools/kander/tmp/probe-20261108T032545Z/repo",
   "refs": {
     "base": "1a00846e4df8591f02f29d9b422161826ac9c577",
     "lane_entry": "0918b6f00209b606c7d5b91f7806ef7432556eb2",
@@ -230,7 +230,7 @@
       "slug": "chiasmus",
       "name": "Chiasmus",
       "integration_stage": "I1",
-      "uses": "Call-graph impact for per-file review. Trialed on pfy diffs. Not a test selector.",
+      "uses": "Call-graph impact for per-file review. Trialed on dolios diffs. Not a test selector.",
       "matched": [
         "review"
       ]
@@ -379,7 +379,7 @@
       "slug": "tree-sitter-analyzer",
       "name": "Tree-sitter Analyzer",
       "integration_stage": "I1",
-      "uses": "Local change-impact map for a per-file review. Trialed on pfy diffs. Not a test selector.",
+      "uses": "Local change-impact map for a per-file review. Trialed on dolios diffs. Not a test selector.",
       "matched": [
         "review"
       ]

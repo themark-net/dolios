@@ -14,11 +14,11 @@
     "MCP stdio or HTTP; SQLite default, PostgreSQL and DuckDB optional"
   ],
   "potential": "medium",
-  "next_gate": "Eval-auto trial: one T3 landing rule as a nano-onto action, rule-in-prompt vs rule-in-code refusal rate on a local model, venv under $PFY_TMP. No Feature GO.",
+  "next_gate": "Eval-auto trial: one T3 landing rule as a nano-onto action, rule-in-prompt vs rule-in-code refusal rate on a local model, venv under $DOLIOS_TMP. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "MCP registration in real agent configs"

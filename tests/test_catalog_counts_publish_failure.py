@@ -45,7 +45,7 @@ class PublishFailureTest(unittest.TestCase):
                 [REAL_GIT, "--git-dir", str(origin), "rev-parse", "refs/heads/main"], text=True
             ).strip()
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(td / "wt"), "--", "scripts/catalog_counts_publish.sh"],
                 env=env,

@@ -13,8 +13,8 @@ worktree on the host, and before land.
              the same smoke names. smoke_foo_bar.py is not slug foo.
   supersede: data/supersede-watchlist.json
 
-Always parked, whatever the kind: scripts/, pfylib/, bootstrap/, harness/,
-ci/, .github/, ops/, tests/, Makefile, install.sh, pyproject.toml, pfy,
+Always parked, whatever the kind: scripts/, dolioslib/, bootstrap/, harness/,
+ci/, .github/, ops/, tests/, Makefile, install.sh, pyproject.toml, dolios,
 any SKILL.md, AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/, .grok/, .claude/;
 symlinks; a new file with the executable bit; a mode or type change,
 including on an allowlisted file. A plain delete of an allowlisted file
@@ -38,9 +38,9 @@ import sys
 from pathlib import Path
 
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
-PARK_PREFIXES = ("scripts/", "pfylib/", "bootstrap/", "harness/", "ci/", ".github/", "ops/", "tests/",
-                 ".cursor/", ".grok/", ".claude/", "gui/", "pfy/", "tools/", "config/")
-PARK_FILES = frozenset({"Makefile", "install.sh", "pyproject.toml", "pfy", "AGENTS.md", "CLAUDE.md",
+PARK_PREFIXES = ("scripts/", "dolioslib/", "bootstrap/", "harness/", "ci/", ".github/", "ops/", "tests/",
+                 ".cursor/", ".grok/", ".claude/", "gui/", "dolios/", "tools/", "config/")
+PARK_FILES = frozenset({"Makefile", "install.sh", "pyproject.toml", "dolios", "AGENTS.md", "CLAUDE.md",
                         "GEMINI.md", ".gitattributes", ".gitmodules", ".gitignore",
                         # Main-check registry: it pins scripts/main_checks/<slug>.py by sha256.
                         "data/main-checks.json"})

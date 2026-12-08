@@ -4,7 +4,7 @@
 - **Date**: 2026-11-06 (daily X intake)
 - **Source / Poster**: watch-list post by @DanKornas, https://x.com/DanKornas/status/2118651100601438417 (GitHub reply https://x.com/DanKornas/status/2118651271028543784)
 - **Summary / Key Claims** (upstream README; their claims except where marked verified): model-driven harness for builders who already have a coding agent. Workflow: model → evaluate → generate → implement → verify, with progressive API Assist. Separate **Agent Context Kit** governs context lifetimes, file access policy, and verification evidence so agents cannot treat "wrote files" as "verified". One-prompt start: point the agent at this repo's instructions.
-- **Why it matters here**: pfy-mentat needs verification gates after agent edits (Tester lesson: content-hash real HOME; Build self-review on green). The context-kit half is the reusable piece even if we never adopt TeaQL app generation. Catalog awareness for harness-engineering patterns next to Entries 100/102/136.
+- **Why it matters here**: dolios needs verification gates after agent edits (Tester lesson: content-hash real HOME; Build self-review on green). The context-kit half is the reusable piece even if we never adopt TeaQL app generation. Catalog awareness for harness-engineering patterns next to Entries 100/102/136.
 - **Fit on nimo**: Node/TS skills; no NVIDIA. Full kit is large (~40 MB git); installing into real agent homes is out of scope for this smoke. Catalog-only; smoke exits 2 after a matching commit pin.
 - **Verified on the Grok Bot box** (2026-11-06): stub tests cover the commit-metadata path. Live GitHub match expected to exit 2.
 - **Findings**:

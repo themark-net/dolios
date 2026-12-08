@@ -22,7 +22,7 @@
     "raw_llm_requested_checked_for": ["differential-review"],
     "raw_llm_requested": false,
     "offline": "bwrap --unshare-net",
-    "wrapper": "scripts/pfy_skill_scan.py"
+    "wrapper": "scripts/dolios_skill_scan.py"
   },
   "install_gate": {
     "candidates": 7,

@@ -21,7 +21,7 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/taste-skill/run-on-main.sh RECEIPT.json" >&2
@@ -66,7 +66,7 @@ if [ ! -f "$page" ]; then
   exit 1
 fi
 
-cache=${TASTE_SKILL_CACHE:-${HOME}/.cache/pfy/tools/taste-skill}
+cache=${TASTE_SKILL_CACHE:-${HOME}/.cache/dolios/tools/taste-skill}
 src=$cache/src
 lint=$src/skills/taste-skill/scripts/lint.mjs
 pin=6010f91a9935f1c167dfc500fb1a475681892e6b

@@ -10,7 +10,7 @@ not install the plugin/skills into any agent home.
 Exit 1 = the metadata fetch ran and the commit does not match the pin.
 Exit 2 = metadata matches and the tool was not installed, or the fetch cannot run here.
 
-Receipt: $PFY_SMOKE_RECEIPT_DIR/odai/latest.json, else pipelines/smoke/odai/latest.json.
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/odai/latest.json, else pipelines/smoke/odai/latest.json.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ PIN_REPO = 'orziz/odai'
 FETCH = r"""
 import json, sys, urllib.request
 url, want = sys.argv[1], sys.argv[2].lower()
-req = urllib.request.Request(url, headers={"User-Agent": "pfy-xintake", "Accept": "application/vnd.github+json"})
+req = urllib.request.Request(url, headers={"User-Agent": "dolios-xintake", "Accept": "application/vnd.github+json"})
 try:
     with urllib.request.urlopen(req, timeout=float(sys.argv[3])) as resp:
         data = json.load(resp)
@@ -43,15 +43,15 @@ WATCHED = ('.odai', '.dsh', '.claude/skills', '.agents/skills')
 
 
 def _limit() -> float:
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "").strip()
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "").strip()
     if not raw:
         return 30.0
     try:
         value = float(raw)
     except ValueError as exc:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number") from exc
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number") from exc
     if not math.isfinite(value) or value <= 0:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number")
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number")
     return value
 
 

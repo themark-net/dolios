@@ -46,12 +46,12 @@ class StrataReceiptAncestryTest(unittest.TestCase):
                 "GIT_DIR",
                 "GIT_WORK_TREE",
                 "GIT_INDEX_FILE",
-                "PFY_STRATA_BASE",
-                "PFY_STRATA_API_KEY",
+                "DOLIOS_STRATA_BASE",
+                "DOLIOS_STRATA_API_KEY",
                 "STRATA_API_KEY",
             ):
                 env.pop(key, None)
-            env["PFY_STRATA_LANE_MARKER"] = str(pathlib.Path(raw) / "missing-marker")
+            env["DOLIOS_STRATA_LANE_MARKER"] = str(pathlib.Path(raw) / "missing-marker")
             proc = subprocess.run(
                 ["bash", str(repo / "eval/integrate/strata/run-on-main.sh"), str(receipt)],
                 cwd=repo,

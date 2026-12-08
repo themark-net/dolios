@@ -81,7 +81,7 @@ class Smoke159(unittest.TestCase):
             env2 = {
                 "PATH": os.environ.get("PATH", ""),
                 "HOME": str(real),
-                "PFY_SMOKE_RECEIPT_DIR": str(td / "r"),
+                "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r"),
             }
             stub_path = td / "skills-manager"
             if npm:
@@ -125,12 +125,12 @@ class Smoke159(unittest.TestCase):
         self.assertIn("node is not available", rec["reason"])
 
     def test_hang_is_killed(self):
-        code, rec = self.run_smoke({"hang": True}, {"PFY_XINTAKE_TIMEOUT": "2"})
+        code, rec = self.run_smoke({"hang": True}, {"DOLIOS_XINTAKE_TIMEOUT": "2"})
         self.assertEqual(code, 2, rec)
         self.assertIn("timeout after 2s", rec["reason"])
 
     def test_grandchild_does_not_survive(self):
-        code, rec = self.run_smoke({"orphan": True}, {"PFY_XINTAKE_TIMEOUT": "5"})
+        code, rec = self.run_smoke({"orphan": True}, {"DOLIOS_XINTAKE_TIMEOUT": "5"})
         self.assertEqual(code, 2, rec)
 
     def test_help_and_list_refusal_pass(self):
@@ -149,7 +149,7 @@ class Smoke159(unittest.TestCase):
         self.assertIn("real_home_unchanged", rec["failed"])
 
     def test_bad_timeout_exits_2(self):
-        self.assertEqual(self.run_smoke({}, {"PFY_XINTAKE_TIMEOUT": "soon"})[0], 2)
+        self.assertEqual(self.run_smoke({}, {"DOLIOS_XINTAKE_TIMEOUT": "soon"})[0], 2)
 
     def test_receipt_dir_is_gitignored(self):
         proc = subprocess.run(

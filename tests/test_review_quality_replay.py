@@ -18,7 +18,7 @@ from tests._ops import OPS, require  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 QUALITY = OPS / "eval" / "mvp-1031" / "review-quality"
 # The private harness resolves public code through this.
-os.environ.setdefault("PFY_PUBLIC_ROOT", str(ROOT))
+os.environ.setdefault("DOLIOS_PUBLIC_ROOT", str(ROOT))
 if str(QUALITY) not in sys.path:
     sys.path.insert(0, str(QUALITY))
 
@@ -68,7 +68,7 @@ class ReviewQualityReplayTests(unittest.TestCase):
     def test_review_prompt_names_baseline_misses_and_redacts_a_key(self) -> None:
         cloud = load_cloud()
         text = cloud.review_prompt("keep the hash", "diff", "OK")
-        self.assertIn("PFY-CLOUD-REVIEW", text)
+        self.assertIn("DOLIOS-CLOUD-REVIEW", text)
         self.assertIn("replaces a content hash", text)
         self.assertIn("deletes a test or an assertion", text)
         self.assertIn("prints a token", text)

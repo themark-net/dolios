@@ -4,8 +4,8 @@
 - **Date**: 2026-11-11
 - **Source / Poster**: operator request (chat 2026-11-11). Not an X post.
 - **Summary / Key Claims** (upstream docs plus the installed 21.0.0 tree; their product, our bind choices): one process serves a trace UI, OTLP/HTTP at `/v1/traces`, GraphQL at `/graphql`, and OTLP gRPC. Default store is SQLite under `PHOENIX_WORKING_DIR`. gRPC binds to `PHOENIX_HOST` (`phoenix/server/cli/commands/serve.py` passes `grpc_host=host`, and `host` is `get_env_host()`). `PHOENIX_ENABLE_MCP_SERVER=false` is accepted (`_bool_val` allows `true`/`false`; the default is true, so the unit sets false).
-- **Why it matters here**: local and cloud lanes need a trace store and a UI. Deanery builds only a thin lane-graph view on top of that store. Phoenix already is the store. Langfuse (Entry 181) draws agent graphs and has a LiteLLM callback, and its self-host is too heavy for nimo.
-- **Fit on nimo**: one process. SQLite under the pfy state dir (`PFY_STATE_DIR` or `~/.pfy-mentat`, same rule as `pfylib/registry.state_dir`). The operator's venv is about 446 MB under the tool cache (`python 3.13`, uv). Loopback only.
+- **Why it matters here**: local and cloud lanes need a trace store and a UI. Dolios builds only a thin lane-graph view on top of that store. Phoenix already is the store. Langfuse (Entry 181) draws agent graphs and has a LiteLLM callback, and its self-host is too heavy for nimo.
+- **Fit on nimo**: one process. SQLite under Dolios state dir (`DOLIOS_STATE_DIR` or `~/.dolios`, same rule as `dolioslib/registry.state_dir`). The operator's venv is about 446 MB under the tool cache (`python 3.13`, uv). Loopback only.
 - **Findings**:
   - The upstream telemetry pixel defaults on. The unit sets `PHOENIX_TELEMETRY_ENABLED=false`.
   - The built-in agent assistant, its bash tool, web access, and GitHub tools default on. The unit turns them off.
@@ -20,10 +20,10 @@
 
 | Risk | How it fails | Recovery |
 |------|----------------|----------|
-| Bind is not loopback | `PFY_PHOENIX_HOST` is `0.0.0.0` or a LAN address | `unit` and `enable` exit 2 and print no unit |
+| Bind is not loopback | `DOLIOS_PHOENIX_HOST` is `0.0.0.0` or a LAN address | `unit` and `enable` exit 2 and print no unit |
 | Telemetry pixel | upstream default is on | unit sets `PHOENIX_TELEMETRY_ENABLED=false` |
 | Assistant runs bash | upstream default is on | unit sets `PHOENIX_DISABLE_AGENT_ASSISTANT` and `PHOENIX_AGENTS_DISABLE_BASH` |
-| Disk fills with spans | retention left unlimited | default 30 days via `PFY_PHOENIX_RETENTION_DAYS` |
+| Disk fills with spans | retention left unlimited | default 30 days via `DOLIOS_PHOENIX_RETENTION_DAYS` |
 | Writes land in the operator home | process home is `~` | unit sets `HOME` under the tool cache; data dir is the state dir |
 | UI needed from another machine | loopback is not routed | SSH tunnel in `docs/ops/phoenix.md`; do not change the bind |
 | Removal | traces deleted by mistake | `disable` removes the unit file only; delete the state dir in a separate step |

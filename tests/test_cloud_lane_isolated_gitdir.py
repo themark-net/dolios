@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.test_pfy_build_cloud import SCRATCH, _git, _init_repo, _load_cloud
+from tests.test_dolios_build_cloud import SCRATCH, _git, _init_repo, _load_cloud
 
 
 class IsolatedGitdirGateStatus(unittest.TestCase):

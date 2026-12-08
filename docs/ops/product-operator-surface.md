@@ -14,7 +14,7 @@ MVP iteration may expose many targets. **Ship shape** collapses to the product l
 
 ## Absolute minimum levers (target)
 
-**Canonical CLI (G8 / ADR-0012):** `./pfy` - setup · status · start · harness · stage · ship · eval.
+**Canonical CLI (G8 / ADR-0012):** `./dolios` - setup · status · start · harness · stage · ship · eval.
 
 
 
@@ -56,7 +56,7 @@ Loop paints this split: **LOCAL COMPUTE** (engine/status/endpoint ON when a runt
 | Dual session worker/monitor | **`make worker-stage`** + `/worker-monitor` (T-0085) - not a single daemon |
 | Voice → same agents (p1) | **`make smoke-voice-stt`** + `examples/voice-stt-edge/` (T-0091) - STT edge, not mobile-voice-stuck |
 
-Pick runtime: `./scripts/detect-local-runtime.sh` / `./pfy status` (ADR-0014). No new product CLI.
+Pick runtime: `./scripts/detect-local-runtime.sh` / `./dolios status` (ADR-0014). No new product CLI.
 
 ## Redeployable workflow (unchanged north star)
 
@@ -78,7 +78,7 @@ Audit checkpoint (2026-09-25): default `make help` lists three product Make targ
 
 ## Related TODOs
 
-- **T-0110** - Pluggable local runtime (doing/partial) · [#76](https://github.com/themark-net/pfy-deanery/issues/76)  
+- **T-0110** - Pluggable local runtime (doing/partial) · [#76](https://github.com/themark-net/dolios/issues/76)  
 - **T-0101** - Ollama adapter complete (kept)  
 - **T-0085** - Worker/monitor split: local worker, Grok monitor recipe  
 - **T-0080** - OpenCode host smoke (required for real offload)  
@@ -90,14 +90,14 @@ Public product surface:
 
 | Lever | CLI | Make |
 |-------|-----|------|
-| setup / onboard | `./pfy setup` | `project-onboard` / env-init |
-| status | `./pfy status` | - |
-| start | `./pfy start` | harness-specific |
-| stage | `./pfy stage` | `env-stage` |
-| ship | `./pfy ship` | `product-ship` |
-| eval | `./pfy eval` | `eval-integration-change` |
+| setup / onboard | `./dolios setup` | `project-onboard` / env-init |
+| status | `./dolios status` | - |
+| start | `./dolios start` | harness-specific |
+| stage | `./dolios stage` | `env-stage` |
+| ship | `./dolios ship` | `product-ship` |
+| eval | `./dolios eval` | `eval-integration-change` |
 
-`./pfy eval` runs `make eval-integration-change` and writes `pipelines/eval`. It does not call Grok and does not push `main`. Catalog verdicts are `scripts/eval_lane.sh --slug <slug>`.
+`./dolios eval` runs `make eval-integration-change` and writes `pipelines/eval`. It does not call Grok and does not push `main`. Catalog verdicts are `scripts/eval_lane.sh --slug <slug>`.
 
 Platform remains on `make help-platform`. Harness registry: `data/harnesses.json`.
 

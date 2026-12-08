@@ -22,9 +22,9 @@ class CatalogLoopExclusiveTickTest(unittest.TestCase):
         try:
             time.sleep(0.3)
             env = os.environ.copy()
-            env["PFY_LOOP_STATE"] = str(state)
-            env["PFY_LOOP_NO_PUSH"] = "1"
-            env["PFY_SYSTEMD_RUN"] = str(stub)
+            env["DOLIOS_LOOP_STATE"] = str(state)
+            env["DOLIOS_LOOP_NO_PUSH"] = "1"
+            env["DOLIOS_SYSTEMD_RUN"] = str(stub)
             proc = subprocess.run(
                 ["bash", str(ROOT / "scripts" / "catalog_loop.sh")],
                 env=env,

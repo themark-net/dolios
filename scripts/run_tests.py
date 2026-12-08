@@ -2,13 +2,13 @@
 """Run unittest modules in a process pool, one subprocess per module.
 
 Default module list: every tests/test_*.py under the repo root.
-Each child gets a fresh TMPDIR and PFY_STATE_DIR (plus XDG dirs) under the
+Each child gets a fresh TMPDIR and DOLIOS_STATE_DIR (plus XDG dirs) under the
 run directory. -j 1 runs those subprocesses one at a time, in sorted order.
 
   python3 scripts/run_tests.py
   python3 scripts/run_tests.py -j 16 tests.test_hedge tests.test_cli
   python3 scripts/run_tests.py --shard 0/4
-  PFY_TEST_JOBS=4 python3 scripts/run_tests.py
+  DOLIOS_TEST_JOBS=4 python3 scripts/run_tests.py
 
 Exit 0 when every module passes. Exit 1 when any module fails. The failing
 module's output tail is printed. A JSON receipt records modules, rc, seconds,
@@ -42,15 +42,15 @@ SERIAL: list[tuple[str, str]] = [
         "bwrap relay must answer within 5s; under the pool call.pgid is missing. Passes alone",
     ),
     (
-        "tests.test_pfy_build_cloud",
-        "shares tmp/cloud-build-tests with slice2 and creates /var/tmp/pfyb-* worktrees. Passes alone on a clean scratch",
+        "tests.test_dolios_build_cloud",
+        "shares tmp/cloud-build-tests with slice2 and creates /var/tmp/doliosb-* worktrees. Passes alone on a clean scratch",
     ),
     (
-        "tests.test_pfy_build_cloud_slice2",
-        "shares tmp/cloud-build-tests and snapshots /var/tmp/pfyb-* while the cloud module creates those directories. Passes alone on a clean scratch",
+        "tests.test_dolios_build_cloud_slice2",
+        "shares tmp/cloud-build-tests and snapshots /var/tmp/doliosb-* while the cloud module creates those directories. Passes alone on a clean scratch",
     ),
     (
-        "tests.test_pfy_build_phase_clock",
+        "tests.test_dolios_build_phase_clock",
         "under the pool the gate counter read 6 instead of 4. Passes alone",
     ),
     (
@@ -154,14 +154,14 @@ def resolve_jobs(cli: int | None) -> int:
     if cli is not None:
         raw = str(cli)
     else:
-        raw = os.environ.get("PFY_TEST_JOBS", "").strip()
+        raw = os.environ.get("DOLIOS_TEST_JOBS", "").strip()
     if not raw:
         n = min(16, os.cpu_count() or 1)
     else:
         try:
             n = int(raw)
         except ValueError as exc:
-            raise SystemExit(f"PFY_TEST_JOBS is not an integer: {raw}") from exc
+            raise SystemExit(f"DOLIOS_TEST_JOBS is not an integer: {raw}") from exc
     if n < 1:
         raise SystemExit("jobs must be >= 1")
     return n
@@ -189,7 +189,7 @@ def run_one(root: Path, module: str, run_dir: Path) -> dict:
     env = os.environ.copy()
     env["TMPDIR"] = str(tmp)
     env["TMP"] = str(tmp)
-    env["PFY_STATE_DIR"] = str(state)
+    env["DOLIOS_STATE_DIR"] = str(state)
     env["XDG_CACHE_HOME"] = str(xdg / "cache")
     env["XDG_CONFIG_HOME"] = str(xdg / "config")
     env["XDG_DATA_HOME"] = str(xdg / "data")
@@ -197,8 +197,8 @@ def run_one(root: Path, module: str, run_dir: Path) -> dict:
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     # Tests never export spans to the operator's Phoenix. tests.test_otel
     # sets its own endpoint against an in-process collector.
-    env["PFY_OTEL"] = "0"
-    if os.environ.get("PFY_TEST_ISOLATE_HOME") == "1":
+    env["DOLIOS_OTEL"] = "0"
+    if os.environ.get("DOLIOS_TEST_ISOLATE_HOME") == "1":
         home = slot / "home"
         home.mkdir(parents=True, exist_ok=True)
         env["HOME"] = str(home)
@@ -294,7 +294,7 @@ def write_receipt(path: Path, receipt: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("modules", nargs="*", help="dotted unittest modules (default: all tests/test_*.py)")
-    ap.add_argument("-j", "--jobs", type=int, default=None, help="parallel subprocesses (default min(16, cpus) or PFY_TEST_JOBS)")
+    ap.add_argument("-j", "--jobs", type=int, default=None, help="parallel subprocesses (default min(16, cpus) or DOLIOS_TEST_JOBS)")
     ap.add_argument("--root", type=Path, default=None)
     ap.add_argument("--receipt", type=Path, default=None)
     ap.add_argument("--list", action="store_true", help="print the default module list and exit")
@@ -341,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
             run_dir = args.run_dir
             run_dir.mkdir(parents=True, exist_ok=True)
         else:
-            run_dir = Path(tempfile.mkdtemp(prefix="pfy-tests-", dir=parent_tmp))
+            run_dir = Path(tempfile.mkdtemp(prefix="dolios-tests-", dir=parent_tmp))
         receipt_path = args.receipt or (run_dir / "receipt.json")
         write_receipt(receipt_path, receipt)
         print(
@@ -355,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
         run_dir = args.run_dir
         run_dir.mkdir(parents=True, exist_ok=True)
     else:
-        run_dir = Path(tempfile.mkdtemp(prefix="pfy-tests-", dir=parent_tmp))
+        run_dir = Path(tempfile.mkdtemp(prefix="dolios-tests-", dir=parent_tmp))
     receipt = execute(root, modules, jobs, run_dir)
     receipt["shard"] = shard_label
     receipt_path = args.receipt or (run_dir / "receipt.json")

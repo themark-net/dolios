@@ -2,10 +2,10 @@
 """Weekly I3 recheck. Probes are read-only. Demote only on a second definite failure.
 
 Reads data/i3-health-checks.json. Writes the report under the loop state
-dir ($PFY_LOOP_STATE / --state), at i3-recheck.json. The tick copies that
+dir ($DOLIOS_LOOP_STATE / --state), at i3-recheck.json. The tick copies that
 file to data/i3-recheck.json. The week id is the America/Los_Angeles ISO
 week. When nothing is due and that file already names the week, the run
-prints "skipped week" and does not write. PFY_I3_RECHECK_FORCE=1 or
+prints "skipped week" and does not write. DOLIOS_I3_RECHECK_FORCE=1 or
 --force runs the full scan anyway.
 
 A passing tool is due once per week. A flagged or demoted tool is due at
@@ -13,7 +13,7 @@ most once per 24 hours. The first definite failure flags `flag-failing-1of2`
 and leaves the card at I3. The second consecutive definite failure demotes
 I3 to I2, sets recheck_failed to `demote-2of2`, and records demoted_by_recheck.
 A pass resets the count and the last counted strike, and re-promotes only a
-card this recheck demoted. `--force` or `PFY_I3_RECHECK_FORCE=1` still probes,
+card this recheck demoted. `--force` or `DOLIOS_I3_RECHECK_FORCE=1` still probes,
 but a failure within 24 hours of the last counted strike is `flag-backoff`
 and does not add a strike. A dependency outage (cage down, container not
 running, timeout, docker CLI error, lock held, cage check off) flags a
@@ -31,7 +31,7 @@ roots. cat is refused. Secret paths are refused. No -u/--user, -e/--env,
 -w/--workdir, -i/-t, or --privileged, in any spelling. Anything else is
 `flag` / `flag-refused` and is not executed. A row whose probe touches
 docker is a cage row even when the registry says cage false.
-PFY_CAGE_CHECK=0 flags those rows `cage-check-off` and does not call
+DOLIOS_CAGE_CHECK=0 flags those rows `cage-check-off` and does not call
 docker. A row with no command does not demote. A live eval or
 integrate pid skips that slug for this tick only and does not stamp
 checked_week, so the next tick evaluates it again. The pid file is
@@ -655,14 +655,14 @@ def _default_trusted_dirs() -> set[str]:
 
 
 def _hook_dirs() -> set[str]:
-    """Extra trust dirs for tests. Ignored unless PFY_TEST is exactly 1.
+    """Extra trust dirs for tests. Ignored unless DOLIOS_TEST is exactly 1.
 
-    PFY_I3_TRUSTED_BIN_DIRS is a path-separated list. Production does not
+    DOLIOS_I3_TRUSTED_BIN_DIRS is a path-separated list. Production does not
     read it, and repo files cannot add directories.
     """
-    if os.environ.get("PFY_TEST") != "1":
+    if os.environ.get("DOLIOS_TEST") != "1":
         return set()
-    raw = os.environ.get("PFY_I3_TRUSTED_BIN_DIRS", "")
+    raw = os.environ.get("DOLIOS_I3_TRUSTED_BIN_DIRS", "")
     return {os.path.realpath(part) for part in raw.split(os.pathsep) if part}
 
 
@@ -776,7 +776,7 @@ def command_refusal(argv: object) -> str | None:
 
     argv[0] must resolve to docker, python3 (or python3.N), or systemctl in
     /usr/bin, /usr/local/bin, /bin, or the directory of sys.executable.
-    PFY_I3_TRUSTED_BIN_DIRS widens that set only when PFY_TEST is exactly 1.
+    DOLIOS_I3_TRUSTED_BIN_DIRS widens that set only when DOLIOS_TEST is exactly 1.
     """
     if not isinstance(argv, list) or not argv or not all(isinstance(part, str) and part for part in argv):
         return REFUSED
@@ -970,14 +970,14 @@ def _failure_class(code: int, detail: str) -> str:
 
 
 def _lock_held() -> bool:
-    """True when PFY_MODEL_LOCK is set and another process holds it.
+    """True when DOLIOS_MODEL_LOCK is set and another process holds it.
 
     Does not create the lock and does not call flock in a blocking way.
     Unset means the recheck does not look at the lock.
     """
     import fcntl
 
-    path = os.environ.get("PFY_MODEL_LOCK", "").strip()
+    path = os.environ.get("DOLIOS_MODEL_LOCK", "").strip()
     if not path:
         return False
     try:
@@ -1005,7 +1005,7 @@ def _probe_env(state: Path | None) -> dict[str, str]:
         scratch.mkdir(parents=True, exist_ok=True)
     except OSError:
         return env
-    env["PFY_LOOP_STATE"] = str(state)
+    env["DOLIOS_LOOP_STATE"] = str(state)
     env["TMPDIR"] = str(scratch)
     return env
 
@@ -1335,7 +1335,7 @@ def _remember(slug_state: dict, slug: str, record: dict) -> None:
 
 def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = None) -> list[str]:
     """Run one recheck. Return lines for the loop log. Writes the state report."""
-    if env_off("PFY_I3_RECHECK"):
+    if env_off("DOLIOS_I3_RECHECK"):
         return ["opt-out"]
     del _SPILL_REFUSED[:]
     del _SPILL_REPLACED[:]
@@ -1383,7 +1383,7 @@ def recheck(root: Path, state: Path | None, force: bool, now: datetime | None = 
         if row_is_cage(root, path.stem, checks.get(path.stem))
     ]
     cage: str | None = None
-    check_off = env_off("PFY_CAGE_CHECK")
+    check_off = env_off("DOLIOS_CAGE_CHECK")
     if check_off and cage_slugs:
         cage = "cage check off"
         lines.append("cage: cage-check-off")
@@ -1669,10 +1669,10 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.root).expanduser()
     state = Path(args.state).expanduser() if args.state else None
     if state is None:
-        raw_state = os.environ.get("PFY_LOOP_STATE", "").strip()
+        raw_state = os.environ.get("DOLIOS_LOOP_STATE", "").strip()
         if raw_state:
             state = Path(raw_state).expanduser()
-    force = args.force or os.environ.get("PFY_I3_RECHECK_FORCE") == "1"
+    force = args.force or os.environ.get("DOLIOS_I3_RECHECK_FORCE") == "1"
     try:
         for line in recheck(root, state, force):
             print(line)

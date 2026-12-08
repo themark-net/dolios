@@ -10,8 +10,8 @@ class TestKolibri1LaneSingleFlight(unittest.TestCase):
     def test_second_run_exits_without_starting_model(self):
         driver = ROOT / "scripts" / "gpu_lane_driver.sh"
         env = os.environ.copy()
-        env["PFY_MODEL_LOCK_HELD"] = "1"
-        env["PFY_TOOL"] = "kolibri-1"
+        env["DOLIOS_MODEL_LOCK_HELD"] = "1"
+        env["DOLIOS_TOOL"] = "kolibri-1"
         proc = subprocess.run(
             ["bash", str(driver), "--check-lock"],
             cwd=ROOT,

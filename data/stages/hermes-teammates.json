@@ -6,7 +6,7 @@
   "github": "https://github.com/100yenadmin/hermes-teammates",
   "uses": "Fixed tester/reviewer roster inside Hermes.",
   "potential": "medium",
-  "next_gate": "Blocked until Hermes is wired as the pfy bot interface (hermes-wire).",
+  "next_gate": "Blocked until Hermes is wired as Dolios bot interface (hermes-wire).",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",
@@ -34,7 +34,7 @@
       "failed": [
         {
           "rule": "R-not-excluded",
-          "detail": "excluded: Blocked until Hermes is wired as the pfy bot interface."
+          "detail": "excluded: Blocked until Hermes is wired as Dolios bot interface."
         },
         {
           "rule": "R-modularity-gate",
@@ -67,7 +67,7 @@
       "failed": [
         {
           "rule": "R-not-excluded",
-          "detail": "excluded: Blocked until Hermes is wired as the pfy bot interface."
+          "detail": "excluded: Blocked until Hermes is wired as Dolios bot interface."
         },
         {
           "rule": "R-modularity-gate",

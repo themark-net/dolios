@@ -10,7 +10,7 @@ Public catalog notes for this intake batch. Operator records stay in the private
 
 ## Queue mode
 
-The card has a `trial` gate: a `--duo` run on local models over a few logged Deanery decisions, compared with the
+The card has a `trial` gate: a `--duo` run on local models over a few logged Dolios decisions, compared with the
 current single-pass decision layer. The open question is whether forced dissent changes any decision enough to justify
 the extra model calls; full councils are out of scope for routine gates.
 

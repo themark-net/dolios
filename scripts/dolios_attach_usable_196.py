@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Attach Hermes developer-usable session -- cite #196 (shim).
+
+Body lives in ``dolioslib/attach.py`` parameterised by ``data/harnesses.json``
+``hermes.attach`` (T-0121; binaries ``hermes`` / ``hermes-agent`` from
+``detect``). Same ``--prove`` surface and the same
+``open_enterable_hermes_session`` / ``live_session_reach`` names the board loads.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dolioslib import attach  # noqa: E402
+
+HARNESS = "hermes"
+_P = attach.profile(HARNESS)
+SESSION_FILE = _P["session_file"]
+TERMINAL_PID_FILE = _P["terminal_pid_file"]
+ATTACH_BASE_FILE = _P["attach_base_file"]
+SESSION_REACH_OK = _P["session_reach_ok"]
+NEXT_INSTALL = _P["next_install"]
+inspect_models = attach.inspect_models
+
+
+def open_enterable_hermes_session(**deps):
+    return attach.open_session(HARNESS, **deps)
+
+
+def live_session_reach(STATE, pid_alive=None) -> str:
+    return attach.live_session_reach(HARNESS, STATE, pid_alive)
+
+
+def prove_cli(base):
+    return attach.prove_cli(base)
+
+
+def cmd_selftest():
+    return attach.selftest(HARNESS)
+
+
+if __name__ == "__main__":
+    raise SystemExit(attach.main(HARNESS, sys.argv[1:], prog=Path(__file__).name))

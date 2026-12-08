@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCAL = ROOT / "scripts" / "pfy_build_local.py"
+LOCAL = ROOT / "scripts" / "dolios_build_local.py"
 WALK = ROOT / "examples" / "x-intake-local"
 
 
@@ -30,7 +30,7 @@ def _load(path: Path, name: str):
     return mod
 
 
-LOCAL_MOD = _load(LOCAL, "pfy_build_local_walk_onerror")
+LOCAL_MOD = _load(LOCAL, "dolios_build_local_walk_onerror")
 
 
 def _locked_tree(root: Path) -> Path:
@@ -52,7 +52,7 @@ def _can_list(path: Path) -> bool:
 
 class WalkOnerrorSignature(unittest.TestCase):
     def test_tree_digest_changes_when_a_subdir_is_unreadable(self):
-        with tempfile.TemporaryDirectory(prefix="pfy-walk-digest-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-walk-digest-") as raw:
             root = Path(raw) / "tree"
             root.mkdir()
             locked = _locked_tree(root)
@@ -76,7 +76,7 @@ class WalkOnerrorSignature(unittest.TestCase):
         finally:
             if str(WALK) in sys.path:
                 sys.path.remove(str(WALK))
-        with tempfile.TemporaryDirectory(prefix="pfy-walk-sig-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-walk-sig-") as raw:
             root = Path(raw) / "tree"
             root.mkdir()
             locked = _locked_tree(root)

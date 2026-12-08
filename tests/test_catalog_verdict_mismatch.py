@@ -74,7 +74,7 @@ class VerdictMismatchScanTest(unittest.TestCase):
                     "pin:abc1234",
                     "eval/example/REPORT.md",
                     "eval/example/VERDICT",
-                    "scripts/pfy_mcp_scan.py",
+                    "scripts/dolios_mcp_scan.py",
                 ],
                 "I1",
             ), indent=2))

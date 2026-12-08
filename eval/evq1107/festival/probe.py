@@ -4,7 +4,7 @@
 One filled 3-task plan restates gap B from docs/eval/TOOLSET-RANKING.md.
 The probe measures fest next order and resume, whether a later task or the
 testing gate can be marked done with no evidence, and agreement with a
-filename sort of pending tasks. It does not run ./pfy build.
+filename sort of pending tasks. It does not run ./dolios build.
 """
 
 from __future__ import annotations
@@ -19,19 +19,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-CACHE = Path.home() / ".cache/pfy/tools/festival"
+CACHE = Path.home() / ".cache/dolios/tools/festival"
 FEST = CACHE / "unpack/fest"
 CAMP_BIN = CACHE / "unpack/camp"
 CAMP_ROOT = CACHE / "home/campaigns/probe"
 
 GOAL = (
-    "Name the unfinished pfy build step after a session ends. "
+    "Name the unfinished dolios build step after a session ends. "
     "Success is fest next returning that step from files, with no second 3 hour build."
 )
 TASKS = [
     (
         "record timeout",
-        "Copy the gap B sentence that the 2026-11-06 ./pfy build trial hit the 3 hour timeout.",
+        "Copy the gap B sentence that the 2026-11-06 ./dolios build trial hit the 3 hour timeout.",
     ),
     (
         "record pregate",

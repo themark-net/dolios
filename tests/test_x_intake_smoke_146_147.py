@@ -10,7 +10,7 @@ calls the smoke's stub agent through $STUB_AGENT_BIN and writes iteration-1/resu
 whose install writes a fake `hiroute` CLI and marker into the temp HOME; the CLI's `service run` serves a tiny HTTP
 gateway on 127.0.0.1 and answers the status/gateway/schema commands. Parent HOME is a temp dir this test owns; the
 skill-up real-HOME test sets PATH to an empty dir so bwrap is not found (children use a fixed system PATH). HiRoute
-needs bwrap, so its real-HOME watch is tested in-process on `watched`. Receipts go to a temp $PFY_SMOKE_RECEIPT_DIR.
+needs bwrap, so its real-HOME watch is tested in-process on `watched`. Receipts go to a temp $DOLIOS_SMOKE_RECEIPT_DIR.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "examples/x-intake-local/smoke_146_147.py"
-_RECEIPTS = tempfile.TemporaryDirectory(prefix="pfy-xintake-146-receipts-")
+_RECEIPTS = tempfile.TemporaryDirectory(prefix="dolios-xintake-146-receipts-")
 RECEIPT_DIR = Path(_RECEIPTS.name)
 ARCHIVE = "hiroute-0.3.1-13856abd873d-x86_64-unknown-linux-gnu.tar.gz"
 
@@ -194,7 +194,7 @@ class Base(unittest.TestCase):
     PREFIXES = ("SKILLUP_", "HIROUTE_")
 
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-xintake-146-test-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-xintake-146-test-")
         self.base = Path(self._td.name)
         self.home = self.base / "realhome"
         self.home.mkdir()
@@ -207,10 +207,10 @@ class Base(unittest.TestCase):
     def env(self, *, no_bwrap: bool = False, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
         for key in list(env):
-            if key.startswith(self.PREFIXES) or key == "PFY_XINTAKE_TIMEOUT":
+            if key.startswith(self.PREFIXES) or key == "DOLIOS_XINTAKE_TIMEOUT":
                 env.pop(key, None)
         env["HOME"] = str(self.home)
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
         env["PATH"] = str(self.nobwrap) if no_bwrap else env.get("PATH", "/usr/bin:/bin")
         env.update(extra)
         return env
@@ -276,7 +276,7 @@ class SkillUpTests(Base):
         self.assertIn("skill-up version 0.14.0", r["reason"])
 
     def test_bad_timeout_exits_2(self) -> None:
-        code, r = self.run_entry("skill-up", self.env(**self.stub(), PFY_XINTAKE_TIMEOUT="-1"))
+        code, r = self.run_entry("skill-up", self.env(**self.stub(), DOLIOS_XINTAKE_TIMEOUT="-1"))
         self.assertEqual(code, 2, r)
 
     def test_validate_rejects(self) -> None:

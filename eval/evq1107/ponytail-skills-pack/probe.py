@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Probe: does smoke-grok-skills assert the ponytail pack, and is the pack an install gate?
 
-Offline. Reads the pin under ~/.cache/pfy/tools/ponytail-skills-pack/src.
+Offline. Reads the pin under ~/.cache/dolios/tools/ponytail-skills-pack/src.
 Does not copy the pack into a skills dir and does not call a model.
 
   python3 eval/evq1107/ponytail-skills-pack/probe.py
@@ -73,10 +73,10 @@ def run_cmd(cmd: list[str]) -> tuple[int, str, float]:
 
 
 def cache_src() -> Path:
-    override = os.environ.get("PFY_PONYTAIL_SRC", "")
+    override = os.environ.get("DOLIOS_PONYTAIL_SRC", "")
     if override:
         return Path(override)
-    return Path.home() / ".cache/pfy/tools/ponytail-skills-pack/src"
+    return Path.home() / ".cache/dolios/tools/ponytail-skills-pack/src"
 
 
 def file_map(root: Path) -> dict[str, str]:

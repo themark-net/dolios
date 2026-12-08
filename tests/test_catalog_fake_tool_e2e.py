@@ -3,7 +3,7 @@
 Fail: a new card stays invisible, or I1 is refused because evidence is empty,
 or an I2 stub is written onto the card.
 Recovery: intake records the fixture's real facts, apply refuses I2 and
-leaves the bytes alone, the same script then writes I1, and ./pfy catalog
+leaves the bytes alone, the same script then writes I1, and ./dolios catalog
 lists that one card. A second intake is a duplicate. The temp tree is
 removed before the test returns. No network, no model, no GPU.
 """
@@ -19,8 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INTAKE = ROOT / "scripts" / "catalog_intake_dedupe.py"
 APPLY = ROOT / "scripts" / "catalog_apply_verdict.py"
-PFY = ROOT / "pfy"
-SLUG = "pfy-e2e-fake-tool"
+DOLIOS = ROOT / "dolios"
+SLUG = "dolios-e2e-fake-tool"
 
 
 def git(path, *args, hooks):
@@ -76,10 +76,10 @@ def catalog_rows(stdout):
 class FakeToolE2ETest(unittest.TestCase):
     def test_local_fixture_reaches_i1_and_browse_lists_it(self):
         real_card = ROOT / "data" / "stages" / f"{SLUG}.json"
-        real_state = Path.home() / ".pfy-mentat" / "last-verb"
+        real_state = Path.home() / ".dolios" / "last-verb"
         self.assertFalse(real_card.exists())
         real_before = real_state.read_bytes() if real_state.is_file() else None
-        with tempfile.TemporaryDirectory(prefix="pfy-e2e-fake-tool-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="dolios-e2e-fake-tool-") as tmp:
             tmp_path = Path(tmp)
             root = tmp_path / "catalog"
             (root / "data" / "stages").mkdir(parents=True)
@@ -90,7 +90,7 @@ class FakeToolE2ETest(unittest.TestCase):
             fixture = tmp_path / SLUG
             fixture.mkdir()
             (fixture / "README.md").write_text(
-                "# Pfy e2e fake tool sorts nothing\n\nNot a real catalog row.\n",
+                "# Dolios e2e fake tool sorts nothing\n\nNot a real catalog row.\n",
                 encoding="utf-8",
             )
             (fixture / "LICENSE").write_text(
@@ -128,12 +128,12 @@ class FakeToolE2ETest(unittest.TestCase):
             self.assertEqual(len(sha), 40)
 
             env = os.environ.copy()
-            env["PFY_ROOT"] = str(root)
-            env["PFY_STATE_DIR"] = str(state)
+            env["DOLIOS_ROOT"] = str(root)
+            env["DOLIOS_STATE_DIR"] = str(state)
             env["GIT_TERMINAL_PROMPT"] = "0"
-            env.pop("PFY_START_ENGINE_FLAG", None)
+            env.pop("DOLIOS_START_ENGINE_FLAG", None)
 
-            empty = run([str(PFY), "catalog"], env, root)
+            empty = run([str(DOLIOS), "catalog"], env, root)
             self.assertEqual(empty.returncode, 2, empty.stdout + empty.stderr)
             self.assertIn("no usable catalog subset", empty.stdout)
             self.assertEqual(catalog_rows(empty.stdout), {})
@@ -153,10 +153,10 @@ class FakeToolE2ETest(unittest.TestCase):
             self.assertIn(f"https://github.com/example/{SLUG}", card["evidence"])
             self.assertIn("license:MIT", card["evidence"])
             self.assertIn(f"pin:{sha}", card["evidence"])
-            self.assertIn("readme: Pfy e2e fake tool sorts nothing", card["evidence"])
+            self.assertIn("readme: Dolios e2e fake tool sorts nothing", card["evidence"])
             self.assertNotIn("Not a real catalog row", json.dumps(card))
 
-            listed = run([str(PFY), "catalog"], env, root)
+            listed = run([str(DOLIOS), "catalog"], env, root)
             self.assertEqual(listed.returncode, 0, listed.stderr)
             self.assertIn("1 tools", listed.stdout)
             rows = catalog_rows(listed.stdout)
@@ -179,7 +179,7 @@ class FakeToolE2ETest(unittest.TestCase):
             self.assertEqual(promoted["integration_stage"], "I1")
             self.assertEqual(promoted["tier_ceiling"], "I1")
             self.assertEqual(promoted["evidence"], card["evidence"])
-            still = run([str(PFY), "catalog"], env, root)
+            still = run([str(DOLIOS), "catalog"], env, root)
             self.assertEqual(catalog_rows(still.stdout)[SLUG][1], "I1")
 
             write_verdict(verdict, "I1")
@@ -195,7 +195,7 @@ class FakeToolE2ETest(unittest.TestCase):
             self.assertEqual(promoted["tier_ceiling"], "I1")
             self.assertEqual(promoted["evidence"], card["evidence"])
 
-            shown = run([str(PFY), "catalog"], env, root)
+            shown = run([str(DOLIOS), "catalog"], env, root)
             self.assertEqual(shown.returncode, 0, shown.stderr)
             self.assertIn("1 tools", shown.stdout)
             ready = catalog_rows(shown.stdout)

@@ -34,5 +34,5 @@ while i < len(argv) and argv[i].startswith("-"):
         workdir = a[len("--workdir="):]
     i += 1
 cmd = argv[i + 1:]  # skip the image
-env["PFY_CAGE_FAKE"] = "1"
+env["DOLIOS_CAGE_FAKE"] = "1"
 sys.exit(subprocess.run(cmd, env=env, cwd=workdir).returncode)

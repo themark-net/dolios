@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07
+
+Renamed from pfy-deanery / pfy-mentat to Dolios. The CLI, package, crate, env prefix, state directory, and unit names changed with it. No aliases kept. See docs/DECISIONS.md.
+
+
 All notable changes to the Deanery product surface are recorded here. The
 version is `[project] version` in `pyproject.toml`. There are no earlier
 git tags; 0.5.0 is the first numbered entry.

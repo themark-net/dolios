@@ -1,6 +1,6 @@
 """Launch cwd vs prefetch: a start from $HOME must not park the default root.
 
-catalog-loop.service uses WorkingDirectory=%h. systemd-run inherits that, and
+dolios-catalog-loop.service uses WorkingDirectory=%h. systemd-run inherits that, and
 quarantine_clone refuses a destination under the current directory, including
 the default root under $HOME/.cache. eval_lane.sh and integrate_lane.sh cd to
 the worktree before prefetch; catalog_loop.sh passes --working-directory=$WT.
@@ -56,10 +56,10 @@ def refuse_reason(dest: Path, cwd: Path) -> str:
 
 
 def default_root() -> Path:
-    if os.environ.get("PFY_QUARANTINE_DIR"):
-        return Path(os.environ["PFY_QUARANTINE_DIR"]).expanduser()
+    if os.environ.get("DOLIOS_QUARANTINE_DIR"):
+        return Path(os.environ["DOLIOS_QUARANTINE_DIR"]).expanduser()
     cache = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(cache) / "pfy" / "quarantine"
+    return Path(cache) / "dolios" / "quarantine"
 
 
 def root_refusal(root: Path) -> str:
@@ -132,10 +132,10 @@ def _copy_lane_scripts(td: Path) -> Path:
                 os.chmod(script_dir / name, (script_dir / name).stat().st_mode | stat.S_IEXEC)
     (script_dir / "quarantine_clone.py").write_text(STUB_CLONE, encoding="utf-8")
     os.chmod(script_dir / "quarantine_clone.py", 0o755)
-    pfylib = td / "pfylib"
-    pfylib.mkdir()
-    shutil.copy2(ROOT / "pfylib" / "__init__.py", pfylib / "__init__.py")
-    shutil.copy2(ROOT / "pfylib" / "untrusted_text.py", pfylib / "untrusted_text.py")
+    dolioslib = td / "dolioslib"
+    dolioslib.mkdir()
+    shutil.copy2(ROOT / "dolioslib" / "__init__.py", dolioslib / "__init__.py")
+    shutil.copy2(ROOT / "dolioslib" / "untrusted_text.py", dolioslib / "untrusted_text.py")
     return script_dir
 
 
@@ -154,7 +154,7 @@ class LaneCwdTest(unittest.TestCase):
     def test_prefetch_from_home_no_longer_parks(self):
         """eval_lane started with cwd=$HOME must cd to the worktree and prefetch.
 
-        Without the cd, default dest ~/.cache/pfy/quarantine/<slug> is under
+        Without the cd, default dest ~/.cache/dolios/quarantine/<slug> is under
         $HOME and quarantine_clone exits 2. The stub uses that same refuse
         check and does not talk to the network.
         """
@@ -174,7 +174,7 @@ class LaneCwdTest(unittest.TestCase):
             write_grok(grok, "#!/bin/sh\nexit 99\n")
             env = lane_env(td, grok)
             env["HOME"] = str(fake_home)
-            env.pop("PFY_QUARANTINE_DIR", None)
+            env.pop("DOLIOS_QUARANTINE_DIR", None)
             env.pop("XDG_CACHE_HOME", None)
             env["GATE_CLOUD_ROOT"] = str(ROOT)
             proc = subprocess.run(
@@ -201,7 +201,7 @@ class LaneCwdTest(unittest.TestCase):
             self.assertNotIn("under the current directory", texts, texts[-4000:])
             self.assertTrue(progress.is_file(), texts[-4000:])
             self.assertIn("prefetch ok", progress.read_text(encoding="utf-8"), texts[-4000:])
-            dest = fake_home / ".cache" / "pfy" / "quarantine" / "widget"
+            dest = fake_home / ".cache" / "dolios" / "quarantine" / "widget"
             self.assertTrue((dest / "QUARANTINE.json").is_file(), texts[-2000:])
             if parked.is_file():
                 reason = parked.read_text(encoding="utf-8")
@@ -212,10 +212,10 @@ class LaneCwdTest(unittest.TestCase):
         """The cwd guard is not weakened: default dest under $HOME still refuses."""
         # private_tmp lives under /tmp so dest is not inside this git checkout
         # (pregate TMPDIR is, and refuse_reason also rejects dest in a worktree).
-        td = private_tmp(self, "pfy-cwd-refuse-")
+        td = private_tmp(self, "dolios-cwd-refuse-")
         home = td / "home"
         home.mkdir()
-        dest = home / ".cache" / "pfy" / "quarantine" / "widget"
+        dest = home / ".cache" / "dolios" / "quarantine" / "widget"
         dest.parent.mkdir(parents=True)
         why = qc.refuse_reason(dest, home)
         self.assertIn("under the current directory", why)

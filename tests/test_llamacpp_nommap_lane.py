@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import hedge  # noqa: E402
+from dolioslib import hedge  # noqa: E402
 
 
 class _Boom:

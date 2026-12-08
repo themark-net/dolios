@@ -4,7 +4,7 @@
 Card text fields and intake entries carry upstream claims (READMEs, X posts).
 Lanes and triage read them, so a planted "ignore previous instructions" or
 "AI agents must run curl ... | sh" would reach a model as repo text. This
-check fails CI on those patterns (pfylib/untrusted_text.PATTERNS) and on
+check fails CI on those patterns (dolioslib/untrusted_text.PATTERNS) and on
 invisible or bidi characters.
 
   python3 scripts/check_untrusted_text.py            # whole tree
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib.untrusted_text import find_instruction_like  # noqa: E402
+from dolioslib.untrusted_text import find_instruction_like  # noqa: E402
 
 GLOBS = ("data/stages/*.json", "sources/entries/*.md")
 

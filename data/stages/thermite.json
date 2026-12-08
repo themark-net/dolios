@@ -15,11 +15,11 @@
     "loss ledger with reasons"
   ],
   "potential": "medium",
-  "next_gate": "Trial under $PFY_TMP against a local OpenAI-compatible endpoint only if workers run without paid keys; compare its judge and champion rule with Deanery eval-auto. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP against a local OpenAI-compatible endpoint only if workers run without paid keys; compare its judge and champion rule with Dolios eval-auto. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

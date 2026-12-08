@@ -5,11 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pfylib.paths import pfy_tmp
+from dolioslib.paths import dolios_tmp
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "eval/integrate/opencode-mem/run-on-main.sh"
-REAL_MARKER = (pfy_tmp() / "integrate2/opencode-mem.dispatched")
+REAL_MARKER = (dolios_tmp() / "integrate2/opencode-mem.dispatched")
 
 
 def _git(root: Path, *args: str) -> None:
@@ -90,7 +90,7 @@ class OpenCodeMemSingleFlightTest(unittest.TestCase):
         mv_at = text.find('mv "$tmp" "$receipt"')
         self.assertGreater(mv_at, 0)
         self.assertLess(text.find("exit 2"), mv_at)
-        self.assertIn("$PFY_TMP/integrate2/push.lock", text)
+        self.assertIn("$DOLIOS_TMP/integrate2/push.lock", text)
         self.assertNotRegex(text, r">\s*\"\$receipt\"")
 
     def test_usage_exits_2_without_a_receipt_path(self):

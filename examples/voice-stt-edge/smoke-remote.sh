@@ -56,7 +56,7 @@ if grep -q '"ok": true' $SCRATCH/vr-health.json 2>/dev/null || grep -q '"ok":tru
 else
   # health may not have been fetched if loop failed — try once
   curl -sS -m 2 "http://$HOST:$PORT/health" >$SCRATCH/vr-health.json 2>/dev/null || true
-  if grep -q 'pfy-voice-remote' $SCRATCH/vr-health.json 2>/dev/null; then
+  if grep -q 'dolios-voice-remote' $SCRATCH/vr-health.json 2>/dev/null; then
     ok "health"
   else
     bad "health: $(cat $SCRATCH/vr-health.json 2>/dev/null || echo none)"

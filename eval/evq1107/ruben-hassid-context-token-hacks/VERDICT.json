@@ -5,6 +5,6 @@
   "value_gate": "fail",
   "modularity_gate": "pass",
   "proposed_stage": "I0",
-  "why": "reference: public prompt notes, no repo, and the same habits already live in pfy docs",
+  "why": "reference: public prompt notes, no repo, and the same habits already live in dolios docs",
   "source": "eval/evq1107/ruben-hassid-context-token-hacks/VERDICT"
 }

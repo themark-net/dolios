@@ -14,7 +14,7 @@
     "ssh remote hosts"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. Re-open only for a desktop trial outside this repo, where writing agent home configs is allowed. The 2026-11-07 read did not install or launch the AppImage. Pin ab766e8 is tag v1.2.10. Gap B is still the pfy build timeout. No gate wiring. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. Re-open only for a desktop trial outside this repo, where writing agent home configs is allowed. The 2026-11-07 read did not install or launch the AppImage. Pin ab766e8 is tag v1.2.10. Gap B is still Dolios build timeout. No gate wiring. Not a Feature GO.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

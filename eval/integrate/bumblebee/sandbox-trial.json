@@ -2,12 +2,12 @@
   "slug": "bumblebee",
   "run_kind": "sandbox-trial",
   "sandbox": "sandlock",
-  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, PFY_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
   "started": "2026-11-10T15:18:56Z",
   "finished": "2026-11-10T15:18:56Z",
   "command": [
     "python3",
-    "./scripts/pfy_mcp_scan.py",
+    "./scripts/dolios_mcp_scan.py",
     "--root",
     "./tmp/bumblebee-trial-fixture",
     "--out",
@@ -26,7 +26,7 @@
       "/usr/bin",
       "./scripts",
       "./tmp/bumblebee-trial-fixture",
-      "$HOME/.cache/pfy/tools/bumblebee",
+      "$HOME/.cache/dolios/tools/bumblebee",
       "./tmp/sandlock-trial/bumblebee/wrap/started",
       "./tmp/sandlock-trial/bumblebee/stage"
     ],
@@ -41,7 +41,7 @@
   },
   "tool_version": "bumblebee v0.1.2",
   "pin": "cc57710eeaf685e7b89924a36c8583cad0a378fe",
-  "did": "Same two-file fixture as run-on-main.sh (.cursor/mcp.json, clean-app/package-lock.json), scanned by scripts/pfy_mcp_scan.py inside sandlock.",
+  "did": "Same two-file fixture as run-on-main.sh (.cursor/mcp.json, clean-app/package-lock.json), scanned by scripts/dolios_mcp_scan.py inside sandlock.",
   "scan_verdict": "CLEAN",
   "findings": 0,
   "outcome": "ok"

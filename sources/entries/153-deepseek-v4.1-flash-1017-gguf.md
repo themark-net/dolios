@@ -6,7 +6,7 @@
 - **Summary / Key Claims** (upstream, unverified here): Dynamic V3.1 GGUFs of DeepSeek-V4.1-Flash-1017 (552B MoE backbone plus a 196B Engram table) "run on 64GB+ RAM" and are described by the claim post as "Claude Sonnet 5.5 level". Unsloth's own table lists UD-IQ1_S at about 233 GB and UD-Q8_K_XL at about 508 GB. This lane did not reproduce any benchmark number.
 - **Why it matters here**: The lane asks whether this GGUF can be the local model for the MVP-3 six-task set on nimo (107 GiB RAM, 16 GiB VRAM).
 - **Fit on nimo**: No. Smallest full quant UD-IQ1_S is 232979608420 bytes. RAM+VRAM is 132524449792 bytes. File plus 8 GiB context is 241569543012 bytes, short by 109045093220 bytes. Disk would have allowed the download (about 447 GiB free, 50 GB reserve still held). See a private ops note.
-- **Verified on nimo**: Hugging Face tree API file sizes, `/proc/meminfo`, `rocm-smi` VRAM, `df`. No download, no server, no `./pfy build --local` pass.
+- **Verified on nimo**: Hugging Face tree API file sizes, `/proc/meminfo`, `rocm-smi` VRAM, `df`. No download, no server, no `./dolios build --local` pass.
 - **Findings**:
   - The last shard of UD-IQ1_S is 110595290592 bytes, the same size as `engram/DeepSeek-V4.1-Flash-1017-engram-IQ4_NL.gguf_file`. Unsloth documents Engram SSD offload. This lane still counts the whole quant file, because the drop-in says file size plus about 8 GB.
   - `dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf` is 7976914240 bytes. That is the speculative drafter, not the model.

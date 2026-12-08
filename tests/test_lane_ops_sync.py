@@ -3,7 +3,7 @@
 How this fails: an eval or integrate lane commits REPORT.md, traces, or a
 raw log under eval/ and lands it on public main, or a VERDICT.json with the
 operator home path or name lands as is, or the prose report is lost instead
-of reaching PFY_OPS_ROOT.
+of reaching DOLIOS_OPS_ROOT.
 Recover: scripts/lane_ops_sync.py moves records to tmp/ops and syncs them,
 scrubs public outputs, and exits 1 (lane parks) when the guard still fails.
 """
@@ -62,10 +62,10 @@ class LaneOpsSyncTests(unittest.TestCase):
 
     def run_sync(self, ops: str | None) -> subprocess.CompletedProcess:
         env = {**os.environ, **ENV}
-        env.pop("PFY_OPS_ROOT", None)
-        env.pop("PFY_LOOP_NO_PUSH", None)
+        env.pop("DOLIOS_OPS_ROOT", None)
+        env.pop("DOLIOS_LOOP_NO_PUSH", None)
         if ops is not None:
-            env["PFY_OPS_ROOT"] = ops
+            env["DOLIOS_OPS_ROOT"] = ops
         return subprocess.run([sys.executable, str(SYNC), "--worktree", str(self.wt),
                                "--subdir", "eval/evals/x", "--label", "eval x"],
                               env=env, capture_output=True, text=True, timeout=60)

@@ -44,13 +44,13 @@ tmp/
 # Local env backups — never commit (includes .env.bak)
 *.bak
 
-# Generated/scratch expanded pfy — SoT is scripts/pfy
-scripts/.pfy.expanded.sh
+# Generated/scratch expanded dolios — SoT is scripts/dolios
+scripts/.dolios.expanded.sh
 
 # Dogfood build isolated GROK_HOME (auth.json + grok rehydrate) — never commit
 pipelines/dogfood/build/**/grok-home/
 
-# Headless local build receipts and agent logs (pfy build --local)
+# Headless local build receipts and agent logs (dolios build --local)
 pipelines/dogfood/build-local/
 pipelines/dogfood/build-cloud/
 pipelines/dogfood/build-local-eval/
@@ -215,11 +215,13 @@ pipelines/smoke/loopforge/
 pipelines/smoke/agentcustody/
 pipelines/smoke/vibecosystem/
 
-# Private operator material lives in the pfy-mentat-ops checkout (PFY_OPS_ROOT).
+# Private operator material lives in the dolios-ops checkout (DOLIOS_OPS_ROOT).
 # These paths moved there on 2026-11-09. scripts/check_public_paths.py also
 # fails a commit that adds them, since .gitignore does not stop git add -f.
 eval/catalog-queue/needs-mark.tsv
 docs/HANDOFF-*.md
+# This rebrand note is public. Other handoffs stay out of the repo.
+!docs/HANDOFF-dolios-rebrand.md
 docs/PENDING-HANDOFF.md
 docs/ops/HANDOFF-*
 docs/ops/AUTONOMOUS-DECISIONS-*

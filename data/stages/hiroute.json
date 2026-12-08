@@ -10,7 +10,7 @@
     "loopback-gateway"
   ],
   "potential": "medium",
-  "next_gate": "Do not wire into ./pfy. The I1 ceiling stays. A later ticket has to grill gate wiring before any I3 claim. The cache install is about 92 MB, so this I2 is the loopback probe, not a repo copy.",
+  "next_gate": "Do not wire into ./dolios. The I1 ceiling stays. A later ticket has to grill gate wiring before any I3 claim. The cache install is about 92 MB, so this I2 is the loopback probe, not a repo copy.",
   "tier_ceiling": "I3",
   "non_goals": [
     "feature_go",

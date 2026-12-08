@@ -10,7 +10,7 @@ BASE="${OPENAI_BASE_URL:-http://host.docker.internal:11435/v1}"
 # EVAL_MODEL, else LITELLM_SMOKE_MODEL, else model_choice for this mode.
 # --probe-tags lists local tags (no pull). qwen3.6:35b is the default.
 # qwen2.5:14b is used when that default is not listed, or when resolve
-# prints nothing. The cage copy of this script may not have pfylib; the
+# prints nothing. The cage copy of this script may not have dolioslib; the
 # host Makefile resolves first and passes EVAL_MODEL in. A cloud choice
 # is refused (Ollama only).
 if [ -z "${EVAL_MODEL:-}" ] && [ -z "${LITELLM_SMOKE_MODEL:-}" ]; then
@@ -19,8 +19,8 @@ if [ -z "${EVAL_MODEL:-}" ] && [ -z "${LITELLM_SMOKE_MODEL:-}" ]; then
     _task=matrix
   fi
   _root="$(cd "$SCRIPT_DIR/../.." && pwd)"
-  if [ -f "$_root/pfylib/model_choice.py" ]; then
-    _got="$(cd "$_root" && python3 -m pfylib.model_choice resolve "$_task" --field model --transport ollama --probe-tags || true)"
+  if [ -f "$_root/dolioslib/model_choice.py" ]; then
+    _got="$(cd "$_root" && python3 -m dolioslib.model_choice resolve "$_task" --field model --transport ollama --probe-tags || true)"
     if [ -n "$_got" ]; then
       EVAL_MODEL="$_got"
     fi

@@ -2,9 +2,9 @@
 # Branch landings and workflow_dispatch use the GitHub-hosted ubuntu job only.
 # The self-hosted nimo job runs on push to main or master, and on the schedule.
 # Nimo evidence for a branch landing is the pregate cache, not this runner.
-# The nimo job is gated on repository variable PFY_DEANERY_NIMO_RUNNER.
-# Set it to the string 'true' only after a pfy-deanery self-hosted runner is
-# registered (pfy-mentat #320 step 3). While the variable is unset the nimo
+# The nimo job is gated on repository variable DOLIOS_NIMO_RUNNER.
+# Set it to the string 'true' only after a dolios self-hosted runner is
+# registered (dolios #320 step 3). While the variable is unset the nimo
 # job skips (does not queue) and hosted G0 shards are unaffected. That skip
 # is not a hidden failure.
 name: eval-structural
@@ -47,7 +47,7 @@ jobs:
       - name: Pins + scan
         run: |
           set -euo pipefail
-          PFY_SKILLSPECTOR_BIN="$RUNNER_TEMP/skillspector/bin/skillspector" \
+          DOLIOS_SKILLSPECTOR_BIN="$RUNNER_TEMP/skillspector/bin/skillspector" \
             python3 scripts/check_skill_pins.py --scan --receipt "$RUNNER_TEMP/skill-scan.json"
   structural-github:
     # The image is pinned: ubuntu-latest moved to 26.04 (run 41000777422 on
@@ -129,22 +129,22 @@ jobs:
         if: always() && !cancelled()
         run: |
           set -euo pipefail
-          PFY_GAB_OFFLINE=1 python3 scripts/pfy_gab_228.py --selftest
+          DOLIOS_GAB_OFFLINE=1 python3 scripts/dolios_gab_228.py --selftest
       - name: Jev #230 offline selftest
         if: always() && !cancelled()
         run: |
           set -euo pipefail
-          PFY_JEV_OFFLINE=1 python3 scripts/pfy_jev_230.py --selftest
-          python3 scripts/pfy_launch_wizard_225.py --selftest
-      - name: pfylib toolset x harness + hedge (ADR-0017; offline unit tests)
+          DOLIOS_JEV_OFFLINE=1 python3 scripts/dolios_jev_230.py --selftest
+          python3 scripts/dolios_launch_wizard_225.py --selftest
+      - name: dolioslib toolset x harness + hedge (ADR-0017; offline unit tests)
         if: always() && !cancelled()
         run: |
           set -euo pipefail
-          export PFY_STATE_DIR="$RUNNER_TEMP/pfy-state"
+          export DOLIOS_STATE_DIR="$RUNNER_TEMP/dolios-state"
           python3 scripts/catalog_check.py
-          ./pfy toolset matrix
-          ./pfy toolset plan jev --harness opencode
-          ./pfy hedge decide --task bulk --local ready --budget 0
+          ./dolios toolset matrix
+          ./dolios toolset plan jev --harness opencode
+          ./dolios hedge decide --task bulk --local ready --budget 0
       - name: Tests (selected)
         if: always() && !cancelled()
         run: |
@@ -152,23 +152,23 @@ jobs:
           # push to main uses github.event.before. PR and workflow_dispatch
           # use the merge-base with origin/main. The script fetches that history.
           # Ubuntu never reads the pregate cache. Each matrix cell is one shard.
-          PFY_CI_EVENT="${{ github.event_name }}" \
-          PFY_CI_REF="${{ github.ref }}" \
-          PFY_CI_BEFORE="${{ github.event.before }}" \
-          PFY_CI_SHARD="${{ matrix.shard }}" \
-          PFY_CI_SHARDS=4 \
-          PFY_CI_USE_CACHE=0 \
+          DOLIOS_CI_EVENT="${{ github.event_name }}" \
+          DOLIOS_CI_REF="${{ github.ref }}" \
+          DOLIOS_CI_BEFORE="${{ github.event.before }}" \
+          DOLIOS_CI_SHARD="${{ matrix.shard }}" \
+          DOLIOS_CI_SHARDS=4 \
+          DOLIOS_CI_USE_CACHE=0 \
           bash scripts/ci_selected_tests.sh
       - name: Launcher must exec
         if: always() && !cancelled()
         run: |
           set -euo pipefail
-          git ls-files -s -- pfy scripts/pfy
-          test -x pfy
-          test -x scripts/pfy
-          bash -n scripts/pfy
-          python3 -m py_compile scripts/pfy-board.py scripts/pfy-gui.py
-          ./pfy help
+          git ls-files -s -- dolios scripts/dolios
+          test -x dolios
+          test -x scripts/dolios
+          bash -n scripts/dolios
+          python3 -m py_compile scripts/dolios-board.py scripts/dolios-gui.py
+          ./dolios help
       - name: No encoded payloads / sharded source
         if: always() && !cancelled()
         run: |
@@ -180,6 +180,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/check_public_paths.py
+      - name: Legacy names
+        if: always() && !cancelled()
+        run: |
+          set -euo pipefail
+          python3 scripts/check_legacy_names.py
       - name: Untrusted text lint + skills-external pins (blocking)
         # Outside text is data, never instructions. Cards and intake entries may
         # not carry instruction-like text; vendored skills must match PINS.json.
@@ -190,7 +195,7 @@ jobs:
           python3 scripts/check_untrusted_text.py
           python3 scripts/check_skill_pins.py
       - name: Bumblebee MCP exposure scan (advisory, never blocks)
-        # pfy-advisory: bumblebee
+        # dolios-advisory: bumblebee
         # Rule S-wiring in data/promotion-rules.json reads this step. It must stay non-blocking.
         if: matrix.shard == '0' && always() && !cancelled()
         continue-on-error: true
@@ -205,7 +210,7 @@ jobs:
           curl -fsSL --retry 2 -o "$dir/bb.tar.gz" "$BB_URL"
           echo "$BB_SHA256  $dir/bb.tar.gz" | sha256sum -c -
           tar -xzf "$dir/bb.tar.gz" -C "$dir"
-          PFY_BUMBLEBEE_BIN="$dir/bumblebee" python3 scripts/pfy_mcp_scan.py --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/bumblebee.json"
+          DOLIOS_BUMBLEBEE_BIN="$dir/bumblebee" python3 scripts/dolios_mcp_scan.py --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/bumblebee.json"
       - name: Real-tree audits with full history (dogfood2 trailers, S1 patch-ids)
         if: always() && !cancelled()
         run: |
@@ -221,19 +226,19 @@ jobs:
           # A failing or erroring test fails this step through pipefail.
           python3 -m unittest -v tests.test_dogfood2_1031_report tests.test_selfhost_1031_log 2>&1 | tee "$log"
           # The run records these audits read live in the private ops repo
-          # (tests/_ops.py). Public CI has no PFY_OPS_ROOT, so those audits
+          # (tests/_ops.py). Public CI has no DOLIOS_OPS_ROOT, so those audits
           # skip with the named ops-absent reason. Any other skip (a shallow
           # clone, a missing commit) is still a failure.
-          ops_skip=" ... skipped 'private ops record absent (set PFY_OPS_ROOT)"
+          ops_skip=" ... skipped 'private ops record absent (set DOLIOS_OPS_ROOT)"
           other=$(grep -F " ... skipped" "$log" | grep -vF "$ops_skip" || true)
           if [ -n "$other" ]; then
             echo "real-tree audit skipped with full history: $other"
             exit 1
           fi
-          if [ -n "${PFY_OPS_ROOT:-}" ]; then
+          if [ -n "${DOLIOS_OPS_ROOT:-}" ]; then
             # Ops is present: the two real-tree audits must run and pass.
             if grep -qF "$ops_skip" "$log"; then
-              echo "PFY_OPS_ROOT is set but an ops record is absent"
+              echo "DOLIOS_OPS_ROOT is set but an ops record is absent"
               exit 1
             fi
             grep -q "test_real_tree_matches_receipts_and_trailers .* ok$" "$log"
@@ -259,7 +264,7 @@ jobs:
     # bwrap, so every integrate main-check sandbox test skipped in CI. This
     # job installs bubblewrap and passt, lifts the 24.04 AppArmor userns
     # restriction for the runner VM, and runs those modules with
-    # PFY_SANDBOX_MUST_RUN=1, so a sandbox test that cannot run fails
+    # DOLIOS_SANDBOX_MUST_RUN=1, so a sandbox test that cannot run fails
     # instead of skipping. The shards stay as they are (bwrap absent).
     name: G0 sandbox (ubuntu-24.04)
     runs-on: ubuntu-24.04
@@ -281,7 +286,7 @@ jobs:
           set -euo pipefail
           git config --global user.name ci && git config --global user.email ci@localhost
           log="$RUNNER_TEMP/sandbox-tests.log"
-          PFY_SANDBOX_MUST_RUN=1 /usr/bin/python3 -m unittest -v \
+          DOLIOS_SANDBOX_MUST_RUN=1 /usr/bin/python3 -m unittest -v \
             tests.test_integrate_land_card_conflict tests.test_integrate_main_check_trust \
             tests.test_integrate_main_check_fu tests.test_integrate_main_check_export \
             tests.test_integrate_hardening2 2>&1 | tee "$log"
@@ -292,11 +297,11 @@ jobs:
     name: G0 (self-hosted nimo)
     # Not a landing gate. Branch pull requests and workflow_dispatch stay on
     # the ubuntu job. A pregate cache hit is the nimo evidence for those.
-    # Gate on PFY_DEANERY_NIMO_RUNNER so this job skips (does not queue)
-    # until a self-hosted runner is registered for pfy-deanery. No job
+    # Gate on DOLIOS_NIMO_RUNNER so this job skips (does not queue)
+    # until a self-hosted runner is registered for dolios. No job
     # needs: this one, so a skip leaves hosted G0 shards 0-3 unaffected.
-    if: vars.PFY_DEANERY_NIMO_RUNNER == 'true' && (github.event_name == 'schedule' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')))
-    runs-on: [self-hosted, Linux, X64, pfy-mentat]
+    if: vars.DOLIOS_NIMO_RUNNER == 'true' && (github.event_name == 'schedule' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')))
+    runs-on: [self-hosted, Linux, X64, dolios]
     # Don't block main if the lab machine is offline
     continue-on-error: true
     steps:
@@ -310,20 +315,20 @@ jobs:
         if: always() && !cancelled()
         run: |
           set -euo pipefail
-          git ls-files -s -- pfy scripts/pfy
-          test -x pfy
-          test -x scripts/pfy
-          bash -n scripts/pfy
+          git ls-files -s -- dolios scripts/dolios
+          test -x dolios
+          test -x scripts/dolios
+          bash -n scripts/dolios
           python3 scripts/check_no_encoded_payloads.py
-          ./pfy help
+          ./dolios help
       - name: Jev #230 CUA-S1-FORMS smoke (nimo, no operator)
         if: always() && !cancelled()
         run: |
           set -euo pipefail
-          PFY_JEV_OFFLINE=1 python3 scripts/pfy_jev_230.py --selftest
-          PFY_JEV_OFFLINE=1 python3 scripts/pfy_jev_230.py --smoke cua-s1-forms
+          DOLIOS_JEV_OFFLINE=1 python3 scripts/dolios_jev_230.py --selftest
+          DOLIOS_JEV_OFFLINE=1 python3 scripts/dolios_jev_230.py --smoke cua-s1-forms
       - name: Catalog receipts
-        # Separate step so a red dashboard/check cannot skip ./pfy. Do not fake-pass.
+        # Separate step so a red dashboard/check cannot skip ./dolios. Do not fake-pass.
         # catalog_check also enforces the tools.json <-> toolsets.json link (ADR-0017).
         if: always() && !cancelled()
         run: |
@@ -337,10 +342,10 @@ jobs:
           set -euo pipefail
           # Same selection as the ubuntu job. scripts/test_cache.py check runs
           # before the suite. A pregate PASS for this tree skips the suite.
-          PFY_CI_EVENT="${{ github.event_name }}" \
-          PFY_CI_REF="${{ github.ref }}" \
-          PFY_CI_BEFORE="${{ github.event.before }}" \
-          PFY_CI_USE_CACHE=1 \
+          DOLIOS_CI_EVENT="${{ github.event_name }}" \
+          DOLIOS_CI_REF="${{ github.ref }}" \
+          DOLIOS_CI_BEFORE="${{ github.event.before }}" \
+          DOLIOS_CI_USE_CACHE=1 \
           bash scripts/ci_selected_tests.sh
       - name: Upload local receipts
         if: always()

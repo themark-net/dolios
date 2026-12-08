@@ -1,4 +1,4 @@
-"""pfy stage --lab is the cage lab, and it is not the host checkout (T-0109)."""
+"""dolios stage --lab is the cage lab, and it is not the host checkout (T-0109)."""
 from __future__ import annotations
 
 import os
@@ -8,11 +8,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PFY = ROOT / "scripts" / "pfy"
+DOLIOS = ROOT / "scripts" / "dolios"
 
 
 def _chunk() -> str:
-    text = PFY.read_text(encoding="utf-8")
+    text = DOLIOS.read_text(encoding="utf-8")
     start = text.index("print_fs_nav()")
     end = text.index("\nstub_harness()")
     lab = text.index("lab_stage()")
@@ -25,8 +25,8 @@ class LabStageTests(unittest.TestCase):
     def test_inside_cage_refuses_before_make(self):
         env = os.environ.copy()
         env["FAKE_DOCKER"] = "1"
-        env.pop("PFY_FS", None)
-        script = _chunk() + '\nROOT="/workspace/pfy-mentat"\nlab_stage\n'
+        env.pop("DOLIOS_FS", None)
+        script = _chunk() + '\nROOT="/workspace/dolios"\nlab_stage\n'
         proc = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("already in the cage tree", proc.stdout)
@@ -36,13 +36,13 @@ class LabStageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = os.environ.copy()
             env["HOME"] = tmp
-            env.pop("PFY_FS", None)
+            env.pop("DOLIOS_FS", None)
             env.pop("FAKE_DOCKER", None)
             env.pop("AGENTCAGE_DIR", None)
             script = _chunk() + f'\nROOT="{tmp}/repo"\nlab_stage\n'
             proc = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn(f"{tmp}/.agentcage/workspace/pfy-mentat", proc.stdout)
+        self.assertIn(f"{tmp}/.agentcage/workspace/dolios", proc.stdout)
         self.assertIn("that is not", proc.stdout)
         self.assertIn("lab skipped", proc.stdout)
         self.assertNotIn("MAKE ", proc.stdout)
@@ -54,7 +54,7 @@ class LabStageTests(unittest.TestCase):
             env = os.environ.copy()
             env["HOME"] = tmp
             env["FAKE_DOCKER"] = "1"
-            env.pop("PFY_FS", None)
+            env.pop("DOLIOS_FS", None)
             script = _chunk() + f'\nROOT="{repo}"\nlab_stage\n'
             proc = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -65,10 +65,10 @@ class LabStageTests(unittest.TestCase):
         self.assertLess(proc.stdout.index("MAKE cage-setup"), proc.stdout.index("MAKE cage-up-mcp"))
 
     def test_start_agent_cage_points_at_stage_lab(self):
-        text = PFY.read_text(encoding="utf-8")
+        text = DOLIOS.read_text(encoding="utf-8")
         body = text.split("stub_harness()", 1)[1]
         arm = body.split("agent-cage)", 1)[1].split("esac", 1)[0]
-        self.assertIn("./pfy stage --lab", arm)
+        self.assertIn("./dolios stage --lab", arm)
         self.assertNotIn("exec ", arm)
 
 

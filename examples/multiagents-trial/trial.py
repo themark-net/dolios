@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local solo vs coder/reviewer trial for catalog entry 194.
 
-Deanery check wrapper for the multi-agents address shape. It does not install
+Dolios check wrapper for the multi-agents address shape. It does not install
 the upstream package. The default worker is sdk@litellm/ollama/qwen3.6:35b.
 Chat goes to a local Ollama /api/chat. That path is priced at $0, so
 --max-cost 0 is a normal local run. Paid providers and workers this trial
@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib.model_choice import host_is_local  # noqa: E402
+from dolioslib.model_choice import host_is_local  # noqa: E402
 
 # Grading loads the task's test_task.py. Do not write __pycache__ into that checkout.
 sys.dont_write_bytecode = True

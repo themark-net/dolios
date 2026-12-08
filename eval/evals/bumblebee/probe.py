@@ -2,10 +2,10 @@
 """Four advisory cases for the pinned bumblebee wrapper.
 
 All four run through scripts/integrations/sandlock/wrap.py with
-PFY_SANDLOCK=all and SANDLOCK_BIN=scripts/integrations/sandlock/confine.py.
+DOLIOS_SANDLOCK=all and SANDLOCK_BIN=scripts/integrations/sandlock/confine.py.
 Writes stay under a temp stage directory. confine.py passes --clean-env, so
-the outer PFY_BUMBLEBEE_BIN and HOME do not reach the scan. A pin script
-inside the sandboxed command sets PFY_BUMBLEBEE_BIN to the hashed cache
+the outer DOLIOS_BUMBLEBEE_BIN and HOME do not reach the scan. A pin script
+inside the sandboxed command sets DOLIOS_BUMBLEBEE_BIN to the hashed cache
 binary. The home-refuse case also sets HOME to a temp directory there, and
 it must exit 2 before that sentinel starts.
 
@@ -28,7 +28,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = ROOT / "scripts" / "pfy_mcp_scan.py"
+SCRIPT = ROOT / "scripts" / "dolios_mcp_scan.py"
 WRAP = ROOT / "scripts" / "integrations" / "sandlock" / "wrap.py"
 CONFINE = ROOT / "scripts" / "integrations" / "sandlock" / "confine.py"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -39,7 +39,7 @@ PIN_SHA256 = "3b46f98ab8fa6345a5d39c7483ff37c51b2ee7699aabe51f2a54133f357f6c7a"
 
 def cache_binary() -> Path | None:
     home = os.environ.get("HOME") or str(Path.home())
-    path = Path(home) / ".cache" / "pfy" / "tools" / "bumblebee" / "bumblebee"
+    path = Path(home) / ".cache" / "dolios" / "tools" / "bumblebee" / "bumblebee"
     if path.is_file() and os.access(path, os.X_OK):
         return path
     return None
@@ -62,7 +62,7 @@ def write_pin(stage: Path, binary: Path, home: Path | None) -> Path:
     """Set the binary inside the sandbox. clean-env drops the outer value."""
     lines = [
         "#!/bin/sh",
-        "export PFY_BUMBLEBEE_BIN=%s" % shlex.quote(str(binary)),
+        "export DOLIOS_BUMBLEBEE_BIN=%s" % shlex.quote(str(binary)),
     ]
     if home is not None:
         lines.append("export HOME=%s" % shlex.quote(str(home)))
@@ -89,7 +89,7 @@ def run_wrapped(
     reads = [str(root.resolve()), str(binary.parent.resolve())]
     env = os.environ.copy()
     env.update({
-        "PFY_SANDLOCK": "all",
+        "DOLIOS_SANDLOCK": "all",
         "SANDLOCK_BIN": str(sandlock_bin or CONFINE),
         "SANDLOCK_STAGE": str(stage),
         "SANDLOCK_PROFILE": str(stage / "profile.json"),
@@ -98,7 +98,7 @@ def run_wrapped(
         "PYTHONDONTWRITEBYTECODE": "1",
         # Fall-open still runs this command. The pin script sets the binary.
         # Do not replace HOME here: sandlock's own binary is under the caller home.
-        "PFY_BUMBLEBEE_BIN": str(binary),
+        "DOLIOS_BUMBLEBEE_BIN": str(binary),
     })
     proc = subprocess.run(
         [
@@ -250,7 +250,7 @@ def tool_version(binary: Path, work: Path) -> str:
     stage.mkdir()
     env = os.environ.copy()
     env.update({
-        "PFY_SANDLOCK": "all",
+        "DOLIOS_SANDLOCK": "all",
         "SANDLOCK_BIN": str(CONFINE),
         "SANDLOCK_STAGE": str(stage),
         "TMPDIR": str(stage),
@@ -291,7 +291,7 @@ def main() -> int:
         print("missing bumblebee binary or sandlock wrapper", file=sys.stderr)
         return 2
     digest = sha256(binary)
-    with tempfile.TemporaryDirectory(prefix="pfy-bumblebee-probe-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="dolios-bumblebee-probe-") as tmp:
         work = Path(tmp)
         try:
             clean = case_scan("clean", work, binary)

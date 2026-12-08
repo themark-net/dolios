@@ -24,15 +24,15 @@ When integrating a new tool, **add a row here in the same PR** as the integratio
 | `PATH` (incl. `~/.local/bin`) | no | all | — | grok, agentcage, uv tools | Document in README only |
 | `XAI_API_KEY` | **yes** | optional / CI | — | Grok **API key fallback** only | Used if **no** session in `auth.json`. Subscription users usually **do not** need this |
 | `GAB_API_KEY` | **yes** | optional | — | Gab cloud lane (`https://gab.ai/v1`) | Plus/max plan; docs gab.ai/docs/api-auth. Not a local GGUF host |
-| `PFY_GAB_MODEL` | no | optional | `auto` | Gab cloud model id | `auto` (cloud router) or pin-by-id from GET /v1/models |
-| `PFY_GAB_OFFLINE` | no | CI | `1` in CI | Force Gab `/models` fixture | Offline fixture `scripts/fixtures/gab_models_v1.json` |
+| `DOLIOS_GAB_MODEL` | no | optional | `auto` | Gab cloud model id | `auto` (cloud router) or pin-by-id from GET /v1/models |
+| `DOLIOS_GAB_OFFLINE` | no | CI | `1` in CI | Force Gab `/models` fixture | Offline fixture `scripts/fixtures/gab_models_v1.json` |
 | `TYPESAFE_API_KEY` | **yes** | optional | — | TypeSafe Jev cloud (`jev-1.13.0`) | Optional. Missing on TypeSafe path → FAIL+next or CUA-S1-FORMS. Never required for #230 smoke |
-| `PFY_JEV_MODEL` | no | optional | `jev-1.13.0` | TypeSafe model id | Cloud path only. Under `PFY_JEV_LAYA_SHADOW` unset → `english` for the shadow call |
-| `PFY_JEV_CONF_GATE` | no | optional | `0.85` | Decision auto-act margin | Below gate → FAIL / escalate; not percent-correct |
-| `PFY_JEV_OFFLINE` | no | CI | `1` in CI | Skip TypeSafe network | operator-free CUA-S1-FORMS selftest |
-| `PFY_JEV_LAYA_SHADOW` | no | optional | unset / `0` | Opt-in Laya english second opinion | When `1` and CUA would auto-act, disagree or Laya error → escalate. Default off. Not a lane swap |
-| `PFY_JEV_TYPESAFE_URL` | no | optional | TypeSafe cloud | Local `laya-serve` override | Shadow refuses the cloud default; point at `http://127.0.0.1:8765/v1/systemone` |
-| `PFY_JEV_TYPESAFE_TIMEOUT` | no | optional | `8` | TypeSafe / laya-serve POST timeout | Trial may raise this for CPU |
+| `DOLIOS_JEV_MODEL` | no | optional | `jev-1.13.0` | TypeSafe model id | Cloud path only. Under `DOLIOS_JEV_LAYA_SHADOW` unset → `english` for the shadow call |
+| `DOLIOS_JEV_CONF_GATE` | no | optional | `0.85` | Decision auto-act margin | Below gate → FAIL / escalate; not percent-correct |
+| `DOLIOS_JEV_OFFLINE` | no | CI | `1` in CI | Skip TypeSafe network | operator-free CUA-S1-FORMS selftest |
+| `DOLIOS_JEV_LAYA_SHADOW` | no | optional | unset / `0` | Opt-in Laya english second opinion | When `1` and CUA would auto-act, disagree or Laya error → escalate. Default off. Not a lane swap |
+| `DOLIOS_JEV_TYPESAFE_URL` | no | optional | TypeSafe cloud | Local `laya-serve` override | Shadow refuses the cloud default; point at `http://127.0.0.1:8765/v1/systemone` |
+| `DOLIOS_JEV_TYPESAFE_TIMEOUT` | no | optional | `8` | TypeSafe / laya-serve POST timeout | Trial may raise this for CPU |
 | Host `~/.grok/auth.json` | **yes** | Grok Build default | created by `grok login` | Grok CLI OIDC/browser session | **Primary auth** for interactive Grok; mode `oidc` + refresh_token |
 | Cage `~/.agentcage/grok-home/auth.json` | **yes** | grok-in-cage | via `make cage-grok-auth-import` | Grok inside agent container | Copy of host session or device-login result; chmod 600 |
 | `GROK_HOME` | no | optional | `$HOME/.grok` | Grok CLI state dir | In cage: `/home/agent/.grok` (volume) |
@@ -43,7 +43,7 @@ When integrating a new tool, **add a row here in the same PR** as the integratio
 | `OLLAMA_HOST` | no | local-only, balanced | Host: `http://127.0.0.1:11434` · **Cage:** `http://host.docker.internal:11435` | Ollama clients | Same gateway split as `OPENAI_BASE_URL` |
 | `OLLAMA_GATEWAY_PORT` | no | local-only, balanced (cage smokes) | `11435` | `examples/litellm-ollama/host-ollama-gateway.sh` | Publishes `0.0.0.0:11435` → `127.0.0.1:11434` without sudo |
 | `LITELLM_SMOKE_MODEL` | no | smoke | `deepseek-coder:latest` | `make smoke-litellm-ollama` | Prefer smallest local coding model already pulled |
-| `LOCAL_CODER_MODEL` | no | local-only, balanced | `deepseek-coder:6.7b` | OpenCode/worker agents, eval defaults | Bulk implement / completion; set via `eval-select-models`. `#207` try pins `$PFY_STATE_DIR/pinned-model` (FreeToken also `ft-model`) |
+| `LOCAL_CODER_MODEL` | no | local-only, balanced | `deepseek-coder:6.7b` | OpenCode/worker agents, eval defaults | Bulk implement / completion; set via `eval-select-models`. `#207` try pins `$DOLIOS_STATE_DIR/pinned-model` (FreeToken also `ft-model`) |
 | `LOCAL_TOOLS_MODEL` | no | optional | *(empty if split)* | OpenCode agent / voice auto-agent | Tools-capable Ollama tag from `make eval-select-tools-model` (T-0093) |
 | `TOOLS_MODE` | no | optional | `split` \| `local_tools` | worker-stage / tools-model.env | Explicit tool-split vs local tools |
 | `OPENCODE_AGENT_MODEL` | no | optional | tools model or coder | OpenCode agent runs | Prefer `LOCAL_TOOLS_MODEL` when set |
@@ -81,24 +81,24 @@ When integrating a new tool, **add a row here in the same PR** as the integratio
 | `VOICE_AGENT_TIMEOUT` | no | optional | `600` | agent_runner | Seconds |
 | `VOICE_AGENT_ALWAYS_APPROVE` | no | optional | `1` | agent_runner | Passes grok `--always-approve` when set |
 | `VOICE_AGENT_REPO` | no | optional | repo root | remote_server / runner | Grok `--cwd` |
-| `OPENCONTEXT_BIN` | no | optional | `oc` on PATH | `./pfy context`, Attach grok/opencode/hermes/codex/claude | Set when `oc` exists; skip if missing (#205) |
+| `OPENCONTEXT_BIN` | no | optional | `oc` on PATH | `./dolios context`, Attach grok/opencode/hermes/codex/claude | Set when `oc` exists; skip if missing (#205) |
 | `OPENCONTEXT_CONTEXTS_ROOT` | no | optional | `$HOME/.opencontext/contexts` | `oc` CLI / Attach child env | Global context library |
 | `OPENCONTEXT_DB_PATH` | no | optional | `$HOME/.opencontext/opencontext.db` | `oc` CLI / Attach child env | OpenContext SQLite store |
-| `PFY_ATTACH_MODE` | no | optional | `bare` | Attach OpenCode/Hermes/Grok/Codex/Claude (#208) | `bare` \| `orchestration` \| `code-graph`; one mode at a time |
-| `PFY_ATTACH_HANDOFF` | no | optional | `$PFY_STATE_DIR/attach-mode-handoff.md` | Attach child env | Mode AGENTS/prompt artifact |
-| `PFY_ATTACH_PROMPT` | no | optional | `$PFY_STATE_DIR/attach-mode-prompt.md` | Attach child env | Short mode prompt |
-| `PFY_LOOP_CARD` | no | optional | `$PFY_STATE_DIR/loop-card.md` | Attach child env / Loop (#213) | 8-exit card after orchestration start |
-| `PFY_LOOP_EVIDENCE` | no | optional | `$PFY_STATE_DIR/loop-evidence.json` | Attach child env / Loop (#213) | Last loop/monitor evidence (not slogan-only) |
-| `PFY_LOOP_PROMPT` | no | optional | `$PFY_STATE_DIR/loop-prompt.md` | Attach child env (#213) | Continue-from-card prompt |
-| `PFY_GRAPH_PATH` | no | optional | (unset) | `./pfy code-graph`, Attach grok/opencode/hermes/codex/claude (#215) | `axon` \| `codebase-memory`; never invent axon |
-| `AXON_BIN` | no | optional | `axon` on PATH | `./pfy code-graph`, Attach child env (#215) | Set only when path=axon |
-| `PFY_GRAPH_EVIDENCE` | no | optional | `$PFY_STATE_DIR/graph-evidence.json` | Attach child env / Loop (#215) | Last code-graph path evidence |
-| `PFY_CATALOG_ASK_PROMPT` | no | optional | `$PFY_STATE_DIR/catalog-ask-prompt.md` | Attach child env / Tools (#209) | Next-launch implement prompt |
-| `PFY_CATALOG_ASK_HANDOFF` | no | optional | `$PFY_STATE_DIR/catalog-ask-handoff.md` | Attach child env / Tools (#209) | Catalog ask handoff notes |
+| `DOLIOS_ATTACH_MODE` | no | optional | `bare` | Attach OpenCode/Hermes/Grok/Codex/Claude (#208) | `bare` \| `orchestration` \| `code-graph`; one mode at a time |
+| `DOLIOS_ATTACH_HANDOFF` | no | optional | `$DOLIOS_STATE_DIR/attach-mode-handoff.md` | Attach child env | Mode AGENTS/prompt artifact |
+| `DOLIOS_ATTACH_PROMPT` | no | optional | `$DOLIOS_STATE_DIR/attach-mode-prompt.md` | Attach child env | Short mode prompt |
+| `DOLIOS_LOOP_CARD` | no | optional | `$DOLIOS_STATE_DIR/loop-card.md` | Attach child env / Loop (#213) | 8-exit card after orchestration start |
+| `DOLIOS_LOOP_EVIDENCE` | no | optional | `$DOLIOS_STATE_DIR/loop-evidence.json` | Attach child env / Loop (#213) | Last loop/monitor evidence (not slogan-only) |
+| `DOLIOS_LOOP_PROMPT` | no | optional | `$DOLIOS_STATE_DIR/loop-prompt.md` | Attach child env (#213) | Continue-from-card prompt |
+| `DOLIOS_GRAPH_PATH` | no | optional | (unset) | `./dolios code-graph`, Attach grok/opencode/hermes/codex/claude (#215) | `axon` \| `codebase-memory`; never invent axon |
+| `AXON_BIN` | no | optional | `axon` on PATH | `./dolios code-graph`, Attach child env (#215) | Set only when path=axon |
+| `DOLIOS_GRAPH_EVIDENCE` | no | optional | `$DOLIOS_STATE_DIR/graph-evidence.json` | Attach child env / Loop (#215) | Last code-graph path evidence |
+| `DOLIOS_CATALOG_ASK_PROMPT` | no | optional | `$DOLIOS_STATE_DIR/catalog-ask-prompt.md` | Attach child env / Tools (#209) | Next-launch implement prompt |
+| `DOLIOS_CATALOG_ASK_HANDOFF` | no | optional | `$DOLIOS_STATE_DIR/catalog-ask-handoff.md` | Attach child env / Tools (#209) | Catalog ask handoff notes |
 | `GITHUB_TOKEN` / `GH_TOKEN` | no | optional | (unset) | Tools Queue for org (#214) | API create/refresh when `gh` missing |
-| `PFY_STATE_DIR` launch-wizard.json | no | optional | `$PFY_STATE_DIR/launch-wizard.json` | Loop launch wizard (#225) | composed runtime · lane · toolsets · harness |
-| `PFY_SESSION_BRIEF` | no | optional | `$PFY_STATE_DIR/session-compose.md` | Launch session child env (#224) | Honest lane + enabled tools + how-to |
-| `PFY_SESSION_PROMPT` | no | optional | `$PFY_STATE_DIR/session-compose-prompt.md` | Launch session child env (#224) | One-line prompt card |
+| `DOLIOS_STATE_DIR` launch-wizard.json | no | optional | `$DOLIOS_STATE_DIR/launch-wizard.json` | Loop launch wizard (#225) | composed runtime · lane · toolsets · harness |
+| `DOLIOS_SESSION_BRIEF` | no | optional | `$DOLIOS_STATE_DIR/session-compose.md` | Launch session child env (#224) | Honest lane + enabled tools + how-to |
+| `DOLIOS_SESSION_PROMPT` | no | optional | `$DOLIOS_STATE_DIR/session-compose-prompt.md` | Launch session child env (#224) | One-line prompt card |
 
 ## Profile affinity
 

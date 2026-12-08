@@ -14,7 +14,7 @@ or the timeout value is bad.
 HOME and the npm cache stay under this worktree's tmp/xintake-161/. The scratch
 directory is removed when the smoke exits.
 
-Receipt: $PFY_SMOKE_RECEIPT_DIR/agentgg/latest.json, else pipelines/smoke/agentgg/latest.json.
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/agentgg/latest.json, else pipelines/smoke/agentgg/latest.json.
 """
 from __future__ import annotations
 
@@ -38,15 +38,15 @@ OPENAI_MODELS = "http://127.0.0.1:8080/v1/models"
 
 
 def _limit(default: float) -> float:
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "").strip()
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "").strip()
     if not raw:
         return default
     try:
         value = float(raw)
     except ValueError as exc:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number") from exc
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number") from exc
     if not math.isfinite(value) or value <= 0:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number")
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number")
     return value
 
 
@@ -186,7 +186,7 @@ def _install(npm: str, node: str, scratch: Path, version: str, timeout: float, r
         return 2
     npmrc = scratch / "npmrc"
     npmrc.write_text("fund=false\naudit=false\nupdate-notifier=false\n", encoding="utf-8")
-    (scratch / "package.json").write_text('{"name":"pfy-xintake-161","private":true}\n', encoding="utf-8")
+    (scratch / "package.json").write_text('{"name":"dolios-xintake-161","private":true}\n', encoding="utf-8")
     extra = {
         "npm_config_cache": str(cache),
         "npm_config_prefix": str(prefix),
@@ -235,8 +235,8 @@ def _fixture(scratch: Path) -> tuple[Path, Path]:
     agent = scratch / "agent.md"
     agent.write_text(
         "---\n"
-        "slug: pfy-smoke\n"
-        "name: pfy-smoke\n"
+        "slug: dolios-smoke\n"
+        "name: dolios-smoke\n"
         "description: Synthetic smoke agent. The only file is a comment. Report no finding.\n"
         "where:\n"
         "  extensions:\n"
@@ -253,8 +253,8 @@ def body(rec: dict, made: list[Path]) -> tuple[int, Path | None]:
     version = pinned(rec, "AGENTGG_VERSION", PIN_VERSION)
     pinned(rec, "AGENTGG_COMMIT", PIN_COMMIT, lower=True)
     command_timeout = _limit(20)
-    install_timeout = command_timeout if os.environ.get("PFY_XINTAKE_TIMEOUT") else _limit(240)
-    scan_timeout = command_timeout if os.environ.get("PFY_XINTAKE_TIMEOUT") else _limit(90)
+    install_timeout = command_timeout if os.environ.get("DOLIOS_XINTAKE_TIMEOUT") else _limit(240)
+    scan_timeout = command_timeout if os.environ.get("DOLIOS_XINTAKE_TIMEOUT") else _limit(90)
     root = ROOT / "tmp" / "xintake-161"
     root.mkdir(parents=True, exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="agentgg-", dir=root))

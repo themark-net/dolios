@@ -9,7 +9,7 @@
   },
   "slice": [
     "scripts/catalog_check.py",
-    "pfylib/stage_registry.py",
+    "dolioslib/stage_registry.py",
     "examples/x-intake-local/smoke_103_105.py",
     "data/stages/write-guard-mcp.json",
     "data/stages/codebase-memory-mcp.json",
@@ -241,7 +241,7 @@
       "mutate_message": "mutations blocked: table app.notes is read-only",
       "update_tool_present": false,
       "ok": true,
-      "stderr_tail": "21:18:12\u001b[32m \u001b[0m\u001b[32mINF\u001b[0m\u001b[32m \u001b[0m\u001b[1m\u001b[32m>\u001b[0m\u001b[0m\u001b[32m \u001b[0mManaged artifact store ready: $HOME/.cache/pfy/tools/graphjin/probe/score/files-ro/config/.graphjin/artifacts.sqlite3\n21:18:12\u001b[32m \u001b[0m\u001b[32mINF\u001b[0m\u001b[32m \u001b[0m\u001b[1m\u001b[32m>\u001b[0m\u001b[0m\u001b[32m \u001b[0mUsing in-memory response cache (no Redis ...(truncated)"
+      "stderr_tail": "21:18:12\u001b[32m \u001b[0m\u001b[32mINF\u001b[0m\u001b[32m \u001b[0m\u001b[1m\u001b[32m>\u001b[0m\u001b[0m\u001b[32m \u001b[0mManaged artifact store ready: $HOME/.cache/dolios/tools/graphjin/probe/score/files-ro/config/.graphjin/artifacts.sqlite3\n21:18:12\u001b[32m \u001b[0m\u001b[32mINF\u001b[0m\u001b[32m \u001b[0m\u001b[1m\u001b[32m>\u001b[0m\u001b[0m\u001b[32m \u001b[0mUsing in-memory response cache (no Redis ...(truncated)"
     }
   },
   "elapsed_s": 1.362

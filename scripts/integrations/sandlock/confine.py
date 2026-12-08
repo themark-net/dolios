@@ -39,7 +39,7 @@ def find_real() -> str | None:
     if raw:
         candidates.append(Path(raw))
     else:
-        candidates.append(Path.home() / ".cache" / "pfy" / "tools" / "sandlock" / "unpack" / "sandlock")
+        candidates.append(Path.home() / ".cache" / "dolios" / "tools" / "sandlock" / "unpack" / "sandlock")
     here = Path(__file__).resolve()
     for path in candidates:
         try:

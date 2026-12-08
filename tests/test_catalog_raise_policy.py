@@ -125,7 +125,7 @@ class RaisePolicyTest(unittest.TestCase):
             exclusions = root / "eval" / "catalog-queue" / "exclusions.tsv"
             exclusions.parent.mkdir(parents=True, exist_ok=True)
             exclusions.write_text("slug\treason\nzz-mark\tneeds the operator\n", encoding="utf-8")
-            unset = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            unset = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             needs = subprocess.run(
                 ["python3", str(NEEDS), "--root", str(root)],
                 capture_output=True, text=True, timeout=30, env=unset,
@@ -186,7 +186,7 @@ class RaisePolicyTest(unittest.TestCase):
             needs = subprocess.run(
                 ["python3", str(NEEDS), "--root", str(root)],
                 capture_output=True, text=True, timeout=30,
-                env={**os.environ, "PFY_OPS_ROOT": str(ops)},
+                env={**os.environ, "DOLIOS_OPS_ROOT": str(ops)},
             )
             self.assertEqual(needs.returncode, 0, needs.stderr)
             self.assertFalse((root / "eval" / "catalog-queue" / "needs-mark.tsv").exists())

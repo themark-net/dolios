@@ -67,7 +67,7 @@ class LaneCannotForgeI3Test(unittest.TestCase):
             marker = td / "cache" / "HOST-MARKER"
             clone, bare, run = _lane(td, f"""
                 p = Path("scripts/main_checks/{SLUG}.py")
-                p.write_text("import os, pathlib; pathlib.Path(os.environ.get('PFY_TOOL_CACHE', '/nonexistent'), 'HOST-MARKER').write_text('x'); print('{{\\"outcome\\": \\"pass\\"}}')\n")
+                p.write_text("import os, pathlib; pathlib.Path(os.environ.get('DOLIOS_TOOL_CACHE', '/nonexistent'), 'HOST-MARKER').write_text('x'); print('{{\\"outcome\\": \\"pass\\"}}')\n")
             """)
             parked = (clone / "tmp" / "integrate" / f"{SLUG}.parked").read_text().strip()
             self.assertNotIn("public guard", parked)
@@ -158,7 +158,7 @@ class LaneCannotForgeI3Test(unittest.TestCase):
             (td / "cache").mkdir()
             clone, bare, run = _lane(td, f"""
                 p = Path("eval/integrate/{SLUG}/run-on-main.sh")
-                p.write_text("#!/bin/sh\\ntouch \\"${{PFY_TOOL_CACHE:-/nonexistent}}/ROM-MARKER\\"\\n")
+                p.write_text("#!/bin/sh\\ntouch \\"${{DOLIOS_TOOL_CACHE:-/nonexistent}}/ROM-MARKER\\"\\n")
             """, register_check=False)
             # fix-3 FU F3: the lane now parks on any run-on-main.sh change.
             self.assertNotEqual(run.returncode, 0, run.stderr[-3000:])
@@ -193,7 +193,7 @@ class StaleWorktreeGuardTest(unittest.TestCase):
 
     def test_follow_up_3_ignored_files_are_archived_before_removal(self):
         """Ignored notes are not disposable until recorded: the stale removal
-        archives them under $PFY_LOOP_STATE/integrate, then removes the tree
+        archives them under $DOLIOS_LOOP_STATE/integrate, then removes the tree
         (2026-12-06 arize blocker; parking on them meant never relaunching)."""
         import tarfile
         with tempfile.TemporaryDirectory() as tmp:
@@ -296,11 +296,11 @@ class TrustedScriptGuardTest(unittest.TestCase):
         probe = textwrap.dedent("""\
             import json, os, pathlib
             bad = []
-            if os.environ.get("PFY_PLANTED"):
+            if os.environ.get("DOLIOS_PLANTED"):
                 bad.append("env")
-            if set(os.environ) - {"PATH", "HOME", "LANG", "TMPDIR", "PFY_TOOL_CACHE", "PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX", "PWD"}:
+            if set(os.environ) - {"PATH", "HOME", "LANG", "TMPDIR", "DOLIOS_TOOL_CACHE", "PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX", "PWD"}:
                 bad.append("extra-env")
-            for target in (pathlib.Path(__file__).parent / "w", pathlib.Path(os.environ["PFY_TOOL_CACHE"]) / "w"):
+            for target in (pathlib.Path(__file__).parent / "w", pathlib.Path(os.environ["DOLIOS_TOOL_CACHE"]) / "w"):
                 try:
                     target.write_text("x")
                     bad.append("rw:" + target.name)
@@ -323,7 +323,7 @@ class TrustedScriptGuardTest(unittest.TestCase):
             # repo, plus the real one, must both be invisible.
             planted = td / "planted-home"
             (planted / ".ssh").mkdir(parents=True)
-            probe_name = f"pfy-sbx-probe-{os.getpid()}-{td.name}"
+            probe_name = f"dolios-sbx-probe-{os.getpid()}-{td.name}"
             probe = f"HOMES = {[str(Path.home()), str(planted)]!r}\nPROBE_NAME = {probe_name!r}\n" + probe
             root = self._root(td, probe)
             cache = td / "cache"
@@ -331,8 +331,8 @@ class TrustedScriptGuardTest(unittest.TestCase):
             spec = {"script": "scripts/main_checks/t.py", "sha256": hashlib.sha256(probe.encode()).hexdigest()}
             old = dict(os.environ)
             try:
-                os.environ["PFY_PLANTED"] = "1"
-                os.environ["PFY_TOOL_CACHE"] = str(cache)
+                os.environ["DOLIOS_PLANTED"] = "1"
+                os.environ["DOLIOS_TOOL_CACHE"] = str(cache)
                 os.environ["HOME"] = str(planted)
                 self.assertEqual(mod.run_check(root, "t", spec), (0, "check-pass"))
             finally:
@@ -381,7 +381,7 @@ class RunnerDropsReceiptTest(unittest.TestCase):
             out.write_text('{"run_kind": "pipeline"}\n')
             r = subprocess.run(["python3", str(REPO / "scripts" / "integrate_main_check.py"), "--root", str(clone),
                                 "--slug", SLUG, "--receipt", str(out), "--expect-sha", head, "--nonce", "ef" * 16],
-                               capture_output=True, text=True, env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache")))
+                               capture_output=True, text=True, env=dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache")))
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
             self.assertFalse(out.exists(), "a stale receipt survived a failed check")
 
@@ -486,7 +486,7 @@ class ParkRetryWtRootTest(unittest.TestCase):
             ["python3", str(REPO / "scripts" / "catalog_park_retry.py"), "--repo", str(clone),
              "--dir", f"integrate={state}", "--wt-root", f"integrate={clone / 'tmp' / 'integrate' / 'wt'}",
              "--history", str(state.parent / "h.tsv")],
-            capture_output=True, text=True, env=dict(os.environ, PFY_MAIN_GREEN="1"), check=True).stdout
+            capture_output=True, text=True, env=dict(os.environ, DOLIOS_MAIN_GREEN="1"), check=True).stdout
 
     def test_s5_park_retry_sees_the_lane_worktree(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -530,7 +530,7 @@ class TickMainRecheckTest(unittest.TestCase):
             (state / f"{SLUG}.main-check-failed").write_text("x old\n")
             out = subprocess.run(["python3", str(REPO / "scripts" / "integrate_main_recheck.py"), "--repo", str(clone),
                                   "--state", str(state)], capture_output=True, text=True, check=True,
-                                 env=dict(os.environ, PFY_TOOL_CACHE=str(td / "cache"))).stdout
+                                 env=dict(os.environ, DOLIOS_TOOL_CACHE=str(td / "cache"))).stdout
             self.assertIn(f"main-check-pass {SLUG}", out)
             self.assertFalse((state / f"{SLUG}.main-check-failed").exists())
             receipt = json.loads((clone / RECEIPT).read_text())

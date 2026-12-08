@@ -34,6 +34,6 @@
     "toc and link graph"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. Receipt: ops:eval/evq1107/adr-tools/REPORT.md. The adr skill and project-process already keep docs/adr. Re-open only if a later ticket shows agents stopped writing that tree and still leaves the GPL scripts out of the repo. No install, no gate. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. Receipt: ops:eval/evq1107/adr-tools/REPORT.md. The adr skill and project-process already keep docs/adr. Re-open only if a later ticket shows agents stopped writing that tree and still leaves the GPL scripts out of the repo. No install, no gate. Gap B stays Dolios build timeout. Not a Feature GO.",
   "handoff_by": "llm"
 }

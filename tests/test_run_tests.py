@@ -22,7 +22,7 @@ RUN = ROOT / "scripts" / "run_tests.py"
 
 class RunTestsTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfy-run-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolios-run-"))
         tests = self.tmp / "tests"
         tests.mkdir()
         (tests / "__init__.py").write_text("", encoding="utf-8")

@@ -6,10 +6,10 @@
 #   bash eval/integrate/ollama/run-on-main.sh eval/integrate/ollama/receipt.json
 #
 # Lane marker (this script does not create, remove, or write it):
-#   $PFY_TMP/integrate2/ollama.dispatched
+#   $DOLIOS_TMP/integrate2/ollama.dispatched
 # A second start exits 2.
 # The main push is a fast-forward under one flock on
-#   $PFY_TMP/integrate2/push.lock
+#   $DOLIOS_TMP/integrate2/push.lock
 # This script does not take that flock. scripts/model_lock.sh wraps only the GET.
 #
 # HEAD must be an ancestor of origin/main (git merge-base --is-ancestor).
@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/ollama/run-on-main.sh RECEIPT.json" >&2

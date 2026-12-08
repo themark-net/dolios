@@ -89,7 +89,7 @@ class Smoke154(unittest.TestCase):
             nodedir.mkdir()
             write_stub(nodedir / "node", k, NODE)
             env2 = {"PATH": os.environ.get("PATH", ""), "HOME": str(real), "DSH_SUPERAGENT_DIR": str(repo),
-                    "NODE_BIN": str(nodedir / "node"), "PFY_SMOKE_RECEIPT_DIR": str(td / "r")}
+                    "NODE_BIN": str(nodedir / "node"), "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r")}
             env2.update(env or {})
             p = subprocess.run([sys.executable, str(SCRIPT)], env=env2, capture_output=True, text=True, timeout=120)
             rec = json.loads((td / "r" / "latest.json").read_text())
@@ -128,7 +128,7 @@ class Smoke154(unittest.TestCase):
             self.assertEqual(self.run_smoke({"node": v})[0], 2, v)
 
     def test_bad_timeout_exit_2(self):
-        self.assertEqual(self.run_smoke(env={"PFY_XINTAKE_TIMEOUT": "0"})[0], 2)
+        self.assertEqual(self.run_smoke(env={"DOLIOS_XINTAKE_TIMEOUT": "0"})[0], 2)
 
     def test_typecheck_failure_fails(self):
         code, rec = self.run_smoke({"tsc_exit": 2})

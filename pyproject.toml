@@ -1,6 +1,6 @@
 [project]
-name = "pfy-deanery"
+name = "dolios"
 version = "0.5.0"
-description = "pfy operator surface for the pfy-deanery stack"
+description = "dolios operator surface for the dolios stack"
 requires-python = ">=3.12"
 readme = "README.md"

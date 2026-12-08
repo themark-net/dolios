@@ -12,9 +12,9 @@ Public catalog notes for this intake batch. Operator records stay in the private
 
 ## Queue mode
 
-- 213: `trial` gate. Decision recall with vs without MegaMemory on one Deanery repo; compare with codebase-memory-mcp and
+- 213: `trial` gate. Decision recall with vs without MegaMemory on one Dolios repo; compare with codebase-memory-mcp and
   Graphify in one memory eval.
-- 214: `trial` gate. One generated architecture diagram for a Deanery repo handoff doc.
+- 214: `trial` gate. One generated architecture diagram for a Dolios repo handoff doc.
 
 ## How to check
 

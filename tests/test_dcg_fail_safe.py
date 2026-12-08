@@ -25,8 +25,8 @@ ALLOW = [
 class TestFailSafe(unittest.TestCase):
     def _run(self, argv):
         env = os.environ.copy()
-        env.pop("PFY_DCG_DISABLE", None)
-        env["PFY_DCG_BIN"] = "/nonexistent/dcg"
+        env.pop("DOLIOS_DCG_DISABLE", None)
+        env["DOLIOS_DCG_BIN"] = "/nonexistent/dcg"
         return subprocess.run(
             ["bash", str(GUARD), *argv],
             env=env,

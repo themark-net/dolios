@@ -14,7 +14,7 @@
     "opencode_version": "1.18.32",
     "ollama_version": "0.30.8",
     "baseline_driver": "opencode run",
-    "baseline_note": "./pfy attach opencode execs the opencode binary with OPENAI_BASE_URL set to the local engine. It is not a headless tool loop. This bake-off drives `opencode run` against the same MCP server, with XDG_CONFIG_HOME under ./tmp. A one-task probe called submit_choice through that server. opencode run does not expose Ollama temperature, seed, or options.num_ctx; model limit.context is set to num_ctx. Hermes sends temperature 0, seed 1, think false, and options.num_ctx. baseline_arm.py remains the direct /v1/chat/completions loop and is not the scored arm.",
+    "baseline_note": "./dolios attach opencode execs the opencode binary with OPENAI_BASE_URL set to the local engine. It is not a headless tool loop. This bake-off drives `opencode run` against the same MCP server, with XDG_CONFIG_HOME under ./tmp. A one-task probe called submit_choice through that server. opencode run does not expose Ollama temperature, seed, or options.num_ctx; model limit.context is set to num_ctx. Hermes sends temperature 0, seed 1, think false, and options.num_ctx. baseline_arm.py remains the direct /v1/chat/completions loop and is not the scored arm.",
     "mem_available_before_kib": 48143456,
     "mem_available_after_kib": 47294588,
     "model_loaded_at_start": true,

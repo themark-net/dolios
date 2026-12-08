@@ -30,7 +30,7 @@ Surfaces that are used together should grow together (bots / Build / chat / Imag
 
 ## Keep Design in the loop (required path)
 
-For **operator-facing** product work (pfy, Leasegrid Sync, Jobbar, Practice Minder, similar):
+For **operator-facing** product work (dolios, Leasegrid Sync, Jobbar, Practice Minder, similar):
 
 | Stage | Who | Gate |
 |-------|-----|------|

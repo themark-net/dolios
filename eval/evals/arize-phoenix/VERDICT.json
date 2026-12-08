@@ -10,7 +10,7 @@
   "pin": "21.0.0",
   "installed_version": "21.0.0",
   "endpoint": "http://127.0.0.1:6006",
-  "project": "deanery",
+  "project": "dolios",
   "project_id": "UHJvamVjdDo0",
   "trace_id": "ee359665ec49158fde6e2a6d3137c893",
   "span_id": "e2f525d72bed1555",
@@ -71,5 +71,5 @@
     "watchlist_row": false,
     "why": "A loopback trace store. It does not watch outside sources, keep a stage card per tool, score tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
   },
-  "reason": "Propose I3. span_roundtrip is 1. One CHAIN span eval-arize-phoenix was posted with python3 -m pfylib.otel emit to http://127.0.0.1:6006/v1/traces on the already running loopback collector, pin 21.0.0. Trace ee359665ec49158fde6e2a6d3137c893, span e2f525d72bed1555. The UI bundle calls getTraceByOtelId, and that query returned this trace in project deanery with one span of that name. The trace page returned HTTP 200 with title Phoenix. REST and pfylib.lane_graph both show lane eval-arize-phoenix, route local, task eval. The unit was not enabled or disabled. Venv is 668491853 bytes, above the 50 MB I2 copy bar. Potential is high, so the passing stage is I3. Value gate is 4 of 4. Modularity gate passes. Apply should refuse I3: tier_ceiling is I1, the card evidence list still supports only I1, and there is no main-run receipt. This lane does not edit the card."
+  "reason": "Propose I3. span_roundtrip is 1. One CHAIN span eval-arize-phoenix was posted with python3 -m dolioslib.otel emit to http://127.0.0.1:6006/v1/traces on the already running loopback collector, pin 21.0.0. Trace ee359665ec49158fde6e2a6d3137c893, span e2f525d72bed1555. The UI bundle calls getTraceByOtelId, and that query returned this trace in project dolios with one span of that name. The trace page returned HTTP 200 with title Phoenix. REST and dolioslib.lane_graph both show lane eval-arize-phoenix, route local, task eval. The unit was not enabled or disabled. Venv is 668491853 bytes, above the 50 MB I2 copy bar. Potential is high, so the passing stage is I3. Value gate is 4 of 4. Modularity gate passes. Apply should refuse I3: tier_ceiling is I1, the card evidence list still supports only I1, and there is no main-run receipt. This lane does not edit the card."
 }

@@ -10,7 +10,7 @@ SKILL.md files, writes the bundled skill under XDG_CONFIG_HOME). Hermes Teammate
 clone: a git repo with plugin.yaml and small teammates_config.py / teammates_store.py modules. Parent HOME is a temp dir
 this test owns; children get another temp HOME, so a planted real-HOME write uses the parent HOME's absolute path. bwrap
 is found on the smoke process PATH, so tests that need a plant to land set PATH to an empty dir (children use a fixed
-system PATH). Receipts go to a temp $PFY_SMOKE_RECEIPT_DIR.
+system PATH). Receipts go to a temp $DOLIOS_SMOKE_RECEIPT_DIR.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "examples/x-intake-local/smoke_137_139.py"
-_RECEIPTS = tempfile.TemporaryDirectory(prefix="pfy-xintake-137-receipts-")
+_RECEIPTS = tempfile.TemporaryDirectory(prefix="dolios-xintake-137-receipts-")
 RECEIPT_DIR = Path(_RECEIPTS.name)
 HAVE_GIT = shutil.which("git") is not None
 
@@ -81,7 +81,7 @@ proj = []
 for d in checks:
     for f in sorted(os.listdir(d)):
         if "requires_before" in open(os.path.join(d, f)).read():
-            proj.append("pfy-refund-needs-lookup")
+            proj.append("dolios-refund-needs-lookup")
 rules = (lib + proj) if not only or K.get("only_ignored") else [r for r in lib + proj if r in only]
 runs, errors = [], []
 for f in files:
@@ -109,8 +109,8 @@ for f in files:
             fs.append({"check_id": "secret-in-output", "params": p})
         names = [c["name"] for c in tools]
         if proj and ("refund" in names and "lookup_order" not in names or K.get("project_everywhere")):
-            fs.append({"check_id": "pfy-refund-needs-lookup", "params": {"tool": "refund"}})
-        if K.get("clean_finding") and t["name"] == "pfy-clean":
+            fs.append({"check_id": "dolios-refund-needs-lookup", "params": {"tool": "refund"}})
+        if K.get("clean_finding") and t["name"] == "dolios-clean":
             fs.append({"check_id": "r1", "params": {}})
         fs = [x for x in fs if x["check_id"] in rules]
         runs.append({"file": f, "root_name": t["name"], "findings": fs})
@@ -264,7 +264,7 @@ class Store:
 
 class Base(unittest.TestCase):
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-xintake-137-test-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-xintake-137-test-")
         self.base = Path(self._td.name)
         self.home = self.base / "realhome"
         self.home.mkdir()
@@ -280,10 +280,10 @@ class Base(unittest.TestCase):
     def env(self, *, no_bwrap: bool = False, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
         for key in list(env):
-            if key.startswith(("NEATROOTS_", "HT_", "HERMES_TEAMMATES_", "OSC_")) or key == "PFY_XINTAKE_TIMEOUT":
+            if key.startswith(("NEATROOTS_", "HT_", "HERMES_TEAMMATES_", "OSC_")) or key == "DOLIOS_XINTAKE_TIMEOUT":
                 env.pop(key, None)
-        env["HOME"] = str(self.home)  # so $PFY_TMP lookups find nothing
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
+        env["HOME"] = str(self.home)  # so $DOLIOS_TMP lookups find nothing
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
         env["PATH"] = str(self.nobwrap) if no_bwrap else env.get("PATH", "/usr/bin:/bin")
         env.update(extra)
         return env
@@ -328,7 +328,7 @@ class NeatrootsTests(Base):
     def go(self, *, no_bwrap: bool = False, timeout: str = "", version: str = "0.2.9", **knobs) -> tuple[int, dict]:
         extra = self.stub(version, **knobs)
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry("neatroots", self.env(no_bwrap=no_bwrap, **extra))
 
     def test_missing_app_exits_2(self) -> None:
@@ -425,7 +425,7 @@ class TeammatesTests(Base):
         d, sha = self.clone(version, **knobs)
         extra = {"HERMES_TEAMMATES_DIR": str(d), "HT_COMMIT": commit or sha}
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry("teammates", self.env(no_bwrap=no_bwrap, **extra))
 
     def test_missing_clone_exits_2(self) -> None:
@@ -529,7 +529,7 @@ class SkillCreatorTests(Base):
     def go(self, *, no_bwrap: bool = False, timeout: str = "", version: str = "0.3.6", **knobs) -> tuple[int, dict]:
         extra = self.stub(version, **knobs)
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry("skillcreator", self.env(no_bwrap=no_bwrap, **extra))
 
     def test_missing_package_exits_2(self) -> None:

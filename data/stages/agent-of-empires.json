@@ -15,11 +15,11 @@
     "HTTP API and web dashboard"
   ],
   "potential": "medium",
-  "next_gate": "Trial the single binary under $PFY_TMP with OpenCode in one worktree, dashboard bound to localhost; compare with the lane runner's session bookkeeping and 186 Agent Cockpit and 195 Mycelium. No Feature GO.",
+  "next_gate": "Trial the single binary under $DOLIOS_TMP with OpenCode in one worktree, dashboard bound to localhost; compare with the lane runner's session bookkeeping and 186 Agent Cockpit and 195 Mycelium. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

@@ -18,7 +18,7 @@
     "second loop runtime",
     "shell or python exec tools"
   ],
-  "next_gate": "Stay I0 reference. Reopen only if a later ticket adds a pattern name to /agent-loops and still does not install this package. Gap B stays the pfy build timeout. No gate wiring. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. Reopen only if a later ticket adds a pattern name to /agent-loops and still does not install this package. Gap B stays Dolios build timeout. No gate wiring. Not a Feature GO.",
   "catalog_tier": "B",
   "catalog_overall": "79",
   "catalog_tags": [

@@ -86,7 +86,7 @@ fi
 # Ensure dir exists for host after docker-created path
 mkdir -p "$SESSIONS" 2>/dev/null || true
 
-probe="$SESSIONS/.pfy-write-probe-$$"
+probe="$SESSIONS/.dolios-write-probe-$$"
 if ! touch "$probe" 2>/dev/null; then
   echo "error: host still cannot write $SESSIONS after $method fix" >&2
   ls -la "$STATE" >&2 || true

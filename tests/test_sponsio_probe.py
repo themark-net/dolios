@@ -44,7 +44,7 @@ STUB = textwrap.dedent(
             "actions": [[] for _ in allowed],
             "us": [1.0] * count,
         })
-    print("PFY_JSON " + json.dumps({
+    print("DOLIOS_JSON " + json.dumps({
         "version": "stub",
         "armed": {},
         "cases": cases,

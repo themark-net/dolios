@@ -4,7 +4,7 @@
 One subcommand per slug. Stdlib only. Each probe is read-only: it does not
 start, stop, or restart a process, and it does not call a model.
 
-PFY_TOOL_CACHE replaces ~/.cache/pfy. Other PFY_* / tool variables replace
+DOLIOS_TOOL_CACHE replaces ~/.cache/dolios. Other DOLIOS_* / tool variables replace
 one binary or path so tests can point at a fixture. A missing binary or a
 dead loopback service exits 1. Installed-but-unused is a pass for
 opencode-mem, headson, llama-cpp-ngram-mod, and sponsio.
@@ -24,10 +24,10 @@ from pathlib import Path
 
 
 def _cache() -> Path:
-    raw = os.environ.get("PFY_TOOL_CACHE", "").strip()
+    raw = os.environ.get("DOLIOS_TOOL_CACHE", "").strip()
     if raw:
         return Path(raw).expanduser()
-    return Path.home() / ".cache" / "pfy"
+    return Path.home() / ".cache" / "dolios"
 
 
 def _short(stdout: str, stderr: str) -> str:
@@ -61,7 +61,7 @@ def _run(argv: list[str], timeout: int = 8, env: dict | None = None) -> tuple[in
 
 
 def _temp_env(extra: dict | None = None) -> tuple[dict, str]:
-    home = tempfile.mkdtemp(prefix="pfy-i3-probe-")
+    home = tempfile.mkdtemp(prefix="dolios-i3-probe-")
     env = {
         "PATH": "/usr/bin:/bin",
         "HOME": home,
@@ -84,7 +84,7 @@ def _version_bin(path: str, missing: str) -> tuple[int, str]:
 
 
 def _docker_bin() -> str:
-    return os.environ.get("PFY_DOCKER_BIN") or "docker"
+    return os.environ.get("DOLIOS_DOCKER_BIN") or "docker"
 
 
 def _docker_state(name: str) -> tuple[int, str]:
@@ -165,7 +165,7 @@ def _get_loopback(url: str, label: str) -> tuple[int, str]:
 
 def _cage_exec_version(candidates: list[str], missing: str) -> tuple[int, str]:
     """Inspect the cage container, then --version as the default user."""
-    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+    name = os.environ.get("DOLIOS_CAGE_AGENT") or "agent-cage-agent"
     code, detail = _docker_state(name)
     if code != 0:
         return code, detail
@@ -183,17 +183,17 @@ def _cage_exec_version(candidates: list[str], missing: str) -> tuple[int, str]:
 
 def agent_cage_pnnl() -> tuple[int, str]:
     """docker inspect only. Never docker start."""
-    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+    name = os.environ.get("DOLIOS_CAGE_AGENT") or "agent-cage-agent"
     return _docker_state(name)
 
 
 def bumblebee() -> tuple[int, str]:
-    path = os.environ.get("PFY_BUMBLEBEE_BIN") or str(_cache() / "tools" / "bumblebee" / "bumblebee")
+    path = os.environ.get("DOLIOS_BUMBLEBEE_BIN") or str(_cache() / "tools" / "bumblebee" / "bumblebee")
     return _version_bin(path, "bumblebee binary missing")
 
 
 def destructive_command_guard() -> tuple[int, str]:
-    path = os.environ.get("PFY_DCG_BIN") or str(
+    path = os.environ.get("DOLIOS_DCG_BIN") or str(
         _cache() / "tools" / "destructive-command-guard" / "unpack" / "dcg"
     )
     return _version_bin(path, "dcg binary missing")
@@ -206,7 +206,7 @@ def headson() -> tuple[int, str]:
 
 def llama_cpp_ngram_mod() -> tuple[int, str]:
     """Installed llama-cli only. Does not start a server or call a model."""
-    path = os.environ.get("PFY_LLAMA_BIN") or shutil.which("llama-cli") or "/usr/bin/llama-cli"
+    path = os.environ.get("DOLIOS_LLAMA_BIN") or shutil.which("llama-cli") or "/usr/bin/llama-cli"
     code, detail = _version_bin(path, "llama-cli missing")
     if code == 0:
         return 0, detail if "version" in detail.lower() else "llama-cli ok"
@@ -237,7 +237,7 @@ def ollama() -> tuple[int, str]:
     """GET /api/tags on loopback. Does not start the server or call a model."""
     import urllib.parse
 
-    url = os.environ.get("PFY_OLLAMA_URL") or "http://127.0.0.1:11434/api/tags"
+    url = os.environ.get("DOLIOS_OLLAMA_URL") or "http://127.0.0.1:11434/api/tags"
     parts = urllib.parse.urlparse(url)
     if parts.scheme != "http" or parts.hostname not in ("127.0.0.1", "localhost"):
         return 1, "ollama probe refuses a non-loopback URL"
@@ -270,20 +270,20 @@ def ollama() -> tuple[int, str]:
 
 def opencode_mem() -> tuple[int, str]:
     """Package metadata plus node. Does not load the embedder or call a model."""
-    raw = os.environ.get("PFY_OPENCODE_MEM_PKG", "").strip()
+    raw = os.environ.get("DOLIOS_OPENCODE_MEM_PKG", "").strip()
     pkg = Path(raw) if raw else (
         _cache() / "tools" / "opencode-mem" / "prefix" / "node_modules" / "opencode-mem" / "package.json"
     )
-    node = os.environ.get("PFY_NODE") or shutil.which("node") or ""
+    node = os.environ.get("DOLIOS_NODE") or shutil.which("node") or ""
     if not pkg.is_file():
         return 1, "opencode-mem package missing"
     if not node or not os.access(node, os.X_OK):
         return 1, "node missing"
     env = os.environ.copy()
-    env["PFY_PROBE_PKG"] = str(pkg)
+    env["DOLIOS_PROBE_PKG"] = str(pkg)
     script = (
         "const fs=require('fs');"
-        "const p=JSON.parse(fs.readFileSync(process.env.PFY_PROBE_PKG,'utf8'));"
+        "const p=JSON.parse(fs.readFileSync(process.env.DOLIOS_PROBE_PKG,'utf8'));"
         "if(!p.version) process.exit(1);"
         "process.stdout.write(String(p.version));"
     )
@@ -291,7 +291,7 @@ def opencode_mem() -> tuple[int, str]:
 
 
 def project_process_bootstrap() -> tuple[int, str]:
-    raw = os.environ.get("PFY_PROJECT_PROCESS", "").strip()
+    raw = os.environ.get("DOLIOS_PROJECT_PROCESS", "").strip()
     root = Path(raw) if raw else Path("bootstrap/project-process")
     manifest = root / "manifest.json"
     init = root / "init.sh"
@@ -307,15 +307,15 @@ def project_process_bootstrap() -> tuple[int, str]:
 
 
 def sandlock() -> tuple[int, str]:
-    path = os.environ.get("PFY_SANDLOCK_BIN") or os.environ.get("SANDLOCK_BIN") or str(
+    path = os.environ.get("DOLIOS_SANDLOCK_BIN") or os.environ.get("SANDLOCK_BIN") or str(
         _cache() / "tools" / "sandlock" / "unpack" / "sandlock"
     )
     return _version_bin(path, "sandlock binary missing")
 
 
 def skillspector() -> tuple[int, str]:
-    """PFY_SKILLSPECTOR_BIN wins and does not fall through."""
-    chosen = os.environ.get("PFY_SKILLSPECTOR_BIN")
+    """DOLIOS_SKILLSPECTOR_BIN wins and does not fall through."""
+    chosen = os.environ.get("DOLIOS_SKILLSPECTOR_BIN")
     if chosen is not None:
         path = chosen
     else:
@@ -324,7 +324,7 @@ def skillspector() -> tuple[int, str]:
 
 
 def sponsio() -> tuple[int, str]:
-    path = os.environ.get("PFY_SPONSIO_BIN") or str(_cache() / "tools" / "sponsio" / "venv" / "bin" / "sponsio")
+    path = os.environ.get("DOLIOS_SPONSIO_BIN") or str(_cache() / "tools" / "sponsio" / "venv" / "bin" / "sponsio")
     if not os.access(path, os.X_OK):
         return 1, "sponsio binary missing"
     env, home = _temp_env({"SPONSIO_NO_AUTO_PUSH": "1"})
@@ -336,11 +336,11 @@ def sponsio() -> tuple[int, str]:
 
 def hiroute() -> tuple[int, str]:
     """Binary --version path plus `routing list`. Does not install or start anything."""
-    override = os.environ.get("PFY_HIROUTE_BIN") or os.environ.get("HIROUTE_BIN")
+    override = os.environ.get("DOLIOS_HIROUTE_BIN") or os.environ.get("HIROUTE_BIN")
     if override:
         path = override
     else:
-        path = str(Path.home() / ".cache" / "pfy" / "tools" / "hiroute" / "home" / ".local" / "bin" / "hiroute")
+        path = str(Path.home() / ".cache" / "dolios" / "tools" / "hiroute" / "home" / ".local" / "bin" / "hiroute")
     if not path or not os.access(path, os.X_OK):
         return 1, "hiroute binary missing"
     env, home = _temp_env()
@@ -352,16 +352,16 @@ def hiroute() -> tuple[int, str]:
 
 def litellm() -> tuple[int, str]:
     """docker inspect of an already-running proxy plus a loopback GET. No model call and no start."""
-    name = os.environ.get("PFY_LITELLM_CONTAINER") or "litellm"
+    name = os.environ.get("DOLIOS_LITELLM_CONTAINER") or "litellm"
     code, detail = _docker_state(name)
     if code != 0:
         return code, detail
-    url = os.environ.get("PFY_LITELLM_URL") or "http://127.0.0.1:4000/health/liveliness"
+    url = os.environ.get("DOLIOS_LITELLM_URL") or "http://127.0.0.1:4000/health/liveliness"
     return _get_loopback(url, "litellm")
 
 
 def repowise() -> tuple[int, str]:
-    override = os.environ.get("PFY_REPOWISE_BIN")
+    override = os.environ.get("DOLIOS_REPOWISE_BIN")
     if override:
         candidates = [override]
     else:
@@ -370,7 +370,7 @@ def repowise() -> tuple[int, str]:
 
 
 def codebase_memory_mcp() -> tuple[int, str]:
-    override = os.environ.get("PFY_CODEBASE_MEMORY_BIN")
+    override = os.environ.get("DOLIOS_CODEBASE_MEMORY_BIN")
     if override:
         candidates = [override]
     else:
@@ -380,11 +380,11 @@ def codebase_memory_mcp() -> tuple[int, str]:
 
 def write_guard_mcp() -> tuple[int, str]:
     """Cage container running, plus the host package file. Does not stage an in-cage copy."""
-    name = os.environ.get("PFY_CAGE_AGENT") or "agent-cage-agent"
+    name = os.environ.get("DOLIOS_CAGE_AGENT") or "agent-cage-agent"
     code, detail = _docker_state(name)
     if code != 0:
         return code, detail
-    raw = os.environ.get("PFY_WRITE_GUARD_FILE", "").strip()
+    raw = os.environ.get("DOLIOS_WRITE_GUARD_FILE", "").strip()
     path = Path(raw) if raw else Path("harness/write-guard-mcp/pyproject.toml")
     if not path.is_file():
         return 1, "write-guard file missing"

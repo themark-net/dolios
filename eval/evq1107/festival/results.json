@@ -1,6 +1,6 @@
 {
   "seconds_total": 0.553,
-  "festival_final": "$HOME/.cache/pfy/tools/festival/home/campaigns/probe/festivals/active/gap-b-resume-GB0001",
+  "festival_final": "$HOME/.cache/dolios/tools/festival/home/campaigns/probe/festivals/active/gap-b-resume-GB0001",
   "markers_scaffold": 38,
   "markers_before_second_fill": 50,
   "markers_after_fill": 0,
@@ -126,7 +126,7 @@
         "--name",
         "gap-b-resume",
         "--goal",
-        "Name the unfinished pfy build step after a session ends. Success is fest next returning that step from files, with no second 3 hour build.",
+        "Name the unfinished dolios build step after a session ends. Success is fest next returning that step from files, with no second 3 hour build.",
         "--type",
         "implementation"
       ],
@@ -146,7 +146,7 @@
         "--name",
         "record the park",
         "--path",
-        "$HOME/.cache/pfy/tools/festival/home/campaigns/probe/festivals/planning/gap-b-resume-GB0001/001_IMPLEMENT"
+        "$HOME/.cache/dolios/tools/festival/home/campaigns/probe/festivals/planning/gap-b-resume-GB0001/001_IMPLEMENT"
       ],
       "rc": 0,
       "seconds": 0.017,
@@ -161,7 +161,7 @@
         "--json",
         "--skip-markers",
         "--path",
-        "$HOME/.cache/pfy/tools/festival/home/campaigns/probe/festivals/planning/gap-b-resume-GB0001/001_IMPLEMENT/01_record_the_park",
+        "$HOME/.cache/dolios/tools/festival/home/campaigns/probe/festivals/planning/gap-b-resume-GB0001/001_IMPLEMENT/01_record_the_park",
         "--name",
         "record timeout",
         "--name",
@@ -194,7 +194,7 @@
       "cmd": [
         "validate",
         "--json",
-        "$HOME/.cache/pfy/tools/festival/home/campaigns/probe/festivals/planning/gap-b-resume-GB0001"
+        "$HOME/.cache/dolios/tools/festival/home/campaigns/probe/festivals/planning/gap-b-resume-GB0001"
       ],
       "rc": 0,
       "seconds": 0.016,

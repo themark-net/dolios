@@ -1,8 +1,8 @@
-# Module: lane spend (`./pfy lanes spend`)
+# Module: lane spend (`./dolios lanes spend`)
 
-**Architecture layer:** Product door `./pfy` ([ADR-0012](../adr/0012-simple-harness-agnostic-launch.md)). Read-only report beside the door. It is not the hedge credit ledger and it does not change local inference.
-**Code:** `pfylib/lane_spend.py` (dispatch from `scripts/pfy` and `pfylib/cli.py`)
-**Related:** [pfy.md](pfy.md). No separate ADR. The dollars-per-point rate is an operator knob, not a stack default.
+**Architecture layer:** Product door `./dolios` ([ADR-0012](../adr/0012-simple-harness-agnostic-launch.md)). Read-only report beside the door. It is not the hedge credit ledger and it does not change local inference.
+**Code:** `dolioslib/lane_spend.py` (dispatch from `scripts/dolios` and `dolioslib/cli.py`)
+**Related:** [dolios.md](dolios.md). No separate ADR. The dollars-per-point rate is an operator knob, not a stack default.
 
 ## Operator
 
@@ -21,12 +21,12 @@ At or above the threshold (default 75) the process exits 1 and prints a line tha
 ### How to run
 
 ```bash
-./pfy lanes spend
-./pfy lanes spend --glob '*1115*' --json
-./pfy lanes spend --glob '*1115*' \
+./dolios lanes spend
+./dolios lanes spend --glob '*1115*' --json
+./dolios lanes spend --glob '*1115*' \
   --baseline-percent 49 \
   --baseline-time 2026-11-15T08:12:00Z
-./pfy lanes spend --sessions /path/to/sessions --since 2026-11-15T00:00:00Z \
+./dolios lanes spend --sessions /path/to/sessions --since 2026-11-15T00:00:00Z \
   --usd-per-point 4.40 --threshold 75
 ```
 
@@ -57,23 +57,23 @@ A missing default sessions directory (no `--sessions`, and `~/.grok/sessions` is
 
 | Name | Where | Purpose |
 |------|-------|---------|
-| `--usd-per-point`, `PFY_LANE_USD_PER_POINT` | flag overrides env | USD per weekly-cap point. Default `4.40` in `pfylib/lane_spend.py` |
-| `--threshold`, `PFY_LANE_SPEND_THRESHOLD` | flag overrides env | Stop when the projected percent is at or above this. Default `75` |
+| `--usd-per-point`, `DOLIOS_LANE_USD_PER_POINT` | flag overrides env | USD per weekly-cap point. Default `4.40` in `dolioslib/lane_spend.py` |
+| `--threshold`, `DOLIOS_LANE_SPEND_THRESHOLD` | flag overrides env | Stop when the projected percent is at or above this. Default `75` |
 | `--baseline-percent`, `--baseline-time` | flags, both or neither | UI reading and the ISO time it was taken |
 | `--since` | flag | Drop sessions older than this ISO time |
 | `--glob` | flag | Limit which worktrees are read |
 | `--sessions` | flag | Sessions root. Default is `$GROK_HOME/sessions` when `GROK_HOME` is set, else `~/.grok/sessions` |
-| `USD_PER_MILLION_TOKENS` | constant `0.062` in `pfylib/lane_spend.py` | Token blend used only when an in-flight usage object has no `costUsdTicks` |
+| `USD_PER_MILLION_TOKENS` | constant `0.062` in `dolioslib/lane_spend.py` | Token blend used only when an in-flight usage object has no `costUsdTicks` |
 
-The command does not read `auth.json`, `config.toml`, or `~/.grok/config.toml`. It does not write under the sessions root. It does not call the network. Hedge credits (`./pfy hedge ledger`) are a different unit and are not consulted.
+The command does not read `auth.json`, `config.toml`, or `~/.grok/config.toml`. It does not write under the sessions root. It does not call the network. Hedge credits (`./dolios hedge ledger`) are a different unit and are not consulted.
 
 ## Agent
 
 ### Entry points
 
-- `./pfy lanes spend` dispatches to `python3 pfylib/cli.py lanes spend`
-- `python3 -m pfylib lanes spend`
-- `pfylib.lane_spend.scan_sessions`, `build_report`, `cmd_spend`
+- `./dolios lanes spend` dispatches to `python3 dolioslib/cli.py lanes spend`
+- `python3 -m dolioslib lanes spend`
+- `dolioslib.lane_spend.scan_sessions`, `build_report`, `cmd_spend`
 
 ### Data shapes
 
@@ -84,8 +84,8 @@ The command does not read `auth.json`, `config.toml`, or `~/.grok/config.toml`. 
 
 ### Callers / callees
 
-- `scripts/pfy` `lanes)` execs `pfylib/cli.py`
-- `pfylib/cli.py` `register` adds the parser and calls `cmd_spend`
+- `scripts/dolios` `lanes)` execs `dolioslib/cli.py`
+- `dolioslib/cli.py` `register` adds the parser and calls `cmd_spend`
 - `lane_spend` uses the stdlib only (`json`, `pathlib`, `urllib.parse`, `decimal`). No hedge, no catalog, no HTTP.
 
 ### Invariants

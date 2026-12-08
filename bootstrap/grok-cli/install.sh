@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — Replay Grok CLI customizations from pfy-mentat.
+# install.sh — Replay Grok CLI customizations from dolios.
 #
 # Idempotent. Safe to re-run. Does not touch auth tokens.
 #
@@ -144,7 +144,7 @@ SKILLS_PATH_ABS=()
 # load as instructions, so they must match bootstrap/grok-cli/skills-external/
 # PINS.json and pass the SkillSpector static scan (no worse than the accepted
 # result) before any pack is wired into [skills].paths. Blocking.
-# PFY_SKILL_SCAN=pins-only skips only the scanner (hash pins still enforced);
+# DOLIOS_SKILL_SCAN=pins-only skips only the scanner (hash pins still enforced);
 # use it when SkillSpector is not installed yet, and say so in the run log.
 EXT_PRECONDITION_DONE=0
 skills_external_precondition() {
@@ -157,15 +157,15 @@ skills_external_precondition() {
     log "dry-run: would run the SkillSpector scan on skills-external"
     return 0
   fi
-  if [[ "${PFY_SKILL_SCAN:-}" == "pins-only" ]]; then
-    warn "PFY_SKILL_SCAN=pins-only: SkillSpector scan skipped; hash pins verified"
+  if [[ "${DOLIOS_SKILL_SCAN:-}" == "pins-only" ]]; then
+    warn "DOLIOS_SKILL_SCAN=pins-only: SkillSpector scan skipped; hash pins verified"
     return 0
   fi
   local rc=0
   python3 "$check" --scan || rc=$?
   case "$rc" in
     0) log "skills-external scan ok" ;;
-    2) die "skills-external precondition: SkillSpector missing (docs/ops/skill-scan.md). Install it, or set PFY_SKILL_SCAN=pins-only, or skip external packs." ;;
+    2) die "skills-external precondition: SkillSpector missing (docs/ops/skill-scan.md). Install it, or set DOLIOS_SKILL_SCAN=pins-only, or skip external packs." ;;
     *) die "skills-external precondition: scan worse than accepted. External packs not installed." ;;
   esac
 }
@@ -219,13 +219,13 @@ install_mattpocock_path() {
 install_codebase_memory() {
   if [[ "$WITH_CODEBASE_MEMORY" -ne 1 ]]; then
     log "Skipping codebase-memory binary install (pass --with-codebase-memory to fetch)"
-    cache_cm="${PFY_TOOL_CACHE:-$HOME/.cache/pfy}/bin/codebase-memory-mcp"
+    cache_cm="${DOLIOS_TOOL_CACHE:-$HOME/.cache/dolios}/bin/codebase-memory-mcp"
     if command -v codebase-memory-mcp >/dev/null 2>&1; then
       log "Found existing: $(command -v codebase-memory-mcp)"
     elif [[ -x "$cache_cm" ]]; then
       log "Found existing: $cache_cm"
     else
-      warn "codebase-memory-mcp not on PATH or in ~/.cache/pfy/bin; MCP entry will be configured but inactive until installed"
+      warn "codebase-memory-mcp not on PATH or in ~/.cache/dolios/bin; MCP entry will be configured but inactive until installed"
     fi
     return 0
   fi
@@ -236,9 +236,9 @@ install_codebase_memory() {
   fi
   curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh \
     | bash -s -- --skip-config
-  cache_cm="${PFY_TOOL_CACHE:-$HOME/.cache/pfy}/bin/codebase-memory-mcp"
+  cache_cm="${DOLIOS_TOOL_CACHE:-$HOME/.cache/dolios}/bin/codebase-memory-mcp"
   if ! command -v codebase-memory-mcp >/dev/null 2>&1 && [[ ! -x "$cache_cm" ]]; then
-    warn "install finished but codebase-memory-mcp not on PATH or in ~/.cache/pfy/bin (check ~/.local/bin)"
+    warn "install finished but codebase-memory-mcp not on PATH or in ~/.cache/dolios/bin (check ~/.local/bin)"
   fi
 }
 
@@ -322,13 +322,13 @@ for s in m.get("first_party_skills",{}).get("skills",[]):
   else
     warn "grok not on PATH — install from https://x.ai/cli/install.sh"
   fi
-  cache_cm="${PFY_TOOL_CACHE:-$HOME/.cache/pfy}/bin/codebase-memory-mcp"
+  cache_cm="${DOLIOS_TOOL_CACHE:-$HOME/.cache/dolios}/bin/codebase-memory-mcp"
   if command -v codebase-memory-mcp >/dev/null 2>&1; then
     echo "  OK codebase-memory-mcp on PATH"
   elif [[ -x "$cache_cm" ]]; then
     echo "  OK codebase-memory-mcp at $cache_cm"
   else
-    echo "  note: codebase-memory-mcp not on PATH or in ~/.cache/pfy/bin (use --with-codebase-memory)"
+    echo "  note: codebase-memory-mcp not on PATH or in ~/.cache/dolios/bin (use --with-codebase-memory)"
   fi
   [[ "$ok" -eq 1 ]] || die "verification failed"
   log "Verification passed"
@@ -336,7 +336,7 @@ for s in m.get("first_party_skills",{}).get("skills",[]):
 
 # --- main -------------------------------------------------------------------
 
-log "pfy-deanery Grok CLI bootstrap"
+log "dolios Grok CLI bootstrap"
 log "repo: $REPO_ROOT"
 log "GROK_HOME: $GROK_HOME"
 

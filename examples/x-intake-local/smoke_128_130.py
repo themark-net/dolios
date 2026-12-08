@@ -9,7 +9,7 @@ Never installs or downloads anything. Every child process starts through `run_is
 env limited to PATH/HOME/TERM/LANG/NO_COLOR plus the variables named below; nothing copied from this process, so no
 provider key is ever seen; a timeout SIGKILLs the process group) under bwrap with no network when bwrap works.
 No smoke calls a model, adds a key, runs an `install`/`connect`/`setup` command or starts an agent CLI.
-PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout. Any other value (abc, 0, -1,
+DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the 600s per-command timeout. Any other value (abc, 0, -1,
 nan, inf) exits 2 before the entry runs.
 Real HOME: each entry fingerprints the real-HOME dirs the tool could write (harnessscore: ~/.harness-score,
 ~/.config/harness-score, precautionary, upstream says it writes nothing; openlore: ~/.openlore, which holds its update
@@ -19,17 +19,17 @@ permission bits, mtime, size, content or symlink target, sets checks.real_home_u
 real_home_changed and FAILs (exit 1), even when bwrap is unavailable. Only those dirs are watched: a write elsewhere in
 HOME (e.g. ~/.newdot) is not seen. checks.body_completed is false and `exception` names it when the run raised.
 
-  harnessscore  Node >= 18 ($NODE_BIN, $PFY_TMP/node/bin/node, or PATH) and the unpacked npm tarball
-                harness-score-1.8.2.tgz: $HARNESS_SCORE_DIR, else $PFY_TMP/harness-score/package
+  harnessscore  Node >= 18 ($NODE_BIN, $DOLIOS_TMP/node/bin/node, or PATH) and the unpacked npm tarball
+                harness-score-1.8.2.tgz: $HARNESS_SCORE_DIR, else $DOLIOS_TMP/harness-score/package
                 (holding dist/cli.js; package.json version pinned to 1.8.2, $HARNESS_SCORE_VERSION overrides). Builds
                 two fixture repos in the temp dir: "clean" (substantive AGENTS.md, .gitignore covering .env) and
                 "leaky" (same AGENTS.md, a .gitignore without .env, and a placeholder .env file). `--json clean` must
                 report tool.version = the pin, CTX-01 and HYG-03 passed, and be byte-identical on a second run
                 (determinism); `--json leaky` must fail HYG-02 and HYG-03; `--min-level 4 clean` must exit 1 (the CI
                 gate); fixtures unchanged, temp HOME empty.
-  openlore      Node >= 22.19 ($NODE_BIN, $PFY_TMP/node/bin/node, or PATH; $PFY_TMP/node
+  openlore      Node >= 22.19 ($NODE_BIN, $DOLIOS_TMP/node/bin/node, or PATH; $DOLIOS_TMP/node
                 is where a Node 22 tarball would be unpacked) and an npm prefix holding node_modules/openlore:
-                $OPENLORE_DIR, else $PFY_TMP/openlore (`npm install --prefix <it> --ignore-scripts
+                $OPENLORE_DIR, else $DOLIOS_TMP/openlore (`npm install --prefix <it> --ignore-scripts
                 openlore@3.3.1`; package.json version pinned to 3.3.1, $OPENLORE_VERSION overrides). Needs git. In a
                 temp git repo with src/pricing.ts (exported applyDiscount) and src/checkout.ts (calls it), with
                 TMPDIR inside the temp dir (its index panics on a read-only /tmp) and OPENLORE_NO_UPDATE_NOTIFIER=1
@@ -61,13 +61,13 @@ from smoke_122_124 import tree_sig
 HS_PIN = "1.8.2"
 OL_PIN = "3.3.1"
 SYS_PATH = "/usr/local/bin:/usr/bin:/bin"
-GIT_ID = {"GIT_AUTHOR_NAME": "pfy-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
-          "GIT_COMMITTER_NAME": "pfy-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
+GIT_ID = {"GIT_AUTHOR_NAME": "dolios-smoke", "GIT_AUTHOR_EMAIL": "smoke@localhost",
+          "GIT_COMMITTER_NAME": "dolios-smoke", "GIT_COMMITTER_EMAIL": "smoke@localhost"}
 WATCH = {"harnessscore": (".harness-score", ".config/harness-score"),
          "openlore": (".openlore", ".pi/agent/extensions")}
 AGENTS_MD = """# Fixture project
 
-A tiny Python package used by the pfy-deanery Harness Score smoke.
+A tiny Python package used by the dolios Harness Score smoke.
 
 ## Build and test
 
@@ -91,15 +91,15 @@ CHECKOUT = ('import { applyDiscount } from "./pricing";\n'
 
 def tmo() -> float:
     try:
-        v = float(os.environ.get("PFY_XINTAKE_TIMEOUT", ""))
+        v = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", ""))
         return v if v > 0 else 600.0
     except ValueError:
         return 600.0
 
 
 def timeout_problem() -> str | None:
-    """PFY_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; tmo() would quietly use 600 s instead."""
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "")
+    """DOLIOS_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; tmo() would quietly use 600 s instead."""
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "")
     if not raw:
         return None
     try:
@@ -108,7 +108,7 @@ def timeout_problem() -> str | None:
         v = math.nan
     if math.isfinite(v) and v > 0:
         return None
-    return f"PFY_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
+    return f"DOLIOS_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
 
 
 def iso(argv: list[str], tag: str, **kw) -> subprocess.CompletedProcess:
@@ -258,7 +258,7 @@ def smoke_harnessscore(r: dict) -> int:
 
 
 def _harnessscore(r: dict, node: str, cli: Path, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-harnessscore-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-harnessscore-") as td:
         home, clean, leaky = Path(td, "home"), Path(td, "clean"), Path(td, "leaky")
         for d in (home, clean, leaky):
             d.mkdir()
@@ -272,7 +272,7 @@ def _harnessscore(r: dict, node: str, cli: Path, want: str, checks: dict) -> int
             (d / "AGENTS.md").write_text(AGENTS_MD)
         (clean / ".gitignore").write_text(".env\n__pycache__/\n")
         (leaky / ".gitignore").write_text("__pycache__/\n")
-        (leaky / ".env").write_text("PFY_SMOKE_PLACEHOLDER=not-a-real-value\n")
+        (leaky / ".env").write_text("DOLIOS_SMOKE_PLACEHOLDER=not-a-real-value\n")
         sig_before = {d.name: tree_sig(d) for d in (clean, leaky)}
         a = iso([node, str(cli), "--json", str(clean)], "harness-score clean", **kw)
         b = iso([node, str(cli), "--json", str(clean)], "harness-score clean rerun", **kw)
@@ -332,7 +332,7 @@ def smoke_openlore(r: dict) -> int:
 
 
 def _openlore(r: dict, node: str, cli: Path, git: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-openlore-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-openlore-") as td:
         home, tmpd, proj = Path(td, "home"), Path(td, "tmp"), Path(td, "proj")
         for d in (home, tmpd, proj / "src"):
             d.mkdir(parents=True)
@@ -345,7 +345,7 @@ def _openlore(r: dict, node: str, cli: Path, git: str, checks: dict) -> int | No
             return 2
         (proj / "src" / "pricing.ts").write_text(PRICING)
         (proj / "src" / "checkout.ts").write_text(CHECKOUT)
-        (proj / "package.json").write_text('{"name": "pfy-openlore-fixture", "version": "0.0.0"}\n')
+        (proj / "package.json").write_text('{"name": "dolios-openlore-fixture", "version": "0.0.0"}\n')
         for argv in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "init"]):
             g = iso([git, "-C", str(proj), *argv], "git " + argv[0], **{**kw, "extra": {**extra, **GIT_ID}})
             if g.returncode != 0:

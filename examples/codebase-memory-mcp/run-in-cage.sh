@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FIXTURE="${CM_FIXTURE:-${SCRIPT_DIR}/fixture}"
-PROJECT_NAME="${CM_PROJECT_NAME:-pfy-mentat-cm-smoke}"
+PROJECT_NAME="${CM_PROJECT_NAME:-dolios-cm-smoke}"
 BIN_DIR="${CM_BIN_DIR:-${HOME}/.local/bin}"
 export PATH="${BIN_DIR}:${PATH}"
 
@@ -17,7 +17,7 @@ ensure_binary() {
     codebase-memory-mcp --version
     return 0
   fi
-  cache_bin="${PFY_TOOL_CACHE:-$HOME/.cache/pfy}/bin/codebase-memory-mcp"
+  cache_bin="${DOLIOS_TOOL_CACHE:-$HOME/.cache/dolios}/bin/codebase-memory-mcp"
   if [[ -x "$cache_bin" ]]; then
     export PATH="$(dirname "$cache_bin"):${PATH}"
     echo "  binary: $cache_bin"

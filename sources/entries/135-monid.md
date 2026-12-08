@@ -15,7 +15,7 @@
   - Monid is listed in the Grok Bot plugin marketplace (skill plus hosted MCP over OAuth), so the operator can add it there without a CLI install on nimo.
 - **Compared with what we use**: web search and page fetch already come free through the Grok and Cursor tooling, local fetch with curl, and the box browser. Camofox (Entry 071) covers anti-bot browsing on our own machine. X data comes through the X connector and bookmarks. The daily intake reads GitHub, arXiv and npm directly. Local models do the reading and summarising. What we lack is paid data with no free source: people and company enrichment, SEO and backlinks, some social scrapers at volume. Only those would be worth a Monid call.
 - **Money**: any balance, even the free signup credit or a $5 top-up, is spend under the money priority, so it is the operator's decision. Making the account, entering a card, buying credits and adding the MCP or plugin all need his explicit OK first. If he says yes, set a workspace budget and a per-run cap in the dashboard (runs over the cap come back `BLOCKED`), keep `maxItems` at 5-10, and log `cost.value` for each run.
-- **Fit on nimo**: Not needed on nimo. The hosted MCP or the Grok Bot plugin needs no local install. The CLI wants `npm install -g` (outside `$PFY_ROOT`), which is a the operator decision. Self-hosted connectors would run under Deno 2 in `tmp/`, but only with vendor keys we don't have.
+- **Fit on nimo**: Not needed on nimo. The hosted MCP or the Grok Bot plugin needs no local install. The CLI wants `npm install -g` (outside `$DOLIOS_ROOT`), which is a the operator decision. Self-hosted connectors would run under Deno 2 in `tmp/`, but only with vendor keys we don't have.
 - **Extracted Repos / Tools**: https://monid.ai/ · https://monid.ai/SKILL.md · https://monid.ai/docs · https://github.com/monid-ai/monid · https://github.com/monid-ai/cli · https://github.com/monid-ai/hermes-plugin · https://monid.ai/legal/privacy · https://monid.ai/legal/terms
 - **TOOLS.md Link**: None yet. I0 awareness. No TOOLS.md row, no `data/tools.json` row.
 - **Smoke**: None. Catalog-only: every useful path needs an account, a key or spend, and the open engine needs vendor keys.
@@ -28,7 +28,7 @@
 | Per-query billing surprise | Several search terms with `maxItems: 10` give 10 results each | One term per call, small limits, check `inspect` price first |
 | Data exposure | Personal or private data goes to Monid and a vendor | Send only public, non-secret inputs; no repo code or keys; clean up `sfs` files |
 | Remote skill drift | Auto-updated SKILL.md changes agent behaviour | Pin a reviewed copy; do not auto-fetch |
-| Vendor lock or shutdown | Monid gone, calls fail | Optional side door only; nothing in pfy-mentat depends on it |
+| Vendor lock or shutdown | Monid gone, calls fail | Optional side door only; nothing in dolios depends on it |
 
 - **Status**: Cataloged I0. Not tried: no account, key or run.
 

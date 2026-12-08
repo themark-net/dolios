@@ -24,7 +24,7 @@
     "pin:5522c6f44ca0ac3528b37244818fbfa39b5af470"
   ],
   "tier_ceiling": "I3",
-  "uses": "IDE config recipe for a frozen Apache-2.0 VS Code client. It points at a local OpenAI base and does not serve a model. pfy writes the file and does not exec the IDE.",
+  "uses": "IDE config recipe for a frozen Apache-2.0 VS Code client. It points at a local OpenAI base and does not serve a model. dolios writes the file and does not exec the IDE.",
   "features": [
     "ide",
     "autocomplete",

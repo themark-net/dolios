@@ -50,7 +50,7 @@ def _tree(root: Path) -> None:
 
 class ProbeTest(unittest.TestCase):
     def test_fixture_counts_and_a_missing_tree_writes_nothing(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-hr-probe-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="dolios-hr-probe-") as tmp:
             root = Path(tmp)
             src = root / "src"
             out = root / "out" / "results.json"

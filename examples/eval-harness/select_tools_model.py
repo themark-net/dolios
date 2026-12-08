@@ -82,7 +82,7 @@ def openai_base() -> str:
 
 def _urlopen(url: str, data: bytes | None = None, timeout: float = 60, headers: dict | None = None):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    h = {"User-Agent": "pfy-select-tools/1.0", "Content-Type": "application/json"}
+    h = {"User-Agent": "dolios-select-tools/1.0", "Content-Type": "application/json"}
     if headers:
         h.update(headers)
     req = urllib.request.Request(url, data=data, headers=h, method="POST" if data else "GET")

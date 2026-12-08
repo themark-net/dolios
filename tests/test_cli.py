@@ -1,4 +1,4 @@
-"""pfylib.cli + the bash dispatcher: `./pfy toolset|hedge ...` (ADR-0017)."""
+"""dolioslib.cli + the bash dispatcher: `./dolios toolset|hedge ...` (ADR-0017)."""
 from __future__ import annotations
 
 import io
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import cli, registry  # noqa: E402
+from dolioslib import cli, registry  # noqa: E402
 
 
 
@@ -30,14 +30,14 @@ def run_cli(*argv: str) -> tuple[int, str]:
 class _Tmp(unittest.TestCase):
     def setUp(self):
         from tests._model_choice_isolation import begin
-        self._iso, self._iso_saved = begin(prefix="pfylib-cli-")
-        self._saved = {k: os.environ.get(k) for k in ("PFY_STATE_DIR", "PFY_CLOUD_BUDGET", "DEPLOY_PROFILE", "CODEX_HOME", "PFY_JEV_OFFLINE")}
+        self._iso, self._iso_saved = begin(prefix="dolioslib-cli-")
+        self._saved = {k: os.environ.get(k) for k in ("DOLIOS_STATE_DIR", "DOLIOS_CLOUD_BUDGET", "DEPLOY_PROFILE", "CODEX_HOME", "DOLIOS_JEV_OFFLINE")}
         self.tmp = self._iso
         self.state = self.tmp / "state"
-        os.environ["PFY_STATE_DIR"] = str(self.state)
+        os.environ["DOLIOS_STATE_DIR"] = str(self.state)
         os.environ["CODEX_HOME"] = str(self.tmp / "codex")
-        os.environ["PFY_JEV_OFFLINE"] = "1"
-        os.environ.pop("PFY_CLOUD_BUDGET", None)
+        os.environ["DOLIOS_JEV_OFFLINE"] = "1"
+        os.environ.pop("DOLIOS_CLOUD_BUDGET", None)
         os.environ.pop("DEPLOY_PROFILE", None)
 
     def tearDown(self):
@@ -79,7 +79,7 @@ class ToolsetCliTests(_Tmp):
         code, out = run_cli("--root", str(ROOT), "toolset", "plan", "jev", "--harness", "opencode")
         self.assertEqual(code, cli.EXIT_READY)
         self.assertIn("READY plan", out)
-        self.assertIn("export PFY_DECISION_PATH", out)
+        self.assertIn("export DOLIOS_DECISION_PATH", out)
         code, out = run_cli("--root", str(ROOT), "toolset", "plan", "jev", "--harness", "gemini")
         self.assertEqual(code, cli.EXIT_STUB)
         self.assertIn("STUB", out)
@@ -142,33 +142,33 @@ class HedgeCliTests(_Tmp):
 
 
 class DispatcherTests(_Tmp):
-    """The bash `./pfy` verbs exec pfylib/cli.py -- exercised as a subprocess."""
+    """The bash `./dolios` verbs exec dolioslib/cli.py -- exercised as a subprocess."""
 
-    def _pfy(self, *args: str) -> subprocess.CompletedProcess:
+    def _dolios(self, *args: str) -> subprocess.CompletedProcess:
         env = dict(os.environ)
-        return subprocess.run(["bash", str(ROOT / "scripts" / "pfy"), *args], cwd=ROOT, capture_output=True, text=True, env=env, timeout=60)
+        return subprocess.run(["bash", str(ROOT / "scripts" / "dolios"), *args], cwd=ROOT, capture_output=True, text=True, env=env, timeout=60)
 
-    def test_pfy_toolset_matrix_json(self):
-        p = self._pfy("toolset", "matrix", "--json")
+    def test_dolios_toolset_matrix_json(self):
+        p = self._dolios("toolset", "matrix", "--json")
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(json.loads(p.stdout)["problems"], [])
 
-    def test_pfy_hedge_decide_exit_codes(self):
-        p = self._pfy("hedge", "decide", "--task", "bulk", "--local", "ready", "--budget", "0")
+    def test_dolios_hedge_decide_exit_codes(self):
+        p = self._dolios("hedge", "decide", "--task", "bulk", "--local", "ready", "--budget", "0")
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("lane=local", p.stdout)
 
-    def test_pfy_help_lists_new_verbs(self):
-        p = self._pfy("help")
+    def test_dolios_help_lists_new_verbs(self):
+        p = self._dolios("help")
         self.assertEqual(p.returncode, 0)
-        self.assertIn("pfy toolset matrix", p.stdout)
-        self.assertIn("pfy hedge decide", p.stdout)
+        self.assertIn("dolios toolset matrix", p.stdout)
+        self.assertIn("dolios hedge decide", p.stdout)
 
-    def test_pfy_help_separates_product_eval_from_catalog_eval(self):
-        # Fail: `pfy eval` reads as the catalog verdict lane, so a new user
+    def test_dolios_help_separates_product_eval_from_catalog_eval(self):
+        # Fail: `dolios eval` reads as the catalog verdict lane, so a new user
         # runs the product gate (or the lane) for the other job.
         # Recovery: help names the make target, the receipt dir, and the lane.
-        p = self._pfy("help")
+        p = self._dolios("help")
         self.assertEqual(p.returncode, 0, p.stderr)
         for phrase in (
             "not a catalog verdict",
@@ -180,8 +180,8 @@ class DispatcherTests(_Tmp):
         ):
             self.assertIn(phrase, p.stdout, phrase)
 
-    def test_pfy_eval_runs_product_gate_not_catalog_lane(self):
-        # Fail: `./pfy eval` starts scripts/eval_lane.sh (Grok, then push main)
+    def test_dolios_eval_runs_product_gate_not_catalog_lane(self):
+        # Fail: `./dolios eval` starts scripts/eval_lane.sh (Grok, then push main)
         # or writes the product receipt during the check.
         # Recovery: it only execs `make eval-integration-change` and returns.
         bindir = self.tmp / "bin"
@@ -207,10 +207,10 @@ class DispatcherTests(_Tmp):
         before = receipt.stat().st_mtime_ns if receipt.is_file() else None
         env = dict(os.environ)
         env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-        env["PFY_STATE_DIR"] = str(self.state)
+        env["DOLIOS_STATE_DIR"] = str(self.state)
         env.pop("REASON", None)
         p = subprocess.run(
-            [str(ROOT / "pfy"), "eval"],
+            [str(ROOT / "dolios"), "eval"],
             cwd=ROOT,
             env=env,
             capture_output=True,
@@ -220,28 +220,28 @@ class DispatcherTests(_Tmp):
         self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
         self.assertNotIn("eval_lane", p.stdout + p.stderr)
         self.assertNotIn("missing --slug", p.stderr)
-        self.assertFalse(grok_flag.exists(), "pfy eval called grok")
+        self.assertFalse(grok_flag.exists(), "dolios eval called grok")
         after = receipt.stat().st_mtime_ns if receipt.is_file() else None
-        self.assertEqual(before, after, "pfy eval wrote the product receipt")
+        self.assertEqual(before, after, "dolios eval wrote the product receipt")
         text = log.read_text(encoding="utf-8")
-        self.assertIn("REASON=pfy eval", text)
+        self.assertIn("REASON=dolios eval", text)
         self.assertEqual(text.strip().splitlines()[-1], "eval-integration-change")
 
     def test_operator_docs_name_both_eval_commands(self):
-        # Fail: a product doc calls ./pfy eval the catalog lane, so the next
+        # Fail: a product doc calls ./dolios eval the catalog lane, so the next
         # reader runs scripts/eval_lane.sh or the product gate for the wrong job.
         # Recovery: each surface names make eval-integration-change and the lane.
         required = (
             ROOT / "README.md",
             ROOT / "docs" / "DESIGN.md",
-            ROOT / "docs" / "modules" / "pfy.md",
+            ROOT / "docs" / "modules" / "dolios.md",
             ROOT / "docs" / "ops" / "simple-launch.md",
             ROOT / "docs" / "ops" / "product-operator-surface.md",
             ROOT / "docs" / "ops" / "consultant-eval.md",
             ROOT / "docs" / "ops" / "integration-self-mod-eval.md",
             ROOT / "Makefile",
             ROOT / "scripts" / "eval_lane.sh",
-            ROOT / "scripts" / "pfy",
+            ROOT / "scripts" / "dolios",
             ROOT / "bootstrap" / "grok-cli" / "skills" / "catalog-eval-lane" / "SKILL.md",
             ROOT / ".grok" / "skills" / "catalog-eval-lane" / "SKILL.md",
         )
@@ -255,8 +255,8 @@ class DispatcherTests(_Tmp):
         ):
             self.assertNotIn("catalog self-mod", path.read_text(encoding="utf-8"), path)
 
-    def test_python_m_pfylib_entry(self):
-        p = subprocess.run([sys.executable, "-m", "pfylib", "toolset", "validate", "--json"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    def test_python_m_dolioslib_entry(self):
+        p = subprocess.run([sys.executable, "-m", "dolioslib", "toolset", "validate", "--json"], cwd=ROOT, capture_output=True, text=True, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(json.loads(p.stdout)["ok"])
 

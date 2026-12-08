@@ -43,7 +43,7 @@ H1_NEIGHBORS = (
     "skill-up",
     "harness2",
     "Harness Score",
-    "eval-harness (pfy)",
+    "eval-harness (dolios)",
     "neatroots",
 )
 OVERLAP_WORDS = ("memory", "playbook", "procedural", "session")
@@ -368,7 +368,7 @@ def main() -> int:
     real_home = (args.real_home or real_user_home()).resolve()
     cache_home = args.home
     if cache_home is None:
-        cache_home = real_user_home() / ".cache" / "pfy" / "tools" / "cass-memory" / "probe-home"
+        cache_home = real_user_home() / ".cache" / "dolios" / "tools" / "cass-memory" / "probe-home"
     cache_home = cache_home.resolve()
     watched = {
         "cass-memory": real_home / ".cass-memory",
@@ -377,7 +377,7 @@ def main() -> int:
     }
     before = {name: home_snapshot(path) for name, path in watched.items()}
     binary = args.cm_bin or str(
-        real_user_home() / ".cache" / "pfy" / "tools" / "cass-memory" / "bin" / "cass-memory-linux-x64"
+        real_user_home() / ".cache" / "dolios" / "tools" / "cass-memory" / "bin" / "cass-memory-linux-x64"
     )
     binary_path = Path(binary)
     sha = sha256_file(binary_path) if binary_path.is_file() else ""

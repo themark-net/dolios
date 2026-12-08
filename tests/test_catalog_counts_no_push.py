@@ -54,8 +54,8 @@ class NoPushTest(unittest.TestCase):
                 [REAL_GIT, "--git-dir", str(origin), "rev-parse", "refs/heads/main"], text=True
             ).strip()
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
-            env["PFY_LOOP_NO_PUSH"] = "1"
+            env["DOLIOS_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_NO_PUSH"] = "1"
             wt = td / "wt"
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(wt), "--", "scripts/catalog_counts_publish.sh"],

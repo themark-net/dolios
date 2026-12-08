@@ -15,7 +15,7 @@
       "name": "golden_cards",
       "hard": true,
       "ok": true,
-      "detail": "wrote /tmp/pfy-mentat/pipelines/eval/golden.latest.md"
+      "detail": "wrote /tmp/dolios/pipelines/eval/golden.latest.md"
     },
     {
       "id": "S3",

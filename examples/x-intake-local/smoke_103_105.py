@@ -6,22 +6,22 @@ Usage: python3 examples/x-intake-local/smoke_103_105.py --entry bugpatrol|graphj
 Same contract and receipts as smoke.py next to it (whose helpers it reuses): exit 0 = PASS, 1 = the tool ran but
 the check failed, 2 = can't run here (prereq missing; reason recorded). Writes pipelines/smoke/<entry>/latest.json.
 Never installs or downloads anything; every scratch file goes to a fresh tempfile directory that is removed.
-Tool subprocesses get a fresh temp HOME. PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the tool timeouts
+Tool subprocesses get a fresh temp HOME. DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the tool timeouts
 (defaults: 120s bugpatrol explore, 60s graphjin startup); Empty keeps the defaults. Any other set value (abc, 0, -1, nan, inf) exits 2 before the entry runs.
 
-  bugpatrol  $BUGPATROL_BIN or $PFY_TMP/bugpatrol/node_modules/.bin/bugpatrol (npm --prefix install),
-             plus Node 22+ from $BUGPATROL_NODE, $PFY_TMP/bugpatrol/node/bin/node, or PATH; and git.
+  bugpatrol  $BUGPATROL_BIN or $DOLIOS_TMP/bugpatrol/node_modules/.bin/bugpatrol (npm --prefix install),
+             plus Node 22+ from $BUGPATROL_NODE, $DOLIOS_TMP/bugpatrol/node/bin/node, or PATH; and git.
              Starts an in-process stdlib fake OpenAI-compatible server on 127.0.0.1 and runs `bugpatrol explore`
              on a throwaway CLI-platform repo whose explorer uses `via: custom` pointed at it. Every model call must
              land on that local endpoint (never a paid provider; provider keys are stripped from the env), a model
              that never calls a tool must raise 0 candidates, and the same config with no endpoint must be refused.
-  graphjin   $GRAPHJIN_BIN or $PFY_TMP/graphjin/graphjin, then PATH. The v3.21.6 linux_amd64 binary
+  graphjin   $GRAPHJIN_BIN or $DOLIOS_TMP/graphjin/graphjin, then PATH. The v3.21.6 linux_amd64 binary
              is pinned by sha256; $GRAPHJIN_SHA256 overrides the pin, and a mismatch exits 2 without exec. On a
              throwaway SQLite db: with the source `read_only: true`, a read returns the seeded rows while insert,
              update, and delete are refused and the file is unchanged; a control run with `read_only: false` must
              let the insert through (so the refusal is really read_only); and with `production: true` a saved
              query runs while an ad-hoc query is refused (allow-list).
-  antislop   $ANTISLOP_DIR or $PFY_TMP/anti-slop (a clone). Every skills/*/SKILL.md must open with
+  antislop   $ANTISLOP_DIR or $DOLIOS_TMP/anti-slop (a clone). Every skills/*/SKILL.md must open with
              YAML frontmatter whose `name` is lowercase-hyphen, at most 64 chars, and equal to its folder, with a
              non-empty `description` of at most 1024 chars; the core `antislop` skill must be present. The
              validator is first run on two synthetic bad skills and must reject both. Read-only: nothing is
@@ -54,8 +54,8 @@ GRAPHJIN_V3216_SHA256 = "e6f0fd88f99b07e8036ba7db76f24f0fceab697935559d154e823b5
 
 
 def xintake_timeout(default: float) -> float:
-    """Seconds from PFY_XINTAKE_TIMEOUT when that value is a float > 0; otherwise default."""
-    raw = (os.environ.get("PFY_XINTAKE_TIMEOUT") or "").strip()
+    """Seconds from DOLIOS_XINTAKE_TIMEOUT when that value is a float > 0; otherwise default."""
+    raw = (os.environ.get("DOLIOS_XINTAKE_TIMEOUT") or "").strip()
     try:
         value = float(raw)
     except ValueError:
@@ -64,8 +64,8 @@ def xintake_timeout(default: float) -> float:
 
 
 def timeout_problem() -> str | None:
-    """PFY_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; xintake_timeout() would quietly use the default instead."""
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "")
+    """DOLIOS_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; xintake_timeout() would quietly use the default instead."""
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "")
     if not raw or not raw.strip():
         return None
     raw = raw.strip()
@@ -75,7 +75,7 @@ def timeout_problem() -> str | None:
         v = math.nan
     if math.isfinite(v) and v > 0:
         return None
-    return f"PFY_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
+    return f"DOLIOS_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
 
 
 def sha256_file(path: str) -> str:
@@ -117,7 +117,7 @@ class FakeOpenAI(BaseHTTPRequestHandler):
             body = {}
         FakeOpenAI.calls.append({"path": self.path, "auth": self.headers.get("Authorization"),
                                  "model": body.get("model"), "tools": len(body.get("tools") or [])})
-        self._send({"id": "pfy-smoke", "object": "chat.completion", "model": body.get("model"),
+        self._send({"id": "dolios-smoke", "object": "chat.completion", "model": body.get("model"),
                     "choices": [{"index": 0, "finish_reason": "stop",
                                  "message": {"role": "assistant", "content": "done"}}],
                     "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}})
@@ -133,7 +133,7 @@ class FakeOpenAI(BaseHTTPRequestHandler):
 
 def node_major(node: str) -> int:
     try:
-        with tempfile.TemporaryDirectory(prefix="pfy-node-ver-") as home:
+        with tempfile.TemporaryDirectory(prefix="dolios-node-ver-") as home:
             out = subprocess.run(
                 [node, "--version"], capture_output=True, text=True, timeout=30, env=node_version_env(home),
             ).stdout.strip()
@@ -146,9 +146,9 @@ def smoke_bugpatrol(r: dict) -> int:
     b = find_bin("BUGPATROL_BIN", "bugpatrol/node_modules/.bin/bugpatrol", "bugpatrol")
     r["bin"] = b
     if not b:
-        r["reason"] = ("no bugpatrol. Operator: npm install --prefix $PFY_TMP/bugpatrol bugpatrol@0.3.0 "
+        r["reason"] = ("no bugpatrol. Operator: npm install --prefix $DOLIOS_TMP/bugpatrol bugpatrol@0.3.0 "
                        "(Apache-2.0; needs Node 22+, e.g. the official node-v22 linux-x64 tarball unpacked to "
-                       "$PFY_TMP/bugpatrol/node). Not `npx bugpatrol` in a product checkout, no "
+                       "$DOLIOS_TMP/bugpatrol/node). Not `npx bugpatrol` in a product checkout, no "
                        "`skills add`, no GitHub, no fixer, no paid provider key")
         return 2
     node = None
@@ -158,7 +158,7 @@ def smoke_bugpatrol(r: dict) -> int:
             break
     r["node"] = node
     if not node:
-        r["reason"] = "no Node 22+ (set $BUGPATROL_NODE or unpack node-v22 to $PFY_TMP/bugpatrol/node)"
+        r["reason"] = "no Node 22+ (set $BUGPATROL_NODE or unpack node-v22 to $DOLIOS_TMP/bugpatrol/node)"
         return 2
     if not shutil.which("git"):
         r["reason"] = "git not on PATH"
@@ -168,7 +168,7 @@ def smoke_bugpatrol(r: dict) -> int:
     srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeOpenAI)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     endpoint = f"http://127.0.0.1:{srv.server_address[1]}/v1/chat/completions"
-    model = "pfy-local-smoke"
+    model = "dolios-local-smoke"
 
     def cfg(with_endpoint: bool) -> str:
         use = f"{{ runtime: model, via: custom, model: {model}" + (f", endpoint: {endpoint} }}" if with_endpoint else " }")
@@ -177,15 +177,15 @@ def smoke_bugpatrol(r: dict) -> int:
                 f"    use: {use}\n  judge:\n    use: {use}\n  fixer:\n    enabled: false\n  github:\n    enabled: false\n")
 
     try:
-        with tempfile.TemporaryDirectory(prefix="pfy-bugpatrol-") as d, \
-                tempfile.TemporaryDirectory(prefix="pfy-bugpatrol-home-") as home:
+        with tempfile.TemporaryDirectory(prefix="dolios-bugpatrol-") as d, \
+                tempfile.TemporaryDirectory(prefix="dolios-bugpatrol-home-") as home:
             g = ["git", "-c", "user.email=smoke@localhost", "-c", "user.name=smoke"]
             run(["git", "init", "-q"], cwd=d)
             run(g + ["commit", "-q", "--allow-empty", "-m", "init"], cwd=d)
-            run(["git", "remote", "add", "origin", "https://example.invalid/pfy-smoke.git"], cwd=d)
+            run(["git", "remote", "add", "origin", "https://example.invalid/dolios-smoke.git"], cwd=d)
             Path(d, ".bugpatrol").mkdir()
             Path(d, ".bugpatrol/instructions.md").write_text("A CLI. Run `echo hello` once, report nothing, stop.\n")
-            env = clean_env(home, BUGPATROL_MODEL_API_KEY="pfy-local-dummy",
+            env = clean_env(home, BUGPATROL_MODEL_API_KEY="dolios-local-dummy",
                             PATH=os.path.dirname(node) + os.pathsep + os.environ.get("PATH", ""))
 
             def explore() -> subprocess.CompletedProcess | None:
@@ -225,7 +225,7 @@ def smoke_bugpatrol(r: dict) -> int:
         r["reason"] = "explore ran but never called the local custom endpoint"
         return 1
     bad = [c for c in FakeOpenAI.calls if not (c["path"].endswith("/chat/completions") and c["model"] == model
-                                              and c["auth"] == "Bearer pfy-local-dummy")]
+                                              and c["auth"] == "Bearer dolios-local-dummy")]
     if bad:
         r["reason"] = f"unexpected model call shape: {bad[:3]}"
         return 1
@@ -263,8 +263,8 @@ def gql(port: int, query: str) -> dict:
 def graphjin_world(b: str, read_only: bool, production: bool, r: dict, tag: str) -> tuple[dict, list] | None:
     """Start graphjin on a fresh seeded SQLite db, run the probes, stop it. Returns (results, rows) or None."""
     import sqlite3
-    with tempfile.TemporaryDirectory(prefix="pfy-graphjin-") as d, \
-            tempfile.TemporaryDirectory(prefix="pfy-graphjin-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-graphjin-") as d, \
+            tempfile.TemporaryDirectory(prefix="dolios-graphjin-home-") as home:
         db = os.path.join(d, "app.db")
         c = sqlite3.connect(db)
         c.execute("create table notes(id integer primary key, body text not null)")
@@ -276,8 +276,8 @@ def graphjin_world(b: str, read_only: bool, production: bool, r: dict, tag: str)
         (cfgdir / "queries").mkdir(parents=True)
         (cfgdir / "queries/getNotes.graphql").write_text("query getNotes {\n  notes { id body }\n}\n")
         (cfgdir / "dev.yml").write_text(
-            f'app_name: pfy smoke\nhost_port: 127.0.0.1:{port}\nweb_ui: false\nlog_level: "warn"\n'
-            f"production: {'true' if production else 'false'}\nsecret_key: pfy-smoke-not-a-secret\n"
+            f'app_name: dolios smoke\nhost_port: 127.0.0.1:{port}\nweb_ui: false\nlog_level: "warn"\n'
+            f"production: {'true' if production else 'false'}\nsecret_key: dolios-smoke-not-a-secret\n"
             "auth:\n  type: none\n  development: true\nsources:\n  - name: app\n    kind: database\n"
             f"    default: true\n    type: sqlite\n    path: {db}\n    read_only: {'true' if read_only else 'false'}\n"
             "    access:\n      read: authenticated\n      write: authenticated\n      delete: authenticated\n"
@@ -330,7 +330,7 @@ def smoke_graphjin(r: dict) -> int:
     if not b:
         r["reason"] = ("no graphjin binary. Operator: download graphjin_3.21.6_linux_amd64.tar.gz and checksums.txt "
                        "from https://github.com/dosco/graphjin/releases/tag/v3.21.6, verify, and extract `graphjin` "
-                       f"to $PFY_TMP/graphjin/graphjin (binary sha256 {GRAPHJIN_V3216_SHA256}). "
+                       f"to $DOLIOS_TMP/graphjin/graphjin (binary sha256 {GRAPHJIN_V3216_SHA256}). "
                        "Not the .deb, not `npm install -g`, never pointed at a real product database")
         return 2
     expect = pinned(r, "GRAPHJIN_SHA256", GRAPHJIN_V3216_SHA256, lower=True)
@@ -433,7 +433,7 @@ def smoke_antislop(r: dict) -> int:
     r["dir"] = d
     if not d:
         r["reason"] = ("no anti-slop clone. Operator: git clone https://github.com/miqdadbadjuber/anti-slop "
-                       "$PFY_TMP/anti-slop (MIT). Do not run `npx antislop-ai` or copy skills into "
+                       "$DOLIOS_TMP/anti-slop (MIT). Do not run `npx antislop-ai` or copy skills into "
                        "any harness skill folder for this smoke")
         return 2
     selftest = {"Bad_Name": "---\nname: Bad_Name\ndescription: x\n---\n", "no-desc": "---\nname: no-desc\n---\n"}

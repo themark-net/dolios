@@ -4,7 +4,7 @@
 - **Date**: 2026-11-11
 - **Source / Poster**: operator request (chat 2026-11-11), considered next to Phoenix (Entry 180). Not an X post.
 - **Summary / Key Claims** (upstream README and LICENSE; their claims): open-core trace UI. Agent Graphs draws loops. LiteLLM has a native Langfuse callback. Self-host of the stack we would need is not a single process.
-- **Why it matters here**: it is the obvious other trace UI. Agent Graphs is closer to a lane picture than Phoenix's table of spans. We still pick Phoenix, and Deanery draws the thin lane-graph view itself.
+- **Why it matters here**: it is the obvious other trace UI. Agent Graphs is closer to a lane picture than Phoenix's table of spans. We still pick Phoenix, and Dolios draws the thin lane-graph view itself.
 - **Fit on nimo**: no. A self-host that matches the documented stack wants Postgres, ClickHouse, Redis, and S3-compatible object storage (MinIO). That is too heavy for a sink on this machine. No install, no venv, no unit.
 - **Findings**:
   - MIT applies to the core. Enterprise modules stay commercial. We did not install either.

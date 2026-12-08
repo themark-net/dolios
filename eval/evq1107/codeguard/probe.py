@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT_PATH = Path(__file__).resolve().parent / "results.json"
-CACHE = Path.home() / ".cache" / "pfy" / "tools" / "codeguard"
+CACHE = Path.home() / ".cache" / "dolios" / "tools" / "codeguard"
 SRC = Path(os.environ.get("CODEGUARD_SRC", str(CACHE / "src")))
 PIN = "41160d54980bab0618165485ade3cfd2ade93288"
 RUNTIME = ROOT / "tmp" / "codeguard-probe"
@@ -321,7 +321,7 @@ def write_plants(spec_scanners: list[tuple[str, re.Pattern[str]]]) -> dict:
     skill = plant / "skill"
     skill.mkdir(parents=True)
     token = "ghp_" + hashlib.sha256(b"codeguard-evq1107-plant").hexdigest()[:36]
-    control_src = ROOT / "pfylib" / "__init__.py"
+    control_src = ROOT / "dolioslib" / "__init__.py"
     control = plant / "control.py"
     control.write_text(control_src.read_text(encoding="utf-8"), encoding="utf-8")
     (plant / "runner.py").write_text(
@@ -362,7 +362,7 @@ def write_plants(spec_scanners: list[tuple[str, re.Pattern[str]]]) -> dict:
     if token in blob:
         raise SystemExit("plant token leaked into the summary")
     return {
-        "control_source": "pfylib/__init__.py",
+        "control_source": "dolioslib/__init__.py",
         "control_sha256": hashlib.sha256(control_src.read_bytes()).hexdigest(),
         "per_file": per_file,
         "token_prefix_only": "ghp_",

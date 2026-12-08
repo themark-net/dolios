@@ -1,4 +1,4 @@
-"""pfylib.registry: loaders + validate() (ADR-0017)."""
+"""dolioslib.registry: loaders + validate() (ADR-0017)."""
 from __future__ import annotations
 
 import copy
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import registry  # noqa: E402
+from dolioslib import registry  # noqa: E402
 
 
 class RegistryLoadTests(unittest.TestCase):
@@ -52,9 +52,9 @@ class RegistryLoadTests(unittest.TestCase):
     def test_opencontext_how_names_a_file_that_defines_the_helper(self):
         """A how string that names _apply_opencontext_env must resolve to its def.
 
-        The old opencode cell said pfy_enterable_162_b. That file is a shim and
+        The old opencode cell said dolios_enterable_162_b. That file is a shim and
         does not define the helper, so an operator following it cannot find the
-        handoff. Recovery: name pfylib/attach.py, which defines the function.
+        handoff. Recovery: name dolioslib/attach.py, which defines the function.
         """
         row = registry.toolset("opencontext", ROOT)
         self.assertIsNotNone(row)
@@ -68,15 +68,15 @@ class RegistryLoadTests(unittest.TestCase):
             candidates = [ROOT / token]
             if "/" not in token:
                 candidates.append(ROOT / "scripts" / f"{token}.py")
-                if not token.startswith("pfy_"):
-                    candidates.append(ROOT / "scripts" / f"pfy_{token}.py")
+                if not token.startswith("dolios_"):
+                    candidates.append(ROOT / "scripts" / f"dolios_{token}.py")
             defining = [
                 path for path in candidates
                 if path.is_file() and "def _apply_opencontext_env" in path.read_text(encoding="utf-8")
             ]
             self.assertEqual(
                 defining,
-                [ROOT / "pfylib" / "attach.py"],
+                [ROOT / "dolioslib" / "attach.py"],
                 "%s how %r does not resolve to the live helper" % (hid, how),
             )
             checked.append(hid)
@@ -156,15 +156,15 @@ class RegistryValidateTests(unittest.TestCase):
         self.assertEqual(prof["binaries"], ("claude",))
         self.assertEqual(prof["config_dir_env"], "CLAUDE_CONFIG_DIR")
         oc = registry.attach_profile("opencode", ROOT)
-        self.assertEqual(oc["script"], "pfy_enterable_162")
+        self.assertEqual(oc["script"], "dolios_enterable_162")
         self.assertEqual(oc["session_id"], "opencode")
         self.assertIsNone(oc["config_dir_env"])
         self.assertIsNone(registry.harness_home("opencode", ROOT))
         self.assertIsNone(registry.harness_home("hermes", ROOT))
         saved = os.environ.get("CODEX_HOME")
         try:
-            os.environ["CODEX_HOME"] = "/tmp/pfylib-codex-home"
-            self.assertEqual(registry.harness_home("codex", ROOT), Path("/tmp/pfylib-codex-home"))
+            os.environ["CODEX_HOME"] = "/tmp/dolioslib-codex-home"
+            self.assertEqual(registry.harness_home("codex", ROOT), Path("/tmp/dolioslib-codex-home"))
             os.environ.pop("CODEX_HOME")
             self.assertEqual(registry.harness_home("codex", ROOT), Path("~/.codex").expanduser())
         finally:

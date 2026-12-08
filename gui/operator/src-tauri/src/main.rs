@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn repo_root() -> PathBuf {
-    if let Ok(r) = std::env::var("PFY_ROOT") {
+    if let Ok(r) = std::env::var("DOLIOS_ROOT") {
         return PathBuf::from(r);
     }
     if let Ok(exe) = std::env::current_exe() {
@@ -14,7 +14,7 @@ fn repo_root() -> PathBuf {
             match p.parent() {
                 Some(parent) => {
                     p = parent.to_path_buf();
-                    if p.join("scripts").join("pfy").exists() {
+                    if p.join("scripts").join("dolios").exists() {
                         return p;
                     }
                 }
@@ -27,7 +27,7 @@ fn repo_root() -> PathBuf {
 
 fn run_board(args: &[&str]) -> Result<Value, String> {
     let root = repo_root();
-    let board = root.join("scripts").join("pfy-board.py");
+    let board = root.join("scripts").join("dolios-board.py");
     if !board.exists() {
         return Err(format!("missing {}", board.display()));
     }
@@ -102,5 +102,5 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![snapshot, start_sidecar, run_stage, launch_env, pull_model, test_model, set_tool, space_invaders, lanes, lane_detail])
         .run(tauri::generate_context!())
-        .expect("error while running pfy-operator");
+        .expect("error while running dolios-operator");
 }

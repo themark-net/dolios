@@ -7,5 +7,5 @@
   "finished": "2026-11-08T21:22:54Z",
   "outcome": "ok",
   "tool_version": "bumblebee v0.1.2",
-  "did": "Scanned tmp/bumblebee-fixture with scripts/pfy_mcp_scan.py. Verdict CLEAN. Findings 0."
+  "did": "Scanned tmp/bumblebee-fixture with scripts/dolios_mcp_scan.py. Verdict CLEAN. Findings 0."
 }

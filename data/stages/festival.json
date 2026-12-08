@@ -4,7 +4,7 @@
   "intent": "staged_evaluation",
   "entry": "sources/entries/113-festival.md",
   "github": "https://github.com/Obedience-Corp/festival",
-  "uses": "Filesystem plan, next-task, and checklist gates for a long agent goal. The 2026-11-07 probe did not close the pfy build timeout. Advisory only.",
+  "uses": "Filesystem plan, next-task, and checklist gates for a long agent goal. The 2026-11-07 probe did not close Dolios build timeout. Advisory only.",
   "features": [
     "fest next",
     "markdown checklists",

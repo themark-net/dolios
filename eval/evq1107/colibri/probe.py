@@ -30,11 +30,11 @@ PROMPTS = [
     },
     {
         "id": "lock",
-        "expect": "PFY_MODEL_LOCK_HELD",
+        "expect": "DOLIOS_MODEL_LOCK_HELD",
         "max_tokens": 24,
         "user": (
             "In scripts/model_lock.sh a nested call sees "
-            "PFY_MODEL_LOCK_HELD=1 and does not take the lock again. "
+            "DOLIOS_MODEL_LOCK_HELD=1 and does not take the lock again. "
             "Reply with only the environment variable name that marks "
             "the lock as already held."
         ),

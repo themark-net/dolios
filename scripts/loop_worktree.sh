@@ -1,15 +1,15 @@
 #!/bin/bash
-# Run a command in a detached worktree at origin/main, or at PFY_LOOP_REF when set.
+# Run a command in a detached worktree at origin/main, or at DOLIOS_LOOP_REF when set.
 # Usage: scripts/loop_worktree.sh [--wt DIR] -- <command...>
-# DIR defaults to ${PFY_LOOP_WT:-$PFY_TMP/loop/wt}.
-# The repo defaults to ${PFY_LOOP_REPO:-$PFY_ROOT}.
+# DIR defaults to ${DOLIOS_LOOP_WT:-$DOLIOS_TMP/loop/wt}.
+# The repo defaults to ${DOLIOS_LOOP_REPO:-$DOLIOS_ROOT}.
 # Only fetch and worktree add touch that repo. Its working tree is left alone.
 # A busy lock on DIR/../loop-worktree.lock exits 75 and does not run the command.
 set -euo pipefail
 
 # Generic path defaults (no private checkout layout).
-: "${PFY_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 export GIT_TERMINAL_PROMPT=0
 
@@ -18,12 +18,12 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/lane_git_env.sh"
 lane_git_scrub_env
 
-WT="${PFY_LOOP_WT:-$PFY_TMP/loop/wt}"
-REPO="${PFY_LOOP_REPO:-$PFY_ROOT}"
-# PFY_LOOP_REF pins the loop to a reviewed commit instead of origin/main.
+WT="${DOLIOS_LOOP_WT:-$DOLIOS_TMP/loop/wt}"
+REPO="${DOLIOS_LOOP_REPO:-$DOLIOS_ROOT}"
+# DOLIOS_LOOP_REF pins the loop to a reviewed commit instead of origin/main.
 # It must be a full 40-hex SHA or a tag named loop-reviewed-*, and it must
 # already be on origin/main. Unset keeps the old behavior (origin/main).
-LOOP_REF="${PFY_LOOP_REF:-}"
+LOOP_REF="${DOLIOS_LOOP_REF:-}"
 
 usage() {
   echo "usage: scripts/loop_worktree.sh [--wt DIR] -- <command...>" >&2
@@ -95,15 +95,15 @@ git -C "$WT_ABS" fetch -q --tags origin
 target=origin/main
 if [[ -n "$LOOP_REF" ]]; then
   if [[ ! "$LOOP_REF" =~ ^[0-9a-f]{40}$ && ! "$LOOP_REF" =~ ^loop-reviewed-[A-Za-z0-9._-]+$ ]]; then
-    echo "refusing: PFY_LOOP_REF must be a full commit SHA or a loop-reviewed-* tag: $LOOP_REF" >&2
+    echo "refusing: DOLIOS_LOOP_REF must be a full commit SHA or a loop-reviewed-* tag: $LOOP_REF" >&2
     exit 2
   fi
   pinned=$(git -C "$WT_ABS" rev-parse --verify -q "${LOOP_REF}^{commit}") || {
-    echo "refusing: PFY_LOOP_REF not found: $LOOP_REF" >&2
+    echo "refusing: DOLIOS_LOOP_REF not found: $LOOP_REF" >&2
     exit 2
   }
   if ! git -C "$WT_ABS" merge-base --is-ancestor "$pinned" origin/main; then
-    echo "refusing: PFY_LOOP_REF $LOOP_REF is not on origin/main (not reviewed)" >&2
+    echo "refusing: DOLIOS_LOOP_REF $LOOP_REF is not on origin/main (not reviewed)" >&2
     exit 2
   fi
   target=$pinned
@@ -111,13 +111,13 @@ if [[ -n "$LOOP_REF" ]]; then
 fi
 # Stopgap for FU4/T7 (mixed helpers mid-lane): integrate lanes are detached
 # units running $WT/scripts/*; a reset under them swaps helpers mid-run.
-# While any active pfy-lane-integrate-* unit has this worktree as its
+# While any active dolios-lane-integrate-* unit has this worktree as its
 # working directory, leave the tree as it is for this tick. A systemctl
 # that cannot answer keeps the old behavior (reset).
 lane_units_on_wt() {
-  local sc="${PFY_SYSTEMCTL:-systemctl}" units u wd
+  local sc="${DOLIOS_SYSTEMCTL:-systemctl}" units u wd
   units=$("$sc" --user list-units --type=service --state=active,activating,deactivating \
-    --no-legend --plain 'pfy-lane-integrate-*' 2>/dev/null | awk '{print $1}') || return 1
+    --no-legend --plain 'dolios-lane-integrate-*' 2>/dev/null | awk '{print $1}') || return 1
   for u in $units; do
     wd=$("$sc" --user show -p WorkingDirectory --value "$u" 2>/dev/null) || continue
     [[ -n "$wd" && "$(realpath -m -- "$wd")" == "$WT_ABS" ]] && { echo "$u"; return 0; }

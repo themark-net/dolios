@@ -15,7 +15,7 @@ text, so it runs as if that text were hostile:
   credential is XAI_API_KEY passed by name, or the host auth.json mounted
   read-only. It is never copied, printed or logged.
 - Egress: the only route out is a driver-side CONNECT proxy on a unix socket
-  that allows TLS to PFY_LANE_EGRESS_ALLOW (default x.ai, grok.com). GitHub
+  that allows TLS to DOLIOS_LANE_EGRESS_ALLOW (default x.ai, grok.com). GitHub
   is not reachable, so the agent cannot push; only the driver pushes.
 - Tools: --always-approve is gone. The lane gets a per-kind --tools allowlist
   of official grok tool IDs (not model display names), --allow rules using
@@ -36,11 +36,11 @@ text, so it runs as if that text were hostile:
   lane_cage.py grok ... --print            # print the podman argv as JSON, run nothing
 
 Exit 2 when the cage cannot start (podman or image missing): the caller parks.
-Env: PFY_PODMAN, PFY_LANE_IMAGE, PFY_LANE_EGRESS_ALLOW, PFY_LANE_PERMISSION_MODE,
-PFY_LANE_GROK_AUTH, PFY_QUARANTINE_DIR (the root; only <root>/<slug> is mounted,
+Env: DOLIOS_PODMAN, DOLIOS_LANE_IMAGE, DOLIOS_LANE_EGRESS_ALLOW, DOLIOS_LANE_PERMISSION_MODE,
+DOLIOS_LANE_GROK_AUTH, DOLIOS_QUARANTINE_DIR (the root; only <root>/<slug> is mounted,
 read-only, and only when --quarantine-slug is given and that directory exists; the
 root is resolved through symlinks and refused if it is or holds the home, ~/.ssh,
-~/.grok, ~/.config or a system directory), PFY_LANE_CAGE_DIR.
+~/.grok, ~/.config or a system directory), DOLIOS_LANE_CAGE_DIR.
 """
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quarantine_clone as _qc  # noqa: E402  root_refusal / SLUG_RE shared with the prefetch
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_IMAGE = "localhost/pfy-test:3.12"
+DEFAULT_IMAGE = "localhost/dolios-test:3.12"
 DEFAULT_ALLOW = "x.ai,grok.com"
 PROXY_PORT = 3128
 
@@ -254,10 +254,10 @@ class GitStoreError(CageError):
 
 # Copy-back size caps, in bytes. Env values are integers and are clamped
 # to the ceiling. Invalid or sub-1 values fall back to the default.
-# PFY_CAGE_PACK_MAX_BYTES: pack and idx files; default 128 MiB, ceiling 1 GiB.
-# PFY_CAGE_LOOSE_MAX_BYTES: compressed loose objects; default 16 MiB, ceiling 256 MiB.
-# PFY_CAGE_LOOSE_MAX_INFLATE: decompressed loose objects; default 64 MiB, ceiling 1 GiB.
-# PFY_CAGE_PACK_GIT_TIMEOUT_SECS: git init/verify-pack/index-pack; default 120, ceiling 600.
+# DOLIOS_CAGE_PACK_MAX_BYTES: pack and idx files; default 128 MiB, ceiling 1 GiB.
+# DOLIOS_CAGE_LOOSE_MAX_BYTES: compressed loose objects; default 16 MiB, ceiling 256 MiB.
+# DOLIOS_CAGE_LOOSE_MAX_INFLATE: decompressed loose objects; default 64 MiB, ceiling 1 GiB.
+# DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS: git init/verify-pack/index-pack; default 120, ceiling 600.
 PACK_MAX_BYTES_DEFAULT = 128 * 1024 * 1024
 PACK_MAX_BYTES_CEILING = 1024 * 1024 * 1024
 LOOSE_MAX_BYTES_DEFAULT = 16 * 1024 * 1024
@@ -266,10 +266,10 @@ LOOSE_MAX_INFLATE_DEFAULT = 64 * 1024 * 1024
 LOOSE_MAX_INFLATE_CEILING = 1024 * 1024 * 1024
 PACK_GIT_TIMEOUT_DEFAULT = 120
 PACK_GIT_TIMEOUT_CEILING = 600
-ENV_PACK_MAX_BYTES = "PFY_CAGE_PACK_MAX_BYTES"
-ENV_LOOSE_MAX_BYTES = "PFY_CAGE_LOOSE_MAX_BYTES"
-ENV_LOOSE_MAX_INFLATE = "PFY_CAGE_LOOSE_MAX_INFLATE"
-ENV_PACK_GIT_TIMEOUT = "PFY_CAGE_PACK_GIT_TIMEOUT_SECS"
+ENV_PACK_MAX_BYTES = "DOLIOS_CAGE_PACK_MAX_BYTES"
+ENV_LOOSE_MAX_BYTES = "DOLIOS_CAGE_LOOSE_MAX_BYTES"
+ENV_LOOSE_MAX_INFLATE = "DOLIOS_CAGE_LOOSE_MAX_INFLATE"
+ENV_PACK_GIT_TIMEOUT = "DOLIOS_CAGE_PACK_GIT_TIMEOUT_SECS"
 # Fixed PATH for host and pack git. Caller PATH is never inherited.
 # The git binary is resolved once from this path and invoked by absolute
 # path. There is no environment override. The cache key is the path string,
@@ -323,7 +323,7 @@ def _safe_git_env(*, home: str, extra: dict | None = None) -> dict:
 
 @contextmanager
 def _host_git_env(*, extra: dict | None = None):
-    home = tempfile.mkdtemp(prefix="pfy-git-home-")
+    home = tempfile.mkdtemp(prefix="dolios-git-home-")
     try:
         yield _safe_git_env(home=home, extra=extra)
     finally:
@@ -688,8 +688,8 @@ def _verify_loose_file(path: Path, expected_sha: str, hasher) -> bytes:
     A hardlink to an outside path would share bytes with that path. Acceptance
     is still bound to the decompressed hash, so a host secret cannot land
     unless those bytes already hash to this object name.
-    Compressed size is capped by PFY_CAGE_LOOSE_MAX_BYTES and decompressed
-    size by PFY_CAGE_LOOSE_MAX_INFLATE.
+    Compressed size is capped by DOLIOS_CAGE_LOOSE_MAX_BYTES and decompressed
+    size by DOLIOS_CAGE_LOOSE_MAX_INFLATE.
     """
     try:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
@@ -747,7 +747,7 @@ def _safe_pack_git(git_args: list[str], object_format: str, inputs: list[Path]) 
     if not inputs:
         raise GitStoreError("pack verify is missing pack inputs")
     git_bin = _git_bin()
-    home = tempfile.mkdtemp(prefix="pfy-pack-home-")
+    home = tempfile.mkdtemp(prefix="dolios-pack-home-")
     scratch = Path(home) / "repo.git"
     isolated = Path(home) / "inputs"
     env = _safe_git_env(home=home)
@@ -998,7 +998,7 @@ def _dest_status(dest: Path, sha: str, hasher) -> str:
 
 def _install_loose(dest: Path, compressed: bytes, installed: list[Path]) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_name(f"{dest.name}.pfy-cage-tmp-{os.getpid()}")
+    tmp = dest.with_name(f"{dest.name}.dolios-cage-tmp-{os.getpid()}")
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
     try:
         fd = os.open(tmp, flags, 0o644)
@@ -1333,10 +1333,10 @@ def grok_args(kind: str, grok: str, wt: Path, prompt: Path, max_turns: int) -> l
             deny + [t for t in tuple(SHELL_TOOLS) + ("write",) if t not in tools and t not in deny],
             what="--disallowed-tools",
         )
-    mode = os.environ.get("PFY_LANE_PERMISSION_MODE", "dontAsk")
+    mode = os.environ.get("DOLIOS_LANE_PERMISSION_MODE", "dontAsk")
     if mode not in ALLOWED_PERMISSION_MODES:
         raise CageError(
-            f"PFY_LANE_PERMISSION_MODE={mode!r} is not allowed; "
+            f"DOLIOS_LANE_PERMISSION_MODE={mode!r} is not allowed; "
             f"use one of {', '.join(sorted(ALLOWED_PERMISSION_MODES))}")
     argv = [grok, "--cwd", str(wt), "--output-format", "plain", "--prompt-file", str(prompt),
             "--max-turns", str(max_turns), "--permission-mode", mode,
@@ -1350,19 +1350,19 @@ def grok_args(kind: str, grok: str, wt: Path, prompt: Path, max_turns: int) -> l
 
 
 def quarantine_root() -> Path:
-    """Host quarantine root: PFY_QUARANTINE_DIR, else ~/.cache/pfy/quarantine.
+    """Host quarantine root: DOLIOS_QUARANTINE_DIR, else ~/.cache/dolios/quarantine.
 
     Same rule as scripts/quarantine_clone.py default_root(). Must be absolute so
     the in-container path equals the host path.
     """
-    raw = os.environ.get("PFY_QUARANTINE_DIR")
+    raw = os.environ.get("DOLIOS_QUARANTINE_DIR")
     if raw:
         root = Path(raw).expanduser()
     else:
-        root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "pfy" / "quarantine"
+        root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "dolios" / "quarantine"
     why = _qc.root_refusal(root)
     if why:
-        raise CageError(f"PFY_QUARANTINE_DIR: {why}")
+        raise CageError(f"DOLIOS_QUARANTINE_DIR: {why}")
     # Resolved through symlinks, so a link to the home directory is judged by
     # where it points, and the mount below uses the real path.
     return Path(os.path.realpath(root))
@@ -1391,7 +1391,7 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
     # operator's real HOME, ssh directory, or global gitconfig.
     # Commit identity comes only from repo-local user.name and user.email,
     # read through the host git helper (global and system config are ignored).
-    # When those keys are unset the fallback is "Deanery lane" / lane@localhost.
+    # When those keys are unset the fallback is "Dolios lane" / lane@localhost.
     # keep-id keeps file ownership on the bind-mounted worktree correct
     # without granting root. Pinning identity to repo-local config means a
     # lane commit never carries an identity the repository did not opt into.
@@ -1408,7 +1408,7 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
     for key, envs in (("user.name", ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME")),
                       ("user.email", ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"))):
         r = _host_git(["-C", str(wt), "config", key])
-        val = r.stdout.strip() if r.returncode == 0 else ("Deanery lane" if key == "user.name" else "lane@localhost")
+        val = r.stdout.strip() if r.returncode == 0 else ("Dolios lane" if key == "user.name" else "lane@localhost")
         for env in envs:
             argv.append(f"--env={env}={val}")
     if quarantine_slug:
@@ -1418,12 +1418,12 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
             # The host prefetch (scripts/lane_prefetch.py) put this lane's pinned
             # upstream tree here before the cage started. Only this slug's tree is
             # mounted, read-only, at the same path inside as outside; no sibling
-            # tree and not the root. PFY_QUARANTINE_DIR names its parent. No git
+            # tree and not the root. DOLIOS_QUARANTINE_DIR names its parent. No git
             # host is reachable from the cage, so a clone run inside cannot succeed.
             argv.append(f"--volume={tree}:{tree}:ro")
-            argv.append(f"--env=PFY_QUARANTINE_DIR={qroot}")
-    if os.environ.get("PFY_CAGE_FAKE") == "1":
-        argv.append("--env=PFY_CAGE_FAKE=1")
+            argv.append(f"--env=DOLIOS_QUARANTINE_DIR={qroot}")
+    if os.environ.get("DOLIOS_CAGE_FAKE") == "1":
+        argv.append("--env=DOLIOS_CAGE_FAKE=1")
     return argv
 
 
@@ -1445,8 +1445,8 @@ def lane_prompt_with_shell_rules(prompt: Path, cage: Path) -> Path:
 
 
 def build_grok_argv(args, cage: Path, store: GitStore | None = None) -> tuple[list[str], dict]:
-    podman = os.environ.get("PFY_PODMAN", "podman")
-    image = os.environ.get("PFY_LANE_IMAGE", DEFAULT_IMAGE)
+    podman = os.environ.get("DOLIOS_PODMAN", "podman")
+    image = os.environ.get("DOLIOS_LANE_IMAGE", DEFAULT_IMAGE)
     wt = Path(args.wt).resolve()
     prompt = Path(args.prompt).resolve()
     grok_real = Path(shutil.which(args.grok) or args.grok).resolve()
@@ -1459,9 +1459,9 @@ def build_grok_argv(args, cage: Path, store: GitStore | None = None) -> tuple[li
     argv += [f"--volume={prompt}:{prompt}:ro", f"--volume={grok_real}:{grok_real}:ro",
              f"--volume={SCRIPT_DIR / 'lane_uds_forward.py'}:{SCRIPT_DIR / 'lane_uds_forward.py'}:ro",
              f"--volume={sock_dir}:{sock_dir}:rw",
-             f"--env=GROK_HOME={grok_home}", f"--env=PFY_CAGE_PROXY_SOCK={sock_dir / 'egress.sock'}",
-             f"--env=PFY_CAGE_FORWARDER={SCRIPT_DIR / 'lane_uds_forward.py'}",
-             f"--env=PFY_CAGE_PROXY_PORT={PROXY_PORT}",
+             f"--env=GROK_HOME={grok_home}", f"--env=DOLIOS_CAGE_PROXY_SOCK={sock_dir / 'egress.sock'}",
+             f"--env=DOLIOS_CAGE_FORWARDER={SCRIPT_DIR / 'lane_uds_forward.py'}",
+             f"--env=DOLIOS_CAGE_PROXY_PORT={PROXY_PORT}",
              f"--env=HTTPS_PROXY=http://127.0.0.1:{PROXY_PORT}", f"--env=HTTP_PROXY=http://127.0.0.1:{PROXY_PORT}",
              f"--env=https_proxy=http://127.0.0.1:{PROXY_PORT}", f"--env=http_proxy=http://127.0.0.1:{PROXY_PORT}",
              "--env=NO_PROXY=", "--env=no_proxy=", "--env=GROK_WORKFLOWS=0", "--env=GROK_SUBAGENTS=0"]
@@ -1470,7 +1470,7 @@ def build_grok_argv(args, cage: Path, store: GitStore | None = None) -> tuple[li
         argv.append("--env=XAI_API_KEY")  # by name: the value is never on a command line or in a log
         cred = "env"
     else:
-        auth = Path(os.environ.get("PFY_LANE_GROK_AUTH") or Path.home() / ".grok" / "auth.json")
+        auth = Path(os.environ.get("DOLIOS_LANE_GROK_AUTH") or Path.home() / ".grok" / "auth.json")
         if auth.exists():
             argv.append(f"--volume={auth}:{grok_home / 'auth.json'}:ro")
             cred = "auth-file-ro"
@@ -1495,12 +1495,12 @@ def prepare_cage(root: Path) -> Path:
 
 
 def cage_root(wt: Path) -> Path:
-    if os.environ.get("PFY_LANE_CAGE_DIR"):
-        return Path(os.environ["PFY_LANE_CAGE_DIR"])
+    if os.environ.get("DOLIOS_LANE_CAGE_DIR"):
+        return Path(os.environ["DOLIOS_LANE_CAGE_DIR"])
     # Outside the worktree (the agent must not see its own cage) and short
     # enough for a unix socket path.
     base = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
-    return Path(base) / "pfy-lane-cages"
+    return Path(base) / "dolios-lane-cages"
 
 
 def cmd_grok(args) -> int:
@@ -1519,7 +1519,7 @@ def cmd_grok(args) -> int:
             if store is not None:
                 activate_git_store(store)
             preflight(argv[0], meta["image"])
-            allow = [a.strip().lower() for a in os.environ.get("PFY_LANE_EGRESS_ALLOW", DEFAULT_ALLOW).split(",") if a.strip()]
+            allow = [a.strip().lower() for a in os.environ.get("DOLIOS_LANE_EGRESS_ALLOW", DEFAULT_ALLOW).split(",") if a.strip()]
             egress_log = Path(args.egress_log) if args.egress_log else cage / "egress.log"
             proxy = EgressProxy(cage / "sock" / "egress.sock", allow, egress_log)
             proxy.start()
@@ -1556,8 +1556,8 @@ def cmd_exec(args) -> int:
     rc = 0
     printed = False
     try:
-        podman = os.environ.get("PFY_PODMAN", "podman")
-        image = os.environ.get("PFY_LANE_IMAGE", DEFAULT_IMAGE)
+        podman = os.environ.get("DOLIOS_PODMAN", "podman")
+        image = os.environ.get("DOLIOS_LANE_IMAGE", DEFAULT_IMAGE)
         store = prepare_git_store(wt, cage)
         argv = base_run(podman, image, wt, cage, "none", store)
         for ro in args.ro:
@@ -1601,7 +1601,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--quarantine-slug", default="",
                    help="mount only <quarantine root>/<slug> read-only (the lane's prefetched tree)")
     g.add_argument("--prompt", required=True)
-    g.add_argument("--grok", default=os.environ.get("PFY_GROK_BIN", "grok"))
+    g.add_argument("--grok", default=os.environ.get("DOLIOS_GROK_BIN", "grok"))
     g.add_argument("--max-turns", type=int, default=250)
     g.add_argument("--timeout", type=int, default=7200)
     g.add_argument("--egress-log", default="")

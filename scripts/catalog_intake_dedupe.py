@@ -2,7 +2,7 @@
 """Match a GitHub URL, repo, name, or local directory to an existing catalog row.
 
 Same input prints the same line. A duplicate does not write a card.
---write-card creates one card through pfylib.stage_registry.write_tool
+--write-card creates one card through dolioslib.stage_registry.write_tool
 when the input is new. integration_stage stays I0.
 
 Evidence comes from the input, and only when it is actually there:
@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pfylib.stage_registry import slug_for, write_tool  # noqa: E402
+from dolioslib.stage_registry import slug_for, write_tool  # noqa: E402
 
 GITHUB_RE = re.compile(
     r"github\.com[:/](?P<owner>[A-Za-z0-9_.-]+)/(?P<repo>[A-Za-z0-9_.-]+)",
@@ -223,13 +223,13 @@ def _license_of(local: Path) -> str:
 
 
 def _instruction_like(text: str) -> bool:
-    from pfylib.untrusted_text import find_instruction_like
+    from dolioslib.untrusted_text import find_instruction_like
 
     return bool(find_instruction_like(text))
 
 
 def _neutral(text: str) -> str:
-    from pfylib.untrusted_text import neutralize
+    from dolioslib.untrusted_text import neutralize
 
     return " ".join(neutralize(text, max_len=400).split())
 

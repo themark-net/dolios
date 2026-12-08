@@ -15,10 +15,10 @@
       "status_code": "OK",
       "status_message": "",
       "attributes": {
-        "deanery.job_id": "job-243",
-        "deanery.lane_id": "catalog-loop",
-        "deanery.task_class": "catalog-loop",
-        "deanery.iteration": 0
+        "dolios.job_id": "job-243",
+        "dolios.lane_id": "catalog-loop",
+        "dolios.task_class": "catalog-loop",
+        "dolios.iteration": 0
       },
       "events": []
     },
@@ -36,18 +36,18 @@
       "status_code": "ERROR",
       "status_message": "",
       "attributes": {
-        "deanery.job_id": "job-243",
-        "deanery.lane_id": "eval-widget",
-        "deanery.task_class": "eval-lane",
-        "deanery.iteration": 0,
-        "deanery.parent_lane": "catalog-loop"
+        "dolios.job_id": "job-243",
+        "dolios.lane_id": "eval-widget",
+        "dolios.task_class": "eval-lane",
+        "dolios.iteration": 0,
+        "dolios.parent_lane": "catalog-loop"
       },
       "events": [
         {
           "name": "reasoning",
           "timestamp": "2026-11-11T12:00:01.500000Z",
           "attributes": {
-            "deanery.reasoning.summary": "retry after rubric miss"
+            "dolios.reasoning.summary": "retry after rubric miss"
           }
         }
       ]
@@ -66,11 +66,11 @@
       "status_code": "ERROR",
       "status_message": "",
       "attributes": {
-        "deanery.job_id": "job-243",
-        "deanery.lane_id": "eval-widget",
-        "deanery.task_class": "eval-lane",
-        "deanery.iteration": 1,
-        "deanery.parent_lane": "catalog-loop"
+        "dolios.job_id": "job-243",
+        "dolios.lane_id": "eval-widget",
+        "dolios.task_class": "eval-lane",
+        "dolios.iteration": 1,
+        "dolios.parent_lane": "catalog-loop"
       },
       "events": []
     },
@@ -88,11 +88,11 @@
       "status_code": "OK",
       "status_message": "",
       "attributes": {
-        "deanery.job_id": "job-243",
-        "deanery.lane_id": "eval-widget",
-        "deanery.task_class": "eval-lane",
-        "deanery.iteration": 2,
-        "deanery.parent_lane": "catalog-loop"
+        "dolios.job_id": "job-243",
+        "dolios.lane_id": "eval-widget",
+        "dolios.task_class": "eval-lane",
+        "dolios.iteration": 2,
+        "dolios.parent_lane": "catalog-loop"
       },
       "events": []
     },
@@ -112,7 +112,7 @@
       "attributes": {
         "llm.model_name": "grok-4.1",
         "llm.provider": "xai",
-        "deanery.route": "cloud",
+        "dolios.route": "cloud",
         "llm.token_count.prompt": 800,
         "llm.token_count.completion": 120,
         "llm.token_count.total": 920,
@@ -134,7 +134,7 @@
       "status_code": "OK",
       "status_message": "",
       "attributes": {
-        "deanery.reasoning.summary": "checked the rubric and kept the cloud route"
+        "dolios.reasoning.summary": "checked the rubric and kept the cloud route"
       },
       "events": []
     },
@@ -152,9 +152,9 @@
       "status_code": "OK",
       "status_message": "",
       "attributes": {
-        "deanery.file.path": "docs/design/LANE-GRAPH-IA.md",
-        "deanery.file.op": "read",
-        "deanery.file.contents": "SHOULD_NOT_APPEAR_FILE_BODY"
+        "dolios.file.path": "docs/design/LANE-GRAPH-IA.md",
+        "dolios.file.op": "read",
+        "dolios.file.contents": "SHOULD_NOT_APPEAR_FILE_BODY"
       },
       "events": []
     },
@@ -172,9 +172,9 @@
       "status_code": "OK",
       "status_message": "",
       "attributes": {
-        "deanery.mcp": true,
-        "deanery.mcp.server": "codebase-memory",
-        "deanery.mcp.tool": "search",
+        "dolios.mcp": true,
+        "dolios.mcp.server": "codebase-memory",
+        "dolios.mcp.tool": "search",
         "tool.name": "search"
       },
       "events": []
@@ -211,11 +211,11 @@
       "status_code": "OK",
       "status_message": "",
       "attributes": {
-        "deanery.job_id": "job-243",
-        "deanery.lane_id": "catalog-fit",
-        "deanery.task_class": "catalog-fit",
-        "deanery.iteration": 0,
-        "deanery.parent_lane": "eval-widget"
+        "dolios.job_id": "job-243",
+        "dolios.lane_id": "catalog-fit",
+        "dolios.task_class": "catalog-fit",
+        "dolios.iteration": 0,
+        "dolios.parent_lane": "eval-widget"
       },
       "events": []
     },
@@ -235,11 +235,11 @@
       "attributes": {
         "llm.model_name": "qwen2.5:14b",
         "llm.provider": "ollama",
-        "deanery.route": "local",
+        "dolios.route": "local",
         "llm.token_count.prompt": 400,
         "llm.token_count.completion": 80,
         "llm.token_count.total": 480,
-        "deanery.lane_id": "catalog-fit"
+        "dolios.lane_id": "catalog-fit"
       },
       "events": []
     },
@@ -257,11 +257,11 @@
       "status_code": "OK",
       "status_message": "",
       "attributes": {
-        "deanery.job_id": "job-243",
-        "deanery.lane_id": "integrate",
-        "deanery.task_class": "integrate",
-        "deanery.iteration": 0,
-        "deanery.parent_lane": "catalog-fit"
+        "dolios.job_id": "job-243",
+        "dolios.lane_id": "integrate",
+        "dolios.task_class": "integrate",
+        "dolios.iteration": 0,
+        "dolios.parent_lane": "catalog-fit"
       },
       "events": []
     },
@@ -281,11 +281,11 @@
       "attributes": {
         "llm.model_name": "qwen2.5:14b",
         "llm.provider": "ollama",
-        "deanery.route": "local",
+        "dolios.route": "local",
         "llm.token_count.prompt": 200,
         "llm.token_count.completion": 40,
         "llm.token_count.total": 240,
-        "deanery.lane_id": "integrate"
+        "dolios.lane_id": "integrate"
       },
       "events": []
     },
@@ -305,12 +305,12 @@
       "attributes": {
         "llm.model_name": "grok-4.1",
         "llm.provider": "xai",
-        "deanery.route": "cloud",
+        "dolios.route": "cloud",
         "llm.token_count.prompt": 300,
         "llm.token_count.completion": 60,
         "llm.token_count.total": 360,
         "llm.cost.total": 0.013,
-        "deanery.lane_id": "integrate"
+        "dolios.lane_id": "integrate"
       },
       "events": []
     }

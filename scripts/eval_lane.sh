@@ -1,6 +1,6 @@
 #!/bin/bash
 # Drive one catalog eval lane. No pull requests.
-# Not ./pfy eval. That command is the product structural gate
+# Not ./dolios eval. That command is the product structural gate
 # (make eval-integration-change). It writes pipelines/eval.
 # It does not call Grok and does not push main.
 #
@@ -15,16 +15,16 @@
 # Branch: bot/eval-<slug>-<date>.
 # The driver, not the Build, runs catalog_apply_verdict.py. A refusal is
 # recorded and the card bytes stay as they were. A missing card is created
-# at I0 through pfylib.stage_registry.write_tool.
-# Grok is PFY_GROK_BIN (default grok) and is wrapped in scripts/model_lock.sh.
+# at I0 through dolioslib.stage_registry.write_tool.
+# Grok is DOLIOS_GROK_BIN (default grok) and is wrapped in scripts/model_lock.sh.
 # Do not run this against the real origin from a test. Pass --root and
-# PFY_LOOP_STATE or --state.
+# DOLIOS_LOOP_STATE or --state.
 
 set -euo pipefail
 
 # Generic path defaults (no private checkout layout).
-: "${PFY_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 export PYTHONDONTWRITEBYTECODE=1
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -34,7 +34,7 @@ lane_git_scrub_env
 # shellcheck source=lane_prefetch.sh
 . "$SCRIPT_DIR/lane_prefetch.sh"
 DEFAULT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
-# Cost gate uses this checkout's pfylib, not the fixture/worktree tree.
+# Cost gate uses this checkout's dolioslib, not the fixture/worktree tree.
 GATE_CLOUD_ROOT="${GATE_CLOUD_ROOT:-$DEFAULT_ROOT}"
 # shellcheck source=gate_cloud_call.sh
 if [ -f "$SCRIPT_DIR/gate_cloud_call.sh" ]; then
@@ -99,11 +99,11 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --yes)
-      export PFY_CLOUD_YES=1
+      export DOLIOS_CLOUD_YES=1
       shift
       ;;
     --max-usd)
-      export PFY_CLOUD_MAX_USD=${2:-}
+      export DOLIOS_CLOUD_MAX_USD=${2:-}
       shift 2
       ;;
     *)
@@ -140,7 +140,7 @@ if [ "$DRY" = "1" ]; then
   exit 0
 fi
 if [ -z "$STATE_DIR" ]; then
-  LOOP_STATE="${PFY_LOOP_STATE:-$PFY_TMP/loop}"
+  LOOP_STATE="${DOLIOS_LOOP_STATE:-$DOLIOS_TMP/loop}"
   STATE_DIR="$LOOP_STATE/eval"
 fi
 
@@ -153,18 +153,18 @@ REFUSED="$MARK_DIR/${SLUG}.refused"
 PROGRESS="$MARK_DIR/progress.md"
 WT="$MARK_DIR/wt/${SLUG}"
 BRANCH="bot/eval-${SLUG}-${DATE}"
-GROK_BIN="${PFY_GROK_BIN:-grok}"
-LOOP_STATE="${PFY_LOOP_STATE:-$(dirname "$STATE_DIR")}"
+GROK_BIN="${DOLIOS_GROK_BIN:-grok}"
+LOOP_STATE="${DOLIOS_LOOP_STATE:-$(dirname "$STATE_DIR")}"
 if [ -f "$SCRIPT_DIR/otel_span.sh" ]; then
   # shellcheck disable=SC1091
   . "$SCRIPT_DIR/otel_span.sh"
   otel_span_begin "eval-lane" \
-    "deanery.lane_id=eval-${SLUG}" \
-    "deanery.job_id=eval-${SLUG}" \
-    "deanery.parent_lane=${DEANERY_PARENT_LANE:-}" \
-    deanery.task_class=eval \
-    deanery.route=cloud \
-    deanery.iteration=0 \
+    "dolios.lane_id=eval-${SLUG}" \
+    "dolios.job_id=eval-${SLUG}" \
+    "dolios.parent_lane=${DOLIOS_PARENT_LANE:-}" \
+    dolios.task_class=eval \
+    dolios.route=cloud \
+    dolios.iteration=0 \
     llm.provider=xai \
     llm.model_name=grok
   trap 'otel_lane_trap' EXIT
@@ -172,7 +172,7 @@ fi
 
 mkdir -p "$MARK_DIR"
 
-if [ -f "$MARKER" ] && [ "${PFY_LANE_FROM_LOOP:-}" != "1" ]; then
+if [ -f "$MARKER" ] && [ "${DOLIOS_LANE_FROM_LOOP:-}" != "1" ]; then
   printf '%s\n' "already dispatched: $SLUG" >&2
   exit 2
 fi
@@ -254,7 +254,7 @@ elif [ -f "$ROOT/tmp/TICKET-${SLUG}.md" ]; then
   cp "$ROOT/tmp/TICKET-${SLUG}.md" "$WT/tmp/TICKET-${SLUG}.md"
 else
   {
-    python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble
+    python3 "$SCRIPT_DIR/../dolioslib/untrusted_text.py" preamble
     printf '\n'
   } > "$WT/tmp/TICKET-${SLUG}.md"
   cat >> "$WT/tmp/TICKET-${SLUG}.md" <<EOF
@@ -271,14 +271,14 @@ Do not hand-edit integration_stage or tier_ceiling.
 ${skill_reads}Follow those skills, then tmp/TICKET-${SLUG}.md.
 EOF
 fi
-if [ "${PFY_LANE_SANDBOX:-}" = "sandlock" ] && ! grep -q '^## Sandbox (security tool)' "$WT/tmp/TICKET-${SLUG}.md"; then
+if [ "${DOLIOS_LANE_SANDBOX:-}" = "sandlock" ] && ! grep -q '^## Sandbox (security tool)' "$WT/tmp/TICKET-${SLUG}.md"; then
   cat >> "$WT/tmp/TICKET-${SLUG}.md" <<EOF
 
 ## Sandbox (security tool)
 
 This is a security scanner or guard. Run every install and every tool run
 for this trial through scripts/integrations/sandlock/wrap.py with
-PFY_SANDLOCK=all and SANDLOCK_BIN=scripts/integrations/sandlock/confine.py,
+DOLIOS_SANDLOCK=all and SANDLOCK_BIN=scripts/integrations/sandlock/confine.py,
 with --cache under tmp/. If wrap.py logs "sandlock: unsandboxed", stop the
 trial and propose I1. Record "sandbox": "sandlock" in VERDICT.json only when
 every run was sandboxed. Write eval/integrate/${SLUG}/sandbox-trial.json with
@@ -295,7 +295,7 @@ if [ ! -f "$WT/data/stages/${SLUG}.json" ]; then
     cd "$WT"
     python3 - "$SLUG" <<'PY'
 import sys
-from pfylib.stage_registry import write_tool
+from dolioslib.stage_registry import write_tool
 slug = sys.argv[1]
 write_tool(".", slug, {
     "integration_stage": "I0",
@@ -349,19 +349,19 @@ run_grok() {
   while [ "$try" -le 3 ]; do
     if declare -F otel_span_begin >/dev/null 2>&1; then
       otel_span_begin "grok-${label}" kind=AGENT \
-        "deanery.lane_id=eval-${SLUG}" \
-        "deanery.job_id=eval-${SLUG}" \
-        "deanery.parent_lane=${DEANERY_PARENT_LANE:-}" \
-        deanery.task_class=eval \
-        deanery.route=cloud \
-        "deanery.iteration=${try}" \
+        "dolios.lane_id=eval-${SLUG}" \
+        "dolios.job_id=eval-${SLUG}" \
+        "dolios.parent_lane=${DOLIOS_PARENT_LANE:-}" \
+        dolios.task_class=eval \
+        dolios.route=cloud \
+        "dolios.iteration=${try}" \
         llm.provider=xai \
         llm.model_name=grok
     fi
     set +e
     (
       cd "$WT"
-      run_checked bash "$SCRIPT_DIR/model_lock.sh" python3 "$SCRIPT_DIR/lane_cage.py" grok --kind eval --wt "$WT" --quarantine-slug "$SLUG" --prompt "$prompt" --grok "${PFY_GROK_BIN:-grok}"
+      run_checked bash "$SCRIPT_DIR/model_lock.sh" python3 "$SCRIPT_DIR/lane_cage.py" grok --kind eval --wt "$WT" --quarantine-slug "$SLUG" --prompt "$prompt" --grok "${DOLIOS_GROK_BIN:-grok}"
     ) >"$log" 2>&1
     rc=$?
     set -e
@@ -401,7 +401,7 @@ lane_host_prefetch "$SLUG" "$WT/data/stages/${SLUG}.json"
 cd "$prefetch_cwd" || park_exit "restore cwd failed"
 impl="$MARK_DIR/${SLUG}-implement.prompt"
 review="$MARK_DIR/${SLUG}-review.prompt"
-preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_exit "preamble failed"
+preamble=$(python3 "$SCRIPT_DIR/../dolioslib/untrusted_text.py" preamble) || park_exit "preamble failed"
 {
   printf '%s\n\n' "$preamble"
   printf '%s\n' "$skill_reads"
@@ -438,7 +438,7 @@ if stop_now; then
 fi
 
 # Expected verdict artifacts are committed here. Park only when something
-# outside the allowlist is still dirty (scripts/, pfylib/, and the other
+# outside the allowlist is still dirty (scripts/, dolioslib/, and the other
 # protected prefixes).
 if ! python3 "$SCRIPT_DIR/lane_path_guard.py" --commit-allowlist --kind eval --slug "$SLUG" --wt "$WT" > "$MARK_DIR/${SLUG}.allow" 2>&1; then
   cat "$MARK_DIR/${SLUG}.allow" >&2 || true

@@ -34,9 +34,9 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from pfylib.cloud_cost_gate import SKIP_EXIT, gate_cloud_prompt
-from pfylib.model_choice import grok_cli_bin
-from pfylib.untrusted_text import PREAMBLE as DATA_PREAMBLE
+from dolioslib.cloud_cost_gate import SKIP_EXIT, gate_cloud_prompt
+from dolioslib.model_choice import grok_cli_bin
+from dolioslib.untrusted_text import PREAMBLE as DATA_PREAMBLE
 
 
 MAX_CAP = 12
@@ -197,7 +197,7 @@ class GrillSkip(GrillError):
     """Cost gate refused a paid grok call. Exit 4, $0 spend."""
 
 
-# Filled in run() from flags and PFY_CLOUD_* env.
+# Filled in run() from flags and DOLIOS_CLOUD_* env.
 _GATE = {"yes": False, "max_usd": None, "isatty": None, "answer": None}
 
 
@@ -333,11 +333,11 @@ def needs_grill(paths: list[str], ticket_text: str, makefile_diff: str = "") -> 
 
 def grok_bin() -> str:
     # Same resolver as the cost gate. If nothing resolves, keep a path
-    # for the exec error (PFY_GROK_BIN or ~/.local/bin/grok).
+    # for the exec error (DOLIOS_GROK_BIN or ~/.local/bin/grok).
     found = grok_cli_bin()
     if found:
         return found
-    return os.environ.get("PFY_GROK_BIN") or str(Path.home() / ".local/bin/grok")
+    return os.environ.get("DOLIOS_GROK_BIN") or str(Path.home() / ".local/bin/grok")
 
 
 def grok_argv(max_turns: int, prompt_file: Path, schema: dict) -> list[str]:

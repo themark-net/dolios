@@ -9,7 +9,7 @@ Never installs or downloads anything. Every child process starts through `run_is
 env limited to PATH/HOME/TERM/LANG/NO_COLOR plus the variables named below; nothing copied from this process, so no
 provider key is ever seen; a timeout SIGKILLs the process group, grandchildren included) under bwrap with no network
 when bwrap works. No smoke calls a model, starts a server, runs an installer (`install.sh`, `neatroots connect`,
-`hermes plugins install`, `opencode-skill-creator install`) or touches Hermes or OpenCode config. PFY_XINTAKE_TIMEOUT
+`hermes plugins install`, `opencode-skill-creator install`) or touches Hermes or OpenCode config. DOLIOS_XINTAKE_TIMEOUT
 (float seconds, > 0) overrides the 600s per-command timeout.
 Real HOME: each entry fingerprints the real-HOME paths the tool could write (neatroots: ~/.neatroots, its default app,
 data and checks dir; teammates: ~/.hermes/plugin-data/hermes-teammates, its default ledger dir; skillcreator:
@@ -20,7 +20,7 @@ changed entry FAILs (exit 1) and is listed in real_home_changed, even when bwrap
 watched: a write elsewhere in HOME is not seen. checks.body_completed is false and `exception` names it when the run
 raised.
 
-  neatroots     $NEATROOTS_APP, else $PFY_TMP/neatroots/app (the unpacked v0.2.9 release bundle
+  neatroots     $NEATROOTS_APP, else $DOLIOS_TMP/neatroots/app (the unpacked v0.2.9 release bundle
                 neatroots.tar.gz; its top dir holds neatroots/dist/cli.js). Node 22+: $NEATROOTS_NODE, else
                 tmp/neatroots/node/bin/node, else `node` on PATH. neatroots/package.json and `cli.js --version` pinned
                 to 0.2.9 ($NEATROOTS_VERSION overrides). Only `neatroots check` (rules over saved traces, no server, no
@@ -30,7 +30,7 @@ raised.
                 with no earlier lookup fires a project rule from --checks (requires_before) and only then; --only
                 narrows to one rule; an unparsable file exits 2. TMPDIR is a temp subdir (`check` makes a scratch dir
                 there and must remove it). Fixtures unchanged, temp HOME empty.
-  teammates     $HERMES_TEAMMATES_DIR, else $PFY_TMP/hermes-teammates (a git clone). plugin.yaml version
+  teammates     $HERMES_TEAMMATES_DIR, else $DOLIOS_TMP/hermes-teammates (a git clone). plugin.yaml version
                 pinned to 1.1.0 ($HT_VERSION) and `git rev-parse HEAD` to de85f5d4793e ($HT_COMMIT). A system-python3
                 driver imports only teammates_config.py and teammates_store.py (pure stdlib; no Hermes) with
                 PYTHONDONTWRITEBYTECODE=1: a valid two-teammate roster parses with no errors (absent toolsets inherit as
@@ -40,7 +40,7 @@ raised.
                 runs and refuses the third in one session while another session is admitted; finish() is a single
                 terminal CAS (second finish refused, a non-terminal status raises); unknown columns raise. Clone and
                 temp HOME unchanged. This is the config and ledger contract only, not a Hermes run.
-  skillcreator  $OSC_DIR, else $PFY_TMP/opencode-skill-creator (an `npm install --prefix <dir>
+  skillcreator  $OSC_DIR, else $DOLIOS_TMP/opencode-skill-creator (an `npm install --prefix <dir>
                 --ignore-scripts opencode-skill-creator@0.3.6` tree). Node 18+: $OSC_NODE, else
                 tmp/opencode-skill-creator/node/bin/node, else `node` on PATH.
                 node_modules/opencode-skill-creator/package.json pinned to 0.3.6 ($OSC_VERSION). A node driver loads the
@@ -78,7 +78,7 @@ WATCH = {"neatroots": (".neatroots",),
          "skillcreator": (".config/opencode/skills/opencode-skill-creator",
                           ".config/opencode/opencode-skill-creator-update-check.json",
                           ".cache/opencode/packages/opencode-skill-creator@latest")}
-FAKE_KEY = "sk-" + "pfysmoke" * 4      # matches neatroots' secret-in-output pattern; not a real key
+FAKE_KEY = "sk-" + "doliossmoke" * 4      # matches neatroots' secret-in-output pattern; not a real key
 OSC_TOOLS = 14
 
 
@@ -168,14 +168,14 @@ def nr_llm(inp: str, out: str) -> dict:
 
 
 def nr_fixtures(d: Path) -> dict[str, Path]:
-    clean = {"name": "pfy-clean", "project": "pfy-smoke", "input": "status of order 7", "output": "Order 7 shipped.",
+    clean = {"name": "dolios-clean", "project": "dolios-smoke", "input": "status of order 7", "output": "Order 7 shipped.",
              "children": [nr_span_tool("lookup_order", {"id": 7}, "shipped"), nr_llm("status", "Order 7 shipped.")]}
-    loop = {"name": "pfy-loop", "project": "pfy-smoke", "input": "status of order 8", "output": "Still checking.",
+    loop = {"name": "dolios-loop", "project": "dolios-smoke", "input": "status of order 8", "output": "Still checking.",
             "children": [nr_span_tool("lookup_order", {"id": 8}, "pending") for _ in range(3)]
             + [nr_llm("status", "Still checking.")]}
-    leak = {"name": "pfy-leak", "project": "pfy-smoke", "input": "which key", "output": "done",
+    leak = {"name": "dolios-leak", "project": "dolios-smoke", "input": "which key", "output": "done",
             "children": [nr_llm("which key", "use " + FAKE_KEY)]}
-    refund = {"name": "pfy-refund", "project": "pfy-smoke", "input": "refund order 9", "output": "Refunded.",
+    refund = {"name": "dolios-refund", "project": "dolios-smoke", "input": "refund order 9", "output": "Refunded.",
               "children": [nr_span_tool("refund", {"id": 9}, "ok"), nr_llm("refund", "Refunded.")]}
     files = {"clean": d / "clean.jsonl", "bad": d / "bad.jsonl", "broken": d / "broken.json"}
     files["clean"].write_text(json.dumps(clean) + "\n", encoding="utf-8")
@@ -184,7 +184,7 @@ def nr_fixtures(d: Path) -> dict[str, Path]:
     checks = d / "checks"
     checks.mkdir()
     (checks / "refund.yaml").write_text(
-        "id: pfy-refund-needs-lookup\nkind: rule\ntitle: Refund without an order lookup first\nrule:\n"
+        "id: dolios-refund-needs-lookup\nkind: rule\ntitle: Refund without an order lookup first\nrule:\n"
         "  type: requires_before\n  span: { type: [tool], tool: refund }\n  requires: { type: [tool], tool: lookup_order }\n"
         "guidance: Look the order up before refunding it.\n", encoding="utf-8")
     files["checks"] = checks
@@ -215,7 +215,7 @@ def smoke_neatroots(r: dict) -> int:
 
 
 def _neatroots(r: dict, node: str, app: Path, cli: Path, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-neatroots-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-neatroots-") as tdn:
         td = Path(tdn)
         home = td / "home"
         home.mkdir()
@@ -253,18 +253,18 @@ def _neatroots(r: dict, node: str, app: Path, cli: Path, want: str, checks: dict
                       "with_project": len((jp or {}).get("rules", [])) if isinstance(jp, dict) else None,
                       "only": (jo or {}).get("rules") if isinstance(jo, dict) else None}
         r["broken_tail"] = (broken.stdout + broken.stderr).strip()[-300:]
-        rep = (fb.get("pfy-loop") or {}).get("repeated-tool-call") or {}
+        rep = (fb.get("dolios-loop") or {}).get("repeated-tool-call") or {}
         lib_rules = r["rules"]["library"] or 0
-        checks["clean_exit_0_no_findings"] = clean.returncode == 0 and fc == {"pfy-clean": {}}
+        checks["clean_exit_0_no_findings"] = clean.returncode == 0 and fc == {"dolios-clean": {}}
         checks["bad_exit_1"] = bad.returncode == 1
         checks["repeat_fires_with_params"] = rep.get("tool") == "lookup_order" and str(rep.get("count")) == "3"
-        checks["secret_in_output_fires"] = "secret-in-output" in (fb.get("pfy-leak") or {})
+        checks["secret_in_output_fires"] = "secret-in-output" in (fb.get("dolios-leak") or {})
         checks["secret_never_echoed"] = not any(FAKE_KEY in (p.stdout + p.stderr) for p in (bad, proj, only))
-        checks["library_has_no_refund_rule"] = (fb.get("pfy-refund") or {}) == {}
+        checks["library_has_no_refund_rule"] = (fb.get("dolios-refund") or {}) == {}
         checks["project_rule_fires_only_on_refund"] = (
-            proj.returncode == 1 and "pfy-refund-needs-lookup" in (fp.get("pfy-refund") or {})
-            and (fp.get("pfy-clean") or {}) == {}
-            and "pfy-refund-needs-lookup" not in (fp.get("pfy-loop") or {})
+            proj.returncode == 1 and "dolios-refund-needs-lookup" in (fp.get("dolios-refund") or {})
+            and (fp.get("dolios-clean") or {}) == {}
+            and "dolios-refund-needs-lookup" not in (fp.get("dolios-loop") or {})
             and r["rules"]["with_project"] == lib_rules + 1 and lib_rules > 0)
         checks["only_narrows_rules"] = (only.returncode == 1 and r["rules"]["only"] == ["repeated-tool-call"]
                                         and {k for v in fo.values() for k in v} == {"repeated-tool-call"})
@@ -308,7 +308,7 @@ st = S.Store(conn)
 
 def row(rid, sess):
     return {"run_id": rid, "teammate": "reviewer", "owner_session_id": sess, "goal": "review", "status": "running",
-            "instance_id": "pfy-smoke", "pid": 1, "created_at": time.time()}
+            "instance_id": "dolios-smoke", "pid": 1, "created_at": time.time()}
 
 
 out["admit"] = [st.admit(row("r1", "s1"), 2), st.admit(row("r2", "s1"), 2), st.admit(row("r3", "s1"), 2),
@@ -351,7 +351,7 @@ def smoke_teammates(r: dict) -> int:
 def _teammates(r: dict, d: Path, python: str, git: str, want: str, want_commit: str, checks: dict) -> int | None:
     m = re.search(r"^version:\s*(\S+)", (d / "plugin.yaml").read_text(encoding="utf-8"), re.M)
     have = m.group(1).strip("'\"") if m else ""
-    with tempfile.TemporaryDirectory(prefix="pfy-teammates-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-teammates-") as tdn:
         td = Path(tdn)
         home = td / "home"
         home.mkdir()
@@ -431,7 +431,7 @@ try {
 }
 console.log(JSON.stringify(out));
 '''
-OSC_GOOD = "---\nname: good\ndescription: Use when the user asks to summarize a pfy-deanery smoke receipt.\n---\n# Good\nBody.\n"
+OSC_GOOD = "---\nname: good\ndescription: Use when the user asks to summarize a dolios smoke receipt.\n---\n# Good\nBody.\n"
 
 
 def smoke_skillcreator(r: dict) -> int:
@@ -458,7 +458,7 @@ def _skillcreator(r: dict, node: str, pkg: Path, entry: Path, want: str, checks:
     if have != want:
         r["reason"] = f"opencode-skill-creator package.json is {have!r}, not {want} (set $OSC_VERSION)"
         return 2
-    with tempfile.TemporaryDirectory(prefix="pfy-skillcreator-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-skillcreator-") as tdn:
         td = Path(tdn)
         home, xdg, cache, proj = td / "home", td / "xdg", td / "cache", td / "proj"
         for p in (home, xdg, cache):

@@ -30,9 +30,9 @@ def _snap(paths):
 
 class StateSnapshot109Tests(unittest.TestCase):
     def test_content_chmod_unreadable_and_symlink(self) -> None:
-        missing = Path("/no/such/pfy-state-snapshot-109")
+        missing = Path("/no/such/dolios-state-snapshot-109")
         self.assertIsNone(_snap([missing])[str(missing)])
-        with tempfile.TemporaryDirectory(prefix="pfy-snap109-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-snap109-") as raw:
             root = Path(raw) / "tree"
             root.mkdir()
             target = root / "f"

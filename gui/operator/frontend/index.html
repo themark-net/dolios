@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang=en data-pfy-ui="session"><head><meta charset=utf-8/><title>pfy</title>
+<!DOCTYPE html><html lang=en data-dolios-ui="session"><head><meta charset=utf-8/><title>dolios</title>
 <style>
 body{margin:0;font:14px/1.4 ui-sans-serif,system-ui,sans-serif;background:#0e1116;color:#e8edf4}
 .app{display:grid;grid-template-columns:168px 1fr;min-height:100vh}
@@ -69,10 +69,10 @@ noscript .fail{padding:16px;display:block}
 .lane-rows{margin:8px 0 0;padding-left:1.1rem}
 #lane-steps{margin:8px 0 12px;padding-left:1.2rem;color:#c5ced9}
 </style></head><body>
-<noscript><p class=fail>FAIL JS required — pfy harness use grok</p></noscript>
+<noscript><p class=fail>FAIL JS required — dolios harness use grok</p></noscript>
 <div class=app>
 <nav class=side>
-  <b>pfy</b>
+  <b>dolios</b>
   <span class=navhint>Loop is the product. Other tabs are details.</span>
   <button type=button class="navbtn on" data-go=loop title="Pick gathered tools and where they run, then open a session">Loop</button>
   <button type=button class=navbtn data-go=runs title="Lanes that already ran, and the Phoenix trace">Runs</button>
@@ -83,7 +83,7 @@ noscript .fail{padding:16px;display:block}
   <button type=button class=navbtn id=orgnav data-go=org style=display:none>Org</button>
 </nav>
 <div class=shell>
-<header><b>pfy</b> <span class=muted id=meta>polling...</span></header>
+<header><b>dolios</b> <span class=muted id=meta>polling...</span></header>
 <div class=main>
   <p id=fail class=fail></p>
   <section class="view on" id=view-loop>
@@ -170,7 +170,7 @@ noscript .fail{padding:16px;display:block}
       <button type=button class=primary id=btnlaunchsess title="Open grok/OpenCode with enabled modules">Launch session</button>
       <button type=button id=btnlaunch title="Start local inference only — no coding session">Launch env</button>
       <button type=button class=primary id=btncopyendpoint title="Copy the local OpenAI-compat URL">Copy endpoint</button>
-      <button type=button class=primary id=btncopystatus title="Copy ./pfy status output">Copy ./pfy status</button>
+      <button type=button class=primary id=btncopystatus title="Copy ./dolios status output">Copy ./dolios status</button>
     </div>
     <span id=launchmsg class=attach-result></span>
     <div class=row id=launchwhat class=muted></div>

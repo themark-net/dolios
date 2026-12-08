@@ -38,7 +38,7 @@ def park(state: Path, slug: str, reason: str, age_h: float, now: float) -> Path:
 
 
 def run(repo: Path, state: Path, now: float, green: str = "1") -> list[str]:
-    env = dict(os.environ, PFY_MAIN_GREEN=green)
+    env = dict(os.environ, DOLIOS_MAIN_GREEN=green)
     out = subprocess.run(
         ["python3", str(SCRIPT), "--repo", str(repo), "--dir", f"eval={state}", "--now", str(now)],
         capture_output=True, text=True, env=env, timeout=60,
@@ -110,7 +110,7 @@ class ParkRetryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             repo = make_repo(td)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_MAIN_GREEN"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_MAIN_GREEN"}
             out = subprocess.run(["python3", str(SCRIPT), "--repo", str(repo), "--dir", f"eval={td / 'none'}"], capture_output=True, text=True, env=env, timeout=60)
             self.assertEqual((out.returncode, out.stdout), (0, ""))
             bad = subprocess.run(["python3", str(SCRIPT), "--repo", str(repo), "--dir", "evq=/tmp"], capture_output=True, text=True, timeout=60)

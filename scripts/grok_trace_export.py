@@ -29,10 +29,10 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from pfylib.redact import redact  # noqa: E402
+from dolioslib.redact import redact  # noqa: E402
 
 LIMIT = 400
-PROJECT = "pfy-grok"
+PROJECT = "dolios-grok"
 CHAT_TYPES = {"assistant", "tool_result", "user", "system", "reasoning"}
 ROLES = {"assistant", "tool", "user", "system"}
 

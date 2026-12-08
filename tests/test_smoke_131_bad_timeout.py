@@ -1,6 +1,6 @@
-"""smoke_131_133 exits 2 before the entry when PFY_XINTAKE_TIMEOUT is set and is not a finite number of seconds > 0.
+"""smoke_131_133 exits 2 before the entry when DOLIOS_XINTAKE_TIMEOUT is set and is not a finite number of seconds > 0.
 
-Unset or empty still reaches the jah prereq miss. A bad value names PFY_XINTAKE_TIMEOUT and is not reported as a missing jah.
+Unset or empty still reaches the jah prereq miss. A bad value names DOLIOS_XINTAKE_TIMEOUT and is not reported as a missing jah.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ JAH_MISS = "jah not found ($JAH_BIN, tmp/jevagentharness/.venv/bin/jah, PATH); s
 
 class BadTimeoutTests(unittest.TestCase):
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-smoke131-timeout-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-smoke131-timeout-")
         self.base = Path(self._td.name)
         self.home = self.base / "home"
         self.home.mkdir()
@@ -34,13 +34,13 @@ class BadTimeoutTests(unittest.TestCase):
     def run_smoke(self, timeout: str | None) -> tuple[int, dict]:
         env = os.environ.copy()
         for key in list(env):
-            if key.startswith(("JAH_", "AI_MEMORY_", "HSON_")) or key == "PFY_XINTAKE_TIMEOUT":
+            if key.startswith(("JAH_", "AI_MEMORY_", "HSON_")) or key == "DOLIOS_XINTAKE_TIMEOUT":
                 env.pop(key, None)
         env["HOME"] = str(self.home)
         env["PATH"] = str(self.path)
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(self.receipts)
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(self.receipts)
         if timeout is not None:
-            env["PFY_XINTAKE_TIMEOUT"] = timeout
+            env["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         proc = subprocess.run(
             [sys.executable, SCRIPT, "--entry", "jah"],
             cwd=str(ROOT),
@@ -61,7 +61,7 @@ class BadTimeoutTests(unittest.TestCase):
             with self.subTest(timeout=bad):
                 code, receipt = self.run_smoke(bad)
                 self.assertEqual(code, 2, receipt)
-                self.assertIn("PFY_XINTAKE_TIMEOUT", receipt["reason"])
+                self.assertIn("DOLIOS_XINTAKE_TIMEOUT", receipt["reason"])
                 self.assertNotIn("jah not found", receipt["reason"])
                 self.assertNotIn("checks", receipt)
 

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 FIXTURE = HERE / "fixtures" / "mathutil.py"
 MESSAGE = HERE / "message.txt"
-CACHE = Path(os.environ.get("AIDER_PROBE_CACHE", str(Path.home() / ".cache" / "pfy" / "tools" / "aider")))
+CACHE = Path(os.environ.get("AIDER_PROBE_CACHE", str(Path.home() / ".cache" / "dolios" / "tools" / "aider")))
 AIDER_BIN = CACHE / "venv" / "bin" / "aider"
 LOCK = Path(os.environ.get("AIDER_PROBE_LOCK", str(ROOT / "scripts" / "model_lock.sh")))
 MODEL = "qwen2.5-coder:7b-instruct"
@@ -236,7 +236,7 @@ def executable(path: Path) -> bool:
 
 
 def ensure_lock() -> None:
-    if os.environ.get("PFY_MODEL_LOCK_HELD") == "1":
+    if os.environ.get("DOLIOS_MODEL_LOCK_HELD") == "1":
         return
     os.execv(str(LOCK), [str(LOCK), sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]])
 

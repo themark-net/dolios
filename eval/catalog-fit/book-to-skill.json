@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $PFY_TMP' and 'writes to real agent skill homes' as non-goals. It is designed for a temporary trial environment ($PFY_TMP) and does not persist or integrate into the local-first catalog's permanent state. A safe default exists (manual creation of skills in $PFY_TMP), and installing it permanently would violate the scope constraints.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' and 'writes to real agent skill homes' as non-goals. It is designed for a temporary trial environment ($DOLIOS_TMP) and does not persist or integrate into the local-first catalog's permanent state. A safe default exists (manual creation of skills in $DOLIOS_TMP), and installing it permanently would violate the scope constraints.",
   "slug": "book-to-skill",
   "verdict": "skip_install"
 }

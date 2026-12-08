@@ -32,7 +32,7 @@ Everything else that used to wait (ceiling flags, demotion flags, parked lanes, 
 - The latest `eval/<dir>/<slug>/VERDICT.json`. Latest means the last path in sorted order.
 - Schema: `docs/ops/VERDICT.schema.json`.
 - For a security tool: `eval/integrate/<slug>/sandbox-trial.json` from `scripts/integrations/sandlock/trial.py`, and a `wiring` object on the card.
-- Optional `--date YYYY-MM-DD` for history. Default is the America/Los_Angeles date, or `PFY_LOOP_TODAY` when that is set.
+- Optional `--date YYYY-MM-DD` for history. Default is the America/Los_Angeles date, or `DOLIOS_LOOP_TODAY` when that is set.
 
 ## Outputs
 
@@ -74,8 +74,8 @@ Size: a number strictly greater than 25 followed by `gb` or `gib`. An exclusion 
 
 ## Security tools
 
-- `--launch-check` prints `launch <slug> security-sandbox` for a security card below I2 with ceiling I2 or above. The loop starts that eval lane with `PFY_LANE_SANDBOX=sandlock`. Run the trial with `scripts/integrations/sandlock/trial.py` so the record carries the profile `confine.py` built (reads, writes, network deny, clean env, no sudo).
-- Wiring on the card: `{"mode": "advisory"|"non-blocking", "where": ".github/workflows/<file>.yml"}` with a step that has the comment `# pfy-advisory: <slug>` and `continue-on-error: true`, or `{"mode": "deny-only", "where": "<hook path>", "fail_open_test": "tests/<file>.py"}`.
+- `--launch-check` prints `launch <slug> security-sandbox` for a security card below I2 with ceiling I2 or above. The loop starts that eval lane with `DOLIOS_LANE_SANDBOX=sandlock`. Run the trial with `scripts/integrations/sandlock/trial.py` so the record carries the profile `confine.py` built (reads, writes, network deny, clean env, no sudo).
+- Wiring on the card: `{"mode": "advisory"|"non-blocking", "where": ".github/workflows/<file>.yml"}` with a step that has the comment `# dolios-advisory: <slug>` and `continue-on-error: true`, or `{"mode": "deny-only", "where": "<hook path>", "fail_open_test": "tests/<file>.py"}`.
 
 ## Card guard
 

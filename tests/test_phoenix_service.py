@@ -75,8 +75,8 @@ class PhoenixServiceTests(unittest.TestCase):
         out = {
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
             "HOME": str(self.home),
-            "PFY_TOOL_CACHE": str(self.cache),
-            "PFY_STATE_DIR": str(self.state),
+            "DOLIOS_TOOL_CACHE": str(self.cache),
+            "DOLIOS_STATE_DIR": str(self.state),
             "LANG": "C",
             "LC_ALL": "C",
         }
@@ -101,7 +101,7 @@ class PhoenixServiceTests(unittest.TestCase):
         secret = "caller-value-should-not-print"
         proc = self.run_script(
             "unit",
-            env=self.env(PHOENIX_SECRET=secret, PFY_PHOENIX_HOST="127.0.0.1"),
+            env=self.env(PHOENIX_SECRET=secret, DOLIOS_PHOENIX_HOST="127.0.0.1"),
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         text = proc.stdout
@@ -126,7 +126,7 @@ class PhoenixServiceTests(unittest.TestCase):
         and an empty stdout."""
         for host in ("0.0.0.0", "192.168.1.50"):
             with self.subTest(host=host):
-                proc = self.run_script("unit", env=self.env(PFY_PHOENIX_HOST=host))
+                proc = self.run_script("unit", env=self.env(DOLIOS_PHOENIX_HOST=host))
                 self.assertEqual(proc.returncode, 2, proc.stderr)
                 self.assertEqual(proc.stdout, "")
                 self.assertNotIn("[Unit]", proc.stdout)
@@ -141,7 +141,7 @@ class PhoenixServiceTests(unittest.TestCase):
         closed = sock.getsockname()[1]
         sock.close()
         started = time.perf_counter()
-        down = self.run_script("status", env=self.env(PFY_PHOENIX_PORT=str(closed)))
+        down = self.run_script("status", env=self.env(DOLIOS_PHOENIX_PORT=str(closed)))
         elapsed = time.perf_counter() - started
         self.assertEqual(down.returncode, 1, down.stderr)
         self.assertLess(elapsed, 5, "status on a closed port took %.2fs" % elapsed)
@@ -150,7 +150,7 @@ class PhoenixServiceTests(unittest.TestCase):
         httpd = _serve({"/healthz": (200, b"ok")})
         self.addCleanup(_stop, httpd)
         port = httpd.server_address[1]
-        up = self.run_script("status", env=self.env(PFY_PHOENIX_PORT=str(port)))
+        up = self.run_script("status", env=self.env(DOLIOS_PHOENIX_PORT=str(port)))
         self.assertEqual(up.returncode, 0, up.stderr)
         self.assertTrue(up.stdout.startswith("up "), up.stdout)
 
@@ -159,7 +159,7 @@ class PhoenixServiceTests(unittest.TestCase):
         httpd = _serve({"/healthz": (404, b"missing"), "/": (200, b"ui")})
         self.addCleanup(_stop, httpd)
         port = httpd.server_address[1]
-        proc = self.run_script("status", env=self.env(PFY_PHOENIX_PORT=str(port)))
+        proc = self.run_script("status", env=self.env(DOLIOS_PHOENIX_PORT=str(port)))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertTrue(proc.stdout.startswith("up "), proc.stdout)
 

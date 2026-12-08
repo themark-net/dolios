@@ -5,7 +5,7 @@
   "entry": "sources/entries/146-skill-up.md",
   "github": "https://github.com/alibaba/skill-up",
   "notes_doc": "docs/ops/skill-up-eval.md",
-  "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a pfy run against a plain Build run.",
+  "uses": "Grade a with-skill run against a no-skill baseline. The same cases can score a dolios run against a plain Build run.",
   "features": [
     "custom local-command engine",
     "with and without skill baseline",
@@ -14,7 +14,7 @@
     "json and junit reports"
   ],
   "potential": "high",
-  "next_gate": "Stay I3. This set was 5/5 on both arms (delta 0, flake 0/10), so it cannot show a skill gain. Next use is a harder set or the pfy vs plain Build comparison. Not a Feature GO.",
+  "next_gate": "Stay I3. This set was 5/5 on both arms (delta 0, flake 0/10), so it cannot show a skill gain. Next use is a harder set or Dolios vs plain Build comparison. Not a Feature GO.",
   "tier_ceiling": "I3",
   "non_goals": [
     "feature_go",

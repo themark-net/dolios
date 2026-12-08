@@ -257,7 +257,7 @@ def watched_paths(real_home: Path) -> list[Path]:
 
 def main() -> int:
     cache = Path(os.environ["BRIGADE_CACHE"])
-    real_home = Path(os.environ["PFY_REAL_HOME"])
+    real_home = Path(os.environ["DOLIOS_REAL_HOME"])
     bin_path = os.environ["BRIGADE_BIN"]
     cache_home = cache / "home"
     cache_tmp = cache / "tmp"

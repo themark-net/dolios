@@ -17,7 +17,7 @@
     "separate DSH packages"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. Re-open only if a later ticket names one check in bootstrap/grok-cli/skills that this text adds, and that check changes a real Build lane. No skill copy, no DSH install, no hooks, no gate. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I0 reference. Re-open only if a later ticket names one check in bootstrap/grok-cli/skills that this text adds, and that check changes a real Build lane. No skill copy, no DSH install, no hooks, no gate. Gap B stays Dolios build timeout. Not a Feature GO.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

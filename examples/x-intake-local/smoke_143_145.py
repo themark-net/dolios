@@ -10,13 +10,13 @@ pipelines/smoke/<entry>/latest.json. Never installs, builds or downloads anythin
 copied from this process, a timeout SIGKILLs the process group) under bwrap with no network when bwrap works. A
 listener a tool opens (Chrome's DevTools port, graft-cache's metrics port) lives inside that private network
 namespace. No smoke calls a model, adds a key, runs an installer (`install.sh`, `npx skills add`, `make build`) or
-touches an agent's skill or MCP config. PFY_XINTAKE_TIMEOUT and explicit binary overrides behave as in
+touches an agent's skill or MCP config. DOLIOS_XINTAKE_TIMEOUT and explicit binary overrides behave as in
 smoke_140_142.py (a bad value exits 2 before anything runs).
 Real HOME: each entry fingerprints the real-HOME paths the tool could write (taste-skill: ~/.taste-skill; gitai:
 ~/.config/graft, ~/.cache/graft; muxin: ~/.config/muxin, ~/.local/state/gh) before the run and again in a finally.
 Any change FAILs (exit 1) and is listed in real_home_changed. Only those paths are watched.
 
-  taste-skill  $TASTE_SKILL_DIR, else $PFY_TMP/taste-skill (a `git clone` of
+  taste-skill  $TASTE_SKILL_DIR, else $DOLIOS_TMP/taste-skill (a `git clone` of
                github.com/Leonxlnx/taste-skill; HEAD pinned to TASTE_SKILL_COMMIT, $TASTE_SKILL_COMMIT overrides).
                Node 22+ ($TASTE_NODE, else tmp/taste-skill/node/bin/node, else PATH) and a Chrome/Chromium
                ($TASTE_CHROME, else chromium, chromium-browser, google-chrome or google-chrome-stable on the system
@@ -28,7 +28,7 @@ Any change FAILs (exit 1) and is listed in real_home_changed. Only those paths a
                FAIL findings for gradient, emoji and eyebrow and saves at least one .jpg; no ad-chrome-* profile left
                in TASTE_SKILL_TMP. Fixtures unchanged. Chrome's own leftovers (XDG dirs, NSS pki, Singleton dirs in
                TMPDIR) go to temp dirs; the temp HOME may hold only .local/share/{applications,pki} from Chrome.
-  gitai        $GITAI_DIR, else $PFY_TMP/gitai (a `git clone --branch v0.3.1` of
+  gitai        $GITAI_DIR, else $DOLIOS_TMP/gitai (a `git clone --branch v0.3.1` of
                github.com/feder-cr/git-ai, HEAD pinned to GITAI_COMMIT) with `make build` already run there by hand
                (_build/bin/gitaly, gitaly-hooks, gitaly-ssh, graft, graft-cache; `gitaly --version` must print
                "Gitaly, version 0.3.1", $GITAI_VERSION overrides, else exit 2). The smoke runs the repo's own
@@ -38,7 +38,7 @@ Any change FAILs (exit 1) and is listed in real_home_changed. Only those paths a
                "hello graft" and not the denied "nope" line, and feature/demo holds feature.txt. Temp HOME empty.
                NOT verified on the box: it can't build Gitaly (Go 1.27.2 but no make, meson or ninja), so this path has
                only been exercised with stubs.
-  muxin        $MUXIN_BIN, else $PFY_TMP/muxin/Muxin/muxin, else `muxin` on PATH (the v0.6.0
+  muxin        $MUXIN_BIN, else $DOLIOS_TMP/muxin/Muxin/muxin, else `muxin` on PATH (the v0.6.0
                linux-x86_64 release tarball unpacked; never its install.sh). Binary sha256 pinned to MUXIN_SHA256
                and `muxin --version` to MUXIN_VERSION. $MUXIN_LIB_DIR, when set, becomes LD_LIBRARY_PATH (for hosts
                missing libxkbcommon-x11 or libxcb-xkb; a --version that fails exits 2). MUXIN_HOME, XDG_STATE_HOME and XDG_CONFIG_HOME point at temp
@@ -199,7 +199,7 @@ def smoke_taste(r: dict) -> int:
 
 
 def _taste(r: dict, node: str, git: str, chrome: str, d: Path, skill: Path, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-taste-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-taste-") as tdn:
         td = Path(tdn)
         names = ("home", "site", "tmp", "ttmp", "xdg", "cache", "data", "hist", "out", "cwd")
         home, site, ntmp, ttmp, xdg, cache, data, hist, out, cwd = (td / n for n in names)
@@ -283,9 +283,9 @@ def _taste(r: dict, node: str, git: str, chrome: str, d: Path, skill: Path, want
 
 # ---------------------------------------------------------------- gitai
 MAKE_SHIM = r'''#!/bin/sh
-# pfy smoke: the binaries are prebuilt; accept only `make -C <repo> build` and do nothing.
+# dolios smoke: the binaries are prebuilt; accept only `make -C <repo> build` and do nothing.
 [ "$1" = "-C" ] && [ "$2" = __REPO__ ] && [ "$3" = "build" ] && [ "$#" = 3 ] && exit 0
-echo "pfy make shim: refusing $*" >&2
+echo "dolios make shim: refusing $*" >&2
 exit 97
 '''
 
@@ -313,7 +313,7 @@ def smoke_gitai(r: dict) -> int:
 
 
 def _gitai(r: dict, need: dict, d: Path, script: Path, want: str, want_v: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-gitai-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-gitai-") as tdn:
         td = Path(tdn)
         home, work, shim, ntmp = td / "home", td / "work", td / "shim", td / "tmp"
         for p in (home, work, shim, ntmp):
@@ -408,7 +408,7 @@ def smoke_muxin(r: dict) -> int:
 
 
 def _muxin(r: dict, mux: str, python: str, lib: str | None, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-muxin-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-muxin-") as tdn:
         td = Path(tdn)
         home, mhome, state, xdg, ntmp, cwd = (td / n for n in ("home", "mhome", "state", "xdg", "tmp", "cwd"))
         for p in (home, state, xdg, ntmp, cwd):

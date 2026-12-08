@@ -165,7 +165,7 @@ def run_high(
         reply = (
             "Plan: local worker should implement a tiny script.\n\n"
             "<<<DELEGATE_LOCAL\n"
-            "Write a one-line bash comment file /tmp/pfy-orchestrate-ok.txt saying ORCH_LOCAL_OK\n"
+            "Write a one-line bash comment file /tmp/dolios-orchestrate-ok.txt saying ORCH_LOCAL_OK\n"
             "or just reply with ORCH_LOCAL_OK if you cannot write files.\n"
             ">>>\n"
         )

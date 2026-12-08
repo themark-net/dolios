@@ -11,7 +11,7 @@ Product levers 30, smoke-integration 40, eval-auto 20), set the only
 schedule cron to 15 10 * * * (02:15 America/Los_Angeles, UTC-8), and set
 job lab timeout-minutes to 120. A hang then fails that step. That wall ends
 at 12:15 UTC, before nightly-models at 30 12 * * * (04:30 PT, 12:30 UTC).
-Both workflows share concurrency group pfy-local-model with
+Both workflows share concurrency group dolios-local-model with
 cancel-in-progress false. The 120 minute job wall covers the grown suite.
 Per-step caps still stop a hang inside that wall.
 """
@@ -27,7 +27,7 @@ WORKFLOW = ROOT / ".github" / "workflows" / "local-lab.yml"
 # Spec from #310. The workflow file is the other side. Drift fails the test.
 CRON = "15 10 * * *"
 NIGHTLY_CRON = "30 12 * * *"
-MODEL_GROUP = "pfy-local-model"
+MODEL_GROUP = "dolios-local-model"
 JOB_TIMEOUT = 120
 REQUIRED_STEPS = {
     "G0 structural": 30,
@@ -222,7 +222,7 @@ class LocalLabBudgetTests(unittest.TestCase):
 
     def test_nightly_models_follows_the_lab_wall_and_shares_its_group(self) -> None:
         """Fail: nightly starts during the lab wall, or either workflow cancels the other.
-        Recovery: nightly cron is 30 12 * * * and both groups are pfy-local-model
+        Recovery: nightly cron is 30 12 * * * and both groups are dolios-local-model
         with cancel-in-progress false. Step caps on local-lab stay in the other test.
         """
         require_yaml(self)

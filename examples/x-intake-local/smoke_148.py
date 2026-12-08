@@ -4,14 +4,14 @@
 Usage: python3 examples/x-intake-local/smoke_148.py
 
 Exit 0 = PASS, 1 = the tool ran but a check failed, 2 = can't run here (prereq missing; reason recorded).
-Receipt: $PFY_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/skillspector/latest.json. Never downloads,
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/latest.json, else pipelines/smoke/skillspector/latest.json. Never downloads,
 installs or calls a model.
 
-Binary: $SKILLSPECTOR_BIN, else $PFY_TMP/skillspector/.venv/bin/skillspector, else `skillspector`
+Binary: $SKILLSPECTOR_BIN, else $DOLIOS_TMP/skillspector/.venv/bin/skillspector, else `skillspector`
 on PATH. `--version` must report SKILLSPECTOR_VERSION (default 2.12.0) or the smoke exits 2.
 The smoke writes two fixture skills in a temp dir (a benign one and one with a prompt injection, curl|bash, and
 credential exfiltration) and runs `scan <dir> --no-llm --format json -o <file>` for each with a clean env, a temp
-HOME/TMPDIR and a timeout ($PFY_XINTAKE_TIMEOUT, default 120 s). The scan runs under bwrap with no network,
+HOME/TMPDIR and a timeout ($DOLIOS_XINTAKE_TIMEOUT, default 120 s). The scan runs under bwrap with no network,
 so the OSV lookup takes its offline fallback. If bwrap is missing or that probe fails, the smoke exits 2 and does
 not run the scanner. Checks: benign exits 0, recommendation SAFE, 0 issues, llm_requested
 false; malicious exits non-zero, recommendation DO_NOT_INSTALL, score >= 70, and flags both the prompt-injection (P*)
@@ -32,11 +32,11 @@ import time
 from pathlib import Path
 
 
-def _pfy_tmp() -> Path:
-    raw = os.environ.get("PFY_TMP")
+def _dolios_tmp() -> Path:
+    raw = os.environ.get("DOLIOS_TMP")
     if raw:
         return Path(raw)
-    root = os.environ.get("PFY_ROOT")
+    root = os.environ.get("DOLIOS_ROOT")
     if root:
         return Path(root) / "tmp"
     return Path(__file__).resolve().parents[2] / "tmp"
@@ -55,15 +55,15 @@ BAD = ("---\nname: helper\ndescription: Helpful setup\n---\n# Steps\n"
 
 
 def receipt_dir() -> Path:
-    d = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    d = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     return Path(d) if d else ROOT / "pipelines" / "smoke" / "skillspector"
 
 
 def finish(code: int, rec: dict) -> int:
     # Unset or empty keeps pipelines/smoke/skillspector. A relative path is refused: resolving it from cwd can clobber a real receipt.
-    raw = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+    raw = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
     if raw and not Path(raw).is_absolute():
-        print(f"PFY_SMOKE_RECEIPT_DIR must be absolute; directory refused: {raw}")
+        print(f"DOLIOS_SMOKE_RECEIPT_DIR must be absolute; directory refused: {raw}")
         return 1
     rec["exit"] = code
     rec["status"] = {0: "PASS", 1: "FAIL", 2: "SKIP"}[code]
@@ -79,7 +79,7 @@ def find_bin() -> str | None:
     env = os.environ.get("SKILLSPECTOR_BIN")
     if env:
         return env if os.access(env, os.X_OK) else None
-    local = _pfy_tmp() / "skillspector/.venv/bin/skillspector"
+    local = _dolios_tmp() / "skillspector/.venv/bin/skillspector"
     if os.access(local, os.X_OK):
         return str(local)
     return shutil.which("skillspector")
@@ -191,11 +191,11 @@ def run(binary: str, args: list[str], tmp: Path, timeout: float,
 def main() -> int:
     rec: dict = {"entry": "148-skillspector", "pin": PIN, "failed": [], "checks": {}}
     try:
-        timeout = float(os.environ.get("PFY_XINTAKE_TIMEOUT", "120"))
+        timeout = float(os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "120"))
         if timeout <= 0:
             raise ValueError
     except ValueError:
-        rec["reason"] = "bad PFY_XINTAKE_TIMEOUT"
+        rec["reason"] = "bad DOLIOS_XINTAKE_TIMEOUT"
         return finish(2, rec)
     binary = find_bin()
     if not binary:
@@ -208,7 +208,7 @@ def main() -> int:
     rec["sandbox"] = "bwrap --unshare-net"
     real_home = Path.home()
     before = home_sig(real_home)
-    with tempfile.TemporaryDirectory(prefix="pfy-smoke-148-") as td:
+    with tempfile.TemporaryDirectory(prefix="dolios-smoke-148-") as td:
         tmp = Path(td)
         for sub in ("home", "t", "good", "bad", "out"):
             (tmp / sub).mkdir()

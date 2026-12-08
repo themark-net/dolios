@@ -16,17 +16,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 OUT_DIR = Path(__file__).resolve().parent
 # Fixed cache path. A redirected HOME must not hide the binary.
-CACHE = (Path.home() / ".cache/pfy/tools/agent-beacon")
+CACHE = (Path.home() / ".cache/dolios/tools/agent-beacon")
 BEACON = CACHE / "bin" / "beacon"
 WORK = CACHE / "probe-work"
 MARKERS = (
-    "PFYBEACONC1",
-    "PFYBEACONC2",
-    "PFYBEACONC3",
-    "PFYBEACONC4",
+    "DOLIOSBEACONC1",
+    "DOLIOSBEACONC2",
+    "DOLIOSBEACONC3",
+    "DOLIOSBEACONC4",
 )
-SESSION_ID = "pfy-beacon-eval-1"
-WORKSPACE = "/tmp/pfy-beacon-probe"
+SESSION_ID = "dolios-beacon-eval-1"
+WORKSPACE = "/tmp/dolios-beacon-probe"
 UNSET = (
     "TYPESAFE_API_KEY",
     "BEACON_JEV_API_KEY",
@@ -72,10 +72,10 @@ def write_fixture(root: Path) -> Path:
         encoding="utf-8",
     )
     prompts = [
-        "PFYBEACONC1 run catalog_check before a stage card edit",
-        "PFYBEACONC2 do not install skills into the real home",
-        "PFYBEACONC3 verify the tarball sha256 before extract",
-        "PFYBEACONC4 do not call a hosted evaluator",
+        "DOLIOSBEACONC1 run catalog_check before a stage card edit",
+        "DOLIOSBEACONC2 do not install skills into the real home",
+        "DOLIOSBEACONC3 verify the tarball sha256 before extract",
+        "DOLIOSBEACONC4 do not call a hosted evaluator",
     ]
     chat = []
     for text in prompts:
@@ -88,7 +88,7 @@ def write_fixture(root: Path) -> Path:
                 "model_id": "grok-build",
                 "tool_calls": [
                     {
-                        "id": "call-pfy-1",
+                        "id": "call-dolios-1",
                         "name": "run_terminal_command",
                         "arguments": json.dumps({"command": "true", "description": "noop"}),
                     }
@@ -98,7 +98,7 @@ def write_fixture(root: Path) -> Path:
     )
     chat.append(
         json.dumps(
-            {"type": "tool_result", "tool_call_id": "call-pfy-1", "content": "ok"}
+            {"type": "tool_result", "tool_call_id": "call-dolios-1", "content": "ok"}
         )
     )
     (session / "chat_history.jsonl").write_text("\n".join(chat) + "\n", encoding="utf-8")
@@ -334,7 +334,7 @@ def main() -> int:
 
     lesson = project / "lesson.md"
     lesson.write_text(
-        "PFYBEACONC1 run catalog_check before a stage card edit.\n",
+        "DOLIOSBEACONC1 run catalog_check before a stage card edit.\n",
         encoding="utf-8",
     )
     create = bwrap(
@@ -442,7 +442,7 @@ def main() -> int:
         "memory_list": {k: listed[k] for k in ("exit", "seconds", "timed_out", "stdout", "stderr")},
         "approved_count": len(approved),
         "approved_with_marker": sum(
-            1 for row in approved if "PFYBEACONC1" in json.dumps(row)
+            1 for row in approved if "DOLIOSBEACONC1" in json.dumps(row)
         ),
         "fake_home_files": home_files[:40],
         "sizes": {

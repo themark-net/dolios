@@ -41,7 +41,7 @@ def main() -> int:
     args = ap.parse_args()
     roots = [
         Path(os.environ.get("OLLAMA_MODELS", str(Path.home() / ".ollama" / "models"))),
-        Path(os.environ.get("PFY_MODEL_POOL", str(Path.home() / "pfy-models"))),
+        Path(os.environ.get("DOLIOS_MODEL_POOL", str(Path.home() / "dolios-models"))),
     ]
     rows = []
     total = 0.0

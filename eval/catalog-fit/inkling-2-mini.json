@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts downloads/config to $PFY_TMP. It is an optional evaluation candidate for the OpenCode lane with no unique gap filling a critical stage requirement that cannot be met by existing tools or safe defaults within the local-first catalog scope.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and restricts downloads/config to $DOLIOS_TMP. It is an optional evaluation candidate for the OpenCode lane with no unique gap filling a critical stage requirement that cannot be met by existing tools or safe defaults within the local-first catalog scope.",
   "slug": "inkling-2-mini",
   "verdict": "skip_install"
 }

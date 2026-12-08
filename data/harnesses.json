@@ -1,8 +1,8 @@
 {
   "version": "1.3",
   "last_updated": "2026-09-20",
-  "attach_schema": "Optional per-harness `attach` object read by pfylib/attach.py (T-0121): session_id (state-file / active-harness id; differs from `id` for claude-code), label (session-reach chip + terminal error text), issue, script (thin shim under scripts/), bin_fallbacks (checked after `detect` names miss PATH), next_install (next step when the binary is missing; null = none printed), config_dir {env, default} (harness-native writable home for toolset apply; null = none). Binary names come from `detect`.",
-  "philosophy": "One launcher (./pfy). Inference starts first as a pluggable OpenAI-compatible local endpoint (ADR-0014). Preferred: FreeToken (ft serve :1919), then llama-swap/llama-server, Ollama adapter. Harnesses attach.",
+  "attach_schema": "Optional per-harness `attach` object read by dolioslib/attach.py (T-0121): session_id (state-file / active-harness id; differs from `id` for claude-code), label (session-reach chip + terminal error text), issue, script (thin shim under scripts/), bin_fallbacks (checked after `detect` names miss PATH), next_install (next step when the binary is missing; null = none printed), config_dir {env, default} (harness-native writable home for toolset apply; null = none). Binary names come from `detect`.",
+  "philosophy": "One launcher (./dolios). Inference starts first as a pluggable OpenAI-compatible local endpoint (ADR-0014). Preferred: FreeToken (ft serve :1919), then llama-swap/llama-server, Ollama adapter. Harnesses attach.",
   "default_harness": "grok",
   "inference_default": "local-openai",
   "inference_detect_order": [
@@ -19,7 +19,7 @@
       "role": "inference",
       "status": "partial",
       "summary": "Edge-native MoE serving (FlashML); OpenAI+Anthropic on :1919; preferred local spine",
-      "setup": "uv pip install \"freetoken[accel]\"; ft serve --model <hf-or-path>. Override PFY_LOCAL_RUNTIME=freetoken",
+      "setup": "uv pip install \"freetoken[accel]\"; ft serve --model <hf-or-path>. Override DOLIOS_LOCAL_RUNTIME=freetoken",
       "detect": [
         "ft",
         "freetoken"
@@ -65,13 +65,13 @@
       "role": "inference",
       "status": "partial",
       "summary": "Local model server; first-class adapter (T-0101), not the only runtime",
-      "setup": "install ollama; ollama serve; pull models via pfy models pull",
+      "setup": "install ollama; ollama serve; pull models via dolios models pull",
       "detect": [
         "ollama"
       ],
       "github": "https://github.com/ollama/ollama",
       "catalog": "Ollama",
-      "issue_stub": "Named ./pfy start ollama runs health + default model; exit 2 unless :11434 is ready",
+      "issue_stub": "Named ./dolios start ollama runs health + default model; exit 2 unless :11434 is ready",
       "github_issue": 54
     },
     {
@@ -106,7 +106,7 @@
         "session_id": "grok",
         "label": "Grok",
         "issue": 202,
-        "script": "pfy_attach_usable_202",
+        "script": "dolios_attach_usable_202",
         "bin_fallbacks": [],
         "next_install": null,
         "config_dir": {"env": "GROK_HOME", "default": "~/.grok"}
@@ -131,7 +131,7 @@
         "session_id": "opencode",
         "label": "OpenCode",
         "issue": 162,
-        "script": "pfy_enterable_162",
+        "script": "dolios_enterable_162",
         "bin_fallbacks": [],
         "next_install": null,
         "config_dir": null
@@ -156,7 +156,7 @@
         "session_id": "hermes",
         "label": "Hermes",
         "issue": 196,
-        "script": "pfy_attach_usable_196",
+        "script": "dolios_attach_usable_196",
         "bin_fallbacks": [],
         "next_install": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash",
         "config_dir": null
@@ -180,7 +180,7 @@
         "session_id": "claude",
         "label": "Claude",
         "issue": 221,
-        "script": "pfy_attach_usable_221",
+        "script": "dolios_attach_usable_221",
         "bin_fallbacks": [],
         "next_install": "curl -fsSL https://claude.ai/install.sh | bash",
         "config_dir": {"env": "CLAUDE_CONFIG_DIR", "default": "~/.claude"}
@@ -204,7 +204,7 @@
         "session_id": "codex",
         "label": "Codex",
         "issue": 220,
-        "script": "pfy_attach_usable_220",
+        "script": "dolios_attach_usable_220",
         "bin_fallbacks": ["~/.local/bin/codex"],
         "next_install": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
         "config_dir": {"env": "CODEX_HOME", "default": "~/.codex"}
@@ -247,7 +247,7 @@
       "role": "harness",
       "status": "partial",
       "summary": "IDE config recipe only (not a CLI harness). Point Continue at LOCAL_OPENAI_BASE_URL.",
-      "setup": "copy bootstrap/continue/config.json; set apiBase from LOCAL_OPENAI_BASE_URL (FreeToken :1919 first, Ollama last). Recipe: bootstrap/continue/README.md. ./pfy start continue stays STUB exit 2.",
+      "setup": "copy bootstrap/continue/config.json; set apiBase from LOCAL_OPENAI_BASE_URL (FreeToken :1919 first, Ollama last). Recipe: bootstrap/continue/README.md. ./dolios start continue stays STUB exit 2.",
       "detect": [],
       "github": "https://github.com/continuedev/continue",
       "catalog": "Continue.dev",
@@ -259,14 +259,14 @@
       "name": "agent-cage lab",
       "role": "lab",
       "status": "partial",
-      "summary": "Optional lab via pfy stage --lab / make cage-*",
-      "setup": "Personal lab only: ./pfy stage --lab runs make cage-doctor then cage-setup then cage-up-mcp. Missing Docker is honest skip, not product-ready. ./pfy start agent-cage stays STUB exit 2. Docker on PATH is not ready. Do not sell cage.",
+      "summary": "Optional lab via dolios stage --lab / make cage-*",
+      "setup": "Personal lab only: ./dolios stage --lab runs make cage-doctor then cage-setup then cage-up-mcp. Missing Docker is honest skip, not product-ready. ./dolios start agent-cage stays STUB exit 2. Docker on PATH is not ready. Do not sell cage.",
       "detect": [
         "docker"
       ],
       "github": "https://github.com/pnnl/agent-cage",
       "catalog": "agent-cage (PNNL)",
-      "issue_stub": "Lab is ./pfy stage --lab on the host. It uses the cage bind, not the host checkout. ./pfy start agent-cage stays STUB.",
+      "issue_stub": "Lab is ./dolios stage --lab on the host. It uses the cage bind, not the host checkout. ./dolios start agent-cage stays STUB.",
       "github_issue": 62
     }
   ],

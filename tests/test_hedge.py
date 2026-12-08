@@ -1,4 +1,4 @@
-"""pfylib.hedge: deterministic local-first lane policy + ledger (ADR-0017)."""
+"""dolioslib.hedge: deterministic local-first lane policy + ledger (ADR-0017)."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import hedge  # noqa: E402
+from dolioslib import hedge  # noqa: E402
 
 READY = {"engine": "ollama", "base_url": "http://127.0.0.1:11434/v1", "status": "ready"}
 MISSING = {"engine": "none", "base_url": "", "status": "missing"}
@@ -21,10 +21,10 @@ MISSING = {"engine": "none", "base_url": "", "status": "missing"}
 
 class _Tmp(unittest.TestCase):
     def setUp(self):
-        self._saved = {k: os.environ.get(k) for k in ("PFY_CLOUD_BUDGET", "PFY_CLOUD_TASK_COST", "DEPLOY_PROFILE", "PFY_STATE_DIR")}
+        self._saved = {k: os.environ.get(k) for k in ("DOLIOS_CLOUD_BUDGET", "DOLIOS_CLOUD_TASK_COST", "DEPLOY_PROFILE", "DOLIOS_STATE_DIR")}
         for k in self._saved:
             os.environ.pop(k, None)
-        self.state = Path(tempfile.mkdtemp(prefix="pfylib-hedge-"))
+        self.state = Path(tempfile.mkdtemp(prefix="dolioslib-hedge-"))
         self.addCleanup(shutil.rmtree, self.state, ignore_errors=True)
 
     def tearDown(self):
@@ -66,7 +66,7 @@ class DecisionMatrixTests(_Tmp):
                 self.assertEqual(rec["live"], "READY" if lane else "FAIL")
                 self.assertTrue(rec["reason"])
                 if lane is None:
-                    self.assertIn("PFY_CLOUD_BUDGET", rec["next_step"])
+                    self.assertIn("DOLIOS_CLOUD_BUDGET", rec["next_step"])
                 else:
                     self.assertEqual(rec["next_step"], "")
                 self.assertEqual(rec["task"], task)
@@ -103,11 +103,11 @@ class DecisionMatrixTests(_Tmp):
         self.assertEqual(rec["lane"], "cloud")
 
     def test_budget_from_env_when_not_passed(self):
-        os.environ["PFY_CLOUD_BUDGET"] = "4"
+        os.environ["DOLIOS_CLOUD_BUDGET"] = "4"
         rec = hedge.decide("hard", local=MISSING, state=self.state, deploy_profile="")
         self.assertEqual(rec["lane"], "cloud")
         self.assertEqual(rec["budget"], 4)
-        os.environ["PFY_CLOUD_BUDGET"] = "not-a-number"
+        os.environ["DOLIOS_CLOUD_BUDGET"] = "not-a-number"
         self.assertEqual(hedge.budget_from_env(), 0)
 
 

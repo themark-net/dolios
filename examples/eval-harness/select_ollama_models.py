@@ -109,7 +109,7 @@ def _urlopen(url: str, timeout: float = 10):
     """Open URL bypassing HTTP(S)_PROXY (cage mitm returns 403 to urllib)."""
     # Prefer no proxy for loopback / docker host / private nets
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    req = urllib.request.Request(url, headers={"User-Agent": "pfy-eval-select/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "dolios-eval-select/1.0"})
     return opener.open(req, timeout=timeout)
 
 

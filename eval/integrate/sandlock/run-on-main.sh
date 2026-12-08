@@ -5,14 +5,14 @@
 #
 # Exit 1 when HEAD is not an ancestor of origin/main. Exit 2 on bad usage.
 # The receipt is written only after both commands exit 0.
-# Cache: PFY_SANDLOCK_CACHE, else ~/.cache/pfy/tools/integrate-sandlock/lane.
+# Cache: DOLIOS_SANDLOCK_CACHE, else ~/.cache/dolios/tools/integrate-sandlock/lane.
 # SANDLOCK_BIN, when set, is the passthrough binary wrap.py calls.
 # When it is unset and the cache unpack binary is executable, wrap.py calls
 # confine.py and SANDLOCK_REAL points at that unpack binary.
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then
   echo "usage: eval/integrate/sandlock/run-on-main.sh RECEIPT.json" >&2
@@ -41,20 +41,20 @@ if [ ! -f "$wrap" ] || [ ! -f "$hello" ]; then
   exit 1
 fi
 
-base=${PFY_SANDLOCK_CACHE:-${HOME}/.cache/pfy/tools/integrate-sandlock/lane}
+base=${DOLIOS_SANDLOCK_CACHE:-${HOME}/.cache/dolios/tools/integrate-sandlock/lane}
 stage=$base/stage
 wrap_cache=$base/wrap
 mkdir -p "$stage" "$wrap_cache"
 
 if [ -z "${SANDLOCK_BIN:-}" ]; then
-  real=${SANDLOCK_REAL:-${HOME}/.cache/pfy/tools/sandlock/unpack/sandlock}
+  real=${SANDLOCK_REAL:-${HOME}/.cache/dolios/tools/sandlock/unpack/sandlock}
   if [ -x "$real" ] && [ -f "$confine" ]; then
     export SANDLOCK_REAL=$real
     export SANDLOCK_BIN=$confine
   fi
 fi
 
-export PFY_SANDLOCK=all
+export DOLIOS_SANDLOCK=all
 export SANDLOCK_STAGE=$stage
 
 cp_bin=$(command -v cp)

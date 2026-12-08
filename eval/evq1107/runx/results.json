@@ -37,7 +37,7 @@
   "receipt": {
     "schema": "runx.receipt.v1",
     "issuer_type": "ci",
-    "issuer_kid": "pfy-runx-probe",
+    "issuer_kid": "dolios-runx-probe",
     "grant_refs": 0,
     "scope_refs": 0,
     "execution_boundary": "trusted_host_process",

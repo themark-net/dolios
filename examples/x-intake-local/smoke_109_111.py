@@ -7,7 +7,7 @@ Same contract and receipts as smoke.py next to it (whose helpers it reuses): exi
 the check failed, 2 = can't run here (prereq missing; reason recorded). Writes pipelines/smoke/<entry>/latest.json.
 Never installs anything; every scratch file goes to a fresh tempfile directory that is removed. Tool subprocesses
 get a fresh temp HOME and an env scrubbed of paid provider keys and token-like names. No smoke calls a model.
-PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the per-command tool timeouts (default 120s; 300s for smolvm
+DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the per-command tool timeouts (default 120s; 300s for smolvm
 commands that may pull an image); empty or invalid keeps the default.
 
 When bubblewrap (`bwrap`) is on PATH and works, the brigade and runx commands run inside it with a read-only root,
@@ -16,10 +16,10 @@ or a network call fails the step. smolvm is never run under bwrap. Every tool co
 a timeout SIGKILLs its whole process group, so no forked child outlives the smoke. Without bwrap the smoke falls back to checking that the tool's real-HOME state dirs were not
 created or modified. The receipt records which mode ran (`containment`).
 
-  smolvm   $SMOLVM_BIN, then $PFY_TMP/smolvm/smolvm (the wrapper script from the v1.26.1
+  smolvm   $SMOLVM_BIN, then $DOLIOS_TMP/smolvm/smolvm (the wrapper script from the v1.26.1
            smolvm-1.26.1-linux-x86_64.tar.gz release, unpacked as-is), then PATH. The `smolvm-bin` next to the
            wrapper is pinned by sha256 ($SMOLVM_SHA256 overrides); a mismatch exits 2 without exec. Exits 2 if
-           /dev/kvm is missing or not read/write for this user ($PFY_SMOLVM_KVM_PATH overrides that path).
+           /dev/kvm is missing or not read/write for this user ($DOLIOS_SMOLVM_KVM_PATH overrides that path).
            In a temp HOME: `machine run --image <digest-pinned ref>` (no --net, no mounts) must print a marker,
            report a guest kernel different from the host's, and not see a host sentinel file; the sentinel must
            be unchanged afterwards and the real HOME's ~/.cache/smolvm and ~/.local/share/smolvm must not be
@@ -33,7 +33,7 @@ created or modified. The receipt records which mode ran (`containment`).
            rewind: write gen1 in a persistent machine, `machine checkpoint`, write gen2, `machine create --from`
            the checkpoint, and the restored machine must read gen1 while the source reads gen2; both machines
            are deleted afterwards. Never uses the curl | bash installer.
-  brigade  $BRIGADE_BIN, then $PFY_TMP/brigade/.venv/bin/brigade (a venv with
+  brigade  $BRIGADE_BIN, then $DOLIOS_TMP/brigade/.venv/bin/brigade (a venv with
            `pip install brigade-cli==0.27.0`), then PATH; `brigade --version` must be 0.27.0 ($BRIGADE_VERSION
            overrides) or the smoke exits 2. Plus git. BRIGADE_NO_UPDATE_CHECK=1 is set (Brigade otherwise
            refreshes a version check against check.brigade.tools in a detached child). In a throwaway git repo:
@@ -42,10 +42,10 @@ created or modified. The receipt records which mode ran (`containment`).
            HEAD, a failing one records the real exit code (3), `receipts verify` reports every digest OK, and a
            tampered log makes it report a mismatch and exit nonzero. FAILs if the temp HOME gains an update-check
            cache.
-  runx     $RUNX_BIN, then $PFY_TMP/runx/runx (from runx-0.9.1-x86_64-unknown-linux-musl.tar.gz),
+  runx     $RUNX_BIN, then $DOLIOS_TMP/runx/runx (from runx-0.9.1-x86_64-unknown-linux-musl.tar.gz),
            then PATH. The v0.9.1 binary is pinned by sha256 ($RUNX_SHA256 overrides); a mismatch exits 2 without
-           exec. Plus the upstream example from $RUNX_SRC or $PFY_TMP/runx/src (a clone at tag
-           cli-v0.9.1; main has a different example layout) and Node from $RUNX_NODE, $PFY_TMP/
+           exec. Plus the upstream example from $RUNX_SRC or $DOLIOS_TMP/runx/src (a clone at tag
+           cli-v0.9.1; main has a different example layout) and Node from $RUNX_NODE, $DOLIOS_TMP/
            runx/node/bin/node, or PATH. A copy of examples/hello-world runs with a throwaway Ed25519 seed
            (issuer type `ci`), receipts go to the scratch dir, the run must be `sealed` with the input echoed,
            `runx verify` must find the receipt valid in production signature mode, and a different key or a
@@ -87,8 +87,8 @@ DROP_PREFIXES = ("XDG_", "RUNX_", "SMOLVM_", "BRIGADE_")
 
 
 def xintake_timeout(default: float) -> float:
-    """Seconds from PFY_XINTAKE_TIMEOUT when that value is a float > 0; otherwise default."""
-    raw = (os.environ.get("PFY_XINTAKE_TIMEOUT") or "").strip()
+    """Seconds from DOLIOS_XINTAKE_TIMEOUT when that value is a float > 0; otherwise default."""
+    raw = (os.environ.get("DOLIOS_XINTAKE_TIMEOUT") or "").strip()
     try:
         value = float(raw)
     except ValueError:
@@ -264,8 +264,8 @@ def smoke_smolvm(r: dict) -> int:
         r["reason"] = ("no smolvm. Operator: download smolvm-1.26.1-linux-x86_64.tar.gz and checksums.sha256 from "
                        "https://github.com/smol-machines/smolvm/releases/tag/v1.26.1, check the tarball sha256 "
                        "(bcae519f7dad3cead2deaa0362a42a1ad7bffce73ea7a28161dea6822c559654), and unpack it as "
-                       "$PFY_TMP/smolvm/ (wrapper `smolvm`, `smolvm-bin`, lib/, agent-rootfs/). Not "
-                       "the curl | bash installer (installs outside $PFY_ROOT), not brew")
+                       "$DOLIOS_TMP/smolvm/ (wrapper `smolvm`, `smolvm-bin`, lib/, agent-rootfs/). Not "
+                       "the curl | bash installer (installs outside $DOLIOS_ROOT), not brew")
         return 2
     real = os.path.realpath(b)
     payload = os.path.join(os.path.dirname(real), "smolvm-bin")
@@ -277,7 +277,7 @@ def smoke_smolvm(r: dict) -> int:
     if digest != expect:
         r["reason"] = f"sha256 mismatch: {os.path.basename(payload)} is {digest}, expected {expect}"
         return 2
-    kvm = os.environ.get("PFY_SMOLVM_KVM_PATH") or "/dev/kvm"
+    kvm = os.environ.get("DOLIOS_SMOLVM_KVM_PATH") or "/dev/kvm"
     r["kvm_path"] = kvm
     r["kvm_present"] = os.path.exists(kvm)
     r["kvm_rw"] = r["kvm_present"] and os.access(kvm, os.R_OK | os.W_OK)
@@ -289,20 +289,20 @@ def smoke_smolvm(r: dict) -> int:
     real_home = Path.home()
     watched = [real_home / ".cache/smolvm", real_home / ".local/share/smolvm"]
     before = state_snapshot(watched)
-    with tempfile.TemporaryDirectory(prefix="pfy-smolvm-") as d, \
-            tempfile.TemporaryDirectory(prefix="pfy-smolvm-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-smolvm-") as d, \
+            tempfile.TemporaryDirectory(prefix="dolios-smolvm-home-") as home:
         env = clean_env(home)
         sentinel = Path(d, "host-sentinel.txt")
-        sentinel.write_text("pfy host sentinel\n")
+        sentinel.write_text("dolios host sentinel\n")
         sent_sha = sha256_file(str(sentinel))
         sv = lambda tag, *a, t=300: call([b, *a], d, env, r, f"smolvm {tag}", timeout=t)
-        script = f"echo pfy-smolvm-ok; uname -r; test ! -e {sentinel} && echo host-hidden; rm -f {sentinel}; true"
+        script = f"echo dolios-smolvm-ok; uname -r; test ! -e {sentinel} && echo host-hidden; rm -f {sentinel}; true"
         p = sv("run", "machine", "run", "--image", image, "--", "sh", "-c", script)
         if p is None:
             return 1
         lines = p.stdout.splitlines()
         r["run_rc"], r["run_stdout"] = p.returncode, lines[-10:]
-        if p.returncode != 0 or "pfy-smolvm-ok" not in lines:
+        if p.returncode != 0 or "dolios-smolvm-ok" not in lines:
             r["reason"] = f"`machine run` failed (exit {p.returncode}): {(p.stdout + p.stderr)[-400:]}"
             return 1
         evidence = smolvm_image_evidence(p.stdout or "", p.stderr or "", image)
@@ -310,7 +310,7 @@ def smoke_smolvm(r: dict) -> int:
             r["reason"] = "smolvm did not report pulling or caching the pinned image"
             return 1
         r["image_evidence"] = evidence
-        guest_kernel = lines[lines.index("pfy-smolvm-ok") + 1] if lines.index("pfy-smolvm-ok") + 1 < len(lines) else ""
+        guest_kernel = lines[lines.index("dolios-smolvm-ok") + 1] if lines.index("dolios-smolvm-ok") + 1 < len(lines) else ""
         r["guest_kernel"], r["host_kernel"] = guest_kernel, platform.release()
         if not guest_kernel or guest_kernel == platform.release():
             r["reason"] = "guest reported the host kernel (no separate VM kernel?)"
@@ -337,7 +337,7 @@ def smoke_smolvm(r: dict) -> int:
 
 def smolvm_checkpoint(sv, d: str, image: str, r: dict) -> int:
     tag = uuid.uuid4().hex[:8]
-    src, restored = f"pfy-smoke-src-{tag}", f"pfy-smoke-rst-{tag}"
+    src, restored = f"dolios-smoke-src-{tag}", f"dolios-smoke-rst-{tag}"
     ck = os.path.join(d, "src.checkpoint")
     created = []
     try:
@@ -381,7 +381,7 @@ def smolvm_checkpoint(sv, d: str, image: str, r: dict) -> int:
 def smoke_brigade(r: dict) -> int:
     b = find_bin("BRIGADE_BIN", "brigade/.venv/bin/brigade", "brigade")
     r["bin"] = b
-    op = ("Operator: python3 -m venv $PFY_TMP/brigade/.venv && $PFY_TMP/brigade/.venv/"
+    op = ("Operator: python3 -m venv $DOLIOS_TMP/brigade/.venv && $DOLIOS_TMP/brigade/.venv/"
           f"bin/pip install brigade-cli=={BRIGADE_PIN} (MIT, Python 3.10+, no runtime deps). Not pipx/uv tool install "
           "into the real HOME, no `brigade setup`, no `brigade operator quickstart` in a product checkout")
     if not b:
@@ -391,8 +391,8 @@ def smoke_brigade(r: dict) -> int:
         r["reason"] = "git not on PATH"
         return 2
     want = pinned(r, "BRIGADE_VERSION", BRIGADE_PIN)
-    with tempfile.TemporaryDirectory(prefix="pfy-brigade-") as d, \
-            tempfile.TemporaryDirectory(prefix="pfy-brigade-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-brigade-") as d, \
+            tempfile.TemporaryDirectory(prefix="dolios-brigade-home-") as home:
         env = clean_env(home, BRIGADE_NO_UPDATE_CHECK="1",
                         GIT_AUTHOR_NAME="smoke", GIT_AUTHOR_EMAIL="smoke@localhost",
                         GIT_COMMITTER_NAME="smoke", GIT_COMMITTER_EMAIL="smoke@localhost",
@@ -454,7 +454,7 @@ def smoke_brigade(r: dict) -> int:
             return 1
         head = g("rev-parse", "HEAD").stdout.strip()
         p = br("verify pass", "work", "verify", "run", "--target", ".", "--no-reuse",
-               "--argv-json", json.dumps(["python3", "-c", "print('pfy-ok')"]), "--json")
+               "--argv-json", json.dumps(["python3", "-c", "print('dolios-ok')"]), "--json")
         vp = last_json(p.stdout) if p else None
         if not vp or p.returncode != 0 or vp.get("status") != "completed" \
                 or (vp.get("git") or {}).get("head") != head or [c.get("exit_code") for c in vp.get("commands", [])] != [0]:
@@ -512,7 +512,7 @@ def smoke_runx(r: dict) -> int:
         r["reason"] = ("no runx. Operator: download runx-0.9.1-x86_64-unknown-linux-musl.tar.gz and its .sha256 from "
                        "https://github.com/runxhq/runx/releases/tag/cli-v0.9.1, check it (sha256 59eee2af81d24d0f8b"
                        "a2416e2bac55d147ed93693e6a41ffe7c2cfd5cba98cc7), and unpack runx + runx-js-worker into "
-                       "$PFY_TMP/runx/. Not the curl | sh installer, not npm i -g, no `runx login`")
+                       "$DOLIOS_TMP/runx/. Not the curl | sh installer, not npm i -g, no `runx login`")
         return 2
     expect = pinned(r, "RUNX_SHA256", RUNX_V091_SHA256, lower=True)
     digest = sha256_file(b)
@@ -528,7 +528,7 @@ def smoke_runx(r: dict) -> int:
     r["src"] = src
     if not src:
         r["reason"] = ("no runx example. Operator: git clone --depth 1 --branch cli-v0.9.1 https://github.com/runxhq/"
-                       "runx.git $PFY_TMP/runx/src (main uses a different example layout)")
+                       "runx.git $DOLIOS_TMP/runx/src (main uses a different example layout)")
         return 2
     node = None
     for c in (os.environ.get("RUNX_NODE"), str(TMP / "runx/node/bin/node"), shutil.which("node")):
@@ -539,20 +539,20 @@ def smoke_runx(r: dict) -> int:
     if not node:
         r["reason"] = "no node (the hello-world runner runs `node run.mjs`); set $RUNX_NODE"
         return 2
-    with tempfile.TemporaryDirectory(prefix="pfy-runx-") as d, \
-            tempfile.TemporaryDirectory(prefix="pfy-runx-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-runx-") as d, \
+            tempfile.TemporaryDirectory(prefix="dolios-runx-home-") as home:
         shutil.copytree(os.path.join(src, "examples/hello-world"), os.path.join(d, "hello-world"))
         receipts = os.path.join(d, "receipts")
         seed = lambda: base64.b64encode(os.urandom(32)).decode()
         env = clean_env(home, PATH=os.path.dirname(node) + os.pathsep + os.environ.get("PATH", ""),
-                        RUNX_RECEIPT_SIGN_KID="pfy-smoke", RUNX_RECEIPT_SIGN_ISSUER_TYPE="ci",
+                        RUNX_RECEIPT_SIGN_KID="dolios-smoke", RUNX_RECEIPT_SIGN_ISSUER_TYPE="ci",
                         RUNX_RECEIPT_SIGN_ED25519_SEED_BASE64=seed())
         prefix = bwrap_prefix([d, home])
         r["containment"] = "bwrap-ro-root-no-net" if prefix else "real-home-snapshot"
         watched = [Path.home() / ".runx", Path.home() / ".config/runx", Path.home() / ".cache/runx"]
         before = state_snapshot(watched)
         rx = lambda tag, e, *a: call((prefix or []) + [b, *a], d, e, r, f"runx {tag}")
-        msg = "hello from pfy smoke"
+        msg = "hello from dolios smoke"
         p = rx("skill", env, "skill", "./hello-world", "-i", f"message={msg}", "-R", receipts, "--json")
         if p is None:
             return 1

@@ -14,11 +14,11 @@ class TestKolibri1GpuBusyBound(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             verdict = Path(tmp) / "VERDICT.json"
             env = os.environ.copy()
-            env["PFY_TOOL"] = "kolibri-1"
-            env["PFY_GPU_USE_PCT"] = "90"
-            env["PFY_FREE_GIB"] = "8"
-            env["PFY_GPU_WAIT_BOUND_SEC"] = "0"
-            env["PFY_VERDICT_PATH"] = str(verdict)
+            env["DOLIOS_TOOL"] = "kolibri-1"
+            env["DOLIOS_GPU_USE_PCT"] = "90"
+            env["DOLIOS_FREE_GIB"] = "8"
+            env["DOLIOS_GPU_WAIT_BOUND_SEC"] = "0"
+            env["DOLIOS_VERDICT_PATH"] = str(verdict)
             proc = subprocess.run(
                 ["bash", str(driver), "--gpu-preflight"],
                 cwd=ROOT,

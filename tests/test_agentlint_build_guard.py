@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Optional AgentLint hook on ./pfy build.
+"""Optional AgentLint hook on ./dolios build.
 
-Off unless --agentlint or PFY_AGENTLINT=1. A missing binary warns and allows.
+Off unless --agentlint or DOLIOS_AGENTLINT=1. A missing binary warns and allows.
 A blocking error rejects the attempt. A warning does not. The child process
 does not receive an AgentChute license.
 """
@@ -14,8 +14,8 @@ import sys
 import unittest
 from pathlib import Path
 
-from tests.test_pfy_build_cloud import CloudBuildFailureTests as _CloudBuildFailureTests
-from tests.test_pfy_build_cloud import SCRATCH, _git, _init_repo, _write_exe
+from tests.test_dolios_build_cloud import CloudBuildFailureTests as _CloudBuildFailureTests
+from tests.test_dolios_build_cloud import SCRATCH, _git, _init_repo, _write_exe
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL_BIN = ROOT / "tmp" / "agentlint-venv" / "bin" / "agentlint"
@@ -85,9 +85,9 @@ class AgentLintBuildGuardTests(_CloudBuildFailureTests):
             "AGENTCHUTE_ENABLED": "true",
         }
         if binary is None:
-            env["PFY_AGENTLINT_BIN"] = "/nonexistent/agentlint"
+            env["DOLIOS_AGENTLINT_BIN"] = "/nonexistent/agentlint"
         else:
-            env["PFY_AGENTLINT_BIN"] = str(binary)
+            env["DOLIOS_AGENTLINT_BIN"] = str(binary)
         return env
 
     def _grok_writes(self, body: str) -> Path:
@@ -97,7 +97,7 @@ class AgentLintBuildGuardTests(_CloudBuildFailureTests):
             "import sys\n"
             "from pathlib import Path\n"
             "blob = '\\n'.join(sys.argv)\n"
-            "if 'PFY-CLOUD-REVIEW' in blob:\n"
+            "if 'DOLIOS-CLOUD-REVIEW' in blob:\n"
             "    print('verdict: accept')\n"
             "    raise SystemExit(0)\n"
             "Path('app.py').write_text(%r, encoding='utf-8')\n"
@@ -140,7 +140,7 @@ class AgentLintBuildGuardTests(_CloudBuildFailureTests):
         self.assertEqual(payload["reason"], "agentlint-blocked")
         self.assertIsNone(payload["commit"])
         self.assertIsNone(payload["branch"])
-        self.assertIn("rerun ./pfy build", payload["recovery"])
+        self.assertIn("rerun ./dolios build", payload["recovery"])
         self.assertNotIn("--local", payload["recovery"])
         self.assertNotIn("not-a-license", text)
         child = (self.side / "child-env").read_text(encoding="utf-8")
@@ -188,7 +188,7 @@ class AgentLintBuildGuardTests(_CloudBuildFailureTests):
         binary = _fake_agentlint(self.side)
         grok = self._grok_writes("def add(left, right):\n    return left + right\n")
         env = self._env("deny", binary)
-        env["PFY_AGENTLINT"] = "1"
+        env["DOLIOS_AGENTLINT"] = "1"
         proc = self._run_task(
             grok,
             self._gate(),
@@ -204,7 +204,7 @@ class AgentLintBuildGuardTests(_CloudBuildFailureTests):
         binary = _fake_agentlint(self.side)
         grok = self._grok_writes("def add(left, right):\n    return left + right\n")
         env = self._env("deny", binary)
-        env["PFY_AGENTLINT"] = "true"
+        env["DOLIOS_AGENTLINT"] = "true"
         proc = self._run_task(
             grok,
             self._gate(),
@@ -239,7 +239,7 @@ class RealAgentLintBuildTests(_CloudBuildFailureTests):
             self._gate(),
             "add a token",
             extra=["--agentlint", "--retries", "0", "--no-review"],
-            env={"PFY_AGENTLINT_BIN": str(REAL_BIN), "AGENTCHUTE_LICENSE_KEY": "not-a-license"},
+            env={"DOLIOS_AGENTLINT_BIN": str(REAL_BIN), "AGENTCHUTE_LICENSE_KEY": "not-a-license"},
         )
         text = (proc.stdout or "") + (proc.stderr or "")
         self.assertEqual(proc.returncode, 1, text)
@@ -255,7 +255,7 @@ class RealAgentLintBuildTests(_CloudBuildFailureTests):
             "#!/usr/bin/env python3\n"
             "import sys\n"
             "from pathlib import Path\n"
-            "if 'PFY-CLOUD-REVIEW' in '\\n'.join(sys.argv):\n"
+            "if 'DOLIOS-CLOUD-REVIEW' in '\\n'.join(sys.argv):\n"
             "    print('verdict: accept')\n"
             "    raise SystemExit(0)\n"
             "Path('app.py').write_text('def add(left, right):\\n    return left + right\\n', encoding='utf-8')\n"
@@ -266,7 +266,7 @@ class RealAgentLintBuildTests(_CloudBuildFailureTests):
             self._gate(),
             "add a function",
             extra=["--agentlint", "--retries", "0"],
-            env={"PFY_AGENTLINT_BIN": str(REAL_BIN)},
+            env={"DOLIOS_AGENTLINT_BIN": str(REAL_BIN)},
         )
         text = (proc.stdout or "") + (proc.stderr or "")
         self.assertEqual(proc.returncode, 0, text)
@@ -286,7 +286,7 @@ def _local_tests_only(cls: type, parent: type) -> None:
 _local_tests_only(AgentLintBuildGuardTests, _CloudBuildFailureTests)
 _local_tests_only(RealAgentLintBuildTests, _CloudBuildFailureTests)
 # Discover loads every TestCase in this module. Drop the imported parent
-# so its suite runs only from tests.test_pfy_build_cloud.
+# so its suite runs only from tests.test_dolios_build_cloud.
 del _CloudBuildFailureTests
 
 

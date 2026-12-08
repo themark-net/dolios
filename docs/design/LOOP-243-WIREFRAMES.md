@@ -7,7 +7,7 @@
 ## Loop - local ON, interactive
 
 ```
-┌─ pfy ─────────────────────────────────────────────────────────┐
+┌─ dolios ─────────────────────────────────────────────────────────┐
 │ Loop*  Engine  Stage  Attach  Tools                           │
 │ Loop is the product. Other tabs are details.                  │
 ├───────────────────────────────────────────────────────────────┤
@@ -60,7 +60,7 @@
 │ Local compute: OFF · status missing                           │
 │ Cloud orchestration: OFF · left 0                             │
 │ Not ready to run a session.                                   │
-│ Next: Launch env or set PFY_CLOUD_BUDGET.                     │
+│ Next: Launch env or set DOLIOS_CLOUD_BUDGET.                     │
 │ this session  FAIL                                            │
 ```
 
@@ -93,5 +93,5 @@ STUB module ghost - not implementable yet
 Next: <how from toolsets.json>
 
 FAIL Launch session - local missing
-Next: Launch env or ./pfy up
+Next: Launch env or ./dolios up
 ```

@@ -13,11 +13,11 @@
     "work runs in an OCI container (Podman)"
   ],
   "potential": "medium",
-  "next_gate": "Trial one past Deanery lane spec through Miniforge under $PFY_TMP with OpenCode on the local model, versus the Deanery pipeline, on a scratch repo. No default bootstrap into HOME, no curl-to-bash, no PRs to real repos, no Claude or Codex paid backends. No Feature GO.",
+  "next_gate": "Trial one past Dolios lane spec through Miniforge under $DOLIOS_TMP with OpenCode on the local model, versus the house rules pipeline, on a scratch repo. No default bootstrap into HOME, no curl-to-bash, no PRs to real repos, no Claude or Codex paid backends. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "default bootstrap into HOME",

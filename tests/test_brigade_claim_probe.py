@@ -91,7 +91,7 @@ class BrigadeClaimProbeTest(unittest.TestCase):
             env = {
                 "PATH": os.environ.get("PATH", "/usr/bin"),
                 "HOME": str(cache / "home"),
-                "PFY_REAL_HOME": str(home),
+                "DOLIOS_REAL_HOME": str(home),
                 "BRIGADE_CACHE": str(cache),
                 "BRIGADE_BIN": str(stub),
                 "BRIGADE_SUMMARY": str(summary),
@@ -114,7 +114,7 @@ class BrigadeClaimProbeTest(unittest.TestCase):
 
 
 def sys_executable() -> str:
-    return os.environ.get("PFY_PYTHON", sys.executable)
+    return os.environ.get("DOLIOS_PYTHON", sys.executable)
 
 
 class DoubleAwardAndErrorTests(BrigadeClaimProbeTest):

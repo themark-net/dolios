@@ -1,7 +1,7 @@
 ---
 name: pipeline-retro
 description: >
-  Retrospective on the pfy-deanery landing pipeline. Run it on every 10th
+  Retrospective on the dolios landing pipeline. Run it on every 10th
   landing on main, or when someone asks for a pipeline retro. Applies the
   retro skill's automated-checks and tool-economy lenses, plus the
   software-factory five questions, and writes a short report with a cut list.
@@ -48,7 +48,7 @@ python3 scripts/pipeline_retro.py --json
 python3 scripts/pipeline_retro.py --since 2026-11-01
 ```
 
-Default is the last 10 first-parent commits on `origin/main`. The script reads local pregate summaries, lane progress files, the public GitHub Actions API (cached under `~/.cache/pfy/retro`, unauthenticated, stops before the 60/hour floor), and optionally `~/actions-runner/_diag`. It does not push, merge, or edit a workflow. If GitHub is unreachable it still prints the local numbers and says the API was unavailable.
+Default is the last 10 first-parent commits on `origin/main`. The script reads local pregate summaries, lane progress files, the public GitHub Actions API (cached under `~/.cache/dolios/retro`, unauthenticated, stops before the 60/hour floor), and optionally `~/actions-runner/_diag`. It does not push, merge, or edit a workflow. If GitHub is unreachable it still prints the local numbers and says the API was unavailable.
 
 Write the report to `docs/ops/PIPELINE-RETRO-<MMDD>.md`:
 
@@ -61,5 +61,5 @@ No secrets in the report. No em dashes.
 ## Do not
 
 - Add a CI or pregate step that re-runs a discover another step already ran.
-- Edit `~/.grok/config.toml`, `install.sh`, or the operator's checkout at `$PFY_ROOT`.
+- Edit `~/.grok/config.toml`, `install.sh`, or the operator's checkout at `$DOLIOS_ROOT`.
 - Paste upstream skill text into this file. The vendored files stay verbatim.

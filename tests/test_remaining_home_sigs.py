@@ -31,8 +31,8 @@ def _mod(name: str):
 class RemainingHomeSigTests(unittest.TestCase):
     def test_tree_sig_content_chmod_and_link(self) -> None:
         sig = _mod("smoke_117_118").tree_sig
-        self.assertIsNone(sig(Path("/no/such/pfy-remaining-home-sig")))
-        with tempfile.TemporaryDirectory(prefix="pfy-hsig-") as raw:
+        self.assertIsNone(sig(Path("/no/such/dolios-remaining-home-sig")))
+        with tempfile.TemporaryDirectory(prefix="dolios-hsig-") as raw:
             root = Path(raw) / "tree"
             root.mkdir()
             target = root / "f"
@@ -86,7 +86,7 @@ class RemainingHomeSigTests(unittest.TestCase):
         )
         for mod_name, watched in cases:
             home_sig = _mod(mod_name).home_sig
-            with tempfile.TemporaryDirectory(prefix="pfy-hsig-") as raw:
+            with tempfile.TemporaryDirectory(prefix="dolios-hsig-") as raw:
                 home = Path(raw) / "home"
                 watched_dir = home / watched
                 watched_dir.mkdir(parents=True)

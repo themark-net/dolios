@@ -1,4 +1,4 @@
-"""Keep model-choice tests off the real ~/.config/pfy and ~/.local/state/pfy.
+"""Keep model-choice tests off the real ~/.config/dolios and ~/.local/state/dolios.
 
 Call begin() in setUp and end() in tearDown. Subprocesses should use
 subprocess_env() so XDG_CONFIG_HOME and XDG_STATE_HOME are the temp dirs too.
@@ -15,27 +15,27 @@ from pathlib import Path
 ISOLATED_KEYS = (
     "HOME",
     "TMPDIR",
-    "PFY_MODEL_CATALOG_FIT",
-    "PFY_MODEL_EVAL_LANE",
-    "PFY_MODEL_EVAL_SUITE",
-    "PFY_MODEL_MATRIX",
-    "PFY_MODEL_DECISION_ROUTE",
-    "PFY_MODEL_BUILD_LANE",
-    "PFY_CATFIT_MODEL",
+    "DOLIOS_MODEL_CATALOG_FIT",
+    "DOLIOS_MODEL_EVAL_LANE",
+    "DOLIOS_MODEL_EVAL_SUITE",
+    "DOLIOS_MODEL_MATRIX",
+    "DOLIOS_MODEL_DECISION_ROUTE",
+    "DOLIOS_MODEL_BUILD_LANE",
+    "DOLIOS_CATFIT_MODEL",
     "EVAL_MODEL",
     "EVAL_GATE_MODEL",
     "EVAL_MODE",
     "EVAL_MODELS",
     "LITELLM_SMOKE_MODEL",
-    "PFY_LOCAL_BUILD_MODEL",
-    "PFY_JEV_MODEL",
-    "PFY_MODEL_CHOICE_PATH",
-    "PFY_COMPARE_STATE_PATH",
-    "PFY_COMPARE_REMIND_DAYS",
-    "PFY_MODEL_NO_PAID",
-    "PFY_PRICE_REFRESH_STATE",
-    "PFY_ROOT",
-    "PFY_VENV",
+    "DOLIOS_LOCAL_BUILD_MODEL",
+    "DOLIOS_JEV_MODEL",
+    "DOLIOS_MODEL_CHOICE_PATH",
+    "DOLIOS_COMPARE_STATE_PATH",
+    "DOLIOS_COMPARE_REMIND_DAYS",
+    "DOLIOS_MODEL_NO_PAID",
+    "DOLIOS_PRICE_REFRESH_STATE",
+    "DOLIOS_ROOT",
+    "DOLIOS_VENV",
     "TIKTOKEN_CACHE_DIR",
     "XDG_CONFIG_HOME",
     "XDG_STATE_HOME",
@@ -55,7 +55,7 @@ def _mkdtemp_outside_repo(prefix: str) -> Path:
     return Path(tempfile.mkdtemp(prefix=prefix))
 
 
-def begin(prefix: str = "pfy-mc-iso-") -> tuple[Path, dict]:
+def begin(prefix: str = "dolios-mc-iso-") -> tuple[Path, dict]:
     tmp = _mkdtemp_outside_repo(prefix)
     saved = {key: os.environ.get(key) for key in ISOLATED_KEYS}
     saved["_tempfile_tempdir"] = tempfile.tempdir
@@ -66,9 +66,9 @@ def begin(prefix: str = "pfy-mc-iso-") -> tuple[Path, dict]:
     os.environ["HOME"] = str(home)
     os.environ["TMPDIR"] = str(tmp)
     tempfile.tempdir = str(tmp)
-    os.environ["PFY_MODEL_NO_PAID"] = "1"
-    os.environ["PFY_MODEL_CHOICE_PATH"] = str(tmp / "model-choice.json")
-    os.environ["PFY_COMPARE_STATE_PATH"] = str(tmp / "model-compare.json")
+    os.environ["DOLIOS_MODEL_NO_PAID"] = "1"
+    os.environ["DOLIOS_MODEL_CHOICE_PATH"] = str(tmp / "model-choice.json")
+    os.environ["DOLIOS_COMPARE_STATE_PATH"] = str(tmp / "model-compare.json")
     os.environ["XDG_CONFIG_HOME"] = str(tmp / "xdg-config")
     os.environ["XDG_STATE_HOME"] = str(tmp / "xdg-state")
     (tmp / "xdg-config").mkdir()
@@ -91,17 +91,17 @@ def isolate_env(env: dict, root: Path) -> dict:
     root = Path(root)
     for key in ISOLATED_KEYS:
         if key in (
-            "PFY_MODEL_NO_PAID",
-            "PFY_MODEL_CHOICE_PATH",
-            "PFY_COMPARE_STATE_PATH",
+            "DOLIOS_MODEL_NO_PAID",
+            "DOLIOS_MODEL_CHOICE_PATH",
+            "DOLIOS_COMPARE_STATE_PATH",
             "XDG_CONFIG_HOME",
             "XDG_STATE_HOME",
         ):
             continue
         env.pop(key, None)
-    env["PFY_MODEL_NO_PAID"] = "1"
-    env["PFY_MODEL_CHOICE_PATH"] = str(root / "model-choice.json")
-    env["PFY_COMPARE_STATE_PATH"] = str(root / "model-compare.json")
+    env["DOLIOS_MODEL_NO_PAID"] = "1"
+    env["DOLIOS_MODEL_CHOICE_PATH"] = str(root / "model-choice.json")
+    env["DOLIOS_COMPARE_STATE_PATH"] = str(root / "model-compare.json")
     env["XDG_CONFIG_HOME"] = str(root / "xdg-config")
     env["XDG_STATE_HOME"] = str(root / "xdg-state")
     home = root / "home"
@@ -117,16 +117,16 @@ def subprocess_env(base: dict | None = None, root: Path | None = None) -> dict:
     """Child env with the isolated paths. Creates the dirs when missing."""
     env = dict(os.environ if base is None else base)
     if root is None:
-        choice = env.get("PFY_MODEL_CHOICE_PATH") or ""
-        root = Path(choice).parent if choice else Path(tempfile.mkdtemp(prefix="pfy-mc-sub-"))
+        choice = env.get("DOLIOS_MODEL_CHOICE_PATH") or ""
+        root = Path(choice).parent if choice else Path(tempfile.mkdtemp(prefix="dolios-mc-sub-"))
     root = Path(root)
     config = root / "xdg-config"
     state = root / "xdg-state"
     config.mkdir(parents=True, exist_ok=True)
     state.mkdir(parents=True, exist_ok=True)
-    env["PFY_MODEL_NO_PAID"] = "1"
-    env["PFY_MODEL_CHOICE_PATH"] = env.get("PFY_MODEL_CHOICE_PATH") or str(root / "model-choice.json")
-    env["PFY_COMPARE_STATE_PATH"] = env.get("PFY_COMPARE_STATE_PATH") or str(root / "model-compare.json")
+    env["DOLIOS_MODEL_NO_PAID"] = "1"
+    env["DOLIOS_MODEL_CHOICE_PATH"] = env.get("DOLIOS_MODEL_CHOICE_PATH") or str(root / "model-choice.json")
+    env["DOLIOS_COMPARE_STATE_PATH"] = env.get("DOLIOS_COMPARE_STATE_PATH") or str(root / "model-compare.json")
     env["XDG_CONFIG_HOME"] = env.get("XDG_CONFIG_HOME") or str(config)
     env["XDG_STATE_HOME"] = env.get("XDG_STATE_HOME") or str(state)
     home = root / "home"

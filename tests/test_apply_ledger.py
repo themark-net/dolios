@@ -1,7 +1,7 @@
 """CLI toolset apply and Loop Launch session share one apply ledger.
 
-Temp HOME / PFY_STATE_DIR / harness homes only. Never touch the real
-login-home ~/.pfy-mentat or ~/.local/state/pfy.
+Temp HOME / DOLIOS_STATE_DIR / harness homes only. Never touch the real
+login-home ~/.dolios or ~/.local/state/dolios.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 from tests._model_choice_isolation import begin as iso_begin, end as iso_end
-from pfylib import loop_paint, toolsets
+from dolioslib import loop_paint, toolsets
 
 
 def _login_home() -> Path:
@@ -49,8 +49,8 @@ def _tree_snapshot(root: Path) -> tuple:
     return ("dir", tuple(rows))
 
 
-_REAL_STATE = _login_home() / ".pfy-mentat"
-_REAL_XDG = Path(os.environ.get("XDG_STATE_HOME") or (_login_home() / ".local" / "state")) / "pfy"
+_REAL_STATE = _login_home() / ".dolios"
+_REAL_XDG = Path(os.environ.get("XDG_STATE_HOME") or (_login_home() / ".local" / "state")) / "dolios"
 _REAL_STATE_BEFORE = _tree_snapshot(_REAL_STATE)
 _REAL_XDG_BEFORE = _tree_snapshot(_REAL_XDG)
 
@@ -80,18 +80,18 @@ def _sig(recs: list[dict]) -> set[tuple]:
 
 class ApplyLedger(unittest.TestCase):
     def setUp(self) -> None:
-        self._iso, self._iso_saved = iso_begin(prefix="pfy-apply-ledger-")
+        self._iso, self._iso_saved = iso_begin(prefix="dolios-apply-ledger-")
         self._saved = {
             k: os.environ.get(k)
-            for k in ("PFY_STATE_DIR", "GROK_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "PFY_JEV_OFFLINE", "GAB_API_KEY")
+            for k in ("DOLIOS_STATE_DIR", "GROK_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "DOLIOS_JEV_OFFLINE", "GAB_API_KEY")
         }
         self.tmp = self._iso
         self.state = self.tmp / "state"
-        os.environ["PFY_STATE_DIR"] = str(self.state)
+        os.environ["DOLIOS_STATE_DIR"] = str(self.state)
         os.environ["GROK_HOME"] = str(self.tmp / "grok-home")
         os.environ["CODEX_HOME"] = str(self.tmp / "codex-home")
         os.environ["CLAUDE_CONFIG_DIR"] = str(self.tmp / "claude-home")
-        os.environ["PFY_JEV_OFFLINE"] = "1"
+        os.environ["DOLIOS_JEV_OFFLINE"] = "1"
         os.environ.pop("GAB_API_KEY", None)
 
     def tearDown(self) -> None:
@@ -101,8 +101,8 @@ class ApplyLedger(unittest.TestCase):
             else:
                 os.environ[k] = v
         iso_end(self._iso, self._iso_saved)
-        self.assertEqual(_tree_snapshot(_REAL_STATE), _REAL_STATE_BEFORE, "touched login-home ~/.pfy-mentat")
-        self.assertEqual(_tree_snapshot(_REAL_XDG), _REAL_XDG_BEFORE, "touched login-home ~/.local/state/pfy")
+        self.assertEqual(_tree_snapshot(_REAL_STATE), _REAL_STATE_BEFORE, "touched login-home ~/.dolios")
+        self.assertEqual(_tree_snapshot(_REAL_XDG), _REAL_XDG_BEFORE, "touched login-home ~/.local/state/dolios")
 
     def ledger_path(self) -> Path:
         return self.state / "installed.json"
@@ -157,7 +157,7 @@ class ApplyLedger(unittest.TestCase):
         self.assertIn("FAIL apply", copy)
         self.assertTrue(nxt.startswith("FAIL:"), nxt)
         self.assertIn("installed.json", nxt)
-        skill = Path(os.environ["GROK_HOME"]) / "skills" / "pfy-jev-decision" / "SKILL.md"
+        skill = Path(os.environ["GROK_HOME"]) / "skills" / "dolios-jev-decision" / "SKILL.md"
         self.assertTrue(skill.is_file(), "partial write: files already landed")
         self.assertTrue(blocker.is_dir())
 

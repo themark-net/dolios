@@ -38,12 +38,12 @@ All agent HTTPS goes through the cage **whitelist proxy**. If Grok fails to reac
 
 ### Sessions (resume old chats)
 
-Grok keys sessions by **absolute cwd**. Cage cwd is `/workspace/pfy-mentat`, which is **not** the same key as host `/home/.../local-llm-dev-tools`.
+Grok keys sessions by **absolute cwd**. Cage cwd is `/workspace/dolios`, which is **not** the same key as host `/home/.../local-llm-dev-tools`.
 
 | Store | Path |
 |-------|------|
 | Persistent host store | `~/.agentcage/grok-state/sessions` → mounted at `/home/agent/.grok/sessions` |
-| Cage repo sessions | `…/sessions/%2Fworkspace%2Fpfy-mentat/<uuid>/` |
+| Cage repo sessions | `…/sessions/%2Fworkspace%2Fdolios/<uuid>/` |
 | Host-desktop sessions (this repo) | `~/.grok/sessions/%2Fhome%2F…%2Flocal-llm-dev-tools/` |
 
 ```bash
@@ -66,7 +66,7 @@ make cage-grok-build
 make cage-grok                             # = grok-ensure: up + sync + ready + print next step
 
 # Get into a session
-make cage-grok-shell                       # bash at /workspace/pfy-mentat  (then: grok)
+make cage-grok-shell                       # bash at /workspace/dolios  (then: grok)
 make cage-grok-run                         # drop straight into interactive Grok TUI
 make cage-grok-run PROMPT='list top-level files'
 make cage-grok-run FLAGS='--always-approve' PROMPT='list top-level files'
@@ -80,7 +80,7 @@ Do **not** use unquoted multi-word `ARGS=Read docs/foo.md and …` — Make/shel
 ```bash
 # Low-level (same as grok-ensure pieces)
 make cage-grok-up            # MUST use this — not plain cage-up-mcp (loads compose override)
-make cage-workspace-sync     # catalog → /workspace/pfy-mentat + MCP preset
+make cage-workspace-sync     # catalog → /workspace/dolios + MCP preset
 make cage-grok-ready         # smoke
 ```
 
@@ -88,11 +88,11 @@ make cage-grok-ready         # smoke
 
 | Piece | Path |
 |-------|------|
-| Host catalog | git clone of pfy-deanery |
-| Cage workspace tree | `~/.agentcage/workspace/pfy-mentat` ← `make cage-workspace-sync` |
-| In-container | `/workspace/pfy-mentat` |
+| Host catalog | git clone of dolios |
+| Cage workspace tree | `~/.agentcage/workspace/dolios` ← `make cage-workspace-sync` |
+| In-container | `/workspace/dolios` |
 | MCP server | cage **mcp-host** `@modelcontextprotocol/server-filesystem` on **`/workspace`** |
-| Grok project config | `/workspace/pfy-mentat/.grok/config.toml` (HTTP URL to mcp-host) |
+| Grok project config | `/workspace/dolios/.grok/config.toml` (HTTP URL to mcp-host) |
 
 `make cage-grok-ready` proves: Grok binary + auth, synced catalog tree, MCP initialize, `grok mcp list` shows **filesystem**.
 
@@ -157,9 +157,9 @@ Only if you use console API keys; subscription browser users should prefer (1) o
 |--------|--------|
 | `grok-overlay-install` | Copy Dockerfile, compose override, policy into `~/.agentcage` |
 | `grok-auth-import` | Copy host `~/.grok/auth.json` → `~/.agentcage/grok-home/` |
-| `grok-overlay-build` | Build `pfy-mentat/agent-cage-grok:0.1.0` |
+| `grok-overlay-build` | Build `dolios/agent-cage-grok:0.1.0` |
 | `grok-up` | `up --mcp` with `coding-agent-grok` policy |
-| `workspace-sync` | rsync catalog → `workspace/pfy-mentat` + MCP preset |
+| `workspace-sync` | rsync catalog → `workspace/dolios` + MCP preset |
 | `grok-mcp-preset` | project `.grok/config.toml` → filesystem MCP |
 | `grok-smoke` | `grok --version` + auth.json readable |
 | `grok-ready` | **T-0045** full smoke (version + workspace + MCP) |

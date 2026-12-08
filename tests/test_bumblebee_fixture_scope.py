@@ -9,12 +9,12 @@ class BumblebeeFixtureScopeTest(unittest.TestCase):
         self.assertTrue(script.is_file(), "run-on-main.sh is missing")
         text = script.read_text(encoding="utf-8")
         self.assertIn("tmp/bumblebee-fixture", text)
-        self.assertIn("scripts/pfy_mcp_scan.py", text)
+        self.assertIn("scripts/dolios_mcp_scan.py", text)
         self.assertNotIn("~/.grok", text)
         self.assertNotIn("auth.json", text)
         self.assertNotIn("$HOME", text)
         self.assertNotIn("~/", text)
-        self.assertNotIn(".cache/pfy", text)
+        self.assertNotIn(".cache/dolios", text)
 
 
 if __name__ == "__main__":

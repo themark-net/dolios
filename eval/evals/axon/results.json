@@ -52,8 +52,8 @@
         "tests/test_dogfood2_1031_report.py",
         "tests/test_mvp_1031_sixtask_int_report.py",
         "tests/test_mvp_1031_sixtask_report.py",
-        "tests/test_pfy_build_local.py",
-        "tests/test_pfy_build_phase_clock.py"
+        "tests/test_dolios_build_local.py",
+        "tests/test_dolios_build_phase_clock.py"
       ]
     },
     {
@@ -94,7 +94,7 @@
         "tests/test_attach.py",
         "tests/test_hermes_bakeoff.py",
         "tests/test_hr_sigterm_exact.py",
-        "tests/test_pfy_build_cloud.py",
+        "tests/test_dolios_build_cloud.py",
         "tests/test_pregate_orphans.py",
         "tests/test_x_intake_smoke_115_116.py",
         "tests/test_x_intake_smoke_117_118.py",

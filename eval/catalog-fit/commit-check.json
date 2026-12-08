@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "Fills a gap in policy-as-code commit validation with local-first constraints (no GitHub App, no hooks in operator checkout). Blast radius is low as it operates within $PFY_TMP and does not rewrite system configs or take over runtime.",
+  "reason": "Fills a gap in policy-as-code commit validation with local-first constraints (no GitHub App, no hooks in operator checkout). Blast radius is low as it operates within $DOLIOS_TMP and does not rewrite system configs or take over runtime.",
   "slug": "commit-check",
   "verdict": "fit"
 }

@@ -2,39 +2,39 @@
 # One catalog loop tick. Idempotent. Does not install units and does not
 # pull a model. Before the queue rebuild, new I0 cards are triaged by
 # scripts/catalog_fit_triage.py (local model, not a Grok lane, not the
-# 20/day lane budget). PFY_LOOP_NO_PUSH=1 and --dry-run push nothing.
+# 20/day lane budget). DOLIOS_LOOP_NO_PUSH=1 and --dry-run push nothing.
 # Optional command word: tick (same as no argument).
 #
-# State: ${PFY_CATALOG_STATE_DIR:-${PFY_LOOP_STATE:-$PFY_TMP/loop}}
-# Worktree: ${PFY_LOOP_WT:-$PFY_TMP/loop/wt}
+# State: ${DOLIOS_CATALOG_STATE_DIR:-${DOLIOS_LOOP_STATE:-$DOLIOS_TMP/loop}}
+# Worktree: ${DOLIOS_LOOP_WT:-$DOLIOS_TMP/loop/wt}
 # Lock: STATE/loop.lock. A busy lock exits 0 with status busy.
 # STOP and QUOTA_STOP exit 0 with status stopped and launch nothing.
-# PFY_CATALOG_OFFLINE=1 skips fetch, regen writes, and push. Tests use it.
-# PFY_SUPERSEDE_CHECK, when set, replaces python3 scripts/supersede_check.py.
+# DOLIOS_CATALOG_OFFLINE=1 skips fetch, regen writes, and push. Tests use it.
+# DOLIOS_SUPERSEDE_CHECK, when set, replaces python3 scripts/supersede_check.py.
 # Operator queues never go in the public repo. needs-mark.tsv is written to
-# $PFY_OPS_ROOT/eval/catalog-queue/needs-mark.tsv and committed in that private
+# $DOLIOS_OPS_ROOT/eval/catalog-queue/needs-mark.tsv and committed in that private
 # checkout. Unset, it goes to tmp/ops/ in the worktree (gitignored), uncommitted.
 set -euo pipefail
 
 # Generic path defaults (no private checkout layout).
-: "${PFY_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 export GIT_TERMINAL_PROMPT=0
 export PYTHONDONTWRITEBYTECODE=1
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-if [ -n "${PFY_CATALOG_STATE_DIR:-}" ]; then
-  STATE="$PFY_CATALOG_STATE_DIR"
+if [ -n "${DOLIOS_CATALOG_STATE_DIR:-}" ]; then
+  STATE="$DOLIOS_CATALOG_STATE_DIR"
 else
-  STATE="${PFY_LOOP_STATE:-$PFY_TMP/loop}"
+  STATE="${DOLIOS_LOOP_STATE:-$DOLIOS_TMP/loop}"
 fi
-WT="${PFY_LOOP_WT:-$PFY_TMP/loop/wt}"
-REPO="${PFY_LOOP_REPO:-$PFY_ROOT}"
-INTEGRATE_ROOT="${PFY_INTEGRATE_ROOT:-$PFY_TMP/integrate}"
-INTEGRATE2_ROOT="${PFY_INTEGRATE2_ROOT:-$PFY_TMP/integrate2}"
-EVQ_ROOT="${PFY_EVQ_ROOT:-$PFY_TMP/evq}"
-SYSTEMD_RUN="${PFY_SYSTEMD_RUN:-systemd-run}"
+WT="${DOLIOS_LOOP_WT:-$DOLIOS_TMP/loop/wt}"
+REPO="${DOLIOS_LOOP_REPO:-$DOLIOS_ROOT}"
+INTEGRATE_ROOT="${DOLIOS_INTEGRATE_ROOT:-$DOLIOS_TMP/integrate}"
+INTEGRATE2_ROOT="${DOLIOS_INTEGRATE2_ROOT:-$DOLIOS_TMP/integrate2}"
+EVQ_ROOT="${DOLIOS_EVQ_ROOT:-$DOLIOS_TMP/evq}"
+SYSTEMD_RUN="${DOLIOS_SYSTEMD_RUN:-systemd-run}"
 DRY=0
 
 while [ $# -gt 0 ]; do
@@ -56,21 +56,21 @@ done
 mkdir -p "$STATE"
 
 OFFLINE=0
-if [ "${PFY_CATALOG_OFFLINE:-}" = "1" ]; then
+if [ "${DOLIOS_CATALOG_OFFLINE:-}" = "1" ]; then
   # No fetch and no regen writes. Isolate marker roots so a live integrate2
   # batch cannot fill the cap or receive a ticket from this test tick.
   OFFLINE=1
-  export PFY_LOOP_NO_PUSH=1
-  if [ -z "${PFY_LOOP_WT:-}" ]; then
+  export DOLIOS_LOOP_NO_PUSH=1
+  if [ -z "${DOLIOS_LOOP_WT:-}" ]; then
     WT="$STATE/offline-wt"
   fi
-  if [ -z "${PFY_INTEGRATE_ROOT:-}" ]; then
+  if [ -z "${DOLIOS_INTEGRATE_ROOT:-}" ]; then
     INTEGRATE_ROOT="$STATE/integrate"
   fi
-  if [ -z "${PFY_INTEGRATE2_ROOT:-}" ]; then
+  if [ -z "${DOLIOS_INTEGRATE2_ROOT:-}" ]; then
     INTEGRATE2_ROOT="$STATE/integrate2"
   fi
-  if [ -z "${PFY_EVQ_ROOT:-}" ]; then
+  if [ -z "${DOLIOS_EVQ_ROOT:-}" ]; then
     EVQ_ROOT="$STATE/evq"
   fi
 fi
@@ -80,38 +80,38 @@ now_pair() {
 }
 
 TICK_STARTED=$(now_pair)
-export PFY_TICK_STARTED="$TICK_STARTED"
-export PFY_TICK_FINISHED="$TICK_STARTED"
-export PFY_ORIGIN_MAIN=""
-export PFY_STOP_FILES="[]"
-export PFY_RUNNING="[]"
-export PFY_STARTED_TODAY=0
-export PFY_SLOTS=0
-export PFY_LAUNCHED="[]"
-export PFY_SKIPPED="[]"
-export PFY_NEEDS_COUNT=0
-export PFY_NEEDS_CHANGED=0
-export PFY_APPLIED="[]"
-export PFY_RAISED="[]"
-export PFY_REFUSED="[]"
-export PFY_APPLY_REFUSED="[]"
-export PFY_PARKED="[]"
-export PFY_ERRORS="[]"
-export PFY_SUPERSEDE=""
-export PFY_SUPERSEDE_STALE="[]"
-export PFY_PARK_RETRY="[]"
-export PFY_SKIP_REASONS="[]"
-export PFY_CAGE=""
-export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"total":0,"lines":[]}'
+export DOLIOS_TICK_STARTED="$TICK_STARTED"
+export DOLIOS_TICK_FINISHED="$TICK_STARTED"
+export DOLIOS_ORIGIN_MAIN=""
+export DOLIOS_STOP_FILES="[]"
+export DOLIOS_RUNNING="[]"
+export DOLIOS_STARTED_TODAY=0
+export DOLIOS_SLOTS=0
+export DOLIOS_LAUNCHED="[]"
+export DOLIOS_SKIPPED="[]"
+export DOLIOS_NEEDS_COUNT=0
+export DOLIOS_NEEDS_CHANGED=0
+export DOLIOS_APPLIED="[]"
+export DOLIOS_RAISED="[]"
+export DOLIOS_REFUSED="[]"
+export DOLIOS_APPLY_REFUSED="[]"
+export DOLIOS_PARKED="[]"
+export DOLIOS_ERRORS="[]"
+export DOLIOS_SUPERSEDE=""
+export DOLIOS_SUPERSEDE_STALE="[]"
+export DOLIOS_PARK_RETRY="[]"
+export DOLIOS_SKIP_REASONS="[]"
+export DOLIOS_CAGE=""
+export DOLIOS_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"total":0,"lines":[]}'
 
 write_status() {
   local status="$1"
   local repo_copy="$PWD/pipelines/catalog/loop.latest.json"
-  if [ "${PFY_LOOP_IN_WORKTREE:-}" != "1" ]; then
+  if [ "${DOLIOS_LOOP_IN_WORKTREE:-}" != "1" ]; then
     repo_copy=""
   fi
-  PFY_TICK_FINISHED=$(now_pair)
-  export PFY_TICK_FINISHED
+  DOLIOS_TICK_FINISHED=$(now_pair)
+  export DOLIOS_TICK_FINISHED
   python3 - "$STATE/loop.latest.json" "$repo_copy" "$status" <<'PY'
 import json, os, sys
 from pathlib import Path
@@ -125,32 +125,32 @@ def grab(name, default):
     return json.loads(raw)
 
 doc = {
-    "tick_started": grab("PFY_TICK_STARTED", {}),
-    "tick_finished": grab("PFY_TICK_FINISHED", {}),
-    "origin_main": os.environ.get("PFY_ORIGIN_MAIN", ""),
+    "tick_started": grab("DOLIOS_TICK_STARTED", {}),
+    "tick_finished": grab("DOLIOS_TICK_FINISHED", {}),
+    "origin_main": os.environ.get("DOLIOS_ORIGIN_MAIN", ""),
     "status": status,
-    "stop_files": grab("PFY_STOP_FILES", []),
-    "running": grab("PFY_RUNNING", []),
-    "started_today": int(os.environ.get("PFY_STARTED_TODAY", "0") or "0"),
+    "stop_files": grab("DOLIOS_STOP_FILES", []),
+    "running": grab("DOLIOS_RUNNING", []),
+    "started_today": int(os.environ.get("DOLIOS_STARTED_TODAY", "0") or "0"),
     "cap": {"running": 4, "daily": 20},
-    "slots": int(os.environ.get("PFY_SLOTS", "0") or "0"),
-    "launched": grab("PFY_LAUNCHED", []),
-    "skipped_taken": grab("PFY_SKIPPED", []),
-    "needs_mark_count": int(os.environ.get("PFY_NEEDS_COUNT", "0") or "0"),
-    "needs_mark_changed": os.environ.get("PFY_NEEDS_CHANGED", "") == "1",
-    "applied": grab("PFY_APPLIED", []),
-    "auto_raised": grab("PFY_RAISED", []),
-    "refused": grab("PFY_REFUSED", []),
-    "apply_refused": grab("PFY_APPLY_REFUSED", []),
-    "parked": grab("PFY_PARKED", []),
-    "errors": grab("PFY_ERRORS", []),
-    "supersede": os.environ.get("PFY_SUPERSEDE", ""),
-    "supersede_stale": grab("PFY_SUPERSEDE_STALE", []),
-    "park_retry": grab("PFY_PARK_RETRY", []),
-    "rule_retry": grab("PFY_RULE_RETRY", []),
-    "skip_reasons": grab("PFY_SKIP_REASONS", []),
-    "cage": os.environ.get("PFY_CAGE", ""),
-    "i3_recheck": grab("PFY_I3_RECHECK_STATUS", {"working": 0, "flagged": 0, "demoted": 0, "outage": 0, "total": 0, "lines": []}),
+    "slots": int(os.environ.get("DOLIOS_SLOTS", "0") or "0"),
+    "launched": grab("DOLIOS_LAUNCHED", []),
+    "skipped_taken": grab("DOLIOS_SKIPPED", []),
+    "needs_mark_count": int(os.environ.get("DOLIOS_NEEDS_COUNT", "0") or "0"),
+    "needs_mark_changed": os.environ.get("DOLIOS_NEEDS_CHANGED", "") == "1",
+    "applied": grab("DOLIOS_APPLIED", []),
+    "auto_raised": grab("DOLIOS_RAISED", []),
+    "refused": grab("DOLIOS_REFUSED", []),
+    "apply_refused": grab("DOLIOS_APPLY_REFUSED", []),
+    "parked": grab("DOLIOS_PARKED", []),
+    "errors": grab("DOLIOS_ERRORS", []),
+    "supersede": os.environ.get("DOLIOS_SUPERSEDE", ""),
+    "supersede_stale": grab("DOLIOS_SUPERSEDE_STALE", []),
+    "park_retry": grab("DOLIOS_PARK_RETRY", []),
+    "rule_retry": grab("DOLIOS_RULE_RETRY", []),
+    "skip_reasons": grab("DOLIOS_SKIP_REASONS", []),
+    "cage": os.environ.get("DOLIOS_CAGE", ""),
+    "i3_recheck": grab("DOLIOS_I3_RECHECK_STATUS", {"working": 0, "flagged": 0, "demoted": 0, "outage": 0, "total": 0, "lines": []}),
 }
 text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
 for dest in (state_path, repo_path):
@@ -169,8 +169,8 @@ PY
 fail() {
   local msg="$1"
   local code="${2:-1}"
-  PFY_ERRORS=$(python3 -c 'import json,sys; print(json.dumps([sys.argv[1]]))' "$msg")
-  export PFY_ERRORS
+  DOLIOS_ERRORS=$(python3 -c 'import json,sys; print(json.dumps([sys.argv[1]]))' "$msg")
+  export DOLIOS_ERRORS
   write_status error || true
   printf '%s\n' "status=error ${msg}" >&2
   exit "$code"
@@ -279,13 +279,13 @@ run_supersede_check() {
   local slug=""
   local since=""
   SUPERSEDE_ACTION=error
-  PFY_SUPERSEDE=""
-  export PFY_SUPERSEDE
+  DOLIOS_SUPERSEDE=""
+  export DOLIOS_SUPERSEDE
   : >"$out"
   : >"$err"
   set +e
-  if [ -n "${PFY_SUPERSEDE_CHECK:-}" ]; then
-    timeout 60 "$PFY_SUPERSEDE_CHECK" >"$out" 2>"$err"
+  if [ -n "${DOLIOS_SUPERSEDE_CHECK:-}" ]; then
+    timeout 60 "$DOLIOS_SUPERSEDE_CHECK" >"$out" 2>"$err"
     rc=$?
   else
     # Reads data/supersede-watchlist.json only. No offline flag exists.
@@ -295,7 +295,7 @@ run_supersede_check() {
   fi
   set -e
   if [ "$rc" -eq 0 ]; then
-    PFY_SUPERSEDE_STALE=$(python3 - "$out" <<'PY'
+    DOLIOS_SUPERSEDE_STALE=$(python3 - "$out" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -304,7 +304,7 @@ stale = [line for line in text.splitlines() if line.startswith("stale:")]
 print(json.dumps(stale))
 PY
 )
-    export PFY_SUPERSEDE_STALE
+    export DOLIOS_SUPERSEDE_STALE
     drop_supersede_rows "$STATE/needs-mark.tsv"
     SUPERSEDE_ACTION=continue
     return 0
@@ -318,27 +318,27 @@ PY
       repo_add=$(append_supersede_row "$(needs_file)" "$slug" "$since")
     fi
     if [ "$repo_add" = "added" ] || { [ "$OFFLINE" -eq 1 ] && [ "$state_add" = "added" ]; }; then
-      PFY_NEEDS_COUNT=$(( ${PFY_NEEDS_COUNT:-0} + 1 ))
-      PFY_NEEDS_CHANGED=1
-      export PFY_NEEDS_COUNT PFY_NEEDS_CHANGED
+      DOLIOS_NEEDS_COUNT=$(( ${DOLIOS_NEEDS_COUNT:-0} + 1 ))
+      DOLIOS_NEEDS_CHANGED=1
+      export DOLIOS_NEEDS_COUNT DOLIOS_NEEDS_CHANGED
     fi
-    PFY_SUPERSEDE=stop
-    export PFY_SUPERSEDE
+    DOLIOS_SUPERSEDE=stop
+    export DOLIOS_SUPERSEDE
     SUPERSEDE_ACTION=stop
     return 0
   fi
   # Exit other than 0 or 1, including timeout 124. No stop row.
   # The tick still exits 0. Grilled tests require that. Status carries error.
-  PFY_ERRORS=$(python3 -c 'import json,sys; print(json.dumps([sys.argv[1]]))' "supersede check exit ${rc}")
-  export PFY_ERRORS
+  DOLIOS_ERRORS=$(python3 -c 'import json,sys; print(json.dumps([sys.argv[1]]))' "supersede check exit ${rc}")
+  export DOLIOS_ERRORS
   SUPERSEDE_ACTION=error
 }
 
-# The needs-mark queue path. Private checkout when PFY_OPS_ROOT is set, else a
+# The needs-mark queue path. Private checkout when DOLIOS_OPS_ROOT is set, else a
 # gitignored path under the current worktree.
 needs_file() {
-  if [ -n "${PFY_OPS_ROOT:-}" ]; then
-    printf '%s\n' "$PFY_OPS_ROOT/eval/catalog-queue/needs-mark.tsv"
+  if [ -n "${DOLIOS_OPS_ROOT:-}" ]; then
+    printf '%s\n' "$DOLIOS_OPS_ROOT/eval/catalog-queue/needs-mark.tsv"
   else
     printf '%s\n' "$PWD/tmp/ops/eval/catalog-queue/needs-mark.tsv"
   fi
@@ -349,7 +349,7 @@ json_list() {
 }
 
 # Opt-out values: 0, false, no, off. Case and surrounding space do not matter.
-# Unset and empty stay on. PFY_I3_RECHECK_FORCE stays an exact "1" check.
+# Unset and empty stay on. DOLIOS_I3_RECHECK_FORCE stays an exact "1" check.
 env_off() {
   local v
   v=$(printf '%s' "${1-}" | tr '[:upper:]' '[:lower:]')
@@ -362,13 +362,13 @@ env_off() {
 }
 
 # Local catalog-fit before the queue rebuild. Not a Grok lane: it does not
-# spend the daily lane-start budget. Cap is PFY_CATFIT_PER_TICK (default 4).
-# Exit 1 (Ollama down) logs and the tick continues. PFY_CATALOG_OFFLINE skips
-# this with the rest of the regen block. When PFY_MODEL_LOCK is set, hold
+# spend the daily lane-start budget. Cap is DOLIOS_CATFIT_PER_TICK (default 4).
+# Exit 1 (Ollama down) logs and the tick continues. DOLIOS_CATALOG_OFFLINE skips
+# this with the rest of the regen block. When DOLIOS_MODEL_LOCK is set, hold
 # the same lock the lanes use.
 catalog_fit_pending() {
-  local limit="${PFY_CATFIT_PER_TICK:-4}"
-  if [ -n "${PFY_MODEL_LOCK:-}" ]; then
+  local limit="${DOLIOS_CATFIT_PER_TICK:-4}"
+  if [ -n "${DOLIOS_MODEL_LOCK:-}" ]; then
     bash "$SCRIPT_DIR/model_lock.sh" \
       python3 scripts/catalog_fit_triage.py pending --limit "$limit" --write \
       || printf '%s\n' "catalog-fit: pending failed" >&2
@@ -394,15 +394,15 @@ in_prepared_worktree() {
 stop_files=()
 [ -f "$STATE/STOP" ] && stop_files+=("$STATE/STOP")
 [ -f "$STATE/QUOTA_STOP" ] && stop_files+=("$STATE/QUOTA_STOP")
-if [ "${#stop_files[@]}" -gt 0 ] && [ "${PFY_LOOP_IN_WORKTREE:-}" != "1" ]; then
-  PFY_STOP_FILES=$(json_list "${stop_files[@]}")
-  export PFY_STOP_FILES
+if [ "${#stop_files[@]}" -gt 0 ] && [ "${DOLIOS_LOOP_IN_WORKTREE:-}" != "1" ]; then
+  DOLIOS_STOP_FILES=$(json_list "${stop_files[@]}")
+  export DOLIOS_STOP_FILES
   printf '%s\n' "status=stopped"
   write_status stopped
   exit 0
 fi
 
-if [ "${PFY_LOOP_IN_WORKTREE:-}" != "1" ]; then
+if [ "${DOLIOS_LOOP_IN_WORKTREE:-}" != "1" ]; then
   exec 8>>"$STATE/loop.lock"
   if ! flock -n 8; then
     printf '%s\n' "status=busy"
@@ -410,9 +410,9 @@ if [ "${PFY_LOOP_IN_WORKTREE:-}" != "1" ]; then
     exit 0
   fi
   if [ "$OFFLINE" -eq 1 ]; then
-    export PFY_LOOP_IN_WORKTREE=1
+    export DOLIOS_LOOP_IN_WORKTREE=1
   elif ! in_prepared_worktree; then
-    export PFY_LOOP_IN_WORKTREE=1
+    export DOLIOS_LOOP_IN_WORKTREE=1
     if [ "$DRY" -eq 1 ]; then
       "$SCRIPT_DIR/loop_worktree.sh" --wt "$WT" -- scripts/catalog_loop.sh --dry-run
     else
@@ -420,7 +420,7 @@ if [ "${PFY_LOOP_IN_WORKTREE:-}" != "1" ]; then
     fi
     exit $?
   fi
-  export PFY_LOOP_IN_WORKTREE=1
+  export DOLIOS_LOOP_IN_WORKTREE=1
 fi
 
 # Inner tick. Parent holds STATE/loop.lock, or this process is already in the worktree.
@@ -434,8 +434,8 @@ if [ -f "$STATE/STOP" ] || [ -f "$STATE/QUOTA_STOP" ]; then
   stop_files=()
   [ -f "$STATE/STOP" ] && stop_files+=("$STATE/STOP")
   [ -f "$STATE/QUOTA_STOP" ] && stop_files+=("$STATE/QUOTA_STOP")
-  PFY_STOP_FILES=$(json_list "${stop_files[@]}")
-  export PFY_STOP_FILES
+  DOLIOS_STOP_FILES=$(json_list "${stop_files[@]}")
+  export DOLIOS_STOP_FILES
   printf '%s\n' "status=stopped"
   write_status stopped
   exit 0
@@ -447,7 +447,7 @@ export GIT_COMMITTER_NAME=catalog-loop
 export GIT_COMMITTER_EMAIL=catalog-loop@localhost
 
 origin_main=$(git rev-parse origin/main 2>/dev/null || true)
-export PFY_ORIGIN_MAIN="$origin_main"
+export DOLIOS_ORIGIN_MAIN="$origin_main"
 
 applied=()
 refused=()
@@ -489,7 +489,7 @@ apply_verdict() {
   local log="$STATE/apply-${slug}.log"
   # Land-bound: an integrate main-run receipt counts only with a land_nonce
   # recorded by a land or a main-check re-run (fix-3 FU S1).
-  if PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --card "$card" --verdict "$verdict" >"$log" 2>&1; then
+  if DOLIOS_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --card "$card" --verdict "$verdict" >"$log" 2>&1; then
     applied+=("$slug")
   else
     refused+=("$slug")
@@ -564,7 +564,7 @@ shopt -u nullglob
 # entry is a refusal with no hard stop is re-applied once eval-structural is
 # green on origin/main (data/promotion-rules.json, "retry").
 rule_retry=()
-if retry_rules=$(PFY_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --retry-refused --root "$PWD"); then
+if retry_rules=$(DOLIOS_APPLY_NONCES="$STATE/integrate/land-nonces" python3 scripts/catalog_apply_verdict.py --retry-refused --root "$PWD"); then
   while IFS=$'\t' read -r action slug why; do
     [ -n "${action:-}" ] || continue
     rule_retry+=("$action $slug $why")
@@ -576,8 +576,8 @@ else
   rule_retry+=("error retry-refused failed")
 fi
 if [ "${#rule_retry[@]}" -gt 0 ]; then
-  PFY_RULE_RETRY=$(json_list "${rule_retry[@]}")
-  export PFY_RULE_RETRY
+  DOLIOS_RULE_RETRY=$(json_list "${rule_retry[@]}")
+  export DOLIOS_RULE_RETRY
 fi
 
 # Re-open parked eval/integrate lanes once main is green (cap 2, backoff
@@ -610,8 +610,8 @@ if [ "$DRY" -eq 0 ]; then
 fi
 retry_lines+=("${main_check_lines[@]+"${main_check_lines[@]}"}")
 if [ "${#retry_lines[@]}" -gt 0 ]; then
-  PFY_PARK_RETRY=$(json_list "${retry_lines[@]}")
-  export PFY_PARK_RETRY
+  DOLIOS_PARK_RETRY=$(json_list "${retry_lines[@]}")
+  export DOLIOS_PARK_RETRY
   for line in "${retry_lines[@]}"; do
     set -- $line
     if [ "${1:-}" = "retry" ] && [ -n "${3:-}" ]; then
@@ -628,13 +628,13 @@ if ! needs_line=$(python3 scripts/catalog_needs_mark.py --root "$PWD" "${parked_
   fail "needs-mark failed"
 fi
 if printf '%s\n' "$needs_line" | grep -q '^wrote '; then
-  PFY_NEEDS_CHANGED=1
+  DOLIOS_NEEDS_CHANGED=1
 else
-  PFY_NEEDS_CHANGED=0
+  DOLIOS_NEEDS_CHANGED=0
 fi
 needs_count=$(printf '%s\n' "$needs_line" | awk '{print $2}')
-PFY_NEEDS_COUNT=${needs_count:-0}
-export PFY_NEEDS_CHANGED PFY_NEEDS_COUNT
+DOLIOS_NEEDS_COUNT=${needs_count:-0}
+export DOLIOS_NEEDS_CHANGED DOLIOS_NEEDS_COUNT
 
 # Publish the recheck report. The committed file is never a copy of the state
 # file: i3_report_schema.py opens the state file O_NOFOLLOW, checks the fd
@@ -654,15 +654,15 @@ copy_recheck_report() {
   return 0
 }
 
-# Weekly I3 recheck. On by default. PFY_I3_RECHECK=0 opts out.
+# Weekly I3 recheck. On by default. DOLIOS_I3_RECHECK=0 opts out.
 # The report week lives in data/i3-recheck.json, which this tick commits
 # with the same fetch/rebase retries as the other generated files.
 # A live lane pid is skipped inside the script. Cage-down flags, it does not
 # demote. The same week prints "skipped week" unless an I2 card still has
-# recheck_failed. PFY_I3_RECHECK_FORCE=1 runs the full scan anyway.
+# recheck_failed. DOLIOS_I3_RECHECK_FORCE=1 runs the full scan anyway.
 if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
-  if env_off "${PFY_I3_RECHECK:-1}"; then
-    export PFY_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"outage":0,"total":0,"lines":["opt-out"]}'
+  if env_off "${DOLIOS_I3_RECHECK:-1}"; then
+    export DOLIOS_I3_RECHECK_STATUS='{"working":0,"flagged":0,"demoted":0,"outage":0,"total":0,"lines":["opt-out"]}'
   else
     recheck_out=$(python3 scripts/catalog_i3_recheck.py --root "$PWD" --state "$STATE") || fail "i3 recheck failed"
     copy_recheck_report "$STATE/i3-recheck.json" data/i3-recheck.json
@@ -672,7 +672,7 @@ if [ "$DRY" -eq 0 ] && [ -f scripts/catalog_i3_recheck.py ]; then
         applied+=("$slug")
       fi
     done <<< "$recheck_out"
-    PFY_I3_RECHECK_STATUS=$(printf '%s\n' "$recheck_out" | python3 -c '
+    DOLIOS_I3_RECHECK_STATUS=$(printf '%s\n' "$recheck_out" | python3 -c '
 import json, sys
 working = flagged = demoted = outage = total = 0
 lines = []
@@ -702,7 +702,7 @@ for raw in sys.stdin:
         lines.append(line)
 print(json.dumps({"working": working, "flagged": flagged, "demoted": demoted, "outage": outage, "total": total, "lines": lines}))
 ')
-    export PFY_I3_RECHECK_STATUS
+    export DOLIOS_I3_RECHECK_STATUS
   fi
 fi
 
@@ -785,7 +785,7 @@ commit_generated() {
     printf '%s\n' "${paths[@]}" >&2
     return 3
   fi
-  if [ "$DRY" -eq 1 ] || [ "${PFY_LOOP_NO_PUSH:-}" = "1" ]; then
+  if [ "$DRY" -eq 1 ] || [ "${DOLIOS_LOOP_NO_PUSH:-}" = "1" ]; then
     printf '%s\n' "${paths[@]}"
     return 0
   fi
@@ -818,19 +818,19 @@ commit_generated() {
 }
 
 # Commit the needs-mark queue in the private ops checkout. Only that one path
-# is staged, so other work in the ops tree is left alone. No PFY_OPS_ROOT, dry
+# is staged, so other work in the ops tree is left alone. No DOLIOS_OPS_ROOT, dry
 # run, or no-push: commit nothing. A failure is reported in errors and does not
 # stop the tick, because the public outputs already landed.
 commit_ops() {
-  [ -n "${PFY_OPS_ROOT:-}" ] || { printf '%s\n' "ops unset"; return 0; }
-  local ops="$PFY_OPS_ROOT"
+  [ -n "${DOLIOS_OPS_ROOT:-}" ] || { printf '%s\n' "ops unset"; return 0; }
+  local ops="$DOLIOS_OPS_ROOT"
   local rel="eval/catalog-queue/needs-mark.tsv"
   [ -d "$ops/.git" ] || [ -f "$ops/.git" ] || { printf '%s\n' "ops not a git checkout: $ops" >&2; return 1; }
   if [ -z "$(git -C "$ops" status --porcelain -- "$rel")" ]; then
     printf '%s\n' "ops unchanged"
     return 0
   fi
-  if [ "$DRY" -eq 1 ] || [ "${PFY_LOOP_NO_PUSH:-}" = "1" ]; then
+  if [ "$DRY" -eq 1 ] || [ "${DOLIOS_LOOP_NO_PUSH:-}" = "1" ]; then
     printf '%s\n' "ops would commit $rel"
     return 0
   fi
@@ -874,11 +874,11 @@ commit_ops
 ops_rc=$?
 set -e
 if [ "$ops_rc" -ne 0 ]; then
-  PFY_ERRORS=$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1] or "[]") + [sys.argv[2]]))' "${PFY_ERRORS:-[]}" "ops commit failed")
-  export PFY_ERRORS
+  DOLIOS_ERRORS=$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1] or "[]") + [sys.argv[2]]))' "${DOLIOS_ERRORS:-[]}" "ops commit failed")
+  export DOLIOS_ERRORS
 fi
 
-fi # online regeneration. PFY_CATALOG_OFFLINE=1 skips this block.
+fi # online regeneration. DOLIOS_CATALOG_OFFLINE=1 skips this block.
 
 today=$(TZ=America/Los_Angeles date +%Y%m%d)
 counter="$STATE/started-${today}"
@@ -962,7 +962,7 @@ for root, kind, source in roots:
         row = {
             "slug": slug,
             "kind": kind,
-            "unit": f"pfy-lane-{kind}-{slug}",
+            "unit": f"dolios-lane-{kind}-{slug}",
             "pid": pid,
             "source": source,
             "pid_age_s": age,
@@ -982,7 +982,7 @@ tails_path.write_text(json.dumps(new_tails, indent=2, sort_keys=True) + "\n", en
 print(json.dumps(rows))
 PY
 )
-export PFY_RUNNING="$RUN_JSON"
+export DOLIOS_RUNNING="$RUN_JSON"
 running=$(python3 -c 'import json,sys; print(len(json.loads(sys.argv[1] or "[]")))' "$RUN_JSON")
 slots=$((4 - running))
 remain=$((20 - started))
@@ -998,8 +998,8 @@ if [ "$started" -ge 20 ]; then
   slots=0
   status_name=quota
 fi
-export PFY_STARTED_TODAY="$started"
-export PFY_SLOTS="$slots"
+export DOLIOS_STARTED_TODAY="$started"
+export DOLIOS_SLOTS="$slots"
 if [ "$SUPERSEDE_ACTION" = "stop" ]; then
   status_name=stopped
 elif [ "$SUPERSEDE_ACTION" = "error" ]; then
@@ -1009,7 +1009,7 @@ fi
 # Every cage_health.py call goes through here so none can hang the tick.
 cage_health_run() {
   if command -v timeout >/dev/null 2>&1; then
-    timeout -k 5 "${PFY_CAGE_HEALTH_TIMEOUT:-120}" python3 "$SCRIPT_DIR/cage_health.py" "$@"
+    timeout -k 5 "${DOLIOS_CAGE_HEALTH_TIMEOUT:-120}" python3 "$SCRIPT_DIR/cage_health.py" "$@"
   else
     # Without timeout a hung check could stall the tick. Fail closed: 124 is
     # neither 0 nor 1, so the caller reads it as cage down.
@@ -1116,8 +1116,8 @@ launch_block_reason() {
   if [ -f "$STATE/cage.reason" ]; then
     why=$(head -n 1 "$STATE/cage.reason" || true)
   fi
-  if [ -z "$why" ] && [ -n "${PFY_CAGE_REASON:-}" ]; then
-    why=$PFY_CAGE_REASON
+  if [ -z "$why" ] && [ -n "${DOLIOS_CAGE_REASON:-}" ]; then
+    why=$DOLIOS_CAGE_REASON
   fi
   if [ -n "$why" ] && [ "$why" != "ok" ] && [ "$why" != "unchecked" ]; then
     slug_rc=0
@@ -1190,20 +1190,20 @@ write_integrate_ticket() {
 }
 
 lock_env=()
-if [ -n "${PFY_MODEL_LOCK:-}" ]; then
-  lock_env=(--setenv=PFY_MODEL_LOCK="$PFY_MODEL_LOCK")
+if [ -n "${DOLIOS_MODEL_LOCK:-}" ]; then
+  lock_env=(--setenv=DOLIOS_MODEL_LOCK="$DOLIOS_MODEL_LOCK")
 fi
 # Pass a covering unattended cloud cap into systemd-run lanes. The parent
 # unit has EnvironmentFile, but child units only get explicit --setenv.
 cloud_env=()
-if [ -n "${PFY_CLOUD_MAX_USD:-}" ]; then
-  cloud_env=(--setenv=PFY_CLOUD_MAX_USD="$PFY_CLOUD_MAX_USD")
+if [ -n "${DOLIOS_CLOUD_MAX_USD:-}" ]; then
+  cloud_env=(--setenv=DOLIOS_CLOUD_MAX_USD="$DOLIOS_CLOUD_MAX_USD")
 fi
 ops_env=()
-if [ -n "${PFY_OPS_ROOT:-}" ]; then
-  ops_env=(--setenv=PFY_OPS_ROOT="$PFY_OPS_ROOT")
+if [ -n "${DOLIOS_OPS_ROOT:-}" ]; then
+  ops_env=(--setenv=DOLIOS_OPS_ROOT="$DOLIOS_OPS_ROOT")
 fi
-# catalog-loop.service uses WorkingDirectory=%h. systemd-run inherits that,
+# dolios-catalog-loop.service uses WorkingDirectory=%h. systemd-run inherits that,
 # and quarantine_clone then refuses the default root under $HOME/.cache.
 # Always start the lane in the loop worktree.
 
@@ -1212,7 +1212,7 @@ queue_supersede_recheck() {
   [ "$DRY" -eq 0 ] || return 0
   [ "$SUPERSEDE_ACTION" = "continue" ] || return 0
   [ "$slots" -gt 0 ] || return 0
-  nnames=$(python3 -c 'import json,os; print(len(json.loads(os.environ.get("PFY_SUPERSEDE_STALE") or "[]")))')
+  nnames=$(python3 -c 'import json,os; print(len(json.loads(os.environ.get("DOLIOS_SUPERSEDE_STALE") or "[]")))')
   [ "$nnames" -gt 0 ] || return 0
   mkdir -p "$STATE/supersede"
   stamp="$STATE/supersede/tried-$(TZ=America/Los_Angeles date +%Y%m%d)"
@@ -1223,7 +1223,7 @@ queue_supersede_recheck() {
 import json, os, sys
 from pathlib import Path
 names = []
-for line in json.loads(os.environ.get("PFY_SUPERSEDE_STALE") or "[]"):
+for line in json.loads(os.environ.get("DOLIOS_SUPERSEDE_STALE") or "[]"):
     text = line.split(":", 1)[1].strip() if line.startswith("stale:") else line.strip()
     if text:
         names.append(text)
@@ -1238,12 +1238,12 @@ PY
     otel_launch_setenv supersede recheck
     lane_trace_env=("${OTEL_LAUNCH_ENV[@]+"${OTEL_LAUNCH_ENV[@]}"}")
   fi
-  if ! "$SYSTEMD_RUN" --user --collect --unit="pfy-lane-supersede-recheck" --property=Nice=10 \
+  if ! "$SYSTEMD_RUN" --user --collect --unit="dolios-lane-supersede-recheck" --property=Nice=10 \
     --working-directory="$WT" \
-    --setenv=PFY_LANE_FROM_LOOP=1 \
-    --setenv=PFY_LOOP_STATE="$STATE" \
-    --setenv=PFY_LOOP_REPO="$REPO" \
-    --setenv=PFY_GROK_BIN="${PFY_GROK_BIN:-grok}" \
+    --setenv=DOLIOS_LANE_FROM_LOOP=1 \
+    --setenv=DOLIOS_LOOP_STATE="$STATE" \
+    --setenv=DOLIOS_LOOP_REPO="$REPO" \
+    --setenv=DOLIOS_GROK_BIN="${DOLIOS_GROK_BIN:-grok}" \
     "${lock_env[@]+"${lock_env[@]}"}" \
     "${cloud_env[@]+"${cloud_env[@]}"}" \
     "${ops_env[@]+"${ops_env[@]}"}" \
@@ -1265,17 +1265,17 @@ launched=()
 skipped=()
 skip_notes=()
 queue_supersede_recheck
-# Cage check is on by default. PFY_CAGE_CHECK=0/false/no/off opts out.
+# Cage check is on by default. DOLIOS_CAGE_CHECK=0/false/no/off opts out.
 # Offline ticks never call docker. A stale reason must not keep parking
 # after an opt-out. A crash or an empty reason fails closed: the cage is
 # down, so cage lanes do not launch. Exit 1 with a reason is a normal
 # down report and is kept.
 CAGE_REASON=""
-if [ "$OFFLINE" -eq 0 ] && ! env_off "${PFY_CAGE_CHECK:-1}"; then
+if [ "$OFFLINE" -eq 0 ] && ! env_off "${DOLIOS_CAGE_CHECK:-1}"; then
   if [ -f "$SCRIPT_DIR/cage_health.py" ]; then
     cage_rc=0
     # A hung health check must not stall the tick: cage_health_run kills it
-    # after PFY_CAGE_HEALTH_TIMEOUT seconds and the nonzero code fails closed.
+    # after DOLIOS_CAGE_HEALTH_TIMEOUT seconds and the nonzero code fails closed.
     cage_health_run --root "$PWD" --state "$STATE" > "$STATE/cage.reason" || cage_rc=$?
     if [ "$cage_rc" -eq 0 ]; then
       CAGE_REASON=$(head -n 1 "$STATE/cage.reason" 2>/dev/null || true)
@@ -1296,7 +1296,7 @@ if [ "$OFFLINE" -eq 0 ] && ! env_off "${PFY_CAGE_CHECK:-1}"; then
 elif [ -f "$STATE/cage.reason" ]; then
   rm -f "$STATE/cage.reason"
 fi
-export PFY_CAGE_REASON="$CAGE_REASON"
+export DOLIOS_CAGE_REASON="$CAGE_REASON"
 reserve=0
 eval_budget=$slots
 integrate_launched=0
@@ -1347,9 +1347,9 @@ if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog
     sandbox_env=()
     if [ "${check##*$'\t'}" = "security-sandbox" ]; then
       # Security scanner or guard: the I2 trial runs under sandlock.
-      sandbox_env=(--setenv=PFY_LANE_SANDBOX=sandlock)
+      sandbox_env=(--setenv=DOLIOS_LANE_SANDBOX=sandlock)
     fi
-    unit="pfy-lane-${kind}-${slug}"
+    unit="dolios-lane-${kind}-${slug}"
     if [ "$kind" = "integrate" ]; then
       write_integrate_ticket "$slug" || fail "ticket write failed for $slug"
       launch_cmd=("$WT/scripts/integrate_lane.sh" --slug "$slug" --root "$WT" --ticket "$WT/tmp/TICKET-${slug}.md")
@@ -1363,10 +1363,10 @@ if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog
     fi
     if ! "$SYSTEMD_RUN" --user --collect --unit="$unit" --property=Nice=10 \
       --working-directory="$WT" \
-      --setenv=PFY_LANE_FROM_LOOP=1 \
-      --setenv=PFY_LOOP_STATE="$STATE" \
-      --setenv=PFY_LOOP_REPO="$REPO" \
-      --setenv=PFY_GROK_BIN="${PFY_GROK_BIN:-grok}" \
+      --setenv=DOLIOS_LANE_FROM_LOOP=1 \
+      --setenv=DOLIOS_LOOP_STATE="$STATE" \
+      --setenv=DOLIOS_LOOP_REPO="$REPO" \
+      --setenv=DOLIOS_GROK_BIN="${DOLIOS_GROK_BIN:-grok}" \
       "${lock_env[@]+"${lock_env[@]}"}" \
       "${cloud_env[@]+"${cloud_env[@]}"}" \
       "${ops_env[@]+"${ops_env[@]}"}" \
@@ -1395,17 +1395,17 @@ if [ "$SUPERSEDE_ACTION" = "continue" ] && [ "$DRY" -eq 0 ] && [ -f eval/catalog
 fi
 
 if [ "${#launched[@]}" -gt 0 ]; then
-  PFY_LAUNCHED=$(json_list "${launched[@]}")
+  DOLIOS_LAUNCHED=$(json_list "${launched[@]}")
 else
-  PFY_LAUNCHED="[]"
+  DOLIOS_LAUNCHED="[]"
 fi
 if [ "${#skipped[@]}" -gt 0 ]; then
-  PFY_SKIPPED=$(json_list "${skipped[@]}")
+  DOLIOS_SKIPPED=$(json_list "${skipped[@]}")
 else
-  PFY_SKIPPED="[]"
+  DOLIOS_SKIPPED="[]"
 fi
 if [ "${#skip_notes[@]}" -gt 0 ]; then
-  PFY_SKIP_REASONS=$(printf '%s\n' "${skip_notes[@]}" | python3 -c '
+  DOLIOS_SKIP_REASONS=$(printf '%s\n' "${skip_notes[@]}" | python3 -c '
 import json, sys
 rows = []
 for line in sys.stdin:
@@ -1432,25 +1432,25 @@ print(json.dumps(rows))
       esac
     done
     if [ "$appended" -eq 1 ]; then
-      PFY_NEEDS_CHANGED=1
+      DOLIOS_NEEDS_CHANGED=1
     fi
   fi
 fi
 if [ -n "${CAGE_REASON:-}" ]; then
-  PFY_CAGE=$CAGE_REASON
+  DOLIOS_CAGE=$CAGE_REASON
 elif [ -f "$STATE/cage.reason" ]; then
-  PFY_CAGE=$(head -n 1 "$STATE/cage.reason" || true)
+  DOLIOS_CAGE=$(head -n 1 "$STATE/cage.reason" || true)
 fi
-export PFY_SKIP_REASONS PFY_CAGE
+export DOLIOS_SKIP_REASONS DOLIOS_CAGE
 if [ "${#applied[@]}" -gt 0 ]; then
-  PFY_APPLIED=$(json_list "${applied[@]}")
+  DOLIOS_APPLIED=$(json_list "${applied[@]}")
 else
-  PFY_APPLIED="[]"
+  DOLIOS_APPLIED="[]"
 fi
 if [ "${#raised[@]}" -gt 0 ]; then
-  PFY_RAISED=$(json_list "${raised[@]}")
+  DOLIOS_RAISED=$(json_list "${raised[@]}")
 else
-  PFY_RAISED="[]"
+  DOLIOS_RAISED="[]"
 fi
 if [ "${#refused[@]}" -gt 0 ]; then
   refused_json=$(json_list "${refused[@]}")
@@ -1477,16 +1477,16 @@ for slug in json.loads(sys.argv[3]):
     if slug not in apply_seen:
         apply_seen.append(slug)
 sys.stdout.write(json.dumps(seen) + "\n" + json.dumps(apply_seen) + "\n")
-' "$PFY_RAISED" "$refused_json" "$apply_json")
-PFY_REFUSED=$(printf '%s\n' "$filtered" | awk 'NR==1')
-PFY_APPLY_REFUSED=$(printf '%s\n' "$filtered" | awk 'NR==2')
-export PFY_LAUNCHED PFY_SKIPPED PFY_APPLIED PFY_RAISED PFY_REFUSED PFY_APPLY_REFUSED
-export PFY_STARTED_TODAY="$started"
-export PFY_SLOTS="$slots"
-export PFY_ORIGIN_MAIN
-PFY_ORIGIN_MAIN=$(git rev-parse origin/main 2>/dev/null || true)
-export PFY_ORIGIN_MAIN
+' "$DOLIOS_RAISED" "$refused_json" "$apply_json")
+DOLIOS_REFUSED=$(printf '%s\n' "$filtered" | awk 'NR==1')
+DOLIOS_APPLY_REFUSED=$(printf '%s\n' "$filtered" | awk 'NR==2')
+export DOLIOS_LAUNCHED DOLIOS_SKIPPED DOLIOS_APPLIED DOLIOS_RAISED DOLIOS_REFUSED DOLIOS_APPLY_REFUSED
+export DOLIOS_STARTED_TODAY="$started"
+export DOLIOS_SLOTS="$slots"
+export DOLIOS_ORIGIN_MAIN
+DOLIOS_ORIGIN_MAIN=$(git rev-parse origin/main 2>/dev/null || true)
+export DOLIOS_ORIGIN_MAIN
 write_status "$status_name"
-python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, str(Path("'"$SCRIPT_DIR"'").resolve().parent)); from pfylib.model_choice import print_compare_reminder; print_compare_reminder()' || true
+python3 -c 'import sys; from pathlib import Path; sys.path.insert(0, str(Path("'"$SCRIPT_DIR"'").resolve().parent)); from dolioslib.model_choice import print_compare_reminder; print_compare_reminder()' || true
 printf '%s\n' "status=${status_name}"
 exit 0

@@ -3,7 +3,7 @@
 
 Key = sha256(tree SHA of HEAD, sha256 of config/test_select.json, python
 version, host class). Host class is nimo (self-hosted or this lab) or ubuntu
-(GitHub-hosted). Store under ${PFY_TEST_CACHE:-$HOME/.cache/pfy/test-pass}/<key>.json.
+(GitHub-hosted). Store under ${DOLIOS_TEST_CACHE:-$HOME/.cache/dolios/test-pass}/<key>.json.
 
   python3 scripts/test_cache.py check [--need affected|structural|full]
   python3 scripts/test_cache.py record --mode affected --selection sel.json --receipt receipt.json
@@ -69,14 +69,14 @@ def worktree_dirty(root: Path) -> bool:
 def host_class() -> str:
     """nimo for the lab and self-hosted runners, ubuntu for GitHub-hosted.
 
-    Inside GitHub Actions, RUNNER_ENVIRONMENT wins. PFY_HOST_CLASS cannot
+    Inside GitHub Actions, RUNNER_ENVIRONMENT wins. DOLIOS_HOST_CLASS cannot
     retarget a hosted runner onto the nimo cache (or the reverse).
     """
     if os.environ.get("GITHUB_ACTIONS") == "true":
         if os.environ.get("RUNNER_ENVIRONMENT") == "self-hosted":
             return "nimo"
         return "ubuntu"
-    forced = os.environ.get("PFY_HOST_CLASS", "").strip().lower()
+    forced = os.environ.get("DOLIOS_HOST_CLASS", "").strip().lower()
     if forced in {"nimo", "ubuntu"}:
         return forced
     return "nimo"
@@ -102,10 +102,10 @@ def identity(root: Path) -> dict[str, str]:
 
 
 def cache_dir() -> Path:
-    env = os.environ.get("PFY_TEST_CACHE", "").strip()
+    env = os.environ.get("DOLIOS_TEST_CACHE", "").strip()
     if env:
         return Path(env)
-    return Path.home() / ".cache" / "pfy" / "test-pass"
+    return Path.home() / ".cache" / "dolios" / "test-pass"
 
 
 def cache_file(key: str) -> Path:

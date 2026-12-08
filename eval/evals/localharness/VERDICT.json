@@ -20,6 +20,6 @@
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "One part only, so scripts/supersede_check.py --parts integrate is not a candidate. LocalHarness does not track, catalog, or evaluate outside tools. Do not adopt it in place of pfy-mentat. Do not add a watchlist row."
+    "why": "One part only, so scripts/supersede_check.py --parts integrate is not a candidate. LocalHarness does not track, catalog, or evaluate outside tools. Do not adopt it in place of dolios. Do not add a watchlist row."
   }
 }

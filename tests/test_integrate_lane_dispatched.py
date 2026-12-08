@@ -27,8 +27,8 @@ class DispatchedMarkerTest(unittest.TestCase):
                 path = bindir / name
                 path.write_text(fake)
                 path.chmod(path.stat().st_mode | stat.S_IEXEC)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
             try:
                 result = subprocess.run(
@@ -56,8 +56,8 @@ class DispatchedMarkerTest(unittest.TestCase):
                 path = bindir / name
                 path.write_text(fake)
                 path.chmod(path.stat().st_mode | stat.S_IEXEC)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
             result = subprocess.run(
                 ["bash", str(script), "--dry-run", "--slug", SLUG, "--root", str(td)],
@@ -99,10 +99,10 @@ class I2BeforeMarkerTest(unittest.TestCase):
             if not path.exists():
                 path.write_text(fake)
                 path.chmod(path.stat().st_mode | stat.S_IEXEC)
-        env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
-        env.pop("PFY_LOOP_STATE", None)
-        env.pop("PFY_LANE_FROM_LOOP", None)
-        env["PFY_MODEL_LOCK"] = str(td / "model.lock")
+        env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
+        env.pop("DOLIOS_LOOP_STATE", None)
+        env.pop("DOLIOS_LANE_FROM_LOOP", None)
+        env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
         env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
         if extra:
             env.update(extra)
@@ -221,7 +221,7 @@ class I2BeforeMarkerTest(unittest.TestCase):
             loop_park = loop / "integrate" / f"{GUARD}.parked"
             loop_park.parent.mkdir(parents=True)
             loop_park.write_text("loop-held\n")
-            env["PFY_LOOP_STATE"] = str(loop)
+            env["DOLIOS_LOOP_STATE"] = str(loop)
             from_loop = self._run(td, env)
             self.assertEqual(from_loop.returncode, 1, from_loop.stderr)
             self.assertIn("parked: " + GUARD, from_loop.stderr)
@@ -312,12 +312,12 @@ class I2BeforeMarkerTest(unittest.TestCase):
                 encoding="utf-8",
             )
             git.chmod(git.stat().st_mode | stat.S_IEXEC)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}  # never the real ops checkout
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}  # never the real ops checkout
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_MODEL_LOCK"] = str(td / "model.lock")
+            env["DOLIOS_MODEL_LOCK"] = str(td / "model.lock")
             env["GATE_CLOUD_ROOT"] = str(ROOT)
-            env.pop("PFY_LOOP_STATE", None)
-            env.pop("PFY_DCG_DISABLE", None)
+            env.pop("DOLIOS_LOOP_STATE", None)
+            env.pop("DOLIOS_DCG_DISABLE", None)
             proc = subprocess.run(
                 [
                     "bash", str(scripts / "integrate_lane.sh"),

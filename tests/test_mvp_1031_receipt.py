@@ -159,7 +159,7 @@ class InitFixtureTests(unittest.TestCase):
 
 def _pass_receipt() -> dict:
     return {
-        "schema": "pfy-cloud-build/1",
+        "schema": "dolios-cloud-build/1",
         "status": "PASS",
         "reason": "ok",
         "exit_code": 0,
@@ -209,7 +209,7 @@ class CheckReceiptTests(unittest.TestCase):
             "verdict": {**_pass_receipt(), "review": {"verdict": "reject"}},
             "pushed": {**_pass_receipt(), "pushed": True},
             "attempts": {**_pass_receipt(), "attempts": []},
-            "schema": {**_pass_receipt(), "schema": "pfy-local-build/1"},
+            "schema": {**_pass_receipt(), "schema": "dolios-local-build/1"},
         }
         expect = {
             "commit": "commit is not 40 hex chars",
@@ -217,7 +217,7 @@ class CheckReceiptTests(unittest.TestCase):
             "verdict": "review.verdict is not accept",
             "pushed": "pushed is not false",
             "attempts": "attempts is empty",
-            "schema": "schema is not pfy-cloud-build/1",
+            "schema": "schema is not dolios-cloud-build/1",
         }
         for name, body in cases.items():
             proc = self._check(self._write(body))

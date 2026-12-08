@@ -180,7 +180,7 @@ class HirouteOfflineFailClosedTest(unittest.TestCase):
             )
             hi.chmod(hi.stat().st_mode | stat.S_IEXEC)
             env["HIROUTE_BIN"] = str(hi)
-            env["PFY_HIROUTE_LANE_MARKER"] = str(marker)
+            env["DOLIOS_HIROUTE_LANE_MARKER"] = str(marker)
             env["HIROUTE_CACHE"] = str(work / "cache")
             env["HOME"] = str(work / "home")
             (work / "home").mkdir()
@@ -213,7 +213,7 @@ class HirouteOfflineFailClosedTest(unittest.TestCase):
 
     def _run(self, env, dest):
         marker = pathlib.Path(
-            "$PFY_TMP/integrate2/hiroute.dispatched"
+            "$DOLIOS_TMP/integrate2/hiroute.dispatched"
         )
         cmd = ["/bin/bash", str(SCRIPT), str(dest)]
         if not marker.exists():

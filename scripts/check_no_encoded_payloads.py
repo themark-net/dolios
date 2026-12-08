@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """G0 gate: no encoded or sharded source in the operator surface. Stdlib only.
 
-FAIL if any *tracked* file under scripts/, pfy, gui/ is:
+FAIL if any *tracked* file under scripts/, dolios, gui/ is:
   1. a payload/shard by name  (*.b64*, *.payload.*, *_body_NN.py, *_p0.py/_p1a.py style parts)
   2. a runtime assembler      (decodes base64 / gunzips / concatenates parts and then
                                exec()s, compile()s, or runs the result)
 
-Why: scripts/pfy was a 9-line stub decoding gzip+base64 shards, and pfy-board.py /
-pfy-gui.py / pfy_enterable_162_b.py concatenated byte-split parts at import time
+Why: scripts/dolios was a 9-line stub decoding gzip+base64 shards, and dolios-board.py /
+dolios-gui.py / dolios_enterable_162_b.py concatenated byte-split parts at import time
 (2026-09-03..06). That defeats diff, review, grep and blame and contradicts
 "receipts over vibes". See docs/ops/critical-review-2026-09-20.md and OQ-0014.
 
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCOPES = ("scripts", "pfy", "gui")
+SCOPES = ("scripts", "dolios", "gui")
 SELF = Path(__file__).resolve()
 
 NAME_PATTERNS = (
@@ -125,13 +125,13 @@ def run_gate() -> int:
 
 def selftest() -> int:
     bad_stub = (
-        'cat "$DIR"/pfy.payload.b64.* | tr -d "\\n" | base64 -d | gzip -dc >"$BODY"\n'
+        'cat "$DIR"/dolios.payload.b64.* | tr -d "\\n" | base64 -d | gzip -dc >"$BODY"\n'
         'exec bash "$BODY" "$@"\n'
     )
     bad_assembler = (
-        'parts = sorted(HERE.glob("_pfy_board_body_*.py"))\n'
+        'parts = sorted(HERE.glob("_dolios_board_body_*.py"))\n'
         'body = "".join(p.read_text() for p in parts)\n'
-        'exec(compile(body, str(HERE / "pfy-board.py"), "exec"), globals())\n'
+        'exec(compile(body, str(HERE / "dolios-board.py"), "exec"), globals())\n'
     )
     bad_py_b64 = 'import base64\nexec(compile(base64.b64decode(BLOB), "<x>", "exec"))\n'
     ok_plain = '#!/usr/bin/env bash\nset -euo pipefail\nmain() { echo hi; }\nmain "$@"\n'
@@ -155,11 +155,11 @@ def selftest() -> int:
         if got != expect_bad:
             errors.append(f"{name}: expected {'FAIL' if expect_bad else 'PASS'} got {'FAIL' if got else 'PASS'}")
     for fname, expect_bad in (
-        ("pfy.payload.b64.00", True),
-        ("_pfy_gui_body_07.py", True),
-        ("pfy_enterable_162_b_p1a.py", True),
-        ("pfy_attach_usable_220.py", False),
-        ("pfy-board.py", False),
+        ("dolios.payload.b64.00", True),
+        ("_dolios_gui_body_07.py", True),
+        ("dolios_enterable_162_b_p1a.py", True),
+        ("dolios_attach_usable_220.py", False),
+        ("dolios-board.py", False),
     ):
         got = name_violation(Path(fname)) is not None
         if got != expect_bad:

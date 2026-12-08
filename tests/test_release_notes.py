@@ -54,7 +54,7 @@ class ReleaseNotesUsePlainPunctuation(unittest.TestCase):
     Catches em (U+2014) and en (U+2013) dashes in the whole file. Scope is
     docs/*.md plus the top-level product markdown (README, CHANGELOG,
     AGENTS, TOOLS, CONTRIBUTING, SUBTREES, CATEGORIZATION). The v0.5.0 pin
-    covered the three release surfaces; pfy-deanery #8 extends the same
+    covered the three release surfaces; dolios #8 extends the same
     rule to the rest of those docs.
     """
 

@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts usage to local-only contexts without external dependencies. It functions as a self-hosted coding-agent hub with browser UI and CLI, which overlaps significantly with existing local-first agent workflows (e.g., OpenCode, Ollama-based agents) already covered by the catalog's evaluation framework. No unique gap is identified that cannot be addressed by safe defaults or existing tools.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and restricts usage to local-only contexts without external dependencies. It functions as a self-hosted coding-agent hub with browser UI and CLI, which overlaps significantly with existing local-first agent workflows (e.g., OpenCode, Ollama-based agents) already covered by the catalog's evaluation framework. No unique gap is identified that cannot be addressed by safe defaults or existing tools.",
   "slug": "evener",
   "verdict": "skip_install"
 }

@@ -19,7 +19,7 @@ Any testing beyond built-in or unit must be done in a separate repo, so the gene
 
 In practice:
 
-| Product main repo | Product ops repo (for example `gomjobbar-ops`, `pfy-mentat-ops`) |
+| Product main repo | Product ops repo (for example `gomjobbar-ops`, `dolios-ops`) |
 |-------------------|------------------------------------------------------------------|
 | Built-in, unit, and general does-the-code-work tests | Dogfood runs against a real account or personal journal |
 | Behavior, integration, and E2E tests on synthetic fixtures | Real-data or end-to-end evals |
@@ -29,14 +29,14 @@ This is compatible with **`prefer-behavior-and-fail-recover-tests`**: sociable b
 
 ## Existing tests that use real data
 
-1. Move the real-data test, fixture, or evidence pack to the product's `-ops` repo (or `$PFY_OPS_ROOT`).
+1. Move the real-data test, fixture, or evidence pack to the product's `-ops` repo (or `$DOLIOS_OPS_ROOT`).
 2. Keep (or add) a general synthetic version in main that still proves the code works.
 3. Do not leave personal or live account data in the product tree "just until ops is ready."
 
 ## Examples
 
 - `gomjobbar` keeps unit tests and synthetic intake or PDF fixtures. Real journal applications, live resume PDFs, and Tester evidence live in `gomjobbar-ops`.
-- `pfy-deanery` keeps `make smoke-grok-skills` and synthetic catalog fixtures. Live eval runs and dogfood receipts live in `pfy-mentat-ops`.
+- `dolios` keeps `make smoke-grok-skills` and synthetic catalog fixtures. Live eval runs and dogfood receipts live in `dolios-ops`.
 
 ## Red flags
 

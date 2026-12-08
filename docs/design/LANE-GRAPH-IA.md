@@ -1,6 +1,6 @@
 # Lane graph - information architecture
 
-**Cite:** operator Runs view. Implementation: `pfylib/lane_graph.py`, `scripts/pfy-board.py` (`GET /lanes`, `GET /lanes/detail`), `gui/operator/frontend/lane-graph.js`.
+**Cite:** operator Runs view. Implementation: `dolioslib/lane_graph.py`, `scripts/dolios-board.py` (`GET /lanes`, `GET /lanes/detail`), `gui/operator/frontend/lane-graph.js`.
 **Read with:** [LOOP-243-IA.md](LOOP-243-IA.md). Loop stays the launch front door. This view is what already ran.
 
 UI: Design-in-loop. Pack in docs/design/ before product UI. Never ask what we know. Levers stay contextual to the current view.
@@ -10,7 +10,7 @@ UI: Design-in-loop. Pack in docs/design/ before product UI. Never ask what we kn
 ## Where it lives
 
 ```
-pfy (native window)
+dolios (native window)
 ├── Loop     product front door (unchanged)
 ├── Runs     this slice. One click under Loop
 ├── Engine
@@ -58,13 +58,13 @@ No endpoint field, no project picker, no time-range form, no settings link. Chan
 
 | Fact | Source | We do not ask |
 |------|--------|----------------|
-| Phoenix base URL | `PFY_PHOENIX_URL`, else `http://127.0.0.1:6006` | no URL field |
-| Project name | `PFY_PHOENIX_PROJECT`, else `deanery` | no project field |
+| Phoenix base URL | `DOLIOS_PHOENIX_URL`, else `http://127.0.0.1:6006` | no URL field |
+| Project name | `DOLIOS_PHOENIX_PROJECT`, else `dolios` | no project field |
 | Loopback only | same rule as the Phoenix unit | refuse any other host |
-| Window | `PFY_LANE_GRAPH_HOURS`, else 168 (7 days); `0` means no time filter | no range picker |
+| Window | `DOLIOS_LANE_GRAPH_HOURS`, else 168 (7 days); `0` means no time filter | no range picker |
 | Trace link | `GET /v1/projects/{name}` once per fetch, then `/projects/{global id}/traces/{trace_id}` | no "paste a trace id" box |
 
-Span attrs we read when present: `deanery.lane_id`, `deanery.parent_lane`, `deanery.task_class`, `deanery.route`, `deanery.iteration`, `llm.model_name`, `llm.provider`, `llm.token_count.*`, `llm.cost.total` (or the same cost family), `openinference.span.kind`, `tool.name`. MCP: `deanery.mcp` plus `deanery.mcp.server` and `deanery.mcp.tool`. File ops: child span `file_op` with `deanery.file.path` and `deanery.file.op` (never contents). Reasoning: event or child span `reasoning` with `deanery.reasoning.summary`.
+Span attrs we read when present: `dolios.lane_id`, `dolios.parent_lane`, `dolios.task_class`, `dolios.route`, `dolios.iteration`, `llm.model_name`, `llm.provider`, `llm.token_count.*`, `llm.cost.total` (or the same cost family), `openinference.span.kind`, `tool.name`. MCP: `dolios.mcp` plus `dolios.mcp.server` and `dolios.mcp.tool`. File ops: child span `file_op` with `dolios.file.path` and `dolios.file.op` (never contents). Reasoning: event or child span `reasoning` with `dolios.reasoning.summary`.
 
 Missing keys fall back: route from `llm.provider`, lane from the root span name, parent from the parent span's lane. Absent cost is null. Absent optional fields do not error.
 
@@ -76,7 +76,7 @@ Missing keys fall back: route from `llm.provider`, lane from the root span name,
 |-------|--------|
 | Phoenix up, no spans in the window | One line: `No lane runs in the last 7 days.` |
 | Phoenix down, timeout, or bad response | One line: `Phoenix is down. Start it with scripts/phoenix_service.sh enable` |
-| Non-loopback `PFY_PHOENIX_URL` | One line that names the refusal and the same start command. No request is sent. |
+| Non-loopback `DOLIOS_PHOENIX_URL` | One line that names the refusal and the same start command. No request is sent. |
 | Detail for a lane with no rows in a tab | The tab says `None`. |
 
 No stack trace, no adapter lecture, no raw JSON in the window. `GET /lanes` still returns HTTP 200 with `{"ok": false, "why": "..."}` so the window can paint that line.

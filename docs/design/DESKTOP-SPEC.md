@@ -1,8 +1,8 @@
-# pfy operator desktop app (spec)
+# dolios operator desktop app (spec)
 
 **Status:** Design for implementer. Curriculum: `UX-SCHOOL.md` dump-vs-app.
 **Ticket:** GitHub **#230** - cite that issue only on this PR. **#76 CLOSED** - do not reopen. Catalog **70-75 HOLD**. HOLD exception = this slice only. #228 Gab cloud lane + local sync stay. #225 wizard + Launch session stay. #207/#211 recommend/try stay the local surface. Ix **#198** parked.
-**Bar:** Jev-style **decision layer** attach-usable (decision API, not chat); coding-session context compaction + model/tool choice middleware; wizard shows decision active vs Gab/Grok cloud; honesty chips never equate decision ≠ Gab `auto` ≠ local recommend. Product copy only. Title `pfy`. Operate-or-FAIL.
+**Bar:** Jev-style **decision layer** attach-usable (decision API, not chat); coding-session context compaction + model/tool choice middleware; wizard shows decision active vs Gab/Grok cloud; honesty chips never equate decision ≠ Gab `auto` ≠ local recommend. Product copy only. Title `dolios`. Operate-or-FAIL.
 **Host:** Linux first (nimo: ~64 GiB 8060S VRAM pool; machineId `5c5c138b-c5f6-4ba5-a8d0-fe204735e5cc`). The maintainer is not the CLI operator and is not the installer. No operator drip unless TypeSafe key is required for a smoke path (prefer local CUA-S1-FORMS smoke without the operator).
 **Not this bot:** Design Bot does not implement. Prefer Grok Build on nimo after Design PASS. Copy-reviews when PM pastes a PR URL.
 
@@ -54,7 +54,7 @@ Honesty chips (not banners):
 
 ## 2. Launch (window)
 
-Bare `./pfy` → native window titled `pfy`. Window stay-open. Unchanged from #225.
+Bare `./dolios` → native window titled `dolios`. Window stay-open. Unchanged from #225.
 
 ---
 
@@ -84,7 +84,7 @@ middleware decision: compact context · choose model/tool
 Wireframe (product paint) - decision off, Gab cloud:
 
 ```
-pfy
+dolios
  Loop ●
  lane      cloud/subscription
  endpoint  Gab  https://gab.ai/v1
@@ -179,7 +179,7 @@ FreeToken-first local spine **unchanged** unless the mini-jev path is explicitly
 - Claiming Gab hosts downloadable weights
 - Auto-pull / silent pull of 405B-class
 - Scraping Gab / TypeSafe private HTML
-- Consultant chrome (adapter / nimo theology / honest-state / `pfy board` / `:8765`)
+- Consultant chrome (adapter / nimo theology / honest-state / `dolios board` / `:8765`)
 - Env nav tab; fake green; requiring the operator for smoke
 - Implying local toolsets on Gab cloud lane
 

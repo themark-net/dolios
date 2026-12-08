@@ -14,11 +14,11 @@
     "optional mechanical --fix"
   ],
   "potential": "medium",
-  "next_gate": "Trial commit-check --message --author-name --author-email --files --format json under $PFY_TMP over recent main commits next to check_public_paths.py, counting real catches and false positives. No GitHub App, no hooks in the operator checkout, no --fix on pushed commits. No Feature GO.",
+  "next_gate": "Trial commit-check --message --author-name --author-email --files --format json under $DOLIOS_TMP over recent main commits next to check_public_paths.py, counting real catches and false positives. No GitHub App, no hooks in the operator checkout, no --fix on pushed commits. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "GitHub App install",

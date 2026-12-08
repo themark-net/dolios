@@ -39,7 +39,7 @@ STEMS = {
     "routing": ("rout",),
 }
 GITHUB_RE = re.compile(r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", re.I)
-UA = {"User-Agent": "pfy-eval-neuronto", "Accept": "application/json"}
+UA = {"User-Agent": "dolios-eval-neuronto", "Accept": "application/json"}
 
 
 def norm(value: str) -> str:

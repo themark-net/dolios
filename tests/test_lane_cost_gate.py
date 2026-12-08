@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib.cloud_cost_gate import SKIP_EXIT, gate_cloud_prompt
+from dolioslib.cloud_cost_gate import SKIP_EXIT, gate_cloud_prompt
 from tests.test_eval_lane import lane_env, make_fixture, write_grok, SCRIPT as EVAL_SCRIPT
 
 # Dummy values only, never logged. Required after a covering yes.
@@ -137,9 +137,9 @@ class FakeGrokCallTests(unittest.TestCase):
             fake = td / "grok"
             _write_fake(fake, log)
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
-            env.pop("PFY_CLOUD_YES", None)
-            env.pop("PFY_CLOUD_MAX_USD", None)
+            env["DOLIOS_GROK_BIN"] = str(fake)
+            env.pop("DOLIOS_CLOUD_YES", None)
+            env.pop("DOLIOS_CLOUD_MAX_USD", None)
             saved = dict(os.environ)
             os.environ.clear()
             os.environ.update(env)
@@ -164,7 +164,7 @@ class FakeGrokCallTests(unittest.TestCase):
             fake = td / "grok"
             _write_fake(fake, log)
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             saved = dict(os.environ)
             os.environ.clear()
             os.environ.update(env)
@@ -185,11 +185,11 @@ class FakeGrokCallTests(unittest.TestCase):
 
     def test_cli_skip_exit_and_no_prompt_file(self) -> None:
         env = os.environ.copy()
-        env.pop("PFY_CLOUD_YES", None)
-        env.pop("PFY_CLOUD_MAX_USD", None)
+        env.pop("DOLIOS_CLOUD_YES", None)
+        env.pop("DOLIOS_CLOUD_MAX_USD", None)
         proc = subprocess.run(
             [
-                sys.executable, "-m", "pfylib.cloud_cost_gate",
+                sys.executable, "-m", "dolioslib.cloud_cost_gate",
                 "--prompt", "price this parked lane prompt",
                 "--isatty", "no",
             ],
@@ -289,10 +289,10 @@ class AttendedApproveInvokesGrok(unittest.TestCase):
             )
             fake.chmod(0o755)
             env = os.environ.copy()
-            env["PFY_GROK_BIN"] = str(fake)
+            env["DOLIOS_GROK_BIN"] = str(fake)
             env["GROK_LOG"] = str(log)
-            env.pop("PFY_CLOUD_YES", None)
-            env.pop("PFY_CLOUD_MAX_USD", None)
+            env.pop("DOLIOS_CLOUD_YES", None)
+            env.pop("DOLIOS_CLOUD_MAX_USD", None)
             _install_dummy_cloud_keys(env)
             saved = dict(os.environ)
             os.environ.clear()
@@ -345,14 +345,14 @@ def _session_env(
     env["HOME"] = str(home)
     env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
     if with_bin:
-        env["PFY_GROK_BIN"] = str(grok)
+        env["DOLIOS_GROK_BIN"] = str(grok)
     else:
-        env["PFY_GROK_BIN"] = str(bindir / "missing-grok")
+        env["DOLIOS_GROK_BIN"] = str(bindir / "missing-grok")
     env.pop("XAI_API_KEY", None)
     env.pop("OPENAI_API_KEY", None)
-    env.pop("PFY_CLOUD_MAX_USD", None)
-    env.pop("PFY_CLOUD_YES", None)
-    env.pop("PFY_LANE_GROK_AUTH", None)
+    env.pop("DOLIOS_CLOUD_MAX_USD", None)
+    env.pop("DOLIOS_CLOUD_YES", None)
+    env.pop("DOLIOS_LANE_GROK_AUTH", None)
     if api_key is not None:
         env["XAI_API_KEY"] = api_key
     return env
@@ -534,7 +534,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
         """
         with tempfile.TemporaryDirectory() as tmp:
             env = _session_env(Path(tmp))
-            with patch("pfylib.model_choice.os.getuid", return_value=os.getuid() + 1):
+            with patch("dolioslib.model_choice.os.getuid", return_value=os.getuid() + 1):
                 verdict, _err = _gate(env)
             self._assert_fail_closed(
                 verdict, "not owned by the current user"
@@ -583,7 +583,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
             )
 
     def test_missing_grok_binary_fails_closed(self) -> None:
-        """Fail: a valid auth.json is enough when PFY_GROK_BIN is missing.
+        """Fail: a valid auth.json is enough when DOLIOS_GROK_BIN is missing.
         Recover: the gate skips with $0 and names the missing binary.
         """
         with tempfile.TemporaryDirectory() as tmp:
@@ -592,7 +592,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
             self._assert_fail_closed(verdict, "grok binary not found")
 
     def test_lane_grok_auth_override_allows(self) -> None:
-        """Fail: PFY_LANE_GROK_AUTH is ignored (default path missing).
+        """Fail: DOLIOS_LANE_GROK_AUTH is ignored (default path missing).
         Recover: a 0600 override file is accepted, matching lane_cage mount.
         """
         with tempfile.TemporaryDirectory() as tmp:
@@ -601,7 +601,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
             override = td / "override-auth.json"
             override.write_bytes(b"placeholder-not-read\n")
             override.chmod(0o600)
-            env["PFY_LANE_GROK_AUTH"] = str(override)
+            env["DOLIOS_LANE_GROK_AUTH"] = str(override)
             verdict, err = _gate(env)
             self.assertTrue(verdict["allowed"], verdict)
             self.assertEqual(verdict["auth"], "grok-cli session")
@@ -614,7 +614,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             env = _session_env(td, with_auth=True)
-            env["PFY_LANE_GROK_AUTH"] = str(td / "missing-override-auth.json")
+            env["DOLIOS_LANE_GROK_AUTH"] = str(td / "missing-override-auth.json")
             verdict, _err = _gate(env)
             self._assert_fail_closed(verdict, "auth.json missing")
 
@@ -646,16 +646,16 @@ class GrokCliSessionGateTests(unittest.TestCase):
 
     def test_grill_and_gate_share_grok_resolver(self) -> None:
         """Fail: grill ignores grok_cli_bin and still uses ~/.local/bin/grok.
-        Recover: with grok only on PATH and no PFY_GROK_BIN, both pick the
+        Recover: with grok only on PATH and no DOLIOS_GROK_BIN, both pick the
         PATH binary, not the fallback.
         """
         grill = _load_grill()
-        from pfylib.model_choice import grok_cli_bin
+        from dolioslib.model_choice import grok_cli_bin
 
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             env = _session_env(td)
-            env.pop("PFY_GROK_BIN", None)
+            env.pop("DOLIOS_GROK_BIN", None)
             on_path = td / "on-path"
             on_path.mkdir()
             path_grok = on_path / "grok"
@@ -719,10 +719,10 @@ class GrokCliSessionGateTests(unittest.TestCase):
             self._assert_fail_closed(verdict, "HOME is unset")
 
     def test_grok_bin_outside_path_is_honoured(self) -> None:
-        """Fail: PFY_GROK_BIN is ignored when it is not on PATH.
+        """Fail: DOLIOS_GROK_BIN is ignored when it is not on PATH.
         Recover: an absolute executable outside PATH is used.
         """
-        from pfylib.model_choice import grok_cli_bin
+        from dolioslib.model_choice import grok_cli_bin
 
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
@@ -731,7 +731,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
             outside.parent.mkdir()
             outside.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             outside.chmod(0o755)
-            env["PFY_GROK_BIN"] = str(outside)
+            env["DOLIOS_GROK_BIN"] = str(outside)
             env["PATH"] = str(td / "empty-path")
             (td / "empty-path").mkdir()
             verdict, err = _gate(env)
@@ -747,7 +747,7 @@ class GrokCliSessionGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             env = _session_env(td)
-            env.pop("PFY_GROK_BIN", None)
+            env.pop("DOLIOS_GROK_BIN", None)
             env["PATH"] = str(td / "empty-path")
             (td / "empty-path").mkdir()
             fallback = Path(env["HOME"]) / ".local" / "bin" / "grok"

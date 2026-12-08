@@ -41,7 +41,7 @@ SYS_PATH = "/usr/bin:/bin"
 
 
 def cache_base() -> Path:
-    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "pfy" / "tools" / "robrain"
+    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "dolios" / "tools" / "robrain"
 
 
 def real_home() -> Path:

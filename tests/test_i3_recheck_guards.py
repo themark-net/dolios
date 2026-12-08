@@ -191,7 +191,7 @@ class ProbeGuardTest(unittest.TestCase):
                 def main():
                     home = tempfile.mkdtemp(prefix="probe-")
                     Path(home, "scratch.txt").write_text("x", encoding="utf-8")
-                    Path(os.environ["PFY_PROBE_MARK"]).write_text(home, encoding="utf-8")
+                    Path(os.environ["DOLIOS_PROBE_MARK"]).write_text(home, encoding="utf-8")
                 if __name__ == "__main__":
                     main()
             """), encoding="utf-8")
@@ -206,16 +206,16 @@ class ProbeGuardTest(unittest.TestCase):
             subprocess.check_call(["git", "commit", "-qm", "base"], cwd=repo)
             mark = state / "where.txt"
             env = os.environ.copy()
-            env["PFY_PROBE_MARK"] = str(mark)
-            old = os.environ.get("PFY_PROBE_MARK")
-            os.environ["PFY_PROBE_MARK"] = str(mark)
+            env["DOLIOS_PROBE_MARK"] = str(mark)
+            old = os.environ.get("DOLIOS_PROBE_MARK")
+            os.environ["DOLIOS_PROBE_MARK"] = str(mark)
             try:
                 lines = recheck.recheck(repo, state, True, NOW)
             finally:
                 if old is None:
-                    os.environ.pop("PFY_PROBE_MARK", None)
+                    os.environ.pop("DOLIOS_PROBE_MARK", None)
                 else:
-                    os.environ["PFY_PROBE_MARK"] = old
+                    os.environ["DOLIOS_PROBE_MARK"] = old
             self.assertTrue(any(line.startswith("working\tstay\t") for line in lines), lines)
             porcelain = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
             self.assertEqual(porcelain, "")
@@ -233,7 +233,7 @@ class ProbeGuardTest(unittest.TestCase):
             probe.write_text(
                 "import os, sys\nfrom pathlib import Path\n"
                 "if __name__ == '__main__':\n"
-                "    Path(os.environ['PFY_PROBE_LOG']).write_text('ran')\n",
+                "    Path(os.environ['DOLIOS_PROBE_LOG']).write_text('ran')\n",
                 encoding="utf-8",
             )
             (root / "data" / "i3-health-checks.json").write_text(json.dumps({
@@ -246,18 +246,18 @@ class ProbeGuardTest(unittest.TestCase):
             holder = subprocess.Popen(
                 ["python3", "-c", "import fcntl,os,sys,time; fd=os.open(sys.argv[1], os.O_RDWR); fcntl.flock(fd, fcntl.LOCK_EX); time.sleep(30)", str(lock)],
             )
-            os.environ["PFY_MODEL_LOCK"] = str(lock)
-            os.environ["PFY_PROBE_LOG"] = str(log)
-            os.environ["PFY_CAGE_CHECK"] = "0"
+            os.environ["DOLIOS_MODEL_LOCK"] = str(lock)
+            os.environ["DOLIOS_PROBE_LOG"] = str(log)
+            os.environ["DOLIOS_CAGE_CHECK"] = "0"
             try:
                 time.sleep(0.2)
                 lines = recheck.recheck(root, root / "state", True, NOW)
             finally:
                 holder.kill()
                 holder.wait(timeout=5)
-                os.environ.pop("PFY_MODEL_LOCK", None)
-                os.environ.pop("PFY_PROBE_LOG", None)
-                os.environ.pop("PFY_CAGE_CHECK", None)
+                os.environ.pop("DOLIOS_MODEL_LOCK", None)
+                os.environ.pop("DOLIOS_PROBE_LOG", None)
+                os.environ.pop("DOLIOS_CAGE_CHECK", None)
             self.assertTrue(any(line.startswith("flag\tlitellm\tflag-outage-lock") for line in lines), lines)
             self.assertFalse(any("lock held" in line for line in lines), lines)
             self.assertFalse(log.exists())
@@ -280,13 +280,13 @@ class ProbeGuardTest(unittest.TestCase):
                 }},
             }), encoding="utf-8")
             _stage(root, "agent-cage-pnnl")
-            os.environ["PFY_CAGE_CHECK"] = "0"
-            os.environ["PFY_DOCKER_BIN"] = str(fake)
+            os.environ["DOLIOS_CAGE_CHECK"] = "0"
+            os.environ["DOLIOS_DOCKER_BIN"] = str(fake)
             try:
                 lines = recheck.recheck(root, root / "state", True, NOW)
             finally:
-                os.environ.pop("PFY_CAGE_CHECK", None)
-                os.environ.pop("PFY_DOCKER_BIN", None)
+                os.environ.pop("DOLIOS_CAGE_CHECK", None)
+                os.environ.pop("DOLIOS_DOCKER_BIN", None)
             self.assertTrue(any("cage-check-off" in line for line in lines), lines)
             self.assertFalse(any("cage check off" in line for line in lines), lines)
             self.assertFalse(log.exists())
@@ -585,15 +585,15 @@ class MassFailureTest(unittest.TestCase):
             _git(repo, "commit", "-qm", "cards")
             saved = {
                 "PATH": os.environ.get("PATH"),
-                "PFY_DOCKER_BIN": os.environ.get("PFY_DOCKER_BIN"),
-                "PFY_CAGE_AUTO_RECOVER": os.environ.get("PFY_CAGE_AUTO_RECOVER"),
-                "PFY_CAGE_CHECK": os.environ.get("PFY_CAGE_CHECK"),
+                "DOLIOS_DOCKER_BIN": os.environ.get("DOLIOS_DOCKER_BIN"),
+                "DOLIOS_CAGE_AUTO_RECOVER": os.environ.get("DOLIOS_CAGE_AUTO_RECOVER"),
+                "DOLIOS_CAGE_CHECK": os.environ.get("DOLIOS_CAGE_CHECK"),
                 "PYTHONDONTWRITEBYTECODE": os.environ.get("PYTHONDONTWRITEBYTECODE"),
             }
             os.environ["PATH"] = "/nonexistent"
-            os.environ.pop("PFY_DOCKER_BIN", None)
-            os.environ["PFY_CAGE_AUTO_RECOVER"] = "0"
-            os.environ["PFY_CAGE_CHECK"] = "1"
+            os.environ.pop("DOLIOS_DOCKER_BIN", None)
+            os.environ["DOLIOS_CAGE_AUTO_RECOVER"] = "0"
+            os.environ["DOLIOS_CAGE_CHECK"] = "1"
             os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
             try:
                 first = recheck.recheck(repo, state, False, NOW)
@@ -777,16 +777,16 @@ class ForcedRunTest(unittest.TestCase):
             _rules(root)
             _failing_probe(root)
             state = root / "state"
-            old = os.environ.get("PFY_I3_RECHECK_FORCE")
-            os.environ["PFY_I3_RECHECK_FORCE"] = "1"
+            old = os.environ.get("DOLIOS_I3_RECHECK_FORCE")
+            os.environ["DOLIOS_I3_RECHECK_FORCE"] = "1"
             try:
                 first = recheck.main(["--root", str(root), "--state", str(state)])
                 second = recheck.main(["--root", str(root), "--state", str(state)])
             finally:
                 if old is None:
-                    os.environ.pop("PFY_I3_RECHECK_FORCE", None)
+                    os.environ.pop("DOLIOS_I3_RECHECK_FORCE", None)
                 else:
-                    os.environ["PFY_I3_RECHECK_FORCE"] = old
+                    os.environ["DOLIOS_I3_RECHECK_FORCE"] = old
             self.assertEqual(first, 0)
             self.assertEqual(second, 0)
             self.assertEqual(_failures(state)["drop"], 1)
@@ -855,12 +855,12 @@ class CageRowDerivationTest(unittest.TestCase):
             _stage(root, slug)
             saved = {
                 "PATH": os.environ.get("PATH"),
-                "PFY_DOCKER_BIN": os.environ.get("PFY_DOCKER_BIN"),
-                "PFY_CAGE_AUTO_RECOVER": os.environ.get("PFY_CAGE_AUTO_RECOVER"),
+                "DOLIOS_DOCKER_BIN": os.environ.get("DOLIOS_DOCKER_BIN"),
+                "DOLIOS_CAGE_AUTO_RECOVER": os.environ.get("DOLIOS_CAGE_AUTO_RECOVER"),
             }
             os.environ["PATH"] = str(binary.parent)
-            os.environ["PFY_DOCKER_BIN"] = str(binary)
-            os.environ["PFY_CAGE_AUTO_RECOVER"] = "0"
+            os.environ["DOLIOS_DOCKER_BIN"] = str(binary)
+            os.environ["DOLIOS_CAGE_AUTO_RECOVER"] = "0"
             try:
                 lines = recheck.recheck(root, root / "state", True, NOW)
             finally:
@@ -931,12 +931,12 @@ def _exec_lines(log: Path) -> int:
 class ProxyEgressCacheTest(unittest.TestCase):
     def _bind(self, binary: Path):
         self._saved = {
-            "PFY_DOCKER_BIN": os.environ.get("PFY_DOCKER_BIN"),
-            "PFY_CAGE_AUTO_RECOVER": os.environ.get("PFY_CAGE_AUTO_RECOVER"),
+            "DOLIOS_DOCKER_BIN": os.environ.get("DOLIOS_DOCKER_BIN"),
+            "DOLIOS_CAGE_AUTO_RECOVER": os.environ.get("DOLIOS_CAGE_AUTO_RECOVER"),
             "EGRESS_FAIL": os.environ.get("EGRESS_FAIL"),
         }
-        os.environ["PFY_DOCKER_BIN"] = str(binary)
-        os.environ["PFY_CAGE_AUTO_RECOVER"] = "0"
+        os.environ["DOLIOS_DOCKER_BIN"] = str(binary)
+        os.environ["DOLIOS_CAGE_AUTO_RECOVER"] = "0"
         os.environ.pop("EGRESS_FAIL", None)
 
     def _unbind(self):
@@ -1116,12 +1116,12 @@ class DockerExecAllowlistTest(unittest.TestCase):
             _registry(root, rows)
             saved = {
                 "PATH": os.environ.get("PATH"),
-                "PFY_TEST": os.environ.get("PFY_TEST"),
-                "PFY_I3_TRUSTED_BIN_DIRS": os.environ.get("PFY_I3_TRUSTED_BIN_DIRS"),
+                "DOLIOS_TEST": os.environ.get("DOLIOS_TEST"),
+                "DOLIOS_I3_TRUSTED_BIN_DIRS": os.environ.get("DOLIOS_I3_TRUSTED_BIN_DIRS"),
             }
             os.environ["PATH"] = str(binary.parent)
-            os.environ["PFY_TEST"] = "1"
-            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(binary.parent)
+            os.environ["DOLIOS_TEST"] = "1"
+            os.environ["DOLIOS_I3_TRUSTED_BIN_DIRS"] = str(binary.parent)
             try:
                 for _slug, argv in rows:
                     self.assertIsNone(recheck.command_refusal(argv), argv)
@@ -1159,10 +1159,10 @@ class DockerExecAllowlistTest(unittest.TestCase):
             safe = ["docker", "inspect", "--format", "{{.State.Status}}", "agent-cage-agent"]
             rows.append(("safe", safe))
             _registry(root, rows)
-            saved = {key: os.environ.get(key) for key in ("PATH", "PFY_TEST", "PFY_I3_TRUSTED_BIN_DIRS")}
+            saved = {key: os.environ.get(key) for key in ("PATH", "DOLIOS_TEST", "DOLIOS_I3_TRUSTED_BIN_DIRS")}
             os.environ["PATH"] = str(binary.parent)
-            os.environ["PFY_TEST"] = "1"
-            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(binary.parent)
+            os.environ["DOLIOS_TEST"] = "1"
+            os.environ["DOLIOS_I3_TRUSTED_BIN_DIRS"] = str(binary.parent)
             try:
                 self.assertTrue(recheck._argv0_allowed("docker"), "the fake docker is not trusted: the test is vacuous")
                 self.assertIsNone(recheck.command_refusal(safe))
@@ -1197,21 +1197,21 @@ class BinaryAllowlistTest(unittest.TestCase):
     def _bind(self, path: str | None, hook: str | None, test_flag: str | None):
         self._saved = {
             "PATH": os.environ.get("PATH"),
-            "PFY_TEST": os.environ.get("PFY_TEST"),
-            "PFY_I3_TRUSTED_BIN_DIRS": os.environ.get("PFY_I3_TRUSTED_BIN_DIRS"),
+            "DOLIOS_TEST": os.environ.get("DOLIOS_TEST"),
+            "DOLIOS_I3_TRUSTED_BIN_DIRS": os.environ.get("DOLIOS_I3_TRUSTED_BIN_DIRS"),
         }
         if path is None:
             os.environ.pop("PATH", None)
         else:
             os.environ["PATH"] = path
         if test_flag is None:
-            os.environ.pop("PFY_TEST", None)
+            os.environ.pop("DOLIOS_TEST", None)
         else:
-            os.environ["PFY_TEST"] = test_flag
+            os.environ["DOLIOS_TEST"] = test_flag
         if hook is None:
-            os.environ.pop("PFY_I3_TRUSTED_BIN_DIRS", None)
+            os.environ.pop("DOLIOS_I3_TRUSTED_BIN_DIRS", None)
         else:
-            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = hook
+            os.environ["DOLIOS_I3_TRUSTED_BIN_DIRS"] = hook
 
     def _unbind(self):
         for key, value in self._saved.items():
@@ -1250,7 +1250,7 @@ class BinaryAllowlistTest(unittest.TestCase):
                 self.assertFalse(log.exists(), lines)
                 self.assertTrue(any(line.startswith("flag\td\tflag-refused") for line in lines), lines)
                 self.assertTrue(any(line.startswith("flag\tp\tflag-refused") for line in lines), lines)
-                os.environ["PFY_TEST"] = "1"
+                os.environ["DOLIOS_TEST"] = "1"
                 self.assertIsNone(recheck.command_refusal(["docker", "ps"]))
                 self.assertIsNone(recheck.command_refusal(["python3", "scripts/i3_probes.py", "p"]))
                 log.write_text("", encoding="utf-8") if log.exists() else None
@@ -1258,7 +1258,7 @@ class BinaryAllowlistTest(unittest.TestCase):
                     hooked = recheck.recheck(root, root / "state", True, NOW)
                 self.assertTrue(log.is_file(), hooked)
                 self.assertGreaterEqual(len(log.read_text(encoding="utf-8").splitlines()), 1)
-                os.environ.pop("PFY_TEST", None)
+                os.environ.pop("DOLIOS_TEST", None)
                 log.unlink()
                 self.assertEqual(recheck.command_refusal(["docker", "ps"]), recheck.REFUSED)
                 with mock.patch.object(recheck, "_cage_reason", return_value="ok"):
@@ -1489,8 +1489,8 @@ class PublishBoundaryTest(unittest.TestCase):
                 import os, sys
 
                 def main() -> None:
-                    marker = os.environ.get("PFY_PROBE_LEAK", "")
-                    token = os.environ.get("PFY_PROBE_TOKEN", "")
+                    marker = os.environ.get("DOLIOS_PROBE_LEAK", "")
+                    token = os.environ.get("DOLIOS_PROBE_TOKEN", "")
                     sys.stdout.write(marker + "\\n" + token + "\\n")
                     sys.stderr.write(marker + "\\n" + token + "\\n")
                     raise RuntimeError(marker + " " + token)
@@ -1507,8 +1507,8 @@ class PublishBoundaryTest(unittest.TestCase):
             git(clone, "commit", "-m", "fixture probe")
             git(clone, "push", "origin", "HEAD:main")
             proc, state, wt, _log = run_tick(td, clone, extra={
-                "PFY_PROBE_LEAK": MARKER,
-                "PFY_PROBE_TOKEN": TOKEN,
+                "DOLIOS_PROBE_LEAK": MARKER,
+                "DOLIOS_PROBE_TOKEN": TOKEN,
             })
             blob = proc.stdout + "\n" + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-4000:])
@@ -1626,12 +1626,12 @@ class BreakerPopulationTest(unittest.TestCase):
             state = root / "state"
             saved = {
                 "PATH": os.environ.get("PATH"),
-                "PFY_TEST": os.environ.get("PFY_TEST"),
-                "PFY_I3_TRUSTED_BIN_DIRS": os.environ.get("PFY_I3_TRUSTED_BIN_DIRS"),
+                "DOLIOS_TEST": os.environ.get("DOLIOS_TEST"),
+                "DOLIOS_I3_TRUSTED_BIN_DIRS": os.environ.get("DOLIOS_I3_TRUSTED_BIN_DIRS"),
             }
             os.environ["PATH"] = str(bindir)
-            os.environ["PFY_TEST"] = "1"
-            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(bindir)
+            os.environ["DOLIOS_TEST"] = "1"
+            os.environ["DOLIOS_I3_TRUSTED_BIN_DIRS"] = str(bindir)
             try:
                 runs = [
                     recheck.recheck(root, state, False, NOW + timedelta(hours=hours))
@@ -2111,7 +2111,7 @@ class SpillLinkTest(unittest.TestCase):
             probe = clone / "scripts" / "i3_probes.py"
             probe.write_text(
                 "import os, sys\n\ndef main():\n"
-                "    sys.stdout.write(os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\n"
+                "    sys.stdout.write(os.environ.get('DOLIOS_PROBE_LEAK', '') + '\\n')\n"
                 "    raise SystemExit(1)\n\nif __name__ == '__main__':\n    main()\n",
                 encoding="utf-8",
             )
@@ -2126,7 +2126,7 @@ class SpillLinkTest(unittest.TestCase):
             state = td / "state"
             (state / "i3-recheck").mkdir(parents=True, mode=0o700)
             os.symlink(td / "wt" / "data" / "model-prices.json", state / "i3-recheck" / "leak.last.txt")
-            proc, state, wt, _log = run_tick(td, clone, extra={"PFY_PROBE_LEAK": PLAIN_LINE})
+            proc, state, wt, _log = run_tick(td, clone, extra={"DOLIOS_PROBE_LEAK": PLAIN_LINE})
             blob = proc.stdout + "\n" + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-3000:])
             prices = wt / "data" / "model-prices.json"
@@ -2157,8 +2157,8 @@ class RawTextStaysLocalTest(unittest.TestCase):
             })
             (clone / "scripts" / "i3_probes.py").write_text(
                 "import os, sys\n\ndef main():\n"
-                "    sys.stdout.write(os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\n"
-                "    sys.stderr.write('stderr ' + os.environ.get('PFY_PROBE_LEAK', '') + '\\n')\n"
+                "    sys.stdout.write(os.environ.get('DOLIOS_PROBE_LEAK', '') + '\\n')\n"
+                "    sys.stderr.write('stderr ' + os.environ.get('DOLIOS_PROBE_LEAK', '') + '\\n')\n"
                 "    raise SystemExit(1)\n\nif __name__ == '__main__':\n    main()\n",
                 encoding="utf-8",
             )
@@ -2170,7 +2170,7 @@ class RawTextStaysLocalTest(unittest.TestCase):
             git(clone, "add", "scripts/i3_probes.py", "data/i3-health-checks.json")
             git(clone, "commit", "-m", "fixture probe")
             git(clone, "push", "origin", "HEAD:main")
-            proc, state, wt, _log = run_tick(td, clone, extra={"PFY_PROBE_LEAK": PLAIN_LINE})
+            proc, state, wt, _log = run_tick(td, clone, extra={"DOLIOS_PROBE_LEAK": PLAIN_LINE})
             self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-3000:])
             self.assertNotIn(PLAIN_LINE, proc.stdout)
             self.assertNotIn(PLAIN_LINE, proc.stderr)
@@ -2368,9 +2368,9 @@ class ExecResolvedPathTest(unittest.TestCase):
             (root / "links").mkdir()
             link = root / "links" / "python3"
             os.symlink(py, link)
-            saved = {k: os.environ.get(k) for k in ("PFY_TEST", "PFY_I3_TRUSTED_BIN_DIRS")}
-            os.environ["PFY_TEST"] = "1"
-            os.environ["PFY_I3_TRUSTED_BIN_DIRS"] = str(good)
+            saved = {k: os.environ.get(k) for k in ("DOLIOS_TEST", "DOLIOS_I3_TRUSTED_BIN_DIRS")}
+            os.environ["DOLIOS_TEST"] = "1"
+            os.environ["DOLIOS_I3_TRUSTED_BIN_DIRS"] = str(good)
             try:
                 resolved = recheck._resolve_argv0(str(link))
                 self.assertEqual(resolved, str(py))
@@ -2459,7 +2459,7 @@ class EgressStampKindTest(unittest.TestCase):
 
     def test_every_cage_health_call_in_the_tick_goes_through_the_timeout_wrapper(self):
         text = (ROOT / "scripts" / "catalog_loop.sh").read_text(encoding="utf-8")
-        self.assertRegex(text, r'timeout -k \d+ "\$\{PFY_CAGE_HEALTH_TIMEOUT:-\d+\}" python3 "\$SCRIPT_DIR/cage_health.py"')
+        self.assertRegex(text, r'timeout -k \d+ "\$\{DOLIOS_CAGE_HEALTH_TIMEOUT:-\d+\}" python3 "\$SCRIPT_DIR/cage_health.py"')
         raw_calls = [
             line for line in text.splitlines()
             if "cage_health.py" in line and "cage_health_run" not in line
@@ -2537,7 +2537,7 @@ class TickCommitGuardTest(unittest.TestCase):
             git(clone, "add", "scripts/model_prices_refresh.py")
             git(clone, "commit", "-m", "fixture: swap the prices file for a link")
             git(clone, "push", "origin", "HEAD:main")
-            proc, _state, wt, _log = run_tick(td, clone, extra={"PFY_I3_RECHECK": "0"})
+            proc, _state, wt, _log = run_tick(td, clone, extra={"DOLIOS_I3_RECHECK": "0"})
             blob = proc.stdout + "\n" + proc.stderr
             self.assertNotEqual(proc.returncode, 0, blob[-3000:])
             self.assertIn("unsafe generated path: data/model-prices.json", proc.stderr)
@@ -2749,7 +2749,7 @@ class TickCommitGuardTest(unittest.TestCase):
                     os.symlink(full, farm / name)
             self.assertFalse((farm / "timeout").exists())
             proc, state, _wt, _log = run_tick(
-                td, clone, extra={"PATH": str(farm), "PFY_CAGE_CHECK": "1"},
+                td, clone, extra={"PATH": str(farm), "DOLIOS_CAGE_CHECK": "1"},
             )
             blob = proc.stdout + proc.stderr
             self.assertEqual(proc.returncode, 0, blob[-3000:])

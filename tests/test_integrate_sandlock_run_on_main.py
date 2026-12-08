@@ -75,7 +75,7 @@ class SandlockRunOnMainTest(unittest.TestCase):
             env = os.environ.copy()
             env["SANDLOCK_BIN"] = str(fake)
             env["SANDLOCK_TRACE"] = str(trace)
-            env["PFY_SANDLOCK_CACHE"] = str(cache)
+            env["DOLIOS_SANDLOCK_CACHE"] = str(cache)
             env.pop("SANDLOCK_REAL", None)
             script = repo / SCRIPT_REL
             proc = subprocess.run(

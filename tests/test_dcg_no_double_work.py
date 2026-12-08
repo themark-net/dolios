@@ -27,10 +27,10 @@ class TestNoDoubleWork(unittest.TestCase):
         self.assertTrue(GUARD.is_file(), "guard.sh missing")
         with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as tmp:
             env = os.environ.copy()
-            env.pop("PFY_DCG_DISABLE", None)
+            env.pop("DOLIOS_DCG_DISABLE", None)
             env["HOME"] = home
             env["TMPDIR"] = tmp
-            env["PFY_DCG_BIN"] = "/nonexistent/dcg"
+            env["DOLIOS_DCG_BIN"] = "/nonexistent/dcg"
             procs = [
                 subprocess.Popen(
                     ["bash", str(GUARD), "rm", "-rf", "/"],

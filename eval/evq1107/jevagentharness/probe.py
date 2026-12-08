@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 OUT_DIR = Path(__file__).resolve().parent
 RESULTS = OUT_DIR / "results.json"
-CACHE = Path.home() / ".cache/pfy/tools/jevagentharness"
+CACHE = Path.home() / ".cache/dolios/tools/jevagentharness"
 JAH = Path(os.environ.get("JAH_BIN", str(CACHE / "venv/bin/jah")))
 SRC = CACHE / "src/JevAgentHarness"
 STRONG = "qwen2.5-coder:7b-instruct"
@@ -32,7 +32,7 @@ FAST = "qwen2.5-coder:1.5b"
 OLLAMA = "http://127.0.0.1:11434"
 FLOOR_EXTRA = 25 * 1024**3
 WAIT_S = 30 * 60
-MARKER = "PFY-JAH-OLLAMA-STAGE"
+MARKER = "DOLIOS-JAH-OLLAMA-STAGE"
 
 # Hand labels for the rules backend on this scripted trace.
 # Step 3 is routed routine, then verify_finish rewrites a text answer to strong.
@@ -380,7 +380,7 @@ CMDS = [
 
 
 def run_session(base: str, model: str, session: str, outputs: list[str], token: str) -> dict:
-    system = "You are a coding agent in the pfy-deanery repo. Use tool results. Reply with only the integration_stage token."
+    system = "You are a coding agent in the dolios repo. Use tool results. Reply with only the integration_stage token."
     user = "Read data/stages/ollama.json and reply with only its integration_stage token. The operator %s." % MARKER
     messages: list[dict] = [
         {"role": "system", "content": system},
@@ -412,7 +412,7 @@ def run_session(base: str, model: str, session: str, outputs: list[str], token: 
     message = ask()
     replies.append(_reply_view(message, token))
     for index, output in enumerate(outputs):
-        call_id = "pfy-%d" % index
+        call_id = "dolios-%d" % index
         messages.append({
             "role": "assistant",
             "content": None,
@@ -594,7 +594,7 @@ def warmup(model: str, keep: str | None) -> dict:
 
 
 def live() -> dict:
-    if os.environ.get("PFY_MODEL_LOCK_HELD") != "1":
+    if os.environ.get("DOLIOS_MODEL_LOCK_HELD") != "1":
         raise SystemExit("live must run under scripts/model_lock.sh")
     token = stage_token()
     outputs = tool_outputs(token)

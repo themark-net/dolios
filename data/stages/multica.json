@@ -25,7 +25,7 @@
     "eval/evq1107/multica/VERDICT"
   ],
   "tier_ceiling": "I1",
-  "uses": "Cloud or self-host board where a person and an agent share one issue. Reference read only. The pfy build timeout stays where it is.",
+  "uses": "Cloud or self-host board where a person and an agent share one issue. Reference read only. Dolios build timeout stays where it is.",
   "features": [
     "assignee is a person or an agent",
     "squad leader routes the issue",
@@ -34,7 +34,7 @@
     "autopilot opens the issue on a schedule"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. Re-open only if a later ticket asks for a pattern note on person-or-agent issues, and that ticket still leaves the cloud login, the daemon, Postgres, and Docker out. Gap B stays the pfy build timeout. No install. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. Re-open only if a later ticket asks for a pattern note on person-or-agent issues, and that ticket still leaves the cloud login, the daemon, Postgres, and Docker out. Gap B stays Dolios build timeout. No install. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "primary orchestrator",

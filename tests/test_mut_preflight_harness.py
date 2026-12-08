@@ -27,7 +27,7 @@ from tests._ops import OPS, require  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = OPS / "eval" / "mutation-1031" / "preflight" / "run_mutants.py"
-CLASSIFIER = ROOT / "pfylib" / "build_preflight.py"
+CLASSIFIER = ROOT / "dolioslib" / "build_preflight.py"
 CHECKER = OPS / "eval" / "mvp-1031" / "check_receipt.py"
 FIXTURES = ROOT / "tmp" / "mutation-1031" / "preflight" / "fixtures"
 
@@ -73,7 +73,7 @@ class HarnessBehaviorTests(unittest.TestCase):
         classifier = CLASSIFIER.read_text(encoding="utf-8")
         checker = CHECKER.read_text(encoding="utf-8")
         texts = {
-            "pfylib/build_preflight.py": classifier,
+            "dolioslib/build_preflight.py": classifier,
             "eval/mvp-1031/check_receipt.py": checker,
         }
         ids = [item["id"] for item in self.mod.MUTANTS]
@@ -175,7 +175,7 @@ class HarnessBehaviorTests(unittest.TestCase):
             mutant=None,
             modules=["tests.test_mut_preflight_harness"],
             timeout=5,
-            script_rel="pfylib/build_preflight.py",
+            script_rel="dolioslib/build_preflight.py",
         )
         self.assertEqual(row["status"], "error", row)
         self.assertNotEqual(row["status"], "survived")

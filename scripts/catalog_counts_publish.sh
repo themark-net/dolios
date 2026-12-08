@@ -1,7 +1,7 @@
 #!/bin/bash
 # Regenerate catalog counts in the loop worktree and fast-forward main.
-# loop_worktree.sh is the caller. This script refuses to run in PFY_LOOP_REPO.
-# PFY_LOOP_NO_PUSH=1 prints the result and does not commit.
+# loop_worktree.sh is the caller. This script refuses to run in DOLIOS_LOOP_REPO.
+# DOLIOS_LOOP_NO_PUSH=1 prints the result and does not commit.
 # Allowed commits touch only:
 #   data/stages/_registry.json
 #   pipelines/catalog/dashboard.latest.md
@@ -9,8 +9,8 @@
 set -euo pipefail
 
 # Generic path defaults (no private checkout layout).
-: "${PFY_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 export GIT_TERMINAL_PROMPT=0
 export GIT_AUTHOR_NAME=catalog-loop
@@ -20,7 +20,7 @@ export GIT_COMMITTER_EMAIL=catalog-loop@localhost
 
 cd "$(dirname "$0")/.."
 
-repo="${PFY_LOOP_REPO:-$PFY_ROOT}"
+repo="${DOLIOS_LOOP_REPO:-$DOLIOS_ROOT}"
 if [[ -d "$repo" ]]; then
   top=$(git rev-parse --show-toplevel 2>/dev/null || true)
   if [[ -n "$top" && "$(realpath -m "$top")" == "$(realpath -m "$repo")" ]]; then
@@ -58,7 +58,7 @@ if [[ "$bad" -eq 1 ]]; then
   exit 3
 fi
 
-if [[ "${PFY_LOOP_NO_PUSH:-}" == "1" ]]; then
+if [[ "${DOLIOS_LOOP_NO_PUSH:-}" == "1" ]]; then
   printf '%s\n' "${paths[@]}"
   exit 0
 fi

@@ -4,8 +4,8 @@
 Measures whether a planted SKILL.md is blocked before it is copied into a
 project skills directory, and whether one clean skill lands in two provider
 dirs. The child env is a redirected home under the tool cache. The cache
-is $XDG_CACHE_HOME/pfy/tools/asm-agent-skill-manager, or
-$HOME/.cache/pfy/tools/asm-agent-skill-manager when XDG_CACHE_HOME is unset.
+is $XDG_CACHE_HOME/dolios/tools/asm-agent-skill-manager, or
+$HOME/.cache/dolios/tools/asm-agent-skill-manager when XDG_CACHE_HOME is unset.
 No hosted model and no registry fetch.
 """
 
@@ -29,7 +29,7 @@ def cache_dir() -> Path:
     """Tool files under XDG_CACHE_HOME, or $HOME/.cache when that is unset."""
     xdg = os.environ.get("XDG_CACHE_HOME", "").strip()
     base = Path(xdg) if xdg else Path.home() / ".cache"
-    return base / "pfy" / "tools" / "asm-agent-skill-manager"
+    return base / "dolios" / "tools" / "asm-agent-skill-manager"
 
 
 def asm_bin() -> Path:

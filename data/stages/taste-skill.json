@@ -16,7 +16,7 @@
     "exit codes 0 1 2"
   ],
   "potential": "medium",
-  "next_gate": "Stay I2. Do not wire a gate. The I1 ceiling stays. Reopen only if gui/operator/src-tauri/target has a pfy-operator binary and a later ticket grills an allow list for palette-terracotta and no-title, or keeps lint --app as the only floor. The eyebrow mutant stays a WARN in app mode.",
+  "next_gate": "Stay I2. Do not wire a gate. The I1 ceiling stays. Reopen only if gui/operator/src-tauri/target has a dolios-operator binary and a later ticket grills an allow list for palette-terracotta and no-title, or keeps lint --app as the only floor. The eyebrow mutant stays a WARN in app mode.",
   "tier_ceiling": "I3",
   "non_goals": [
     "feature_go",

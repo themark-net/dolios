@@ -58,16 +58,16 @@
     "bar": 0.9,
     "tool_call": {"name": "get_weather", "arguments": "{\"city\":\"Lisbon\"}", "valid": true}
   },
-  "pfy_smoke": {
+  "dolios_smoke": {
     "ok": true,
     "smoke_ok": true,
     "smoke_field": "content",
     "model": "qwen3.6-35b-a3b-ud-q4_k_xl",
     "base_url": "http://127.0.0.1:18158/v1",
-    "how": "LOCAL_OPENAI_BASE_URL and PFY_LOCAL_RUNTIME=strata, fresh PFY_STATE_DIR, headless grok",
-    "session": "pfy-grok-cbe7a3",
+    "how": "LOCAL_OPENAI_BASE_URL and DOLIOS_LOCAL_RUNTIME=strata, fresh DOLIOS_STATE_DIR, headless grok",
+    "session": "dolios-grok-cbe7a3",
     "stopped": true,
-    "pfy_engine_path": false
+    "dolios_engine_path": false
   },
   "stopped": {
     "command": "strata launch --stop",

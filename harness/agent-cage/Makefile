@@ -1,4 +1,4 @@
-# agent-cage harness wrapper for pfy-deanery
+# agent-cage harness wrapper for dolios
 # Multi-OS friendly entry (Linux / macOS / Windows-WSL).
 #
 # IMPORTANT:
@@ -21,7 +21,7 @@ UPSTREAM := https://github.com/pnnl/agent-cage.git
 AGENTCAGE_DIR ?= $(HOME)/.agentcage
 
 # Optional source checkout (for pin tracking / editable install). Separate from runtime.
-CAGE_SRC ?= $(HOME)/.local/share/pfy-mentat/agent-cage
+CAGE_SRC ?= $(HOME)/.local/share/dolios/agent-cage
 
 export AGENTCAGE_DIR
 export PATH := $(HOME)/.local/bin:$(PATH)
@@ -29,7 +29,7 @@ export PATH := $(HOME)/.local/bin:$(PATH)
 UNAME_S := $(shell uname -s 2>/dev/null || echo unknown)
 
 GROK_OVERLAY := $(ROOT)/overlays/grok
-GROK_IMAGE := pfy-mentat/agent-cage-grok:0.1.0
+GROK_IMAGE := dolios/agent-cage-grok:0.1.0
 POLICY ?= default
 
 LOCAL_OLLAMA_OVERLAY := $(ROOT)/overlays/local-ollama
@@ -74,12 +74,12 @@ help:
 	@echo "  make grok-auth-import       # copy host ~/.grok/auth.json (OIDC session) into cage"
 	@echo "  make grok-overlay-build     # build $(GROK_IMAGE)"
 	@echo "  make grok-up                # up --mcp with coding-agent-grok policy"
-	@echo "  make workspace-sync         # sync catalog repo → /workspace/pfy-mentat"
+	@echo "  make workspace-sync         # sync catalog repo → /workspace/dolios"
 	@echo "  make grok-mcp-preset        # project .grok MCP → cage filesystem server"
 	@echo "  make grok-smoke             # grok --version + auth.json"
 	@echo "  make grok-ready             # T-0045 smoke (version+workspace+MCP)"
 	@echo "  make grok-ensure            # idempotent: overlay+auth+build+up+sync+ready"
-	@echo "  make grok-shell             # interactive bash @ /workspace/pfy-mentat"
+	@echo "  make grok-shell             # interactive bash @ /workspace/dolios"
 	@echo "  make grok-run PROMPT='…'    # interactive grok in catalog tree"
 	@echo "  make grok-net-smoke         # verify proxy allows xAI / cli-chat-proxy"
 	@echo "  make grok-overlay-uninstall # remove override from runtime project"
@@ -380,8 +380,8 @@ grok-smoke: ensure-project
 	  agent-cage-agent bash -lc 'command -v grok; grok --version; test -r /home/agent/.grok/auth.json && echo auth.json:readable || echo auth.json:NOT_READABLE'
 
 # Sync catalog repo into cage workspace so filesystem MCP + Grok share one tree.
-# Destination: $(AGENTCAGE_DIR)/workspace/pfy-mentat → /workspace/pfy-mentat in agent.
-WORKSPACE_REPO_NAME ?= pfy-mentat
+# Destination: $(AGENTCAGE_DIR)/workspace/dolios → /workspace/dolios in agent.
+WORKSPACE_REPO_NAME ?= dolios
 WORKSPACE_REPO := $(AGENTCAGE_DIR)/workspace/$(WORKSPACE_REPO_NAME)
 
 workspace-sync: ensure-project
@@ -550,7 +550,7 @@ grok-sessions-import-host: ensure-project
 	@$(MAKE) fix-grok-state-perms
 	@echo "grok-sessions-import-host: done (re-run grok-up if sessions mount was missing)"
 
-# List sessions Grok sees for /workspace/pfy-mentat
+# List sessions Grok sees for /workspace/dolios
 grok-sessions: ensure-project
 	@docker inspect agent-cage-agent --format '{{.State.Status}}' 2>/dev/null | grep -q running \
 	  || (echo "error: agent not running — make grok-up"; exit 1)
@@ -583,7 +583,7 @@ grok-resume: ensure-project
 	fi
 
 # Install first-party Grok skills into the *container* GROK_HOME (not host ~/.grok).
-# Requires agent running + workspace-sync so /workspace/pfy-mentat has bootstrap/.
+# Requires agent running + workspace-sync so /workspace/dolios has bootstrap/.
 grok-skills-install: ensure-project
 	@docker inspect agent-cage-agent --format '{{.State.Status}}' 2>/dev/null | grep -q running \
 	  || (echo "error: agent not running — make grok-up first"; exit 1)
@@ -625,7 +625,7 @@ grok-ensure: ensure-project
 	@echo "  make cage-grok-shell             # bash then: grok / grok -c"
 	@echo "  make cage-grok-skills-install    # re-copy first-party skills into cage GROK_HOME"
 	@echo "Sessions host store: $(GROK_SESSIONS_HOST)"
-	@echo "MCP: project filesystem → mcp-host /workspace (includes pfy-mentat/)"
+	@echo "MCP: project filesystem → mcp-host /workspace (includes dolios/)"
 
 # Interactive shell in catalog tree (Grok binary on PATH from image).
 grok-shell: ensure-project
@@ -899,7 +899,7 @@ eval-tier1-body: ensure-project
 	@model='$(EVAL_MODEL)'; \
 	origin='$(origin EVAL_MODEL)'; \
 	if [ "$$origin" = file ] || [ -z "$$model" ]; then \
-	  model="$$(cd $(CATALOG_ROOT) && python3 -m pfylib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
+	  model="$$(cd $(CATALOG_ROOT) && python3 -m dolioslib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
 	fi; \
 	if [ -z "$$model" ]; then model=qwen2.5:14b; fi; \
 	$(MAKE) eval-tier1-exec EVAL_MODEL="$$model"
@@ -921,7 +921,7 @@ eval-suite-body: ensure-project
 	@model='$(EVAL_MODEL)'; \
 	origin='$(origin EVAL_MODEL)'; \
 	if [ "$$origin" = file ] || [ -z "$$model" ]; then \
-	  model="$$(cd $(CATALOG_ROOT) && python3 -m pfylib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
+	  model="$$(cd $(CATALOG_ROOT) && python3 -m dolioslib.model_choice resolve eval-suite --field model --transport ollama --probe-tags || true)"; \
 	fi; \
 	if [ -z "$$model" ]; then model=qwen2.5:14b; fi; \
 	$(MAKE) eval-suite-exec EVAL_MODEL="$$model"
@@ -945,7 +945,7 @@ eval-matrix-body: ensure-project
 	@model='$(EVAL_MODEL)'; \
 	origin='$(origin EVAL_MODEL)'; \
 	if [ "$$origin" = file ] || [ -z "$$model" ]; then \
-	  model="$$(cd $(CATALOG_ROOT) && python3 -m pfylib.model_choice resolve matrix --field model --transport ollama --probe-tags || true)"; \
+	  model="$$(cd $(CATALOG_ROOT) && python3 -m dolioslib.model_choice resolve matrix --field model --transport ollama --probe-tags || true)"; \
 	fi; \
 	if [ -z "$$model" ]; then model=qwen2.5:14b; fi; \
 	$(MAKE) eval-matrix-exec EVAL_MODEL="$$model"

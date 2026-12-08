@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from tests.test_pfy_build_cloud import _load_cloud
+from tests.test_dolios_build_cloud import _load_cloud
 
 
 class RecoveryLinesNameTheNextAction(unittest.TestCase):
@@ -27,19 +27,19 @@ class RecoveryLinesNameTheNextAction(unittest.TestCase):
             self.assertFalse(line.lstrip().lower().startswith("mark"), (key, line))
 
     def test_every_recovery_line_names_a_next_action(self) -> None:
-        verbs = ("rerun", "./pfy ", "run ", "pass ", "wait", "restore", "restate", "read", "change", "make", "log in", "fix", "split", "remove", "install")
+        verbs = ("rerun", "./dolios ", "run ", "pass ", "wait", "restore", "restate", "read", "change", "make", "log in", "fix", "split", "remove", "install")
         for key, line in self.lines().items():
             self.assertTrue(any(v in line.lower() for v in verbs), (key, line))
 
     def test_build_busy_says_wait_then_rerun(self) -> None:
         line = self.mod.failure_recovery("build-busy", "add kept value").lower()
         self.assertIn("wait", line)
-        self.assertIn("./pfy build", line)
+        self.assertIn("./dolios build", line)
 
     def test_gate_rewrote_says_make_the_gate_check_only(self) -> None:
         line = self.mod.failure_recovery("gate-rewrote", "add kept value").lower()
         self.assertIn("gate", line)
-        self.assertIn("./pfy build", line)
+        self.assertIn("./dolios build", line)
 
 
 if __name__ == "__main__":

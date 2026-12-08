@@ -48,7 +48,7 @@ MOBILE_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-  <title>pfy voice → agent</title>
+  <title>dolios voice → agent</title>
   <style>
     :root { color-scheme: dark light; font-family: system-ui, sans-serif; }
     body { margin: 0; padding: 1rem; max-width: 40rem; margin-inline: auto; }
@@ -572,7 +572,7 @@ TLS_HELP = (
 
 def make_handler(state: VoiceRemoteState):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "pfy-voice-remote/0.1"
+        server_version = "dolios-voice-remote/0.1"
         # Allow long headers from reverse proxies
         protocol_version = "HTTP/1.1"
 
@@ -746,7 +746,7 @@ def make_handler(state: VoiceRemoteState):
                     200,
                     {
                         "ok": True,
-                        "service": "pfy-voice-remote",
+                        "service": "dolios-voice-remote",
                         "phase": "T-0091-p4a",
                         "backend": state.backend,
                         "bind": f"{state.host}:{state.port}",

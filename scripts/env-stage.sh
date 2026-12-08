@@ -4,8 +4,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-# Test hook: a suite that calls ./pfy must not re-enter structural eval.
-if [[ "${PFY_SKIP_STAGE:-}" == "1" ]]; then
+# Test hook: a suite that calls ./dolios must not re-enter structural eval.
+if [[ "${DOLIOS_SKIP_STAGE:-}" == "1" ]]; then
   echo "env-stage skipped"
   exit 0
 fi
@@ -31,10 +31,10 @@ if [[ -f scripts/detect-local-runtime.sh ]]; then
   echo "local runtime: ${RT_JSON:-unknown}"
 fi
 # Test hook: do not probe fixed host ports (and do not run the Ollama smoke).
-if [[ "${PFY_DETECT_SKIP_HOST:-}" == "1" ]]; then
+if [[ "${DOLIOS_DETECT_SKIP_HOST:-}" == "1" ]]; then
   echo "host runtime probe skipped"
 else
-  ollama_base="${PFY_OLLAMA_BASE:-http://127.0.0.1:11434}"
+  ollama_base="${DOLIOS_OLLAMA_BASE:-http://127.0.0.1:11434}"
   ollama_base="${ollama_base%/}"
   if curl -sf --max-time 2 http://127.0.0.1:1919/v1/models >/dev/null 2>&1; then
     echo "FreeToken/local OpenAI-compat up (:1919) - structural only this track"

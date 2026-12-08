@@ -13,11 +13,11 @@
     "SHA-256 proof_ref on results"
   ],
   "potential": "medium",
-  "next_gate": "Trial under $PFY_TMP, report-only: run SystemGuard and ConfigGuard over recent lane shell commands and changed config files next to the current in-house checks, and count real catches against false positives. No server or Docker deploy, no qwed init against the real HOME, no cloud provider. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP, report-only: run SystemGuard and ConfigGuard over recent lane shell commands and changed config files next to the current in-house checks, and count real catches against false positives. No server or Docker deploy, no qwed init against the real HOME, no cloud provider. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "server or Docker deploy",

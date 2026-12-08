@@ -77,7 +77,7 @@ class Smoke155(unittest.TestCase):
             node.write_text(f"#!{sys.executable}\nK = {k!r}\n" + NODE, encoding="utf-8")
             node.chmod(0o755)
             env2 = {"PATH": os.environ.get("PATH", ""), "HOME": str(real), "ROBRAIN_DIR": str(repo),
-                    "NODE_BIN": str(node), "PFY_SMOKE_RECEIPT_DIR": str(td / "r")}
+                    "NODE_BIN": str(node), "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r")}
             env2.update(env or {})
             p = subprocess.run([sys.executable, str(SCRIPT)], env=env2, capture_output=True, text=True, timeout=120)
             rec = json.loads((td / "r" / "latest.json").read_text())
@@ -105,7 +105,7 @@ class Smoke155(unittest.TestCase):
         self.assertEqual(self.run_smoke({"node": "v18.19.0"})[0], 2)
 
     def test_bad_timeout_exit_2(self):
-        self.assertEqual(self.run_smoke(env={"PFY_XINTAKE_TIMEOUT": "-1"})[0], 2)
+        self.assertEqual(self.run_smoke(env={"DOLIOS_XINTAKE_TIMEOUT": "-1"})[0], 2)
 
     def test_recall_below_gate_fails(self):
         code, rec = self.run_smoke({"recall": {"default": (0.6, 0.5)}})

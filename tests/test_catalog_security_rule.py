@@ -29,7 +29,7 @@ APPLY = ROOT / "scripts" / "catalog_apply_verdict.py"
 
 PROFILE = {
     "sandbox": "sandlock",
-    "reads": ["/usr", "/etc", "./scripts", "./tmp/fixture", "$HOME/.cache/pfy/tools/x"],
+    "reads": ["/usr", "/etc", "./scripts", "./tmp/fixture", "$HOME/.cache/dolios/tools/x"],
     "writes": ["./tmp/sandlock-trial/x/stage"],
     "network": "deny",
     "clean_env": True,
@@ -68,7 +68,7 @@ def write_workflow(repo: Path, slug: str, continue_on_error: bool = True) -> str
     rel = ".github/workflows/ci.yml"
     path = repo / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    lines = ["jobs:", "  a:", "    steps:", f"      - name: {slug} advisory", f"        # pfy-advisory: {slug}"]
+    lines = ["jobs:", "  a:", "    steps:", f"      - name: {slug} advisory", f"        # dolios-advisory: {slug}"]
     if continue_on_error:
         lines.append("        continue-on-error: true")
     lines += ["        run: echo scan", "      - name: next", "        run: true", ""]
@@ -83,9 +83,9 @@ class SecurityRulesTest(unittest.TestCase):
         self.td = Path(self._td.name)
         self.repo, self.main_sha, self.side_sha = make_repo(self.td)
         self._env = dict(os.environ)
-        os.environ["PFY_MAIN_GREEN"] = "1"
-        os.environ.pop("PFY_OPS_ROOT", None)
-        os.environ["PFY_LOOP_TODAY"] = "2026-11-10"
+        os.environ["DOLIOS_MAIN_GREEN"] = "1"
+        os.environ.pop("DOLIOS_OPS_ROOT", None)
+        os.environ["DOLIOS_LOOP_TODAY"] = "2026-11-10"
 
     def tearDown(self) -> None:
         os.environ.clear()
@@ -180,13 +180,13 @@ class SecurityRulesTest(unittest.TestCase):
         write_receipt(self.repo, "ci", self.main_sha)
         write_trial(self.repo, "ci")
         card = sec_card(self.repo, "ci", wiring={"mode": "advisory", "where": write_workflow(self.repo, "ci")})
-        os.environ["PFY_MAIN_GREEN"] = "0"
+        os.environ["DOLIOS_MAIN_GREEN"] = "0"
         err = self._apply("ci", card, "I3")
         self.assertIn("S-ci-green", err)
         self.assertEqual(self._failed(card), ["S-ci-green"])
         self.assertEqual(self.mod.retry_refused(self.repo), ["hold\tci\tmain-not-green"])
         self.assertEqual(self._card(card)["integration_stage"], "I2")
-        os.environ["PFY_MAIN_GREEN"] = "1"
+        os.environ["DOLIOS_MAIN_GREEN"] = "1"
         self.assertEqual(self.mod.retry_refused(self.repo), ["promote\tci\tI3"])
         body = self._card(card)
         self.assertEqual(body["integration_stage"], "I3")

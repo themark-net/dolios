@@ -24,11 +24,11 @@ GUARD_NEXT = "\n## Bootstrap environment\n"
 TOOL_REL = "tool_descriptions/tool_guidance.md"
 GUARD_REL = "guardrails.md"
 PROMPT_REL = "systemprompt.md"
-# The skill names `python3 scripts/pfy_jev_230.py`. Upstream rejects a skill
+# The skill names `python3 scripts/dolios_jev_230.py`. Upstream rejects a skill
 # that invokes a script it does not ship. This stub is harness-only: it is not
 # an editable repo path, and adopt ignores it when the bytes are unchanged.
-HARNESS_SCRIPT = "scripts/pfy_jev_230.py"
-HARNESS_SCRIPT_BODY = "print('pfy_jev_230 is not in this workspace')\n"
+HARNESS_SCRIPT = "scripts/dolios_jev_230.py"
+HARNESS_SCRIPT_BODY = "print('dolios_jev_230 is not in this workspace')\n"
 
 # The decision task is the #230 Choice set. jev-decision is the skill that
 # defines that procedure. Listed in the run log.

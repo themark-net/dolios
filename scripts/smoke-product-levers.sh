@@ -2,7 +2,7 @@
 # GAP-09 dual-sided product onboard smoke
 set -euo pipefail
 # mktemp -t honors TMPDIR. A template that already contains /tmp does not.
-product_tmp() { mktemp -d -t pfy-product-XXXXXX; }
+product_tmp() { mktemp -d -t dolios-product-XXXXXX; }
 if [[ "${1:-}" == "--tmpdir-path" ]]; then
   product_tmp
   exit 0

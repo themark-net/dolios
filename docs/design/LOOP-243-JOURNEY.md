@@ -15,7 +15,7 @@ Open **Loop**, see where work can run, pick how hard it is, click which gathered
 
 ## Happy path (numbered)
 
-1. Open native window (`./pfy` / `./pfy board`) → **Loop**.
+1. Open native window (`./dolios` / `./dolios board`) → **Loop**.
 2. Read lede + numbered how-to (gathered tools - not a harness picker).
 3. See **Local compute** (ON|OFF) and **Cloud orchestration** (STANDBY|SPENDING|OFF) with why-lines.
 4. Read live route sentence: where *this* session will run, or next step if it cannot.
@@ -30,7 +30,7 @@ Open **Loop**, see where work can run, pick how hard it is, click which gathered
 
 | Condition | Paint | Next |
 |-----------|-------|------|
-| Local OFF + cloud OFF | Not ready · FAIL | Launch env or set `PFY_CLOUD_BUDGET` |
+| Local OFF + cloud OFF | Not ready · FAIL | Launch env or set `DOLIOS_CLOUD_BUDGET` |
 | Stub module enable | STUB | how from toolset cell |
 | Unknown module | FAIL module | pick listed id |
 | Bad task | FAIL task | bulk \| interactive \| hard |

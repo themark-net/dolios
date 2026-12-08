@@ -7,19 +7,19 @@ Same contract and receipts as smoke.py next to it (whose helpers it reuses): exi
 the check failed, 2 = can't run here (prereq missing; reason recorded). Writes pipelines/smoke/<entry>/latest.json.
 Never installs or downloads anything; every scratch file goes to a fresh tempfile directory that is removed.
 Tool subprocesses get a fresh temp HOME and an env with paid provider keys stripped. No smoke calls a model.
-PFY_XINTAKE_TIMEOUT (float seconds, > 0) overrides the per-command tool timeouts (default 120s); Empty keeps the
+DOLIOS_XINTAKE_TIMEOUT (float seconds, > 0) overrides the per-command tool timeouts (default 120s); Empty keeps the
 default. Any other set value (abc, 0, -1, nan, inf) exits 2 before the entry runs.
 
-  rulora      $RULORA_DIR (a dir holding node_modules/@rulora/core), then $PFY_TMP/rulora
+  rulora      $RULORA_DIR (a dir holding node_modules/@rulora/core), then $DOLIOS_TMP/rulora
               (npm --prefix install of @rulora/core@0.1.0-alpha.4); plus Node 20+ from $RULORA_NODE,
-              $PFY_TMP/rulora/node/bin/node, or PATH. Runs the three Core controls with no model:
+              $DOLIOS_TMP/rulora/node/bin/node, or PATH. Runs the three Core controls with no model:
               OutputBoundary accepts a valid output and rejects a bad one at stage `core` and an unknown evidence
               id at stage `audit`; LoopControl (maxNoProgress 2) stays active while progress is made, goes to
               `human_handoff` after two no-progress attempts and then refuses more records (LOOP_CLOSED);
               CollectiveControl freezes candidates (later mutation does not leak in), refuses an invented id
               (UNKNOWN_CANDIDATE) and returns a frozen selection.
-  har         $HAR_BIN, then $PFY_TMP/har/node_modules/.bin/har (npm --prefix install of
-              @osfactory/har@1.16.0), then PATH; plus Node 20+ from $HAR_NODE, $PFY_TMP/har/node/
+  har         $HAR_BIN, then $DOLIOS_TMP/har/node_modules/.bin/har (npm --prefix install of
+              @osfactory/har@1.16.0), then PATH; plus Node 20+ from $HAR_NODE, $DOLIOS_TMP/har/node/
               bin/node, or PATH; and git. In a temp HOME: `har telemetry off` first, then on a throwaway git repo
               `har env init --profile cli` (no agents, no cursor rule, no commit gate), `env launch 1`,
               `env verify 1 --full --json` must pass with every stage passing, a broken `test` script in the
@@ -27,7 +27,7 @@ default. Any other set value (abc, 0, -1, nan, inf) exits 2 before the entry run
               `env teardown 1` must remove the worktree. FAILs if the launch work dir is not under the temp
               HOME, or if any agent hook file (~/.cursor/hooks.json, ~/.claude/settings.json,
               ~/.codex/hooks.json, ~/.har/otel-hooks) appears in the temp HOME with telemetry off.
-  cassmemory  $CM_BIN, then $PFY_TMP/cass-memory/cm, then PATH (`cm`). The v0.5.0
+  cassmemory  $CM_BIN, then $DOLIOS_TMP/cass-memory/cm, then PATH (`cm`). The v0.5.0
               cass-memory-linux-x64 release binary is pinned by sha256; $CM_SHA256 overrides the pin, and a
               mismatch exits 2 without exec. In a temp HOME with every LLM provider key and OLLAMA_BASE_URL
               stripped: `cm init`, add two rules, `cm context` must return the matching rule, three `--harmful`
@@ -58,8 +58,8 @@ HOOK_FILES = (".cursor/hooks.json", ".claude/settings.json", ".codex/hooks.json"
 
 
 def xintake_timeout(default: float) -> float:
-    """Seconds from PFY_XINTAKE_TIMEOUT when that value is a float > 0; otherwise default."""
-    raw = (os.environ.get("PFY_XINTAKE_TIMEOUT") or "").strip()
+    """Seconds from DOLIOS_XINTAKE_TIMEOUT when that value is a float > 0; otherwise default."""
+    raw = (os.environ.get("DOLIOS_XINTAKE_TIMEOUT") or "").strip()
     try:
         value = float(raw)
     except ValueError:
@@ -68,8 +68,8 @@ def xintake_timeout(default: float) -> float:
 
 
 def timeout_problem() -> str | None:
-    """PFY_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; xintake_timeout() would quietly use the default instead."""
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "")
+    """DOLIOS_XINTAKE_TIMEOUT must be a finite number of seconds > 0 when set; xintake_timeout() would quietly use the default instead."""
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "")
     if not raw or not raw.strip():
         return None
     raw = raw.strip()
@@ -79,7 +79,7 @@ def timeout_problem() -> str | None:
         v = math.nan
     if math.isfinite(v) and v > 0:
         return None
-    return f"PFY_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
+    return f"DOLIOS_XINTAKE_TIMEOUT={raw[:40]!r} is not a number of seconds > 0"
 
 
 def sha256_file(path: str) -> str:
@@ -103,7 +103,7 @@ def clean_env(home: str, **extra: str) -> dict:
 
 def node_major(node: str) -> int:
     try:
-        with tempfile.TemporaryDirectory(prefix="pfy-node-ver-") as home:
+        with tempfile.TemporaryDirectory(prefix="dolios-node-ver-") as home:
             out = subprocess.run(
                 [node, "--version"], capture_output=True, text=True, timeout=30, env=node_version_env(home),
             ).stdout.strip()
@@ -177,16 +177,16 @@ def smoke_rulora(r: dict) -> int:
             break
     r["package"] = pkg
     if not pkg:
-        r["reason"] = ("no @rulora/core. Operator: npm install --prefix $PFY_TMP/rulora --ignore-scripts "
+        r["reason"] = ("no @rulora/core. Operator: npm install --prefix $DOLIOS_TMP/rulora --ignore-scripts "
                        "@rulora/core@0.1.0-alpha.4 (Apache-2.0, Node 20+, no runtime deps). Not in a product checkout")
         return 2
     node = find_node("RULORA_NODE", "rulora/node/bin/node", 20)
     r["node"] = node
     if not node:
-        r["reason"] = "no Node 20+ (set $RULORA_NODE or unpack node-v22 to $PFY_TMP/rulora/node)"
+        r["reason"] = "no Node 20+ (set $RULORA_NODE or unpack node-v22 to $DOLIOS_TMP/rulora/node)"
         return 2
-    with tempfile.TemporaryDirectory(prefix="pfy-rulora-") as d, \
-            tempfile.TemporaryDirectory(prefix="pfy-rulora-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-rulora-") as d, \
+            tempfile.TemporaryDirectory(prefix="dolios-rulora-home-") as home:
         js = Path(d, "probe.js")
         js.write_text(RULORA_JS)
         p = call([node, str(js), pkg, os.path.join(pkg, "package.json")], d, clean_env(home), r, "rulora probe")
@@ -228,21 +228,21 @@ def smoke_har(r: dict) -> int:
     b = find_bin("HAR_BIN", "har/node_modules/.bin/har", "har")
     r["bin"] = b
     if not b:
-        r["reason"] = ("no har. Operator: npm install --prefix $PFY_TMP/har --ignore-scripts "
+        r["reason"] = ("no har. Operator: npm install --prefix $DOLIOS_TMP/har --ignore-scripts "
                        "@osfactory/har@1.16.0 (Apache-2.0, Node 20+). Not `npm install -g`, not `har onboard` in a "
                        "product checkout, no `har hq`, no `har telemetry on`")
         return 2
     node = find_node("HAR_NODE", "har/node/bin/node", 20)
     r["node"] = node
     if not node:
-        r["reason"] = "no Node 20+ (set $HAR_NODE or unpack node-v22 to $PFY_TMP/har/node)"
+        r["reason"] = "no Node 20+ (set $HAR_NODE or unpack node-v22 to $DOLIOS_TMP/har/node)"
         return 2
     if not shutil.which("git"):
         r["reason"] = "git not on PATH"
         return 2
     js = os.path.realpath(b)
-    with tempfile.TemporaryDirectory(prefix="pfy-har-") as d, \
-            tempfile.TemporaryDirectory(prefix="pfy-har-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-har-") as d, \
+            tempfile.TemporaryDirectory(prefix="dolios-har-home-") as home:
         repo = os.path.join(d, "repo")
         os.mkdir(repo)
         env = clean_env(home, PATH=os.path.dirname(node) + os.pathsep + os.environ.get("PATH", ""),
@@ -250,7 +250,7 @@ def smoke_har(r: dict) -> int:
                         GIT_COMMITTER_NAME="smoke", GIT_COMMITTER_EMAIL="smoke@localhost")
         g = lambda *a: subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, env=env, timeout=60)
         g("init", "-q", "-b", "main")
-        ok_pkg = {"name": "pfy-har-smoke", "version": "0.0.0", "private": True,
+        ok_pkg = {"name": "dolios-har-smoke", "version": "0.0.0", "private": True,
                   "scripts": {"typecheck": "node -e 0", "lint": "node -e 0", "test": "node -e 0"}}
         Path(repo, "package.json").write_text(json.dumps(ok_pkg) + "\n")
         g("add", "-A")
@@ -344,7 +344,7 @@ def smoke_cassmemory(r: dict) -> int:
     if not b:
         r["reason"] = ("no cm binary. Operator: download cass-memory-linux-x64 and cass-memory-linux-x64.sha256 from "
                        "https://github.com/Dicklesworthstone/cass_memory_system/releases/tag/v0.5.0, verify, and save "
-                       f"it as $PFY_TMP/cass-memory/cm (sha256 {CM_V050_SHA256}). Not the "
+                       f"it as $DOLIOS_TMP/cass-memory/cm (sha256 {CM_V050_SHA256}). Not the "
                        "curl | bash installer, not brew, no `cm hook`; MIT with an OpenAI/Anthropic rider")
         return 2
     expect = pinned(r, "CM_SHA256", CM_V050_SHA256, lower=True)
@@ -353,8 +353,8 @@ def smoke_cassmemory(r: dict) -> int:
     if digest != expect:
         r["reason"] = f"sha256 mismatch: cm binary is {digest}, expected {expect}"
         return 2
-    with tempfile.TemporaryDirectory(prefix="pfy-cm-") as d, \
-            tempfile.TemporaryDirectory(prefix="pfy-cm-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="dolios-cm-") as d, \
+            tempfile.TemporaryDirectory(prefix="dolios-cm-home-") as home:
         env = clean_env(home)
 
         def cm(tag: str, *a: str) -> dict | None:

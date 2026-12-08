@@ -81,8 +81,8 @@ def _stamp() -> str:
 
 
 def _cache() -> str:
-    raw = os.environ.get("PFY_TOOL_CACHE", "").strip()
-    return raw or str(Path.home() / ".cache" / "pfy")
+    raw = os.environ.get("DOLIOS_TOOL_CACHE", "").strip()
+    return raw or str(Path.home() / ".cache" / "dolios")
 
 
 def _lane_editable(slug: str):
@@ -116,7 +116,7 @@ def check_tree(git_root: Path, sha: str, pre_main: str | None, slug: str,
     check, whatever base it runs at.
     Otherwise (run-on-main): the landed tree with this slug's lane-editable
     paths replaced by PRE_MAIN's copy (lane-added ones dropped)."""
-    with tempfile.TemporaryDirectory(prefix="pfy-mc-index-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="dolios-mc-index-") as tmp:
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, "index"))
 
         def g(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess:
@@ -175,7 +175,7 @@ def strip_bytecode(top: Path) -> int:
 
 def export_tree(git_root: Path, tree: str, slug: str, prefix: str | None = None) -> Path | None:
     """git archive TREE into a fresh private (0700) temp dir outside any worktree."""
-    dest = Path(tempfile.mkdtemp(prefix=prefix or f"pfy-mc-{slug}-"))
+    dest = Path(tempfile.mkdtemp(prefix=prefix or f"dolios-mc-{slug}-"))
     os.chmod(dest, 0o700)
     try:
         arch = subprocess.Popen(["git", "-C", str(git_root), "archive", "--format=tar", tree],
@@ -272,7 +272,7 @@ def _sandbox_hidden() -> bool:
     # absolute path, so hiding them from PATH (as ubuntu CI lacks them) did
     # not hide them here. This switch can only disable the sandbox, and a
     # disabled sandbox fails closed (sandbox-unavailable).
-    return os.environ.get("PFY_TEST_HIDE_SANDBOX") == "1"
+    return os.environ.get("DOLIOS_TEST_HIDE_SANDBOX") == "1"
 
 
 def bwrap_path() -> str | None:
@@ -410,7 +410,7 @@ def sandbox_argv(bwrap: str, root: Path, cache: str, net: str, binds: list[str] 
         for base in venv_homes(cache_real, binds):
             argv += ["--ro-bind", base, base]
     argv += ["--dir", "/tmp/home", "--chdir", "/tmp"]
-    env = dict(SAFE_ENV, HOME="/tmp/home", TMPDIR="/tmp", PFY_TOOL_CACHE=cache_real)
+    env = dict(SAFE_ENV, HOME="/tmp/home", TMPDIR="/tmp", DOLIOS_TOOL_CACHE=cache_real)
     for key, value in env.items():
         argv += ["--setenv", key, value]
     return argv
@@ -422,7 +422,7 @@ def sandbox_ok(bwrap: str | None = None) -> bool:
         return False
     try:
         proc = subprocess.run([bwrap, "--unshare-all", "--die-with-parent", "--ro-bind", "/", "/",
-                               "--tmpfs", "/tmp", "/bin/sh", "-c", "touch /tmp/ok && ! touch /etc/.pfy-rw 2>/dev/null"],
+                               "--tmpfs", "/tmp", "/bin/sh", "-c", "touch /tmp/ok && ! touch /etc/.dolios-rw 2>/dev/null"],
                               capture_output=True, timeout=20, stdin=subprocess.DEVNULL, env=dict(SAFE_ENV))
     except (OSError, subprocess.TimeoutExpired):
         return False
@@ -592,7 +592,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(tree + "\n")
         return 0
     prefix = args.export_prefix
-    if prefix is not None and re.fullmatch(r"pfy-mc-[A-Za-z0-9._-]{1,120}", prefix) is None:
+    if prefix is not None and re.fullmatch(r"dolios-mc-[A-Za-z0-9._-]{1,120}", prefix) is None:
         prefix = None
     export = export_tree(root, tree, slug, prefix)
     if export is None:

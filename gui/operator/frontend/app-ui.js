@@ -233,7 +233,7 @@ async function tick(){
     if(recoFail){
       if(s.recommend_ok===false){
         const rc=s.recommend_copy||'FAIL recommend';
-        const rn=s.recommend_next||'Launch env or ./pfy up';
+        const rn=s.recommend_next||'Launch env or ./dolios up';
         recoFail.style.display='block';
         recoFail.textContent=rc+(rn && String(rc).indexOf(rn)<0?(' · next: '+rn):'');
       }else{
@@ -245,7 +245,7 @@ async function tick(){
     if(failEl){
       if(u && u.ok===false){
         const fail=u.fail||'FAIL: no local engine up';
-        const nxt=u.next_step||'Launch env or ./pfy up';
+        const nxt=u.next_step||'Launch env or ./dolios up';
         failEl.style.display='block';
         failEl.textContent=fail+' · next: '+nxt;
       }else{

@@ -2,12 +2,12 @@
 """Main check for arize-phoenix (trusted copy of eval/evals/arize-phoenix/probe.py).
 
 Runs from scripts/main_checks/ only, pinned by sha256 in data/main-checks.json,
-inside the integrate_main_check.py sandbox. Posts one deanery span to loopback Phoenix and read it back.
+inside the integrate_main_check.py sandbox. Posts one dolios span to loopback Phoenix and read it back.
 
 Does not call systemctl and does not run scripts/phoenix_service.sh enable
 or disable. A down collector is exit 2. Exit 0 only when the same trace id
 is returned by the UI's getTraceByOtelId query, by the REST span list, and
-by pfylib.lane_graph (run in a child interpreter; no repo code is imported here).
+by dolioslib.lane_graph (run in a child interpreter; no repo code is imported here).
 
 Stdout is one JSON object. It has no home paths.
 """
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 ENDPOINT = "http://127.0.0.1:6006"
-PROJECT = "deanery"
+PROJECT = "dolios"
 SPAN_NAME = "eval-arize-phoenix"
 LANE_ID = "eval-arize-phoenix"
 PIN_FILE = ROOT / "config" / "phoenix" / "version.txt"
@@ -90,7 +90,7 @@ def _pin() -> str:
 
 
 def _venv_python() -> Path | None:
-    cache = os.environ.get("PFY_TOOL_CACHE") or str(Path.home() / ".cache" / "pfy")
+    cache = os.environ.get("DOLIOS_TOOL_CACHE") or str(Path.home() / ".cache" / "dolios")
     path = Path(cache) / "tools" / "phoenix" / "venv" / "bin" / "python"
     if path.is_file() and os.access(path, os.X_OK):
         return path
@@ -140,15 +140,15 @@ def _venv_bytes() -> int | None:
 def _child_env() -> dict:
     """Own trace. A lane TRACEPARENT would attach this span to the parent trace."""
     env = dict(os.environ)
-    env.pop("PFY_OTEL", None)
+    env.pop("DOLIOS_OTEL", None)
     env.pop("TRACEPARENT", None)
-    env["PFY_OTEL_ENDPOINT"] = ENDPOINT + "/v1/traces"
+    env["DOLIOS_OTEL_ENDPOINT"] = ENDPOINT + "/v1/traces"
     return env
 
 
 def _run_otel(args: list[str], env: dict) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, "-m", "pfylib.otel", *args],
+        [sys.executable, "-m", "dolioslib.otel", *args],
         cwd=str(ROOT),
         env=env,
         text=True,
@@ -229,18 +229,18 @@ def _rest_span(trace_id: str) -> dict | None:
         return {
             "found": True,
             "name": row.get("name"),
-            "lane_id": attrs.get("deanery.lane_id"),
-            "route": attrs.get("deanery.route"),
-            "task_class": attrs.get("deanery.task_class"),
+            "lane_id": attrs.get("dolios.lane_id"),
+            "route": attrs.get("dolios.route"),
+            "task_class": attrs.get("dolios.task_class"),
         }
     return None
 
 
-# pfylib.lane_graph is repo code: it runs in a child interpreter, never
+# dolioslib.lane_graph is repo code: it runs in a child interpreter, never
 # imported into this (pinned) process. Its answer is one JSON line.
 LANE_GRAPH_CHILD = """
 import json, sys
-from pfylib.lane_graph import build_graph, fetch_spans
+from dolioslib.lane_graph import build_graph, fetch_spans
 endpoint, project, trace_id, lane_id = sys.argv[1:5]
 fetched = fetch_spans(endpoint, project, timeout=2)
 found = None
@@ -312,11 +312,11 @@ def main() -> int:
             "--kind", "CHAIN",
             "--status", "ok",
             "--traceparent", minted.stdout.strip(),
-            "--attr", "deanery.lane_id=" + LANE_ID,
-            "--attr", "deanery.job_id=span-roundtrip",
-            "--attr", "deanery.task_class=eval",
-            "--attr", "deanery.route=local",
-            "--attr", "deanery.iteration=1",
+            "--attr", "dolios.lane_id=" + LANE_ID,
+            "--attr", "dolios.job_id=span-roundtrip",
+            "--attr", "dolios.task_class=eval",
+            "--attr", "dolios.route=local",
+            "--attr", "dolios.iteration=1",
             "--attr", "input.value=span-roundtrip",
             "--attr", "output.value=loopback-ok",
         ],

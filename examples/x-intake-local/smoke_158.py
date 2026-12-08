@@ -10,7 +10,7 @@ and then exits 2. It does not download the AppImage and it does not launch the a
 Exit 1 = the metadata fetch ran and the asset does not match the pin.
 Exit 2 = metadata matches and the GUI was not launched, or the fetch cannot run here.
 
-Receipt: $PFY_SMOKE_RECEIPT_DIR/emdash/latest.json, else pipelines/smoke/emdash/latest.json.
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/emdash/latest.json, else pipelines/smoke/emdash/latest.json.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ PIN_COMMIT = "ab766e8fbb436584dcf0f299740e79d559b8ed31"
 FETCH = r"""
 import json, sys, urllib.request
 url, asset = sys.argv[1], sys.argv[2]
-req = urllib.request.Request(url, headers={"User-Agent": "pfy-xintake", "Accept": "application/vnd.github+json"})
+req = urllib.request.Request(url, headers={"User-Agent": "dolios-xintake", "Accept": "application/vnd.github+json"})
 try:
     with urllib.request.urlopen(req, timeout=float(sys.argv[3])) as resp:
         data = json.load(resp)
@@ -50,15 +50,15 @@ WATCHED = (".config/emdash", ".local/share/emdash", ".emdash")
 
 
 def _limit() -> float:
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "").strip()
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "").strip()
     if not raw:
         return 30.0
     try:
         value = float(raw)
     except ValueError as exc:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number") from exc
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number") from exc
     if not math.isfinite(value) or value <= 0:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number")
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number")
     return value
 
 

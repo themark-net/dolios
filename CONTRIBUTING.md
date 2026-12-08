@@ -1,4 +1,4 @@
-# Contributing to pfy-deanery
+# Contributing to dolios
 
 Thank you for helping improve the catalog of local LLM development tools, agents, frameworks, and infrastructure.
 

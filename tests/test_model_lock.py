@@ -4,7 +4,7 @@
 How this fails: two local-model commands run at once, or a Make target that
 wraps model_lock.sh hangs because the recipe calls it again.
 Recovery: the second command starts only after the first exits. A nested
-call sees PFY_MODEL_LOCK_HELD and returns immediately. No arguments exit 2.
+call sees DOLIOS_MODEL_LOCK_HELD and returns immediately. No arguments exit 2.
 Landing scripts do not call the lock.
 """
 from __future__ import annotations
@@ -30,11 +30,11 @@ LANDINGS = (
 
 class ModelLockTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfy-lock-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolios-lock-"))
         self.env = os.environ.copy()
         self.env["HOME"] = str(self.tmp)
-        self.env["PFY_MODEL_LOCK"] = str(self.tmp / "local-model.lock")
-        self.env.pop("PFY_MODEL_LOCK_HELD", None)
+        self.env["DOLIOS_MODEL_LOCK"] = str(self.tmp / "local-model.lock")
+        self.env.pop("DOLIOS_MODEL_LOCK_HELD", None)
 
     def tearDown(self) -> None:
         import shutil

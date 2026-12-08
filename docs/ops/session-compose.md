@@ -13,29 +13,29 @@ Never imply unwired tools (no Axon when only codebase-memory, no OpenContext whe
 ## How to run
 
 ```bash
-python3 scripts/pfy_session_compose_224.py --selftest
-python3 scripts/pfy_session_compose_224.py --paint
-python3 scripts/pfy_session_compose_224.py --brief
-python3 scripts/pfy_launch_wizard_225.py --selftest
-python3 scripts/pfy_attach_mode_208.py --selftest
-./pfy launch compose
-./pfy launch brief
-python3 scripts/pfy-gui.py --selftest
-bash -n scripts/pfy
+python3 scripts/dolios_session_compose_224.py --selftest
+python3 scripts/dolios_session_compose_224.py --paint
+python3 scripts/dolios_session_compose_224.py --brief
+python3 scripts/dolios_launch_wizard_225.py --selftest
+python3 scripts/dolios_attach_mode_208.py --selftest
+./dolios launch compose
+./dolios launch brief
+python3 scripts/dolios-gui.py --selftest
+bash -n scripts/dolios
 ```
 
-On Loop (HTML+tk): **lane** uses the honest label; **enabled** lists toolset READY/SKIP/FAIL. Launch writes `$PFY_STATE_DIR/session-compose.md` and merges it into `attach-mode-handoff.md` / `attach-agents.md` / `attach-mode-prompt.md` so the child TUI can read `$PFY_SESSION_BRIEF`.
+On Loop (HTML+tk): **lane** uses the honest label; **enabled** lists toolset READY/SKIP/FAIL. Launch writes `$DOLIOS_STATE_DIR/session-compose.md` and merges it into `attach-mode-handoff.md` / `attach-agents.md` / `attach-mode-prompt.md` so the child TUI can read `$DOLIOS_SESSION_BRIEF`.
 
 ## Variables
 
 | Name | Where | Purpose |
 |------|-------|---------|
-| `PFY_SESSION_BRIEF` | child env | `$PFY_STATE_DIR/session-compose.md` (lane + enabled + how-to) |
-| `PFY_SESSION_PROMPT` | child env | `$PFY_STATE_DIR/session-compose-prompt.md` (one-line prompt card) |
-| `PFY_ATTACH_HANDOFF` | child env (#208) | mode handoff **plus** compose brief on Launch |
-| `PFY_ATTACH_AGENTS` | child env (#208) | AGENTS fragment (does **not** rewrite repo `AGENTS.md`) |
-| `PFY_ATTACH_PROMPT` | child env (#208) | short prompt + compose card |
-| `PFY_STATE_DIR` | `launch-wizard.json`, `session-compose.md` | wizard compose + brief |
+| `DOLIOS_SESSION_BRIEF` | child env | `$DOLIOS_STATE_DIR/session-compose.md` (lane + enabled + how-to) |
+| `DOLIOS_SESSION_PROMPT` | child env | `$DOLIOS_STATE_DIR/session-compose-prompt.md` (one-line prompt card) |
+| `DOLIOS_ATTACH_HANDOFF` | child env (#208) | mode handoff **plus** compose brief on Launch |
+| `DOLIOS_ATTACH_AGENTS` | child env (#208) | AGENTS fragment (does **not** rewrite repo `AGENTS.md`) |
+| `DOLIOS_ATTACH_PROMPT` | child env (#208) | short prompt + compose card |
+| `DOLIOS_STATE_DIR` | `launch-wizard.json`, `session-compose.md` | wizard compose + brief |
 
 Registry: [bootstrap/env/REGISTRY.md](../../bootstrap/env/REGISTRY.md).
 

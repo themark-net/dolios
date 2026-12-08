@@ -62,7 +62,7 @@
     "gitignore_ignores_dotenv": true,
     "codeowners_handle_count": 4,
     "agents_dir_present": false,
-    "readme_mentions_pfy": false,
+    "readme_mentions_dolios": false,
     "upstream_preference_over_90": true,
     "upstream_frontend_67": true,
     "upstream_frontend_75": true,
@@ -150,7 +150,7 @@
     {
       "kind": "catalog-fit-reason",
       "path": "eval/catalog-fit/deep-research-skill.json",
-      "detail": "The stored verdict is skip_install at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason says the subject lists an install limit and account sign-up as non-goals. Those phrases are on the stage card. The README has an Installation section and mentions_pfy is false. The stored label still caps a later apply above I1. This lane does not edit the fit file."
+      "detail": "The stored verdict is skip_install at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason says the subject lists an install limit and account sign-up as non-goals. Those phrases are on the stage card. The README has an Installation section and mentions_dolios is false. The stored label still caps a later apply above I1. This lane does not edit the fit file."
     }
   ],
   "reason": "STAY I0. stage0_legs_present is 1, threshold 3. License leg passes: LICENSE is Apache-2.0 (sha256 c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c) and the manifest license fields that state one say Apache-2.0. Quickstart leg fails: setup was not attempted and installers were not invoked. Hello-world leg fails: the research procedure was not executed. The mount has 11 files and 20785 bytes, no .git directory, no skill body, no executable, no symlink, no weight file, and no secret hit. QUARANTINE.json head matches pin 199811528de7dab339492ea05036cccbd73e27de. That pin was not verified with git. Value gate is 1 of 4 (blast radius only). Modularity fails because the remaining tree has no CLI, hook, or MCP surface to probe. I1 rules pass on the existing entry and pin and there is no tier_ceiling, so a proposed I1 would promote. This verdict proposes I0 so a stage-0 failure stays awareness. Do not install. The upstream preference claim is not this lab's result.",

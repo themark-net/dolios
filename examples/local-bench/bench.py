@@ -101,7 +101,7 @@ def ollama_base(cli_base: str | None = None) -> str:
 
 def http_json(method: str, url: str, body=None, timeout: float = 30):
     data = None if body is None else json.dumps(body).encode("utf-8")
-    headers = {"Accept": "application/json", "User-Agent": "pfy-local-bench/089"}
+    headers = {"Accept": "application/json", "User-Agent": "dolios-local-bench/089"}
     if data is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
@@ -956,7 +956,7 @@ def parse_args(argv=None):
     ap.add_argument("--receipt", default=str(ROOT / RECEIPT_REL))
     ap.add_argument("--outdir", default=None)
     ap.add_argument("--cases", default=str(ROOT / CASES_REL))
-    ap.add_argument("--gate", type=float, default=float(os.environ.get("PFY_JEV_CONF_GATE") or DEFAULT_GATE))
+    ap.add_argument("--gate", type=float, default=float(os.environ.get("DOLIOS_JEV_CONF_GATE") or DEFAULT_GATE))
     ap.add_argument("--num-ctx", type=int, default=DEFAULT_NUM_CTX)
     ap.add_argument("--stall-s", type=float, default=DEFAULT_STALL_S)
     ap.add_argument("--load-timeout", type=float, default=600)

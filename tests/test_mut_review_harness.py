@@ -18,7 +18,7 @@ from tests._ops import OPS, present, require  # noqa: E402
 
 
 REPO = Path(__file__).resolve().parents[1]
-RUNNER = REPO / "scripts" / "pfy_build_local.py"
+RUNNER = REPO / "scripts" / "dolios_build_local.py"
 SCRATCH = REPO / "tmp" / "mutation-1031" / "harness-tests"
 HARNESS = OPS / "eval" / "mutation-1031" / "review" / "run_mutants.py"
 
@@ -182,7 +182,7 @@ class HarnessBehaviorTests(unittest.TestCase):
         self.assertNotIn("tests.test_mut_review_harness", real)
         override = MUT.modules_for(REPO, "tests.test_mut_review_size_cap")
         self.assertEqual(override, ["tests.test_mut_review_size_cap"])
-        self.assertNotIn("tests.test_pfy_build_local_review", override)
+        self.assertNotIn("tests.test_dolios_build_local_review", override)
         self.assertEqual(MUT.modules_for(REPO, ""), MUT.review_modules(REPO))
 
     def test_catalog_anchors_match_a_copy_of_the_runner(self):

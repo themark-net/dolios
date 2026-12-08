@@ -7,5 +7,5 @@
   "finished": "2026-11-08T18:47:21Z",
   "outcome": "ok",
   "tool_version": "codebase-memory-mcp 0.9.0",
-  "did": "Indexed examples/codebase-memory-mcp/fixture as pfy-mentat-cm-smoke and search_code found greet. Smoke exited 0."
+  "did": "Indexed examples/codebase-memory-mcp/fixture as dolios-cm-smoke and search_code found greet. Smoke exited 0."
 }

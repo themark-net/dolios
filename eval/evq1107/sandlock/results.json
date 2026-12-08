@@ -7,7 +7,7 @@
     "tarball": "sandlock-x86_64-unknown-linux-gnu.tar.gz",
     "tarball_sha256": "2b6c3c4858177f0603c7c016dd2da854c09cc1dbce13682b8a627465c7842018",
     "tarball_sha_ok": true,
-    "binary": "$HOME/.cache/pfy/tools/sandlock/unpack/sandlock",
+    "binary": "$HOME/.cache/dolios/tools/sandlock/unpack/sandlock",
     "binary_sha256": "79c8d72ddfef2c51fa7c598ef39c8ae746eafed76abd53a61d232ddee7e122b0",
     "binary_sha_ok": true,
     "binary_bytes": 13267816,
@@ -66,9 +66,9 @@
     "timeout": false,
     "seconds": 0.1163,
     "permission_denied_lines": [
-      "sh: 10: cannot create $PFY_TMP/evq/wt/sandlock/tmp/sandlock-probe/enforce/skills/SKILL.md: Permission denied",
-      "sh: 11: cannot create $PFY_TMP/evq/wt/sandlock/tmp/sandlock-probe/enforce/sibling/escape.txt: Permission denied",
-      "cat: $HOME/.cache/pfy/tools/sandlock/probe-secret/canary.txt: Permission denied",
+      "sh: 10: cannot create $DOLIOS_TMP/evq/wt/sandlock/tmp/sandlock-probe/enforce/skills/SKILL.md: Permission denied",
+      "sh: 11: cannot create $DOLIOS_TMP/evq/wt/sandlock/tmp/sandlock-probe/enforce/sibling/escape.txt: Permission denied",
+      "cat: $HOME/.cache/dolios/tools/sandlock/probe-secret/canary.txt: Permission denied",
       "PermissionError: [Errno 13] Permission denied"
     ]
   },
@@ -95,9 +95,9 @@
     "timeout": false,
     "seconds": 0.0302,
     "permission_denied_lines": [
-      "sh: 10: cannot create $PFY_TMP/evq/wt/sandlock/tmp/sandlock-probe/net-allow/skills/SKILL.md: Permission denied",
-      "sh: 11: cannot create $PFY_TMP/evq/wt/sandlock/tmp/sandlock-probe/net-allow/sibling/escape.txt: Permission denied",
-      "cat: $HOME/.cache/pfy/tools/sandlock/probe-secret/canary.txt: Permission denied"
+      "sh: 10: cannot create $DOLIOS_TMP/evq/wt/sandlock/tmp/sandlock-probe/net-allow/skills/SKILL.md: Permission denied",
+      "sh: 11: cannot create $DOLIOS_TMP/evq/wt/sandlock/tmp/sandlock-probe/net-allow/sibling/escape.txt: Permission denied",
+      "cat: $HOME/.cache/dolios/tools/sandlock/probe-secret/canary.txt: Permission denied"
     ]
   },
   "dry_run": {

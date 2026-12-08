@@ -8,12 +8,12 @@ exit 0 = PASS, 1 = the tool ran but a check failed, 2 = can't run here (prereq m
 pipelines/smoke/<entry>/latest.json. Never downloads or builds anything. Every child starts through `run_isolated`
 (fresh temp HOME, env limited to PATH/HOME/TERM/LANG/NO_COLOR plus the variables named below, a timeout SIGKILLs the
 process group) under bwrap with no network when bwrap works. No smoke calls a model, adds a key or touches a real
-agent's skill, MCP or systemd config. PFY_XINTAKE_TIMEOUT and explicit binary overrides behave as in smoke_140_142.py
+agent's skill, MCP or systemd config. DOLIOS_XINTAKE_TIMEOUT and explicit binary overrides behave as in smoke_140_142.py
 (a bad value exits 2 before anything runs).
 Real HOME: each entry fingerprints the real-HOME paths the tool could write before the run and again in a finally.
 Any change FAILs (exit 1) and is listed in real_home_changed. Only those paths are watched.
 
-  skill-up  $SKILLUP_BIN, else $PFY_TMP/skill-up/skill-up, else `skill-up` on PATH (the v0.14.0
+  skill-up  $SKILLUP_BIN, else $DOLIOS_TMP/skill-up/skill-up, else `skill-up` on PATH (the v0.14.0
             skill-up_0.14.0_linux_amd64.tar.gz release asset unpacked; binary sha256 pinned to SKILLUP_SHA256,
             `--version` to SKILLUP_VERSION). Needs python3 on the system PATH for the stub agent. The smoke writes a
             fixture skill in a temp dir: an eval.yaml (environment none, no skills, no MCP) whose engine is a custom
@@ -23,7 +23,7 @@ Any change FAILs (exit 1) and is listed in real_home_changed. Only those paths a
             response pong-7 and hello-fail FAIL with must_contain evidence; the stub got a SessionInput naming both
             case ids; skill-up's temp workspaces land in the temp TMPDIR; the temp HOME stays empty. Watched:
             ~/.skill-up, ~/.config/skill-up. No model, provider, docker or OpenSandbox runtime is used.
-  hiroute   $HIROUTE_DIR, else $PFY_TMP/hiroute, holding the v0.3.1 linux x86_64 release archive
+  hiroute   $HIROUTE_DIR, else $DOLIOS_TMP/hiroute, holding the v0.3.1 linux x86_64 release archive
             (hiroute-0.3.1-13856abd873d-x86_64-unknown-linux-gnu.tar.gz), its manifest (.tar.gz.json) and the
             standalone installer (standalone.py from hiroute.ai/install/), all three sha256-pinned
             (HIROUTE_ARCHIVE_SHA256, HIROUTE_MANIFEST_SHA256, HIROUTE_INSTALLER_SHA256). Needs bwrap (the gateway
@@ -115,7 +115,7 @@ with open(os.environ["STUB_LOG"], "a") as f:
     f.write(json.dumps({"case_id": d.get("case_id"), "keys": sorted(d)}) + "\n")
 print(json.dumps({"exit_code": 0, "final_message": "pong-7" if "ping" in text else "no-ping"}))
 '''
-SKILL_MD = "---\nname: sut\ndescription: pfy smoke fixture skill (no instructions)\n---\n\nFixture only.\n"
+SKILL_MD = "---\nname: sut\ndescription: dolios smoke fixture skill (no instructions)\n---\n\nFixture only.\n"
 EVAL_YAML = """schema_version: v1alpha1
 environment:
   type: none
@@ -123,7 +123,7 @@ mcp:
   servers: []
 skills: []
 engine:
-  name: pfy-stub-agent
+  name: dolios-stub-agent
   custom:
     transport: local
     response_format: session_result
@@ -174,7 +174,7 @@ def smoke_skillup(r: dict) -> int:
 
 
 def _skillup(r: dict, su: str, python: str, want: str, checks: dict) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-skillup-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-skillup-") as tdn:
         td = Path(tdn)
         home, ttmp, out, skill = td / "home", td / "tmp", td / "out", td / "sut"
         for p in (home, ttmp, skill / "evals" / "cases"):
@@ -359,7 +359,7 @@ def smoke_hiroute(r: dict) -> int:
 
 
 def _hiroute(r, python, archive, manifest, installer, want, checks) -> int | None:
-    with tempfile.TemporaryDirectory(prefix="pfy-hiroute-") as tdn:
+    with tempfile.TemporaryDirectory(prefix="dolios-hiroute-") as tdn:
         td = Path(tdn)
         home = td / "home"
         for p in (home, td / "tmp", td / "run"):

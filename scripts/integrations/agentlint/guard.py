@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Optional local AgentLint scan of files a pfy build attempt changed.
+"""Optional local AgentLint scan of files a dolios build attempt changed.
 
-The caller turns this on with --agentlint or PFY_AGENTLINT=1. This module
+The caller turns this on with --agentlint or DOLIOS_AGENTLINT=1. This module
 does not decide that. A missing binary, a crash, or a timeout warns and
 allows. A parsed error denies. A warning does not deny.
 
@@ -28,8 +28,8 @@ _DROPPED_ENV = (
 
 
 def resolve_bin() -> Path | None:
-    """PFY_AGENTLINT_BIN wins, including when it names a missing file."""
-    raw = os.environ.get("PFY_AGENTLINT_BIN")
+    """DOLIOS_AGENTLINT_BIN wins, including when it names a missing file."""
+    raw = os.environ.get("DOLIOS_AGENTLINT_BIN")
     if raw is not None and raw.strip() != "":
         path = Path(raw)
         if path.is_file() and os.access(path, os.X_OK):
@@ -157,7 +157,7 @@ def scan(worktree: Path, paths: list[str], cache_root: Path) -> tuple[str, str]:
                 "tool_name": "Write",
                 "tool_input": {"file_path": rel, "content": text},
             }
-            env = _child_env(cache_root, "pfy-build-%s-%d" % (os.getpid(), index))
+            env = _child_env(cache_root, "dolios-build-%s-%d" % (os.getpid(), index))
             try:
                 proc = subprocess.run(
                     [

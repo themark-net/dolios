@@ -2,11 +2,11 @@
 """Validate catalog item v2 fields on data/toolsets.json (stdlib only; no jsonschema).
 
 Rows that declare ``kind``, plus code-graph, core-skills, and rea, must have
-the v2 required keys. Also runs pfylib.registry.validate.
+the v2 required keys. Also runs dolioslib.registry.validate.
 
 Rejects manifests whose args or env *values* look like a key (reuse
-pfylib.redact.looks_like_key). Fail text names the field path and does not
-print the secret. ``./pfy catalog validate`` is the operator verb; this
+dolioslib.redact.looks_like_key). Fail text names the field path and does not
+print the secret. ``./dolios catalog validate`` is the operator verb; this
 script is also run by make eval-structural.
 """
 from __future__ import annotations
@@ -19,8 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pfylib import registry  # noqa: E402
-from pfylib.redact import looks_like_key  # noqa: E402
+from dolioslib import registry  # noqa: E402
+from dolioslib.redact import looks_like_key  # noqa: E402
 
 REQUIRED = ("id", "title", "kind", "provides", "install", "presets", "secrets")
 KINDS = frozenset({"skill", "mcp", "external", "env", "bundle"})

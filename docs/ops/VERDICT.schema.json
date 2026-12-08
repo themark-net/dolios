@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "pfy-mentat/verdict",
+  "$id": "dolios/verdict",
   "title": "Catalog VERDICT.json",
   "description": "Canonical eval result for one catalog tool. scripts/catalog_apply_verdict.py reads this file and generates the one-line VERDICT from it. Do not keep a second hand-written verdict that can disagree. The one-line file is ACTION, a stage I0-I4, then the metric, threshold, and both gates. ACTION is PROMOTE, STAY, or DEMOTE.",
   "type": "object",

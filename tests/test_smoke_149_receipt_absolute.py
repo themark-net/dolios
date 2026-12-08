@@ -1,4 +1,4 @@
-"""A relative PFY_SMOKE_RECEIPT_DIR must not write a mempalace receipt.
+"""A relative DOLIOS_SMOKE_RECEIPT_DIR must not write a mempalace receipt.
 
 smoke_149.finish writes latest.json under that directory. A relative value
 can clobber a receipt in the cwd. finish refuses it, writes nothing, and
@@ -33,7 +33,7 @@ class Smoke149ReceiptAbsoluteTests(unittest.TestCase):
         finish = _finish()
         scratch = ROOT / "tmp" / "selfhost-1031-tests"
         scratch.mkdir(parents=True, exist_ok=True)
-        prev = os.environ.get("PFY_SMOKE_RECEIPT_DIR")
+        prev = os.environ.get("DOLIOS_SMOKE_RECEIPT_DIR")
         old = os.getcwd()
         repo_receipt = ROOT / "pipelines" / "smoke" / "mempalace" / "latest.json"
         before_repo = repo_receipt.read_bytes() if repo_receipt.exists() else None
@@ -43,7 +43,7 @@ class Smoke149ReceiptAbsoluteTests(unittest.TestCase):
                 work = root / "work"
                 work.mkdir()
                 os.chdir(work)
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = "receipts"
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = "receipts"
                 buf = io.StringIO()
                 with redirect_stdout(buf):
                     code = finish(2, {"reason": "relative"})
@@ -54,7 +54,7 @@ class Smoke149ReceiptAbsoluteTests(unittest.TestCase):
                 self.assertEqual(after_repo, before_repo)
 
                 dest = root / "abs"
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = str(dest)
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = str(dest)
                 with redirect_stdout(io.StringIO()):
                     code = finish(2, {"reason": "staged"})
                 self.assertEqual(code, 2)
@@ -65,9 +65,9 @@ class Smoke149ReceiptAbsoluteTests(unittest.TestCase):
         finally:
             os.chdir(old)
             if prev is None:
-                os.environ.pop("PFY_SMOKE_RECEIPT_DIR", None)
+                os.environ.pop("DOLIOS_SMOKE_RECEIPT_DIR", None)
             else:
-                os.environ["PFY_SMOKE_RECEIPT_DIR"] = prev
+                os.environ["DOLIOS_SMOKE_RECEIPT_DIR"] = prev
 
 
 if __name__ == "__main__":

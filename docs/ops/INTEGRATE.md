@@ -39,7 +39,7 @@ Default `--date` is UTC `MMDD`. The branch is `bot/integrate-<slug>-<date>`. The
 Order:
 
 1. If `tmp/integrate/<slug>.dispatched` already exists, exit 2. No fetch, no worktree, no grok, no push. The marker bytes stay.
-2. Read `data/stages/<slug>.json`, `eval/catalog-queue/exclusions.tsv`, and `<slug>.parked`. Refuse when `integration_stage` is not I2, the slug is listed in the exclusions file, or a park file exists. A missing exclusions file is not a refusal. A malformed exclusions file is a refusal. When `PFY_LOOP_STATE` is set, `$PFY_LOOP_STATE/integrate/<slug>.parked` is a park file. A refusal writes no dispatch marker, writes no park file, and deletes nothing.
+2. Read `data/stages/<slug>.json`, `eval/catalog-queue/exclusions.tsv`, and `<slug>.parked`. Refuse when `integration_stage` is not I2, the slug is listed in the exclusions file, or a park file exists. A missing exclusions file is not a refusal. A malformed exclusions file is a refusal. When `DOLIOS_LOOP_STATE` is set, `$DOLIOS_LOOP_STATE/integrate/<slug>.parked` is a park file. A refusal writes no dispatch marker, writes no park file, and deletes nothing.
 3. Create the dispatch marker with `noclobber` before any git or grok call. A lost race exits 2.
 4. If `tmp/STOP` exists, write `<slug>.parked` with reason `STOP file` and exit 0.
 5. `git fetch origin`, then `git worktree add -b bot/integrate-<slug>-<date>`.
@@ -54,7 +54,7 @@ A failed step appends `tmp/integrate/progress.md`, writes `tmp/integrate/<slug>.
 
 Log tails use `tail -n 40`. Do not use `tail -40`.
 
-What triggers it: `scripts/catalog_loop.sh` (hourly user timer `catalog-loop.timer`, or one manual tick) launches `scripts/integrate_lane.sh --slug <slug>` for an open I2 card whose ceiling is already I3 or I4. A person can still run that driver with a slug from intake.
+What triggers it: `scripts/catalog_loop.sh` (hourly user timer `dolios-catalog-loop.timer`, or one manual tick) launches `scripts/integrate_lane.sh --slug <slug>` for an open I2 card whose ceiling is already I3 or I4. A person can still run that driver with a slug from intake.
 
 What it does: it reads the ticket, the stage card, and `origin/main`. It writes a worktree, lane markers under `tmp/integrate/`, and, only on a fast-forward, `refs/heads/main`. The child lane writes the wiring and the receipt. This driver does not edit stage cards by itself.
 
@@ -142,6 +142,6 @@ A person removes `tmp/integrate/<slug>.dispatched` after reading `<slug>.parked`
 
 Fail safe: a missing grok, a grok error, a failed check, a dirty tree, or a land that cannot fast-forward parks and leaves main alone. Wiring added by a child lane must default to today's behavior when the tool binary is missing, errors, or times out. A guard that is meant to deny destructive commands fails closed and says so in the ticket.
 
-`PFY_DCG_DISABLE=1` is the only opt-out for destructive-command-guard. Any other value leaves the guard on. The driver calls `scripts/integrations/dcg/guard.sh` before git and grok. The wrapper does not execute the command. Exit 126 denies it. If the dcg binary is missing, errors, or does not answer within 2 seconds, the lane prints `dcg-fallback` and still denies the built-in destructive list. Ordinary commands keep today's behavior. The binary is `PFY_DCG_BIN`, or `~/.cache/pfy/tools/destructive-command-guard/unpack/dcg` when that variable is unset. This does not write `~/.grok`. See a private ops note.
+`DOLIOS_DCG_DISABLE=1` is the only opt-out for destructive-command-guard. Any other value leaves the guard on. The driver calls `scripts/integrations/dcg/guard.sh` before git and grok. The wrapper does not execute the command. Exit 126 denies it. If the dcg binary is missing, errors, or does not answer within 2 seconds, the lane prints `dcg-fallback` and still denies the built-in destructive list. Ordinary commands keep today's behavior. The binary is `DOLIOS_DCG_BIN`, or `~/.cache/dolios/tools/destructive-command-guard/unpack/dcg` when that variable is unset. This does not write `~/.grok`. See a private ops note.
 
 Trading, release, and secret changes still take the full gate. This driver does not.

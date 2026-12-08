@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "pfy operator window",
+  "description": "dolios operator window",
   "windows": ["main"],
   "permissions": ["core:default"]
 }

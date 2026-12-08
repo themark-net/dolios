@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 LOGIN = Path(pwd.getpwuid(os.getuid()).pw_dir)
-BASE = LOGIN / ".cache/pfy/tools/runx"
+BASE = LOGIN / ".cache/dolios/tools/runx"
 BIN = BASE / "unpack/runx-0.9.1-x86_64-unknown-linux-musl/runx"
 TARBALL = BASE / "runx-0.9.1-x86_64-unknown-linux-musl.tar.gz"
 WORKER = BASE / "unpack/runx-0.9.1-x86_64-unknown-linux-musl/runx-js-worker"
@@ -109,7 +109,7 @@ def base_env() -> dict[str, str]:
 
 def sign_env(env: dict[str, str], seed: str) -> dict[str, str]:
     out = dict(env)
-    out["RUNX_RECEIPT_SIGN_KID"] = "pfy-runx-probe"
+    out["RUNX_RECEIPT_SIGN_KID"] = "dolios-runx-probe"
     out["RUNX_RECEIPT_SIGN_ISSUER_TYPE"] = "ci"
     out["RUNX_RECEIPT_SIGN_ED25519_SEED_BASE64"] = seed
     return out

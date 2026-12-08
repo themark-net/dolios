@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly defines 'feature_go' and 'catalog_hold_70_75' as non-goals. It is a transient experimental harness ('Trial under $PFY_TMP') rather than a persistent tool filling a catalog gap. The blast radius is low, but it adds no unique long-term value to the local-first catalog.",
+  "reason": "The subject explicitly defines 'feature_go' and 'catalog_hold_70_75' as non-goals. It is a transient experimental harness ('Trial under $DOLIOS_TMP') rather than a persistent tool filling a catalog gap. The blast radius is low, but it adds no unique long-term value to the local-first catalog.",
   "slug": "thermite",
   "verdict": "skip_install"
 }

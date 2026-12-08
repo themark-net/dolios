@@ -4,7 +4,7 @@
   "intent": "staged_evaluation",
   "entry": "sources/entries/140-chiasmus.md",
   "github": "https://github.com/yogthos/chiasmus",
-  "uses": "Call-graph impact for per-file review. Trialed on pfy diffs. Not a test selector.",
+  "uses": "Call-graph impact for per-file review. Trialed on dolios diffs. Not a test selector.",
   "features": [
     "stdio MCP",
     "tree-sitter call graph",

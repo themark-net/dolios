@@ -39,7 +39,7 @@ STUB = textwrap.dedent(
             sys.stderr.write("unknown mode\\n")
             sys.exit(3)
         cases.append({"id": case["id"], "valid": valid, "output": output, "error": ""})
-    print("PFY_JSON " + json.dumps({
+    print("DOLIOS_JSON " + json.dumps({
         "engine": "stub",
         "ajv": "",
         "elapsed_us": 1,

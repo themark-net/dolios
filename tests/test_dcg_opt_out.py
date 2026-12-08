@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit PFY_DCG_DISABLE=1 is the only opt-out."""
+"""Explicit DOLIOS_DCG_DISABLE=1 is the only opt-out."""
 import os
 import subprocess
 import unittest
@@ -11,11 +11,11 @@ GUARD = ROOT / "scripts" / "integrations" / "dcg" / "guard.sh"
 
 def _run(value):
     env = os.environ.copy()
-    env["PFY_DCG_BIN"] = "/nonexistent/dcg"
+    env["DOLIOS_DCG_BIN"] = "/nonexistent/dcg"
     if value is None:
-        env.pop("PFY_DCG_DISABLE", None)
+        env.pop("DOLIOS_DCG_DISABLE", None)
     else:
-        env["PFY_DCG_DISABLE"] = value
+        env["DOLIOS_DCG_DISABLE"] = value
     return subprocess.run(
         ["bash", str(GUARD), "rm", "-rf", "/"],
         env=env,

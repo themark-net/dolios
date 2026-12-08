@@ -474,7 +474,7 @@
       ]
     },
     {
-      "name": "eval-harness (pfy)",
+      "name": "eval-harness (dolios)",
       "posture": [],
       "evidence": [
         "make:eval-structural",

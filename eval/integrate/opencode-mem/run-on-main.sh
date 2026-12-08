@@ -3,7 +3,7 @@
 # Write the receipt only when HEAD is an ancestor of origin/main and the probe exits 0.
 # Missing package, probe error, or a timeout writes no receipt.
 #
-# Extra lock: flock $PFY_TMP/integrate2/push.lock
+# Extra lock: flock $DOLIOS_TMP/integrate2/push.lock
 # The main push is a fast-forward under that flock. This script does not push.
 # That push flock is distinct from scripts/model_lock.sh. model_lock.sh wraps
 # only the probe, because the embedder is a local ONNX model. Do not pull a model.
@@ -12,7 +12,7 @@
 # or any real harness home.
 #
 # The lane marker is $OCM_LANE_MARKER, or
-# $PFY_TMP/integrate2/opencode-mem.dispatched.
+# $DOLIOS_TMP/integrate2/opencode-mem.dispatched.
 # A second start exits 2 and writes no receipt. The driver writes "pid <lane-pid>"
 # and still holds that file when it runs this script, so a marker whose pid is an
 # ancestor of this process is the admitted lane and the probe continues.
@@ -24,7 +24,7 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/opencode-mem/run-on-main.sh RECEIPT.json" >&2
@@ -37,7 +37,7 @@ case "$receipt" in
   *) receipt=$PWD/$receipt ;;
 esac
 
-marker=${OCM_LANE_MARKER:-$PFY_TMP/integrate2/opencode-mem.dispatched}
+marker=${OCM_LANE_MARKER:-$DOLIOS_TMP/integrate2/opencode-mem.dispatched}
 
 marker_pid_is_ancestor() {
   local file=$1
@@ -106,8 +106,8 @@ if ! command -v rg >/dev/null 2>&1; then
 fi
 
 real_home=$(python3 -c 'import os, pwd; print(pwd.getpwuid(os.getuid()).pw_dir)')
-pkg_json=$real_home/.cache/pfy/tools/opencode-mem/prefix/node_modules/opencode-mem/package.json
-onnx=$real_home/.cache/pfy/tools/opencode-mem/home/.opencode-mem/data/.cache
+pkg_json=$real_home/.cache/dolios/tools/opencode-mem/prefix/node_modules/opencode-mem/package.json
+onnx=$real_home/.cache/dolios/tools/opencode-mem/home/.opencode-mem/data/.cache
 if [ ! -f "$pkg_json" ] || [ ! -d "$onnx" ]; then
   printf '%s\n' "opencode-mem package or embedder cache missing" >&2
   exit 1
@@ -120,8 +120,8 @@ if [ -z "$tool_version" ]; then
 fi
 
 # Take the model lock on the real cache path before HOME moves.
-if [ -z "${PFY_MODEL_LOCK:-}" ]; then
-  export PFY_MODEL_LOCK=$real_home/.cache/pfy/locks/local-model.lock
+if [ -z "${DOLIOS_MODEL_LOCK:-}" ]; then
+  export DOLIOS_MODEL_LOCK=$real_home/.cache/dolios/locks/local-model.lock
 fi
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/opencode-mem-probe.XXXXXX")

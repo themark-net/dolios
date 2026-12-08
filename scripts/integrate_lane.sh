@@ -11,7 +11,7 @@
 # merge of data/stages/*.json; the card is always main's card re-derived by
 # catalog_apply_verdict, bound to this land) and fast-forwards; one more
 # retry after a land failure. Park instead of pushing when a later step
-# fails; "land failed" is mirrored to $PFY_LOOP_STATE/integrate so the
+# fails; "land failed" is mirrored to $DOLIOS_LOOP_STATE/integrate so the
 # loop's park-retry can re-open it. No receipt rides the land commit. After
 # the land, an unchanged run-on-main.sh or scripts/integrate_main_check.py
 # (pinned, sandboxed) writes the receipt bound to the landed SHA + a nonce.
@@ -92,11 +92,11 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     --yes)
-      export PFY_CLOUD_YES=1
+      export DOLIOS_CLOUD_YES=1
       shift
       ;;
     --max-usd)
-      export PFY_CLOUD_MAX_USD=${2:-}
+      export DOLIOS_CLOUD_MAX_USD=${2:-}
       shift 2
       ;;
     *)
@@ -132,12 +132,12 @@ if [ -f "$SCRIPT_DIR/otel_span.sh" ]; then
   # shellcheck disable=SC1091
   . "$SCRIPT_DIR/otel_span.sh"
   otel_span_begin "integrate-lane" \
-    "deanery.lane_id=integrate-${SLUG}" \
-    "deanery.job_id=integrate-${SLUG}" \
-    "deanery.parent_lane=${DEANERY_PARENT_LANE:-}" \
-    deanery.task_class=integrate \
-    deanery.route=cloud \
-    deanery.iteration=0 \
+    "dolios.lane_id=integrate-${SLUG}" \
+    "dolios.job_id=integrate-${SLUG}" \
+    "dolios.parent_lane=${DOLIOS_PARENT_LANE:-}" \
+    dolios.task_class=integrate \
+    dolios.route=cloud \
+    dolios.iteration=0 \
     llm.provider=xai \
     llm.model_name=grok
 fi
@@ -199,7 +199,7 @@ remove_stale_wt() {
     clean) ;;
     ignored)
       local adir="$MARK_DIR"
-      [ -z "${PFY_LOOP_STATE:-}" ] || adir="$PFY_LOOP_STATE/integrate"
+      [ -z "${DOLIOS_LOOP_STATE:-}" ] || adir="$DOLIOS_LOOP_STATE/integrate"
       python3 "$SCRIPT_DIR/stale_wt_archive.py" --wt "$real" --slug "$SLUG" --archive-dir "$adir" >&2 || return 1 ;;
     *) return 1 ;;
   esac
@@ -215,13 +215,13 @@ state_write() {
 
 # Loop retry handshake. The loop runs this lane with --root at its own
 # worktree, so the lane's markers live under $ROOT/tmp/integrate while
-# catalog_park_retry.py reads $PFY_LOOP_STATE/integrate. A "land failed" park
+# catalog_park_retry.py reads $DOLIOS_LOOP_STATE/integrate. A "land failed" park
 # is mirrored there (see park_exit). When park-retry has re-opened it (the
 # mirror is renamed and <slug>.retry-count is n), archive this lane's own
 # stale park and marker so the relaunch runs instead of exiting 2 forever.
-if [ -n "${PFY_LOOP_STATE:-}" ] && [ -f "$PARKED" ] && [ -f "$MARKER" ]; then
-  loop_park="$PFY_LOOP_STATE/integrate/${SLUG}.parked"
-  retry_n=$(tr -cd '0-9' < "$PFY_LOOP_STATE/integrate/${SLUG}.retry-count" 2>/dev/null || true)
+if [ -n "${DOLIOS_LOOP_STATE:-}" ] && [ -f "$PARKED" ] && [ -f "$MARKER" ]; then
+  loop_park="$DOLIOS_LOOP_STATE/integrate/${SLUG}.parked"
+  retry_n=$(tr -cd '0-9' < "$DOLIOS_LOOP_STATE/integrate/${SLUG}.retry-count" 2>/dev/null || true)
   if [ -n "$retry_n" ] && [ ! -e "$loop_park" ] && [ ! -e "$PARKED.$retry_n" ]; then
     mv "$PARKED" "$PARKED.$retry_n"
     rm -f "$MARKER"
@@ -270,7 +270,7 @@ if stage != "I2":
     refuse(f"not I2: {slug} stage={shown}")
 
 park_files = [mark_dir / f"{slug}.parked"]
-loop = os.environ.get("PFY_LOOP_STATE", "").strip()
+loop = os.environ.get("DOLIOS_LOOP_STATE", "").strip()
 if loop:
     park_files.append(Path(loop) / "integrate" / f"{slug}.parked")
 for path in park_files:
@@ -305,13 +305,13 @@ park_exit() {
   # Nothing landed yet: no main check is owed, so no phantom recheck from a
   # stale pending marker. After the land, a park keeps the marker: main has
   # this land's code and the tick recheck must still run its check.
-  if [ -n "${PFY_LOOP_STATE:-}" ] && [ "${MAIN_LANDED:-0}" -eq 0 ]; then
-    rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"
+  if [ -n "${DOLIOS_LOOP_STATE:-}" ] && [ "${MAIN_LANDED:-0}" -eq 0 ]; then
+    rm -f -- "$DOLIOS_LOOP_STATE/integrate/${SLUG}.main-check-pending"
   fi
   # Mirror a land failure where catalog_park_retry.py looks, so the loop's
   # capped, backed-off retry can re-open it (it never saw lane-root parks).
-  if [ "$reason" = "land failed" ] && [ -n "${PFY_LOOP_STATE:-}" ]; then
-    state_write "$PFY_LOOP_STATE/integrate/${SLUG}.parked" "$reason" || true
+  if [ "$reason" = "land failed" ] && [ -n "${DOLIOS_LOOP_STATE:-}" ]; then
+    state_write "$DOLIOS_LOOP_STATE/integrate/${SLUG}.parked" "$reason" || true
   fi
   progress "$SLUG parked: $reason"
   printf '%s\n' "parked: $reason" >&2
@@ -328,9 +328,9 @@ if [ -n "$TICKET" ]; then
   ticket=$TICKET
 elif [ -f "$ROOT/tmp/TICKET-${SLUG}.md" ]; then
   ticket=$ROOT/tmp/TICKET-${SLUG}.md
-elif [ -n "${PFY_OPS_ROOT:-}" ] && [ -f "$PFY_OPS_ROOT/docs/ops/integrate/tickets/${SLUG}.md" ]; then
+elif [ -n "${DOLIOS_OPS_ROOT:-}" ] && [ -f "$DOLIOS_OPS_ROOT/docs/ops/integrate/tickets/${SLUG}.md" ]; then
   # Lane tickets are operator prose and live in the private ops checkout.
-  ticket=$PFY_OPS_ROOT/docs/ops/integrate/tickets/${SLUG}.md
+  ticket=$DOLIOS_OPS_ROOT/docs/ops/integrate/tickets/${SLUG}.md
 elif [ -f "$ROOT/docs/ops/integrate/tickets/${SLUG}.md" ]; then
   ticket=$ROOT/docs/ops/integrate/tickets/${SLUG}.md
 else
@@ -342,7 +342,7 @@ fi
 
 # Leftovers of a killed main-check export for this root and slug (this lane
 # holds the slug's dispatch marker, so none of them is live).
-MC_TAG="pfy-mc-${SLUG}-$(printf '%s' "$ROOT" | sha256sum | cut -c1-8)"
+MC_TAG="dolios-mc-${SLUG}-$(printf '%s' "$ROOT" | sha256sum | cut -c1-8)"
 for stale in "${TMPDIR:-/tmp}/${MC_TAG}".*; do
   [ -d "$stale" ] && [ ! -L "$stale" ] && [ -O "$stale" ] || continue
   git -C "$ROOT" worktree remove --force "$stale/wt" >/dev/null 2>&1 || true
@@ -423,19 +423,19 @@ run_grok() {
   while [ "$try" -le 3 ]; do
     if declare -F otel_span_begin >/dev/null 2>&1; then
       otel_span_begin "grok-${label}" kind=AGENT \
-        "deanery.lane_id=integrate-${SLUG}" \
-        "deanery.job_id=integrate-${SLUG}" \
-        "deanery.parent_lane=${DEANERY_PARENT_LANE:-}" \
-        deanery.task_class=integrate \
-        deanery.route=cloud \
-        "deanery.iteration=${try}" \
+        "dolios.lane_id=integrate-${SLUG}" \
+        "dolios.job_id=integrate-${SLUG}" \
+        "dolios.parent_lane=${DOLIOS_PARENT_LANE:-}" \
+        dolios.task_class=integrate \
+        dolios.route=cloud \
+        "dolios.iteration=${try}" \
         llm.provider=xai \
         llm.model_name=grok
     fi
     set +e
     (
       cd "$WT"
-      run_checked bash "$SCRIPT_DIR/model_lock.sh" python3 "$SCRIPT_DIR/lane_cage.py" grok --kind integrate --wt "$WT" --quarantine-slug "$SLUG" --prompt "$prompt" --grok "${PFY_GROK_BIN:-grok}"
+      run_checked bash "$SCRIPT_DIR/model_lock.sh" python3 "$SCRIPT_DIR/lane_cage.py" grok --kind integrate --wt "$WT" --quarantine-slug "$SLUG" --prompt "$prompt" --grok "${DOLIOS_GROK_BIN:-grok}"
     ) >"$log" 2>&1
     rc=$?
     set -e
@@ -475,7 +475,7 @@ lane_host_prefetch "$SLUG" "$WT/data/stages/${SLUG}.json"
 cd "$prefetch_cwd" || park_exit "restore cwd failed"
 impl="$MARK_DIR/${SLUG}-implement.prompt"
 review="$MARK_DIR/${SLUG}-review.prompt"
-preamble=$(python3 "$SCRIPT_DIR/../pfylib/untrusted_text.py" preamble) || park_exit "preamble failed"
+preamble=$(python3 "$SCRIPT_DIR/../dolioslib/untrusted_text.py" preamble) || park_exit "preamble failed"
 {
   printf '%s\n\n' "$preamble"
   printf '%s\n' "$skill_reads"
@@ -767,8 +767,8 @@ land_or_retry() {
 
 # A crash between this land and its main check would leave no flag: mark it
 # pending first; the tick's main recheck picks up a stale pending marker.
-if [ -n "${PFY_LOOP_STATE:-}" ]; then
-  state_write "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending" "$LAND_NONCE" \
+if [ -n "${DOLIOS_LOOP_STATE:-}" ]; then
+  state_write "$DOLIOS_LOOP_STATE/integrate/${SLUG}.main-check-pending" "$LAND_NONCE" \
     || park_exit "main-check pending marker refused"
 fi
 sha=$(land_or_retry) || park_exit "land failed"
@@ -852,8 +852,8 @@ if [ "$mc_rc" -eq 0 ]; then
   BOUND_SHA=$sha
   progress "$SLUG main check ok at $sha"
   # The tick honors this receipt only with its nonce recorded here.
-  if [ -n "${PFY_LOOP_STATE:-}" ]; then
-    python3 "$SCRIPT_DIR/state_write.py" --append "$PFY_LOOP_STATE/integrate/land-nonces" "$SLUG $LAND_NONCE" \
+  if [ -n "${DOLIOS_LOOP_STATE:-}" ]; then
+    python3 "$SCRIPT_DIR/state_write.py" --append "$DOLIOS_LOOP_STATE/integrate/land-nonces" "$SLUG $LAND_NONCE" \
       || progress "$SLUG land-nonce record refused"
   fi
 else
@@ -861,9 +861,9 @@ else
   rm -f -- "$receipt_path"
   progress "$SLUG $mc_flag: $mc_line"
   printf '%s %s\n' "$sha" "$mc_line" > "$MARK_DIR/${SLUG}.${mc_flag}"
-  if [ -n "${PFY_LOOP_STATE:-}" ]; then
-    state_write "$PFY_LOOP_STATE/integrate/${SLUG}.${mc_flag}" "$sha $mc_line" \
-      && rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"
+  if [ -n "${DOLIOS_LOOP_STATE:-}" ]; then
+    state_write "$DOLIOS_LOOP_STATE/integrate/${SLUG}.${mc_flag}" "$sha $mc_line" \
+      && rm -f -- "$DOLIOS_LOOP_STATE/integrate/${SLUG}.main-check-pending"
   fi
 fi
 verdict="$WT/eval/integrate/${SLUG}/VERDICT.json"
@@ -889,9 +889,9 @@ fi
 
 printf '%s\n' "$sha" > "$LANDED"
 printf '%s\n' "$sha" > "$DONE"
-if [ -n "${PFY_LOOP_STATE:-}" ]; then
-  state_write "$PFY_LOOP_STATE/integrate/LANDED_${SLUG}" "$sha" || progress "$SLUG LANDED mirror refused"
-  rm -f -- "$PFY_LOOP_STATE/integrate/${SLUG}.main-check-pending"
+if [ -n "${DOLIOS_LOOP_STATE:-}" ]; then
+  state_write "$DOLIOS_LOOP_STATE/integrate/LANDED_${SLUG}" "$sha" || progress "$SLUG LANDED mirror refused"
+  rm -f -- "$DOLIOS_LOOP_STATE/integrate/${SLUG}.main-check-pending"
 fi
 progress "$SLUG landed $sha"
 printf '%s\n' "landed $SLUG $sha"

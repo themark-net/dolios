@@ -1,6 +1,6 @@
 const REFRESH=2000;
 const LIVE=new Set(['ready','partial','stub','detected-stub','missing','skip']);
-const GROK_USE='pfy harness use grok';
+const GROK_USE='dolios harness use grok';
 let attachMsg="";
 let attachKind="";
 let view='loop';
@@ -99,7 +99,7 @@ function stubLine(s){
     ? active
     : chips.find(x=>['stub','detected-stub','missing'].includes(live(x.live)) && (x.one_liner||x.startable===false));
   if(!c) return '';
-  return c.one_liner || ('./pfy start '+c.id);
+  return c.one_liner || ('./dolios start '+c.id);
 }
 async function getSnapshot(){
   try{
@@ -196,7 +196,7 @@ async function attach(id){
       if(reach) paintSessionReach(reach);
       else if(id==='opencode'||id==='hermes'||id==='grok'||id==='codex'||id==='claude'||id==='claude-code') paintSessionReach('FAIL');
     }else{
-      const nxt=(j && (j.next_step||''))||'Launch env or ./pfy up';
+      const nxt=(j && (j.next_step||''))||'Launch env or ./dolios up';
       let detail=(j && (j.copy||j.error))||'no local engine';
       detail=String(detail);
       if(detail.indexOf(nxt)<0) detail=detail+' · '+nxt;
@@ -208,7 +208,7 @@ async function attach(id){
       return;
     }
   }catch(e){
-    attachMsg='FAIL Attach '+id+' — no local engine · Launch env or ./pfy up';
+    attachMsg='FAIL Attach '+id+' — no local engine · Launch env or ./dolios up';
     attachKind='fail';
     if(id==='opencode'||id==='hermes'||id==='grok'||id==='codex'||id==='claude'||id==='claude-code') paintSessionReach('FAIL');
     paintAttach();

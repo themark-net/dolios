@@ -1,6 +1,6 @@
-"""pfylib.attach: one harness-parameterised Attach vs. the pre-refactor clones (T-0121).
+"""dolioslib.attach: one harness-parameterised Attach vs. the pre-refactor clones (T-0121).
 
-``EXPECTED`` was captured from ``scripts/pfy_attach_usable_{196,202,220,221}.py``
+``EXPECTED`` was captured from ``scripts/dolios_attach_usable_{196,202,220,221}.py``
 at commit de0da83 (before they became shims) by driving each
 ``open_enterable_<x>_session`` offline: missing binary, no local engine, and
 terminal-cannot-start with ``spawn_terminal_opencode`` stubbed. These values are
@@ -25,10 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pfylib import _legacy, attach, registry  # noqa: E402
+from dolioslib import _legacy, attach, registry  # noqa: E402
 
 BASE = "http://127.0.0.1:1919/v1"
-NEXT_UP = "Launch env or ./pfy up"
+NEXT_UP = "Launch env or ./dolios up"
 
 
 def _alive(pid: int) -> bool:
@@ -99,7 +99,7 @@ def _child_pids() -> set[int]:
 # harness id -> pre-refactor observations (verbatim).
 EXPECTED = {
     "hermes": {
-        "script": "pfy_attach_usable_196",
+        "script": "dolios_attach_usable_196",
         "session_id": "hermes",
         "which_bin_calls": [["hermes", "hermes-agent"]],
         "SESSION_FILE": "hermes-session-reach",
@@ -107,13 +107,13 @@ EXPECTED = {
         "ATTACH_BASE_FILE": "hermes-attach-base",
         "SESSION_REACH_OK": "terminal \u00b7 Hermes \u00b7 models \u00b7 smoke",
         "NEXT_INSTALL": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash",
-        "stub_default": "./pfy start hermes",
-        "missing": {"copy": "./pfy start hermes", "error": "hermes missing", "id": "hermes", "live": "FAIL", "next_step": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash", "ok": False, "session_reach": "FAIL", "usable": False},
+        "stub_default": "./dolios start hermes",
+        "missing": {"copy": "./dolios start hermes", "error": "hermes missing", "id": "hermes", "live": "FAIL", "next_step": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash", "ok": False, "session_reach": "FAIL", "usable": False},
         "log_name": "sidecar-hermes.log",
         "no_start_error": "Hermes terminal cannot start (captured)",
     },
     "grok": {
-        "script": "pfy_attach_usable_202",
+        "script": "dolios_attach_usable_202",
         "session_id": "grok",
         "which_bin_calls": [["grok"]],
         "SESSION_FILE": "grok-session-reach",
@@ -121,13 +121,13 @@ EXPECTED = {
         "ATTACH_BASE_FILE": "grok-attach-base",
         "SESSION_REACH_OK": "terminal \u00b7 Grok \u00b7 models \u00b7 smoke",
         "NEXT_INSTALL": None,
-        "stub_default": "./pfy start grok",
-        "missing": {"copy": "./pfy start grok", "error": "grok missing", "id": "grok", "live": "FAIL", "ok": False, "session_reach": "FAIL", "usable": False},
+        "stub_default": "./dolios start grok",
+        "missing": {"copy": "./dolios start grok", "error": "grok missing", "id": "grok", "live": "FAIL", "ok": False, "session_reach": "FAIL", "usable": False},
         "log_name": "sidecar-grok.log",
         "no_start_error": "Grok terminal cannot start (captured)",
     },
     "codex": {
-        "script": "pfy_attach_usable_220",
+        "script": "dolios_attach_usable_220",
         "session_id": "codex",
         "which_bin_calls": [["codex"]],
         "SESSION_FILE": "codex-session-reach",
@@ -135,13 +135,13 @@ EXPECTED = {
         "ATTACH_BASE_FILE": "codex-attach-base",
         "SESSION_REACH_OK": "terminal \u00b7 Codex \u00b7 models \u00b7 smoke",
         "NEXT_INSTALL": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
-        "stub_default": "./pfy start codex",
-        "missing": {"copy": "./pfy start codex", "error": "codex missing", "id": "codex", "live": "FAIL", "next_step": "curl -fsSL https://chatgpt.com/codex/install.sh | sh", "ok": False, "session_reach": "FAIL", "usable": False},
+        "stub_default": "./dolios start codex",
+        "missing": {"copy": "./dolios start codex", "error": "codex missing", "id": "codex", "live": "FAIL", "next_step": "curl -fsSL https://chatgpt.com/codex/install.sh | sh", "ok": False, "session_reach": "FAIL", "usable": False},
         "log_name": "sidecar-codex.log",
         "no_start_error": "Codex terminal cannot start (captured)",
     },
     "claude-code": {
-        "script": "pfy_attach_usable_221",
+        "script": "dolios_attach_usable_221",
         "session_id": "claude",
         "which_bin_calls": [["claude"]],
         "SESSION_FILE": "claude-session-reach",
@@ -149,15 +149,15 @@ EXPECTED = {
         "ATTACH_BASE_FILE": "claude-attach-base",
         "SESSION_REACH_OK": "terminal \u00b7 Claude \u00b7 models \u00b7 smoke",
         "NEXT_INSTALL": "curl -fsSL https://claude.ai/install.sh | bash",
-        "stub_default": "./pfy start claude",
-        "missing": {"copy": "./pfy start claude", "error": "claude missing", "id": "claude", "live": "FAIL", "next_step": "curl -fsSL https://claude.ai/install.sh | bash", "ok": False, "session_reach": "FAIL", "usable": False},
+        "stub_default": "./dolios start claude",
+        "missing": {"copy": "./dolios start claude", "error": "claude missing", "id": "claude", "live": "FAIL", "next_step": "curl -fsSL https://claude.ai/install.sh | bash", "ok": False, "session_reach": "FAIL", "usable": False},
         "log_name": "sidecar-claude.log",
         "no_start_error": "Claude terminal cannot start (captured)",
     },
 }
 # Same for every harness (captured identical four times).
-NO_ENGINE = {"copy": "FAIL attach -- no local engine \u00b7 Launch env or ./pfy up", "detect_status": "missing", "engine": "none", "error": "no local engine", "next_step": NEXT_UP}
-ENV_ADDED = {"LOCAL_OPENAI_BASE_URL": BASE, "OPENAI_API_KEY": "local", "OPENAI_BASE_URL": BASE, "PFY_ATTACH_MODE": "bare"}
+NO_ENGINE = {"copy": "FAIL attach -- no local engine \u00b7 Launch env or ./dolios up", "detect_status": "missing", "engine": "none", "error": "no local engine", "next_step": NEXT_UP}
+ENV_ADDED = {"LOCAL_OPENAI_BASE_URL": BASE, "OPENAI_API_KEY": "local", "OPENAI_BASE_URL": BASE, "DOLIOS_ATTACH_MODE": "bare"}
 SPAWN_CWD_IS_ROOT = True
 
 
@@ -178,12 +178,12 @@ def _load_shim(script):
 
 class _Tmp(unittest.TestCase):
     def setUp(self):
-        self._saved = {k: os.environ.get(k) for k in ("PFY_STATE_DIR", "LOCAL_OPENAI_BASE_URL", "OPENAI_API_KEY", "PATH")}
-        self.tmp = Path(tempfile.mkdtemp(prefix="pfylib-attach-"))
+        self._saved = {k: os.environ.get(k) for k in ("DOLIOS_STATE_DIR", "LOCAL_OPENAI_BASE_URL", "OPENAI_API_KEY", "PATH")}
+        self.tmp = Path(tempfile.mkdtemp(prefix="dolioslib-attach-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.state = self.tmp / "state"
         self.state.mkdir()
-        os.environ["PFY_STATE_DIR"] = str(self.state)
+        os.environ["DOLIOS_STATE_DIR"] = str(self.state)
         os.environ.pop("LOCAL_OPENAI_BASE_URL", None)
         os.environ.pop("OPENAI_API_KEY", None)
         os.environ["PATH"] = str(self.tmp / "empty-bin")  # no oc / axon / harness binaries
@@ -258,7 +258,7 @@ class PrepareTests(_Tmp):
         agents.write_text("# brief\n")
         plan = attach.prepare("grok", env={}, base=BASE, state=self.state, root_dir=ROOT)
         self.assertEqual(plan.brief, str(agents))
-        self.assertEqual(plan.env["PFY_ATTACH_AGENTS"], str(agents))
+        self.assertEqual(plan.env["DOLIOS_ATTACH_AGENTS"], str(agents))
 
     def test_prepare_does_not_override_parent_api_key(self):
         plan = attach.prepare("codex", env={"OPENAI_API_KEY": "keep"}, base=BASE, state=self.state, root_dir=ROOT)
@@ -399,7 +399,7 @@ class ProveCliTests(_Tmp):
         with contextlib.redirect_stdout(buf):
             rc = attach.main("grok", ["--prove"])
         self.assertEqual(rc, 1)
-        self.assertEqual(buf.getvalue(), "FAIL attach -- no live local endpoint \u00b7 Launch env or ./pfy up\n  equiv: ./pfy models\n")
+        self.assertEqual(buf.getvalue(), "FAIL attach -- no live local endpoint \u00b7 Launch env or ./dolios up\n  equiv: ./dolios models\n")
 
     def test_usage_exit_2(self):
         import contextlib
@@ -407,9 +407,9 @@ class ProveCliTests(_Tmp):
 
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            rc = attach.main("grok", ["--bogus"], prog="pfy_attach_usable_202.py")
+            rc = attach.main("grok", ["--bogus"], prog="dolios_attach_usable_202.py")
         self.assertEqual(rc, 2)
-        self.assertTrue(err.getvalue().startswith("usage: pfy_attach_usable_202.py --prove [BASE]"))
+        self.assertTrue(err.getvalue().startswith("usage: dolios_attach_usable_202.py --prove [BASE]"))
 
 
 class OpenCodeEnterableTests(_Tmp):
@@ -435,7 +435,7 @@ class OpenCodeEnterableTests(_Tmp):
         self.term.spawn_terminal_opencode = self._record_spawn
         self._spawn_result = (False, 0, "terminal cannot start")
         self.prove.prove_developer_usable = lambda base, inspect: (True, "stub-model", "")
-        self.shim = _load_shim("pfy_enterable_162_b")
+        self.shim = _load_shim("dolios_enterable_162_b")
 
     def tearDown(self):
         self.term.spawn_terminal_opencode = self._spawn
@@ -484,7 +484,7 @@ class OpenCodeEnterableTests(_Tmp):
         self.assertEqual(out["error"], "opencode missing")
         self.assertEqual(out["session_reach"], "FAIL")
         self.assertEqual(self.spawned, [])
-        board = _load_shim("pfy_enterable_162")
+        board = _load_shim("dolios_enterable_162")
         via_board = board.open_enterable_opencode_session(**self._deps(which_bin=lambda *names: ""))
         self.assertEqual(via_board["error"], "opencode missing")
         armed = board.arm_launch_env_session({"ok": False, "live": "FAIL"}, lambda: {"ok": True})
@@ -581,7 +581,7 @@ class OpenCodeEnterableTests(_Tmp):
         self._spawn_result = (True, 4242, "")
         out = self._open()
         self.assertTrue(out["ok"], out)
-        self.assertEqual(self.spawned[0]["env"].get("PFY_ATTACH_MODE"), "orchestration")
+        self.assertEqual(self.spawned[0]["env"].get("DOLIOS_ATTACH_MODE"), "orchestration")
 
     def test_opencontext_env_reaches_the_child_when_oc_is_on_path(self):
         keys = ("OPENCONTEXT_BIN", "OPENCONTEXT_CONTEXTS_ROOT", "OPENCONTEXT_DB_PATH")

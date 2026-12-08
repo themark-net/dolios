@@ -3,7 +3,7 @@
 #
 # Usage: eval/integrate/atomic-task-graph-atg/run-on-main.sh RECEIPT.json
 #
-# Lane marker: $PFY_TMP/integrate2/atomic-task-graph-atg.dispatched
+# Lane marker: $DOLIOS_TMP/integrate2/atomic-task-graph-atg.dispatched
 # A second start exits 2 when ATG_LANE_MARKER names that file and it exists.
 # This script does not create or write the owner-checkout marker.
 # The main fast-forward lands under one flock in the driver.
@@ -20,7 +20,7 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 if [ "$#" -ne 1 ] || [ -z "${1:-}" ]; then
   printf '%s\n' "usage: eval/integrate/atomic-task-graph-atg/run-on-main.sh RECEIPT.json" >&2

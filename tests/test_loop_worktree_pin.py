@@ -1,7 +1,7 @@
-"""PFY_LOOP_REF pins the loop to a reviewed commit (fix 2).
+"""DOLIOS_LOOP_REF pins the loop to a reviewed commit (fix 2).
 
 Failure: the hourly loop runs whatever origin/main holds, so a bad landing
-runs unreviewed within the hour. Recovery: with PFY_LOOP_REF set, the loop
+runs unreviewed within the hour. Recovery: with DOLIOS_LOOP_REF set, the loop
 runs exactly that commit, and refuses a ref that is malformed or not on
 origin/main.
 """
@@ -16,11 +16,11 @@ from tests.test_loop_worktree_behavior import SCRIPT, git, make_repo
 
 def run(repo, wt, ref, cmd=("true",)):
     env = os.environ.copy()
-    env["PFY_LOOP_REPO"] = str(repo)
+    env["DOLIOS_LOOP_REPO"] = str(repo)
     if ref is None:
-        env.pop("PFY_LOOP_REF", None)
+        env.pop("DOLIOS_LOOP_REF", None)
     else:
-        env["PFY_LOOP_REF"] = ref
+        env["DOLIOS_LOOP_REF"] = ref
     return subprocess.run(["bash", str(SCRIPT), "--wt", str(wt), "--", *cmd], env=env, text=True,
                           capture_output=True, timeout=60)
 

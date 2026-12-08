@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # (script, flag, literals that must not remain)
 CASES = (
-    ("scripts/smoke-product-levers.sh", "--tmpdir-path", ("/tmp/pfy-product-",)),
-    ("scripts/eval-auto.sh", "--exports-path", ("/tmp/pfy-eval-model-exports.sh",)),
+    ("scripts/smoke-product-levers.sh", "--tmpdir-path", ("/tmp/dolios-product-",)),
+    ("scripts/eval-auto.sh", "--exports-path", ("/tmp/dolios-eval-model-exports.sh",)),
     ("examples/litellm-ollama/host-ollama-gateway.sh", "--paths", ()),
     ("examples/eval-harness/smoke_tools_model.sh", "--scratch-path", ("/tmp/tools-sel.json", "/tmp/tools-sel.err")),
     ("examples/opencode-ollama/smoke.sh", "--scratch-path", ("/tmp/oc-ollama-tags.json",)),

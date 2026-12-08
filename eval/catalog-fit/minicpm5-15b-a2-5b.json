@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly lists 'install outside $PFY_TMP' as a non-goal and restricts usage to a temporary trial lane. It lacks unique gap value compared to the existing local qwen3.6:35b default and does not fill a persistent catalog stage gap.",
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and restricts usage to a temporary trial lane. It lacks unique gap value compared to the existing local qwen3.6:35b default and does not fill a persistent catalog stage gap.",
   "slug": "minicpm5-15b-a2-5b",
   "verdict": "skip_install"
 }

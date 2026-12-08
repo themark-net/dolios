@@ -7,7 +7,7 @@ knobs are baked into the stub text because the smoke gives its children a clean 
 ai-memory stub keeps pages and messages in the data dir and serves /healthz. Parent HOME is a temp dir this test owns;
 children get another temp HOME, so a planted real-HOME write uses the parent HOME's absolute path. bwrap is found on the
 smoke process PATH, so tests that need a plant to land set PATH to an empty dir (children use a fixed system PATH).
-Receipts go to a temp $PFY_SMOKE_RECEIPT_DIR.
+Receipts go to a temp $DOLIOS_SMOKE_RECEIPT_DIR.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "examples/x-intake-local/smoke_131_133.py"
-_RECEIPTS = tempfile.TemporaryDirectory(prefix="pfy-xintake-131-receipts-")
+_RECEIPTS = tempfile.TemporaryDirectory(prefix="dolios-xintake-131-receipts-")
 RECEIPT_DIR = Path(_RECEIPTS.name)
 
 
@@ -240,7 +240,7 @@ print("{ not json" if K.get("not_json") else json.dumps(out, indent=2))
 
 class Base(unittest.TestCase):
     def setUp(self) -> None:
-        self._td = tempfile.TemporaryDirectory(prefix="pfy-xintake-131-test-")
+        self._td = tempfile.TemporaryDirectory(prefix="dolios-xintake-131-test-")
         self.base = Path(self._td.name)
         self.home = self.base / "realhome"
         self.home.mkdir()
@@ -256,10 +256,10 @@ class Base(unittest.TestCase):
     def env(self, *, no_bwrap: bool = False, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
         for key in list(env):
-            if key.startswith(("JAH_", "AI_MEMORY_", "HSON_")) or key == "PFY_XINTAKE_TIMEOUT":
+            if key.startswith(("JAH_", "AI_MEMORY_", "HSON_")) or key == "DOLIOS_XINTAKE_TIMEOUT":
                 env.pop(key, None)
-        env["HOME"] = str(self.home)  # so $PFY_TMP lookups find nothing
-        env["PFY_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
+        env["HOME"] = str(self.home)  # so $DOLIOS_TMP lookups find nothing
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(RECEIPT_DIR)
         if no_bwrap:
             env["PATH"] = str(self.nobwrap)
         env.update(extra)
@@ -281,7 +281,7 @@ class Base(unittest.TestCase):
     def go(self, entry: str, *, no_bwrap: bool = False, timeout: str = "", **knobs) -> tuple[int, dict]:
         extra = self.stub(entry, **knobs)
         if timeout:
-            extra["PFY_XINTAKE_TIMEOUT"] = timeout
+            extra["DOLIOS_XINTAKE_TIMEOUT"] = timeout
         return self.run_entry(entry, self.env(no_bwrap=no_bwrap, **extra))
 
     def plant_home(self, rel: str) -> str:

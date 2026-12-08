@@ -2,7 +2,7 @@
 """Offline OpenContext probe for gap H1.
 
 Uses the cached npm CLI. Store, HOME, and temp dirs stay under
-~/.cache/pfy/tools/opencontext/. No model, no API key, no oc init, no oc ui,
+~/.cache/dolios/tools/opencontext/. No model, no API key, no oc init, no oc ui,
 no oc index build.
 """
 
@@ -27,11 +27,11 @@ NPM_GIT_HEAD = "9c26c0ba35249b26b5325abcd9c79703a220536f"
 NPM_SHA1 = "518bf681bdd1565225723b81305b499776a7effb"
 
 REPO_NEEDLES = (
-    "PFY_OPENCONTEXT_205_HELLO",
+    "DOLIOS_OPENCONTEXT_205_HELLO",
     "OPENCONTEXT_CONTEXTS_ROOT",
     "0649e7134346f6f5038a9b29cc5c824ae6a54f3f",
     "@aicontextlab/cli",
-    "pfy-205-hello",
+    "dolios-205-hello",
     "Catalog HOLD this round",
     "smoke-codebase-memory",
     "opencontext.db",
@@ -39,11 +39,11 @@ REPO_NEEDLES = (
 NOVEL = tuple("OC1107_NOVEL_%02d" % i for i in range(1, 9))
 
 OVERLAP_WORDS = ("memory", "context", "rag", "knowledge", "handoff")
-H1_NAMES = ("skill-up", "harness2", "Harness Score", "eval-harness (pfy)", "neatroots")
+H1_NAMES = ("skill-up", "harness2", "Harness Score", "eval-harness (dolios)", "neatroots")
 
 
 def cache_base() -> Path:
-    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "pfy" / "tools" / "opencontext"
+    return Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "dolios" / "tools" / "opencontext"
 
 
 def real_home() -> Path:

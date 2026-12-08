@@ -46,7 +46,7 @@ class SandlockIdempotencyTest(unittest.TestCase):
                 env["SANDLOCK_BIN"] = str(fake)
                 env["SANDLOCK_LOG"] = str(log)
                 env["COUNTER"] = str(counter)
-                env["PFY_SANDLOCK"] = "auto"
+                env["DOLIOS_SANDLOCK"] = "auto"
                 return subprocess.run(
                     [sys.executable, str(WRAP), "--cache", str(cache), "--action", "install", "--", *cmd],
                     env=env,

@@ -13,11 +13,11 @@
     "local MCP server"
   ],
   "potential": "medium",
-  "next_gate": "Trial under $PFY_TMP on a scratch copy of one past eval: record arm runs and rubric scores as claims, change one scored file, and check whether the board flags exactly the affected scores. No global npm, no cockpit init in this repo or the real HOME, no vendored AGPL. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP on a scratch copy of one past eval: record arm runs and rubric scores as claims, change one scored file, and check whether the board flags exactly the affected scores. No global npm, no cockpit init in this repo or the real HOME, no vendored AGPL. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "global npm install",

@@ -28,7 +28,7 @@
     "roles"
   ],
   "potential": "low",
-  "next_gate": "Stay I1 reference. Patterns live in docs/ops/gstack-role-recipes.md (T-0014) and the investigate skill (T-0017). Re-open only if a later ticket shows the pin contradicts that note. No install, no gate. Gap B stays the pfy build timeout. Not a Feature GO.",
+  "next_gate": "Stay I1 reference. Patterns live in docs/ops/gstack-role-recipes.md (T-0014) and the investigate skill (T-0017). Re-open only if a later ticket shows the pin contradicts that note. No install, no gate. Gap B stays Dolios build timeout. Not a Feature GO.",
   "handoff_by": "llm",
   "non_goals": [
     "clone garrytan/gstack",

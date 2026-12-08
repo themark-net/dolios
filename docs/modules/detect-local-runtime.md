@@ -7,7 +7,7 @@
 ```bash
 bash scripts/detect-local-runtime.sh
 # overrides:
-export PFY_LOCAL_RUNTIME=freetoken   # or llama-swap | llama-server | ollama
+export DOLIOS_LOCAL_RUNTIME=freetoken   # or llama-swap | llama-server | ollama
 export LOCAL_OPENAI_BASE_URL=http://127.0.0.1:1919/v1
 ```
 
@@ -18,5 +18,5 @@ Probe: `GET /v1/models`, `/health`, or `/api/tags`.
 ## Not yet
 
 - Auto-install of any engine
-- Ollama pin: API up → ready, binary only → partial, no binary → missing. `./pfy start ollama` is the adapter (health + default model), not the detector alone.
-- `./pfy up` starts shimmy only after FreeToken, llama-swap, llama-server, and Ollama are not healthy (`shimmy serve --bind 127.0.0.1:11435`)
+- Ollama pin: API up → ready, binary only → partial, no binary → missing. `./dolios start ollama` is the adapter (health + default model), not the detector alone.
+- `./dolios up` starts shimmy only after FreeToken, llama-swap, llama-server, and Ollama are not healthy (`shimmy serve --bind 127.0.0.1:11435`)

@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "Explicitly marked with non_goals install and catalog_hold. The tool is a desktop app for coding-agent CLIs, not a local-first infrastructure component fitting the Deanery mission. It adds no unique gap to the catalog and has high blast radius if installed as it rewrites agent home configs.",
+  "reason": "Explicitly marked with non_goals install and catalog_hold. The tool is a desktop app for coding-agent CLIs, not a local-first infrastructure component fitting the house rules mission. It adds no unique gap to the catalog and has high blast radius if installed as it rewrites agent home configs.",
   "slug": "emdash",
   "verdict": "skip_install"
 }

@@ -32,7 +32,7 @@ RUN = _load("sixtask_run_task", SIX / "run_task.py") if (SIX / "run_task.py").is
 
 def _receipt(status: str, exit_code: int, attempts: int) -> dict:
     return {
-        "schema": "pfy-cloud-build/1",
+        "schema": "dolios-cloud-build/1",
         "status": status,
         "reason": "ok" if status == "PASS" else "tests",
         "exit_code": exit_code,
@@ -261,7 +261,7 @@ class TrialCommandTests(unittest.TestCase):
     def test_argv_targets_the_clone_and_keeps_review(self) -> None:
         repo = Path("/tmp-not-used/clone-t1")
         argv = RUN.build_argv(
-            Path("/work/pfy"),
+            Path("/work/dolios"),
             "fix the function",
             repo,
             "demo-base",
@@ -276,7 +276,7 @@ class TrialCommandTests(unittest.TestCase):
 
     def test_retries_zero_stays_reviewed(self) -> None:
         argv = RUN.build_argv(
-            Path("/work/pfy"),
+            Path("/work/dolios"),
             "task",
             Path("/work/clone"),
             "demo-base",

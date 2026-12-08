@@ -187,7 +187,7 @@
   "real_challenge_matched": true,
   "close_exit": 0,
   "gap_b": {
-    "pfy_build_invoked": false,
+    "dolios_build_invoked": false,
     "timeout_hours_changed": 0,
     "pregate_fails_cleared": 0
   },

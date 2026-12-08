@@ -171,7 +171,7 @@ def publish(srv_root: Path, work: Path, name: str, files: dict[str, bytes | str]
 @unittest.skipUnless(HAVE_BACKEND, "git http-backend not available")
 class RealGitCase(unittest.TestCase):
     def setUp(self):
-        self.td = private_tmp(self, "pfy-hostile-")
+        self.td = private_tmp(self, "dolios-hostile-")
         self.srv_root = self.td / "srv"
         self.srv_root.mkdir()
         self.q = self.td / "q"
@@ -281,7 +281,7 @@ class BenignAndHostileRepoTest(RealGitCase):
 class StripTest(unittest.TestCase):
     def test_instruction_files_go_at_any_depth_and_in_any_case(self):
         """S2: case-insensitive, any depth. Names the strip must catch, and code it must keep."""
-        td = Path(tempfile.mkdtemp(prefix="pfy-strip-"))
+        td = Path(tempfile.mkdtemp(prefix="dolios-strip-"))
         self.addCleanup(rm_tree, td)
         gone = ["agents.md", "AGENTS.MD", "Agent.md", "claude.md", "CLAUDE.local.md", "gemini.md", "GROK.md", "grok.md",
                 ".grokrules", ".GrokRules", ".cursorrules", ".CursorRules", ".windsurfrules", "skill.md", "Skill.MD",
@@ -302,9 +302,9 @@ class StripTest(unittest.TestCase):
         self.assertGreaterEqual(len(removed), len(gone) - 10)
 
     def test_a_linked_instruction_file_or_dir_is_removed_not_followed(self):
-        td = Path(tempfile.mkdtemp(prefix="pfy-strip-"))
+        td = Path(tempfile.mkdtemp(prefix="dolios-strip-"))
         self.addCleanup(rm_tree, td)
-        outside = Path(tempfile.mkdtemp(prefix="pfy-out-"))
+        outside = Path(tempfile.mkdtemp(prefix="dolios-out-"))
         self.addCleanup(rm_tree, outside)
         (outside / "keep.txt").write_text("keep\n")
         os.symlink(outside, td / ".Cursor")
@@ -459,9 +459,9 @@ class TimeoutAndRedirectTest(RealGitCase):
 
 class RootGuardTest(unittest.TestCase):
     def setUp(self):
-        self.td = private_tmp(self, "pfy-root-")
+        self.td = private_tmp(self, "dolios-root-")
         self.home = self.td / "home"
-        for d in (".ssh", ".grok", ".config/pfy", ".cache/pfy/quarantine"):
+        for d in (".ssh", ".grok", ".config/dolios", ".cache/dolios/quarantine"):
             (self.home / d).mkdir(parents=True)
         p = patch.dict(os.environ, {"HOME": str(self.home)})
         p.start()
@@ -476,7 +476,7 @@ class RootGuardTest(unittest.TestCase):
         (self.td / "nested").mkdir()
         (self.td / "nested" / "deep").symlink_to(self.home)
         for bad in (self.home, self.td, Path("/"), self.home / ".ssh", self.home / ".ssh" / "q", self.home / ".grok",
-                    self.home / ".grok" / "x", self.home / ".config", self.home / ".config" / "pfy",
+                    self.home / ".grok" / "x", self.home / ".config", self.home / ".config" / "dolios",
                     self.home / ".cache", Path("/etc"), Path("/etc/q"), Path("/usr/lib/q"), Path("/var/lib/q"),
                     Path("/root/q"), Path("/proc/q"), Path("/boot"), Path("/tmp"), Path("/var/tmp"), Path("/dev/shm"),
                     self.td / "linkhome", self.td / "linkssh", self.td / "linkssh" / "q",
@@ -484,13 +484,13 @@ class RootGuardTest(unittest.TestCase):
                     self.td / "nested" / "deep", Path("rel/q")):
             with self.subTest(bad=str(bad)):
                 self.assertNotEqual(qc.root_refusal(bad), "", bad)
-                with patch.dict(os.environ, {"PFY_QUARANTINE_DIR": str(bad)}):
+                with patch.dict(os.environ, {"DOLIOS_QUARANTINE_DIR": str(bad)}):
                     with self.assertRaises(lane_cage.CageError):
                         lane_cage.quarantine_root()
 
     def test_allowed_roots(self):
-        for ok in (self.home / ".cache" / "pfy" / "quarantine", self.td / "q", Path("/tmp/pfy-q-x"),
-                   Path("/var/tmp/pfy-q-x"), self.home / "DEVELOP" / "q"):
+        for ok in (self.home / ".cache" / "dolios" / "quarantine", self.td / "q", Path("/tmp/dolios-q-x"),
+                   Path("/var/tmp/dolios-q-x"), self.home / "DEVELOP" / "q"):
             with self.subTest(ok=str(ok)):
                 self.assertEqual(qc.root_refusal(ok), "")
 
@@ -499,7 +499,7 @@ class RootGuardTest(unittest.TestCase):
         (real / "widget").mkdir(parents=True)
         (real / "sibling").mkdir()
         (self.td / "alias").symlink_to(real)
-        with patch.dict(os.environ, {"PFY_QUARANTINE_DIR": str(self.td / "alias")}):
+        with patch.dict(os.environ, {"DOLIOS_QUARANTINE_DIR": str(self.td / "alias")}):
             root = lane_cage.quarantine_root()
         self.assertEqual(root, real)
         self.assertEqual(lane_cage.quarantine_tree(root, "widget"), real / "widget")
@@ -531,7 +531,7 @@ class RootGuardTest(unittest.TestCase):
         sh("git", "init", "-q", str(wt))
         prompt = self.td / "p.txt"
         prompt.write_text("x\n")
-        env = dict(os.environ, PFY_QUARANTINE_DIR=str(self.td / "q"), PFY_LANE_GROK_AUTH=str(self.td / "none.json"))
+        env = dict(os.environ, DOLIOS_QUARANTINE_DIR=str(self.td / "q"), DOLIOS_LANE_GROK_AUTH=str(self.td / "none.json"))
         env.pop("XAI_API_KEY", None)
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "lane_cage.py"), "grok", "--kind", "eval", "--wt", str(wt),
                             "--prompt", str(prompt), "--grok", str(ROOT / "tests" / "fixtures" / "cage_probe.py"),
@@ -546,7 +546,7 @@ class PrivateTmpTest(unittest.TestCase):
     def test_private_tmp_ignores_a_leaked_tmpdir_home_and_quarantine_dir(self):
         import pwd
         inside = Path.cwd() / "tmp"  # a directory inside the worktree, as test_mvp_1031_receipt leaves it
-        leak = {"TMPDIR": str(inside), "HOME": str(inside / "fake-home"), "PFY_QUARANTINE_DIR": str(inside / "q")}
+        leak = {"TMPDIR": str(inside), "HOME": str(inside / "fake-home"), "DOLIOS_QUARANTINE_DIR": str(inside / "q")}
 
         class Probe(unittest.TestCase):
             def runTest(self):
@@ -554,14 +554,14 @@ class PrivateTmpTest(unittest.TestCase):
 
         probe = Probe()
         with patch.dict(os.environ, leak), patch.object(tempfile, "tempdir", str(inside)):
-            td = private_tmp(probe, "pfy-probe-")
+            td = private_tmp(probe, "dolios-probe-")
             self.assertTrue(td.is_dir())
             self.assertEqual(td.parent, Path("/tmp"))
             self.assertEqual(Path(os.environ["HOME"]), td / "fake-home")
             self.assertNotEqual(os.environ["HOME"], leak["HOME"])
             self.assertNotEqual(os.environ["HOME"], pwd.getpwuid(os.getuid()).pw_dir)
             self.assertNotIn("TMPDIR", os.environ)
-            self.assertNotIn("PFY_QUARANTINE_DIR", os.environ)
+            self.assertNotIn("DOLIOS_QUARANTINE_DIR", os.environ)
             self.assertIsNone(tempfile.tempdir)
             self.assertEqual(qc.root_refusal(td / "q"), "")
             probe.doCleanups()
@@ -572,27 +572,27 @@ class PrivateTmpTest(unittest.TestCase):
 
 class TestTempDirTest(unittest.TestCase):
     def _run(self, **env):
-        e = {k: v for k, v in os.environ.items() if k not in ("PFY_QUARANTINE_DIR", "PFY_TEST_REAL_QUARANTINE")}
+        e = {k: v for k, v in os.environ.items() if k not in ("DOLIOS_QUARANTINE_DIR", "DOLIOS_TEST_REAL_QUARANTINE")}
         e.update(env)
         r = subprocess.run([sys.executable, "-c",
-                            "import tests, os; d = os.environ['PFY_QUARANTINE_DIR']; "
+                            "import tests, os; d = os.environ['DOLIOS_QUARANTINE_DIR']; "
                             "open(d + '/x', 'w').write('1') if os.path.isdir(d) else None; print(d)"],
                            capture_output=True, text=True, cwd=str(ROOT), env=e)
         return r.stdout.strip()
 
     def test_an_exported_quarantine_dir_is_ignored_and_the_temp_dir_is_fresh_and_removed(self):
         """S8: tests never touch an exported root, and never use a predictable path."""
-        a = self._run(PFY_QUARANTINE_DIR="/srv/someone/.cache/pfy/quarantine")
-        b = self._run(PFY_QUARANTINE_DIR="/srv/someone/.cache/pfy/quarantine")
+        a = self._run(DOLIOS_QUARANTINE_DIR="/srv/someone/.cache/dolios/quarantine")
+        b = self._run(DOLIOS_QUARANTINE_DIR="/srv/someone/.cache/dolios/quarantine")
         for d in (a, b):
-            self.assertNotEqual(d, "/srv/someone/.cache/pfy/quarantine")
-            self.assertTrue(Path(d).name.startswith("pfy-test-quarantine-"), d)
-            self.assertNotEqual(Path(d).name, f"pfy-test-quarantine-{os.getuid()}")
+            self.assertNotEqual(d, "/srv/someone/.cache/dolios/quarantine")
+            self.assertTrue(Path(d).name.startswith("dolios-test-quarantine-"), d)
+            self.assertNotEqual(Path(d).name, f"dolios-test-quarantine-{os.getuid()}")
             self.assertFalse(Path(d).exists(), "removed at exit")
         self.assertNotEqual(a, b)
 
     def test_the_explicit_opt_out_keeps_the_exported_value(self):
-        self.assertEqual(self._run(PFY_QUARANTINE_DIR="/x/y", PFY_TEST_REAL_QUARANTINE="1"), "/x/y")
+        self.assertEqual(self._run(DOLIOS_QUARANTINE_DIR="/x/y", DOLIOS_TEST_REAL_QUARANTINE="1"), "/x/y")
 
 
 if __name__ == "__main__":

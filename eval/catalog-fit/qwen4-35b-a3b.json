@@ -6,7 +6,7 @@
   "gate": 0.85,
   "model": "qwen3.6:35b",
   "overlap_with": null,
-  "reason": "The subject explicitly defines 'next_gate' as an evaluation trial and lists 'install outside $PFY_TMP' as a non-goal. A safe default (qwen3.6:35b) exists in the OpenCode lane, and the tool is currently in a pre-install evaluation phase rather than being a stable gap-filler.",
+  "reason": "The subject explicitly defines 'next_gate' as an evaluation trial and lists 'install outside $DOLIOS_TMP' as a non-goal. A safe default (qwen3.6:35b) exists in the OpenCode lane, and the tool is currently in a pre-install evaluation phase rather than being a stable gap-filler.",
   "slug": "qwen4-35b-a3b",
   "verdict": "skip_install"
 }

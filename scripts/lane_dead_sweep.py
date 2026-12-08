@@ -10,7 +10,7 @@ A slug is dead only when all of these hold, else it is left alone:
   - every marker is a regular file (not a link) older than --min-age-s
     (covers the gap between the tick's marker and systemd-run)
   - no pid named in a marker or <slug>.pid is a live lane process
-  - `systemctl --user is-active pfy-lane-<kind>-<slug>` says inactive or
+  - `systemctl --user is-active dolios-lane-<kind>-<slug>` says inactive or
     failed (any other answer, or no systemctl, holds)
 Markers are renamed to <slug>.dispatched.dead-<epoch>, never deleted.
 One line per dead lane on stdout: "dead-lane KIND SLUG UNIT-STATE".
@@ -85,7 +85,7 @@ def sweep(dirs: list[tuple[str, Path]], min_age: float, now: float, systemctl: s
                 pass
         if any(_live_lane_pid(t) for t in texts):
             continue
-        unit = f"pfy-lane-{kind}-{slug}"
+        unit = f"dolios-lane-{kind}-{slug}"
         state = unit_state(systemctl, unit)
         if state not in ("inactive", "failed"):
             continue
@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dir", action="append", default=[], help="KIND=DIR")
     ap.add_argument("--min-age-s", type=float, default=900.0)
     ap.add_argument("--now", type=float)
-    ap.add_argument("--systemctl", default=os.environ.get("PFY_SYSTEMCTL", "systemctl"))
+    ap.add_argument("--systemctl", default=os.environ.get("DOLIOS_SYSTEMCTL", "systemctl"))
     args = ap.parse_args(argv)
     dirs = []
     for spec in args.dir:

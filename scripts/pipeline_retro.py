@@ -39,10 +39,10 @@ SELECTED_PREGATE_CHECKS = frozenset({"ci-parity"})
 # one full-suite pregate. Below it, keep the minutes and do not call it a suite.
 PROGRESS_FULL_SECONDS = 600
 RANK = {"other": 0, "selected": 1, "full": 2}
-REPO_SLUG = "themark-net/pfy-deanery"
+REPO_SLUG = "themark-net/dolios"
 API = "https://api.github.com"
 MIN_REMAINING = 8
-USER_AGENT = "pfy-pipeline-retro"
+USER_AGENT = "dolios-pipeline-retro"
 
 
 def repo_root() -> Path:
@@ -824,13 +824,13 @@ def load_pregates(roots: list[Path]) -> list[dict]:
 
 def load_progress(home: Path) -> list[dict]:
     import os
-    raw = (os.environ.get("PFY_PROGRESS_DIR") or "").strip()
-    folder = Path(raw) if raw else home / "tmp" / "pfy-progress"
+    raw = (os.environ.get("DOLIOS_PROGRESS_DIR") or "").strip()
+    folder = Path(raw) if raw else home / "tmp" / "dolios-progress"
     if not folder.is_dir():
         return []
     seen = set()
     rows = []
-    for path in sorted(folder.glob("pfy-mentat-*-progress.md")):
+    for path in sorted(folder.glob("dolios-*-progress.md")):
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -844,12 +844,12 @@ def load_progress(home: Path) -> list[dict]:
 
 
 def cache_dir() -> Path:
-    home_cache = Path.home() / ".cache" / "pfy" / "retro"
+    home_cache = Path.home() / ".cache" / "dolios" / "retro"
     try:
         home_cache.mkdir(parents=True, exist_ok=True)
         return home_cache
     except OSError:
-        fallback = Path(os.environ.get("TMPDIR") or "/tmp") / "pfy-retro-cache"
+        fallback = Path(os.environ.get("TMPDIR") or "/tmp") / "dolios-retro-cache"
         fallback.mkdir(parents=True, exist_ok=True)
         return fallback
 

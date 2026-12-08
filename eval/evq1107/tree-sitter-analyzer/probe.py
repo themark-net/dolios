@@ -20,11 +20,11 @@ from pathlib import Path
 
 WT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent
-BASE = Path.home() / ".cache" / "pfy" / "tools" / "tree-sitter-analyzer"
+BASE = Path.home() / ".cache" / "dolios" / "tools" / "tree-sitter-analyzer"
 # The lane redirects HOME before launch. Prefer the real cache when the
 # process HOME is already the tool home.
 if not (BASE / "venv" / "bin" / "tree-sitter-analyzer").is_file():
-    BASE = (Path.home() / ".cache/pfy/tools/tree-sitter-analyzer")
+    BASE = (Path.home() / ".cache/dolios/tools/tree-sitter-analyzer")
 BIN = BASE / "venv" / "bin" / "tree-sitter-analyzer"
 MISWIRE = BASE / "venv" / "bin" / "miswire-audit"
 WHEEL = BASE / "src" / "tree_sitter_analyzer-2.2.0-py3-none-any.whl"
@@ -52,9 +52,9 @@ def tool_env() -> dict[str, str]:
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
         "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "pfy-probe",
+        "GIT_AUTHOR_NAME": "dolios-probe",
         "GIT_AUTHOR_EMAIL": "probe@localhost",
-        "GIT_COMMITTER_NAME": "pfy-probe",
+        "GIT_COMMITTER_NAME": "dolios-probe",
         "GIT_COMMITTER_EMAIL": "probe@localhost",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
@@ -112,7 +112,7 @@ def load_json(text: str):
 
 
 def usable_map(proc: dict) -> bool:
-    """Same rule as scripts/pfy_build_cloud.py change_impact_map."""
+    """Same rule as scripts/dolios_build_cloud.py change_impact_map."""
     if proc["exit"] != 0:
         return False
     body = (proc["stdout"] or "").strip()
@@ -297,7 +297,7 @@ def scope_args(paths: list[str], limit: int | None, repeated: bool = False) -> l
     """One --change-impact-scope takes every path (nargs +).
 
     Repeating the flag stores only the last path. The build loop in
-    scripts/pfy_build_cloud.py repeats it. repeated=True measures that.
+    scripts/dolios_build_cloud.py repeats it. repeated=True measures that.
     """
     chosen = paths if limit is None else paths[:limit]
     if not chosen:

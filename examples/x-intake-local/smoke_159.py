@@ -12,7 +12,7 @@ Exit 2 = node or npm/npx is missing, the pinned package cannot be installed
 HOME, the npm cache, and the install prefix are a scratch directory under this
 worktree's tmp/. The scratch is removed when the smoke exits.
 
-Receipt: $PFY_SMOKE_RECEIPT_DIR/skills-manager/latest.json, else pipelines/smoke/skills-manager/latest.json.
+Receipt: $DOLIOS_SMOKE_RECEIPT_DIR/skills-manager/latest.json, else pipelines/smoke/skills-manager/latest.json.
 """
 from __future__ import annotations
 
@@ -35,15 +35,15 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _limit(default: float) -> float:
-    raw = os.environ.get("PFY_XINTAKE_TIMEOUT", "").strip()
+    raw = os.environ.get("DOLIOS_XINTAKE_TIMEOUT", "").strip()
     if not raw:
         return default
     try:
         value = float(raw)
     except ValueError as exc:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number") from exc
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number") from exc
     if not math.isfinite(value) or value <= 0:
-        raise ValueError("PFY_XINTAKE_TIMEOUT is not a positive number")
+        raise ValueError("DOLIOS_XINTAKE_TIMEOUT is not a positive number")
     return value
 
 
@@ -118,7 +118,7 @@ def _install(npm: str, node: str, scratch: Path, version: str, timeout: float, r
     npmrc = scratch / "npmrc"
     npmrc.write_text("fund=false\naudit=false\nupdate-notifier=false\n", encoding="utf-8")
     (scratch / "package.json").write_text(
-        '{"name":"pfy-xintake-159","private":true}\n', encoding="utf-8",
+        '{"name":"dolios-xintake-159","private":true}\n', encoding="utf-8",
     )
     extra = {
         "npm_config_cache": str(cache),
@@ -166,7 +166,7 @@ def body(rec: dict) -> tuple[int, Path | None]:
     version = pinned(rec, "SKILLS_MANAGER_VERSION", PIN_VERSION)
     pinned(rec, "SKILLS_MANAGER_COMMIT", PIN_COMMIT, lower=True)
     command_timeout = _limit(60)
-    install_timeout = command_timeout if os.environ.get("PFY_XINTAKE_TIMEOUT") else _limit(180)
+    install_timeout = command_timeout if os.environ.get("DOLIOS_XINTAKE_TIMEOUT") else _limit(180)
     scratch: Path | None = None
     if "SKILLS_MANAGER_BIN" in os.environ:
         binary = os.environ["SKILLS_MANAGER_BIN"]

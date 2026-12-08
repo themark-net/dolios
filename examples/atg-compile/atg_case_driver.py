@@ -2,7 +2,7 @@
 """Score one atg-compile case. Stdin JSON, one JSON object on stdout.
 
 Runs under the atg-framework interpreter (pydantic is not installed on the
-pfy system Python). One structured completion per case: a malformed DAG is
+dolios system Python). One structured completion per case: a malformed DAG is
 an invalid case, not a hidden retry that consumes the next reply.
 """
 from __future__ import annotations

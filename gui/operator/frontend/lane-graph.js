@@ -415,7 +415,7 @@
     });
   }
 
-  // Lane task class -> the model-choice row on Loop (pfylib/model_choice TASK_ORDER).
+  // Lane task class -> the model-choice row on Loop (dolioslib/model_choice TASK_ORDER).
   function modelTaskOf(taskClass) {
     var t = String(taskClass || "").toLowerCase();
     if (!t) return "";

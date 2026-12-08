@@ -1,4 +1,4 @@
-# Documentation map — pfy-deanery
+# Documentation map — dolios
 
 Quick index for `/catalog-docs`.
 

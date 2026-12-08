@@ -1,5 +1,5 @@
 {
-  "schema": "pfy.main-checks.v1",
+  "schema": "dolios.main-checks.v1",
   "note": "Main checks run after an integrate land, at the landed main commit, by scripts/integrate_main_check.py, in a bwrap sandbox. The script must be scripts/main_checks/<slug>.py and hash to sha256 (lanes cannot change scripts/ or this file). net loopback + ports runs under pasta: only those host loopback ports, no other network. A slug with no entry here and no unchanged eval/integrate/<slug>/run-on-main.sh is needs-main-check.",
   "checks": {
     "arize-phoenix": {
@@ -9,7 +9,7 @@
         "ok": true,
         "value": 1
       },
-      "what": "span_roundtrip: post one deanery span to loopback Phoenix and read it back via the UI query, the REST span list, and pfylib.lane_graph",
+      "what": "span_roundtrip: post one dolios span to loopback Phoenix and read it back via the UI query, the REST span list, and dolioslib.lane_graph",
       "sha256": "5bcad1a625c7e07375562af4b30673781a35e67682760131aa07ec21be0c99c2",
       "cache": [
         "tools/phoenix",

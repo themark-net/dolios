@@ -12,7 +12,7 @@ import json, re, sys
 from pathlib import Path
 root, slug, dest = sys.argv[1:]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pfylib.untrusted_text import PREAMBLE, fence
+from dolioslib.untrusted_text import PREAMBLE, fence
 template = Path(root) / "docs" / "ops" / "integrate" / "TEMPLATE.md"
 card_path = Path(root) / "data" / "stages" / f"{slug}.json"
 card = {}

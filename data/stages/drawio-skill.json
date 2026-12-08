@@ -14,11 +14,11 @@
     "Mermaid, HTML and PPTX exports"
   ],
   "potential": "medium",
-  "next_gate": "Eval-auto trial: generate one architecture diagram for a Deanery repo handoff doc, throwaway HOME under $PFY_TMP. No Feature GO.",
+  "next_gate": "Eval-auto trial: generate one architecture diagram for a Dolios repo handoff doc, throwaway HOME under $DOLIOS_TMP. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

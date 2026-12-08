@@ -32,7 +32,7 @@ TARBALL_SHA1 = "5e285c025f956c0c2036aac16de3986d38dc309a"
 SALTS = tuple("OCM1107_SALT_%02d" % i for i in range(1, 9))
 KNOWN = (
     "smoke-codebase-memory",
-    "PFY_OPENCONTEXT_205_HELLO",
+    "DOLIOS_OPENCONTEXT_205_HELLO",
     "prefer-behavior-and-fail-recover-tests",
     "ADR-0011",
     "write-guard-mcp",
@@ -55,7 +55,7 @@ def real_home() -> Path:
 
 
 def cache_base() -> Path:
-    return real_home() / ".cache" / "pfy" / "tools" / "opencode-mem"
+    return real_home() / ".cache" / "dolios" / "tools" / "opencode-mem"
 
 
 def ms(start: float) -> float:
@@ -85,7 +85,7 @@ def dir_mtime(path: Path) -> int | None:
 
 
 def sentence(salt: str) -> str:
-    return "pfy opencode-mem lane salt %s is private to this probe." % salt
+    return "dolios opencode-mem lane salt %s is private to this probe." % salt
 
 
 def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None, timeout: int) -> dict:

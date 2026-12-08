@@ -1,6 +1,6 @@
 {
   "schema": "model-choice.v1",
-  "note": "Committed defaults are local. Cloud is set only by the operator (setup, GUI, PFY_MODEL_<TASK>, or a cloud: prefix). User overrides live outside the repo.",
+  "note": "Committed defaults are local. Cloud is set only by the operator (setup, GUI, DOLIOS_MODEL_<TASK>, or a cloud: prefix). User overrides live outside the repo.",
   "tasks": {
     "catalog-fit": {
       "backend": "local",

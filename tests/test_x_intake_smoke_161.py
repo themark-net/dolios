@@ -108,7 +108,7 @@ class Smoke161(unittest.TestCase):
             env2 = {
                 "PATH": os.environ.get("PATH", ""),
                 "HOME": str(real),
-                "PFY_SMOKE_RECEIPT_DIR": str(td / "r"),
+                "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r"),
                 "AGENTGG_PROBE_URL": probe or "http://127.0.0.1:9",
             }
             stub_path = td / "agentgg"
@@ -151,12 +151,12 @@ class Smoke161(unittest.TestCase):
         self.assertIn("node is not available", rec["reason"])
 
     def test_hang_is_killed(self):
-        code, rec, _scan, _td = self.run_smoke({"hang": True}, {"PFY_XINTAKE_TIMEOUT": "2"})
+        code, rec, _scan, _td = self.run_smoke({"hang": True}, {"DOLIOS_XINTAKE_TIMEOUT": "2"})
         self.assertEqual(code, 2, rec)
         self.assertIn("timeout after 2s", rec["reason"])
 
     def test_grandchild_does_not_survive(self):
-        code, rec, _scan, _td = self.run_smoke({"orphan": True}, {"PFY_XINTAKE_TIMEOUT": "5"})
+        code, rec, _scan, _td = self.run_smoke({"orphan": True}, {"DOLIOS_XINTAKE_TIMEOUT": "5"})
         self.assertEqual(code, 2, rec)
 
     def test_no_local_endpoint_exits_2(self):
@@ -202,7 +202,7 @@ class Smoke161(unittest.TestCase):
         self.assertIn("real_home_unchanged", rec["failed"])
 
     def test_bad_timeout_exits_2(self):
-        self.assertEqual(self.run_smoke({}, {"PFY_XINTAKE_TIMEOUT": "soon"})[0], 2)
+        self.assertEqual(self.run_smoke({}, {"DOLIOS_XINTAKE_TIMEOUT": "soon"})[0], 2)
 
     def test_hosted_probe_is_refused(self):
         code, rec, _scan, _td = self.run_smoke({}, probe="https://app.agentgg.dev")

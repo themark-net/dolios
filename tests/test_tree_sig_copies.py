@@ -32,12 +32,12 @@ class TreeSigCopiesTests(unittest.TestCase):
         return [_load(name).tree_sig(path) for name in MODULES]
 
     def test_missing_path_is_none(self) -> None:
-        missing = Path("/no/such/pfy-tree-sig-copies")
+        missing = Path("/no/such/dolios-tree-sig-copies")
         for sig in self._sigs(missing):
             self.assertIsNone(sig)
 
     def test_same_size_content_edit_changes_sig(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-tsig-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-tsig-") as raw:
             root = Path(raw)
             target = root / "f"
             target.write_bytes(b"aaaa")
@@ -52,7 +52,7 @@ class TreeSigCopiesTests(unittest.TestCase):
                 self.assertNotEqual(mid, right)
 
     def test_chmod_only_changes_sig(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-tsig-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-tsig-") as raw:
             root = Path(raw)
             target = root / "f"
             target.write_bytes(b"same-bytes")
@@ -64,7 +64,7 @@ class TreeSigCopiesTests(unittest.TestCase):
                 self.assertNotEqual(left, right)
 
     def test_symlink_retarget_changes_sig_without_following(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-tsig-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-tsig-") as raw:
             parent = Path(raw)
             root = parent / "tree"
             root.mkdir()
@@ -91,7 +91,7 @@ class TreeSigCopiesTests(unittest.TestCase):
                 self.assertNotEqual(left, right)
 
     def test_unreadable_file_is_not_dropped(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pfy-tsig-") as raw:
+        with tempfile.TemporaryDirectory(prefix="dolios-tsig-") as raw:
             root = Path(raw)
             empty = self._sigs(root)
             hidden = root / "hidden"

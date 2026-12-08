@@ -2,8 +2,8 @@
 """Write the needs-mark queue. Same inputs, same bytes.
 
 The queue is operator state, so it never goes in the public repo. Default
-output: $PFY_OPS_ROOT/eval/catalog-queue/needs-mark.tsv, or
-tmp/ops/eval/catalog-queue/needs-mark.tsv (gitignored) when PFY_OPS_ROOT is
+output: $DOLIOS_OPS_ROOT/eval/catalog-queue/needs-mark.tsv, or
+tmp/ops/eval/catalog-queue/needs-mark.tsv (gitignored) when DOLIOS_OPS_ROOT is
 unset. --out overrides both.
 
 Columns: slug, kind, reason, evidence, since.

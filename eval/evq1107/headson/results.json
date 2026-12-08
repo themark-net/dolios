@@ -162,7 +162,7 @@
       "matched": [
         "budget"
       ],
-      "uses": "Wake and budget layer for an ACP coding agent whose folder outlives one process. The 2026-11-07 probe did not close the pfy build timeout."
+      "uses": "Wake and budget layer for an ACP coding agent whose folder outlives one process. The 2026-11-07 probe did not close Dolios build timeout."
     },
     {
       "name": "Pi-Harness",

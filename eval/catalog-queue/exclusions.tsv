@@ -1,5 +1,5 @@
 slug	reason
-hermes-teammates	Blocked until Hermes is wired as the pfy bot interface.
+hermes-teammates	Blocked until Hermes is wired as Dolios bot interface.
 monid	Hosted pay-per-call gateway on a prepaid balance (paid account).
 bespoke-nimble	Upstream recipe can't run on nimo as documented (smoke exits 2).
 mlx-mlx-lm	Apple Silicon only.
@@ -7,7 +7,7 @@ eight-exits-agent-loop	Methodology note, no tool (covered by the finn-loop card)
 five-repos-list-note	List note, no tool.
 ruben-three-claude-skills	Rejected methodology entry, no tool.
 ai-engineering-toolkit	Discovery list, no tool.
-eval-harness-pfy	First-party, gated by make eval-structural.
+eval-harness-dolios	First-party, gated by make eval-structural.
 karpathy-guidelines	First-party skill in use, gated by its skill smoke.
 finn-loop-eval-loop-8-exits-patterns	First-party skill in use, gated by its skill smoke.
 mattpocock-skills	Vendored and in use (grill step, Pocock skills).

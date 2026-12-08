@@ -17,14 +17,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = ROOT / "tmp" / "mut-cloud-tests"
-CLOUD = ROOT / "scripts" / "pfy_build_cloud.py"
+CLOUD = ROOT / "scripts" / "dolios_build_cloud.py"
 
 
 def _run(argv: list[str], cwd: Path, timeout: float = 60) -> subprocess.CompletedProcess:
     env = os.environ.copy()
     env["TMPDIR"] = str(SCRATCH)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    env["PFY_BUILD_YES"] = "1"
+    env["DOLIOS_BUILD_YES"] = "1"
     return subprocess.run(
         argv,
         cwd=cwd,
@@ -100,7 +100,7 @@ class SurvivorTests(unittest.TestCase):
             "import sys\n"
             "from pathlib import Path\n"
             "blob = '\\n'.join(sys.argv)\n"
-            "if 'PFY-CLOUD-REVIEW' in blob:\n"
+            "if 'DOLIOS-CLOUD-REVIEW' in blob:\n"
             "    print('looks fine')\n"
             "    raise SystemExit(0)\n"
             "Path('kept.py').write_text('value = 1\\n', encoding='utf-8')\n"

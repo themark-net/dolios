@@ -7,7 +7,7 @@ status: ok
 | Path | GB | exists |
 |------|---:|--------|
 | `/root/.ollama/models` | 0.00 | False |
-| `/root/pfy-models` | 0.00 | False |
+| `/root/dolios-models` | 0.00 | False |
 
 ollama list lines: 0
 

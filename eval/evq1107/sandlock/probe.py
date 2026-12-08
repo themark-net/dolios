@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT_DIR = Path(__file__).resolve().parent
-CACHE = (Path.home() / ".cache/pfy/tools/sandlock")
+CACHE = (Path.home() / ".cache/dolios/tools/sandlock")
 BIN = Path(os.environ.get("SANDLOCK_BIN", str(CACHE / "unpack" / "sandlock")))
 TARBALL = CACHE / "sandlock-x86_64-unknown-linux-gnu.tar.gz"
 RUNTIME = ROOT / "tmp" / "sandlock-probe"
@@ -32,7 +32,7 @@ PIN_VERSION = "0.8.9"
 PIN_COMMIT = "4a8c09fb537a152710cddfb1a4351d7e8a5af05f"
 PIN_TARBALL_SHA256 = "2b6c3c4858177f0603c7c016dd2da854c09cc1dbce13682b8a627465c7842018"
 PIN_BINARY_SHA256 = "79c8d72ddfef2c51fa7c598ef39c8ae746eafed76abd53a61d232ddee7e122b0"
-CANARY = "PFY-SANDLOCK-CANARY\n"
+CANARY = "DOLIOS-SANDLOCK-CANARY\n"
 SKILL_BODY = "name: probe-skill\n"
 KEEP_BEFORE = "before\n"
 

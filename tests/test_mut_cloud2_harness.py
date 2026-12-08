@@ -16,7 +16,7 @@ from tests._ops import OPS, require  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = OPS / "eval" / "mutation-1031" / "cloud" / "run_mutants.py"
-RUNNER = ROOT / "scripts" / "pfy_build_cloud.py"
+RUNNER = ROOT / "scripts" / "dolios_build_cloud.py"
 
 
 def setUpModule() -> None:
@@ -59,12 +59,12 @@ class Cloud2CatalogTests(unittest.TestCase):
 
     def test_mutant_suite_skips_harness_modules_and_keeps_survivor_tests(self) -> None:
         modules = self.mod.cloud_modules(ROOT, baseline_only=False)
-        self.assertIn("tests.test_pfy_build_cloud", modules)
+        self.assertIn("tests.test_dolios_build_cloud", modules)
         self.assertIn("tests.test_mut_cloud_survivors", modules)
         self.assertNotIn("tests.test_mut_cloud_harness", modules)
         self.assertNotIn("tests.test_mut_cloud2_harness", modules)
         baseline = self.mod.cloud_modules(ROOT, baseline_only=True)
-        self.assertIn("tests.test_pfy_build_cloud", baseline)
+        self.assertIn("tests.test_dolios_build_cloud", baseline)
         self.assertNotIn("tests.test_mut_cloud_survivors", baseline)
         self.assertTrue(all(not name.endswith("_harness") for name in modules))
 
@@ -76,7 +76,7 @@ class Cloud2CatalogTests(unittest.TestCase):
             "FAIL: commit-recheck-failed\n"
             "The fresh extract of the commit did not pass the gate.\n"
             "FAIL: test_star_filename_commits_that_file_and_not_the_pyc "
-            "(tests.test_pfy_build_cloud.CloudBuildNoChangeTests)\n"
+            "(tests.test_dolios_build_cloud.CloudBuildNoChangeTests)\n"
             "AssertionError: 1 != 0\n"
         )
         detail = self.mod.first_detail(text)

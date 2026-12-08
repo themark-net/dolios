@@ -14,11 +14,11 @@
     "FastAPI server, no GPU needed for the quick start"
   ],
   "potential": "medium",
-  "next_gate": "Trial under $PFY_TMP in shadow mode against the current local-LLM decider on logged gate decisions, scoring accuracy, calibration, latency and escalation rate. No remote escalation provider with paid keys, no server exposed off-host. No Feature GO.",
+  "next_gate": "Trial under $DOLIOS_TMP in shadow mode against the current local-LLM decider on logged gate decisions, scoring accuracy, calibration, latency and escalation rate. No remote escalation provider with paid keys, no server exposed off-host. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "remote escalation provider with paid keys",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Opt-in ngram-mod decode for one model-bound step.
 
-PFY_LLAMA_NGRAM=1 starts a llama-server this process owns, on 127.0.0.1 and a
+DOLIOS_LLAMA_NGRAM=1 starts a llama-server this process owns, on 127.0.0.1 and a
 free port, with a GGUF that is already on disk. Any other value, including
 unset, prints the baseline engine and starts nothing.
 
@@ -10,7 +10,7 @@ healthy, or a check prompt that differs from the baseline stops only the pid
 this run started and prints the baseline engine. This script never calls
 ollama stop and never signals a pid it did not start.
 
-A real server requires PFY_MODEL_LOCK_HELD=1 (scripts/model_lock.sh).
+A real server requires DOLIOS_MODEL_LOCK_HELD=1 (scripts/model_lock.sh).
 Health wait is 180s. One completion wait is 180s. Stop waits 2s, then SIGKILL
 on that same pid. Stdlib only.
 """
@@ -62,14 +62,14 @@ def say_baseline(reason: str) -> None:
 
 
 def flag_on() -> bool:
-    return os.environ.get("PFY_LLAMA_NGRAM") == "1"
+    return os.environ.get("DOLIOS_LLAMA_NGRAM") == "1"
 
 
 def cache_dir() -> Path:
-    raw = os.environ.get("PFY_LLAMA_NGRAM_CACHE", "").strip()
+    raw = os.environ.get("DOLIOS_LLAMA_NGRAM_CACHE", "").strip()
     if raw:
         return Path(raw)
-    return Path.home() / ".cache" / "pfy" / "tools" / "integrate-llama-cpp-ngram-mod"
+    return Path.home() / ".cache" / "dolios" / "tools" / "integrate-llama-cpp-ngram-mod"
 
 
 def utc_now() -> str:
@@ -78,8 +78,8 @@ def utc_now() -> str:
 
 def receipt_blocks() -> bool:
     """True when this sha already has a receipt. Does not write the file."""
-    sha = os.environ.get("PFY_LLAMA_NGRAM_SHA", "").strip()
-    raw = os.environ.get("PFY_LLAMA_NGRAM_RECEIPT", "").strip()
+    sha = os.environ.get("DOLIOS_LLAMA_NGRAM_SHA", "").strip()
+    raw = os.environ.get("DOLIOS_LLAMA_NGRAM_RECEIPT", "").strip()
     if not sha or not raw:
         return False
     path = Path(raw)
@@ -101,7 +101,7 @@ def receipt_blocks() -> bool:
 
 
 def resolve_model() -> Path | None:
-    raw = os.environ.get("PFY_LLAMA_NGRAM_MODEL", "").strip()
+    raw = os.environ.get("DOLIOS_LLAMA_NGRAM_MODEL", "").strip()
     if not raw:
         log("model path unset; max 25 GB; using baseline")
         return None
@@ -110,7 +110,7 @@ def resolve_model() -> Path | None:
         log("model missing at %s; using baseline" % path)
         return None
     limit = DEFAULT_MAX_BYTES
-    raw_max = os.environ.get("PFY_LLAMA_NGRAM_MAX_BYTES", "").strip()
+    raw_max = os.environ.get("DOLIOS_LLAMA_NGRAM_MAX_BYTES", "").strip()
     if raw_max:
         try:
             limit = int(raw_max)
@@ -128,8 +128,8 @@ def resolve_model() -> Path | None:
 
 
 def server_binary() -> tuple[Path | None, bool]:
-    """Return (path, fake). fake is true when PFY_LLAMA_NGRAM_FAKE_SERVER is set."""
-    fake = os.environ.get("PFY_LLAMA_NGRAM_FAKE_SERVER", "").strip()
+    """Return (path, fake). fake is true when DOLIOS_LLAMA_NGRAM_FAKE_SERVER is set."""
+    fake = os.environ.get("DOLIOS_LLAMA_NGRAM_FAKE_SERVER", "").strip()
     if fake:
         path = Path(fake)
         if path.is_file() and os.access(path, os.X_OK):
@@ -137,7 +137,7 @@ def server_binary() -> tuple[Path | None, bool]:
         log("llama-server missing at %s" % path)
         return None, True
     candidates = []
-    chosen = os.environ.get("PFY_LLAMA_NGRAM_SERVER", "").strip()
+    chosen = os.environ.get("DOLIOS_LLAMA_NGRAM_SERVER", "").strip()
     if chosen:
         candidates.append(chosen)
     candidates.append("/usr/local/lib/ollama/llama-server")
@@ -153,7 +153,7 @@ def server_binary() -> tuple[Path | None, bool]:
 
 
 def _note_pid(pid: int) -> None:
-    raw = os.environ.get("PFY_LLAMA_NGRAM_LOCK_DIR", "").strip()
+    raw = os.environ.get("DOLIOS_LLAMA_NGRAM_LOCK_DIR", "").strip()
     if not raw or pid < 2:
         return
     folder = Path(raw)
@@ -446,7 +446,7 @@ def _version(binary: Path) -> str:
 
 
 def _sha() -> str:
-    env = os.environ.get("PFY_LLAMA_NGRAM_SHA", "").strip()
+    env = os.environ.get("DOLIOS_LLAMA_NGRAM_SHA", "").strip()
     if env:
         return env
     try:
@@ -501,7 +501,7 @@ def write_receipt(
 def _lock_ok(fake: bool) -> bool:
     if fake:
         return True
-    if os.environ.get("PFY_MODEL_LOCK_HELD") == "1":
+    if os.environ.get("DOLIOS_MODEL_LOCK_HELD") == "1":
         return True
     log("refusing llama-server outside scripts/model_lock.sh")
     return False
@@ -514,7 +514,7 @@ def compare_check(binary: Path, model: Path, fake: bool) -> dict:
     """
     if fake:
         text = _fake_text(binary)
-        baseline = os.environ.get("PFY_LLAMA_NGRAM_BASELINE_TEXT", "")
+        baseline = os.environ.get("DOLIOS_LLAMA_NGRAM_BASELINE_TEXT", "")
         return {
             "identical": bool(baseline) and text.strip() == baseline.strip(),
             "text": text,
@@ -630,7 +630,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if not flag_on():
-        say_baseline("PFY_LLAMA_NGRAM is not 1")
+        say_baseline("DOLIOS_LLAMA_NGRAM is not 1")
         return 0
     if receipt_blocks():
         return 2

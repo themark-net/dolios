@@ -39,7 +39,7 @@ function fail(command, error) {
 }
 
 function sentence(salt) {
-  return "pfy opencode-mem lane salt " + salt + " is private to this probe.";
+  return "dolios opencode-mem lane salt " + salt + " is private to this probe.";
 }
 
 function shardFiles(storage, hash) {

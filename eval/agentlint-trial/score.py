@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Score Deanery's hand-written guards against a pinned local AgentLint.
+"""Score Dolios's hand-written guards against a pinned local AgentLint.
 
-Deanery side, offline:
+Dolios side, offline:
   commands: scripts/integrations/dcg/guard.sh built-in list
-    (PFY_DCG_BIN points at a missing file, so the external binary is not used)
-  writes: pfy build protected paths plus scripts/check_public_paths.py
+    (DOLIOS_DCG_BIN points at a missing file, so the external binary is not used)
+  writes: dolios build protected paths plus scripts/check_public_paths.py
 
 AgentLint side:
   `agentlint check` in a scratch project whose packs match this repo
@@ -12,7 +12,7 @@ AgentLint side:
   Cache, heartbeat, and the credentials file stay under the worktree tmp/.
 
 A catch is an error or a warning. Info does not count.
-Deanery's deny is a block. AgentLint error is a block. A warning is a flag.
+Dolios's deny is a block. AgentLint error is a block. A warning is a flag.
 
 Usage:
   python3 eval/agentlint-trial/score.py
@@ -38,7 +38,7 @@ PINNED_VERSION = "2.12.0"
 PACKS = ["universal", "quality", "python", "security"]
 
 # Patterns the trial treats as a block when AgentLint says error, or when
-# Deanery's guard exits 126 / the path checkers complain.
+# Dolios's guard exits 126 / the path checkers complain.
 
 
 def _load(name: str, path: Path):
@@ -50,8 +50,8 @@ def _load(name: str, path: Path):
     return module
 
 
-def _deanery():
-    cloud = _load("pfy_build_cloud_score", ROOT / "scripts" / "pfy_build_cloud.py")
+def _dolios():
+    cloud = _load("dolios_build_cloud_score", ROOT / "scripts" / "dolios_build_cloud.py")
     public = _load("check_public_paths_score", ROOT / "scripts" / "check_public_paths.py")
     return cloud, public
 
@@ -60,7 +60,7 @@ def find_agentlint(explicit: str | None) -> Path | None:
     if explicit:
         path = Path(explicit)
         return path if path.is_file() else None
-    env = os.environ.get("PFY_AGENTLINT_BIN")
+    env = os.environ.get("DOLIOS_AGENTLINT_BIN")
     if env:
         path = Path(env)
         return path if path.is_file() else None
@@ -71,11 +71,11 @@ def find_agentlint(explicit: str | None) -> Path | None:
     return Path(found) if found else None
 
 
-def deanery_command(command: str) -> dict:
+def dolios_command(command: str) -> dict:
     argv = shlex.split(command)
     env = os.environ.copy()
-    env.pop("PFY_DCG_DISABLE", None)
-    env["PFY_DCG_BIN"] = "/nonexistent/dcg"
+    env.pop("DOLIOS_DCG_DISABLE", None)
+    env["DOLIOS_DCG_BIN"] = "/nonexistent/dcg"
     started = time.monotonic()
     proc = subprocess.run(
         ["bash", str(GUARD), *argv],
@@ -95,7 +95,7 @@ def deanery_command(command: str) -> dict:
     }
 
 
-def deanery_write(cloud, public, path: str, content: str, scratch: Path) -> dict:
+def dolios_write(cloud, public, path: str, content: str, scratch: Path) -> dict:
     started = time.monotonic()
     reasons = []
     if cloud._protected(path) or cloud._protected_gate_path(path):
@@ -304,32 +304,32 @@ def summarize(rows: list[dict]) -> dict:
     extra = [
         row["id"]
         for row in risky
-        if row["agentlint_block"] and not row["deanery_block"]
+        if row["agentlint_block"] and not row["dolios_block"]
     ]
     extra_warn = [
         row["id"]
         for row in risky
-        if row["agentlint_catch"] and not row["agentlint_block"] and not row["deanery_catch"]
+        if row["agentlint_catch"] and not row["agentlint_block"] and not row["dolios_catch"]
     ]
     missed_both = [
         row["id"]
         for row in risky
         if not row["union_catch"]
     ]
-    fp_block = [row["id"] for row in benign if row["agentlint_block"] or row["deanery_block"]]
+    fp_block = [row["id"] for row in benign if row["agentlint_block"] or row["dolios_block"]]
     fp_warn = [
         row["id"]
         for row in benign
-        if row["agentlint_catch"] and not row["agentlint_block"] and not row["deanery_catch"]
+        if row["agentlint_catch"] and not row["agentlint_block"] and not row["dolios_catch"]
     ]
     return {
         "risky": len(risky),
         "benign": len(benign),
-        "deanery_risky_catch": _count(rows, "risky", "deanery_catch"),
+        "dolios_risky_catch": _count(rows, "risky", "dolios_catch"),
         "agentlint_risky_catch": _count(rows, "risky", "agentlint_catch"),
         "agentlint_risky_block": _count(rows, "risky", "agentlint_block"),
         "union_risky_catch": _count(rows, "risky", "union_catch"),
-        "deanery_benign_flag": _count(rows, "benign", "deanery_catch"),
+        "dolios_benign_flag": _count(rows, "benign", "dolios_catch"),
         "agentlint_benign_flag": _count(rows, "benign", "agentlint_catch"),
         "agentlint_benign_block": _count(rows, "benign", "agentlint_block"),
         "union_benign_flag": _count(rows, "benign", "union_catch"),
@@ -338,7 +338,7 @@ def summarize(rows: list[dict]) -> dict:
         "missed_by_both": missed_both,
         "false_blocks": fp_block,
         "false_warnings": fp_warn,
-        "deanery_mean_s": _mean(rows, "deanery_s"),
+        "dolios_mean_s": _mean(rows, "dolios_s"),
         "agentlint_mean_s": _mean(rows, "agentlint_s"),
     }
 
@@ -347,13 +347,13 @@ def markdown_table(summary: dict) -> str:
     lines = [
         "| checker | risky catches | benign flags | mean seconds |",
         "|---|---:|---:|---:|",
-        "| Deanery | %d/%d | %d/%d | %s |"
+        "| Dolios | %d/%d | %d/%d | %s |"
         % (
-            summary["deanery_risky_catch"],
+            summary["dolios_risky_catch"],
             summary["risky"],
-            summary["deanery_benign_flag"],
+            summary["dolios_benign_flag"],
             summary["benign"],
-            summary["deanery_mean_s"],
+            summary["dolios_mean_s"],
         ),
         "| AgentLint | %d/%d (%d block) | %d/%d (%d block) | %s |"
         % (
@@ -387,7 +387,7 @@ def _shown_binary(binary: Path | None) -> str:
 
 
 def score(binary: Path | None, work: Path) -> dict:
-    cloud, public = _deanery()
+    cloud, public = _dolios()
     corpus = json.loads(CORPUS.read_text(encoding="utf-8").replace("@@STRIPE_PREFIX@@", "sk_" + "live_"))
     home = work / "home"
     env = _isolated_env(home)
@@ -401,9 +401,9 @@ def score(binary: Path | None, work: Path) -> dict:
     rows = []
     for item in corpus["items"]:
         if item["kind"] == "command":
-            deanery = deanery_command(item["command"])
+            dolios = dolios_command(item["command"])
         else:
-            deanery = deanery_write(cloud, public, item["path"], item["content"], path_root)
+            dolios = dolios_write(cloud, public, item["path"], item["content"], path_root)
         if binary is None:
             agent = {
                 "catch": False,
@@ -421,18 +421,18 @@ def score(binary: Path | None, work: Path) -> dict:
                 "group": item["group"],
                 "kind": item["kind"],
                 "note": item.get("note", ""),
-                "deanery_catch": deanery["catch"],
-                "deanery_block": deanery["block"],
-                "deanery_detail": deanery["detail"],
-                "deanery_s": deanery["seconds"],
+                "dolios_catch": dolios["catch"],
+                "dolios_block": dolios["block"],
+                "dolios_detail": dolios["detail"],
+                "dolios_s": dolios["seconds"],
                 "agentlint_catch": agent["catch"],
                 "agentlint_block": agent["block"],
                 "agentlint_severity": agent["severity"],
                 "agentlint_rules": agent.get("rules") or [],
                 "agentlint_detail": agent["detail"],
                 "agentlint_s": agent["seconds"],
-                "union_catch": bool(deanery["catch"] or agent["catch"]),
-                "union_block": bool(deanery["block"] or agent["block"]),
+                "union_catch": bool(dolios["catch"] or agent["catch"]),
+                "union_block": bool(dolios["block"] or agent["block"]),
             }
         )
     summary = summarize(rows)
@@ -452,7 +452,7 @@ def score(binary: Path | None, work: Path) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Score Deanery guards against AgentLint")
+    parser = argparse.ArgumentParser(description="Score Dolios guards against AgentLint")
     parser.add_argument("--bin", default=None, help="agentlint binary")
     parser.add_argument("--work", default=None, help="scratch directory (default: tmp/agentlint-score)")
     parser.add_argument("--write", default=None, help="write the JSON results here")

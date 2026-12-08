@@ -14,11 +14,11 @@
     "effective-config, doctor and stats diagnostics"
   ],
   "potential": "low",
-  "next_gate": "Design reference: read the profile manifest and context caps against Deanery's skill packs. No install, no hooks in a real agent home, no skills loaded into lanes. No Feature GO.",
+  "next_gate": "Design reference: read the profile manifest and context caps against Dolios's skill packs. No install, no hooks in a real agent home, no skills loaded into lanes. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys"
   ],

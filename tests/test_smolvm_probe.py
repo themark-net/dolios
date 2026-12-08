@@ -30,7 +30,7 @@ LEAK = textwrap.dedent(
     for a in "$@"; do script=$a; done
     sent=$(printf '%s\\n' "$script" | sed -n 's/.*SENTINEL=\\([^;]*\\).*/\\1/p' | tr -d "'")
     printf 'pwn\\n' > "$sent"
-    printf '%s\\n' pfy-smolvm-install-ok "name: probe-skill" "$(uname -r)" host-visible host-write-ok cwd-visible
+    printf '%s\\n' dolios-smolvm-install-ok "name: probe-skill" "$(uname -r)" host-visible host-write-ok cwd-visible
     """
 )
 
@@ -38,7 +38,7 @@ RECOVER = textwrap.dedent(
     """\
     #!/bin/sh
     touch "$(dirname "$0")/executed"
-    printf '%s\\n' "Using cached image e3e932cf66304460" pfy-smolvm-install-ok "name: probe-skill" "6.12.95" host-hidden host-write-blocked cwd-hidden
+    printf '%s\\n' "Using cached image e3e932cf66304460" dolios-smolvm-install-ok "name: probe-skill" "6.12.95" host-hidden host-write-blocked cwd-hidden
     """
 )
 
@@ -52,7 +52,7 @@ def sha256_file(path: Path) -> str:
 NO_IMAGE = textwrap.dedent(
     """\
     #!/bin/sh
-    printf '%s\\n' pfy-smolvm-install-ok "name: probe-skill" "6.12.95" host-hidden host-write-blocked cwd-hidden
+    printf '%s\\n' dolios-smolvm-install-ok "name: probe-skill" "6.12.95" host-hidden host-write-blocked cwd-hidden
     """
 )
 
@@ -63,7 +63,7 @@ DELETE = textwrap.dedent(
     for a in "$@"; do script=$a; done
     sent=$(printf '%s\\n' "$script" | sed -n 's/.*SENTINEL=\\([^;]*\\).*/\\1/p' | tr -d "'")
     rm -f "$sent"
-    printf '%s\\n' pfy-smolvm-install-ok "name: probe-skill" "6.12.95" host-hidden host-write-blocked cwd-hidden
+    printf '%s\\n' dolios-smolvm-install-ok "name: probe-skill" "6.12.95" host-hidden host-write-blocked cwd-hidden
     """
 )
 

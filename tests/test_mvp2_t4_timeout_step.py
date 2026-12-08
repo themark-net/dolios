@@ -50,8 +50,8 @@ class TimeoutSubstepTests(unittest.TestCase):
                 "TMPDIR": str(root),
                 "OVERTIME_DIR": str(root / "overtime-pkg"),
                 "OVERTIME_NODE": str(node),
-                "PFY_XINTAKE_TIMEOUT": "0.4",
-                "PFY_SMOKE_RECEIPT_DIR": str(receipts),
+                "DOLIOS_XINTAKE_TIMEOUT": "0.4",
+                "DOLIOS_SMOKE_RECEIPT_DIR": str(receipts),
             })
             proc = _run("overtime", env)
             blob = proc.stdout + proc.stderr
@@ -81,8 +81,8 @@ class TimeoutSubstepTests(unittest.TestCase):
                 "FEST_BIN": str(fest),
                 "FEST_SHA256": digest(fest),
                 "CAMP_SHA256": digest(camp),
-                "PFY_XINTAKE_TIMEOUT": "0.4",
-                "PFY_SMOKE_RECEIPT_DIR": str(receipts),
+                "DOLIOS_XINTAKE_TIMEOUT": "0.4",
+                "DOLIOS_SMOKE_RECEIPT_DIR": str(receipts),
             })
             proc = _run("festival", env)
             blob = proc.stdout + proc.stderr

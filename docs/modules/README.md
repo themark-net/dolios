@@ -5,21 +5,21 @@ Short structural maps for first-party packages in this repo. Deep design stays i
 | Module | Path | Doc |
 |--------|------|-----|
 | Consultant eval pack | `docs/ops/consultant-eval.md` | [consultant-eval.md](../ops/consultant-eval.md) |
-| `./pfy` simple surface | `scripts/pfy` | [pfy.md](pfy.md) |
-| Lane spend | `pfylib/lane_spend.py` | [lane-spend.md](lane-spend.md) |
-| Cloud cost gate | `pfylib/cloud_cost_gate.py` | [cloud-cost-gate.md](cloud-cost-gate.md) |
-| `./pfy build` daily cloud | `scripts/pfy_build_cloud.py` | [pfy-build.md](pfy-build.md) |
-| `./pfy build` flake gate (local default, cloud opt-in) and size caps | `pfylib/build_flake.py`, `pfylib/build_size.py` | [pfy-build-flake-size.md](pfy-build-flake-size.md) |
-| Toolset × harness handoff + hedge | `pfylib/` + `data/toolsets.json` | [pfylib.md](pfylib.md). ADR-0017 is cited and the file is not in `docs/adr/` yet ([pfy-launcher.md](../design/pfy-launcher.md)) |
-| Launch wizard | `scripts/pfy_launch_wizard_225.py` | [launch-wizard.md](launch-wizard.md) · [ops/launch-wizard.md](../ops/launch-wizard.md) |
-| Session compose | `scripts/pfy_session_compose_224.py` | [session-compose.md](session-compose.md) · [ops/session-compose.md](../ops/session-compose.md) |
-| OpenContext `oc` handoff | `scripts/pfy_opencontext_205.py` | [opencontext.md](opencontext.md) · [ops/opencontext.md](../ops/opencontext.md) |
-| Code-graph (Axon) | `scripts/pfy_code_graph_215.py` | [code-graph.md](code-graph.md) · [ops/code-graph.md](../ops/code-graph.md) |
-| Attach mode | `scripts/pfy_attach_mode_208.py` | [attach-mode.md](attach-mode.md) · [ops/attach-mode.md](../ops/attach-mode.md) |
-| Orchestration loops | `scripts/pfy_orchestration_213.py` | [attach-mode.md](attach-mode.md) · [ops/attach-mode.md](../ops/attach-mode.md) |
-| Recommend / try models | `scripts/pfy_recommend_models_207.py` | [recommend-models.md](recommend-models.md) · [ops/recommend-models.md](../ops/recommend-models.md) |
-| Catalog ask / queue | `scripts/pfy_catalog_ask_queue_209.py` | [catalog-ask-queue.md](catalog-ask-queue.md) · [ops/catalog-ask-queue.md](../ops/catalog-ask-queue.md) |
-| Live org queue | `scripts/pfy_live_org_queue_214.py` | [live-org-queue.md](live-org-queue.md) · [ops/live-org-queue.md](../ops/live-org-queue.md) |
+| `./dolios` simple surface | `scripts/dolios` | [dolios.md](dolios.md) |
+| Lane spend | `dolioslib/lane_spend.py` | [lane-spend.md](lane-spend.md) |
+| Cloud cost gate | `dolioslib/cloud_cost_gate.py` | [cloud-cost-gate.md](cloud-cost-gate.md) |
+| `./dolios build` daily cloud | `scripts/dolios_build_cloud.py` | [dolios-build.md](dolios-build.md) |
+| `./dolios build` flake gate (local default, cloud opt-in) and size caps | `dolioslib/build_flake.py`, `dolioslib/build_size.py` | [dolios-build-flake-size.md](dolios-build-flake-size.md) |
+| Toolset × harness handoff + hedge | `dolioslib/` + `data/toolsets.json` | [dolioslib.md](dolioslib.md). ADR-0017 is cited and the file is not in `docs/adr/` yet ([dolios-launcher.md](../design/dolios-launcher.md)) |
+| Launch wizard | `scripts/dolios_launch_wizard_225.py` | [launch-wizard.md](launch-wizard.md) · [ops/launch-wizard.md](../ops/launch-wizard.md) |
+| Session compose | `scripts/dolios_session_compose_224.py` | [session-compose.md](session-compose.md) · [ops/session-compose.md](../ops/session-compose.md) |
+| OpenContext `oc` handoff | `scripts/dolios_opencontext_205.py` | [opencontext.md](opencontext.md) · [ops/opencontext.md](../ops/opencontext.md) |
+| Code-graph (Axon) | `scripts/dolios_code_graph_215.py` | [code-graph.md](code-graph.md) · [ops/code-graph.md](../ops/code-graph.md) |
+| Attach mode | `scripts/dolios_attach_mode_208.py` | [attach-mode.md](attach-mode.md) · [ops/attach-mode.md](../ops/attach-mode.md) |
+| Orchestration loops | `scripts/dolios_orchestration_213.py` | [attach-mode.md](attach-mode.md) · [ops/attach-mode.md](../ops/attach-mode.md) |
+| Recommend / try models | `scripts/dolios_recommend_models_207.py` | [recommend-models.md](recommend-models.md) · [ops/recommend-models.md](../ops/recommend-models.md) |
+| Catalog ask / queue | `scripts/dolios_catalog_ask_queue_209.py` | [catalog-ask-queue.md](catalog-ask-queue.md) · [ops/catalog-ask-queue.md](../ops/catalog-ask-queue.md) |
+| Live org queue | `scripts/dolios_live_org_queue_214.py` | [live-org-queue.md](live-org-queue.md) · [ops/live-org-queue.md](../ops/live-org-queue.md) |
 | Local runtime detector | `scripts/detect-local-runtime.sh` | [detect-local-runtime.md](detect-local-runtime.md) |
 | Product env-stage | `scripts/env-stage.sh` | [env-stage.md](env-stage.md) |
 | Grok CLI bootstrap | `bootstrap/grok-cli/` | [bootstrap-grok-cli.md](bootstrap-grok-cli.md) |

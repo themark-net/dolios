@@ -14,7 +14,7 @@ class TestLitellmSingleFlight(unittest.TestCase):
         script = Path("eval/integrate/litellm/run-on-main.sh")
         text = script.read_text(encoding="utf-8")
         self.assertIn(
-            "$PFY_TMP/integrate2/litellm.dispatched",
+            "$DOLIOS_TMP/integrate2/litellm.dispatched",
             text,
         )
         self.assertIn("exit 2", text)

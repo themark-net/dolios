@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score Moira step checks against one pfy build-lane fixture.
+"""Score Moira step checks against one dolios build-lane fixture.
 
 The fixture is the 2026-11-06 gap: pregate FAIL twice, wall clock at 3 hours.
 A runner returns schema and route results. This process compares them to the
@@ -234,19 +234,19 @@ def run_runner(runner: list[str], job_path: Path, env: dict) -> subprocess.Compl
 def parse_engine(stdout: str) -> dict | None:
     payload = None
     for line in stdout.splitlines():
-        if line.startswith("PFY_JSON "):
-            payload = json.loads(line[len("PFY_JSON ") :])
+        if line.startswith("DOLIOS_JSON "):
+            payload = json.loads(line[len("DOLIOS_JSON ") :])
     return payload
 
 
 def default_runner() -> list[str]:
     node = os.environ.get(
         "MOIRA_NODE",
-        str(Path.home() / ".local/share/pfy-mentat/node/v25.9.0/bin/node"),
+        str(Path.home() / ".local/share/dolios/node/v25.9.0/bin/node"),
     )
     tsx = os.environ.get(
         "MOIRA_TSX",
-        str(Path.home() / ".cache/pfy/tools/moira/nm/node_modules/tsx/dist/loader.mjs"),
+        str(Path.home() / ".cache/dolios/tools/moira/nm/node_modules/tsx/dist/loader.mjs"),
     )
     script = ROOT / "eval" / "evq1107" / "moira" / "engine_check.mjs"
     return [node, "--import", tsx, str(script)]
@@ -265,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     skill = skill_counts(Path(args.skill))
     rows = cases()
     stub = bool(args.runner)
-    src = Path(os.environ.get("MOIRA_SRC", str(Path.home() / ".cache/pfy/tools/moira/src")))
+    src = Path(os.environ.get("MOIRA_SRC", str(Path.home() / ".cache/dolios/tools/moira/src")))
     pin = "stub"
     described = ""
     license_name = ""
@@ -310,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
         home = os.environ.get("HOME", "/tmp")
         extra_env: dict[str, str] = {}
     else:
-        base = Path.home() / ".cache" / "pfy" / "tools" / "moira"
+        base = Path.home() / ".cache" / "dolios" / "tools" / "moira"
         home = str(base / "home")
         extra_env = {
             "XDG_CONFIG_HOME": str(base / "config"),

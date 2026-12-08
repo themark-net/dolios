@@ -11,9 +11,9 @@ Run in a lane worktree after the agent commits and before landing.
 3. Every file the lane changed must pass scripts/check_public_paths.py.
    A failure exits 1 so the lane parks instead of publishing.
 4. <worktree>/tmp/ops/<subdir> (where agents write prose reports, traces and
-   logs) is copied to PFY_OPS_ROOT, committed there (that path only) and
-   pushed. PFY_OPS_ROOT unset: the records stay in the gitignored tmp/ops.
-   PFY_LOOP_NO_PUSH=1: commit, no push. An ops push failure is reported and
+   logs) is copied to DOLIOS_OPS_ROOT, committed there (that path only) and
+   pushed. DOLIOS_OPS_ROOT unset: the records stay in the gitignored tmp/ops.
+   DOLIOS_LOOP_NO_PUSH=1: commit, no push. An ops push failure is reported and
    does not fail the lane, because the public outputs are fine.
 
 Usage: lane_ops_sync.py --worktree WT --subdir eval/evals/<slug> [--label TEXT]
@@ -96,7 +96,7 @@ def sync_ops(wt: Path, subdir: str, label: str) -> str:
     src = wt / "tmp" / "ops" / subdir
     if not src.is_dir() or not any(p.is_file() for p in src.rglob("*")):
         return "ops nothing to sync"
-    raw = os.environ.get("PFY_OPS_ROOT", "").strip()
+    raw = os.environ.get("DOLIOS_OPS_ROOT", "").strip()
     if not raw:
         return "ops unset; records stay in %s" % src
     ops = Path(raw).expanduser()
@@ -109,7 +109,7 @@ def sync_ops(wt: Path, subdir: str, label: str) -> str:
     if _git(ops, "diff", "--cached", "--quiet", "--", subdir, check=False).returncode == 0:
         return "ops unchanged"
     _git(ops, "commit", "-q", "-m", "%s: operator records" % label, "--", subdir)
-    if os.environ.get("PFY_LOOP_NO_PUSH") == "1":
+    if os.environ.get("DOLIOS_LOOP_NO_PUSH") == "1":
         return "ops committed %s (no push)" % subdir
     for _attempt in range(3):
         if _git(ops, "fetch", "-q", "origin", check=False).returncode != 0:

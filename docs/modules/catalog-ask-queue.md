@@ -1,4 +1,4 @@
-# Module: Catalog ask / queue (`scripts/pfy_catalog_ask_queue_209.py`)
+# Module: Catalog ask / queue (`scripts/dolios_catalog_ask_queue_209.py`)
 
 **Purpose:** Usable catalog browse from Tools, ask the attached TUI to implement a tool for the next launch, or queue a GitHub issue for Design→DevBot. Cite #209.
 
@@ -11,11 +11,11 @@
 
 ## Agent
 
-- Entry: `scripts/pfy_catalog_ask_queue_209.py` (`--selftest` / `--browse` / `--ask NAME` / `--queue NAME` / `--status`).
-- Callers: `./pfy catalog …` payload; board `catalog_ask` / `catalog_queue`; `POST /catalog/ask` `/catalog/queue`; Tools HTML+tk.
+- Entry: `scripts/dolios_catalog_ask_queue_209.py` (`--selftest` / `--browse` / `--ask NAME` / `--queue NAME` / `--status`).
+- Callers: `./dolios catalog …` payload; board `catalog_ask` / `catalog_queue`; `POST /catalog/ask` `/catalog/queue`; Tools HTML+tk.
 - Invariants: no Env nav tab; no scores-only dump; HOLD 70-75 not auto-lifted; no operator git/npm/CI; do not reopen #76. Unmatched stage cards are read from `data/stages/<slug>.json` (name, `integration_stage`, github). Browse does not write that file. Documented Active Catalog rows keep their table name, category, and github.
 - Issue **#209** only.
 
 ## Architecture link
 
-Operator-stack layer (board/gui + `./pfy` catalog), not a catalog triple-write.
+Operator-stack layer (board/gui + `./dolios` catalog), not a catalog triple-write.

@@ -14,11 +14,11 @@
     "paired team-versus-solo benchmark"
   ],
   "potential": "medium",
-  "next_gate": "Trial the existing python3 examples/multiagents-trial/trial.py --max-cost 0 path under $PFY_TMP (local LiteLLM to Ollama only). No Modal backend, no --apply on a real checkout, no Claude plugin, no catalog_loop.sh retarget. No Feature GO.",
+  "next_gate": "Trial the existing python3 examples/multiagents-trial/trial.py --max-cost 0 path under $DOLIOS_TMP (local LiteLLM to Ollama only). No Modal backend, no --apply on a real checkout, no Claude plugin, no catalog_loop.sh retarget. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
-    "install outside $PFY_TMP",
+    "install outside $DOLIOS_TMP",
     "account sign-up",
     "paid API keys",
     "Modal backend",

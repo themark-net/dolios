@@ -67,7 +67,7 @@ bash termux-voice-send.sh --text 'run make smoke-opencode-ollama'
 
 App: **[HTTP Shortcuts](https://http-shortcuts.rmy.se/)** (F-Droid / Play).
 
-Create shortcut **“pfy voice text”**:
+Create shortcut **“dolios voice text”**:
 
 | Field | Value |
 |-------|--------|

@@ -255,7 +255,7 @@ def _tauri_bins(repo: Path) -> list[str]:
     root = repo / "gui" / "operator" / "src-tauri" / "target"
     if not root.is_dir():
         return found
-    for path in root.rglob("pfy-operator"):
+    for path in root.rglob("dolios-operator"):
         if path.is_file():
             found.append(str(path.relative_to(repo)))
     return sorted(found)

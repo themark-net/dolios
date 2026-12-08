@@ -12,7 +12,7 @@ Public catalog notes for this intake batch. Operator records stay in the private
 
 ## Queue mode
 
-- 211: `trial` gate. Skill vs current research prompting on a few logged Deanery research tasks with local models.
+- 211: `trial` gate. Skill vs current research prompting on a few logged Dolios research tasks with local models.
 - 212: no separate trial. Fold it into the 206 plan, with pi first.
 
 ## How to check

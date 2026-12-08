@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pfylib.stage_registry import load_stages, write_registry, write_tool  # noqa: E402
+from dolioslib.stage_registry import load_stages, write_registry, write_tool  # noqa: E402
 
 def _catalog_check():
     spec = importlib.util.spec_from_file_location("catalog_check", ROOT / "scripts" / "catalog_check.py")
@@ -59,7 +59,7 @@ EVIDENCE_TARGETS = {
     "Ollama": "smoke-litellm-ollama",
     "repowise": "smoke-repowise",
     "write-guard-mcp": "smoke-write-guard",
-    "eval-harness (pfy)": "eval-structural",
+    "eval-harness (dolios)": "eval-structural",
     "Kolibri-1": "smoke-kolibri1",
 }
 PATH_EVIDENCE = {
@@ -69,7 +69,7 @@ PATH_EVIDENCE = {
     "agent-cage (PNNL)": "harness/agent-cage",
     "Continue.dev": "bootstrap/continue",
     "write-guard-mcp": "harness/write-guard-mcp",
-    "eval-harness (pfy)": "examples/eval-harness",
+    "eval-harness (dolios)": "examples/eval-harness",
     "Hermes Agent (feedback loops)": "bootstrap/grok-cli/skills/hermes-feedback",
     "Finn Loop / eval-loop / 8-exits patterns": "bootstrap/grok-cli/skills/agent-loops",
     "ponytail (skills pack)": "bootstrap/grok-cli/skills-external/ponytail",
@@ -262,7 +262,7 @@ def load() -> tuple[dict, dict, str]:
 
 
 def toolset_catalog_names() -> set[str]:
-    from pfylib import registry
+    from dolioslib import registry
     return {t.get("catalog_tool") for t in registry.toolset_rows(ROOT) if t.get("catalog_tool")}
 
 

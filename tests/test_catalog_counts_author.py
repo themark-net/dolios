@@ -51,7 +51,7 @@ class AuthorTest(unittest.TestCase):
             git(repo, "remote", "add", "origin", str(origin))
             git(repo, "push", "-u", "origin", "main")
             env = os.environ.copy()
-            env["PFY_LOOP_REPO"] = str(repo)
+            env["DOLIOS_LOOP_REPO"] = str(repo)
             r = subprocess.run(
                 ["bash", str(LOOP), "--wt", str(td / "wt"), "--", "scripts/catalog_counts_publish.sh"],
                 env=env,

@@ -5,7 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
-from pfylib.stage_registry import load_stages
+from dolioslib.stage_registry import load_stages
 
 ROOT = Path(__file__).resolve().parents[1]
 

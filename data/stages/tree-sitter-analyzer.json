@@ -5,7 +5,7 @@
   "entry": "sources/entries/121-tree-sitter-analyzer.md",
   "github": "https://github.com/aimasteracc/tree-sitter-analyzer",
   "pin": "tree-sitter-analyzer==2.2.0 a1656acde0d1065f7670c4d041f81a0e344ef6d7",
-  "uses": "Local change-impact map for a per-file review. Trialed on pfy diffs. Not a test selector.",
+  "uses": "Local change-impact map for a per-file review. Trialed on dolios diffs. Not a test selector.",
   "features": [
     "family-gated call graph",
     "change impact",

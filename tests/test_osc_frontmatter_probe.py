@@ -64,7 +64,7 @@ class ProbeStopTests(unittest.TestCase):
         self.assertFalse((self.probe.ROOT / "eval" / "integrate").exists())
 
     def test_dist_mismatch_stays_i0_before_install(self) -> None:
-        pack = Path(os.environ["HOME"]) / ".cache" / "pfy" / "tools" / "osc" / "pack"
+        pack = Path(os.environ["HOME"]) / ".cache" / "dolios" / "tools" / "osc" / "pack"
         tarball = pack / "opencode-skill-creator-0.3.6.tgz"
         tarball.parent.mkdir(parents=True)
         payload = b"tarball-bytes"
@@ -74,7 +74,7 @@ class ProbeStopTests(unittest.TestCase):
             tf.addfile(info, io.BytesIO(payload))
         digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
         self.probe.PIN = digest
-        prefix = Path(os.environ["HOME"]) / ".cache" / "pfy" / "tools" / "osc" / "prefix"
+        prefix = Path(os.environ["HOME"]) / ".cache" / "dolios" / "tools" / "osc" / "prefix"
         pkg = prefix / "node_modules" / "opencode-skill-creator"
         (pkg / "dist").mkdir(parents=True)
         (pkg / "package.json").write_text(json.dumps({"version": "0.3.6"}) + "\n", encoding="utf-8")

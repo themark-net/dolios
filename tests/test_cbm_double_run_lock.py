@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = Path("eval/integrate/codebase-memory-mcp/run-on-main.sh")
-MARKER = "$PFY_TMP/integrate2/codebase-memory-mcp.dispatched"
+MARKER = "$DOLIOS_TMP/integrate2/codebase-memory-mcp.dispatched"
 
 
 class DoubleRunLockTest(unittest.TestCase):
@@ -23,11 +23,11 @@ class DoubleRunLockTest(unittest.TestCase):
 class DoubleRunLockBehaviorTest(unittest.TestCase):
     def _run(self, marker: Path | None, receipt: Path) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
-        env["PFY_CODEBASE_MEMORY"] = "/no/such/codebase-memory-mcp"
+        env["DOLIOS_CODEBASE_MEMORY"] = "/no/such/codebase-memory-mcp"
         if marker is None:
-            env["PFY_CBM_LANE_MARKER"] = str(receipt.parent / "missing-marker")
+            env["DOLIOS_CBM_LANE_MARKER"] = str(receipt.parent / "missing-marker")
         else:
-            env["PFY_CBM_LANE_MARKER"] = str(marker)
+            env["DOLIOS_CBM_LANE_MARKER"] = str(marker)
         return subprocess.run(
             ["bash", str(ROOT / SCRIPT), str(receipt)],
             cwd=ROOT,

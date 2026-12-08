@@ -278,7 +278,7 @@ class LaneGitEnvTest(unittest.TestCase):
             )
             lane_cage.finalize_git_store(store)
             argv = lane_cage.base_run(
-                "podman", "localhost/pfy-test:3.12", wt, cage, "none", store,
+                "podman", "localhost/dolios-test:3.12", wt, cage, "none", store,
             )
         finally:
             for key, prev in saved.items():
@@ -548,7 +548,7 @@ class LaneGitEnvTest(unittest.TestCase):
         self.assertFalse(home_trace.exists(), "worktree check read the caller HOME gitconfig")
         self.assertEqual(_git(other, "rev-parse", "HEAD").strip(), other_sha)
 
-        plain_root = Path(tempfile.mkdtemp(prefix="pfyb11-plain-", dir="/var/tmp"))
+        plain_root = Path(tempfile.mkdtemp(prefix="doliosb11-plain-", dir="/var/tmp"))
         try:
             plain = plain_root / "plain"
             plain.mkdir()
@@ -696,13 +696,13 @@ class LaneGitEnvTest(unittest.TestCase):
             clone, _bare = integ_fixture(td)
             grok = td / "bin" / "grok"
             write_grok(grok, "#!/bin/sh\nexit 0\n")
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             env.update({
-                "PFY_GROK_BIN": str(grok),
-                "PFY_MODEL_LOCK": str(td / "model.lock"),
-                "PFY_CLOUD_YES": "1",
-                "PFY_CLOUD_MAX_USD": "99",
-                "PFY_DCG_DISABLE": "1",
+                "DOLIOS_GROK_BIN": str(grok),
+                "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
+                "DOLIOS_CLOUD_YES": "1",
+                "DOLIOS_CLOUD_MAX_USD": "99",
+                "DOLIOS_DCG_DISABLE": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
                 "XAI_API_KEY": "dummy-not-a-key",
                 "GIT_TERMINAL_PROMPT": "0",
@@ -725,13 +725,13 @@ class LaneGitEnvTest(unittest.TestCase):
             _write_recording_git(bindir, log)
             trace = td / "git-trace"
             home = _planted_home(td, None)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             env.update({
-                "PFY_GROK_BIN": str(grok),
-                "PFY_MODEL_LOCK": str(td / "model.lock"),
-                "PFY_CLOUD_YES": "1",
-                "PFY_CLOUD_MAX_USD": "99",
-                "PFY_DCG_DISABLE": "1",
+                "DOLIOS_GROK_BIN": str(grok),
+                "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
+                "DOLIOS_CLOUD_YES": "1",
+                "DOLIOS_CLOUD_MAX_USD": "99",
+                "DOLIOS_DCG_DISABLE": "1",
                 "GIT_TERMINAL_PROMPT": "0",
                 "XAI_API_KEY": "dummy-not-a-key",
             })
@@ -770,7 +770,7 @@ class LaneGitEnvTest(unittest.TestCase):
         home = _planted_home(self.td, None)
         wt = self.td / "wt"
         env = _plant_env(os.environ.copy(), self.td, other, home, trace)
-        env["PFY_LOOP_REPO"] = str(repo)
+        env["DOLIOS_LOOP_REPO"] = str(repo)
         env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
         marker = self.td / "ran"
         first = subprocess.run(
@@ -814,7 +814,7 @@ class LaneGitEnvTest(unittest.TestCase):
             "mod = importlib.util.module_from_spec(spec)\n"
             "sys.modules[spec.name] = mod\n"
             "spec.loader.exec_module(mod)\n"
-            "mod._SAFE_GIT_PATH = os.environ['PFY_TEST_SAFE_GIT_PATH']\n"
+            "mod._SAFE_GIT_PATH = os.environ['DOLIOS_TEST_SAFE_GIT_PATH']\n"
             "reset = getattr(mod, '_reset_git_bin_cache', None)\n"
             "if callable(reset):\n"
             "    reset()\n"
@@ -827,10 +827,10 @@ class LaneGitEnvTest(unittest.TestCase):
         wrapper.write_text(
             "#!%s\n"
             "import os, sys\n"
-            "real = os.environ['PFY_TEST_REAL_PYTHON']\n"
+            "real = os.environ['DOLIOS_TEST_REAL_PYTHON']\n"
             "args = sys.argv[1:]\n"
             "if any(str(a).endswith('lane_cage.py') for a in args):\n"
-            "    os.execv(real, [real, os.environ['PFY_TEST_LANE_CAGE_RUNNER'], *args])\n"
+            "    os.execv(real, [real, os.environ['DOLIOS_TEST_LANE_CAGE_RUNNER'], *args])\n"
             "os.execv(real, [real, *args])\n" % real_python,
             encoding="utf-8",
         )
@@ -843,15 +843,15 @@ class LaneGitEnvTest(unittest.TestCase):
             encoding="utf-8",
         )
         git_wrap.chmod(0o755)
-        grok_body = "#!/bin/sh\nrm -f \"$PFY_TEST_VANISH_GIT\"\nexit 0\n"
+        grok_body = "#!/bin/sh\nrm -f \"$DOLIOS_TEST_VANISH_GIT\"\nexit 0\n"
 
         def base_env():
             env = os.environ.copy()
             env["PATH"] = str(bindir) + os.pathsep + env.get("PATH", "")
-            env["PFY_TEST_REAL_PYTHON"] = real_python
-            env["PFY_TEST_LANE_CAGE_RUNNER"] = str(runner)
-            env["PFY_TEST_SAFE_GIT_PATH"] = str(git_dir)
-            env["PFY_TEST_VANISH_GIT"] = str(git_wrap)
+            env["DOLIOS_TEST_REAL_PYTHON"] = real_python
+            env["DOLIOS_TEST_LANE_CAGE_RUNNER"] = str(runner)
+            env["DOLIOS_TEST_SAFE_GIT_PATH"] = str(git_dir)
+            env["DOLIOS_TEST_VANISH_GIT"] = str(git_wrap)
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["XAI_API_KEY"] = "dummy-not-a-key"
             return env
@@ -927,13 +927,13 @@ class LaneGitEnvTest(unittest.TestCase):
             ).strip()
             grok = td / "bin" / "grok"
             write_grok(grok, grok_body)
-            env = {k: v for k, v in os.environ.items() if k != "PFY_OPS_ROOT"}
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             env.update({
-                "PFY_GROK_BIN": str(grok),
-                "PFY_MODEL_LOCK": str(td / "model.lock"),
-                "PFY_CLOUD_YES": "1",
-                "PFY_CLOUD_MAX_USD": "99",
-                "PFY_DCG_DISABLE": "1",
+                "DOLIOS_GROK_BIN": str(grok),
+                "DOLIOS_MODEL_LOCK": str(td / "model.lock"),
+                "DOLIOS_CLOUD_YES": "1",
+                "DOLIOS_CLOUD_MAX_USD": "99",
+                "DOLIOS_DCG_DISABLE": "1",
                 "XAI_API_KEY": "dummy-not-a-key",
                 "GIT_TERMINAL_PROMPT": "0",
             })

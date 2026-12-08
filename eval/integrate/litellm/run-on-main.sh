@@ -4,7 +4,7 @@
 # A completion is the only call wrapped by scripts/model_lock.sh.
 # This probe is not a completion, so it does not call that wrapper.
 #
-# Lane marker: $PFY_TMP/integrate2/litellm.dispatched
+# Lane marker: $DOLIOS_TMP/integrate2/litellm.dispatched
 # If that file exists and its recorded pid is not an ancestor of this
 # process, exit 2 before any probe or receipt write. The driver writes
 # "pid <lane-pid>" and still holds the marker when it runs this script,
@@ -12,7 +12,7 @@
 # and does not remove it.
 #
 # The main push is a fast-forward under one flock on
-# $PFY_TMP/integrate2/push.lock
+# $DOLIOS_TMP/integrate2/push.lock
 # (lane.sh holds that flock around the fast-forward). This script does not
 # take that lock and does not push.
 #
@@ -26,9 +26,9 @@
 
 set -euo pipefail
 
-: "${PFY_TMP:=${PFY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/pfy")}/tmp}"
+: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
-MARKER=${PFY_LITELLM_LANE_MARKER:-$PFY_TMP/integrate2/litellm.dispatched}
+MARKER=${DOLIOS_LITELLM_LANE_MARKER:-$DOLIOS_TMP/integrate2/litellm.dispatched}
 
 marker_pid_is_ancestor() {
   local file=$1

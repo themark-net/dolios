@@ -30,7 +30,7 @@ For each <dir>/<slug>.parked:
      write <slug>.retry-count n. The loop's normal launch path then picks
      the slug up, so the 20-a-day and 4-at-once caps still apply.
 
-Main green is read from the public GitHub API, no token. PFY_MAIN_GREEN=1
+Main green is read from the public GitHub API, no token. DOLIOS_MAIN_GREEN=1
 or 0 overrides it (tests). Any API error counts as not green. The API is
 called only when some park would otherwise retry. Prints one line per
 park: "retry <kind> <slug> <n>" or "hold <kind> <slug> <why>".
@@ -89,7 +89,7 @@ def github_slug(repo: Path) -> str:
 
 
 def main_green(repo: Path, sha: str) -> bool:
-    forced = os.environ.get("PFY_MAIN_GREEN")
+    forced = os.environ.get("DOLIOS_MAIN_GREEN")
     if forced is not None:
         return forced == "1"
     slug = github_slug(repo)
@@ -97,7 +97,7 @@ def main_green(repo: Path, sha: str) -> bool:
         return False
     url = f"https://api.github.com/repos/{slug}/actions/workflows/eval-structural.yml/runs?head_sha={sha}&per_page=5"
     try:
-        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "pfy-park-retry"})
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "dolios-park-retry"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             runs = json.load(resp).get("workflow_runs", [])
     except Exception:
