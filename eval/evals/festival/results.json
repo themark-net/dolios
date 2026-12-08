@@ -1,22 +1,40 @@
 {
   "tool": "festival",
   "eval_mode": "card-only",
+  "read_date": "2026-12-08",
   "upstream_tree_fetched": false,
   "cloned": false,
   "installed": false,
   "fest_executed": false,
+  "cache_dir_present": false,
   "cache_fest_is_file": false,
+  "cache_camp_is_file": false,
+  "cache_festival_bin_is_file": false,
+  "quarantine_tree_present": false,
+  "env_quarantine_set": false,
+  "env_dolios_tmp_set": false,
+  "env_dolios_root_set": false,
+  "env_xdg_cache_set": false,
+  "worktree_tmp_festival_dir": false,
+  "path_fest": false,
+  "path_camp": false,
+  "path_festival": false,
   "prefetch_classify": {
     "kind": "skip",
     "reason": "card has no pin"
   },
+  "prefetch_cli_exit": 3,
+  "prefetch_cli_line": "prefetch=skip reason=card has no pin",
   "github_field": true,
   "github": "https://github.com/Obedience-Corp/festival",
   "pin_on_card": false,
   "pin_is_full_40_hex": false,
   "stored_results": "eval/evq1107/festival/results.json",
-  "stored_results_sha256": "d199a26542e35c55381c64a3e95dbdd5b790bdc46212669f26f9d5909b6e8434",
+  "stored_results_sha256": "0be38779b60fc82b37e1db583742345bdb0d608a7e8f42e702275d8721e9b66a",
+  "stored_results_bytes": 14383,
   "seconds_total": 0.553,
+  "step_count": 32,
+  "step_seconds_sum": 0.546,
   "order_rows": 3,
   "order_agrees": 3,
   "stored_order_hits": 3,
@@ -39,7 +57,7 @@
   "resume_same": true,
   "first_next": "01_record_timeout.md",
   "first_next_rc": 0,
-  "progress": {
+  "progress_at_first_next": {
     "total_tasks": 11,
     "completed_tasks": 0,
     "percentage": 0
@@ -66,6 +84,7 @@
   "promote_completed_rc": 1,
   "promote_completed_success": false,
   "promote_completed_error": "4 of 11 tasks incomplete",
+  "promote_completed_to": "completed",
   "template_count": 4,
   "template_pending_unchecked": [
     "gates/implementation/QUALITY_GATE_FEST_COMMIT.md",
@@ -79,7 +98,8 @@
     "gates/implementation/QUALITY_GATE_REVIEW.md": 13,
     "gates/implementation/QUALITY_GATE_TESTING.md": 11
   },
-  "argv0_counts": {
+  "template_file_status_after": "pending",
+  "subcommand_counts": {
     "create": 4,
     "gates": 1,
     "validate": 1,
@@ -87,13 +107,12 @@
     "promote": 4,
     "task": 13
   },
-  "step_count": 32,
   "dolios_build_invoked": false,
+  "goal_command_token_is_dolios": false,
   "goal_argument": "Name the unfinished dolios build step after a session ends. Success is fest next returning that step from files, with no second 3 hour build.",
-  "goal_invokes_dolios": false,
   "promote_step_rcs": [0, 0, 1, 1],
   "final_festival_dir": "active",
-  "step_seconds_sum": 0.546,
+  "stored_cache_path_copied": false,
   "binary_bytes": {
     "fest": 34406584,
     "camp": 36065464,
@@ -109,7 +128,9 @@
   "tools_json_row": false,
   "tools_md_row": false,
   "entry_claims_apache_2_0": true,
+  "license_file_read": false,
   "integrate_receipt": false,
+  "smoke_receipt_present": false,
   "wiring_on_card": false,
   "reopen_legs": {
     "real_lane_8exits_lose_next_step": 0,

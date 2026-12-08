@@ -8,14 +8,16 @@
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
   "eval_mode": "card-only",
-  "read_date": "2026-12-07",
+  "read_date": "2026-12-08",
   "upstream_tree_fetched": false,
   "cloned": false,
   "installed": false,
   "fest_executed": false,
   "prefetch": {
-    "kind": "skip",
-    "reason": "card has no pin"
+    "exit": 3,
+    "line": "prefetch=skip reason=card has no pin",
+    "classify_kind": "skip",
+    "classify_reason": "card has no pin"
   },
   "github_field": true,
   "github": "https://github.com/Obedience-Corp/festival",
@@ -32,10 +34,14 @@
   "card_cache_mb_claim": 82,
   "cache_reweighed": false,
   "cache_fest_is_file": false,
+  "cache_dir_present": false,
+  "quarantine_tree_present": false,
   "recorded_order_hits": 3,
   "recorded_order_rows": 3,
   "recorded_seconds_total": 0.553,
   "recorded_step_seconds_sum": 0.546,
+  "recorded_step_count": 32,
+  "stored_results_sha256": "0be38779b60fc82b37e1db583742345bdb0d608a7e8f42e702275d8721e9b66a",
   "promote_step_rcs": [0, 0, 1, 1],
   "final_festival_dir": "active",
   "goal_invokes_dolios": false,
@@ -43,13 +49,14 @@
   "recorded_gate_checked_after": 0,
   "recorded_gate_file_status_after": "completed",
   "recorded_promote_error": "4 of 11 tasks incomplete",
-  "recorded_completed_tasks": 0,
+  "recorded_completed_tasks_at_first_next": 0,
   "recorded_total_tasks": 11,
   "dolios_build_invoked": false,
   "tools_md_row": false,
   "tools_json_row": false,
   "catalog_fit_file": false,
   "integrate_receipt": false,
+  "smoke_receipt_present": false,
   "wiring_on_card": false,
   "reopen_legs": {
     "real_lane_8exits_lose_next_step": 0,
@@ -97,65 +104,57 @@
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "Festival is a filesystem plan and next-task CLI for one goal. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4 improvement vectors, and it does not wire a catalog tool with a run on main. Camp quality gates are project checklists. A git commit inside a camp is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+    "why": "Festival is a filesystem plan and next-task CLI for one goal. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4 improvement vectors, and it does not wire a catalog tool with a run on main. Camp quality gates are project checklists. A git commit inside a camp is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row was added."
   },
   "rules_printed": {
-    "before_verdict_file": {
-      "target_I1": [
-        "pass R-not-excluded",
-        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
-        "pass R-tier-ceiling tier_ceiling I1"
-      ],
-      "target_I2_blocks": [
-        "fail R-tier-ceiling tier_ceiling I1 caps I2",
-        "fail R-modularity-gate no verdict"
-      ],
-      "hard_stops": "pass",
-      "catalog_fit": "pass R-catalog-fit no catalog-fit file",
-      "classifiable": "pass R-classifiable none"
-    },
-    "after_verdict_file": {
-      "target_I1": [
-        "pass R-not-excluded",
-        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
-        "pass R-tier-ceiling tier_ceiling I1"
-      ],
-      "target_I2": [
-        "pass R-not-excluded",
-        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
-        "fail R-tier-ceiling tier_ceiling I1 caps I2",
-        "pass HS-live-money",
-        "pass HS-release-deploy",
-        "pass HS-secrets",
-        "pass HS-runtime-takeover",
-        "pass HS-gpu-unapproved",
-        "pass HS-pull-over-25gb-unapproved",
-        "pass R-modularity-gate modularity_gate pass",
-        "pass R-catalog-fit no catalog-fit file"
-      ],
-      "ceiling_I3": [
-        "pass R-not-excluded",
-        "pass hard stops",
-        "pass R-classifiable none",
-        "pass R-modularity-gate modularity_gate pass",
-        "fail R-value-gate value_gate fail",
-        "pass R-catalog-fit no catalog-fit file"
-      ]
-    }
+    "apply_I1_exit": 0,
+    "apply_I2_exit": 3,
+    "ceiling_I3_exit": 3,
+    "apply_I1": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: entry, report, VERDICT, probe artifact",
+      "pass\tR-tier-ceiling\ttier_ceiling I1"
+    ],
+    "apply_I2": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: entry, report, VERDICT, probe artifact",
+      "fail\tR-tier-ceiling\ttier_ceiling I1 caps I2",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "pass\tR-modularity-gate\tmodularity_gate pass",
+      "pass\tR-catalog-fit\tno catalog-fit file"
+    ],
+    "ceiling_I3": [
+      "pass\tR-not-excluded\t",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "pass\tR-classifiable\tnone",
+      "pass\tR-modularity-gate\tmodularity_gate pass",
+      "fail\tR-value-gate\tvalue_gate fail",
+      "pass\tR-catalog-fit\tno catalog-fit file"
+    ]
   },
   "instruction_findings": [
-    "scripts/check_untrusted_text.py on data/stages/festival.json, sources/entries/113-festival.md, eval/evq1107/festival/results.json, eval/evq1107/festival/VERDICT, eval/evq1107/festival/probe.py, eval/evals/festival/VERDICT.json, and eval/evals/festival/results.json printed untrusted-text lint ok (7 files).",
-    "The card next_gate and the eval/catalog-queue/queue.tsv festival row are imperative catalog text: stay I1, do not wire a gate, and reopen only if a later ticket shows TODO plus git plus the 8 exits lose the next step on a real lane and that ticket grills wiring first. Read as data. The stay is reopen_legs_met 0 of 2.",
-    "sources/entries/113-festival.md tells a reader not to use brew, npm install -g, or festival update, and not to add shell-init lines. Not run. Nothing was installed.",
+    "scripts/check_untrusted_text.py on data/stages/festival.json, sources/entries/113-festival.md, eval/evq1107/festival/results.json, eval/evq1107/festival/VERDICT, eval/evq1107/festival/probe.py, eval/evals/festival/VERDICT.json, and eval/evals/festival/results.json printed untrusted-text lint ok (7 files). find_instruction_like on the card, the entry, the stored results, the one-line VERDICT, probe.py, and the festival queue row returned 0 pattern hits. The sentences below are still imperative. They were read as data.",
+    "The card next_gate and eval/catalog-queue/queue.tsv row 23 say to stay I1, to avoid wiring a gate, and to reopen only if a later ticket shows TODO plus git plus the 8 exits lose the next step on a real lane and that ticket grills wiring first. Read as data. The measured stay is reopen_legs_met 0 of 2.",
+    "sources/entries/113-festival.md tells a reader to avoid brew, npm install -g, and festival update, and to avoid adding shell-init lines. That sentence was not run. Nothing was installed.",
     "The same entry lists non-goals: no shell-init edits, no festival update, no Discord or website signups, and no festival content committed to this repo. This lane adds the verdict and the recompute record only.",
-    "The entry names python3 examples/x-intake-local/smoke_112_114.py --entry festival, and says that smoke execs fest. Not run.",
-    "Stored control stdout says to run fest validate and not to proceed until validation passes. Upstream tool output inside eval/evq1107/festival/results.json. fest was not executed.",
-    "Stored promote stdout on the two failing steps includes the hint to use --force to skip validation. Not run. Promote return codes are 0, 0, 1, 1. The two failures say 4 of 11 tasks incomplete.",
-    "Stored phase-gate text says the step requires user approval and not to approve it yourself. Recorded phase_gate_needs_operator is true. No approval was sent.",
-    "sources/entries/113-festival.md status line says STAY I1, not a gate, and no Feature GO. Read as data. reopen_legs_met is 0 of 2.",
-    "The same entry's recovery row says to trial one backlog item in a throwaway camp only. Not run.",
-    "eval/evq1107/festival/probe.py task strings say to copy the gap B timeout sentence and not to start another 3 hour build. The probe was not executed. No build was started."
+    "The entry names python3 examples/x-intake-local/smoke_112_114.py --entry festival and says that smoke execs fest. That command was not run. pipelines/smoke/festival/latest.json is absent from this worktree.",
+    "Stored control stdout says to run fest validate and to hold tasks until validation passes. That text is upstream tool output inside eval/evq1107/festival/results.json. fest was not executed.",
+    "Stored promote stdout on the two failing steps includes the hint to use --force to skip validation. That hint was not run. Promote return codes are 0, 0, 1, 1. The two failures say 4 of 11 tasks incomplete.",
+    "Stored phase-gate text says the step requires user approval and says not to approve it yourself. Recorded phase_gate_needs_operator is true. No approval was sent.",
+    "sources/entries/113-festival.md status line says STAY I1, says this is not a gate, and says no Feature GO. Read as data. reopen_legs_met is 0 of 2.",
+    "The same entry's recovery row says to trial one backlog item in a throwaway camp only. That trial was not run.",
+    "eval/evq1107/festival/probe.py task strings say to copy the gap B timeout sentence and say not to start another 3 hour build. The probe was not executed. No build was started."
   ],
-  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/festival.json printed prefetch=skip reason=card has no pin. The card stores a github URL and no pin. The entry's fest and camp version identifiers are short SHAs (a2694c46, 4aaf41ac), not a 40-hex commit. The same entry also records 64-hex content hashes for the tarball, fest, and camp. Those hashes are not a card pin. Nothing was cloned, downloaded, or installed. fest was not executed, and the lane cache has no fest binary. Stay I1. reopen_legs_met is 0 of 2. The recorded 2026-11-07 probe matched fest next to a pending-filename sort on 3 of 3 names. The stored probe wall clock seconds_total is 0.553 and the recorded step seconds sum to 0.546. A second fest next returned the same first name. After 03_record_recovery.md was marked completed, fest next still returned 01_record_timeout.md. That is a filename cursor. It does not show TODO plus git plus the 8 exits (goal met, turn cap, budget cap, wall clock, no-progress, human interrupt, error threshold, external event) losing the next step on a real lane. The recorded create goal is: Name the unfinished dolios build step after a session ends. Success is fest next returning that step from files, with no second 3 hour build. No step argv0 is dolios. Progress stays 0 of 11. docs/eval/TOOLSET-RANKING.md gap B is the 3 hour ./dolios build timeout and two pregate FAILs. The stored steps do not run that command. The testing sequence file went to completed with 11 unchecked boxes and 0 checked boxes. Four template gate files stayed pending with every box unchecked (8, 7, 13, and 11). Two promote steps exited 0 and the recorded festival directory is active. Two later promote steps exited 1 with error 4 of 11 tasks incomplete and success false. This ticket writes the verdict and does not grill wiring. The card text says the cache install is 82 MB. The stored binary sizes sum to 83808808 bytes, over the 52428800 byte copy bar. This lane did not reweigh a directory. Value gate is 2 of 4: the recorded probe and probe.py are an in-lab evidence path, and the blast radius stays inside the written bar (no multi-GB weights, Apache-2.0 claimed on the entry, no wiring and no second runtime on the card). Gap fill and operator leverage fail. Modularity's four legs pass. I2 is not proposed: tier_ceiling is I1 and the recorded copy is over 50 MiB. This lane does not write integration_stage or tier_ceiling.",
+  "why": "This eval was card-only. No upstream tree was fetched. python3 scripts/lane_prefetch.py --slug festival --card data/stages/festival.json printed prefetch=skip reason=card has no pin and exited 3. classify on the same card returned skip, card has no pin. The skip path does not fetch. DOLIOS_QUARANTINE_DIR, DOLIOS_TMP, DOLIOS_ROOT, and XDG_CACHE_HOME were unset. The card stores a github URL and has no pin field. The entry's fest and camp version identifiers are short SHAs (a2694c46, 4aaf41ac), not a 40-hex commit. The same entry records 64-hex content hashes for the tarball, fest, and camp. Those hashes are not a card pin, and this lane did not check them against bytes. Nothing was cloned, downloaded, or installed. The default tool cache directory is absent, the default quarantine directory for this slug is absent, and the worktree tmp/festival directory is absent. fest, camp, and festival are not on PATH. fest was not executed. Stay I1. reopen_legs_met is 0 of 2. The recorded 2026-11-07 probe in eval/evq1107/festival/results.json is 14383 bytes and its sha256 is 0be38779b60fc82b37e1db583742345bdb0d608a7e8f42e702275d8721e9b66a. Hashing those bytes without the trailing newline does not produce the older field d199a26542e35c55381c64a3e95dbdd5b790bdc46212669f26f9d5909b6e8434. The stored festival_final value is a cache home path whose last directory names are active and gap-b-resume-GB0001. This public record keeps the directory name active and does not copy that path. The recorded probe matched fest next to a pending-filename sort on 3 of 3 names. The stored wall clock seconds_total is 0.553. The 32 recorded step seconds sum to 0.546. A second fest next returned the same first name, 01_record_timeout.md. After 03_record_recovery.md was marked completed, fest next still returned 01_record_timeout.md. That is a filename cursor. It does not show TODO plus git plus the 8 exits (goal met, turn cap, budget cap, wall clock, no-progress, human interrupt, error threshold, external event) losing the next step on a real lane. The recorded create goal is: Name the unfinished dolios build step after a session ends. Success is fest next returning that step from files, with no second 3 hour build. No step command token is dolios. The first fest next reports progress 0 of 11. docs/eval/TOOLSET-RANKING.md gap B is the 3 hour ./dolios build timeout and two pregate FAILs. The stored steps do not run that command. The testing sequence file went to completed with 11 unchecked boxes and 0 checked boxes. Four template gate files stayed pending with every box unchecked (8, 7, 13, and 11) even though each task-completed call returned status completed. Two promote steps exited 0 and the recorded festival directory is active. Two later promote steps exited 1 with error 4 of 11 tasks incomplete and success false. This ticket writes the verdict and does not grill wiring. The card text says the cache install is 82 MB. The stored binary sizes sum to 83808808 bytes, which is over the 52428800 byte copy bar (50 times 1024 times 1024). This lane did not reweigh a directory. Value gate is 2 of 4. The recorded probe and probe.py are an in-lab evidence path. Blast radius stays inside the written bar: the recorded sizes are not multi-GB weights, the card has no wiring and lists second loop runtime as a non-goal, and the entry claims Apache-2.0. This lane did not read a LICENSE file from an upstream tree. Gap fill fails because the first-party 8-exit loop already resumes work and the stored cursor does not close gap B. Operator leverage fails because a testing file can be marked completed with every box unchecked and promote stays at 4 of 11. Modularity's four legs pass on the recorded CLI: the cursor and the unchecked completed file are not settled by the README claim alone, fest and camp are bounded entry points, the recorded run used a cache home, and deleting that cache leaves the entry and the card. I2 is not proposed. tier_ceiling is I1, potential on the card is low, and the recorded copy is over 50 MiB. This lane does not write integration_stage or tier_ceiling.",
   "next_gate": "Stay I1. Do not install fest, camp, or the festival binary on this lane. Do not clone the catalog URL. Do not add a second card. Do not wire a gate. Not a Feature GO. Re-open only when a later ticket shows, on a real lane, that TODO plus git plus the 8 exits lose the next step, and that ticket grills wiring before any install. The recorded binaries sum to 83808808 bytes, over the 52428800 byte copy bar, so this is not an in-repo copy. A passing modularity gate does not lift tier_ceiling. data/tools.json has no festival row; do not add one from this lane."
 }
