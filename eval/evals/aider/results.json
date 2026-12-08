@@ -1,6 +1,7 @@
 {
   "tool": "aider",
   "eval_mode": "card-only",
+  "read_date": "2026-12-08",
   "upstream_tree": false,
   "cloned": false,
   "installed": false,
@@ -9,39 +10,67 @@
     "kind": "skip",
     "reason": "card has no git url"
   },
+  "prefetch_cli": {
+    "exit": 3,
+    "line": "prefetch=skip reason=card has no git url"
+  },
   "github_field": false,
   "catalog_github": "https://github.com/paul-gauthier/aider",
+  "pin_recorded": "aider-chat==0.86.2 253f0368b873ba30d8ee26e463718f0c03614ddf",
   "pin_is_full_40_hex": false,
+  "pin_contains_40_hex": true,
+  "fixture_path": "eval/evq1107/aider/fixtures/mathutil.py",
   "fixture_sha256": "e1a894022d1a082987b87adecb623438c9e386d86b2b621cff4a5fe7fdf7edc8",
   "fixture_sha256_matches_recorded": true,
+  "fixture_sha256sum_matches": true,
   "fixture_line_count": 2,
   "fixture_returns_a_minus_b": true,
+  "fixture_returns_a_plus_b": false,
   "recorded_git_edit": 1,
   "recorded_correct_edits": 1,
   "recorded_new_commits": 1,
   "recorded_editor_seconds": 7.6536,
   "recorded_gap_b_closed": 0,
+  "gap_b_closed_assignments": [
+    {
+      "file": "eval/evq1107/aider/probe.py",
+      "line": 293,
+      "text": "\"gap_b_closed\": 0,"
+    }
+  ],
   "recorded_status": "pass",
   "recorded_venv_bytes": 651702798,
   "card_du_sb_bytes": 568274598,
   "card_context_length_claim": 8560,
+  "context_length_in_recorded_results": false,
   "context_length_remeasured": false,
   "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
   "recorded_venv_over_copy_bar": true,
   "card_du_over_copy_bar": true,
+  "recorded_venv_over_decimal_50mb": true,
+  "card_du_over_decimal_50mb": true,
+  "cache_venv_present": false,
   "catalog_fit_present": false,
   "tools_json_has_aider": false,
   "tools_md_row_present": true,
   "handoff_potential": "medium",
   "card_potential": "low",
+  "risk_track": "none",
+  "hard_stops": [],
+  "token_count": 81,
+  "evidence_ceiling_from_card": "I2",
+  "evidence_kinds": "report, VERDICT, probe artifact, pin, other",
   "reopen_legs": {
     "headless_edit_current_clis_cannot_do": 0,
     "repo_sized_diff": 0,
     "install_under_50mib": 0
   },
   "reopen_legs_met": 0,
-  "instruction_hits_on_card": [],
-  "instruction_hits_on_tools_row": [],
+  "intake_line": "duplicate aider data/stages/aider.json",
+  "intake_wrote_card": false,
+  "supersede_candidate": false,
   "xpost_aider_lines": 2,
-  "xpost_instruction_hits": []
+  "instruction_pattern_hits": 0,
+  "stops": []
 }
