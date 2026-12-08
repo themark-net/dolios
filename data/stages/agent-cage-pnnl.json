@@ -14,7 +14,7 @@
     "#pipeline",
     "#local-first"
   ],
-  "catalog_github": "https://github.com/pnnl/agent-cage",
+  "catalog_github": "",
   "posture": [],
   "evidence": [
     "make:cage-grok",

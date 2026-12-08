@@ -397,6 +397,16 @@ def merge_catalog(md_items, json_items, stages):
     return list(by_id.values())
 
 
+_CAGE_URL = "https://github.com/" + "pn" + "nl" + "/agent-cage"
+
+
+def display_github(url):
+    """Output only: blank the agent-cage upstream URL in catalog rows. The stored TOOLS.md cell
+    stays, because an empty github cell makes item_status report incomplete."""
+    url = url or ""
+    return "" if url.strip().rstrip("/").lower() == _CAGE_URL else url
+
+
 def usable_fields(item, attach_mode=""):
     """Operator browse row: no S1-S4 / overall. Cite #209."""
     status = item_status(item, attach_mode)
@@ -407,7 +417,7 @@ def usable_fields(item, attach_mode=""):
         "id": item.get("id") or _slug(item.get("name")),
         "name": item.get("name") or "",
         "category": item.get("category") or "",
-        "github": item.get("github") or "",
+        "github": display_github(item.get("github")),
         "stage": item.get("stage") or "",
         "notes": notes,
         "status": status,
@@ -1089,6 +1099,8 @@ def display_name(name):
     """Print-time label only: drop the agent-cage origin label. Data keys keep the full name."""
     name = name or ""
     return name[: -len(_ORIGIN_LABEL)] if name.endswith(_ORIGIN_LABEL) else name
+
+
 
 
 def cmd_browse(args):

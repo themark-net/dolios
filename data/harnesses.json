@@ -264,7 +264,7 @@
       "detect": [
         "docker"
       ],
-      "github": "https://github.com/pnnl/agent-cage",
+      "github": "",
       "catalog": "agent-cage (PNNL)",
       "issue_stub": "Lab is ./dolios stage --lab on the host. It uses the cage bind, not the host checkout. ./dolios start agent-cage stays STUB.",
       "github_issue": 62
