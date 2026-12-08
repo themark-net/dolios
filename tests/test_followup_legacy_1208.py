@@ -6,7 +6,7 @@ non-zero), or dolios-catalog-counts publishes while a pre-Dolios counts timer is
 still enabled. Recovery: every caller refuses or holds, prints why, and writes
 nothing.
 Mutants these tests must kill:
-  N8 drop mentat-*.service from the old-prefix patterns
+  N8 drop OLD_C-*.service from the old-prefix patterns
   N9 install_units --disable-legacy does not exit on a probe error
   dash fail-open in legacy_user_units.sh (probe error read as cold)
 """
@@ -135,9 +135,9 @@ esac
 
 
 class OldPrefixServiceTests(unittest.TestCase):
-    """N8: an active mentat-*.service found by list-unit-files is hot in all mode."""
+    """N8: an active OLD_C-*.service found by list-unit-files is hot in all mode."""
 
-    def test_n8_mentat_service_is_hot(self) -> None:
+    def test_n8_old_prefix_service_is_hot(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             stub = _exe(td / "systemctl", HOT_STUB)
