@@ -4,9 +4,9 @@
 # One-liner:
 #   curl -fsSL https://raw.githubusercontent.com/themark-net/dolios/main/install.sh | sh
 # A missing closing brace makes a truncated pipe a syntax error, so nothing runs.
-# Optional DOLIOS_REF pins a branch, tag, or SHA. The default remains the main
-# branch. Once a release tag exists, pin it (for example DOLIOS_REF=v0.5.0):
-#   curl -fsSL https://raw.githubusercontent.com/themark-net/dolios/main/install.sh | DOLIOS_REF=v0.5.0 sh
+# Optional DOLIOS_REF pins a branch or SHA. The default remains the main
+# branch. Do not pin the v0.5.0 tag: it predates the Dolios rename and has
+# no dolios launcher.
 
 set -eu
 

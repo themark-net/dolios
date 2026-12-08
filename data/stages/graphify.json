@@ -2,9 +2,9 @@
   "name": "Graphify",
   "integration_stage": "I0",
   "intent": "watch",
-  "tier": "B",
+  "tier": "A",
   "auto": true,
-  "catalog_tier": "B",
+  "catalog_tier": "A",
   "catalog_overall": "80",
   "catalog_tags": [
     "#code-memory",

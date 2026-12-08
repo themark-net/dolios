@@ -5,7 +5,7 @@
 Renamed from pfy-deanery / pfy-mentat to Dolios. The CLI, package, crate, env prefix, state directory, and unit names changed with it. No aliases kept. See docs/DECISIONS.md.
 
 
-All notable changes to the Deanery product surface are recorded here. The
+All notable changes to the Dolios product surface are recorded here. The
 version is `[project] version` in `pyproject.toml`. There are no earlier
 git tags; 0.5.0 is the first numbered entry.
 
@@ -39,7 +39,7 @@ user-facing note. Items below are taken from the git log and issue comments.
 
 ### Known limits
 
-- `pfy launch` live exec is not in this release (pfy-mentat #53 smoke at
+- `pfy launch` live exec is not in this release (dolios #53 smoke at
   6:02 PM PT on 2026-11-17 exited 3; the model was never loaded).
 - Laguna (#25) and Colibri (#24) are untested on this release (weights
   not already pulled; no pulls).

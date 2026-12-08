@@ -208,11 +208,10 @@ Full new-machine path: **[docs/ops/DEPLOY.md](docs/ops/DEPLOY.md)**.
 
 One launcher. Inference first, then product stage, then the native operator window.
 
-The curl installer tracks `main` by default. Once the `v0.5.0` tag exists, pin that release with `DOLIOS_REF=v0.5.0` (a branch or SHA also works). A missing ref fails clearly and writes nothing:
+The curl installer tracks `main` by default. `DOLIOS_REF` can pin a branch or SHA. Do not pin the `v0.5.0` tag: it predates the Dolios rename and has no `dolios` launcher, so the install stops with "no dolios launcher". A missing ref fails clearly and writes nothing:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/themark-net/dolios/main/install.sh | sh
-curl -fsSL https://raw.githubusercontent.com/themark-net/dolios/main/install.sh | DOLIOS_REF=v0.5.0 sh
 ```
 
 From a clone:
