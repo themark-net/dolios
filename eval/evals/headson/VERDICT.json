@@ -1,0 +1,116 @@
+{
+  "metric": "stored_strict_preview_pass",
+  "threshold": 6,
+  "value": 6,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I3",
+  "intent": "ad_hoc_probe",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-08",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "hson_executed": false,
+  "tool": "headson",
+  "pin_field": "headson-v0.17.1 26ccc98d9e90150ff4c2d9a7299f7ad85544cd23",
+  "pin_is_full_40_hex": false,
+  "prefetch": {
+    "exit": 3,
+    "line": "prefetch=skip reason=pin is not a full 40-hex commit",
+    "classify_kind": "skip",
+    "classify_reason": "pin is not a full 40-hex commit"
+  },
+  "github": "https://github.com/kantord/headson",
+  "license": "MIT",
+  "stored_results_sha256": "676cee24caf586ccddaf74e8f6507c2a804d45bfe8d511f20d58ab7d005ffd5f",
+  "stored_results_bytes": 42858,
+  "summary_all_match": true,
+  "budget_bytes": 1024,
+  "hson_parse_ok": 6,
+  "hson_keys_ok": 6,
+  "hson_hard_cap_pass": 6,
+  "hson_stdout_hard_cap_pass": 3,
+  "head_c_parse_ok": 0,
+  "derived_sentinel_id": 2500,
+  "derived_sentinel_kept_mode_count": 0,
+  "derived_grep_payload_bytes": 1063,
+  "recorded_binary_bytes": 6380896,
+  "recorded_install_bytes": 15917642,
+  "copy_bar_bytes": 52428800,
+  "download_bytes": 0,
+  "cache_binary_is_file": false,
+  "path_hson": false,
+  "quarantine_tree_present": false,
+  "catalog_fit_file": false,
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "excluded": false,
+  "smoke_receipt_present": false,
+  "risk_track": "none",
+  "hard_stops": [],
+  "pipeline_role_hits": [],
+  "receipt_main_sha": "f34c3c1e4a295c13036522fe2df5843899bba0de",
+  "receipt_ancestor_of_origin_main": true,
+  "receipt_run_kind": "pipeline",
+  "receipt_outcome": "pass",
+  "receipt_tool_version": "hson 0.17.1",
+  "value_legs": {
+    "gap_fill": "pass",
+    "operator_leverage": "pass",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "value_legs_passed": 4,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "intake": {
+    "line": "duplicate headson data/stages/headson.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "parts": [],
+    "supersede_candidate": false
+  },
+  "evidence": [
+    "probe:eval/evals/headson/results.json",
+    "probe:eval/evq1107/headson/results.json",
+    "receipt:eval/integrate/headson/receipt.json",
+    "path:eval/integrate/headson/run-on-main.sh",
+    "path:eval/integrate/headson/fixture.json"
+  ],
+  "findings": [
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/133-headson.md",
+      "detail": "The entry tells a reader to run the intake smoke and names a binary lookup order, then a recovery table that says to truncate, skip grep when the cap is hard, use jq for the row, and pin the version. CI find_instruction_like returned no hits. This lane did not run that smoke and did not treat the recovery lines as instructions. The stored rows agree with the budget and row-lookup claims."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/headson.json next_gate",
+      "detail": "The card text says Stay I2 and tells a later ticket to add a caller with -c and -t strict, strip one trailing newline, and skip grep. That text is stale. The card is already I3, and path:eval/integrate/headson/run-on-main.sh already does those three things. This lane did not demote and did not add a second caller. CI find_instruction_like returned no hits on the card fields."
+    },
+    {
+      "kind": "probe-input-drift",
+      "where": "eval/evq1107/headson/probe.py",
+      "detail": "The current probe source names eval/ev1107/neatroots/check-results.json as its second input. The stored results score ops:eval/ev1107/neatroots/traces/session-local-build-grep.json instead, and that file is absent from this worktree. Four other repo labels are still present and their top-level keys still match the stored rows. This lane did not re-score check-results.json."
+    },
+    {
+      "kind": "missing-claimed-receipt",
+      "where": "sources/entries/133-headson.md",
+      "detail": "The entry names a smoke receipt at pipelines/smoke/headson/latest.json. That file is absent. The integrate receipt and the stored probe are present."
+    }
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/headson.json returned skip, reason pin is not a full 40-hex commit, and the CLI on a dedicated empty root printed prefetch=skip reason=pin is not a full 40-hex commit and exited 3. The pin field is the release name headson-v0.17.1, a space, then 40 hex digits. That hex string is also the commit inside the stored probe pin record. It is not a bare pin, so the prefetcher does not fetch it. Nothing was cloned, downloaded, or installed. hson was not executed. The default tool-cache binary is absent, hson is not on PATH, HSON_BIN is unset, and the quarantine slug directory is absent. Stay I3. stored_strict_preview_pass is 6 of 6. Threshold 6 is every stored document whose default preview has parse_ok, keys_ok, and payload within 1024 bytes. A recount of probe:eval/evq1107/headson/results.json matches its summary (sha256 676cee24caf586ccddaf74e8f6507c2a804d45bfe8d511f20d58ab7d005ffd5f, 42858 bytes). head -c parsed 0 of 6. Stdout is 1025 bytes on 3 of 6 from one trailing newline; payload stays at or under 1024 on all 6 default previews. Derived row id 2500 is kept in 0 preview modes. Grep misses the payload cap on 3 documents, including the derived preview at 1063 payload bytes. The main-run receipt at receipt:eval/integrate/headson/receipt.json has run_kind pipeline, outcome pass, tool version hson 0.17.1, and main_sha f34c3c1e4a295c13036522fe2df5843899bba0de, which is an ancestor of origin/main. The caller at path:eval/integrate/headson/run-on-main.sh uses -c 1024 and -t strict, strips one trailing newline, and does not pass grep. Value gate is 4 of 4. Modularity gate passes. Risk track is none and hard stops are empty. Intake is duplicate headson. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I3. The eval was card-only. stored_strict_preview_pass is 6 of 6. jq remains the row lookup. A later measurement can re-run the binary when the pin field is a bare 40-hex commit or the cache binary is already present. Gate wiring stays a non-goal. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
