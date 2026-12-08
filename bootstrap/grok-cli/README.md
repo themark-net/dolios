@@ -26,6 +26,7 @@ This is the first concrete integration under `dolios` — not another third-part
 | `docs` | Operator + agent module docs (`/docs`) |
 | `open-questions` | Central TBD / parking lot (`/open-questions`, `/oq`) |
 | `karpathy-guidelines` | Anti-overcomplication behavioral guidelines (MIT, from [andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)) |
+| `landing-rule` | Workflow rules adopted 2026-12-05: dry run then batch fixes; one parallel Tester+Reviewer round per milestone; PASS carries over data-only rebases; decide and report inside approved scope; heavy implementation on Grok Build on nimo (`/landing-rule`) |
 | `project-process` | Scaffold DESIGN / ADR / TODO / OQ / AGENTS into any repo (`/project-process`) — from sibling [../project-process/](../project-process/) |
 | `catalog-docs` | **This catalog’s** documentation skill: README, triple-write TOOLS/json/x-posts, harness docs (`/catalog-docs`) |
 | `one-shot` | Min-question delivery loop with cost ladder + lab prerequisites (`/one-shot`) |
@@ -151,6 +152,7 @@ rsync -a --delete /path/to/ponytail/skills/ bootstrap/grok-cli/skills-external/p
 **T-0048:** `hermes-feedback` first-party pattern port (Hermes three loops → Grok memory/skills/curator; not Hermes runtime).  
 **T-0126:** founder standings — `prefer-behavior-and-fail-recover-tests`, `ui-is-the-app-design-in-loop` (org skills are pointers).  
 **2026-11-22 standing:** `tests-in-main-evals-in-ops` (built-in and synthetic tests in the product repo; dogfood, real-data evals, and Tester evidence in the ops repo; org skill is a pointer).  
+**2026-12-05 workflow rules:** `landing-rule` (dry run before fixing a pipeline, then batch the fixes; one parallel Tester+Reviewer round per milestone; PASS carries over a rebase when range-diff is identical and intervening main commits are data-only; decide and report inside approved scope; heavy implementation on Grok Build on nimo).  
 **Catalog pipeline:** `catalog-intake-dedupe`, `catalog-eval-lane`, `catalog-integrate-lane`, `catalog-apply-and-ceiling`, `catalog-fit-triage`, `catalog-loop-operator` (first-party; the loop and the lanes load them).  
 **Verify skills:** `make smoke-grok-skills` · `make smoke-grok-skills INSTALLED=1` · [docs/ops/skill-verification.md](../../docs/ops/skill-verification.md)
 

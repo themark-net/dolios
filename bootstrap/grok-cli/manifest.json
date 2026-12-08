@@ -36,6 +36,11 @@
         "purpose": "Behavioral guidelines against LLM overcomplication"
       },
       {
+        "name": "landing-rule",
+        "origin": "first-party port of org workflow rules adopted 2026-12-05; org skill is a pointer",
+        "purpose": "Dry run then batch fixes; one parallel Tester+Reviewer round per milestone; PASS carries over data-only rebases; decide and report inside approved scope; heavy implementation on Grok Build on nimo"
+      },
+      {
         "name": "project-process",
         "origin": "bootstrap/project-process/",
         "purpose": "Scaffold DESIGN+ADR+TODO+OQ into any new/existing project"

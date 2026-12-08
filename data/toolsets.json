@@ -235,6 +235,7 @@
           {"name": "investigate", "from": "bootstrap/grok-cli/skills/investigate"},
           {"name": "jev-decision", "from": "bootstrap/grok-cli/skills/jev-decision"},
           {"name": "karpathy-guidelines", "from": "bootstrap/grok-cli/skills/karpathy-guidelines"},
+          {"name": "landing-rule", "from": "bootstrap/grok-cli/skills/landing-rule"},
           {"name": "marketing-council", "from": "bootstrap/grok-cli/skills/marketing-council"},
           {"name": "one-shot", "from": "bootstrap/grok-cli/skills/one-shot"},
           {"name": "open-questions", "from": "bootstrap/grok-cli/skills/open-questions"},
