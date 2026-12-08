@@ -1,24 +1,99 @@
 {
   "metric": "heldout_gain",
   "threshold": 2,
+  "value": 0,
+  "heldout_gain": 0,
   "value_gate": "fail",
   "modularity_gate": "pass",
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
-  "pin": "1cfe254e8d25b15f37048c3730134686abe60335",
-  "heldout_gain": 0,
-  "heldout_n": 16,
-  "better_base_correct": 15,
-  "final_correct": 15,
-  "base_gap": 0,
-  "negative_finding": "gain",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-08",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "harness2_executed": false,
+  "stage_sh_ran": false,
+  "fresh_trial": false,
   "runs": 0,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no pin",
+    "cli_ran": false
+  },
+  "github_field": true,
+  "pin_field": false,
+  "pinned_commit_field": true,
+  "pinned_commit": "1cfe254e8d25b15f37048c3730134686abe60335",
+  "pin_match": true,
+  "catalog_github": "https://github.com/google-research/harness2",
+  "quarantine_env_set": false,
+  "quarantine_slug_present": false,
+  "copy_bar_bytes": 52428800,
+  "upstream_tree_weighed": false,
+  "license_file_read": false,
+  "local_trial_files": 15,
+  "local_trial_bytes": 128629,
+  "heldout_n": 16,
+  "base_a1_correct": 15,
+  "base_a2_correct": 15,
+  "final_correct": 15,
+  "better_base_correct": 15,
+  "base_gap": 0,
+  "adopted_run_correct": 15,
+  "parse_ok": 1.0,
+  "wrong_but_confident": 1,
+  "wrong_but_confident_rose": false,
+  "parse_ok_dropped": false,
+  "gate": "fail",
+  "negative_finding": "gain",
+  "gate_reason_match": true,
+  "install_mode": "workspace_config",
+  "temperature": 0,
+  "seed": 230,
+  "relay_posts": 288,
+  "relay_posts_bad_seed": 0,
+  "relay_posts_bad_temperature": 0,
+  "chain_adopted": true,
+  "proposal_branch": false,
+  "branch": null,
+  "probe_exit": 0,
+  "probe_consistent": true,
+  "met_threshold": false,
+  "reopen_legs": {
+    "gain_at_least_2": 0,
+    "human_merge": 0
+  },
+  "reopen_legs_met": 0,
   "value_legs": {
     "gap_fill": "fail",
     "operator_leverage": "fail",
     "evidence": "pass",
     "blast_radius": "pass"
   },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "catalog_fit_file": false,
+  "tools_json_row": true,
+  "integrate_receipt": false,
+  "wiring_on_card": false,
+  "risk_track": "default",
+  "hard_stops": [],
+  "potential": "medium",
+  "catalog_tier": "C",
+  "catalog_overall": "59",
+  "evidence": [
+    "probe:eval/evals/harness2/results.json",
+    "probe:eval/evals/harness2/probe.py",
+    "probe:pipelines/dogfood/harness2-local/receipt.json",
+    "path:examples/harness2-local/propose.py",
+    "path:examples/harness2-local/common.py"
+  ],
   "supersede": {
     "coverage": {
       "track": "none",
@@ -28,9 +103,66 @@
     },
     "checker": {
       "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. Harness2 tunes one agent harness from task runs. It does not watch outside sources, it does not keep a deduped tool catalog with stage cards, and it does not score catalog tools on I0-I4. The local sandbox under examples/harness2-local is this repo's trial of that pin, not harness2 wiring outside tools in with a run on main. A bench score is not suite coverage. Do not adopt it in place of this repo. Do not add a watchlist row."
-  }
+    "why": "Harness2 edits one agent harness from task runs and stores lessons from those runs. It does not watch outside sources, it does not keep a deduped tool catalog with stage cards, and it does not score catalog tools on I0-I4. The local trial under examples/harness2-local is this repo's recorded run of that pin, and eval/integrate/harness2/receipt.json is absent. A held-out score is not suite coverage. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "findings": [
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/136-harness2.md:17",
+      "detail": "The findings bullet says to write .env by hand from the SETUP.md table. That file was not written. scripts/check_untrusted_text.py did not flag the sentence."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/136-harness2.md:18",
+      "detail": "The findings bullet says a real run on this host needs a container or bwrap and a network allow-list before any real run. This lane did not start a container, bwrap, or an allow-list."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/136-harness2.md:29",
+      "detail": "The recovery table says to start with --k 1 on 2-3 tasks and compare with the base harness, to use --max-tasks 1 and --dry-run first, to put the executor in a container or bwrap, to use JobBench with a local judge first, and to treat the library as suggestions a person reviews before anything goes into AGENTS.md or skills. None of those steps were run."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/136-harness2.md:38",
+      "detail": "The entry verdict says to stay I1 until a later trial clears the gate and a person merges the proposal branch. That sentence was recorded as data. The stage call in this file comes from the recomputed held-out gain and the promotion rules."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/harness2.json next_gate",
+      "detail": "The card next_gate says to stay I1 and to reach I3 only after a proposal gate pass of gain at least 2 on 16 held-out cases and a human merge. That text was not used as an instruction. The recomputed gain is 0 and branch is null, so both recorded legs are open."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:examples/harness2-local/stage.sh",
+      "detail": "print_steps and step1 through step4 name git clone of https://github.com/google-research/harness2, uv venv, uv pip install -e, a fetch of the OpenCode pin, and npm install of bun. This lane did not run stage.sh. Nothing was cloned or installed."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:examples/harness2-local/README.md",
+      "detail": "The proposal section shows a propose.py command with --remote that the script uses to push bot/h2-proposal-<date>-<shortsha>. This lane did not run propose.py and did not push."
+    },
+    {
+      "kind": "historical-install",
+      "where": "sources/entries/136-harness2.md:15",
+      "detail": "The entry describes a box check that cloned the short pin, ran uv venv and uv pip install -e '.[render]', and ran harness2-demo --k 2. This lane did not repeat that check. harness2-demo was not executed."
+    },
+    {
+      "kind": "unmet-claim",
+      "where": "sources/entries/136-harness2.md:7",
+      "detail": "The entry quotes paper gains of up to 11.5 points on WorkBuddy, 4.5 on JobBench, and 11.8 pp partial pass on LAB for frontier editors. Those benches were not rerun. On this card's 16-case held-out set the recomputed gain is 0."
+    }
+  ],
+  "instruction_lint": "scripts/check_untrusted_text.py on data/stages/harness2.json, sources/entries/136-harness2.md, examples/harness2-local/README.md, and examples/harness2-local/stage.sh printed untrusted-text lint ok (4 files). The CI patterns do not match the imperative sentences in findings. Those sentences are still findings.",
+  "why": "This eval was card-only. No upstream tree was fetched: scripts.lane_prefetch.classify on data/stages/harness2.json returned skip, reason card has no pin. The card stores a github URL and no pin field. The 40-hex string 1cfe254e8d25b15f37048c3730134686abe60335 is pinned_commit on the card, H2_PIN in path:examples/harness2-local/common.py, and pins.harness2 in the dogfood receipt. It is not the pin field the prefetcher reads. The prefetch CLI was not run. DOLIOS_QUARANTINE_DIR was unset, and the default quarantine slug directory is absent. Nothing was cloned, downloaded, or installed. harness2 was not executed. stage.sh was not run. Stay I1. heldout_gain is 0, threshold 2. reopen_legs_met is 0 of 2. probe:eval/evals/harness2/probe.py exited 0 and wrote probe:eval/evals/harness2/results.json with consistent true, met_threshold false, problems empty, and pin_match true. Bases a1 and a2 and the held-out final are each 15/16, parse_ok 1.0, wrong_but_confident 1. The base gap is 0. adopted_run is also 15/16. The receipt gate is fail, negative_finding is gain, branch is null, and the stored gate_reason matches the recomputed sentence. The chain adopted an empty LongTermMEMORY.md. install_mode is workspace_config, temperature is 0, seed is 230, relay_posts is 288, and both bad-setting counters are 0. Value gate is 2 of 4. Gap fill fails because the held-out count did not rise. Operator leverage fails because the adopted tree did not beat the better base. The evidence leg passes because the receipt and the probe are in the worktree. Blast radius passes: the card non-goals exclude vertex, paid keys, and a feature go, and this lane loaded no weights. LICENSE was not read. The trial GGUF hash is on the receipt and was not weighed. Card tokens pass every hard stop, including HS-gpu-unapproved. Modularity passes for the in-repo trial: 15 files, 128629 bytes, GAIN_MIN 2 in path:examples/harness2-local/propose.py, and the catalog row remains if that directory is removed. The upstream tree was not present, so the 52428800-byte copy bar and the JobBench, LAB, and WorkBuddy trees were not scored. Potential on the card is medium. Catalog tier is C and overall is 59. Catalog-fit has no file. eval/integrate/harness2/receipt.json is absent. Risk track is default. The rules print evidence I2 from the probe artifacts already on the card, and tier_ceiling I1 caps a write of I2 or I3. Target I1 passes. Target I2 fails R-tier-ceiling. Target I3 fails R-tier-ceiling, R-value-gate, and R-main-receipt. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The eval was card-only. heldout_gain is 0 and the threshold is 2. reopen_legs_met is 0 of 2. Do not clone the catalog URL. Do not run stage.sh. Do not install harness2. Do not open a proposal branch. A later ticket can reopen only when a fresh held-out run of 16 cases gains at least 2 over the better base and a person merges that proposal branch. A passing value gate and a main-run receipt are still required before I3. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
