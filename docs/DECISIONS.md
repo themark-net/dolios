@@ -15,3 +15,6 @@ Reviewer follow-up 2026-12-07: product text that still used a stand-in for the o
 Landing decision 2026-12-07 11:10pm PT: the parent decided to land the Reviewer follow-up (lane commit 659533e9, rebased onto main 71920793). The full local pre-gate failed on eval-structural: 3 tests in tests/test_integrate_main_check_fu.py (sandbox loopback/pasta). The same 3 fail on base 71920793, and GitHub eval-structural is green on 71920793, so they are local to nimo and not caused by this change. The orphans failure was the session shell; the rerun passed. Targeted pre-gate (lint, gate-hash, orphans) passed.
 
 nimo pasta finding 2026-12-07: the 3 loopback test failures come from NoNewPrivs=1 in Grok Bot shells, which makes AppArmor deny pasta exec of its child (Ux). Running under systemd-run --user passes. No code change.
+
+## 2026-12-07: dolios.ai landing site lives in site/ of this repo
+dolios.ai is canonical (Epik, registered 2026-12-07); dolios.net, www and http 301 to it. Cloudflare Workers static assets deployed by GitHub Actions on push to main, not the soap IPFS+Tunnel stack. Rationale and open owner steps are in site/README.md.
