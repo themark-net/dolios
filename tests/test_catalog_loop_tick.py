@@ -985,3 +985,80 @@ class PidAliveTest(unittest.TestCase):
         self.assertFalse(self._alive(f"{done.pid} 1\n"))
         self.assertFalse(self._alive("notapid\n"))
         self.assertFalse(self._alive(""))
+
+
+class TickLegacyServiceTests(unittest.TestCase):
+    """Tester follow-up 3: the tick must hold when a legacy catalog-loop.service,
+    catalog-counts.service, catalog-counts.timer or old-prefixed *.service is
+    active, not only when a legacy timer is. Fail: the tick launches lanes beside
+    the old service. Recovery: status=hold-legacy-timer and no launch."""
+
+    def _tick(self, active_unit: str | None, probe_error: bool = False) -> tuple[subprocess.CompletedProcess[str], Path]:
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        td = Path(work.name)
+        launch = td / "systemd.log"
+        write_stub(td / "bin" / "systemd-run", launch, 0)
+        stub = td / "bin" / "systemctl"
+        active = active_unit or ""
+        listed = active_unit if (active_unit and not active_unit.startswith("catalog-")) else ""
+        stub.write_text(
+            """#!/bin/sh
+cmd=$2
+unit=$3
+if [ "%s" = "1" ] && [ "$cmd" = "list-unit-files" ]; then echo "Failed to connect to bus" >&2; exit 1; fi
+case "$cmd" in
+  list-unit-files)
+    [ -n "%s" ] && printf '%%s\\n' "%s enabled enabled"
+    exit 0 ;;
+  is-enabled)
+    printf '%%s\\n' disabled; exit 1 ;;
+  is-active)
+    if [ -n "%s" ] && [ "$unit" = "%s" ]; then printf '%%s\\n' active; exit 0; fi
+    printf '%%s\\n' inactive; exit 3 ;;
+esac
+exit 0
+"""
+            % ("1" if probe_error else "0", listed, listed, active, active),
+            encoding="utf-8",
+        )
+        stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
+        repo = td / "repo"
+        repo.mkdir()
+        env = os.environ.copy()
+        env.update({
+            "DOLIOS_SYSTEMCTL": str(stub),
+            "DOLIOS_SYSTEMD_RUN": str(td / "bin" / "systemd-run"),
+            "DOLIOS_LOOP_REPO": str(repo),
+            "DOLIOS_LOOP_WT": str(td / "wt"),
+            "DOLIOS_LOOP_STATE": str(td / "state"),
+            "DOLIOS_LOOP_NO_PUSH": "1",
+            "DOLIOS_DCG_DISABLE": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        })
+        proc = subprocess.run(
+            ["bash", str(LOOP)], cwd=td, env=env, capture_output=True, text=True, timeout=60, check=False,
+        )
+        return proc, launch
+
+    def _assert_holds(self, unit: str | None, probe_error: bool = False) -> None:
+        proc, launch = self._tick(unit, probe_error)
+        blob = proc.stdout + proc.stderr
+        self.assertEqual(proc.returncode, 0, blob[-2000:])
+        self.assertIn("status=hold-legacy-timer", proc.stdout.splitlines(), blob[-2000:])
+        self.assertFalse(launch.exists() and launch.read_text(encoding="utf-8").strip(), blob[-2000:])
+
+    def test_active_legacy_loop_service_holds(self) -> None:
+        self._assert_holds("catalog-loop.service")
+
+    def test_active_legacy_counts_service_holds(self) -> None:
+        self._assert_holds("catalog-counts.service")
+
+    def test_enabled_legacy_counts_timer_holds(self) -> None:
+        self._assert_holds("catalog-counts.timer")
+
+    def test_active_old_prefixed_service_holds(self) -> None:
+        self._assert_holds(("p" + "fy") + "-loop.service")
+
+    def test_probe_error_holds(self) -> None:
+        self._assert_holds(None, probe_error=True)

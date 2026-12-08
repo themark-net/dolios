@@ -75,7 +75,7 @@ done
 . "$SCRIPT_DIR/legacy_user_units.sh"
 if ! legacy_systemctl_missing; then
   # A probe error prints legacy-probe-error, so an unreadable state also holds.
-  _legacy_hot=$(legacy_hot_units timers || true)
+  _legacy_hot=$(legacy_hot_units all || true)
   if [ -n "$_legacy_hot" ]; then
     printf '%s\n' "status=hold-legacy-timer"
     exit 0

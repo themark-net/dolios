@@ -9,6 +9,7 @@ DOLIOS_RESTORE_BYTES_FILE overrides the fetch for tests.
 """
 from pathlib import Path
 import os
+import tempfile
 import re
 import urllib.request
 
@@ -88,9 +89,31 @@ def legacy_hit(text: str) -> str | None:
 
 def fetch_bytes() -> bytes:
     override = os.environ.get("DOLIOS_RESTORE_BYTES_FILE")
-    if override:
-        return Path(override).read_bytes()
-    return urllib.request.urlopen(URL, timeout=30).read()
+    try:
+        if override:
+            return Path(override).read_bytes()
+        return urllib.request.urlopen(URL, timeout=30).read()
+    except Exception as exc:  # network, HTTP, or missing override file
+        raise SystemExit(
+            "cannot fetch scripts/dolios from %s: %s; scripts/dolios left unchanged" % (PIN, exc)
+        )
+
+
+def write_atomic(p: Path, text: str) -> None:
+    """Write via a temp file in the same dir and rename, keeping the old mode."""
+    mode = (p.stat().st_mode & 0o777) if p.exists() else 0o755
+    fd, tmp = tempfile.mkstemp(prefix=".dolios-restore.", dir=str(p.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.chmod(tmp, mode)
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def broken(text: str) -> bool:
@@ -164,12 +187,16 @@ def main() -> None:
                 "refusing to restore scripts/dolios: fetched bytes contain a legacy name (%s)" % hit
             )
         restored = align_native_window(restored)
-        p.write_text(restored, encoding="utf-8")
+        if broken(restored):
+            raise SystemExit(
+                "fetched scripts/dolios is truncated or broken; scripts/dolios left unchanged"
+            )
+        write_atomic(p, restored)
         t = restored
     else:
         updated = align_native_window(t)
         if updated != t:
-            p.write_text(updated, encoding="utf-8")
+            write_atomic(p, updated)
             t = updated
     if broken(p.read_text(encoding="utf-8")):
         raise SystemExit("scripts/dolios still truncated after restore")

@@ -111,3 +111,45 @@ class RestoreLauncherTests(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0, blob)
         self.assertIn("neither the previous native-window wording", blob)
         self.assertEqual(dest.read_text(encoding="utf-8"), "truncated\n")
+
+
+class RestoreKeepsOldFileTests(unittest.TestCase):
+    """Tester follow-up 5: a failed fetch, or broken fetched bytes, must not
+    empty or truncate scripts/dolios. Fail: dest becomes empty. Recovery: exit
+    non-zero and keep the old bytes (atomic temp-file + rename)."""
+
+    def _case(self, payload: str | None) -> tuple[subprocess.CompletedProcess[str], Path, str]:
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        root = Path(work.name)
+        (root / "scripts").mkdir()
+        dest = root / "scripts" / "dolios"
+        dest.write_text("truncated\n", encoding="utf-8")
+        env = os.environ.copy()
+        if payload is None:
+            env["DOLIOS_RESTORE_BYTES_FILE"] = str(root / "missing-payload.sh")
+        else:
+            blob = root / "payload.sh"
+            blob.write_text(payload, encoding="utf-8")
+            env["DOLIOS_RESTORE_BYTES_FILE"] = str(blob)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT)], cwd=root, env=env,
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+        return proc, dest, "truncated\n"
+
+    def test_failed_fetch_keeps_old_file(self) -> None:
+        proc, dest, old = self._case(None)
+        self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(dest.read_text(encoding="utf-8"), old)
+        self.assertIn("left unchanged", proc.stdout + proc.stderr)
+
+    def test_broken_fetched_bytes_keep_old_file(self) -> None:
+        proc, dest, old = self._case("#!/bin/sh\necho nothing useful\n")
+        self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(dest.read_text(encoding="utf-8"), old)
+
+    def test_no_temp_files_left_behind(self) -> None:
+        _proc, dest, _old = self._case("#!/bin/sh\necho nothing useful\n")
+        leftovers = [p.name for p in dest.parent.iterdir() if p.name.startswith(".dolios-restore.")]
+        self.assertEqual(leftovers, [])
