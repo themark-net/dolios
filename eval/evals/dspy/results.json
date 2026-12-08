@@ -87,6 +87,12 @@
     "wz-08-honesty-local-not-gab",
     "wz-10-default-local-lane"
   ],
+  "demos_exact_on_heldout": 3,
+  "structural_demo_id": "hd-04-structural-fail",
+  "structural_demo_split": "train",
+  "stored_receipt_mentions_gpu": true,
+  "stored_model_size_bytes": 21697742765,
+  "model_loaded_by_this_lane": false,
   "dev_rows_in_receipt": false,
   "dev_n_correct_stored": [7, 7],
   "dev_used_for_verdict": false,
@@ -100,6 +106,8 @@
     "baseline_correct": 14,
     "dspy_correct": 20,
     "summary_baseline": 0.7,
-    "summary_dspy": 1.0
+    "summary_dspy": 1.0,
+    "note_mentions_optuna_install": true,
+    "installed_by_this_lane": false
   }
 }
