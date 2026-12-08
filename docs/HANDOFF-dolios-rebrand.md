@@ -278,3 +278,7 @@ STRUCTURAL EVAL: PASS
 EXIT:0
 ```
 
+
+### Landing decision 2026-12-07 11:10pm PT
+
+Landed by parent decision. Full local pre-gate FAIL: eval-structural, 3 sandbox loopback/pasta tests in tests/test_integrate_main_check_fu.py, which fail the same way on base 71920793; GitHub eval-structural green on 71920793. Orphans failure was the session shell, rerun passed. Targeted pre-gate (lint, gate-hash, orphans) PASS.
