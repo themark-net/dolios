@@ -7,7 +7,7 @@
   "adds": "No new pipeline step. The recorded ci-score and ci-speedup audit stays at eval/integrate/starsling-skills/results.json. This lane adds no workflow, no runner, and no registry main check.",
   "where": "eval/integrate/starsling-skills/results.json",
   "before": "eval-structural and the other workflows run as they do on main.",
-  "after": "Nothing in the pipeline calls this tool. data/main-checks.json has no starsling-skills entry. A run-on-main.sh added by this lane would be ignored because it would differ from the copy on main before the land.",
+  "after": "Nothing in the pipeline calls this tool. data/main-checks.json has no starsling-skills entry. There is no eval/integrate/starsling-skills/run-on-main.sh on main. Adding one parks the lane for the full gate. The driver runs that script only when the landed bytes match the copy from before the land.",
   "unchanged_when_unselected": "Workflow exits, the catalog loop, and the stage card stay as they are. The tool is not on the exit path.",
   "fail_safe": "No binary is invoked. A missing quarantine tree, a scorer error, or a timeout cannot change a pipeline exit. There is no timeout because this lane does not start the tool.",
   "duplicate_run": "tmp/integrate/starsling-skills.dispatched is noclobber. A second integrate start exits 2. No extra lock: two checkouts do not call the tool.",
