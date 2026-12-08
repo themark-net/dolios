@@ -18,7 +18,8 @@
   "posture": [],
   "evidence": [
     "eval/ev1107/dspy/receipt.json",
-    "notes_doc:eval/ev1107/dspy/REPORT.md"
+    "notes_doc:eval/ev1107/dspy/REPORT.md",
+    "probe:eval/evals/dspy/results.json"
   ],
   "tier_ceiling": "I1",
   "uses": "Compile a prompt program against a labeled local eval. Advisory only.",
