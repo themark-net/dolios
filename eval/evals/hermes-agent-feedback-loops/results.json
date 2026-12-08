@@ -30,8 +30,8 @@
     "mirror_skill_match": true,
     "mirror_port_match": true
   },
-  "skill_sha256": "ff72530ce19a7bbdf8296845c6c8e8ed5c7e1e8da3808abf4fc4f7ff9429f4d0",
-  "port_sha256": "64202a2da85333ab547f40b764eb66cd29c12f32408e93074bbba52b22ebdd96",
+  "skill_sha256": "f766e2614d7961013b944ee8cf323f71cc0002a01a98548390c96892c2c75fa8",
+  "port_sha256": "61b8a42081b35c2e4e6e9540387e93ce43a8ff1a2dc88d5deb33bd0c67581e58",
   "runs": 0,
   "installed": false,
   "daemon_started": false

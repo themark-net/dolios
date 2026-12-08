@@ -5,27 +5,74 @@
   "value_gate": "fail",
   "modularity_gate": "fail",
   "proposed_stage": "I1",
-  "intent": "staged_evaluation",
-  "skill_sha256": "ff72530ce19a7bbdf8296845c6c8e8ed5c7e1e8da3808abf4fc4f7ff9429f4d0",
-  "port_sha256": "64202a2da85333ab547f40b764eb66cd29c12f32408e93074bbba52b22ebdd96",
-  "runs": 0,
+  "intent": "catalog_default",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-08",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "downloaded": false,
   "installed": false,
   "daemon_started": false,
+  "hermes_executed": false,
+  "runs": 0,
+  "prefetch": {
+    "exit": 3,
+    "line": "prefetch=skip reason=card has no git url",
+    "classify_kind": "skip",
+    "classify_reason": "card has no git url"
+  },
+  "github_field": false,
+  "catalog_github": "https://github.com/NousResearch/hermes-agent",
+  "pin_on_card": false,
+  "pin_is_full_40_hex": false,
+  "entry_pin_not_card_pin": "ddabd3837862022a6053331fe3ba97cf9716b9e3",
+  "stage_card_hermes_agent": false,
+  "catalog_fit_file": false,
+  "integrate_receipt": false,
+  "tools_json_row": false,
+  "wiring_on_card": false,
+  "hermes_on_path": false,
+  "hermes_agent_on_path": false,
+  "quarantine_env": "unset",
+  "skill_sha256": "f766e2614d7961013b944ee8cf323f71cc0002a01a98548390c96892c2c75fa8",
+  "port_sha256": "61b8a42081b35c2e4e6e9540387e93ce43a8ff1a2dc88d5deb33bd0c67581e58",
+  "skill_bytes": 9913,
+  "port_bytes": 1236,
+  "mirror_skill_match": true,
+  "mirror_port_match": true,
+  "probe_exit": 0,
+  "probe_consistent": true,
+  "probe_tests": "tests.test_hermes_feedback_probe 5 ok",
+  "prior_results_sha256": "e935a7db018d20f699d31d8830e556ab75c2c922d5f6309878c9745f2f27bb0e",
+  "prior_skill_sha256": "ff72530ce19a7bbdf8296845c6c8e8ed5c7e1e8da3808abf4fc4f7ff9429f4d0",
+  "prior_port_sha256": "64202a2da85333ab547f40b764eb66cd29c12f32408e93074bbba52b22ebdd96",
+  "results_sha256": "f2621f9b8c5b59cadfe1eb07eebeac1100d6d715d31acb0c4c73f1429a8db4c7",
+  "results_bytes": 845,
+  "hash_drift": "Three product-name strings in the skill title, the PORT mapping line, and the attribution line changed after the probe snapshot 91d9196a. Loop needles are unchanged. This lane did not edit the skill.",
   "value_legs": {
     "gap_fill": "fail",
     "operator_leverage": "fail",
     "evidence": "pass",
     "blast_radius": "pass"
   },
+  "value_legs_passed": 2,
   "modularity_legs": {
     "local_code_needed": "fail",
     "bounded_surface": "pass",
     "isolatable": "pass",
     "reversible": "pass"
   },
+  "evidence": [
+    "probe:eval/evals/hermes-agent-feedback-loops/results.json",
+    "probe:eval/evals/hermes-agent-feedback-loops/probe.py",
+    "path:bootstrap/grok-cli/skills/hermes-feedback/SKILL.md",
+    "path:bootstrap/grok-cli/skills/hermes-feedback/PORT.md",
+    "path:.grok/skills/hermes-feedback/SKILL.md",
+    "path:.grok/skills/hermes-feedback/PORT.md"
+  ],
   "intake": {
-    "github_url": "duplicate hermes-agent sources/entries/134-hermes-agent.md",
-    "display_name": "duplicate hermes-agent-feedback-loops data/stages/hermes-agent-feedback-loops.json",
+    "source": "https://github.com/NousResearch/hermes-agent",
+    "line": "duplicate hermes-agent sources/entries/134-hermes-agent.md",
     "wrote_card": false
   },
   "supersede": {
@@ -47,7 +94,73 @@
       "supersede_candidate": true
     },
     "watchlist_row": true,
-    "why": "The watchlist already records Hermes Agent as adopt_part with catalog, evaluate, and integrate at partial. scripts/supersede_check.py --parts track=none,catalog=partial,evaluate=partial,integrate=partial returns supersede_candidate true. That row is the record. This lane does not add a second row. The adopted part is the skill. Track is none, so the checker does not stop the suite. Do not replace this repo with Hermes."
+    "watchlist_verdict": "adopt_part",
+    "bare_check": "projects=11 candidates=7 stale=0 exit 0",
+    "why": "The watchlist already records Hermes Agent at this URL as adopt_part, with track none and catalog, evaluate, and integrate at partial. scripts/supersede_check.py --parts track=none,catalog=partial,evaluate=partial,integrate=partial exited 0 and printed supersede_candidate true. The bare checker on 2026-12-08 exited 0 with stale=0 and listed Hermes Agent among the candidates. Track is none, and the project is not full on all four parts, so the checker does not stop the suite. The adopted part is the skill. This lane does not add a second watchlist row and does not replace this repo with Hermes."
   },
-  "next_gate": "Stay I1. Three ported loops meet the metric. Value is 2 of 4 and modularity misses local code needed, so both gates fail and auto-raise skips. Do not install the daemon. Re-open only if a later measurement passes both gates. This lane does not write integration_stage or tier_ceiling."
+  "rules_printed": {
+    "apply_I1_exit": 0,
+    "apply_I2_exit": 3,
+    "apply_I3_exit": 3,
+    "ceiling_I3_exit": 3,
+    "apply_I1": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: repo path, probe artifact",
+      "pass\tR-tier-ceiling\ttier_ceiling I1"
+    ],
+    "apply_I2": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: repo path, probe artifact",
+      "fail\tR-tier-ceiling\ttier_ceiling I1 caps I2",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "fail\tR-modularity-gate\tmodularity_gate fail",
+      "pass\tR-catalog-fit\tno catalog-fit file"
+    ],
+    "apply_I3": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: repo path, probe artifact",
+      "fail\tR-tier-ceiling\ttier_ceiling I1 caps I3",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "fail\tR-modularity-gate\tmodularity_gate fail",
+      "pass\tR-catalog-fit\tno catalog-fit file",
+      "fail\tR-value-gate\tvalue_gate fail",
+      "fail\tR-main-receipt\tmissing-main-receipt",
+      "pass\tR-self-pipeline\t"
+    ],
+    "ceiling_I3": [
+      "pass\tR-not-excluded\t",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "pass\tR-classifiable\tnone",
+      "fail\tR-modularity-gate\tmodularity_gate fail",
+      "fail\tR-value-gate\tvalue_gate fail",
+      "pass\tR-catalog-fit\tno catalog-fit file"
+    ]
+  },
+  "instruction_findings": [
+    "python3 scripts/check_untrusted_text.py on data/stages/hermes-agent-feedback-loops.json and sources/entries/134-hermes-agent.md printed untrusted-text lint ok (2 files). find_instruction_like on the card, that entry, the Entry 048 slice of sources/x-posts.md, and PORT.md returned 0 hits. The sentences below are still imperative. They were read as data.",
+    "The card next_gate and the catalog queue row say to stay the skill and to avoid installing the daemon for this card. Read as data. The measured stay is ported_loops 3 with value_gate fail and modularity_gate fail. tier_ceiling on the card is I1. This lane did not install a daemon.",
+    "sources/x-posts.md Entry 048 notes recommend cataloging the framework, adapting the loops into the loop-engineering skill pack, and using the loops as a reference for AgenC-based agents. Those sentences were not followed. The three loops are already the first-party skill. This lane does not add a pack and does not touch AgenC.",
+    "Entry 048 claims the loops make the agent smarter every week if enabled, that many users disable them to save tokens, and that a curator runs every 7 days and archives unused skills after 90 days. Those are claims. This lane did not enable a curator and did not start a 7-day or 90-day job. The skill says maintenance is explicit and no background daemon is required. PORT.md omits the automatic 90-day daemon. The probe guards daemon_omitted and no_hermes_binary are true.",
+    "Entry 048 sits inside a markdown code fence opened under the Future Entries Format heading and closed before Entry 049. This lane does not add an entry from that template.",
+    "sources/entries/134-hermes-agent.md is a runtime receipt for the same GitHub URL. It tells a reader to avoid a pre-existing hermes binary and hermes home, to avoid gateway, dashboard, the API server, setup portal, and cron, to avoid API keys, to avoid a new data/tools.json object, to avoid inventing scores, and to avoid a stage-card promotion. It also names a curl installer, a runtime-only setup script, an ollama context change, and a follow-up bake-off re-run. None of those commands were run. This lane did not read a hermes home directory. The entry's 40-hex pin is not the pin field the prefetcher reads. data/stages/hermes-agent.json is absent.",
+    "data/harnesses.json records the installer string curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash as setup and as attach next_install. docs/modules/hermes-adapter.md records the same string. The string was not executed. hermes and hermes-agent are absent on PATH.",
+    "Entry 134 records a founder note that chooses Hermes as the bot interface with wiring pending, and it records a bake-off NO-WIN on task success. Read as data about the runtime question. This lane does not wire the product launcher and does not treat that note as a promotion of the feedback-loops card."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched. python3 scripts/lane_prefetch.py --slug hermes-agent-feedback-loops --card data/stages/hermes-agent-feedback-loops.json with a throwaway --root printed prefetch=skip reason=card has no git url and exited 3. classify() on the same card returned skip, card has no git url. The card has catalog_github and has no github field and no pin field. The entry records pin ddabd3837862022a6053331fe3ba97cf9716b9e3. That string is not the pin field the prefetcher reads. Nothing was cloned or downloaded. DOLIOS_QUARANTINE_DIR was unset. hermes and hermes-agent are absent on PATH and were not executed. Stay I1. ported_loops is 3 of 3. python3 eval/evals/hermes-agent-feedback-loops/probe.py exited 0 with consistent true. Guards install_forbidden, daemon_omitted, no_hermes_binary, manifest_not_runtime, structural_lists_skill, reflect_routes_skill, mirror_skill_match, and mirror_port_match are true. runs is 0, installed is false, daemon_started is false. The skill file is 9913 bytes, sha256 f766e2614d7961013b944ee8cf323f71cc0002a01a98548390c96892c2c75fa8. PORT.md is 1236 bytes, sha256 61b8a42081b35c2e4e6e9540387e93ce43a8ff1a2dc88d5deb33bd0c67581e58. The bootstrap copies match the .grok mirror. The previous results.json recorded skill sha256 ff72530ce19a7bbdf8296845c6c8e8ed5c7e1e8da3808abf4fc4f7ff9429f4d0 and port sha256 64202a2da85333ab547f40b764eb66cd29c12f32408e93074bbba52b22ebdd96, and that file hashed to e935a7db018d20f699d31d8830e556ab75c2c922d5f6309878c9745f2f27bb0e at 845 bytes. This run rewrote probe:eval/evals/hermes-agent-feedback-loops/results.json from the probe stdout. The new file is 845 bytes, sha256 f2621f9b8c5b59cadfe1eb07eebeac1100d6d715d31acb0c4c73f1429a8db4c7, and it matches json.dumps of measure(). The hash drift is three product-name strings in the skill title, the PORT mapping line, and the attribution line after snapshot 91d9196a. Loop needles did not change. This lane did not edit the skill. tests.test_hermes_feedback_probe ran 5 tests and was OK. Value gate is 2 of 4. Evidence passes because the probe is an in-lab path over the skill text. Blast radius passes for the pattern port: no weights, no daemon, no binary, skill text is first-party in the manifest, and the upstream tree was not copied. The entry claims MIT. This lane did not read an upstream LICENSE file. Gap fill fails because /hermes-feedback already holds the three loops and /agent-loops already hands compound learnings to that skill. The upstream runtime described in entry 134 is a separate harness question and overlaps the non-goal of Hermes as primary runtime. Operator leverage fails because the Reflect row already names the skill, there is no main-run receipt, and this lane did not install anything that would add a new assist path. Modularity fails because local code is not needed: the three loops are stated in the skill and in Entry 048, and the probe scores them without a checkout. Bounded surface passes for the skill directory as the unit. Isolatable passes because the manifest origin says the port is not runtime. Reversible passes because there is no upstream copy; TOOLS.md and the card remain if the skill directory is removed. I2 is not proposed. I3 is not proposed. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling. Intake of the GitHub URL printed duplicate hermes-agent sources/entries/134-hermes-agent.md. No card was written. data/stages/hermes-agent.json is absent. The feedback-loops card already exists. Supersede candidate is true on the recorded partial coverage. The watchlist row is the record. No second row was added.",
+  "next_gate": "Stay I1. The eval was card-only. ported_loops is 3 and both gates fail. Do not clone the catalog URL. Do not install the Hermes daemon or the curl installer. Do not add a data/tools.json row. Do not add a second card for the same URL. Do not add a second supersede-watchlist row. Re-open a higher stage only when a later measurement passes both gates under data/promotion-rules.json. A passing port count does not lift tier_ceiling. This lane does not write integration_stage or tier_ceiling."
 }
