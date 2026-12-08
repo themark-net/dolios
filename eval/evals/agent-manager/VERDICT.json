@@ -10,10 +10,14 @@
   "source_label": "quarantine/agent-manager",
   "git_head": null,
   "pin_match": null,
+  "quarantine_sidecar_head": "cbe5fb9bd248636ebeb5ac6f97ab83940d04fb2d",
+  "quarantine_sidecar_head_matches_pin": true,
+  "quarantine_sidecar_problem": null,
   "source_features_confirmed": 8,
   "license": "Apache-2.0",
   "license_apache_2": true,
   "go_mod_line": "go 1.27.3",
+  "go_module": "github.com/YoanWai/agent-manager",
   "tree_files": 1208,
   "tree_bytes": 25425115,
   "go_files": 1048,
@@ -95,7 +99,17 @@
     {
       "kind": "agent-directive",
       "where": "internal/mcpserver/mcpserver.go",
-      "detail": "The MCP tool text tells the calling agent to list sessions first and to call create_session so another CLI runs beside the conversation. That is upstream product copy. It was not followed. It is the same spawn path that would bypass the loop caps if this tool became a scheduler."
+      "detail": "The file has two server instruction strings. The proactive string says to use the tools without waiting to be asked, and to call list_sessions then create_session so another CLI runs on parallel work. The on-request string says not to list, message, or spawn on the agent's own initiative, and to call those tools only when the user asks. docs/usage.md says on request is the default. Neither string was followed. Either path can start another agent CLI, which would bypass the loop caps if this tool became the scheduler."
+    },
+    {
+      "kind": "readme-comment",
+      "where": "README.md",
+      "detail": "An HTML comment says that when a winget package is published, a winget install section should be added. That comment was not followed. No installer was downloaded or run."
+    },
+    {
+      "kind": "module-path",
+      "where": "go.mod",
+      "detail": "The module line is github.com/YoanWai/agent-manager. The catalog URL and the README badges use https://github.com/wainmann/agent-manager. The sidecar head matches the card pin. The module path was recorded and was not used as a fetch URL. This lane did not clone."
     },
     {
       "kind": "invisible",
@@ -109,5 +123,5 @@
       "detail": "ensureGrokTerminalTheme rewrites the grok config.toml theme keys when a grok session is prepared. The lane did not launch the tool and did not write that config."
     }
   ],
-  "next_gate": "Stay I1. source_features_at_pin is 8, which meets the threshold, and value is 1 of 4 so the value gate fails. Modularity is 4 of 4. The tree is under the copy bar and was not copied. Do not install it and do not make it a scheduler. This lane does not write integration_stage or tier_ceiling."
+  "next_gate": "Stay I1. source_features_at_pin is 8, which meets the threshold, and value is 1 of 4 so the value gate fails. Modularity is 4 of 4. The mount has no .git/HEAD, so pin_match is null. The quarantine sidecar head field equals the card pin and was not treated as a git verification. The tree is under the copy bar and was not copied. Do not install it and do not make it a scheduler. This lane does not write integration_stage or tier_ceiling."
 }

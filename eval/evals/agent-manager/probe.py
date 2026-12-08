@@ -5,14 +5,20 @@ Does not build, install, or launch the tool. Does not attach to a live
 tmux socket and does not write a grok config.
 
 Exit 0: all eight source features are in the tree, LICENSE is Apache-2.0,
-and git HEAD is either absent or equal to the pin. The result also records
-tree size and instruction-like hit counts. It does not store snippets.
-Exit 1: the tree is readable and a feature, the license, or a present
-HEAD disagrees. A HEAD that differs from the pin fails here.
+git HEAD is either absent or equal to the pin, and a QUARANTINE.json head
+field, when present and hexadecimal, equals the pin. The result also records
+tree size and instruction-like hit counts. It does not store snippets, and
+it does not copy any other field from that sidecar.
+Exit 1: the tree is readable and a feature, the license, a present HEAD,
+or a present sidecar head disagrees. A HEAD that differs from the pin fails
+here. A sidecar head that differs from the pin fails here too, as does a
+sidecar file that cannot be read or whose head is not hexadecimal.
 Exit 2: the tree path is missing or not a directory.
 
 A pass means the source text matches the entry claims. It does not mean
 the binary ran. A missing HEAD does not by itself fail the pin check.
+A missing sidecar does not by itself fail it either. The sidecar head is
+not a git HEAD.
 """
 
 from __future__ import annotations
@@ -21,6 +27,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -112,6 +119,46 @@ def _git_head(root: Path) -> str | None:
     if len(raw) < 7 or any(ch not in "0123456789abcdef" for ch in raw.lower()):
         return None
     return raw.lower()
+
+
+def _hex_sha(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    raw = value.strip().lower()
+    if len(raw) < 7 or any(ch not in "0123456789abcdef" for ch in raw):
+        return None
+    return raw
+
+
+def _sidecar_head(root: Path) -> tuple[str | None, str | None]:
+    """Return (hex head, problem) from QUARANTINE.json. Other fields are ignored.
+
+    A missing file, or a file with no head field, is not a problem. A file
+    that cannot be read, is not an object, or has a head that is not
+    hexadecimal is a problem and fails the probe.
+    """
+    path = root / "QUARANTINE.json"
+    if not path.is_file():
+        return None, None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None, "sidecar-unreadable"
+    if not isinstance(data, dict):
+        return None, "sidecar-not-object"
+    if "head" not in data:
+        return None, None
+    head = _hex_sha(data.get("head"))
+    if head is None:
+        return None, "sidecar-head-not-sha"
+    return head, None
+
+
+def _go_module(text: str) -> str:
+    for line in text.splitlines():
+        if line.startswith("module "):
+            return line.split(None, 1)[1].strip()
+    return ""
 
 
 def _repo_root() -> Path:
@@ -246,12 +293,16 @@ def score(root: Path) -> dict:
             break
     head = _git_head(root)
     pin_match = None if head is None else head == PIN
+    sidecar, sidecar_problem = _sidecar_head(root)
     cost_hits = _cost_tracking_go(root)
     tree = _tree_facts(root)
     return {
         "pin": PIN,
         "git_head": head,
         "pin_match": pin_match,
+        "quarantine_sidecar_head": sidecar,
+        "quarantine_sidecar_head_matches_pin": None if sidecar is None else sidecar == PIN,
+        "quarantine_sidecar_problem": sidecar_problem,
         "metric": "source_features_at_pin",
         "threshold": THRESHOLD,
         "source_features_confirmed": confirmed,
@@ -262,6 +313,9 @@ def score(root: Path) -> dict:
         "grok_config_write_on_launch": "func ensureGrokTerminalTheme()" in theme,
         "headless_observe_example": "--profile and --socket are required" in headless,
         "go_mod_line": go_line,
+        "go_module": _go_module(gomod),
+        "host_go": shutil.which("go") is not None,
+        "host_tmux": shutil.which("tmux") is not None,
         "runs": 0,
         "built": False,
         "installed": False,
@@ -273,10 +327,15 @@ def score(root: Path) -> dict:
 
 def passed(result: dict) -> bool:
     pin_ok = result["pin_match"] is not False
+    side_ok = (
+        result["quarantine_sidecar_problem"] is None
+        and result["quarantine_sidecar_head_matches_pin"] is not False
+    )
     return (
         result["source_features_confirmed"] >= result["threshold"]
         and result["license_apache_2"]
         and pin_ok
+        and side_ok
     )
 
 
@@ -295,7 +354,8 @@ def main(argv: list[str] | None = None) -> int:
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(
         f"{result['source_features_confirmed']}/{result['threshold']} "
-        f"license={result['license_apache_2']} pin_match={result['pin_match']}"
+        f"license={result['license_apache_2']} pin_match={result['pin_match']} "
+        f"sidecar_pin={result['quarantine_sidecar_head_matches_pin']}"
     )
     return 0 if passed(result) else 1
 
