@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://dolios.ai/sitemap.xml

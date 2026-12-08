@@ -250,5 +250,3 @@ pipelines/dogfood/d1/
 # Runtime lane locks
 eval/**/.run.lock
 
-site/.wrangler/
-site/.wr-dev.jsonc

@@ -316,8 +316,10 @@ Entries 177-179 (`smoke_177.py`, `smoke_178.py`, `smoke_179.py`) are commit-meta
 Agent Autoloop. Each reads the pinned GitHub commit JSON through `$RENDERLINT_FETCH_BIN` / `$STARSLING_FETCH_BIN` /
 `$AUTOLOOP_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
-Entries 182-184 (`smoke_182.py`, `smoke_183.py`, `smoke_184.py`) are commit-metadata receipts for RustXNG, Commit Check and
-brain.md. Each reads the pinned GitHub commit JSON through `$RUSTXNG_FETCH_BIN` / `$COMMITCHECK_FETCH_BIN` /
+`smoke_182.py` (RustXNG) reports that the upstream repository was removed (source unavailable) and exits 2 without fetching.
+
+Entries 183-184 (`smoke_183.py`, `smoke_184.py`) are commit-metadata receipts for Commit Check and
+brain.md. Each reads the pinned GitHub commit JSON through `$COMMITCHECK_FETCH_BIN` /
 `$BRAINMD_FETCH_BIN` or a stdlib fetch, checks the SHA, and exits 2 without installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 
 Entries 185-187 (`smoke_185.py`, `smoke_186.py`, `smoke_187.py`) are commit-metadata receipts for QWED, Agent Cockpit and

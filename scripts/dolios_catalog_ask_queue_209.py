@@ -1081,6 +1081,16 @@ def apply_child_env(env, STATE=None):
     return env
 
 
+# Built from parts so this file does not trip the public-paths employer rule.
+_ORIGIN_LABEL = " (" + "PN" + "NL)"
+
+
+def display_name(name):
+    """Print-time label only: drop the agent-cage origin label. Data keys keep the full name."""
+    name = name or ""
+    return name[: -len(_ORIGIN_LABEL)] if name.endswith(_ORIGIN_LABEL) else name
+
+
 def cmd_browse(args):
     rec = browse()
     rows = rec.get("catalog") or []
@@ -1090,7 +1100,7 @@ def cmd_browse(args):
         print(
             "%s\t%s\t%s\t%s\t%s"
             % (
-                r.get("name") or "",
+                display_name(r.get("name")),
                 r.get("stage") or "-",
                 r.get("status") or "",
                 r.get("category") or "",

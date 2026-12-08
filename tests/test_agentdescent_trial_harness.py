@@ -567,16 +567,34 @@ class CrashRecovery(PromoteBase):
         self.incomplete_promote_recovers(before)
         self.assertFalse((self.inp / "skill/SKILL.evolved.md").exists())
 
-    def test_journal_write_is_temp_fsync_rename(self):
-        calls = []
-        real_fsync, real_replace = os.fsync, os.replace
-        with mock.patch.object(self.h.os, "fsync", side_effect=lambda fd: (calls.append("fsync"), real_fsync(fd))), \
-             mock.patch.object(self.h.os, "replace", side_effect=lambda a, b: (calls.append(("replace", Path(a).name)), real_replace(a, b))):
-            self.h.write_journal("swapping", "t")
-        self.assertEqual(calls[0], "fsync")
-        self.assertEqual(calls[1], ("replace", ".promote-journal.json.tmp"))
-        self.assertEqual(calls[2], "fsync")          # the directory
-        self.assertEqual(json.loads((self.inp / ".promote-journal.json").read_text())["state"], "swapping")
+    def test_journal_write_is_atomic_when_it_fails_before_rename(self):
+        """Atomicity behavior, replacing the old mock-call count of os.fsync/os.replace.
+
+        fsync durability (surviving power loss) is not observable in-process, so
+        this checks the observable part: a failure injected before the rename
+        leaves the previous journal byte-for-byte intact, with no partial new
+        content. A successful write rereads the new journal. A direct
+        (non-atomic) write fails this test. A leftover journal temp from an
+        interrupted write is removed by recover() on the next promote.
+        """
+        parent, _, _, journal = self.h._paths()
+        self.assertTrue(str(parent).startswith(str(self.inp)), parent)
+        old = json.dumps({"state": "committed", "tag": "old"})
+        journal.write_text(old)
+        real_replace = self.h.os.replace
+
+        def fail_replace(src, dst):
+            raise OSError(5, "injected failure before rename")
+
+        self.h.os.replace = fail_replace
+        try:
+            with self.assertRaises(OSError):
+                self.h.write_journal("swapping", "new")
+        finally:
+            self.h.os.replace = real_replace
+        self.assertEqual(journal.read_text(), old)
+        self.h.write_journal("swapping", "new")
+        self.assertEqual(json.loads(journal.read_text()), {"state": "swapping", "tag": "new"})
 
     def test_unreadable_state_gives_message_not_traceback(self):
         self.complete()

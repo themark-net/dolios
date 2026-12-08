@@ -3,7 +3,6 @@
   "integration_stage": "I0",
   "intent": "awareness",
   "entry": "sources/entries/182-rustxng.md",
-  "pin": "97d330a76597dbabdd3426679c061cd560cd2e1b",
   "license": "AGPL-3.0",
   "uses": "Self-hosted SearXNG rewrite that merges provider results as JSON and exposes read-only MCP tools search and read_page with token budgets, robots.txt checks and a refusal of non-public addresses.",
   "features": [
@@ -25,8 +24,7 @@
     "vendored AGPL code"
   ],
   "evidence": [
-    "entry:sources/entries/182-rustxng.md",
-    "pin:97d330a76597dbabdd3426679c061cd560cd2e1b"
+    "entry:sources/entries/182-rustxng.md"
   ],
   "handoff_by": "llm",
   "promotion_history": [

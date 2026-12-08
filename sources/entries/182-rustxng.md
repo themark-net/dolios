@@ -1,6 +1,6 @@
 ### Entry 182: RustXNG: self-hosted metasearch and page-text grounding for agents (JSON API and MCP)
 
-- **URL**: https://github.com/sahenjp/RustXNG (AGPL-3.0, Rust). Checked at commit `97d330a76597dbabdd3426679c061cd560cd2e1b` (release 0.31.2, 2026-11-11).
+- **URL**: Source unavailable: the upstream GitHub repository was removed (checked 2026-12-08; the survivors are third-party forks and mirrors, not an official move). Recorded at intake: AGPL-3.0, Rust, commit `97d330a76597dbabdd3426679c061cd560cd2e1b` (release 0.31.2, 2026-11-11).
 - **Date**: 2026-11-11 (daily X intake)
 - **Source / Poster**: watch-list post by @DanKornas, https://x.com/DanKornas/status/2120372448046588052 (repo link in the reply https://x.com/DanKornas/status/2120372729408856513)
 - **Summary / Key Claims** (upstream README; their claims, not verified here): a Rust rewrite of SearXNG that merges results from external providers and returns title, URL and snippet as JSON, CSV or RSS. `rustxng mcp` exposes two read-only tools, `search` and `read_page`, with character and token budgets. Page fetches check robots.txt and refuse non-public addresses. A `standard` profile uses 34 keyless documented endpoints; a `clean` profile searches only local indexes (own crawl via `rustxng-index`, Wikipedia dumps); `full` adds HTML scrapers and billed Exa (off without a key).
@@ -11,9 +11,9 @@
   - 956 stars, about a month old, frequent releases (release-please).
   - AGPL-3.0: fine for local use; do not vendor its code into this repo.
   - Upstream's own numbers: Standard Hit@5 67-69/100 on their docs question set after provider permission changes (down from 84/100).
-- **Extracted Repos / Tools**: https://github.com/sahenjp/RustXNG
+- **Extracted Repos / Tools**: None. The upstream repository is no longer available.
 - **TOOLS.md Link**: None yet. I0 awareness. No TOOLS.md row, no `data/tools.json` row.
-- **Smoke**: `python3 examples/x-intake-local/smoke_182.py`. Commit-metadata only. Pins `$RUSTXNG_COMMIT`. Fetches via `$RUSTXNG_FETCH_BIN` or stdlib GitHub commits API. Does not install. Receipt: `pipelines/smoke/rustxng/latest.json`. Tests: `python3 -m unittest tests.test_x_intake_smoke_182` (7 stub tests).
+- **Smoke**: `python3 examples/x-intake-local/smoke_182.py`. Reports the source as unavailable (upstream repository removed) and exits 2. Does not fetch or install. Receipt: `pipelines/smoke/rustxng/latest.json`. Tests: `python3 -m unittest tests.test_x_intake_smoke_182` (2 tests: source unavailable, no fetch).
 - **Non-goals**: no `full` profile (terms and billed Exa), no public bind, no vendored AGPL code, no install outside `$DOLIOS_ROOT`. Catalog HOLD 70-75 untouched. No Feature GO.
 - **How this fails / how we recover**:
 

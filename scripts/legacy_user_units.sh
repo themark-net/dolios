@@ -48,6 +48,7 @@ legacy_classify() {
 
 legacy_probe() {
   # $1 bin, $2 enabled|active, $3 unit
+  # Kept: alone this "|| true" is an equivalent mutant, but with the caller-side ones removed dash fails open (tests/test_legacy_probe_dash_fail_closed.py).
   _out=$("$1" --user "is-$2" "$3" 2>/dev/null || true)
   _out=$(printf '%s\n' "$_out" | head -n 1)
   legacy_classify "$2" "$_out"

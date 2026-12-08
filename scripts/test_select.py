@@ -596,6 +596,10 @@ def md_link_problems(root: Path, path: Path) -> list[str]:
 def run_structural_checks(root: Path, changed: list[str]) -> int:
     rc = 0
     for rel in changed:
+        # A file deleted in the diff has nothing left to check.
+        if not (root / rel).exists() and not (root / rel).is_symlink():
+            print(f"SKIP deleted {rel}")
+            continue
         if rel.endswith(".json"):
             path = root / rel
             if not path.is_file():

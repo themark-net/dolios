@@ -390,7 +390,7 @@ All additions should improve the local-first, deployable stack (Grok CLI + MCP +
 
 ## License
 
-MIT for the catalog and documentation in this repository. Individual tools carry their own licenses.
+MIT for this repository. Individual tools carry their own licenses.
 
 ---
 

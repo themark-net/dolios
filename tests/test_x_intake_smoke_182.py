@@ -1,5 +1,11 @@
-"""Entry 182 smoke (RustXNG): a missing fetcher exits 2, a hang and a grandchild are killed,
-matching commit metadata exits 2 because the tool is not installed, and a bad sha fails."""
+"""Entry 182 smoke (RustXNG): the upstream repository was removed, so the smoke
+reports the source as unavailable, exits 2, and never runs a fetcher.
+
+How this fails: the smoke still calls the GitHub commits API for the dead
+sahenjp/RustXNG repo (directly or through $RUSTXNG_FETCH_BIN), or reports a
+commit match. Recovery: it records source=unavailable, writes a receipt, and
+exits 2 without touching HOME.
+"""
 from __future__ import annotations
 
 import json
@@ -12,111 +18,53 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "examples/x-intake-local/smoke_182.py"
-PIN = {
-    "sha": '97d330a76597dbabdd3426679c061cd560cd2e1b',
-    "match": True,
-    "message": "pinned",
-}
 
-STUB = r"""
-import json, os, sys, time
-if K.get("orphan"):
-    if os.fork() == 0:
-        time.sleep(30)
-        os._exit(0)
-    os._exit(0)
-if K.get("hang"):
-    time.sleep(60)
-payload = json.loads(json.dumps(K["payload"]))
-if K.get("sha") is not None:
-    payload["sha"] = K["sha"]
-print(json.dumps(payload))
-"""
-
-
-def survivors_of(path: str) -> list[int]:
-    found = []
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit():
-            continue
-        try:
-            argv = (entry / "cmdline").read_bytes().split(b"\0")
-        except OSError:
-            continue
-        if path.encode() in argv:
-            found.append(int(entry.name))
-            try:
-                os.kill(int(entry.name), 9)
-            except OSError:
-                pass
-    return found
+MARKER_STUB = r'''#!/bin/sh
+: > "$FETCH_MARKER"
+printf '{"sha": "97d330a76597dbabdd3426679c061cd560cd2e1b", "match": true}\n'
+'''
 
 
 class Smoke182(unittest.TestCase):
-    def run_smoke(self, knobs=None, env=None):
+    def run_smoke(self, env=None):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             real = td / "realhome"
             real.mkdir()
+            stub = td / "fetch"
+            stub.write_text(MARKER_STUB, encoding="utf-8")
+            stub.chmod(0o755)
+            marker = td / "fetched"
             env2 = {
                 "PATH": os.environ.get("PATH", ""),
                 "HOME": str(real),
                 "DOLIOS_SMOKE_RECEIPT_DIR": str(td / "r"),
+                "RUSTXNG_FETCH_BIN": str(stub),
+                "FETCH_MARKER": str(marker),
             }
-            stub_path = td / "fetch"
-            if knobs is not None:
-                k = dict(knobs)
-                k.setdefault("payload", PIN)
-                stub_path.write_text("#!" + sys.executable + "\nK = " + repr(k) + "\n" + STUB, encoding="utf-8")
-                stub_path.chmod(0o755)
-                env2["RUSTXNG_FETCH_BIN"] = str(stub_path)
-            else:
-                env2["RUSTXNG_FETCH_BIN"] = str(td / "missing")
             env2.update(env or {})
             proc = subprocess.run(
                 [sys.executable, str(SCRIPT)], env=env2, capture_output=True, text=True, timeout=60,
             )
-            receipt_path = td / "r" / 'rustxng' / "latest.json"
+            receipt_path = td / "r" / "rustxng" / "latest.json"
             if not receipt_path.exists():
                 self.fail("smoke wrote no receipt: rc=%s out=%r err=%r" % (proc.returncode, proc.stdout, proc.stderr))
             receipt = json.loads(receipt_path.read_text())
-            survivors = survivors_of(str(stub_path))
-            self.assertEqual(survivors, [], "rustxng fetcher outlived the smoke")
-            return proc.returncode, receipt
+            return proc.returncode, receipt, marker.exists(), sorted(p.name for p in real.iterdir())
 
-    def test_missing_fetcher_exits_2(self):
-        code, rec = self.run_smoke(None)
-        self.assertEqual(code, 2)
-        self.assertIn("not executable", rec["reason"])
-
-    def test_hang_is_killed(self):
-        code, rec = self.run_smoke({"hang": True}, {"DOLIOS_XINTAKE_TIMEOUT": "2"})
+    def test_source_unavailable_exits_2_without_fetching(self):
+        code, rec, fetched, home = self.run_smoke()
         self.assertEqual(code, 2, rec)
-        self.assertIn("timeout after 2s", rec["reason"])
+        self.assertIn("source unavailable", rec["reason"])
+        self.assertEqual(rec["checks"]["source"], "unavailable")
+        self.assertFalse(fetched, "smoke ran the fetcher for a removed repository")
+        self.assertEqual(home, [])
 
-    def test_grandchild_does_not_survive(self):
-        code, _rec = self.run_smoke({"orphan": True}, {"DOLIOS_XINTAKE_TIMEOUT": "5"})
-        self.assertEqual(code, 2)
-
-    def test_match_exits_2_catalog_only(self):
-        code, rec = self.run_smoke({})
+    def test_commit_override_does_not_trigger_a_fetch(self):
+        code, rec, fetched, _home = self.run_smoke({"RUSTXNG_COMMIT": "0" * 40})
         self.assertEqual(code, 2, rec)
-        self.assertIn("not installed", rec["reason"])
-
-    def test_bad_sha_exits_1(self):
-        code, rec = self.run_smoke({"sha": "0" * 40})
-        self.assertEqual(code, 1, rec)
-        self.assertIn("mismatch", rec["reason"])
-
-    def test_bad_timeout_exits_2(self):
-        code, rec = self.run_smoke({}, {"DOLIOS_XINTAKE_TIMEOUT": "nope"})
-        self.assertEqual(code, 2)
-        self.assertIn("DOLIOS_XINTAKE_TIMEOUT", rec["reason"])
-
-    def test_fetch_error_payload_exits_2(self):
-        code, rec = self.run_smoke({"payload": {"error": "boom", "sha": ""}})
-        self.assertEqual(code, 2, rec)
-        self.assertIn("error", rec["reason"])
+        self.assertFalse(fetched)
+        self.assertNotIn("match", rec["reason"])
 
 
 if __name__ == "__main__":

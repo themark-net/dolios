@@ -230,14 +230,34 @@ class RestoreHardeningTests(unittest.TestCase):
         self.assertIn("cannot write", out)
         self.assertEqual((sdir / "dolios").read_text(encoding="utf-8"), "truncated\n")
 
-    def test_atomic_write_fsyncs_file_and_dir(self) -> None:
+    def test_write_is_atomic_when_it_fails_before_rename(self) -> None:
+        """Atomicity behavior, replacing the old mock-call count of os.fsync.
+
+        fsync durability (surviving power loss) is not observable in-process, so
+        this checks the observable part: a failure injected before the rename
+        leaves the original file byte-for-byte intact, with no partial new
+        content and no temp file left; a successful write rereads the new
+        content. A direct (non-atomic) write fails this test.
+        """
         root = self._root()
-        calls = []
-        real = MOD.os.fsync
-        MOD.os.fsync = lambda fd: (calls.append(fd), real(fd))[1]
+        target = root / "scripts" / "dolios"
+        original = target.read_bytes()
+        real_replace = MOD.os.replace
+
+        def fail_replace(src, dst):
+            raise OSError(5, "injected failure before rename")
+
+        MOD.os.replace = fail_replace
         try:
-            MOD.write_atomic(root / "scripts" / "dolios", "new\n")
+            with self.assertRaises(OSError):
+                MOD.write_atomic(target, "new content that must not land\n")
         finally:
-            MOD.os.fsync = real
-        self.assertGreaterEqual(len(calls), 2)
-        self.assertEqual((root / "scripts" / "dolios").read_text(encoding="utf-8"), "new\n")
+            MOD.os.replace = real_replace
+        self.assertEqual(target.read_bytes(), original)
+        leftovers = sorted(p.name for p in target.parent.iterdir() if p.name != "dolios")
+        self.assertEqual(leftovers, [], leftovers)
+        MOD.write_atomic(target, "new\n")
+        self.assertEqual(target.read_text(encoding="utf-8"), "new\n")
+        leftovers = sorted(p.name for p in target.parent.iterdir() if p.name != "dolios")
+        self.assertEqual(leftovers, [], leftovers)
+
