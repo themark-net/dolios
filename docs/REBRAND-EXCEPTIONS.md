@@ -13,6 +13,8 @@ docs/REBRAND-EXCEPTIONS.md
 .github/scripts/restore-operator-launcher.py
 scripts/legacy_user_units.sh
 eval/evals/arize-phoenix/VERDICT.json
+eval/evals/foremerge/VERDICT.json
+eval/evals/foremerge/results.json
 scripts/stale_launchers.sh
 tests/test_install_units.py
 tests/test_stale_launchers.py
@@ -44,6 +46,7 @@ bootstrap/grok-cli/skills-external/claude-unified-agents/ux-designer/SKILL.md
 - docs/REBRAND-EXCEPTIONS.md: this file names the old spellings in the reasons.
 - .github/scripts/restore-operator-launcher.py: the guard looks for the old names in fetched launcher bytes and refuses them. The fetch path is scripts/dolios at 4cdb82420647adde825ce66fa499435fbd41aa11.
 - eval/evals/arize-phoenix/VERDICT.json: the loop's card-only verdict (landed on main 39508fba/b3782446, 2026-12-07) quotes the project name recorded at receipt main_sha cecd2e51, before the rename. It is evidence; rewriting it would falsify the record.
+- eval/evals/foremerge/VERDICT.json and results.json: generated eval records (catalog loop, landed on main 37460c76/83e9b4b6, 2026-12-08) that quote historical path strings pfylib/ and scripts/pfy_build_cloud.py from before the rename. They are evidence; rewriting them would falsify the record.
 - scripts/legacy_user_units.sh: names the old user units, including pfy-*.service and pfy-*.timer, so install and the catalog tick can see them.
 - scripts/stale_launchers.sh: names the old launchers pfy, deanery, and mentat so install can warn. It does not delete them.
 - tests/test_install_units.py: the stub enables pfy-phoenix.timer so the refuse and disable paths are real.
