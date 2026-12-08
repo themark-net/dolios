@@ -154,6 +154,27 @@ def build_repo(td: Path, cards: dict[str, dict]) -> Path:
     return clone
 
 
+COLD_SYSTEMCTL = r'''#!/bin/sh
+# Cold host: no legacy units, nothing active. Keeps tick tests off the host systemctl.
+case "$2" in
+  list-unit-files|list-units) exit 0 ;;
+  is-enabled) printf 'not-found\n'; exit 4 ;;
+  is-active) printf 'inactive\n'; exit 3 ;;
+esac
+exit 0
+'''
+
+
+def cold_systemctl(td: Path) -> str:
+    """Path to a stub systemctl that reports a host with no legacy units."""
+    stub = Path(td) / "bin" / "systemctl-cold-default"
+    if not stub.exists():
+        stub.parent.mkdir(parents=True, exist_ok=True)
+        stub.write_text(COLD_SYSTEMCTL, encoding="utf-8")
+        stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
+    return str(stub)
+
+
 def run_tick(td: Path, clone: Path, code: int = 0, ops: Path | None = None, extra: dict | None = None):
     state = td / "state"
     wt = td / "wt"
@@ -164,6 +185,7 @@ def run_tick(td: Path, clone: Path, code: int = 0, ops: Path | None = None, extr
     stub = td / "bin" / "systemd-run"
     write_stub(stub, log, code)
     env = os.environ.copy()
+    env["DOLIOS_SYSTEMCTL"] = cold_systemctl(td)
     env.update({
         "DOLIOS_LOOP_STATE": str(state),
         "DOLIOS_LOOP_REPO": str(clone),
@@ -265,6 +287,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             stub = td / "bin" / "systemd-run"
             write_stub(stub, log, 0)
             env = os.environ.copy()
+            env["DOLIOS_SYSTEMCTL"] = cold_systemctl(td)
             env["DOLIOS_LOOP_STATE"] = str(state)
             env["DOLIOS_LOOP_NO_PUSH"] = "1"
             env["DOLIOS_SYSTEMD_RUN"] = str(stub)
@@ -710,6 +733,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             stub = td / "bin" / "systemd-run"
             write_stub(stub, log, 0)
             env = os.environ.copy()
+            env["DOLIOS_SYSTEMCTL"] = cold_systemctl(td)
             env.update({
                 "HOME": str(fake_home),
                 "DOLIOS_LOOP_STATE": str(state),

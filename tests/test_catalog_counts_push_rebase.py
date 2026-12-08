@@ -46,6 +46,7 @@ class PushRebaseTest(unittest.TestCase):
             '''))
             pub = repo / "scripts" / "catalog_counts_publish.sh"
             pub.write_text(PUBLISH.read_text())
+            (repo / "scripts" / "legacy_user_units.sh").write_text((PUBLISH.parent / "legacy_user_units.sh").read_text())
             pub.chmod(pub.stat().st_mode | stat.S_IEXEC)
             git(repo, "add", ".")
             git(repo, "commit", "-m", "fixture")

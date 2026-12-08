@@ -29,6 +29,30 @@ if [[ -d "$repo" ]]; then
   fi
 fi
 
+# Legacy guard (Tester follow-up 3, 2026-12-08): a pre-Dolios counts timer or
+# service that is still enabled or active would publish beside this one. Hold
+# before regenerating or pushing. A probe error holds too (fail closed).
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=legacy_user_units.sh
+if [ -f "$SCRIPT_DIR/legacy_user_units.sh" ]; then
+  . "$SCRIPT_DIR/legacy_user_units.sh"
+else
+  # The guard library is missing: fail closed rather than publish unguarded.
+  printf '%s\n' "legacy-probe=failed"
+  printf '%s\n' "status=hold-legacy-timer"
+  exit 0
+fi
+if ! legacy_systemctl_missing; then
+  _legacy_hot=$(legacy_hot_units all || true)
+  if [ -n "$_legacy_hot" ]; then
+    if printf '%s\n' "$_legacy_hot" | grep -qx legacy-probe-error; then
+      printf '%s\n' "legacy-probe=failed"
+    fi
+    printf '%s\n' "status=hold-legacy-timer"
+    exit 0
+  fi
+fi
+
 python3 scripts/catalog_counts.py
 
 allowed=" data/stages/_registry.json pipelines/catalog/dashboard.latest.md pipelines/catalog/counts.latest.json "

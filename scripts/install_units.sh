@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Install the user systemd units from ops/systemd.
 # No sudo. Does not enable or start anything. Idempotent.
 # Default destination is the user unit directory. Tests pass --dest.

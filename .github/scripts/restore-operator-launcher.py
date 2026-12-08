@@ -8,6 +8,7 @@ Fetched bytes that still contain a pre-Dolios name are refused and not written.
 DOLIOS_RESTORE_BYTES_FILE overrides the fetch for tests.
 """
 from pathlib import Path
+import hashlib
 import os
 import tempfile
 import re
@@ -15,6 +16,8 @@ import urllib.request
 
 PIN = "4cdb82420647adde825ce66fa499435fbd41aa11"
 URL = f"https://raw.githubusercontent.com/themark-net/dolios/{PIN}/scripts/dolios"
+# git blob id of scripts/dolios at PIN (git rev-parse 4cdb8242:scripts/dolios).
+PIN_BLOB = "15fe7a201e05326268f6a989081a9095ef0891b2"
 _LEGACY = (
     re.compile(r"pfy", re.I),
     re.compile(r"deanery", re.I),
@@ -87,27 +90,64 @@ def legacy_hit(text: str) -> str | None:
     return None
 
 
+def git_blob_id(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
 def fetch_bytes() -> bytes:
+    """Fetch the pinned scripts/dolios and check it is exactly the pinned blob.
+
+    The test hook DOLIOS_RESTORE_BYTES_FILE only works when DOLIOS_RESTORE_TEST=1,
+    so a stray environment variable in production cannot swap the source.
+    """
     override = os.environ.get("DOLIOS_RESTORE_BYTES_FILE")
+    if override and os.environ.get("DOLIOS_RESTORE_TEST") != "1":
+        raise SystemExit(
+            "DOLIOS_RESTORE_BYTES_FILE is a test hook and needs DOLIOS_RESTORE_TEST=1; scripts/dolios left unchanged"
+        )
     try:
         if override:
-            return Path(override).read_bytes()
-        return urllib.request.urlopen(URL, timeout=30).read()
+            data = Path(override).read_bytes()
+        else:
+            data = urllib.request.urlopen(URL, timeout=30).read()
     except Exception as exc:  # network, HTTP, or missing override file
         raise SystemExit(
             "cannot fetch scripts/dolios from %s: %s; scripts/dolios left unchanged" % (PIN, exc)
         )
+    got = git_blob_id(data)
+    # Only the network fetch is pinned by hash. The test hook feeds synthetic
+    # payloads on purpose, and it already needs DOLIOS_RESTORE_TEST=1.
+    if not override and got != PIN_BLOB:
+        raise SystemExit(
+            "fetched scripts/dolios does not match the pinned blob %s (got %s); scripts/dolios left unchanged"
+            % (PIN_BLOB, got)
+        )
+    return data
 
 
 def write_atomic(p: Path, text: str) -> None:
-    """Write via a temp file in the same dir and rename, keeping the old mode."""
+    """Write via a temp file in the same dir, fsync it, and rename, keeping the old mode.
+
+    On any failure the old file stays as it was and no temp file is left.
+    An unwritable directory gives a one-line error, not a traceback.
+    """
     mode = (p.stat().st_mode & 0o777) if p.exists() else 0o755
-    fd, tmp = tempfile.mkstemp(prefix=".dolios-restore.", dir=str(p.parent))
+    try:
+        fd, tmp = tempfile.mkstemp(prefix=".dolios-restore.", dir=str(p.parent))
+    except OSError as exc:
+        raise SystemExit("cannot write %s: %s; file left unchanged" % (p, exc.strerror or exc))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.chmod(tmp, mode)
         os.replace(tmp, p)
+        dfd = os.open(str(p.parent), os.O_RDONLY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
     except BaseException:
         try:
             os.unlink(tmp)
@@ -171,7 +211,7 @@ def patch_gui() -> None:
     )
     # spec print is native window (tk), never tkinter
     t = t.replace('print("native window (tkinter)", flush=True)', 'print("native window (tk)", flush=True)')
-    p.write_text(t, encoding="utf-8")
+    write_atomic(p, t)
 
 
 def main() -> None:
