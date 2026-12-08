@@ -282,3 +282,7 @@ EXIT:0
 ### Landing decision 2026-12-07 11:10pm PT
 
 Landed by parent decision. Full local pre-gate FAIL: eval-structural, 3 sandbox loopback/pasta tests in tests/test_integrate_main_check_fu.py, which fail the same way on base 71920793; GitHub eval-structural green on 71920793. Orphans failure was the session shell, rerun passed. Targeted pre-gate (lint, gate-hash, orphans) PASS.
+
+### nimo pasta finding 2026-12-07 11:15pm PT
+
+tests/test_integrate_main_check_fu.py: 3 sandbox loopback tests fail only when run from a Grok Bot shell on nimo. Cause: the Grok Bot process sets NoNewPrivs=1 (inherited by every child shell; the systemd user manager has NoNewPrivs=0). pasta runs under the AppArmor profile pasta (/etc/apparmor.d/usr.bin.pasta), which executes child commands with Ux. AppArmor refuses a Ux transition from a no_new_privs process. Kernel log: apparmor="DENIED" operation="exec" info="no new privs" profile="pasta" name="/usr/bin/bwrap". pasta then prints "Failed to start command or shell: Operation not permitted", and the check exits 1. Proof: the same 25 tests run through systemd-run --user --wait --pipe (NoNewPrivs=0) give OK. GitHub CI runners are not no_new_privs, so CI is green. No code or test change needed. Bot-run pre-gate: run the loopback tests or the pre-gate via systemd-run --user so NoNewPrivs is 0. Changing the AppArmor profile would need sudo and Mark approval; not done.
