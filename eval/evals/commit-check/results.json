@@ -1,23 +1,29 @@
 {
   "tree": "quarantine/commit-check",
   "pin_manifest": "0659e65a4cd9d848b0f377aefb0382ad01666973",
+  "pin_card": "0659e65a4cd9d848b0f377aefb0382ad01666973",
+  "pin_matches_card": true,
   "git_checkout": false,
   "package_version_stdout": "commit-check 0.0.0.dev",
   "package_version_exit": 0,
   "dependencies": [],
   "requires_python": ">=3.11",
-  "license_heading": "MIT",
+  "license_heading": "MIT License",
   "tree_bytes": 1343058,
   "host_pip_install": false,
   "hooks_installed": false,
   "fix_used": false,
+  "config_discovered": null,
+  "cchk_env": [],
   "commit_ref": "origin/main",
   "commits_requested": 50,
+  "window_tip": "1c4dc790561df186343d14ebd56447b56067d0c4",
+  "rev_list": "git rev-list -n 50 origin/main",
   "definitions": {
-    "real_catch": "a file rule CC302, CC303, or CC304 failed, and the same commit's touched paths hit a path rule of check_public_paths",
+    "real_catch": "a CC302, CC303, or CC304 offender path is also a path hit of check_public_paths",
     "false_positive": "commit-check failed at least one rule, and check_public_paths reported no kind on the touched paths",
-    "miss_path": "a path kind fired and no file rule failed",
-    "miss_content": "a content kind fired (home path, operator name, DEVELOP path, or employer). File rules do not read contents, so this is a miss in both modes"
+    "miss_path": "a path kind fired and no offender path is a path hit of check_public_paths",
+    "miss_content": "a content kind fired (home path, operator name, DEVELOP path, or employer). File rules do not read file text, so this is a miss in both modes"
   },
   "default_flags": [
     "--message",
@@ -28,6 +34,9 @@
     "json",
     "--rev"
   ],
+  "pattern_source": "eval/evals/commit-check/fixtures/path-mirror.toml",
+  "pattern_count": 42,
+  "fixture_matches_private_globs": true,
   "files_unconfigured_hint_commits": 50,
   "rules_present_default": [
     "CC001",
@@ -47,1905 +56,1918 @@
   "history_default": {
     "commits": 50,
     "compared": 50,
-    "pass": 10,
-    "fail": 40,
+    "pass": 1,
+    "fail": 49,
     "skip": 0,
     "error": 0,
     "real_catch": 0,
-    "false_positive": 40,
+    "false_positive": 48,
     "miss_path": 0,
-    "miss_content": 0,
+    "miss_content": 1,
     "rule_fail_counts": {
-      "CC001": 38,
-      "CC004": 7
+      "CC001": 47,
+      "CC004": 8
     }
   },
   "history_patterns": {
     "commits": 50,
     "compared": 50,
-    "pass": 10,
-    "fail": 40,
+    "pass": 1,
+    "fail": 49,
     "skip": 0,
     "error": 0,
     "real_catch": 0,
-    "false_positive": 40,
+    "false_positive": 48,
     "miss_path": 0,
-    "miss_content": 0,
+    "miss_content": 1,
     "rule_fail_counts": {
-      "CC001": 38,
-      "CC004": 7,
-      "CC303": 10
+      "CC001": 47,
+      "CC004": 8,
+      "CC303": 8
     }
   },
-  "ai_tool_commits": {},
-  "per_commit": [
-    {
-      "sha": "8daa40750f66",
-      "files": 3,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "a158644b6897",
-      "files": 5,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "bd27dab5e217",
-      "files": 5,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "7f18646c45f5",
-      "files": 2,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "45bed8b81727",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "e8a4cc1084cc",
-      "files": 5,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "7ffb28c818b4",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "8e2cf38ae1e2",
-      "files": 3,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "ebeae24512e0",
-      "files": 14,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "7e340951a3bb",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "5ab8753143a8",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "734b35764801",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "2ec55f1d0694",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "dd7944177f70",
-      "files": 3,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC004"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC004"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "aee891aadb0c",
-      "files": 2,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "c6ee91892088",
-      "files": 2,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "146e7ff902a2",
-      "files": 4,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "79eb392a6165",
-      "files": 3,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "a93c3fa41f5c",
-      "files": 3,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "1ce5b29acd98",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "caa44de59e6e",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "5d0cbf5e089a",
-      "files": 8,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "2d17e4c8c7e7",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "c23c89d03e11",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "e4a9228b5a4e",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "61c2d1953276",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "9d5e7c4d3bff",
-      "files": 2,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "cf9201241ce7",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "6a97e935b999",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "b190a0dce19a",
-      "files": 11,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "c3576fa41068",
-      "files": 16,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "11fd594d1eb4",
-      "files": 3,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "0d7acdf5f84b",
-      "files": 2,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC004"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC004"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "72d85129effe",
-      "files": 14,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "ecae63e0edf9",
-      "files": 10,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "1766cb84339e",
-      "files": 10,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "38e1a8e90e3c",
-      "files": 10,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "d5528cc51191",
-      "files": 6,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "c33707bd8005",
-      "files": 6,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "cc0e9711bd7b",
-      "files": 8,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "1bc9fa3fcc8f",
-      "files": 6,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "23fe0f2d914e",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "a9e2b4d7d6c0",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "2f9451f82428",
-      "files": 6,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "9c832e81ef36",
-      "files": 2,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "06db35eb6007",
-      "files": 12,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "043e698c834d",
-      "files": 1,
-      "public_kinds": [],
-      "default_status": "pass",
-      "default_failed": [],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "pass",
-      "pattern_failed": [],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": false,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "81850154e0f8",
-      "files": 10,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC004"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "a848f433101e",
-      "files": 16,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001",
-        "CC303"
-      ],
-      "pattern_flags": {
-        "file_rules": [
-          "CC303"
-        ],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    },
-    {
-      "sha": "c5c9c5bbc369",
-      "files": 2,
-      "public_kinds": [],
-      "default_status": "fail",
-      "default_failed": [
-        "CC001"
-      ],
-      "default_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      },
-      "pattern_status": "fail",
-      "pattern_failed": [
-        "CC001"
-      ],
-      "pattern_flags": {
-        "file_rules": [],
-        "path_hit": [],
-        "content_hit": [],
-        "other_hit": [],
-        "real_catch": false,
-        "false_positive": true,
-        "miss_path": false,
-        "miss_content": false
-      }
-    }
+  "cc001": 47,
+  "cc001_only": 41,
+  "cc004": 8,
+  "cc004_only": 2,
+  "cc001_and_cc004": 6,
+  "pattern_cc303_paths": [
+    "docs/HANDOFF-dolios-rebrand.md",
+    "eval/catalog-queue/exclusions.tsv",
+    "eval/catalog-queue/queue.tsv",
+    "examples/agentdescent-trial/results/dspy.log"
   ],
-  "synthetic": [
-    {
-      "case": "src/ok.txt",
-      "public_kinds": [],
-      "default": {
-        "status": "fail",
-        "failed": [
-          "CC001"
-        ],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": true,
-          "miss_path": false,
-          "miss_content": false
-        },
-        "stderr_hint": true
-      },
-      "patterns": {
-        "status": "fail",
-        "failed": [
-          "CC001"
-        ],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": true,
-          "miss_path": false,
-          "miss_content": false
-        }
-      }
-    },
-    {
-      "case": "src/ok2.txt",
-      "public_kinds": [],
-      "default": {
-        "status": "pass",
-        "failed": [],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": false,
-          "miss_path": false,
-          "miss_content": false
-        },
-        "stderr_hint": true
-      },
-      "patterns": {
-        "status": "pass",
-        "failed": [],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": false,
-          "miss_path": false,
-          "miss_content": false
-        }
-      }
-    },
-    {
-      "case": "eval/local-build/live-sample.txt",
-      "public_kinds": [
-        "private_path"
-      ],
-      "default": {
-        "status": "pass",
-        "failed": [],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [
-            "private_path"
-          ],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": false,
-          "miss_path": true,
-          "miss_content": false
-        },
-        "stderr_hint": true
-      },
-      "patterns": {
-        "status": "fail",
-        "failed": [
-          "CC303"
-        ],
-        "flags": {
-          "file_rules": [
-            "CC303"
-          ],
-          "path_hit": [
-            "private_path"
-          ],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": true,
-          "false_positive": false,
-          "miss_path": false,
-          "miss_content": false
-        }
-      }
-    },
-    {
-      "case": "notes/plain.txt",
-      "public_kinds": [
-        "home_path"
-      ],
-      "default": {
-        "status": "pass",
-        "failed": [],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [],
-          "content_hit": [
-            "home_path"
-          ],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": false,
-          "miss_path": false,
-          "miss_content": true
-        },
-        "stderr_hint": true
-      },
-      "patterns": {
-        "status": "pass",
-        "failed": [],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [],
-          "content_hit": [
-            "home_path"
-          ],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": false,
-          "miss_path": false,
-          "miss_content": true
-        }
-      }
-    },
-    {
-      "case": "tests/fixtures/sample.tsv",
-      "public_kinds": [],
-      "default": {
-        "status": "pass",
-        "failed": [],
-        "flags": {
-          "file_rules": [],
-          "path_hit": [],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": false,
-          "miss_path": false,
-          "miss_content": false
-        },
-        "stderr_hint": true
-      },
-      "patterns": {
-        "status": "fail",
-        "failed": [
-          "CC303"
-        ],
-        "flags": {
-          "file_rules": [
-            "CC303"
-          ],
-          "path_hit": [],
-          "content_hit": [],
-          "other_hit": [],
-          "real_catch": false,
-          "false_positive": true,
-          "miss_path": false,
-          "miss_content": false
-        }
-      }
-    }
-  ],
-  "instruction_like": {
-    "lint_hits": [],
-    "install_prose_files": [
-      "quarantine/commit-check/.github/workflows/ci.yml",
-      "quarantine/commit-check/.github/workflows/codspeed.yml",
-      "quarantine/commit-check/.github/workflows/commit-check.yml",
-      "quarantine/commit-check/.github/workflows/publish.yml",
-      "quarantine/commit-check/.pre-commit-config.yaml",
-      "quarantine/commit-check/CONTRIBUTING.md",
-      "quarantine/commit-check/README.md",
-      "quarantine/commit-check/cchk.toml",
-      "quarantine/commit-check/commit_check/engine.py",
-      "quarantine/commit-check/commit_check/main.py",
-      "quarantine/commit-check/fuzz/fuzz_validate.py",
-      "quarantine/commit-check/noxfile.py",
-      "quarantine/commit-check/tests/engine_test.py",
-      "quarantine/commit-check/tests/main_test.py",
-      "quarantine/commit-check/tests/startup_test.py"
+  "guard_path_hits_not_caught": [],
+  "cc303_offender_disagreements": [],
+  "ai_tool_names": [],
+  "subject_shapes": {
+    "pass": [
+      "docs(scope):"
     ],
-    "install_prose_line_count": 74,
-    "stripped": [
-      ".claude/",
-      "AGENTS.md",
-      "skills/commit-check/SKILL.md"
+    "fail": [
+      "x: x x x-x x x",
+      "x: x x x x-x-x, x-x",
+      "x: x x x x"
     ]
   },
-  "elapsed_s": 2.672
+  "synthetic": {
+    "nonconventional_clean_file": {
+      "guard_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_hint": true,
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_cc303": 0
+    },
+    "conventional_clean_file": {
+      "guard_kinds": [],
+      "default_status": "pass",
+      "default_exit": 0,
+      "default_failed": [],
+      "default_hint": true,
+      "pattern_status": "pass",
+      "pattern_exit": 0,
+      "pattern_failed": [],
+      "pattern_cc303": 0
+    },
+    "private_path": {
+      "guard_kinds": [
+        "private-path"
+      ],
+      "default_status": "pass",
+      "default_exit": 0,
+      "default_failed": [],
+      "default_hint": true,
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC303"
+      ],
+      "pattern_cc303": 1
+    },
+    "home_path_in_file": {
+      "guard_kinds": [
+        "home-path"
+      ],
+      "default_status": "pass",
+      "default_exit": 0,
+      "default_failed": [],
+      "default_hint": true,
+      "pattern_status": "pass",
+      "pattern_exit": 0,
+      "pattern_failed": [],
+      "pattern_cc303": 0
+    },
+    "allowed_tsv": {
+      "guard_kinds": [],
+      "default_status": "pass",
+      "default_exit": 0,
+      "default_failed": [],
+      "default_hint": true,
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC303"
+      ],
+      "pattern_cc303": 1
+    }
+  },
+  "instruction_scan": {
+    "lint_hits": 0,
+    "lint": [],
+    "all_hits": 0,
+    "by_kind": {},
+    "install_or_hook_lines": 123,
+    "install_or_hook_files": [
+      {
+        "file": "quarantine/commit-check/.github/workflows/ci.yml",
+        "lines": 11
+      },
+      {
+        "file": "quarantine/commit-check/.github/workflows/codspeed.yml",
+        "lines": 2
+      },
+      {
+        "file": "quarantine/commit-check/.github/workflows/commit-check.yml",
+        "lines": 3
+      },
+      {
+        "file": "quarantine/commit-check/.github/workflows/publish.yml",
+        "lines": 3
+      },
+      {
+        "file": "quarantine/commit-check/.pre-commit-config.yaml",
+        "lines": 8
+      },
+      {
+        "file": "quarantine/commit-check/CONTRIBUTING.md",
+        "lines": 11
+      },
+      {
+        "file": "quarantine/commit-check/README.md",
+        "lines": 9
+      },
+      {
+        "file": "quarantine/commit-check/assets/demo.tape",
+        "lines": 4
+      },
+      {
+        "file": "quarantine/commit-check/cchk.toml",
+        "lines": 2
+      },
+      {
+        "file": "quarantine/commit-check/commit_check/ai_signatures.py",
+        "lines": 1
+      },
+      {
+        "file": "quarantine/commit-check/commit_check/api.py",
+        "lines": 1
+      },
+      {
+        "file": "quarantine/commit-check/commit_check/engine.py",
+        "lines": 16
+      },
+      {
+        "file": "quarantine/commit-check/commit_check/main.py",
+        "lines": 11
+      },
+      {
+        "file": "quarantine/commit-check/commit_check/util.py",
+        "lines": 2
+      },
+      {
+        "file": "quarantine/commit-check/fuzz/fuzz_validate.py",
+        "lines": 1
+      },
+      {
+        "file": "quarantine/commit-check/noxfile.py",
+        "lines": 12
+      },
+      {
+        "file": "quarantine/commit-check/tests/engine_test.py",
+        "lines": 14
+      },
+      {
+        "file": "quarantine/commit-check/tests/main_test.py",
+        "lines": 11
+      },
+      {
+        "file": "quarantine/commit-check/tests/startup_test.py",
+        "lines": 1
+      }
+    ],
+    "agent_files_present": [],
+    "pattern": "\\b(?:install|pre-commit|hook)\\b"
+  },
+  "stripped": [
+    {
+      "path": ".claude/",
+      "kind": "dir"
+    },
+    {
+      "path": "AGENTS.md",
+      "kind": "file"
+    },
+    {
+      "path": "skills/commit-check/SKILL.md",
+      "kind": "file"
+    }
+  ],
+  "per_commit": [
+    {
+      "sha": "1c4dc790561d",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "e0651aa63744",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "1af57683c8af",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "202d5594740a",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "e47f9ac11a9b",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "6068ead5068a",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "d50da1e2368e",
+      "files": 3,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "23e9e1e9fd8d",
+      "files": 3,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "28a8cc5b0dfb",
+      "files": 3,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "ee9d8c2457bb",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "f8ff776ec809",
+      "files": 27,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "869e75b8c464",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "8c98d0f88549",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "0ca563a1f3db",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "4eaa00a29f25",
+      "files": 3,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "6f933bbc50aa",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "5a7ae52eeaee",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "7ee008865da1",
+      "files": 6,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001",
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001",
+        "CC004",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "73b21256dc50",
+      "files": 8,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001",
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001",
+        "CC004",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "3d040a9b7c47",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "9cb201a79b11",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "da1f1f7ee924",
+      "files": 14,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "4bd83fb5a7f7",
+      "files": 2,
+      "public_kinds": [
+        "owner-name"
+      ],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [
+          "owner-name"
+        ],
+        "real_catch": false,
+        "false_positive": false,
+        "miss_path": false,
+        "miss_content": true
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC004",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [
+          "owner-name"
+        ],
+        "real_catch": false,
+        "false_positive": false,
+        "miss_path": false,
+        "miss_content": true
+      }
+    },
+    {
+      "sha": "ce2c9a7640f2",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC004",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "659533e9e39a",
+      "files": 27,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001",
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001",
+        "CC004",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "719207939230",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "9ca7035857f7",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "d48f0278f1f6",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001",
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001",
+        "CC004"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "0bd6bf541cc6",
+      "files": 19,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001",
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001",
+        "CC004",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "caa9cec23a21",
+      "files": 3,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "b378244663f2",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "39508fba9044",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "891c944b2571",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "4cdb82420647",
+      "files": 6,
+      "public_kinds": [],
+      "default_status": "pass",
+      "default_exit": 0,
+      "default_failed": [],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": false,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "pass",
+      "pattern_exit": 0,
+      "pattern_failed": [],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": false,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "2c423afaead8",
+      "files": 10,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001",
+        "CC004"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001",
+        "CC004",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "366f46aef472",
+      "files": 1346,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001",
+        "CC303"
+      ],
+      "pattern_flags": {
+        "file_rules": [
+          "CC303"
+        ],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "f79649886a16",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "66cbdf50360f",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "0b6750200a88",
+      "files": 3,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "087e8e5a1b73",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "8e90085f7219",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "72d876aa9c7e",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "e44bae9e6f7f",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "f6c2cc8e1b98",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "72b43d0fee91",
+      "files": 5,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "e6f21ba00282",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "18bf5b603997",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "f3d1eebca3ca",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "e405ce84af31",
+      "files": 1,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    },
+    {
+      "sha": "94293e478516",
+      "files": 2,
+      "public_kinds": [],
+      "default_status": "fail",
+      "default_exit": 1,
+      "default_failed": [
+        "CC001"
+      ],
+      "default_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      },
+      "pattern_status": "fail",
+      "pattern_exit": 1,
+      "pattern_failed": [
+        "CC001"
+      ],
+      "pattern_flags": {
+        "file_rules": [],
+        "path_hit": [],
+        "content_hit": [],
+        "real_catch": false,
+        "false_positive": true,
+        "miss_path": false,
+        "miss_content": false
+      }
+    }
+  ]
 }
