@@ -13,6 +13,9 @@
   "prior_source_sha256": "d6db93c3f30873e413ee2ef9392067a438828c61a72038ea72899f82fd641e6b",
   "prior_digest_matches_current_file": false,
   "stored_probe_changed_in": "366f46ae",
+  "stored_probe_change": "four path strings: pfylib/stage_registry.py to dolioslib/stage_registry.py at three sites, and scripts/pfy_build_cloud.py to scripts/dolios_build_cloud.py",
+  "git_baseline_rerun": false,
+  "foremerge_observation_rerun": false,
   "prefetch_classify": {
     "kind": "skip",
     "reason": "card has no pin"
