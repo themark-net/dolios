@@ -8,8 +8,26 @@
 set -euo pipefail
 
 # Generic path defaults (no private checkout layout).
-: "${DOLIOS_ROOT:=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
-: "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
+# A copy under the user runtime dir (/run/user/<uid>, or $XDG_RUNTIME_DIR) must not
+# take dirname/.. as the root: that is /run/user, and DOLIOS_TMP is not writable there.
+_script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+_runtime_copy=0
+case "$_script_dir" in
+  /run/user|/run/user/*|*/run/user|*/run/user/*) _runtime_copy=1 ;;
+esac
+if [ "$_runtime_copy" -eq 0 ] && [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+  _runtime_dir=${XDG_RUNTIME_DIR%/}
+  case "$_script_dir" in
+    "$_runtime_dir"|"$_runtime_dir"/*) _runtime_copy=1 ;;
+  esac
+fi
+if [ "$_runtime_copy" -eq 1 ]; then
+  : "${DOLIOS_ROOT:=${XDG_CACHE_HOME:-$HOME/.cache}/dolios}"
+  : "${DOLIOS_TMP:=${DOLIOS_ROOT}/tmp}"
+else
+  : "${DOLIOS_ROOT:=$(CDPATH= cd -- "$_script_dir/.." && pwd)}"
+  : "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
+fi
 
 export GIT_TERMINAL_PROMPT=0
 

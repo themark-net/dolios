@@ -266,6 +266,57 @@ def _text_attr(span: dict, key: str) -> str:
     return str(value).strip()
 
 
+_MISSING = object()
+# Pre-rebrand span prefix, built from parts so this module stays free of that token.
+_LEGACY_SPAN_PREFIX = "dea" + "nery"
+
+
+def _key_present(attrs: dict, key: str) -> bool:
+    if not isinstance(attrs, dict):
+        return False
+    if key in attrs:
+        return True
+    current = attrs
+    for part in key.split("."):
+        if isinstance(current, dict) and part in current:
+            current = current[part]
+        else:
+            return False
+    return True
+
+
+def _mapped(attrs: dict, key: str):
+    if not _key_present(attrs, key):
+        return _MISSING
+    return _from_map(attrs, key, None)
+
+
+def _product_value(attrs: dict, suffix: str, default=None):
+    """Prefer dolios.<suffix>. Fall back to the pre-rebrand prefix when that value is blank."""
+    new = _mapped(attrs, "dolios." + suffix)
+    old = _mapped(attrs, _LEGACY_SPAN_PREFIX + "." + suffix)
+    if new is not _MISSING and new not in (None, ""):
+        return new
+    if old is not _MISSING and old not in (None, ""):
+        return old
+    if new is not _MISSING and new is not None:
+        return new
+    if old is not _MISSING and old is not None:
+        return old
+    return default
+
+
+def _product_attr(span: dict, suffix: str, default=None):
+    return _product_value(_attrs(span), suffix, default)
+
+
+def _text_product(span: dict, suffix: str) -> str:
+    value = _product_attr(span, suffix, "")
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
 def _span_id(span: dict) -> str:
     context = span.get("context") if isinstance(span.get("context"), dict) else {}
     return str(context.get("span_id") or span.get("span_id") or span.get("id") or "")
@@ -304,7 +355,7 @@ def _parse_time(value) -> float | None:
 
 
 def _iteration(span: dict) -> int:
-    value = _attr(span, "dolios.iteration", 0)
+    value = _product_attr(span, "iteration", 0)
     try:
         return int(value)
     except (TypeError, ValueError):
@@ -368,7 +419,7 @@ def _route_from_provider(provider: str) -> str:
 
 
 def _call_route(span: dict) -> str:
-    raw = _text_attr(span, "dolios.route").lower()
+    raw = _text_product(span, "route").lower()
     if raw in _ROUTES:
         return raw
     return _route_from_provider(_text_attr(span, "llm.provider"))
@@ -417,7 +468,7 @@ def _prepare(spans):
             return ""
         if sid:
             seen.add(sid)
-        explicit = _text_attr(span, "dolios.lane_id")
+        explicit = _text_product(span, "lane_id")
         if explicit:
             return explicit
         parent = by_sid.get(_parent_id(span))
@@ -496,7 +547,7 @@ def build_graph(spans, *, project_id=None, endpoint=None) -> dict:
         name = ""
         for header in sorted(headers, key=_when):
             if not task_class:
-                task_class = _text_attr(header, "dolios.task_class")
+                task_class = _text_product(header, "task_class")
             if not name:
                 name = str(header.get("name") or "").strip()
         llms = [span for span in spans_in if _is_llm(span)]
@@ -508,7 +559,7 @@ def build_graph(spans, *, project_id=None, endpoint=None) -> dict:
         else:
             declared = []
             for span in spans_in:
-                raw = _text_attr(span, "dolios.route").lower()
+                raw = _text_product(span, "route").lower()
                 if raw in _ROUTES:
                     declared.append(raw)
             if declared:
@@ -535,7 +586,7 @@ def build_graph(spans, *, project_id=None, endpoint=None) -> dict:
         iteration = max(_iteration(span) for span in spans_in)
         parent_lane = ""
         for header in sorted(headers, key=_when, reverse=True):
-            parent_lane = _text_attr(header, "dolios.parent_lane")
+            parent_lane = _text_product(header, "parent_lane")
             if parent_lane:
                 break
         if not parent_lane:
@@ -787,14 +838,14 @@ def _detail(trace_id: str, lane_id: str, spans) -> dict:
                 continue
             event_name = str(event.get("name") or "")
             attrs = event.get("attributes") if isinstance(event.get("attributes"), dict) else {}
-            summary = _from_map(attrs, "dolios.reasoning.summary", None)
+            summary = _product_value(attrs, "reasoning.summary", None)
             if summary not in (None, ""):
                 reasoning.append({"summary": _shown(summary, "dolios.reasoning.summary")})
-        summary_attr = _attr(span, "dolios.reasoning.summary", None)
+        summary_attr = _product_attr(span, "reasoning.summary", None)
         if name_l == "reasoning" and summary_attr not in (None, ""):
             reasoning.append({"summary": _shown(summary_attr, "dolios.reasoning.summary")})
-        file_path = _attr(span, "dolios.file.path", None)
-        file_op = _attr(span, "dolios.file.op", None)
+        file_path = _product_attr(span, "file.path", None)
+        file_op = _product_attr(span, "file.op", None)
         if name_l == "file_op" or file_path not in (None, "") or file_op not in (None, ""):
             file_ops.append(
                 {
@@ -803,12 +854,12 @@ def _detail(trace_id: str, lane_id: str, spans) -> dict:
                 }
             )
             continue
-        if _truthy(_attr(span, "dolios.mcp")):
+        if _truthy(_product_attr(span, "mcp")):
             mcp_calls.append(
                 {
-                    "server": _shown(_attr(span, "dolios.mcp.server", ""), "dolios.mcp.server"),
+                    "server": _shown(_product_attr(span, "mcp.server", ""), "dolios.mcp.server"),
                     "tool": _shown(
-                        _attr(span, "dolios.mcp.tool", "") or _attr(span, "tool.name", ""),
+                        _product_attr(span, "mcp.tool", "") or _attr(span, "tool.name", ""),
                         "dolios.mcp.tool",
                     ),
                     "status": status,

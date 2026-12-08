@@ -15,6 +15,7 @@ Description=One tick of the catalog loop
 [Service]
 Environment=DOLIOS_LOOP_REPO=%h/DEVELOP/dolios
 Environment=DOLIOS_OPS_ROOT=%h/DEVELOP/dolios-ops
+Environment=DOLIOS_TMP=%h/.cache/dolios/tmp
 EnvironmentFile=-%h/.config/dolios/loop.env
 Type=oneshot
 Nice=10

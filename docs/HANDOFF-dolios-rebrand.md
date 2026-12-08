@@ -34,7 +34,8 @@ Default loop checkout paths, set in the unit files and overridable from the env 
 - `docs/DECISIONS.md`: the 2026-12-07 decision names the old concepts.
 - `docs/HANDOFF-dolios-rebrand.md`: this table.
 - `docs/REBRAND-EXCEPTIONS.md`: the reasons name the old spellings.
-- `.github/scripts/restore-operator-launcher.py`: the raw URL keeps `scripts/pfy` because that path is what commit `22a2f2448f9565643ac1b62fa5f9c6026547eb1a` contains. History was not rewritten.
+- `.github/scripts/restore-operator-launcher.py`: the guard names the old spellings so it can refuse fetched launcher bytes that still contain them. The fetch path is `scripts/dolios` at commit `4cdb82420647adde825ce66fa499435fbd41aa11`.
+- `scripts/legacy_user_units.sh`, `scripts/stale_launchers.sh`, and the four tests named in `docs/REBRAND-EXCEPTIONS.md`: they name the old units, launchers, or span attributes so the guards can see them.
 - Sixteen `SKILL.md` files under `bootstrap/grok-cli/skills-external/claude-unified-agents/`: the port note names the previous repo. `PINS.json` pins the tree hash. The note was left unchanged. No upstream tool in this repo is named Mentat.
 
 ## Fresh install
@@ -48,13 +49,14 @@ export PATH="$HOME/.local/bin:$PATH"
 
 That writes one launcher, `dolios`, into `$HOME/.local/bin`. It does not write the old names and it does not edit shell rc files. Pass `--prefix` for another directory. Remove it with `./dolios install --uninstall` or `./dolios uninstall --launchers`.
 
-User systemd units, from the templates in `ops/systemd`:
+User systemd units, from the templates in `ops/systemd`. Disable the old timers first so they cannot tick beside the new ones. The `|| true` ignores a host that does not have those units:
 
 ```bash
+systemctl --user disable --now catalog-loop.timer catalog-counts.timer || true
 scripts/install_units.sh
 ```
 
-The script copies into `${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user`, prints `wrote` or `unchanged`, and does not use sudo or `systemctl`. Enabling the timers stays with the operator. The loop reads `%h/.config/dolios/loop.env` when that file exists; the unit `Environment=` lines are the defaults when it does not. Units whose header says `# doc-only` are not copied. `catalog-i3-recheck.service` and `.timer` are those units. A copy already in the user directory is left in place; remove it by hand.
+`scripts/install_units.sh` copies into `${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user`, prints `wrote` or `unchanged`, and does not use sudo. It does not enable the new timers. Before it copies, it asks `systemctl --user` whether a legacy unit is enabled or active (`catalog-loop.timer`, `catalog-counts.timer`, the matching services, and any `pfy-*.service` or `pfy-*.timer` from `list-unit-files`). If one is, it writes nothing and exits non-zero. Re-run with `--disable-legacy` to `systemctl --user disable --now` those units and then copy. A host with no `systemctl` skips that check and still copies. The loop reads `%h/.config/dolios/loop.env` when that file exists; the unit `Environment=` lines are the defaults when it does not. The unit copies `loop_worktree.sh` into the user runtime directory (`%t`, `/run/user/<uid>`). That copy must not take its parent directory as `DOLIOS_ROOT`, because the parent is `/run/user` and `DOLIOS_TMP` would be `/run/user/tmp`, which is not writable. The units set `Environment=DOLIOS_TMP=%h/.cache/dolios/tmp`. If that variable is unset and the script's own directory is the runtime directory, the script uses `${XDG_CACHE_HOME:-$HOME/.cache}/dolios` instead. Units whose header says `# doc-only` are not copied. `catalog-i3-recheck.service` and `.timer` are those units. A copy already in the user directory is left in place; remove it by hand. The catalog tick holds with `status=hold-legacy-timer` and launches nothing while a legacy timer is still enabled or active.
 
 Catalog lanes on a fresh host need the test image. `make test-image` builds `localhost/dolios-test:3.12` with podman. Lanes park without it.
 
@@ -186,3 +188,44 @@ OK
 ```
 
 `tests.test_catalog_park_retry`, `tests.test_install_units`, `tests.test_lane_host_prefetch.ParkRetryTest`, and `tests.test_check_legacy_names` together: `Ran 12 tests in 1.255s` `OK`. `tests.test_release_notes`, `tests.test_quickstart_commands`, `tests.test_dolios_install_1106.DoliosInstallTests.test_docs_name_install_prefix_path_and_removal`, and `tests.test_check_legacy_names`: `Ran 11 tests in 1.325s` `OK`. `python3 scripts/check_legacy_names.py` prints `PASS`. `python3 examples/eval-harness/run_structural.py --skip-unittests` prints `STRUCTURAL EVAL: PASS`. The full unittest suite was not run.
+
+## Tester round fixes 2026-12-07
+
+1. **B1.** On a host that still has the old user timers, both loops tick. The fresh-install section now disables `catalog-loop.timer` and `catalog-counts.timer` before `scripts/install_units.sh`. The installer refuses, and writes nothing, when a legacy unit is enabled or active. `--disable-legacy` runs `systemctl --user disable --now` on those units first. `DOLIOS_SYSTEMCTL` stubs `systemctl` for tests. No `systemctl` skips the check with a note. The catalog tick exits 0 with `status=hold-legacy-timer` and launches nothing while a legacy timer is active or enabled. A missing `systemctl` does not hold the tick.
+2. **SF1.** The unit copies `loop_worktree.sh` into `%t` (`/run/user/<uid>`). `dirname/..` was `/run/user`, so `DOLIOS_TMP` was `/run/user/tmp` and the tick died with permission denied. Both dolios unit templates set `Environment=DOLIOS_TMP=%h/.cache/dolios/tmp`. `loop_worktree.sh` and `catalog_loop.sh` fall back to `${XDG_CACHE_HOME:-$HOME/.cache}/dolios` when the script directory is the runtime dir.
+3. **SF2.** `./dolios install` warns, one line per file, when `pfy`, `deanery`, or `mentat` is still in the prefix (`--prefix` included). It does not delete them.
+4. **SF3.** `.github/scripts/restore-operator-launcher.py` fetches `scripts/dolios` at `4cdb82420647adde825ce66fa499435fbd41aa11` (`git show` of that path starts with `#!/usr/bin/env bash`; `366f46ae` is the first commit with that path). Fetched bytes that contain a legacy name are refused and not written.
+5. **SF4.** `dolioslib/lane_graph.py` prefers `dolios.*` span attributes and falls back to the pre-rebrand prefix (`lane_id`, `route`, `iteration`, `task_class`, `parent_lane`, reasoning, file op, mcp).
+
+How these fail, and how to recover:
+
+- An old timer is still enabled: install exits non-zero and copies nothing. Recover with `scripts/install_units.sh --disable-legacy`, or disable the named units by hand. The tick holds until that timer is gone.
+- The runtime copy still uses `/run/user/tmp`: the unit is an old copy. Recover by installing the units again so `Environment=DOLIOS_TMP` is set, and by using a `loop_worktree.sh` that knows the runtime-dir fallback.
+- A stale launcher is still on `PATH`: install prints the path and says to move it aside. The file is left in place.
+- A restore payload still has an old name: the script exits non-zero and leaves `scripts/dolios` unchanged.
+- An older span only has the pre-rebrand attributes: the graph reads those when the `dolios.*` value is missing. When both are set, `dolios.*` wins.
+
+Test evidence, same new tests on the unmodified tree:
+
+```text
+FAIL: test_legacy_unit_enabled_refuses_and_writes_nothing
+AssertionError: 0 == 0
+wrote .../dolios-catalog-loop.service
+FAIL: test_disable_legacy_disables_then_installs
+AssertionError: 2 != 0 : usage: scripts/install_units.sh [--dest DIR]
+FAIL: test_legacy_timer_active_holds_and_launches_nothing
+AssertionError: 128 != 0 : fatal: not a git repository
+FAIL: test_runtime_copy_resolves_tmp_under_cache
+AssertionError: '/tmp/.../run/user/tmp' != '/tmp/.../home/.cache/dolios/tmp'
+Ran 15 tests in 1.842s
+FAILED (failures=10, errors=2)
+```
+
+Same 15 tests after the change:
+
+```text
+Ran 15 tests in 2.767s
+OK
+```
+
+`tests.test_catalog_loop_tick`, `tests.test_dolios_install_1106`, and `tests.test_stale_launchers`: `Ran 41 tests in 51.382s` `OK`. `tests.test_lane_graph` and `tests.test_lane_graph_legacy_attrs`: `Ran 11 tests in 2.331s` `OK`. `tests.test_check_legacy_names`: `Ran 3 tests in 0.220s` `OK`. `python3 scripts/check_legacy_names.py` prints `PASS`. `python3 examples/eval-harness/run_structural.py --skip-unittests` prints `STRUCTURAL EVAL: PASS`. The full unittest suite was not run.

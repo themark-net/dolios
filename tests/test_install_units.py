@@ -60,6 +60,9 @@ class InstallUnitsTests(unittest.TestCase):
             self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
             self.assertIn("unchanged %s" % unit, second.stdout)
             self.assertNotIn("wrote ", second.stdout)
+            counts = (dest / "dolios-catalog-counts.service").read_text(encoding="utf-8")
+            self.assertIn("Environment=DOLIOS_TMP=%h/.cache/dolios/tmp", text)
+            self.assertIn("Environment=DOLIOS_TMP=%h/.cache/dolios/tmp", counts)
 
     def test_doc_only_units_are_not_installed(self) -> None:
         """Fail: catalog-i3-recheck.service and .timer are copied into the user unit dir.
@@ -91,3 +94,171 @@ class InstallUnitsTests(unittest.TestCase):
                 self.assertTrue((dest / kept).is_file(), blob)
             self.assertIn("skipped catalog-i3-recheck.service (doc-only)", first.stdout)
             self.assertIn("skipped catalog-i3-recheck.timer (doc-only)", first.stdout)
+
+
+def write_systemctl(path: Path, log: Path, enabled: tuple[str, ...] = (), active: tuple[str, ...] = (), listed: tuple[str, ...] = ()) -> None:
+    """Stub systemctl --user. Records every invocation. enabled/active names are hot."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    listed_text = "\n".join(listed)
+    enabled_text = " ".join(enabled)
+    active_text = " ".join(active)
+    path.write_text(
+        """#!/bin/sh
+printf '%%s\\n' "$*" >> '%s'
+cmd=$2
+unit=$3
+case "$cmd" in
+  list-unit-files)
+    cat <<'ENDLIST'
+%s
+ENDLIST
+    exit 0
+    ;;
+  is-enabled)
+    case " %s " in
+      *" $unit "*) printf 'enabled\\n'; exit 0 ;;
+    esac
+    printf 'not-found\\n'
+    exit 1
+    ;;
+  is-active)
+    case " %s " in
+      *" $unit "*) printf 'active\\n'; exit 0 ;;
+    esac
+    printf 'inactive\\n'
+    exit 3
+    ;;
+  list-units|show)
+    exit 0
+    ;;
+  disable)
+    exit 0
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+"""
+        % (log, listed_text, enabled_text, active_text),
+        encoding="utf-8",
+    )
+    path.chmod(path.stat().st_mode | stat.S_IEXEC)
+
+
+class LegacyUnitGuardTests(unittest.TestCase):
+    """How this fails: an old user timer stays enabled, install copies the new units,
+    and both loops launch the same lanes. Recovery: refuse until --disable-legacy
+    runs systemctl --user disable --now on the hot legacy units, then install.
+    A host with no systemctl skips the check and still installs.
+    """
+
+    def test_legacy_unit_enabled_refuses_and_writes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "user"
+            dest.mkdir()
+            (dest / "KEEP").write_text("keep\n", encoding="utf-8")
+            before = sorted(path.name for path in dest.iterdir())
+            log = root / "systemctl.log"
+            stub = root / "bin" / "systemctl"
+            write_systemctl(
+                stub,
+                log,
+                enabled=("catalog-loop.timer", "pfy-phoenix.timer"),
+                listed=("pfy-phoenix.timer enabled enabled",),
+            )
+            env = os.environ.copy()
+            env["DOLIOS_SYSTEMCTL"] = str(stub)
+            proc = subprocess.run(
+                ["sh", str(SCRIPT), "--dest", str(dest)],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            blob = proc.stdout + proc.stderr
+            self.assertNotEqual(proc.returncode, 0, blob)
+            self.assertEqual(sorted(path.name for path in dest.iterdir()), before, blob)
+            self.assertNotIn("wrote ", proc.stdout)
+            self.assertIn("catalog-loop.timer", blob)
+            self.assertIn("pfy-phoenix.timer", blob)
+            self.assertIn("--disable-legacy", blob)
+
+    def test_disable_legacy_disables_then_installs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "user"
+            log = root / "systemctl.log"
+            stub = root / "bin" / "systemctl"
+            write_systemctl(
+                stub,
+                log,
+                enabled=("catalog-loop.timer", "pfy-phoenix.timer"),
+                listed=("pfy-phoenix.timer enabled enabled",),
+            )
+            env = os.environ.copy()
+            env["DOLIOS_SYSTEMCTL"] = str(stub)
+            proc = subprocess.run(
+                ["sh", str(SCRIPT), "--dest", str(dest), "--disable-legacy"],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob)
+            recorded = log.read_text(encoding="utf-8")
+            self.assertIn("--user disable --now", recorded)
+            self.assertIn("catalog-loop.timer", recorded)
+            self.assertIn("pfy-phoenix.timer", recorded)
+            self.assertTrue((dest / "dolios-catalog-loop.service").is_file(), blob)
+            self.assertIn("wrote ", proc.stdout)
+
+    def test_no_legacy_units_installs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "user"
+            log = root / "systemctl.log"
+            stub = root / "bin" / "systemctl"
+            write_systemctl(stub, log)
+            env = os.environ.copy()
+            env["DOLIOS_SYSTEMCTL"] = str(stub)
+            proc = subprocess.run(
+                ["sh", str(SCRIPT), "--dest", str(dest)],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob)
+            self.assertTrue((dest / "dolios-catalog-loop.service").is_file(), blob)
+            self.assertNotIn("legacy user units", blob)
+            recorded = log.read_text(encoding="utf-8")
+            self.assertNotIn("disable --now", recorded)
+
+    def test_missing_systemctl_skips_the_check_and_installs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "user"
+            env = os.environ.copy()
+            env["DOLIOS_SYSTEMCTL"] = str(root / "missing" / "systemctl")
+            proc = subprocess.run(
+                ["sh", str(SCRIPT), "--dest", str(dest)],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob)
+            self.assertIn("skipping legacy unit check", blob)
+            self.assertTrue((dest / "dolios-catalog-loop.service").is_file(), blob)

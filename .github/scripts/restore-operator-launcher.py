@@ -1,11 +1,25 @@
 #!/usr/bin/env python3
-"""Restore scripts/dolios if truncated/emptied; drop cargo/pywebview launch one-liners."""
+"""Restore scripts/dolios if truncated/emptied; drop cargo/pywebview launch one-liners.
+
+The pin is a dolios commit whose tree has scripts/dolios.
+git show 4cdb82420647adde825ce66fa499435fbd41aa11:scripts/dolios | head -1
+is '#!/usr/bin/env bash'. 366f46aef47281355cd1aff39f494917cbebd1ab is the first such commit.
+Fetched bytes that still contain a pre-Dolios name are refused and not written.
+DOLIOS_RESTORE_BYTES_FILE overrides the fetch for tests.
+"""
 from pathlib import Path
 import os
+import re
 import urllib.request
 
-MAIN = "22a2f2448f9565643ac1b62fa5f9c6026547eb1a"
-URL = f"https://raw.githubusercontent.com/themark-net/dolios/{MAIN}/scripts/pfy"
+PIN = "4cdb82420647adde825ce66fa499435fbd41aa11"
+URL = f"https://raw.githubusercontent.com/themark-net/dolios/{PIN}/scripts/dolios"
+_LEGACY = (
+    re.compile(r"pfy", re.I),
+    re.compile(r"deanery", re.I),
+    re.compile(r"pimply", re.I),
+    re.compile(r"(?<![A-Za-z])mentat", re.I),
+)
 OLD_LAUNCH = (
     '    echo "native window (pywebview)"\n'
     '    echo "  one-liner: cd gui/operator/src-tauri && cargo build --release"\n'
@@ -55,6 +69,21 @@ STOPPED_FN = (
 )
 
 
+def legacy_hit(text: str) -> str | None:
+    for pattern in _LEGACY:
+        found = pattern.search(text)
+        if found:
+            return found.group(0)
+    return None
+
+
+def fetch_bytes() -> bytes:
+    override = os.environ.get("DOLIOS_RESTORE_BYTES_FILE")
+    if override:
+        return Path(override).read_bytes()
+    return urllib.request.urlopen(URL, timeout=30).read()
+
+
 def broken(text: str) -> bool:
     if "print_live_models" not in text:
         return True
@@ -94,9 +123,16 @@ def main() -> None:
     p = Path("scripts/dolios")
     t = p.read_text(encoding="utf-8") if p.exists() else ""
     if not p.exists() or broken(t):
-        print("scripts/dolios truncated/broken — restoring from", MAIN)
-        p.write_bytes(urllib.request.urlopen(URL, timeout=30).read())
-        t = p.read_text(encoding="utf-8")
+        print("scripts/dolios truncated/broken — restoring from", PIN)
+        data = fetch_bytes()
+        restored = data.decode("utf-8", "replace")
+        hit = legacy_hit(restored)
+        if hit:
+            raise SystemExit(
+                "refusing to restore scripts/dolios: fetched bytes contain a legacy name (%s)" % hit
+            )
+        p.write_bytes(data)
+        t = restored
     if OLD_LAUNCH in t:
         t = t.replace(OLD_LAUNCH, NEW_LAUNCH, 1)
         print("dropped cargo/pywebview launch one-liners")

@@ -7,25 +7,59 @@
 set -eu
 
 usage() {
-  printf '%s\n' "usage: scripts/install_units.sh [--dest DIR]" >&2
+  printf '%s\n' "usage: scripts/install_units.sh [--dest DIR] [--disable-legacy]" >&2
   exit 2
 }
 
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 src="$root/ops/systemd"
 dest="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+disable_legacy=0
 
-if [ "${1:-}" = "--dest" ]; then
-  [ $# -eq 2 ] || usage
-  dest=$2
-elif [ $# -ne 0 ]; then
-  usage
-fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dest)
+      [ $# -ge 2 ] || usage
+      dest=$2
+      shift 2
+      ;;
+    --disable-legacy)
+      disable_legacy=1
+      shift
+      ;;
+    *)
+      usage
+      ;;
+  esac
+done
 
 [ -d "$src" ] || {
   printf '%s\n' "error: missing unit templates: $src" >&2
   exit 1
 }
+
+# shellcheck source=legacy_user_units.sh
+. "$root/scripts/legacy_user_units.sh"
+
+if legacy_systemctl_missing; then
+  printf '%s\n' "note: systemctl not found; skipping legacy unit check" >&2
+else
+  hot=$(legacy_hot_units all)
+  if [ -n "$hot" ]; then
+    if [ "$disable_legacy" -eq 1 ]; then
+      # shellcheck disable=SC2086
+      "$(legacy_systemctl_bin)" --user disable --now $hot
+    else
+      printf '%s\n' "error: legacy user units are still enabled or active:" >&2
+      printf '%s\n' "$hot" | while IFS= read -r unit; do
+        [ -n "$unit" ] || continue
+        printf '  %s\n' "$unit" >&2
+      done
+      printf '%s\n' "fix: re-run with --disable-legacy" >&2
+      exit 1
+    fi
+  fi
+fi
 
 mkdir -p "$dest"
 found=0

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOOP = ROOT / "scripts" / "catalog_loop.sh"
 COPY_REL = (
     "scripts/catalog_loop.sh",
+    "scripts/legacy_user_units.sh",
     "scripts/lane_dead_sweep.py",
     "scripts/state_write.py",
     "scripts/stale_wt_archive.py",
@@ -818,6 +819,118 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertIn("aa-iopen", status.get("launched") or [], blob[-2000:])
             text = log.read_text(encoding="utf-8") if log.is_file() else ""
             self.assertIn("dolios-lane-integrate-aa-iopen", text)
+
+    def test_legacy_timer_active_holds_and_launches_nothing(self) -> None:
+        """Fail: catalog-loop.timer is still active, and the tick launches a lane.
+        Recovery: exit 0 with status=hold-legacy-timer and write no lane.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            log = td / "systemctl.log"
+            launch = td / "systemd.log"
+            stub = td / "bin" / "systemctl"
+            write_stub(td / "bin" / "systemd-run", launch, 0)
+            stub.parent.mkdir(parents=True, exist_ok=True)
+            stub.write_text(
+                """#!/bin/sh
+printf '%%s\\n' "$*" >> '%s'
+cmd=$2
+unit=$3
+case "$cmd" in
+  list-unit-files)
+    printf '%%s\\n' 'catalog-loop.timer disabled disabled'
+    exit 0
+    ;;
+  is-enabled)
+    printf '%%s\\n' disabled
+    exit 1
+    ;;
+  is-active)
+    if [ "$unit" = "catalog-loop.timer" ]; then
+      printf '%%s\\n' active
+      exit 0
+    fi
+    printf '%%s\\n' inactive
+    exit 3
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+"""
+                % log,
+                encoding="utf-8",
+            )
+            stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
+            repo = td / "repo"
+            repo.mkdir()
+            env = os.environ.copy()
+            env.update({
+                "DOLIOS_SYSTEMCTL": str(stub),
+                "DOLIOS_SYSTEMD_RUN": str(td / "bin" / "systemd-run"),
+                "DOLIOS_LOOP_REPO": str(repo),
+                "DOLIOS_LOOP_WT": str(td / "wt"),
+                "DOLIOS_LOOP_STATE": str(td / "state"),
+                "DOLIOS_LOOP_NO_PUSH": "1",
+                "DOLIOS_DCG_DISABLE": "1",
+                "PYTHONDONTWRITEBYTECODE": "1",
+            })
+            proc = subprocess.run(
+                ["bash", str(LOOP)],
+                cwd=td,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=25,
+                check=False,
+            )
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-2000:])
+            self.assertIn("status=hold-legacy-timer", proc.stdout.splitlines())
+            self.assertFalse(launch.exists() and launch.read_text(encoding="utf-8").strip(), blob[-2000:])
+            self.assertFalse(any(td.rglob("*.dispatched")))
+
+    def test_no_legacy_units_still_launches(self) -> None:
+        """Fail: a host with no legacy timer holds the tick and launches nothing.
+        Recovery: the tick launches the lane.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"aa-first": card("aa-first")})
+            log = td / "systemctl.log"
+            stub = td / "bin" / "systemctl-clean"
+            stub.parent.mkdir(parents=True, exist_ok=True)
+            stub.write_text(
+                """#!/bin/sh
+printf '%%s\\n' "$*" >> '%s'
+cmd=$2
+case "$cmd" in
+  is-enabled)
+    printf '%%s\\n' not-found
+    exit 1
+    ;;
+  is-active)
+    printf '%%s\\n' inactive
+    exit 3
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+"""
+                % log,
+                encoding="utf-8",
+            )
+            stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
+            proc, state, _wt, launch = run_tick(
+                td, clone, extra={"DOLIOS_SYSTEMCTL": str(stub)}
+            )
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob[-4000:])
+            self.assertNotIn("status=hold-legacy-timer", blob)
+            self.assertIn("--unit=", launch.read_text(encoding="utf-8"))
+            status = json.loads((state / "loop.latest.json").read_text(encoding="utf-8"))
+            self.assertNotEqual(status.get("launched"), [])
 
 
 class PidAliveTest(unittest.TestCase):

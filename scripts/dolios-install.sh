@@ -260,6 +260,9 @@ do_uninstall() {
 do_install() {
   local name f c r old="" foreign=0 current=1 i
   local -A cls=()
+  # shellcheck source=stale_launchers.sh
+  . "$ROOT/scripts/stale_launchers.sh"
+  warn_stale_launchers
   warn_unstable
   if [ -e "$prefix" ] && [ ! -d "$prefix" ]; then
     die "install: $prefix exists and is not a directory"
