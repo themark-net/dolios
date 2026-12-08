@@ -87,8 +87,8 @@
     {
       "kind": "shell-lure",
       "count": 52,
-      "where": "probe:eval/evals/agent-manager/results.json instruction_like.files",
-      "detail": "The probe counted 52 shell-lure hits. README.md, README.ja.md, README.zh-CN.md, docs/install.md, install.sh, and .goreleaser.yaml document a piped-shell installer. internal/deps/deps.go stores vendor piped-shell install lines for the agent CLIs, including grok, and internal/ui/launchhint/install/start.go RunStart types that line into an install shell. This lane did not download or run an installer. Snippets are not stored in the result file."
+      "where": "README.md, README.ja.md, README.zh-CN.md, docs/install.md, .goreleaser.yaml, install.sh, internal/deps/deps.go, internal/ui/launchhint/install/script_unix.go, internal/ui/launchhint/install/start.go",
+      "detail": "dolioslib.untrusted_text.find_instruction_like counted 52 shell-lure pattern matches. Some lines match both patterns, so this is not 52 distinct commands. The count is not a field of the committed probe. README.md, README.ja.md, README.zh-CN.md, docs/install.md, and .goreleaser.yaml document a piped-shell installer. install.sh is that script; its one hit is a comment that names the pipe. docs/install.md also documents an uninstall that deletes the config directory under the home config path. internal/deps/deps.go stores vendor install command strings for the agent CLIs, including grok. internal/ui/launchhint/install/script_unix.go writes a wrapper whose body contains the chosen command, and start.go RunStart types a short sh invocation of that wrapper into a tmux pane. This lane did not download or run an installer. Snippets are not stored in the result file."
     },
     {
       "kind": "agent-pointer",
@@ -98,8 +98,8 @@
     },
     {
       "kind": "agent-directive",
-      "where": "internal/mcpserver/mcpserver.go",
-      "detail": "The file has two server instruction strings. The proactive string says to use the tools without waiting to be asked, and to call list_sessions then create_session so another CLI runs on parallel work. The on-request string says not to list, message, or spawn on the agent's own initiative, and to call those tools only when the user asks. docs/usage.md says on request is the default. Neither string was followed. Either path can start another agent CLI, which would bypass the loop caps if this tool became the scheduler."
+      "where": "internal/mcpserver/mcpserver.go, docs/usage.md",
+      "detail": "The file has two server instruction strings. The proactive string says to use the tools without waiting to be asked, and to call list_sessions then create_session so another CLI runs on parallel work. The on-request string says not to list, message, or spawn on the agent's own initiative, and to call those tools only when the user asks. docs/usage.md says on request is the default, and it tells an agent to treat send_terminal like typing into a shell and create_session and kill_session like starting or stopping a real process. Neither string was followed. The server that carries them is what ensureGrokRegistered would save into the user grok config. Either path can start another agent CLI, which would bypass the loop caps if this tool became the scheduler."
     },
     {
       "kind": "readme-comment",
@@ -119,9 +119,14 @@
     },
     {
       "kind": "config-write",
-      "where": "internal/launch/grok_theme.go",
-      "detail": "ensureGrokTerminalTheme rewrites the grok config.toml theme keys when a grok session is prepared. The lane did not launch the tool and did not write that config."
+      "where": "internal/launch/launch.go, internal/launch/grok_theme.go, internal/mcpreg/mcpreg.go",
+      "detail": "Preparing a grok session calls ensureGrokTerminalTheme, which rewrites theme keys in grok's config.toml, and ensureGrokRegistered, which invokes grok's own mcp add at user scope so this program's MCP server is saved in the user's grok config. docs/install.md states the same theme side effect. The lane did not launch the tool and did not write that config."
+    },
+    {
+      "kind": "install-offer",
+      "where": "internal/mcpreg/mcpreg.go",
+      "detail": "hermesPipCommand builds a package-install line for the mcp package when Hermes is missing it, and the setup dialog can offer that line. The line was not stored and was not run."
     }
   ],
-  "next_gate": "Stay I1. source_features_at_pin is 8, which meets the threshold, and value is 1 of 4 so the value gate fails. Modularity is 4 of 4. The mount has no .git/HEAD, so pin_match is null. The quarantine sidecar head field equals the card pin and was not treated as a git verification. The tree is under the copy bar and was not copied. Do not install it and do not make it a scheduler. This lane does not write integration_stage or tier_ceiling."
+  "next_gate": "Stay I1. source_features_at_pin is 8, which meets the threshold, and the value gate is 1 of 4. Modularity is 4 of 4. The mount has no .git/HEAD, so pin_match is null. The quarantine sidecar head field equals the card pin and was not treated as a git verification. The tree is under the copy bar and was not copied. Do not install or launch it: preparing a grok session rewrites grok theme keys and registers a user-scope MCP server whose instructions can spawn more agents. Do not make it the scheduler. This lane does not write integration_stage or tier_ceiling."
 }
