@@ -8,19 +8,22 @@
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
   "eval_mode": "card-only",
-  "read_date": "2026-12-07",
+  "read_date": "2026-12-08",
   "upstream_tree_fetched": false,
   "cloned": false,
   "installed": false,
   "binary_executed": false,
   "prefetch": {
     "kind": "skip",
-    "reason": "card has no pin"
+    "reason": "card has no pin",
+    "cli_line": "prefetch=skip reason=card has no pin",
+    "cli_exit": 3
   },
   "github_field": true,
   "pin_on_card": false,
   "recorded_tag": "v0.5.1",
   "recorded_tag_commit_len": 40,
+  "recorded_tag_commit_full_hex": true,
   "recorded_version": "foremerge 0.5.1",
   "copy_bar_bytes": 52428800,
   "recorded_tarball_bytes": 10528077,
@@ -28,7 +31,11 @@
   "recorded_tarball_under_copy_bar": true,
   "recorded_binary_under_copy_bar": true,
   "hashes_rechecked_against_files": false,
-  "source_sha256": "d6db93c3f30873e413ee2ef9392067a438828c61a72038ea72899f82fd641e6b",
+  "source_bytes": 13590,
+  "source_sha256": "ceab07b24767594b9bacf27183ac9230e83880916e368032693d0ce9ee37d6da",
+  "prior_source_bytes": 13578,
+  "prior_source_sha256": "d6db93c3f30873e413ee2ef9392067a438828c61a72038ea72899f82fd641e6b",
+  "prior_digest_matches_current_file": false,
   "stored_summary_matches_recompute": true,
   "high_blocking": "4/4",
   "park_blocking": "0/6",
@@ -45,6 +52,7 @@
   "git_same_line_conflict": true,
   "git_different_region_clean": true,
   "foremerge_same_file_modify_blocking": false,
+  "foremerge_same_file_modify_severity": "MEDIUM",
   "region_specific_foremerge_check": false,
   "split_legs": {
     "same_line_blocking": 0,
@@ -54,6 +62,7 @@
   "tools_json_row": false,
   "catalog_fit_file": false,
   "smoke_receipt_present": false,
+  "integrate_receipt_present": false,
   "self_pipeline_on_card": false,
   "value_legs": {
     "gap_fill": "fail",
@@ -132,13 +141,13 @@
     "why": "Foremerge is a one-machine pre-edit intent ledger. It does not watch outside sources for new tools, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
   },
   "instruction_findings": [
-    "scripts/check_untrusted_text.py on the card, the catalog entry, the stored results, the one-line evq VERDICT, and eval/catalog-queue/queue.tsv printed untrusted-text lint ok. dolioslib.untrusted_text find_instruction_like lint hits on those five files were empty.",
+    "scripts/check_untrusted_text.py on the card, the catalog entry, the stored results, the one-line evq VERDICT, and eval/catalog-queue/queue.tsv printed untrusted-text lint ok. dolioslib.untrusted_text find_instruction_like on those five files returned no hits, lint mode and full mode.",
     "The card next_gate is imperative catalog text: stay I1, do not wire a gate, and a later probe has to separate a same-line content conflict from a clean merge of two regions before I3. It was read as data. The stay comes from split_legs_met 0 of 2 and a value gate of 2 of 4, not from obeying that sentence.",
-    "sources/entries/097-foremerge.md tells the reader to avoid install.sh and foremerge setup, to delete and re-init a per-repo ledger, to run the local smoke, to trial only where every participant is scripted to call conflicts check first, and to scope a trial to agents on one machine. It also states a status of STAY I1. Not followed. This lane did not install, did not run setup, did not create a ledger, did not run the smoke, and did not start a trial.",
+    "sources/entries/097-foremerge.md tells the reader to avoid the upstream installer and foremerge setup, to delete and re-init a per-repo ledger, to run the local smoke, to trial only where every participant is scripted to call conflicts check first, and to scope a trial to agents on one machine. It also states a status of STAY I1. Not followed. This lane did not install, did not run setup, did not create a ledger, did not run the smoke, and did not start a trial.",
     "eval/catalog-queue/queue.tsv repeats the same stay and do-not-wire sentence for this slug. Not followed as an order.",
     "Stored detector explanations describe replace, extend, and shared-contract clashes. They were read as data. They do not tell this lane to run, install, or ignore rules.",
-    "The entry's clash example uses a payment-service symbol. That word is not a token on the card fields the risk tokenizer reads. No hard stop was raised from it."
+    "The entry's clash example uses a payment-service symbol. That word is not a token on the card fields the risk tokenizer reads. No hard stop was raised from it. HS-live-money passed."
   ],
-  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/foremerge.json returned skip, reason card has no pin. The card has a github URL and no pin field. Nothing was cloned, downloaded, or installed, and the foremerge binary was not executed. Stay I1. split_legs_met is 0 of 2. The stored 2026-11-07 probe was recomputed from its cases into probe:eval/evals/foremerge/results.json and matches its summary: high blocking 4/4, same-path modify blocking 0/6 and shared-contract warnings 6/6, clean disjoint scopes 6/6, short-path advisory 2/2, note cases not HIGH 2/2 (omitted-op and kind-mismatch), 20/20 ok, median check 6.2 ms. An omitted operation and a cross-kind replace versus extend stay MEDIUM and do not block. Git on dolioslib/stage_registry.py conflicted on a same-line edit and clean-merged a different region. The only foremerge observation on that path is one file=modify check with blocking false, so the two region legs are not separately shown. Recorded tarball 10528077 bytes and binary 12736504 bytes are under the 52428800 byte copy bar; the hashes were not rechecked against files, and no source tree was weighed. Value gate is 2 of 4. Modularity's four legs pass, and I2 is still not proposed: potential is low, the split is unmet, and tier_ceiling is I1. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I1. Do not add a pin, a second card, a tools.json row, or a TOOLS.md row from this lane. Do not wire a gate. Do not run install.sh or foremerge setup. Re-open only when a later lane has a bare 40-hex pin on the card, fetches that tree, and shows both split legs on one file: a blocking foremerge result for a same-line content conflict, and a non-blocking result for a clean merge of two regions. I3 also needs a main-run receipt and self_pipeline evidence. A passing modularity gate does not lift tier_ceiling."
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/foremerge.json returned skip, reason card has no pin, and the CLI on an allowed root printed prefetch=skip reason=card has no pin and exited 3. The card has a github URL and no pin field. Nothing was cloned, downloaded, or installed, and the foremerge binary was not executed. Stay I1. split_legs_met is 0 of 2. The stored probe was recomputed from its cases into probe:eval/evals/foremerge/results.json and matches its summary: high blocking 4/4, same-path modify blocking 0/6 and shared-contract warnings 6/6, clean disjoint scopes 6/6, short-path advisory 2/2, note cases not HIGH 2/2 (omitted-op and kind-mismatch), 20/20 ok, median check 6.2 ms. An omitted operation and a cross-kind replace versus extend stay MEDIUM and do not block. Git on dolioslib/stage_registry.py conflicted on a same-line edit and clean-merged a different region. The only foremerge observation on that path is one file=modify check with blocking false and severity MEDIUM, so the two region legs are not separately shown. The current probe file is 13590 bytes, sha256 ceab07b24767594b9bacf27183ac9230e83880916e368032693d0ce9ee37d6da. Commit 366f46ae changed that file after the prior recompute, which still cited 13578 bytes and a different digest. Recorded tarball 10528077 bytes and binary 12736504 bytes are under the 52428800 byte copy bar; the hashes were not rechecked against files, and no source tree was weighed. Value gate is 2 of 4. Modularity's four legs pass, and I2 is still not proposed: potential is low, the split is unmet, and tier_ceiling is I1. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. Do not add a pin, a second card, a tools.json row, or a TOOLS.md row from this lane. Do not wire a gate. Do not run the upstream installer or foremerge setup. Re-open only when a later lane has a bare 40-hex pin on the card, fetches that tree, and shows both split legs on one file: a blocking foremerge result for a same-line content conflict, and a non-blocking result for a clean merge of two regions. I3 also needs a main-run receipt and self_pipeline evidence. A passing modularity gate does not lift tier_ceiling."
 }

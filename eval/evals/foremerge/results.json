@@ -1,16 +1,26 @@
 {
   "tool": "foremerge",
   "eval_mode": "card-only",
+  "read_date": "2026-12-08",
   "upstream_tree_fetched": false,
   "cloned": false,
   "installed": false,
   "binary_executed": false,
   "source": "probe:eval/evq1107/foremerge/results.json",
-  "source_bytes": 13578,
-  "source_sha256": "d6db93c3f30873e413ee2ef9392067a438828c61a72038ea72899f82fd641e6b",
+  "source_bytes": 13590,
+  "source_sha256": "ceab07b24767594b9bacf27183ac9230e83880916e368032693d0ce9ee37d6da",
+  "prior_source_bytes": 13578,
+  "prior_source_sha256": "d6db93c3f30873e413ee2ef9392067a438828c61a72038ea72899f82fd641e6b",
+  "prior_digest_matches_current_file": false,
+  "stored_probe_changed_in": "366f46ae",
   "prefetch_classify": {
     "kind": "skip",
     "reason": "card has no pin"
+  },
+  "prefetch_cli": {
+    "line": "prefetch=skip reason=card has no pin",
+    "exit": 3,
+    "dest_absent": true
   },
   "card_has_github": true,
   "card_has_pin": false,
@@ -22,6 +32,7 @@
   "recorded_version": "foremerge 0.5.1",
   "recorded_tag": "v0.5.1",
   "recorded_tag_commit_len": 40,
+  "recorded_tag_commit_full_hex": true,
   "recorded_tarball_bytes": 10528077,
   "recorded_binary_bytes": 12736504,
   "recorded_sha_matches_sidecar": true,
@@ -69,10 +80,13 @@
     "git_different_region_clean": true,
     "foremerge_observations_on_file": 1,
     "foremerge_same_file_modify_blocking": false,
+    "foremerge_severity": "MEDIUM",
+    "foremerge_kind": "shared_contract",
     "region_specific_foremerge_check": false,
     "same_line_blocking": 0,
     "different_region_not_blocking": 0,
-    "split_legs_met": 0
+    "split_legs_met": 0,
+    "file": "dolioslib/stage_registry.py"
   },
   "split_legs_met": 0,
   "note_cases": {
@@ -80,7 +94,8 @@
       "omitted-op",
       "kind-mismatch"
     ],
-    "not_high": "2/2"
+    "not_high": "2/2",
+    "blocking": false
   },
   "worktree_recorded": {
     "ok": true,
@@ -96,17 +111,20 @@
     "adjacent_pairs_sharing_a_path": 24,
     "of_those_same_author": 22,
     "cross_author_pairs": 2,
-    "shared_equals_same_author_plus_cross": true
+    "shared_equals_same_author_plus_cross": true,
+    "adjacent_pairs_is_commits_minus_one": true
   },
   "catalog_fit_file": false,
   "tools_json_names_slug": false,
   "tools_md_names_slug": false,
   "smoke_receipt_present": false,
+  "integrate_receipt_present": false,
   "exclusion_reason": "",
-  "lint_kinds": {
-    "card": [],
-    "entry": [],
-    "stored_results": [],
-    "queue": []
+  "lint_hits": {
+    "data/stages/foremerge.json": 0,
+    "sources/entries/097-foremerge.md": 0,
+    "eval/evq1107/foremerge/results.json": 0,
+    "eval/evq1107/foremerge/VERDICT": 0,
+    "eval/catalog-queue/queue.tsv": 0
   }
 }
