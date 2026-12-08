@@ -28,5 +28,35 @@
     "pin npm @ticktockbent/charlotte@0.8.0 tarball sha256 b6a94defc8ea1d42cf5e89110cf32d77c22cd5fa7fb992db23621e04ec333eec gitHead 208f6727467993d857ff1e527a470b6877b3ff97",
     "probe:eval/evals/charlotte/results.json"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "ceiling",
+      "from": "I1",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "R-value-gate",
+          "detail": "value_gate fail"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-08",
+      "verdict": "eval/evals/charlotte/VERDICT.json"
+    }
+  ]
 }
