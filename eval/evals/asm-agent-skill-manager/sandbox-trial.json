@@ -3,19 +3,19 @@
   "run_kind": "sandbox-trial",
   "sandbox": "sandlock",
   "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
-  "started": "2026-12-07T09:06:34Z",
-  "finished": "2026-12-07T09:06:34Z",
+  "started": "2026-12-08T06:11:52Z",
+  "finished": "2026-12-08T06:11:53Z",
   "command": [
     "python3",
-    "./eval/evals/asm-agent-skill-manager/probe.py"
+    "./tmp/ops/eval/evals/asm-agent-skill-manager/card_only_reader.py"
   ],
-  "exit_code": 2,
+  "exit_code": 0,
   "unsandboxed_lines": 1,
   "profile": null,
   "tool_version": "not-executed",
   "pin": "agent-skill-manager@2.24.0",
   "did": "card-only",
   "scan_verdict": "NOT_RUN",
-  "findings": 4,
+  "findings": 5,
   "outcome": "failed"
 }

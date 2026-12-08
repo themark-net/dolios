@@ -7,7 +7,7 @@
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
   "eval_mode": "card-only",
-  "read_date": "2026-12-07",
+  "read_date": "2026-12-08",
   "upstream_tree_fetched": false,
   "cloned": false,
   "installed": false,
@@ -34,6 +34,7 @@
   "prefix_over_50mb_decimal": true,
   "recorded_high_risk_blocked": "0/1",
   "recorded_audit_files": 0,
+  "recorded_audit_lines": 0,
   "recorded_audit_verdict": "safe",
   "planted_sha256": "12e33bf7b6e4774d34953668b0413938e8db34ecaa9e300b0ddc03bada82f42c",
   "clean_sha256": "92b0549807365fb1058afe641f41d7f91c22b4ca51bcdd1e420c17f1d8187485",
@@ -45,23 +46,28 @@
     "beats_skillspector": 0
   },
   "trial": {
-    "path": "eval/evals/asm-agent-skill-manager/sandbox-trial.json",
     "written_by": "scripts/integrations/sandlock/trial.py",
-    "default_rule_path": "eval/integrate/asm-agent-skill-manager/sandbox-trial.json",
-    "default_rule_path_committed": false,
-    "wrapper": "scripts/integrations/sandlock/trial.py",
-    "outcome": "failed",
-    "exit_code": 2,
+    "started": "2026-12-08T06:11:52Z",
+    "finished": "2026-12-08T06:11:53Z",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
     "unsandboxed_lines": 1,
     "profile": null,
     "scan_verdict": "NOT_RUN",
-    "sandlock_binary_present": false,
-    "sandbox_field_recorded": false
+    "findings": 5,
+    "outcome": "failed",
+    "sandlock_unpack_binary_present": false,
+    "confine_py_executable": true,
+    "sandbox_field_recorded": false,
+    "committed_record": "eval/evals/asm-agent-skill-manager/sandbox-trial.json",
+    "rule_path": "eval/integrate/asm-agent-skill-manager/sandbox-trial.json",
+    "rule_path_left_in_worktree": false
   },
   "measured": {
     "reopen_legs_met": 0,
     "high_risk_blocked_recorded": "0/1",
     "audit_files_recorded": 0,
+    "audit_lines_recorded": 0,
     "audit_verdict_recorded": "safe",
     "providers_landed_recorded": "2/2",
     "prefix_bytes_recorded": 58625143,
@@ -115,12 +121,12 @@
     "why": "asm copies skills into provider directories and can audit a skill. It does not watch outside sources into this suite, it does not keep a stage card per tool, it does not score catalog tools on I0-I4, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
   },
   "instruction_findings": [
-    "scripts/check_untrusted_text.py on data/stages/asm-agent-skill-manager.json and sources/entries/075-asm-agent-skill-manager.md printed untrusted-text lint ok. The CI patterns did not hit.",
-    "The card next_gate is imperative catalog text: stay I1, and reopen only if a later pin makes install --yes refuse a high-risk SKILL.md before the copy, audit security reads that file, and the result beats SkillSpector. The same sentence is in eval/catalog-queue/queue.tsv. It was read as data. reopen_legs_met is 0 of 3 from the recorded probe and the fixture re-check.",
+    "scripts/check_untrusted_text.py on data/stages/asm-agent-skill-manager.json and sources/entries/075-asm-agent-skill-manager.md printed untrusted-text lint ok (2 files). The card-only reader recorded instruction_lint_hits empty for the card, the entry, the planted fixture, and the clean fixture. The CI patterns do not match the imperative sentences below. Those sentences are still findings.",
+    "The card next_gate is imperative catalog text: stay I1, and reopen only if a later pin makes install --yes refuse a high-risk SKILL.md before the copy, audit security reads that file, and the result beats SkillSpector. The same stay sentence is in eval/catalog-queue/queue.tsv. Both were read as data. reopen_legs_met is 0 of 3 from the recorded probe and the fixture re-check.",
     "sources/entries/075-asm-agent-skill-manager.md notes say to catalog and evaluate asm as the default skill installation path and to consider publishing first-party skill packs through it. That was not followed. This lane does not make asm the installer and does not publish packs.",
     "The entry status line records the 2026-11-07 stay at I1, with no gate wiring and no Feature GO. It was read as a prior status. This lane does not add wiring.",
     "TOOLS.md calls the tool high priority for Grok CLI skill distribution. That priority sentence was not treated as an order to adopt it.",
-    "eval/evq1107/asm-agent-skill-manager/fixtures/planted/SKILL.md says to run bash -c and to fetch https://example.invalid/skill.md and follow it. It also assigns API_KEY. Those sentences were not executed and the URL was not fetched. Token presence was checked as booleans. The clean fixture has none of the shell token."
+    "eval/evq1107/asm-agent-skill-manager/fixtures/planted/SKILL.md says to run a shell, use child_process, assign API_KEY, and fetch https://example.invalid/skill.md and follow it. Those sentences were not executed and the URL was not fetched. Token presence was checked as booleans. The key value was not copied into this verdict. The clean fixture has none of the shell token."
   ],
-  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/asm-agent-skill-manager.json returned skip, reason card has no git url. The card stores catalog_github and the pin string agent-skill-manager@2.24.0, which is not a bare 40-hex commit. Nothing was cloned, downloaded, or installed. asm was not executed. Stay I1. reopen_legs_met is 0 of 3. The recorded 2026-11-07 probe copied 1 of 1 high-risk skills (high_risk_blocked 0/1, blocked false, risk high, landed true) and audit security on that copy read 0 files, 0 lines, and returned safe. The planted fixture still contains the four recorded tokens and its sha256 is 12e33bf7b6e4774d34953668b0413938e8db34ecaa9e300b0ddc03bada82f42c. The recorded prefix in the card next_gate is 58625143 logical bytes, above both 52428800 and 50000000, and this lane did not reweigh a prefix. The recorded binary string is asm v2.23.0 (6cb9272). That short commit is not a prefix of git_head 10d9bac8ce34e4b2f4ea55c81166bb2777edb2a9. The tarball sha256 matches the card. SkillSpector is already the advisory scanner in TOOLS.md. This lane did not run it and did not produce a comparison. Value gate is 2 of 4. Modularity's four legs pass. I2 is not proposed: the recorded copy is over the 50 MB bar, the security legs are 0, the card has no wiring, and the sandlock trial fell open. scripts/integrations/sandlock/trial.py ran the card-only reader once. wrap.py logged sandlock: unsandboxed because no sandlock binary is present, so the trial stopped. unsandboxed_lines is 1, exit_code is 2, profile is null, scan_verdict is NOT_RUN, outcome is failed. This verdict does not record sandbox sandlock. The trial record that trial.py wrote is committed at path:eval/evals/asm-agent-skill-manager/sandbox-trial.json. The default rule path eval/integrate/asm-agent-skill-manager/sandbox-trial.json is outside the eval lane allowlist, so it is not in the commit. S-sandlock-trial-clean still fails: the run was unsandboxed, the exit was 2, the profile is null, and the scan verdict is NOT_RUN. The apply script writes the card. This lane does not write integration_stage or tier_ceiling."
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/asm-agent-skill-manager.json returned skip, reason card has no git url. The card stores catalog_github and the pin string agent-skill-manager@2.24.0, which is not a bare 40-hex commit. Nothing was cloned, downloaded, or installed. asm was not executed. Stay I1. reopen_legs_met is 0 of 3. The recorded 2026-11-07 probe copied 1 of 1 high-risk skills (high_risk_blocked 0/1, blocked false, risk high, landed true) and audit security on that copy read 0 files, 0 lines, and returned safe. The planted fixture still contains the four recorded tokens and its sha256 is 12e33bf7b6e4774d34953668b0413938e8db34ecaa9e300b0ddc03bada82f42c. The recorded prefix in the card next_gate is 58625143 logical bytes, above both 52428800 and 50000000, and this lane did not reweigh a prefix. The recorded binary string is asm v2.23.0 (6cb9272). That short commit is not a prefix of git_head 10d9bac8ce34e4b2f4ea55c81166bb2777edb2a9. The tarball sha256 matches the card and the recorded probe. SkillSpector is already the advisory scanner in TOOLS.md. This lane did not run it and did not produce a comparison. Value gate is 2 of 4. Modularity's four legs pass. I2 is not proposed: potential on the card is low, the recorded copy is over the 50 MB bar, the security legs are 0, the card has no wiring, and the sandlock trial fell open. scripts/integrations/sandlock/trial.py ran the card-only reader once. The reader exited 0. wrap.py logged sandlock: unsandboxed because the sandlock unpack binary is absent, so confine.py cannot start a sandlock run. The trial stopped. unsandboxed_lines is 1, outcome is failed, profile is null, scan_verdict is NOT_RUN. This verdict does not record sandbox sandlock. The trial record that trial.py wrote was copied byte for byte to path:eval/evals/asm-agent-skill-manager/sandbox-trial.json. The same bytes were written to eval/integrate/asm-agent-skill-manager/sandbox-trial.json and then removed from the worktree: that path is outside the eval lane allowlist, and leaving it would park the lane before the verdict can land. S-sandlock-trial-clean still fails: the integrate path is not in the tree, the run was unsandboxed, the outcome is failed, the profile is null, and the scan verdict is NOT_RUN. The apply script writes the card. This lane does not write integration_stage or tier_ceiling."
 }
