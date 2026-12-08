@@ -78,13 +78,28 @@
   "recorded_blocker_sums_match_totals": true,
   "recorded_parallel_wall_is_max_ticket": true,
   "unit_tests": {
-    "ran": 15,
-    "passed": 14,
-    "failed": 1,
-    "seconds": 11.853,
+    "modules": [
+      "tests.test_egm_review",
+      "tests.test_egm_local_choice",
+      "tests.test_x_intake_smoke_165"
+    ],
     "review_stub_passed": 7,
     "smoke_stub_passed": 7,
-    "local_choice": "exit 2; local endpoint HTTP 403 Forbidden; grok was not started"
+    "with_cage_proxy": {
+      "ran": 15,
+      "passed": 14,
+      "failed": 1,
+      "seconds": 11.952,
+      "failure": "test_local_flag_reviews_at_zero_and_does_not_start_grok",
+      "cause": "HTTP_PROXY was set and NO_PROXY was empty, so urllib returned HTTP 403 for the test loopback generate URL. grok was not started."
+    },
+    "proxy_cleared": {
+      "ran": 15,
+      "passed": 15,
+      "failed": 0,
+      "seconds": 12.144,
+      "grok_started": false
+    }
   },
   "intake_line": "duplicate elephant-goldfish-model data/stages/elephant-goldfish-model.json",
   "supersede_candidate": false,
