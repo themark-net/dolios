@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' as a non-goal and restricts usage to a throwaway environment. A safe default (local inference engine) exists without installing this specific tool into the persistent catalog.",
+  "slug": "magnitude",
+  "verdict": "skip_install"
+}

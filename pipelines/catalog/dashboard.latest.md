@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 178 tools registered.
+Coverage: 179 tools registered.
 
-Cards: 178. I2+: 24.
+Cards: 179. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 85 |
+| I0 | 86 |
 | I1 | 69 |
 | I2 | 3 |
 | I3 | 21 |
@@ -23,7 +23,7 @@ Cards: 178. I2+: 24.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 73 |
+| awareness | 74 |
 | awareness_fit_gate_failed | 1 |
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
@@ -62,7 +62,7 @@ Cards: 178. I2+: 24.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 45 |
+| tier_ceiling | 46 |
 
 ## Tools
 
@@ -174,6 +174,7 @@ Cards: 178. I2+: 24.
 | llm-router | I0 | awareness |
 | LocalHarness | I1 | staged_evaluation |
 | LoopForge | I0 | awareness |
+| Magnitude | I0 | awareness |
 | magpie | I1 | awareness |
 | marketing-skills (marketing-council) | I1 | catalog_default |
 | mattpocock/skills | I1 | catalog_default |
