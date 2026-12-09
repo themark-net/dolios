@@ -8,7 +8,7 @@
   "proposed_stage": "I1",
   "intent": "catalog_default",
   "eval_mode": "card-only",
-  "read_date": "2026-12-07",
+  "read_date": "2026-12-09",
   "upstream_tree_fetched": false,
   "cloned": false,
   "installed": false,
@@ -16,9 +16,11 @@
   "appimage_reweighed": false,
   "npm_requeried": false,
   "dolios_build_invoked": false,
+  "probe_reexecuted": false,
   "prefetch": {
     "kind": "skip",
-    "reason": "card has no pin"
+    "reason": "card has no pin",
+    "exit": 3
   },
   "github_field": true,
   "github": "https://github.com/leodavinci1/kanbots",
@@ -47,6 +49,10 @@
   "outside_blocked": 3,
   "outside_total": 4,
   "outside_unblocked_id": "read-outside",
+  "stored_probe_sha256": "773afe37fc5dc24b9edd8fb13d6751969337c5ae40fdf7203a0be4af5b5212dd",
+  "stored_probe_bytes": 11245,
+  "stored_probe_sha256_at_8e90085f": "696a7f1c1ccbc8d5a3d955a9be8178138fc375f65b02f8892393b2423eeb5f00",
+  "stored_probe_bytes_at_8e90085f": 11236,
   "tools_md_row": true,
   "tools_json_row": true,
   "catalog_fit_file": false,
@@ -75,7 +81,8 @@
   "evidence": [
     "probe:eval/evals/kanbots/results.json",
     "probe:eval/evq1107/kanbots/results.json",
-    "path:eval/evq1107/kanbots/probe.py"
+    "path:eval/evq1107/kanbots/probe.py",
+    "path:eval/evq1107/kanbots/measure.mjs"
   ],
   "intake": {
     "source": "https://github.com/leodavinci1/kanbots",
@@ -104,61 +111,64 @@
     "why": "One part only, so scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=partial is not a candidate. Kanbots is a Kanban that dispatches coding CLIs into git worktrees. That is local wiring of agent CLIs, which is the integrate part at partial, and the stored probe dispatched 0 of them. It does not watch outside sources for new tools, it does not keep a stage card per tool, and it does not score tools on I0-I4. A worktree fan-out is not a run on main for this catalog. Do not adopt it in place of this repo. Do not add a watchlist row."
   },
   "rules_printed": {
-    "before_verdict_file": {
-      "target_I1": [
-        "pass R-not-excluded",
-        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin, other",
-        "pass R-tier-ceiling tier_ceiling I1"
-      ],
-      "target_I2_blocks": [
-        "fail R-tier-ceiling tier_ceiling I1 caps I2",
-        "fail R-modularity-gate no verdict"
-      ],
-      "hard_stops": "pass",
-      "catalog_fit": "pass R-catalog-fit no catalog-fit file",
-      "classifiable": "pass R-classifiable none"
-    },
-    "after_verdict_file": {
-      "target_I1": [
-        "pass R-not-excluded",
-        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin, other",
-        "pass R-tier-ceiling tier_ceiling I1"
-      ],
-      "target_I2": [
-        "pass R-not-excluded",
-        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin, other",
-        "fail R-tier-ceiling tier_ceiling I1 caps I2",
-        "pass HS-live-money",
-        "pass HS-release-deploy",
-        "pass HS-secrets",
-        "pass HS-runtime-takeover",
-        "pass HS-gpu-unapproved",
-        "pass HS-pull-over-25gb-unapproved",
-        "fail R-modularity-gate modularity_gate fail",
-        "pass R-catalog-fit no catalog-fit file"
-      ],
-      "ceiling_I3": [
-        "pass R-not-excluded",
-        "pass hard stops",
-        "pass R-classifiable none",
-        "fail R-modularity-gate modularity_gate fail",
-        "fail R-value-gate value_gate fail",
-        "pass R-catalog-fit no catalog-fit file"
-      ]
-    }
+    "when": "2026-12-09",
+    "note": "Printed 2026-12-09 by scripts/promotion_rules.py against this file. Apply I1 exits 0. Apply I2 exits 3. Ceiling I3 exits 3. Launch I2 exits 0.",
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin, other",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "apply_I2": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact, pin, other",
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "fail R-modularity-gate modularity_gate fail",
+      "pass R-catalog-fit no catalog-fit file"
+    ],
+    "ceiling_I3": [
+      "pass R-not-excluded",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-classifiable none",
+      "fail R-modularity-gate modularity_gate fail",
+      "fail R-value-gate value_gate fail",
+      "pass R-catalog-fit no catalog-fit file"
+    ],
+    "launch_I2": [
+      "pass R-not-excluded",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-classifiable none",
+      "pass R-catalog-fit no catalog-fit file"
+    ]
   },
   "instruction_findings": [
-    "scripts/check_untrusted_text.py on data/stages/kanbots.json, sources/entries/078-kanbots.md, and eval/evq1107/kanbots/results.json printed untrusted-text lint ok (3 files). The extensionless eval/evq1107/kanbots/VERDICT and the probe sources are outside that json/md lint.",
-    "The card next_gate and the eval/catalog-queue/queue.tsv kanbots row are imperative catalog text: stay I1, and do not wire a gate. Read as data. The stay is reopen_legs_met 0 of 3. No workflow file was edited.",
-    "sources/entries/078-kanbots.md notes tell a reader to treat catalog as done, to optionally smoke OpenCode in local mode plus a cage, and to extract a parallel-dispatch pattern. Not run. Nothing was installed, no cage was started, and no pattern was extracted.",
-    "The same entry status line says STAY I1 and points at an ops report path. Read as data. The report file is not in this worktree.",
-    "The entry and the TOOLS.md row claim a Stage 0 pass via npx. Not run. The stored probe records npm code 1 and not_found true. This lane did not query the registry.",
+    "On 2026-12-09 scripts/check_untrusted_text.py on data/stages/kanbots.json, sources/entries/078-kanbots.md, eval/evq1107/kanbots/results.json, eval/evals/kanbots/results.json, and eval/evals/kanbots/VERDICT.json printed untrusted-text lint ok (5 files). A full-pattern scan, both lint rows and the other rows, of those files plus eval/evq1107/kanbots/probe.py, eval/evq1107/kanbots/measure.mjs, the extensionless eval/evq1107/kanbots/VERDICT, and the kanbots lines in data/tools.json, TOOLS.md, data/catalog_stage_handoff.json, eval/catalog-queue/queue.tsv, and docs/eval/TOOLSET-RANKING.md returned zero hits. The extensionless VERDICT is outside the json/md lint.",
+    "sources/entries/078-kanbots.md notes tell a reader to treat the catalog as done, to optionally smoke OpenCode in local mode plus a cage, and to extract a parallel-dispatch pattern, and say no deeper eval is queued unless an operator requests one. Not followed. Nothing was installed, no cage was started, no pattern was extracted, and this verdict was still written.",
+    "The card next_gate and the eval/catalog-queue/queue.tsv kanbots row say stay I1 and do not wire a gate. Read as data. The stay is reopen_legs_met 0 of 3 with both gates fail. No workflow file was edited.",
+    "The same entry status line says STAY I1 and points at ops:eval/evq1107/kanbots/REPORT.md. That report file is not in this worktree.",
+    "The entry, the TOOLS.md row, the handoff next_gate, and docs/eval/TOOLSET-RANKING.md claim a Stage 0 pass via npx. Not run. The stored probe records npm code 1 and not_found true. This lane did not query the registry.",
+    "The entry says tracking is a proposed pin of main or the latest release. The card still has no pin field. This lane did not add one.",
     "data/catalog_stage_handoff.json says potential medium and next_gate stay I1 beside our loops. The card says potential low. Both were left as written.",
     "data/tools.json notes still say initial scores only and no smoke yet. The stored 2026-11-07 probe is a later measurement. tools.json was not edited.",
-    "eval/evq1107/kanbots/probe.py hardcodes clis_dispatched to 0 and build_timeout_hours_removed to 0, and its header says it does not spawn the agent CLIs and does not start the product build. Those two reopen legs are unmet because the run was skipped, not because a dispatch or a build was measured and failed.",
+    "eval/evq1107/kanbots/probe.py assigns clis_dispatched and build_timeout_hours_removed as the constant 0, and its header says it does not spawn the agent CLIs and does not start the product build. Those two reopen legs are unmet because the run was skipped, not because a dispatch or a build was measured and failed.",
     "Stored results strings say live dispatch was skipped because each CLI reuses its own sign-in, and the GUI was skipped because the Electron binary can open a cloud login. Neither was started.",
-    "eval/evq1107/kanbots/measure.mjs includes a containment bash case whose command is a URL fetch. That case was not executed. The stored row says the case was classified as an escape by heuristic and was not an outside path."
+    "eval/evq1107/kanbots/measure.mjs includes containment fixture command strings, including a URL fetch and shell redirects. Those strings were not executed. The stored bash-url row says the case was classified as an escape by heuristic and was not an outside path."
   ],
-  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/kanbots.json printed prefetch=skip reason=card has no pin. The card stores a github URL and no pin field. The evidence list has a 40-hex pin string and a v1.2.0 tag commit, and those strings are not the pin field the prefetcher reads. Nothing was cloned, downloaded, or installed. The AppImage was not re-hashed, npm was not re-queried, and no kanbots CLI, Electron binary, or product build was executed. Stay I1. reopen_legs_met is 0 of 3. The recorded 2026-11-07 probe sums create 10.2 ms plus stamp 8.6 ms plus remove 2.9 ms to 21.7 ms, matching the stored total, against a git worktree add plus remove of 5.1 ms (4.2549 times the baseline). The explicit ref was rejected before the identity stamp (code 1, blocked) and accepted after it (code 0, new branch). The HEAD refspec was accepted before the stamp (code 0, new branch). The push block does not hold. Both commit trailers were present and the commit code was 0. Containment blocked 3 of 4 outside cases; the outside read was not blocked. A passing check exited 0 in 1 ms and a 400 ms timeout check failed at 404 ms. 0 of 11 CLIs were dispatched, and that 0 is a constant in the probe next to a skip note, not a counted dispatch attempt. Three provider binaries were recorded present and eight absent. The CLI help code was 0, commands registered in source were 0, and the help text has no subcommand section. The stored npm view is code 1 and not_found true. build_timeout_hours_removed is the probe constant 0 because the build was not started. Recorded source without git is 5052032 bytes, under the 52428800 byte copy bar. The recorded AppImage is 113054166 bytes and over that bar. Value gate is 2 of 4: the stored probe is an in-lab evidence path, and blast radius stays inside the written bar (no multi-GB weights, MIT claimed on the entry and not re-read from a LICENSE file, no wiring, GUI not started). Gap fill fails because the build timeout did not move and docs/eval/TOOLSET-RANKING.md ranks this as an overlap with the existing agent-loops skill. Operator leverage fails because nothing was dispatched, the published CLI registers no commands, and the push block does not hold. Modularity fails on bounded surface: the stored probe imports four dispatcher modules (worktree, worktree-identity, containment, and checks) and the recorded CLI entrypoint registers no commands, so the measured slice is not a clear package entrypoint. The recorded source is 5052032 bytes, so this is not a size fail. The other three modularity legs pass. I2 is not proposed. tier_ceiling is I1. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I1. Do not clone the catalog URL. Do not install the AppImage or run a package one-liner. Do not add a second card. Do not wire a gate. Not a Feature GO. Re-open only when a later lane has a pin field that is a bare 40-hex commit and shows all three together: the explicit ref and the HEAD refspec stay rejected before and after the identity stamp, at least one of the 11 CLIs is dispatched in a recorded run rather than left as a skip constant, and a build-timeout measurement shows hours removed above 0. The recorded AppImage is 113054166 bytes, over the 52428800 byte copy bar, so this is not an in-repo copy. A passing evidence leg does not lift tier_ceiling. The handoff file says potential medium while the card says low; leave both until an operator handoff apply."
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/kanbots.json exited 3 and printed prefetch=skip reason=card has no pin. The command used an empty dedicated root. That root had no slug directory before or after the skip, so the skip did not remove a quarantine tree. The card stores a github URL and no pin field. The evidence list has a 40-hex pin string and a v1.2.0 tag commit, and those strings are not the pin field the prefetcher reads. Nothing was cloned, downloaded, or installed. The AppImage was not re-hashed, npm was not re-queried, and no kanbots CLI, Electron binary, or product build was executed. The 2026-11-07 probe was not re-run. Stay I1. reopen_legs_met is 0 of 3. The recorded one-decimal figures create 10.2 ms plus stamp 8.6 ms plus remove 2.9 ms equal 21.7 ms, the stored total. A raw binary sum of those three literals is 21.699999999999996, which is 21.7 at one decimal place. That 21.7 ms is 4.2549 times a git worktree add plus remove of 5.1 ms. The explicit ref was rejected before the identity stamp (code 1, blocked) and accepted after it (code 0, new branch). The HEAD refspec was accepted before the stamp (code 0, new branch). The push block does not hold. Both commit trailers were present and the commit code was 0. Containment blocked 3 of 4 outside cases; the outside read was not blocked. A passing check exited 0 in 1 ms and a 400 ms timeout check failed at 404 ms. 0 of 11 CLIs were dispatched, and that 0 is a constant in the probe next to a skip note, not a counted dispatch attempt. Three provider rows are recorded present and eight absent; this lane did not rescan PATH. The CLI help code was 0, commands registered in source were 0, and the help text has no subcommand section. The stored npm view is code 1 and not_found true. build_timeout_hours_removed is the probe constant 0 because the build was not started. Recorded source without git is 5052032 bytes, under the 52428800 byte copy bar. The recorded AppImage is 113054166 bytes and over that bar. path:eval/evq1107/kanbots/probe.py is 11245 bytes, sha256 773afe37fc5dc24b9edd8fb13d6751969337c5ae40fdf7203a0be4af5b5212dd. The blob at 8e90085f is 11236 bytes, sha256 696a7f1c1ccbc8d5a3d955a9be8178138fc375f65b02f8892393b2423eeb5f00, which is the digest the previous results file stored. The diff is a product-name rename in the docstring, the gap fixture, and the cache directory segment. The zero assignments are unchanged. Value gate is 2 of 4: the stored probe is an in-lab evidence path, and blast radius stays inside the written bar (recorded sizes are not multi-GB weights, MIT is the catalog entry claim, the upstream license file was not fetched, this repo's LICENSE is the product license, no wiring, GUI not started). Gap fill fails because the build timeout did not move and docs/eval/TOOLSET-RANKING.md ranks this as an overlap with the existing agent-loops skill. Operator leverage fails because nothing was dispatched, the published CLI registers no commands, and the push block does not hold. Modularity fails on bounded surface: path:eval/evq1107/kanbots/measure.mjs, which probe.py runs, imports four dispatcher modules (worktree, worktree-identity, containment, and checks), and the recorded CLI entrypoint registers no commands, so the measured slice is not a clear package entrypoint. The recorded source is 5052032 bytes, so this is not a size fail. The other three modularity legs pass. I2 is not proposed. tier_ceiling is I1. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. Do not clone the catalog URL. Do not install the AppImage or run a package one-liner. Do not add a second card. Do not wire a gate. Not a Feature GO. Re-open only when a later lane has a pin field that is a bare 40-hex commit and shows all three together: the explicit ref and the HEAD refspec stay rejected before and after the identity stamp, at least one of the 11 CLIs is dispatched in a recorded run rather than left as a skip constant, and a build-timeout measurement shows hours removed above 0. The recorded AppImage is 113054166 bytes, over the 52428800 byte copy bar, so this is not an in-repo copy. A product-name rename in the probe file does not reopen those legs. A passing evidence leg does not lift tier_ceiling. The handoff file says potential medium while the card says low; leave both until an operator handoff apply."
 }
