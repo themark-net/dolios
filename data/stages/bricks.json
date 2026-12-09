@@ -11,7 +11,8 @@
   "evidence": [
     "https://github.com/kostja94/bricks",
     "pin:b110aa2808a7be0f74bac1142bb2ad2ef70b2a56",
-    "entry:sources/entries/176-bricks.md"
+    "entry:sources/entries/176-bricks.md",
+    "probe:eval/evals/bricks/results.json"
   ],
   "tier_ceiling": "I1",
   "risk_class": "none",
