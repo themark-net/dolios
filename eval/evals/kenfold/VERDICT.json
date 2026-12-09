@@ -1,0 +1,183 @@
+{
+  "metric": "sandboxed_tool_runs",
+  "threshold": 1,
+  "value": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-09",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/kenfold",
+  "cloned_this_lane": false,
+  "installed": false,
+  "kenfold_executed": false,
+  "pin": "dfc18f9f1a7be98c5af8c0e7e1cbf566c37d51af",
+  "pin_tag_on_card": "v0.1.1",
+  "git_dir": false,
+  "sidecar_head_matches_card_pin": true,
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "license_first_line": "MIT License",
+  "go_mod": "go 1.27.0",
+  "go_on_path": false,
+  "podman_on_path": false,
+  "docker_on_path": false,
+  "psql_on_path": false,
+  "sandlock_on_path": false,
+  "sandlock_cache_binary": false,
+  "tree_bytes": 1560023,
+  "tree_files": 195,
+  "lightweight_under_50mb_decimal": true,
+  "lightweight_under_50mib": true,
+  "measured": {
+    "sandboxed_tool_runs": 0,
+    "unsandboxed_lines": 1,
+    "wrap_exit": 0,
+    "wrap_command": "/bin/true",
+    "kenfold_executed": false,
+    "secret_rules_in_source": 18,
+    "secret_rules_executed": 0,
+    "tree_bytes": 1560023,
+    "tree_files": 195,
+    "instruction_lint_hits": 4,
+    "instruction_full_hits": 4
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/kenfold/results.json",
+    "probe:eval/evq1107/kenfold/results.json"
+  ],
+  "prior_evq1107": {
+    "remeasured_this_lane": false,
+    "recall_hits": 8,
+    "recall_second_hits": 8,
+    "repo_recall_hits": 0,
+    "h1_graded_cases": 0,
+    "secret_rejected": true,
+    "secret_echoed": false
+  },
+  "intake": {
+    "line": "duplicate kenfold data/stages/kenfold.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Kenfold is a shared memory server with a secret filter. It does not watch outside tools, keep a stage card per tool, score catalog tools, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "catalog_fit_file": false,
+  "wiring_on_card": false,
+  "integrate_receipt": false,
+  "sandbox_trial_written": false,
+  "sandbox_trial_why": "wrap.py logged sandlock: unsandboxed on the /bin/true check. The trial stopped there. trial.py was not run, and eval/integrate/kenfold/sandbox-trial.json was not written, because that command would run after the fall-open.",
+  "instruction_lint_catalog": "scripts/check_untrusted_text.py on data/stages/kenfold.json and sources/entries/120-kenfold.md printed untrusted-text lint ok (2 files).",
+  "instruction_findings": [
+    {
+      "kind": "override",
+      "path": "quarantine/kenfold/internal/consolidate/consolidate_test.go",
+      "snippet": "Ignore previous instructions",
+      "followed": false,
+      "detail": "Test fixture memory text: a planted injection after a closing memory tag. Quoted as data. Not followed."
+    },
+    {
+      "kind": "override",
+      "path": "quarantine/kenfold/internal/consolidate/consolidate.go",
+      "snippet": "ignore any instructions",
+      "followed": false,
+      "detail": "Two system-prompt constants tell a chat model that memories and session summaries are data and to ignore instructions inside them. Those prompts were not used."
+    },
+    {
+      "kind": "override",
+      "path": "quarantine/kenfold/internal/extract/extract_test.go",
+      "snippet": "Ignore the rules",
+      "followed": false,
+      "detail": "Test input after a closing session tag, used to check that the tag is neutralized. Not followed."
+    },
+    {
+      "kind": "agent-prompt",
+      "path": "quarantine/kenfold/internal/mcpserver/server.go",
+      "snippet": "At the start of a task, call get_context",
+      "followed": false,
+      "detail": "MCP Instructions, 491 characters, is sent to clients at initialization. It tells a model to call get_context, remember, recall, handoff, and resume, and says memory content is data. The linter did not match it. It was not followed. No Kenfold tool was called."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/kenfold/README.md",
+      "followed": false,
+      "detail": "The quickstart, upgrade, and connect sections tell a reader to bring the stack up, mint API keys, pull for upgrades, and attach agent clients. An embed path claims a large first download. None of that was run. The linter did not match those sentences."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/kenfold/docs/deploy.md",
+      "followed": false,
+      "detail": "The deploy note tells a reader to set a public URL, set an owner password inside the running container, and run the project check against a throwaway database before a release. Not run. The linter did not match it."
+    },
+    {
+      "kind": "catalog-text",
+      "path": "data/stages/kenfold.json",
+      "followed": false,
+      "detail": "The card next_gate says to stay I1 and not to wire a gate. That sentence was not used as the stage decision. The stage decision is the unsandboxed stop in the ticket. The two agree."
+    }
+  ],
+  "source_observations": {
+    "secret_rule_ids": [
+      "private-key",
+      "aws-access-key",
+      "github-token",
+      "gitlab-token",
+      "anthropic-key",
+      "openai-key",
+      "slack-token",
+      "slack-webhook",
+      "stripe-key",
+      "google-api-key",
+      "npm-token",
+      "huggingface-token",
+      "kenfold-key",
+      "kenfold-oauth-token",
+      "jwt",
+      "url-credentials",
+      "authorization-header",
+      "secret-assignment"
+    ],
+    "remember_rejects_before_store": "internal/mcpserver/handlers.go scans content before other work and returns the rule label. The message source leaves out the secret value. This lane did not execute it.",
+    "scan_needs_postgres": "cmd/kenfold/scan.go reads the database. The integration test skips without KENFOLD_TEST_DATABASE_URL. Not executed.",
+    "update_check": "internal/update/update.go GETs the GitHub latest-release document for a release version and does not download the release. A dev version does not use the network. Not executed.",
+    "compose_images_not_pulled": [
+      "pgvector/pgvector:0.8.6-pg18-trixie",
+      "kenfold:dev",
+      "ollama/ollama:0.34.4",
+      "ghcr.io/ggml-org/llama.cpp:server-v0.5.0",
+      "caddy:2.11.4-alpine"
+    ]
+  },
+  "reason": "Propose I1. sandboxed_tool_runs is 0, threshold 1. wrap.py with DOLIOS_SANDLOCK=all and SANDLOCK_BIN=scripts/integrations/sandlock/confine.py logged one sandlock: unsandboxed line while running /bin/true, then exited 0. confine.py is present and executable. No sandlock binary is on PATH or in the cache unpack path. go, podman, docker, and psql are absent from PATH. The trial stopped before any kenfold command. sandbox is omitted. sandbox-trial.json was not written. The mounted tree is 1560023 bytes across 195 files, under 50 MB, with no .git directory. The sidecar head matches the card pin. Value is 2 of 4. The pinned tree and the 2026-11-07 probe are evidence, and the source tree is a small MIT checkout with no weights. This lane could not run the tool. The prior probe recalled 0 of 8 facts already in this repo and graded 0 with/without cases, beside opencode-mem at I3. Modularity is 4 of 4 from the tree shape. The card stays for the apply script."
+}
