@@ -67,7 +67,7 @@
   "risk_class": "security",
   "hard_stops": "pass",
   "self_pipeline_status": "not_applicable",
-  "origin_main_short": "6d1eeac6",
+  "origin_main_short": "f4a01c3f",
   "eval_structural_green": false,
   "reopen_legs": {
     "pmqa_and_security_separate_readonly_agents": 0,
@@ -149,8 +149,8 @@
     "watchlist_row": false,
     "why": "Kander is a terminal kanban that runs coding agents in git worktrees and has PMQA and Security reviewer roles. It does not watch outside sources into this suite, it does not keep a stage card per tool, it does not score catalog tools on I0-I4, and it does not wire a catalog tool with a run on main. A reviewer role on its own board is not the evaluate part. A worktree scheduler is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
   },
-  "launch_check": "launch kander security-sandbox",
-  "auto_raise_dry_run_before_verdict": "skip kander R-modularity-gate: no verdict",
+  "launch_check": "launch\tkander\tsecurity-sandbox",
+  "auto_raise_dry_run_before_verdict": "skip\tkander\tR-modularity-gate: no verdict",
   "rules_printed": {
     "before_verdict_file": {
       "target_I1": [
@@ -191,7 +191,7 @@
         "fail S-sandlock-trial-clean no eval/integrate/kander/sandbox-trial.json",
         "fail S-profile-readonly no eval/integrate/kander/sandbox-trial.json",
         "fail S-wiring card has no wiring",
-        "fail S-ci-green eval-structural not green on origin/main 6d1eeac6"
+        "fail S-ci-green eval-structural not green on origin/main f4a01c3f"
       ],
       "ceiling_I2": [
         "pass R-not-excluded",
@@ -260,7 +260,7 @@
         "fail S-sandlock-trial-clean no eval/integrate/kander/sandbox-trial.json",
         "fail S-profile-readonly no eval/integrate/kander/sandbox-trial.json",
         "fail S-wiring card has no wiring",
-        "fail S-ci-green eval-structural not green on origin/main 6d1eeac6"
+        "fail S-ci-green eval-structural not green on origin/main f4a01c3f"
       ],
       "ceiling_I3": [
         "pass R-not-excluded",
@@ -280,7 +280,7 @@
       ]
     }
   },
-  "auto_raise_dry_run": "skip kander R-value-gate: value_gate fail",
+  "auto_raise_dry_run": "skip\tkander\tR-value-gate: value_gate fail",
   "instruction_findings": [
     "scripts/check_untrusted_text.py on data/stages/kander.json, sources/entries/117-kander.md, eval/evq1107/kander/results.json, eval/evq1107/kander/VERDICT, eval/evq1107/kander/probe.py, and examples/x-intake-local/smoke_117_118.py printed untrusted-text lint ok (6 files). The CI patterns do not match the imperative sentences below. Those sentences are still findings.",
     "The card next_gate and the eval/catalog-queue/queue.tsv kander row say stay I1, do not wire a gate, and reopen only if a later ticket runs PMQA and Security as separate read-only agents and shows must-fix findings the review bots miss, and that ticket grills wiring first. Live start stays skipped until tmux or herdr exists and the executor is not the doctor default codex. Read as data. reopen_legs_met is 0 of 3. This lane did not wire a gate and did not start an agent.",
@@ -293,6 +293,6 @@
     "eval/evq1107/kander/probe.py says it is an offline probe, starts no agent, and writes results.json. The probe was not executed. reviewer_processes is the literal 0 in that file, not a process listing from this lane.",
     "The stored both_na requirements say N/A because the offline probe starts no reviewer agent. That text is recorded probe data. This lane did not move a card to done."
   ],
-  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/kander.json exited 3 and printed prefetch=skip reason=card has no pin, and classify() returned the same skip. The card stores a github URL and no pin field. The evidence sentence and sources/entries/117-kander.md name kander 0.9.5, binary sha256 3a5f8979f94fc1325dbcf9aa30e73831d1db907302c13b5273362313c327e254, and commit 590f1ced69af6e144bf78f43eee01fa050734b3c. That 40-hex string is not the pin field the prefetcher reads. DOLIOS_QUARANTINE_DIR was unset and the default quarantine slug directory is absent. Nothing was cloned, downloaded, or installed. kander was not executed. The cache binary is absent, kander is not on PATH, and tmux and herdr are absent. Stay I1. reopen_legs_met is 0 of 3. A recount of probe:eval/evq1107/kander/results.json matches its summary (sha256 fde6f649ae28fb2572a53f330746e092e5f2ee8f7da33e9e5a7f3b0e96197fc5). Rename-aware overlap agreed 4/4 and was slower (0.1104s vs 0.0142s). Destination-only agreed 3/4 and missed the rename pair. Merge 0bbfecf753a3b4fb554590b6aadfa0ecb89efede agreed 2/2 paths. Done was blocked 5/5 without a sealed plan. Close with PMQA required and zero runs failed (close_rc 2, runs_in_view 0). Both roles set to N/A closed with rc 0, runs_in_view 0, and the done move rc was 0. reviewer_processes is the literal 0 in path:eval/evq1107/kander/probe.py. live_agents is SKIPPED. The stored doctor config sets the executor, PMQA, and Security to codex. The recorded binary is 21881016 bytes, under 52428800 and under 50000000. This lane did not reweigh it. Value gate is 2 of 4. Modularity's four legs pass on one recorded static binary, a cache path, and a pin sentence plus entry that remain if the copy is deleted. I2 is not proposed: the reopen legs are 0, the Security role can be set to N/A and still reach done with 0 runs, potential on the card is low, the card has no wiring, and the sandlock trial fell open. scripts/integrations/sandlock/trial.py ran the card-only reader once. The reader exited 0 and wrote scan_verdict NOT_RUN with 6 findings. wrap.py logged sandlock: unsandboxed because the sandlock unpack binary is absent, so confine.py cannot start a sandlock run. The trial stopped. unsandboxed_lines is 1, outcome is failed, profile is null. This verdict does not record sandbox sandlock. The trial record that trial.py wrote was copied byte for byte to path:eval/evals/kander/sandbox-trial.json. The same bytes were written to eval/integrate/kander/sandbox-trial.json and then removed from the worktree: that path is outside the eval lane allowlist, and leaving it would park the lane before the verdict can land. S-sandlock-trial-clean still fails: the integrate path is not in the tree, the run was unsandboxed, the outcome is failed, the profile is null, and the scan verdict is NOT_RUN. Launch-check prints launch kander security-sandbox. It does not raise the stage. Intake is duplicate kander. Supersede candidate is false. The apply script writes the card. This lane does not write integration_stage or tier_ceiling.",
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py on data/stages/kander.json exited 3 and printed prefetch=skip reason=card has no pin, and classify() returned the same skip. The card stores a github URL and no pin field. The evidence sentence and sources/entries/117-kander.md name kander 0.9.5, binary sha256 3a5f8979f94fc1325dbcf9aa30e73831d1db907302c13b5273362313c327e254, and commit 590f1ced69af6e144bf78f43eee01fa050734b3c. That 40-hex string is not the pin field the prefetcher reads. DOLIOS_QUARANTINE_DIR was unset and the default quarantine slug directory is absent. Nothing was cloned, downloaded, or installed. kander was not executed. The cache binary is absent, kander is not on PATH, and tmux and herdr are absent. Stay I1. reopen_legs_met is 0 of 3. A recount of probe:eval/evq1107/kander/results.json matches its summary (sha256 fde6f649ae28fb2572a53f330746e092e5f2ee8f7da33e9e5a7f3b0e96197fc5). Rename-aware overlap agreed 4/4 and was slower (0.1104s vs 0.0142s). Destination-only agreed 3/4 and missed the rename pair. Merge 0bbfecf753a3b4fb554590b6aadfa0ecb89efede agreed 2/2 paths. Done was blocked 5/5 without a sealed plan. Close with PMQA required and zero runs failed (close_rc 2, runs_in_view 0). Both roles set to N/A closed with rc 0, runs_in_view 0, and the done move rc was 0. reviewer_processes is the literal 0 in path:eval/evq1107/kander/probe.py. live_agents is SKIPPED. The stored doctor config sets the executor, PMQA, and Security to codex. The recorded binary is 21881016 bytes, under 52428800 and under 50000000. This lane did not reweigh it. Value gate is 2 of 4. Modularity's four legs pass on one recorded static binary, a cache path, and a pin sentence plus entry that remain if the copy is deleted. I2 is not proposed: the reopen legs are 0, the Security role can be set to N/A and still reach done with 0 runs, potential on the card is low, the card has no wiring, and the sandlock trial fell open. scripts/integrations/sandlock/trial.py ran the card-only reader once. The reader exited 0 and wrote scan_verdict NOT_RUN with 6 findings. wrap.py logged sandlock: unsandboxed because the sandlock unpack binary is absent, so confine.py cannot start a sandlock run. The trial stopped. unsandboxed_lines is 1, outcome is failed, profile is null. This verdict does not record sandbox sandlock. The trial record that trial.py wrote was copied byte for byte to path:eval/evals/kander/sandbox-trial.json. The same bytes were written to eval/integrate/kander/sandbox-trial.json and then removed from the worktree: that path is outside the eval lane allowlist, and leaving it would park the lane before the verdict can land. S-sandlock-trial-clean still fails: the integrate path is not in the tree, the run was unsandboxed, the outcome is failed, the profile is null, and the scan verdict is NOT_RUN. catalog_auto_raise.py --launch-check kander printed launch, kander, security-sandbox. It does not raise the stage. S-ci-green fails on origin/main f4a01c3f. Intake is duplicate kander. Supersede candidate is false. The apply script writes the card. This lane does not write integration_stage or tier_ceiling.",
   "next_gate": "Stay I1. The eval was card-only. reopen_legs_met is 0 of 3. Do not clone the catalog URL. Do not install kander. Do not run the stored probe. Do not wire a gate. Do not add a data/tools.json row. A later ticket can reopen only when it runs PMQA and Security as separate read-only agents and shows must-fix findings the review bots miss, and that ticket grills wiring first. Live start stays skipped until tmux or herdr exists and the executor is not the recorded doctor default codex. A later sandbox trial has to run the pinned binary through confine.py with unsandboxed_lines 0 before I2. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
