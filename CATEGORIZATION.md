@@ -114,3 +114,16 @@ Each stage scored 0-100 (or N/A if not applicable). Weighted sum as in README.
 - When a tool from an X post is added, link back to the post in sources/x-posts.md and in the tool's Notes.
 
 This system prioritizes **actionable integration** over pure benchmark chasing. A tool that is 5% slower but 3x easier to wire into a Grok CLI + MCP + GitHub Actions pipeline will outrank a theoretically superior but integration-hostile alternative.
+
+## 6. Overall Score and Tier Consistency (2026-12-08)
+
+The **Overall** cell of each Active Catalog row in TOOLS.md is the weighted sum of that row's S1-S4 scores (35% / 25% / 25% / 15%), rounded half up to a whole number. The **Tier** cell follows section 4: S 90-100, A 80-89, B 65-79, C 50-64, D below 50.
+
+On 2026-12-08, 16 of the 55 scored rows had an Overall that did not match this sum. Each mismatch was already in the row when it was first added (between 2026-07-11 and 2026-11-11), and no document recorded a deliberate adjustment. Those Overall and Tier cells were recomputed. Copies of the same numbers in `data/stages/*.json` (`catalog_overall`, `catalog_tier`, `tier`) and `data/tools.json` (`scores.overall`) were synced.
+
+A listed Overall may differ from the computed value only when the tool is listed in the adjustments table below, with a reason. `scripts/check_catalog_scores.py` reads this table.
+
+### Documented overall adjustments
+
+| Tool | Listed overall | Computed overall | Reason |
+|------|----------------|------------------|--------|

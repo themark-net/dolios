@@ -2,10 +2,10 @@
   "name": "Continue.dev",
   "integration_stage": "I1",
   "intent": "catalog_default",
-  "tier": "S",
+  "tier": "A",
   "auto": true,
-  "catalog_tier": "S",
-  "catalog_overall": "90",
+  "catalog_tier": "A",
+  "catalog_overall": "88",
   "catalog_tags": [
     "#ide-integration",
     "#coding-agent",

@@ -2,10 +2,10 @@
   "name": "awesome-hermes-skills",
   "integration_stage": "I1",
   "intent": "catalog_default",
-  "tier": "A",
+  "tier": "S",
   "auto": true,
-  "catalog_tier": "A",
-  "catalog_overall": "89",
+  "catalog_tier": "S",
+  "catalog_overall": "90",
   "catalog_tags": [
     "#skills",
     "#curated",

@@ -5,7 +5,7 @@
   "tier": "A",
   "auto": true,
   "catalog_tier": "A",
-  "catalog_overall": "88",
+  "catalog_overall": "86",
   "catalog_tags": [
     "#high-perf",
     "#quantized",
