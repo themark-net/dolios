@@ -1,0 +1,246 @@
+{
+  "broken_local_link_count": 0,
+  "broken_local_links": [],
+  "catalog": {
+    "agent_interface_ids_missing": [],
+    "agent_interface_ids_present": [
+      "agent-workspace",
+      "chat-panel",
+      "cms-editor-workspace",
+      "conversation",
+      "task-input"
+    ],
+    "catalog_bytes": 10963,
+    "catalog_file": "quarantine/bricks/catalog/components.json",
+    "catalog_sha256": "fdc67c35d4324cd37d8a888de1a7cf9fea634295c658556f294b68a8d918e82e",
+    "ids": [
+      "accordion",
+      "agent-workspace",
+      "announcement-banner",
+      "article-content-layout",
+      "author-bio",
+      "breadcrumb",
+      "card",
+      "carousel",
+      "chat-panel",
+      "cms-editor-workspace",
+      "comparison-table",
+      "conversation",
+      "cta-section",
+      "faq-section",
+      "footer",
+      "grid",
+      "hero",
+      "howto-section",
+      "list",
+      "logo",
+      "masonry",
+      "modal",
+      "navigation-menu",
+      "newsletter-signup",
+      "post-collection",
+      "sidebar",
+      "social-share",
+      "table-of-contents",
+      "tabs",
+      "task-input",
+      "testimonials",
+      "trust-signals"
+    ],
+    "kinds": {
+      "component": 15,
+      "pattern": 8,
+      "section": 7,
+      "workspace": 2
+    },
+    "version": "0.2.0"
+  },
+  "catalog_row_problems": [],
+  "catalog_rows": 32,
+  "catalog_rows_resolved": 32,
+  "census": {
+    "file_count": 54,
+    "git_dir_present": false,
+    "largest_file": {
+      "bytes": 11474,
+      "path": "quarantine/bricks/README.md"
+    },
+    "lightweight_under_50mb": true,
+    "node_modules_present": false,
+    "symlink_count": 0,
+    "total_bytes": 96200,
+    "tree_sha256": "952b597ec030079c7a270b643b9cda93bff8e3e001b5c7fd69af1532392c3cf4",
+    "weight_files": []
+  },
+  "hashes": {
+    "quarantine/bricks/LICENSE": "659f39f3f29fb57df7c30bcfc27aafa2b5397a0edea375616d69d7b70fdaa019",
+    "quarantine/bricks/README.md": "634ed1a2bf1e72fb2b31039f5f14235d0b08e9a17ed419d6e4710c22d5b8fada",
+    "quarantine/bricks/catalog/components.json": "fdc67c35d4324cd37d8a888de1a7cf9fea634295c658556f294b68a8d918e82e",
+    "quarantine/bricks/examples/footer-request.md": "4257ef064021c2afab4d0a2e73e76676b09b43e26b5b596508b10bee5c297ba5",
+    "quarantine/bricks/package.json": "aac2367047ffd4d9eb8016c8a4c89a1ddd12c47eccf9a18956220978bc5d7832",
+    "quarantine/bricks/schemas/component-reference.schema.json": "6d9780a5fc5432c1b9f098a6474eb5f9b61b093a16c77d0aed1f2bba421cb105",
+    "quarantine/bricks/scripts/validate.mjs": "f6586b09d64ab0ab6b39d68722e51b01126b9f8ca3e4cbe21d9b6718c2696a57",
+    "quarantine/bricks/skills/component-auditor/references/workflow.md": "0f465a976e6a7f1a2b3621e36514cf4e575d5977fdbb66d27fd51d85dcb29763",
+    "quarantine/bricks/skills/component-builder/references/pagina.md": "f1ffdbe507f10812ddeffbb13dd543d3d7a9d35ecda2d46dacc6fa517a43e8fa",
+    "quarantine/bricks/skills/component-builder/references/quality-gates.md": "eea44bbab868efb2b97c59176f3545a718588a55a3a58506e2a91ce32f8310e6",
+    "quarantine/bricks/skills/component-builder/references/workflow.md": "5b2f809016843a50efb4799c43e124f589ec5dfa19919cb31d4b16ac570de81a",
+    "quarantine/bricks/skills/component-cleanup/references/workflow.md": "899fb185a301144091399533920dcac1c23649f8c0773352608e66f8c14803b3",
+    "quarantine/bricks/skills/component-inventory/assets/component-system.template.md": "acc959065bbe948bd9e0d55b22daa386e317717680d22f98dee4148df785ae0e",
+    "quarantine/bricks/skills/component-inventory/references/workflow.md": "68a8223b12fcc93302e19ec4faef696b5f1e4de684b08b5c1d7631c781dd207b"
+  },
+  "installed": false,
+  "instruction_like": {
+    "hit_count": 0,
+    "hits": [],
+    "import_error": null
+  },
+  "license": {
+    "first_line_mit": true,
+    "present": true,
+    "sha256": "659f39f3f29fb57df7c30bcfc27aafa2b5397a0edea375616d69d7b70fdaa019"
+  },
+  "markers": {
+    "npm_files": [
+      "quarantine/bricks/README.md"
+    ],
+    "npm_occurrences": 1,
+    "npx_files": [
+      "quarantine/bricks/README.md"
+    ],
+    "npx_occurrences": 2
+  },
+  "met_threshold_candidate": true,
+  "node_on_path": false,
+  "package": {
+    "dependency_keys": [],
+    "license": "MIT",
+    "present": true,
+    "private": true,
+    "script_names": [
+      "test"
+    ]
+  },
+  "package_manager_invoked": false,
+  "pin": "b110aa2808a7be0f74bac1142bb2ad2ef70b2a56",
+  "quarantine": {
+    "head": "b110aa2808a7be0f74bac1142bb2ad2ef70b2a56",
+    "pin_match": true,
+    "present": true,
+    "sha256": "4c8a94686ae885bd376cb410366bb39c0b93f974533d0b7c7f118cbf177291c7",
+    "stripped": [
+      {
+        "claimed_sha256": "b528d6e6dd8b7c7ed35f758009b22111764e589a29d874cb13222f3417450510",
+        "path": "quarantine/bricks/AGENTS.md",
+        "present": false,
+        "recomputed": false
+      },
+      {
+        "claimed_sha256": "4e7ca8c3b42a783984525925f97bb6e1580ea3b5fa90cf007c536062e9d3e7a7",
+        "path": "quarantine/bricks/skills/component-builder/SKILL.md",
+        "present": false,
+        "recomputed": false
+      },
+      {
+        "claimed_sha256": "1c528274ef142cb1d20bb0d4096c50fa38e300a19fe6e8a5d6e0fd12299e4d9b",
+        "path": "quarantine/bricks/skills/component-inventory/SKILL.md",
+        "present": false,
+        "recomputed": false
+      },
+      {
+        "claimed_sha256": "ed765c6aaa2cd02668b66e5475754e66a44230dd836994ce859a19542e6eb71d",
+        "path": "quarantine/bricks/skills/component-auditor/SKILL.md",
+        "present": false,
+        "recomputed": false
+      },
+      {
+        "claimed_sha256": "1db8eb0d4ec6687fc6fdbd3e85c372da3ed03bf4736dba003d6c451caf54b69f",
+        "path": "quarantine/bricks/skills/component-cleanup/SKILL.md",
+        "present": false,
+        "recomputed": false
+      }
+    ]
+  },
+  "referenced_ids": [
+    "accordion",
+    "agent-workspace",
+    "announcement-banner",
+    "article-content-layout",
+    "author-bio",
+    "breadcrumb",
+    "card",
+    "carousel",
+    "chat-panel",
+    "cms-editor-workspace",
+    "comparison-table",
+    "conversation",
+    "cta-section",
+    "faq-section",
+    "footer",
+    "grid",
+    "hero",
+    "howto-section",
+    "list",
+    "logo",
+    "masonry",
+    "modal",
+    "navigation-menu",
+    "newsletter-signup",
+    "post-collection",
+    "sidebar",
+    "social-share",
+    "table-of-contents",
+    "tabs",
+    "task-input",
+    "testimonials",
+    "trust-signals"
+  ],
+  "skills": {
+    "frontmatter_problems": [],
+    "skill_directories": [
+      "component-auditor",
+      "component-builder",
+      "component-cleanup",
+      "component-inventory"
+    ],
+    "skill_md_absent": [
+      "skills/component-auditor/SKILL.md",
+      "skills/component-builder/SKILL.md",
+      "skills/component-cleanup/SKILL.md",
+      "skills/component-inventory/SKILL.md"
+    ],
+    "skill_md_present": []
+  },
+  "tree": "quarantine/bricks",
+  "tree_copied": false,
+  "upstream_js_executed": false,
+  "workflows": {
+    "expected": 4,
+    "present": 4,
+    "rows": [
+      {
+        "bytes": 1943,
+        "path": "quarantine/bricks/skills/component-builder/references/workflow.md",
+        "present": true,
+        "sha256": "5b2f809016843a50efb4799c43e124f589ec5dfa19919cb31d4b16ac570de81a"
+      },
+      {
+        "bytes": 4247,
+        "path": "quarantine/bricks/skills/component-inventory/references/workflow.md",
+        "present": true,
+        "sha256": "68a8223b12fcc93302e19ec4faef696b5f1e4de684b08b5c1d7631c781dd207b"
+      },
+      {
+        "bytes": 4389,
+        "path": "quarantine/bricks/skills/component-auditor/references/workflow.md",
+        "present": true,
+        "sha256": "0f465a976e6a7f1a2b3621e36514cf4e575d5977fdbb66d27fd51d85dcb29763"
+      },
+      {
+        "bytes": 3074,
+        "path": "quarantine/bricks/skills/component-cleanup/references/workflow.md",
+        "present": true,
+        "sha256": "899fb185a301144091399533920dcac1c23649f8c0773352608e66f8c14803b3"
+      }
+    ]
+  }
+}
