@@ -12,8 +12,8 @@ Cards: 179. I2+: 24.
 |-------|------:|
 | I0 | 86 |
 | I1 | 69 |
-| I2 | 3 |
-| I3 | 21 |
+| I2 | 4 |
+| I3 | 20 |
 
 ## Intent counts
 
@@ -147,7 +147,7 @@ Cards: 179. I2+: 24.
 | headson | I3 | ad_hoc_probe |
 | Hermes Agent (feedback loops) | I1 | catalog_default |
 | Hermes Teammates | I0 | blocked_on_hermes_wiring |
-| HiRoute | I3 | adhoc_probe |
+| HiRoute | I2 | adhoc_probe |
 | Hyper-Extract | I0 | awareness |
 | Hyperframes | I1 | catalog_default |
 | imcodes | I0 | awareness |
