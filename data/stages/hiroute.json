@@ -1,37 +1,56 @@
 {
-  "name": "HiRoute",
-  "integration_stage": "I3",
-  "intent": "adhoc_probe",
+  "ceiling_history": [
+    {
+      "by": "catalog_loop",
+      "date": "2026-11-08",
+      "evidence": [
+        "eval/integrate/hiroute/VERDICT.json"
+      ],
+      "from": "I1",
+      "reason": "value_gate and modularity_gate passed and risk_class is none",
+      "to": "I3"
+    }
+  ],
   "entry": "sources/entries/147-hiroute.md",
-  "github": "https://github.com/higress-group/HiRoute",
-  "uses": "Difficulty router: cheap turns to the local model.",
-  "features": [
-    "difficulty-route",
-    "loopback-gateway"
-  ],
-  "potential": "medium",
-  "next_gate": "Do not wire into ./dolios. The I1 ceiling stays. A later ticket has to grill gate wiring before any I3 claim. The cache install is about 92 MB, so this I2 is the loopback probe, not a repo copy.",
-  "tier_ceiling": "I3",
-  "non_goals": [
-    "feature_go",
-    "catalog_hold_70_75"
-  ],
   "evidence": [
     "entry:sources/entries/147-hiroute.md",
     "ops:eval/ev1107/hiroute/REPORT.md",
     "receipt:eval/integrate/hiroute/receipt.json"
   ],
+  "features": [
+    "difficulty-route",
+    "loopback-gateway"
+  ],
+  "github": "https://github.com/higress-group/HiRoute",
   "handoff_by": "llm",
-  "ceiling_history": [
+  "integration_stage": "I2",
+  "intent": "adhoc_probe",
+  "name": "HiRoute",
+  "next_gate": "Do not wire into ./dolios. The I1 ceiling stays. A later ticket has to grill gate wiring before any I3 claim. The cache install is about 92 MB, so this I2 is the loopback probe, not a repo copy.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75"
+  ],
+  "potential": "medium",
+  "promotion_history": [
     {
-      "from": "I1",
-      "to": "I3",
-      "by": "catalog_loop",
-      "date": "2026-11-08",
-      "reason": "value_gate and modularity_gate passed and risk_class is none",
-      "evidence": [
-        "eval/integrate/hiroute/VERDICT.json"
-      ]
+      "by": "rules",
+      "date": "2026-12-09",
+      "failed": [
+        {
+          "detail": "demote-2of2",
+          "rule": "i3-recheck"
+        }
+      ],
+      "from": "I3",
+      "kind": "stage",
+      "passed": [],
+      "result": "demote",
+      "rules": "data/promotion-rules.json@v1",
+      "to": "I2"
     }
-  ]
+  ],
+  "recheck_failed": "demote-2of2",
+  "tier_ceiling": "I3",
+  "uses": "Difficulty router: cheap turns to the local model."
 }
