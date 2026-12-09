@@ -1,0 +1,20 @@
+{
+  "slug": "kander",
+  "run_kind": "sandbox-trial",
+  "sandbox": "sandlock",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "started": "2026-12-09T11:15:30Z",
+  "finished": "2026-12-09T11:15:31Z",
+  "command": [
+    "python3",
+    "tmp/ops/eval/evals/kander/card_only_reader.py"
+  ],
+  "exit_code": 0,
+  "unsandboxed_lines": 1,
+  "profile": null,
+  "tool_version": "not-executed",
+  "did": "card-only",
+  "scan_verdict": "NOT_RUN",
+  "findings": 6,
+  "outcome": "failed"
+}
