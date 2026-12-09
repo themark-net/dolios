@@ -69,7 +69,8 @@
     "node_modules_present": false,
     "symlink_count": 0,
     "total_bytes": 96200,
-    "tree_sha256": "952b597ec030079c7a270b643b9cda93bff8e3e001b5c7fd69af1532392c3cf4",
+    "tree_sha256": "ae8103f71890254e01f828984649140fa32c2426a2e0719c92f71dd6a3432163",
+    "tree_sha256_method": "sorted relative path, NUL, file bytes, NUL",
     "weight_files": []
   },
   "hashes": {
@@ -211,8 +212,20 @@
     "skill_md_present": []
   },
   "tree": "quarantine/bricks",
+  "schema_check": {
+    "additional_properties": 0,
+    "enum_problems": 0,
+    "missing_required": 0,
+    "slug_problems": 0
+  },
   "tree_copied": false,
   "upstream_js_executed": false,
+  "upstream_validator": {
+    "catalog_loop_matches_measured_rules": true,
+    "executed": false,
+    "reason": "node binary absent",
+    "static_skill_md_errors": 4
+  },
   "workflows": {
     "expected": 4,
     "present": 4,
