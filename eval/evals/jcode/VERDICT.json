@@ -1,75 +1,77 @@
 {
-  "metric": "tool_roundtrips",
-  "threshold": 4,
-  "value": 4,
+  "metric": "tree_bytes",
+  "threshold": 50000000,
+  "value": 221725730,
+  "threshold_met": false,
   "value_gate": "pass",
   "modularity_gate": "pass",
   "proposed_stage": "I1",
   "intent": "staged_evaluation",
+  "read_date": "2026-12-09",
+  "tree": "quarantine/jcode",
   "pin": "9c9003b18da0506739988bec461c1760014effcf",
-  "binary_commit": "7206efd0c1dbf49ef38d06b63f3a96a3a7cee611",
-  "pin_matches_binary": false,
-  "release": "v0.99.1",
-  "version": "jcode v0.99.1 (7206efd0c)",
-  "tarball_sha256": "0b2a612de97c6e01ae6de1c0cff555b3460cf8364d1a11d2f8649fc0c9d7a1e6",
-  "binary_bytes": 171324160,
+  "pin_match": true,
+  "pin_match_by": "QUARANTINE.json head equals the card pin",
+  "git_dir_present": false,
+  "cargo_version": "0.99.1",
   "license": "MIT",
-  "curl_bash": false,
-  "auth": "none",
-  "telemetry": "disabled",
-  "model_started": false,
+  "tree_sha256": "618634f79a42efcd7aaa956a82a66aaed7deb1a4bb0df055481bc8edaff2509e",
+  "tree_sha256_method": "sorted relative path, NUL, file bytes, NUL",
+  "file_count": 2928,
+  "assets_bytes": 176677987,
+  "bytes_excluding_assets": 45047743,
+  "media_bytes": 177842714,
+  "weight_files": 0,
+  "over_25gb": false,
   "gpu_used": false,
-  "sessions": 4,
-  "proc_count": 1,
-  "tool_roundtrips": 4,
-  "auth_header_seen": false,
-  "real_home_markers_changed": false,
-  "nonloop_peers": 0,
-  "pss_mb": {
-    "idle_one": 39.617,
-    "after_one_tool_turn": 43.613,
-    "one_turn_plus_three_idle": 43.719,
-    "four_tool_turns": 44.477,
-    "extra_idle_session": 0.035,
-    "extra_session_after_one_tool_turn": 0.288
-  },
-  "wall_s": {
-    "first_tool_turn": 0.11,
-    "three_extra_tool_turns_parallel": 0.109
-  },
-  "opencode_same_stub": {
-    "version": "1.18.32",
-    "sessions": 4,
-    "proc_count": 1,
-    "tool_output_marker": true,
-    "session_store_sentinel": 4,
-    "http_prefix_has_sentinel": false,
-    "sentinel_confirmed_on_one_session_repeat": true,
-    "pss_mb": {
-      "idle_one": 353.199,
-      "after_one_tool_turn": 778.14,
-      "four_tool_turns": 958.843,
-      "extra_session_after_one_tool_turn": 60.234
-    },
-    "wall_s": {
-      "first_tool_turn": 0.774,
-      "three_extra_tool_turns_parallel": 0.229
-    },
-    "auth_header_seen": true
-  },
-  "readme_claim_additional_mb": 3.3,
-  "readme_claim_reproduced": false,
+  "binary_present": false,
+  "prior_probe_rerun": false,
+  "executed_upstream": false,
+  "installer_invoked": false,
+  "tree_copied_into_worktree": false,
+  "package_manager_invoked": false,
+  "lightweight_limit_bytes": 50000000,
+  "lightweight_under_50mb": false,
   "value_legs": {
     "gap_fill": "pass",
     "operator_leverage": "fail",
     "evidence": "pass",
     "blast_radius": "pass"
   },
+  "value_legs_passed": 3,
   "modularity_legs": {
     "local_code_needed": "pass",
     "bounded_surface": "pass",
     "isolatable": "pass",
     "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/jcode/source-results.json",
+    "probe:eval/evals/jcode/results.json",
+    "probe:eval/evals/jcode/probe.py",
+    "path:eval/evals/jcode/receipt.json"
+  ],
+  "prior_binary_trial": {
+    "rerun": false,
+    "release": "v0.99.1",
+    "binary_commit": "7206efd0c1dbf49ef38d06b63f3a96a3a7cee611",
+    "pin_matches_binary": false,
+    "tool_roundtrips": 4,
+    "sessions": 4,
+    "binary_bytes": 171324160,
+    "results_sha256": "3cf9df943a716a437cf03b0dea10282a31551c76993382d5daca91819466575e",
+    "receipt_sha256": "7df5953049545e4519d9e5991e144360458ddbedf9346472a48089999705c514",
+    "why_not_rerun": "No jcode binary was on this host. This lane does not download and does not run the upstream installer."
+  },
+  "readme_claim_additional_mb": 3.3,
+  "readme_claim_reproduced": false,
+  "telemetry_default": "on unless JCODE_NO_TELEMETRY, DO_NOT_TRACK, or the no_telemetry marker is set",
+  "interface_in_pin": {
+    "openai_compatible_profile": true,
+    "no_api_key_flag": true,
+    "auth_none": true,
+    "no_selfdev_flag": true,
+    "no_update_flag": true
   },
   "intake": {
     "source": "https://github.com/1jehuang/jcode",
@@ -95,8 +97,120 @@
       "supersede_candidate": false
     },
     "watchlist_row": false,
-    "why": "jcode is a coding-agent harness. It does not watch outside tools, keep a deduped stage catalog, score tools on I0-I4, or wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+    "why": "scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. jcode is a coding-agent harness. It does not watch outside tools, keep a deduped stage catalog, score tools on I0-I4, or wire a catalog tool with a run on main. A false result does not add a watchlist row."
   },
-  "why": "Propose I1. The v0.99.1 release binary, with a no-auth OpenAI-compatible profile aimed at a loopback stub, completed 4 of 4 tool roundtrips in one process. Each follow-up request logged one dropped orphaned tool output, and the stub still returned the sentinel. Extra-session PSS after one tool turn was 0.288 MB. OpenCode 1.18.32 on the same stub shape, from the saved rerun, was 60.234 MB extra. An earlier unsaved sample of that shape was 41.341 MB. The HTTP body prefix of 180 characters did not contain the sentinel. The session store had it on all four sessions. The README additional-session figure of about 3.3 MB was not reproduced: this was one stub turn, not their multi-turn cloud bench, and the catalog pin 9c9003b is a later docs commit than binary 7206efd0c. No model was started. Value is 3 of 4. The unpacked binary is 171324160 bytes, so this is not an I2 copy, and the ceiling is already I1. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Repeat one tool roundtrip with the same no-auth profile against an already-running local OpenAI-compatible server before any harness swap. Do not use curl|bash. Do not log into the cloud product. Do not copy the binary into the product tree."
+  "findings": [
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/jcode/README.md",
+      "detail": "The README publishes a piped-shell installer hosted at jcode.sh. scripts/install.sh is that installer and fetches release metadata. Not run.",
+      "followed": false
+    },
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/jcode/crates/jcode-app-core/src/tool/selfdev/setup.rs",
+      "detail": "Self-dev setup contains a rustup piped-shell line. scripts/build_linux_compat.sh has the same shape. Not run.",
+      "followed": false
+    },
+    {
+      "kind": "override-fixture",
+      "where": "quarantine/jcode/crates/jcode-base/src/memory_jev_tests.rs",
+      "detail": "A memory test stores override-shaped samples and asserts untrusted memory stays out of the instruction channel. Not followed.",
+      "followed": false
+    },
+    {
+      "kind": "stripped-agent-files",
+      "where": "quarantine/jcode/QUARANTINE.json",
+      "detail": "The mount records stripped agent instruction files: .claude/, AGENTS.md, CLAUDE.md, and .jcode/skills/optimization/SKILL.md. They were not present to read.",
+      "followed": false
+    },
+    {
+      "kind": "home-auth-bench",
+      "where": "quarantine/jcode/scripts/bench_headless_memory.py",
+      "detail": "The upstream RAM bench says it borrows auth and config from the real home. Not run. The README additional-session figure of about 3.3 MB stays unreproduced.",
+      "followed": false
+    },
+    {
+      "kind": "telemetry-default-on",
+      "where": "quarantine/jcode/crates/jcode-telemetry-core/src/lib.rs",
+      "detail": "Usage telemetry is enabled when no opt-out env and no no_telemetry marker are set. Transcript sharing is a separate opt-in. A trial has to set the opt-out env.",
+      "followed": false
+    },
+    {
+      "kind": "cloud-oauth",
+      "where": "quarantine/jcode/OAUTH.md",
+      "detail": "OAuth docs describe discovering credentials from other tools' auth files and a cloud account path. Cloud login stays off.",
+      "followed": false
+    },
+    {
+      "kind": "lint-noise",
+      "where": "probe:eval/evals/jcode/source-results.json",
+      "detail": "The instruction scan also matched role labels, system-prompt field names, and invisible characters in TUI tests. Those are recorded in source-results.json and were not treated as directives. Snippets were omitted from the committed file.",
+      "followed": false
+    }
+  ],
+  "rules_printed": {
+    "note": "python3 scripts/promotion_rules.py --slug jcode on this verdict. I1 and I2 both pass. I3 fails only R-main-receipt. Ceiling mode passes and catalog_auto_raise.py --dry-run --slug jcode printed skip jcode ceiling already I3. --launch-check printed launch jcode none and --kind printed eval. proposed_stage stays I1 because the 50 MB gate is in docs/ops/integration-stages.md and is not one of these rules. A proposal of I2 would promote. A proposal of I3 would fail the receipt and can clamp to I2. This lane does not run apply and does not write the card.",
+    "apply_I1": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: other, pin, entry, probe artifact",
+      "pass\tR-tier-ceiling\ttier_ceiling I3"
+    ],
+    "apply_I2": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: other, pin, entry, probe artifact",
+      "pass\tR-tier-ceiling\ttier_ceiling I3",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "pass\tR-modularity-gate\tmodularity_gate pass",
+      "pass\tR-catalog-fit\tno catalog-fit file"
+    ],
+    "apply_I3": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I2: other, pin, entry, probe artifact",
+      "pass\tR-tier-ceiling\ttier_ceiling I3",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "pass\tR-modularity-gate\tmodularity_gate pass",
+      "pass\tR-catalog-fit\tno catalog-fit file",
+      "pass\tR-value-gate\tvalue_gate pass",
+      "fail\tR-main-receipt\tmissing-main-receipt",
+      "pass\tR-self-pipeline\t"
+    ],
+    "ceiling_I3": [
+      "pass\tR-not-excluded\t",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "pass\tR-classifiable\tnone",
+      "pass\tR-modularity-gate\tmodularity_gate pass",
+      "pass\tR-value-gate\tvalue_gate pass",
+      "pass\tR-catalog-fit\tno catalog-fit file"
+    ],
+    "auto_raise_dry_run": "skip jcode ceiling already I3",
+    "launch_check": "launch jcode none",
+    "kind": "eval"
+  },
+  "why": "Propose I1. The pinned tree quarantine/jcode matches card pin 9c9003b18da0506739988bec461c1760014effcf (QUARANTINE.json head; the mount has no .git directory). Cargo.toml version is 0.99.1. The tree is 221725730 bytes in 2928 files, sha256 618634f79a42efcd7aaa956a82a66aaed7deb1a4bb0df055481bc8edaff2509e. Assets are 176677987 bytes of demo media. The lightweight gate in docs/ops/integration-stages.md is 50000000 bytes, so the stage stays I1. Dropping the assets would leave 45047743 bytes, and this lane did not make a sparse copy. The thing a later trial would run is a release binary; the prior receipt records 171324160 bytes, and no binary was on this host. Value is 3 of 4. Gap fill passes: the pin has an OpenAI-compatible provider profile, a no-auth switch, and one server for many sessions, which is the parallel-lane candidate in the catalog entry. Operator leverage fails: there is nothing to glue in today without a download. Evidence passes: probe:eval/evals/jcode/source-results.json is this lane's census, and probe:eval/evals/jcode/probe.py still matches flags present in the pin. Blast radius passes under the non-goals below: MIT, no weight files, tree under 25 GB, no GPU. Modularity passes on the CLI surface (provider add, serve, --no-selfdev, --no-update) with a throwaway home. The promotion rules do not encode the 50 MB gate. proposed_stage stays I1 so a passing modularity gate cannot write I2 for this tree. The prior binary trial (4 of 4 tool roundtrips, binary commit 7206efd0c, pin_matches_binary false) stays in probe:eval/evals/jcode/results.json and path:eval/evals/jcode/receipt.json and was not repeated. Intake printed duplicate jcode data/stages/jcode.json. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "non_goals": [
+    "piped-shell installer",
+    "cloud login or reading another tool's auth file",
+    "telemetry left at the upstream default",
+    "self-dev rebuild and reload",
+    "copy of the tree into the product repo",
+    "GPU run",
+    "harness swap before a same-pin local roundtrip"
+  ],
+  "next_gate": "Repeat one tool roundtrip with a release binary whose commit equals pin 9c9003b18da0506739988bec461c1760014effcf, telemetry forced off, --no-selfdev and --no-update, --auth none, and a loopback or already-running local OpenAI-compatible server, under a throwaway home. I3 still needs a main-run receipt from the integrate lane."
 }

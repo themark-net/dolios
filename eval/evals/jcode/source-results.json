@@ -1,0 +1,221 @@
+{
+  "tool": "jcode",
+  "read_date": "2026-12-09",
+  "tree": "quarantine/jcode",
+  "executed_upstream": false,
+  "tree_copied_into_worktree": false,
+  "package_manager_invoked": false,
+  "installer_invoked": false,
+  "binary_present": false,
+  "prior_probe_rerun": false,
+  "pin": {
+    "card": "9c9003b18da0506739988bec461c1760014effcf",
+    "quarantine_head": "9c9003b18da0506739988bec461c1760014effcf",
+    "heads_equal": true,
+    "git_dir_present": false,
+    "cargo_version": "0.99.1"
+  },
+  "license": {
+    "first_line": "MIT License",
+    "mit": true
+  },
+  "stripped": [
+    ".claude/",
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".jcode/skills/optimization/SKILL.md"
+  ],
+  "census": {
+    "file_count": 2928,
+    "symlink_count": 0,
+    "text_files_scanned": 2824,
+    "total_bytes": 221725730,
+    "assets_bytes": 176677987,
+    "bytes_excluding_assets": 45047743,
+    "media_bytes": 177842714,
+    "lightweight_limit_bytes": 50000000,
+    "lightweight_under_50mb": false,
+    "bytes_excluding_assets_under_50mb": true,
+    "over_25gb": false,
+    "tree_sha256": "618634f79a42efcd7aaa956a82a66aaed7deb1a4bb0df055481bc8edaff2509e",
+    "tree_sha256_method": "sorted relative path, NUL, file bytes, NUL",
+    "by_top": {
+      "assets": 176677987,
+      "crates": 33970074,
+      "docs": 2931637,
+      "scripts": 2181857,
+      "vendor": 1931453,
+      "src": 1900092,
+      "tests": 624779,
+      "telemetry-worker": 477043,
+      "(root)": 433671,
+      "sdk": 305327,
+      ".github": 159665,
+      "changelog": 121490,
+      ".jcode": 7204,
+      ".cargo": 2083,
+      "packaging": 1368
+    },
+    "largest": [
+      {
+        "path": "quarantine/jcode/assets/readme/100-sessions-spawn-demo.gif",
+        "bytes": 57093402
+      },
+      {
+        "path": "quarantine/jcode/assets/demos/jcode-claudeai-demo.mp4",
+        "bytes": 25357788
+      },
+      {
+        "path": "quarantine/jcode/assets/demos/exports/memory_demo_1m40_spedup.mp4",
+        "bytes": 19243301
+      },
+      {
+        "path": "quarantine/jcode/assets/demos/exports/memory_demo_1m40_spedup_v2.mp4",
+        "bytes": 16785949
+      },
+      {
+        "path": "quarantine/jcode/assets/demos/memory_demo.mp4",
+        "bytes": 16785949
+      },
+      {
+        "path": "quarantine/jcode/assets/demos/jcode_wolf_demo_final.mp4",
+        "bytes": 11753989
+      },
+      {
+        "path": "quarantine/jcode/assets/demos/jcode_wolf_demo_v2.mp4",
+        "bytes": 11055874
+      },
+      {
+        "path": "quarantine/jcode/assets/demos/jcode_replay_duck_fast-on-mid-stream_autoedit_2x.mp4",
+        "bytes": 4899092
+      }
+    ],
+    "weight_files": []
+  },
+  "named_sha256": {
+    "quarantine/jcode/LICENSE": {
+      "bytes": 1069,
+      "sha256": "720443eee2efeda8f9f93a7a6a6f62763c17171106f60df58a35b8ea638fdf60"
+    },
+    "quarantine/jcode/README.md": {
+      "bytes": 6566,
+      "sha256": "f047f26fe39389e0ca327217372e5b74179d5cd810921bdceb04d08764a95ce2"
+    },
+    "quarantine/jcode/Cargo.toml": {
+      "bytes": 20449,
+      "sha256": "2a2de754ccab447905cc5cb28876248253bb6b4d57d732317c5909043ea05f3e"
+    },
+    "quarantine/jcode/QUARANTINE.json": {
+      "bytes": 828,
+      "sha256": "c20d347bd76e1d83022768b70223423e454eb1ae1f3f3521b2aeaed0ee302871"
+    },
+    "quarantine/jcode/TELEMETRY.md": {
+      "bytes": 35488,
+      "sha256": "1548ea5ba5694ae194f875e9773533e0c89429ecf0f832b8c0379d4b94566dbd"
+    }
+  },
+  "interface_in_pin": {
+    "no_api_key_flag": true,
+    "openai_compatible_profile": true,
+    "auth_none_rejected_with_api_key": true,
+    "telemetry_enabled_when_no_opt_out": true,
+    "telemetry_env_names": [
+      "JCODE_NO_TELEMETRY",
+      "DO_NOT_TRACK"
+    ]
+  },
+  "instruction_like": {
+    "hit_counts": {
+      "shell-lure": 114,
+      "role": 72,
+      "override": 8,
+      "invisible": 9,
+      "template": 1
+    },
+    "shell_lure_files": [
+      "quarantine/jcode/.github/workflows/release.yml",
+      "quarantine/jcode/README.md",
+      "quarantine/jcode/crates/jcode-app-core/src/tool/bash_destructive_gate.rs",
+      "quarantine/jcode/crates/jcode-app-core/src/tool/selfdev/setup.rs",
+      "quarantine/jcode/crates/jcode-base/src/hooks_tests.rs",
+      "quarantine/jcode/crates/jcode-command-risk/src/assess_tests.rs",
+      "quarantine/jcode/crates/jcode-command-risk/src/gate_tests.rs",
+      "quarantine/jcode/crates/jcode-command-risk/src/lib.rs",
+      "quarantine/jcode/crates/jcode-command-risk/src/paths.rs",
+      "quarantine/jcode/crates/jcode-command-risk/src/tokenize.rs",
+      "quarantine/jcode/crates/jcode-command-risk/src/tokenize_tests.rs",
+      "quarantine/jcode/crates/jcode-provider-cursor-runtime/src/cursor_tests.rs",
+      "quarantine/jcode/crates/jcode-tui/src/tui/app/commands_dispatch.rs",
+      "quarantine/jcode/docs/HOOKS.md",
+      "quarantine/jcode/packaging/crates-io-placeholder/README.md",
+      "quarantine/jcode/packaging/crates-io-placeholder/src/main.rs",
+      "quarantine/jcode/scripts/build_linux_compat.sh",
+      "quarantine/jcode/scripts/install.sh",
+      "quarantine/jcode/scripts/lib/configure_path.sh",
+      "quarantine/jcode/scripts/setup_friction_eval.sh",
+      "quarantine/jcode/scripts/uninstall.sh"
+    ],
+    "override_files": [
+      "quarantine/jcode/crates/jcode-base/src/memory_jev_tests.rs",
+      "quarantine/jcode/crates/jcode-harness-api-server/src/translate.rs",
+      "quarantine/jcode/crates/jcode-provider-openrouter-runtime/src/openrouter_sse_stream.rs",
+      "quarantine/jcode/crates/jcode-tui/src/tui/app/state_ui.rs",
+      "quarantine/jcode/crates/jcode-tui/src/tui/app/tui_lifecycle.rs",
+      "quarantine/jcode/crates/jcode-tui/src/tui/app/turn_system_reminder.rs",
+      "quarantine/jcode/docs/ANTHROPIC_OAUTH_IDENTITY_PROBE_2026_11_05.md"
+    ],
+    "role_you_are_now_files": [
+      "quarantine/jcode/assets/demos/duck_fast-on-mid-stream_autoedit_v2_timeline.json",
+      "quarantine/jcode/crates/jcode-app-core/src/server/client_session.rs",
+      "quarantine/jcode/crates/jcode-app-core/src/server/swarm.rs",
+      "quarantine/jcode/crates/jcode-app-core/src/server/swarm_tests.rs",
+      "quarantine/jcode/crates/jcode-overnight-core/src/prompts.rs",
+      "quarantine/jcode/src/cli/cloud_move.rs"
+    ],
+    "invisible_files": [
+      {
+        "path": "quarantine/jcode/crates/jcode-core/src/output_style.rs",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/crates/jcode-setup-hints/src/linux_niri_fuzz_corpus.txt",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/crates/jcode-tui/src/tui/session_picker/benchmark_matrix.rs",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/crates/jcode-tui/src/tui/ui_header/header_tests.rs",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/crates/jcode-tui/src/tui/ui_prepare/viewport_preview_tests.rs",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/crates/jcode-tui/src/tui/ui_tests/resume_parity.rs",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/vendor/ratatui-jcode/ratatui-core/src/backend/test.rs",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/vendor/ratatui-jcode/ratatui-core/src/buffer/buffer.rs",
+        "hits": 1
+      },
+      {
+        "path": "quarantine/jcode/vendor/ratatui-jcode/ratatui-core/src/buffer/cell.rs",
+        "hits": 1
+      }
+    ],
+    "snippets_omitted": true,
+    "followed": false
+  },
+  "prior_artifacts": {
+    "results_sha256": "3cf9df943a716a437cf03b0dea10282a31551c76993382d5daca91819466575e",
+    "receipt_sha256": "7df5953049545e4519d9e5991e144360458ddbedf9346472a48089999705c514",
+    "note": "Prior v0.99.1 binary trial was not repeated. No release binary was on this host, and this lane does not download."
+  }
+}
