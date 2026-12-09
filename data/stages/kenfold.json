@@ -41,7 +41,8 @@
     "pin dfc18f9f1a7be98c5af8c0e7e1cbf566c37d51af",
     "tag v0.1.1",
     "go1.27.2",
-    "image pgvector/pgvector:0.8.6-pg18-trixie"
+    "image pgvector/pgvector:0.8.6-pg18-trixie",
+    "probe:eval/evals/kenfold/results.json"
   ],
   "handoff_by": "llm",
   "ceiling_history": [
