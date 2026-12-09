@@ -1,0 +1,31 @@
+{
+  "name": "Magnitude",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/221-magnitude.md",
+  "github": "https://github.com/magnitudedev/magnitude",
+  "pin": "5685ec53aab05de2656a59cdc0e6a17d2f92a1d5",
+  "license": "Apache-2.0",
+  "uses": "Local inference engine for sparse MoE models that tiers experts across GPU VRAM, system RAM and NVMe SSD with prefetch, per-chip kernel tuning and shared prefix caches.",
+  "features": [
+    "hot experts in VRAM, warm in RAM, cold on SSD, prefetched",
+    "per-model kernel tuning on the local chip",
+    "Apple Silicon, NVIDIA, AMD, Intel or CPU backends",
+    "flexing KV memory and shared prefix caches for concurrent agents"
+  ],
+  "potential": "high",
+  "next_gate": "Eval-auto trial on nimo at commit 5685ec5 under $DOLIOS_TMP: a carve-out-sized MoE GGUF vs llama.cpp/Ollama, then one MoE bigger than the carve-out. No installer, throwaway HOME. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "agent hookup into a real agent home",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/221-magnitude.md",
+    "pin:5685ec53aab05de2656a59cdc0e6a17d2f92a1d5"
+  ],
+  "handoff_by": "llm"
+}

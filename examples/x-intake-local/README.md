@@ -406,3 +406,7 @@ or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 Entry 220 (`smoke_220.py`) is a metadata receipt for MiniCPM5-15B-A2.5B. It reads the pinned Hugging Face revision of
 openbmb/MiniCPM5-15B-A2.5B through `$MINICPM5_15B_FETCH_BIN` or a stdlib fetch of the models API, checks the SHA and exits 2
 without downloading anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 221 (`smoke_221.py`) is a metadata receipt for Magnitude. It reads the pinned GitHub commit of magnitudedev/magnitude
+through `$MAGNITUDE_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
+anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
