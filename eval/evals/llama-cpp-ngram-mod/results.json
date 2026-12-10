@@ -92,7 +92,13 @@
     }
   ],
   "recorded_acceptance": [1.0, 1.0, 0.78646, 0.47396, 0.57031],
-  "recorded_mod_bytes": 4194304,
+  "recorded_mod": {
+    "log_line": "mod size=4194304 (16.000 MB)",
+    "stated_size": 4194304,
+    "stated_mb": 16.0,
+    "times_4_bytes": 16777216,
+    "note": "4194304 times 4 is 16777216, which is 16 MiB and matches the parenthetical. Not a measured byte count of 4194304."
+  },
   "recorded_model_bytes": 4683074048,
   "recorded_pin_commit": "6f3a9f3dee3c27545371044a3a38005721ac8a8e",
   "recorded_version_line": "version: 1 (6f3a9f3de) built with GNU 11.2.1 for Linux x86_64",
