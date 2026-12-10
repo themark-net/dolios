@@ -1,0 +1,31 @@
+{
+  "name": "Domyn Agents",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/222-domyn-agents.md",
+  "github": "https://github.com/domynai/domyn-agents",
+  "pin": "bf87677481c5933ab2298ad3346eff923ee514ac",
+  "license": "Apache-2.0",
+  "uses": "Open source coding-agent harness and Python framework that runs tool calls in a project-only container and enforces policy with code hooks before every tool call; works with any OpenAI-compatible endpoint.",
+  "features": [
+    "tools, file access and browser run in a Docker or Podman container that can write only the workspace",
+    "pre and post tool hooks in plain code that can block, rewrite or log calls",
+    "human approval for risky calls",
+    "any OpenAI-compatible endpoint, including local vLLM or llama.cpp servers"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial on nimo at commit bf87677 in a venv under $DOLIOS_TMP: same local model and task set vs the current lane harness, plus one hook case that must block under a prompt-injection attempt. No installer, throwaway HOME. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API keys",
+    "container runtime changes on nimo without operator approval"
+  ],
+  "evidence": [
+    "entry:sources/entries/222-domyn-agents.md",
+    "pin:bf87677481c5933ab2298ad3346eff923ee514ac"
+  ],
+  "handoff_by": "llm"
+}

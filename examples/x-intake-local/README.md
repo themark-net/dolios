@@ -410,3 +410,7 @@ without downloading anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 Entry 221 (`smoke_221.py`) is a metadata receipt for Magnitude. It reads the pinned GitHub commit of magnitudedev/magnitude
 through `$MAGNITUDE_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
 anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 222 (`smoke_222.py`) is a metadata receipt for Domyn Agents. It reads the pinned GitHub commit of domynai/domyn-agents
+through `$DOMYN_AGENTS_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
+anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
