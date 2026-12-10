@@ -123,7 +123,8 @@ class TrialCase(unittest.TestCase):
             repo = self.base / "repo"
             repo.mkdir()
         else:
-            self.outside = Path(tempfile.mkdtemp(prefix="ma-repo-"))
+            # Explicit /tmp: TMPDIR may sit under this checkout tmp/ (run_tests.py).
+            self.outside = Path(tempfile.mkdtemp(prefix="ma-repo-", dir="/tmp"))
             repo = self.outside
         (repo / "keep.txt").write_text("keep\n", encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
@@ -447,7 +448,7 @@ class MultiagentsTrialTest(TrialCase):
 
     def test_summary_is_not_written_outside_tmp(self):
         self.start_server()
-        self.outside = Path(tempfile.mkdtemp(prefix="ma-out-"))
+        self.outside = Path(tempfile.mkdtemp(prefix="ma-out-", dir="/tmp"))
         leaked = self.outside / "leak.json"
         proc, rec = self.invoke(["--out", str(leaked)])
         self.assertEqual(proc.returncode, 2, proc.stderr)

@@ -608,9 +608,26 @@ def short_worktree_path(stamp: str) -> Path:
         pass
     if not _under_prefixes(main_tmp, ("/var",)):
         candidates.append(_abs_path(main_tmp) / name)
+    # HOME may be a long per-test dir (a test sets HOME under its scratch), so
+    # the account's real home is a second, short ~/.cache candidate.
     cache = Path.home() / ".cache"
-    if not _under_prefixes(cache, ("/var",)):
-        candidates.append(cache / name)
+    caches = [cache]
+    try:
+        import pwd
+
+        real = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache"
+        if real != cache:
+            caches.append(real)
+    except (ImportError, KeyError, OSError):
+        pass
+    for one in caches:
+        if not _under_prefixes(one, ("/var",)):
+            if one != cache:
+                try:
+                    one.mkdir(parents=True, exist_ok=True)
+                except OSError:
+                    continue
+            candidates.append(one / name)
     for cand in candidates:
         parent = cand.parent
         if parent.is_dir() and os.access(str(parent), os.W_OK) and _socket_fits(cand):

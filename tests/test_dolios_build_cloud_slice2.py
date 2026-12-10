@@ -578,6 +578,37 @@ class ShortRootSelectionTests(unittest.TestCase):
                     os.environ[key] = value
 
 
+class LongEnvStillFindsShortRootTests(unittest.TestCase):
+    def test_long_checkout_tmpdir_and_home_still_get_a_sandbox_visible_socket_root(self) -> None:
+        # Fail: on a long checkout (GHA: /home/runner/work/dolios/dolios) with a
+        # test-set TMPDIR and HOME under that checkout, every env-derived parent is
+        # too long for the harness2 socket and the build ends in worktree-failed.
+        # Recover: the account's real ~/.cache is a candidate too, so a short
+        # parent outside /var, /tmp and /run is still found.
+        mod = _load_cloud()
+        keys = ("TMPDIR", "HOME", "XDG_RUNTIME_DIR", "DOLIOS_BUILD_WORKTREE_ROOT")
+        saved = {key: os.environ.get(key) for key in keys}
+        long_root = Path("/home/runner/work/dolios/dolios")
+        saved_root = mod._dolios_main_root
+        try:
+            os.environ.pop("DOLIOS_BUILD_WORKTREE_ROOT", None)
+            os.environ.pop("XDG_RUNTIME_DIR", None)
+            os.environ["TMPDIR"] = str(long_root / "tmp" / "cost-gate-tests")
+            os.environ["HOME"] = str(long_root / "tmp" / "cost-gate-tests" / "side" / "home")
+            mod._dolios_main_root = lambda: long_root
+            got = Path(mod.short_worktree_path(mod._stamp()))
+            self.assertTrue(mod._socket_fits(got), str(got))
+            self.assertFalse(_under_var(got), str(got))
+            self.assertFalse(mod._under_hidden_root(got), str(got))
+        finally:
+            mod._dolios_main_root = saved_root
+            for key, value in saved.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
+
 class OverrideUnderVarTests(unittest.TestCase):
     def test_override_under_var_is_ignored(self) -> None:
         # Fail: DOLIOS_BUILD_WORKTREE_ROOT=/var/tmp/<x> is returned as is, so the
