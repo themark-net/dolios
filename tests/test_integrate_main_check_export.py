@@ -27,6 +27,7 @@ from tests.test_integrate_land_card_conflict import (
     INTEGRATE, SLUG, _env, _imc, _remote_card, _remote_has, _to_i2, install_main_check, needs_sandbox,
 )
 from tests.test_integrate_main_check_trust import RECEIPT, _grok
+from tests._proc_reap import procs_for, reap, sandbox_ready, wait_sandbox_ready
 
 REPO = Path(__file__).resolve().parents[1]
 IMC = REPO / "scripts" / "integrate_main_check.py"
@@ -261,42 +262,53 @@ class KilledCheckTest(unittest.TestCase):
     def test_sigkill_mid_check_leaves_the_lane_worktree_alone_and_a_relaunch_is_not_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
-            clone, bare = _arize_repo(td, check=SLEEP_CHECK)
-            (td / "cache" / "sleep").write_text("1")
-            grok = td / "bin" / "grok"
-            _grok(grok, "")
-            env = _env_x(td, grok)
-            (clone / "tmp").mkdir(exist_ok=True)
-            (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
-            proc = subprocess.Popen(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
-                                    cwd=clone, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                    start_new_session=True)
             try:
-                deadline = time.monotonic() + 120
-                while not list((td / "tmpx").glob("dolios-mc-*")) and time.monotonic() < deadline:
-                    self.assertIsNone(proc.poll(), "the lane ended before its check")
-                    time.sleep(0.2)
-                self.assertTrue(list((td / "tmpx").glob("dolios-mc-*")), "the check export never appeared")
-                time.sleep(1.0)
+                clone, bare = _arize_repo(td, check=SLEEP_CHECK)
+                (td / "cache" / "sleep").write_text("1")
+                grok = td / "bin" / "grok"
+                _grok(grok, "")
+                env = _env_x(td, grok)
+                (clone / "tmp").mkdir(exist_ok=True)
+                (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
+                proc = subprocess.Popen(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
+                                        cwd=clone, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                        start_new_session=True)
+                try:
+                    # The export dir is created before bwrap execs. Kill only once
+                    # the sandboxed check is running, so --die-with-parent is armed.
+                    deadline = time.monotonic() + 120
+                    while not sandbox_ready(td) and time.monotonic() < deadline:
+                        self.assertIsNone(proc.poll(), "the lane ended before its check")
+                        time.sleep(0.05)
+                    wait_sandbox_ready(td, timeout=max(0.0, deadline - time.monotonic()))
+                    self.assertTrue(list((td / "tmpx").glob("dolios-mc-*")), "the check export never appeared")
+                finally:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait()
+                clear_at = time.monotonic() + 5
+                left = procs_for(td)
+                while left and time.monotonic() < clear_at:
+                    time.sleep(0.05)
+                    left = procs_for(td)
+                self.assertEqual(left, [], "a sandboxed process still references the lane scratch")
+                wt = clone / "tmp" / "integrate" / "wt" / SLUG
+                landed = subprocess.check_output(["git", "--git-dir", str(bare), "rev-parse", "main"], text=True).strip()
+                self.assertEqual(subprocess.check_output(["git", "-C", str(wt), "rev-parse", "HEAD"], text=True).strip(),
+                                 landed, "the lane worktree is not at the landed SHA")
+                self.assertEqual(subprocess.check_output(["git", "-C", str(wt), "status", "--porcelain",
+                                                          "--untracked-files=all"], text=True), "")
+                self.assertEqual(list((clone / "tmp" / "integrate").glob(".rom-aside*")), [])
+                self.assertTrue((td / "loopstate" / "integrate" / PENDING).is_file(), "no pending marker for the recheck")
+                # The dispatch marker is the crash handle the tick reports; with it
+                # cleared, check leftovers do not block the relaunch.
+                (clone / "tmp" / "integrate" / f"{SLUG}.dispatched").unlink()
+                (td / "cache" / "sleep").unlink()
+                run = _lane(clone, env)
+                self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+                self.assertNotIn("parked", run.stderr)
+                self.assertEqual(_leftovers(td, clone), [], "the killed run's export survived the relaunch")
             finally:
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
-            wt = clone / "tmp" / "integrate" / "wt" / SLUG
-            landed = subprocess.check_output(["git", "--git-dir", str(bare), "rev-parse", "main"], text=True).strip()
-            self.assertEqual(subprocess.check_output(["git", "-C", str(wt), "rev-parse", "HEAD"], text=True).strip(),
-                             landed, "the lane worktree is not at the landed SHA")
-            self.assertEqual(subprocess.check_output(["git", "-C", str(wt), "status", "--porcelain",
-                                                      "--untracked-files=all"], text=True), "")
-            self.assertEqual(list((clone / "tmp" / "integrate").glob(".rom-aside*")), [])
-            self.assertTrue((td / "loopstate" / "integrate" / PENDING).is_file(), "no pending marker for the recheck")
-            # The dispatch marker is the crash handle the tick reports; with it
-            # cleared, check leftovers do not block the relaunch.
-            (clone / "tmp" / "integrate" / f"{SLUG}.dispatched").unlink()
-            (td / "cache" / "sleep").unlink()
-            run = _lane(clone, env)
-            self.assertEqual(run.returncode, 0, run.stderr[-3000:])
-            self.assertNotIn("parked", run.stderr)
-            self.assertEqual(_leftovers(td, clone), [], "the killed run's export survived the relaunch")
+                reap(td)
 
 
 class PostLandParkTest(unittest.TestCase):

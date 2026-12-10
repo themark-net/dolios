@@ -26,6 +26,7 @@ from tests.test_integrate_land_card_conflict import SLUG, _remote_card, _remote_
 from tests.test_integrate_main_check_export import _arize_repo, _env_x, _lane
 from tests.test_integrate_main_check_export import _imc, SLEEP_CHECK, INTEGRATE
 from tests.test_integrate_main_check_trust import RECEIPT, _grok
+from tests._proc_reap import procs_for, reap, sandbox_ready, wait_sandbox_ready
 
 REPO = Path(__file__).resolve().parents[1]
 RECHECK = REPO / "scripts" / "integrate_main_recheck.py"
@@ -263,44 +264,56 @@ class DeadLaneSweepTest(unittest.TestCase):
     def test_a_sigkilled_real_lane_is_cleared_and_relaunches(self):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
-            clone, _bare = _arize_repo(td, check=SLEEP_CHECK)
-            (td / "cache" / "sleep").write_text("1")
-            grok = td / "bin" / "grok"
-            _grok(grok, "")
-            env = _env_x(td, grok)
-            (clone / "tmp").mkdir(exist_ok=True)
-            (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
-            state = td / "loopstate" / "integrate"
-            state.mkdir(parents=True, exist_ok=True)
-            (state / f"{SLUG}.dispatched").write_text("loop-parent x\n")  # the tick's marker
-            proc = subprocess.Popen(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
-                                    cwd=clone, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                    start_new_session=True)
             try:
-                deadline = time.monotonic() + 120
-                while not list((td / "tmpx").glob("dolios-mc-*")) and time.monotonic() < deadline:
-                    self.assertIsNone(proc.poll(), "the lane ended before its check")
-                    time.sleep(0.2)
+                clone, _bare = _arize_repo(td, check=SLEEP_CHECK)
+                (td / "cache" / "sleep").write_text("1")
+                grok = td / "bin" / "grok"
+                _grok(grok, "")
+                env = _env_x(td, grok)
+                (clone / "tmp").mkdir(exist_ok=True)
+                (clone / "tmp" / f"TICKET-{SLUG}.md").write_text("ticket\n")
+                state = td / "loopstate" / "integrate"
+                state.mkdir(parents=True, exist_ok=True)
+                (state / f"{SLUG}.dispatched").write_text("loop-parent x\n")  # the tick's marker
+                proc = subprocess.Popen(["bash", str(INTEGRATE), "--root", str(clone), "--slug", SLUG, "--date", "1206"],
+                                        cwd=clone, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                        start_new_session=True)
+                try:
+                    # The export dir is created before bwrap execs. Kill only once
+                    # the sandboxed check is running, so --die-with-parent is armed.
+                    deadline = time.monotonic() + 120
+                    while not sandbox_ready(td) and time.monotonic() < deadline:
+                        self.assertIsNone(proc.poll(), "the lane ended before its check")
+                        time.sleep(0.05)
+                    wait_sandbox_ready(td, timeout=max(0.0, deadline - time.monotonic()))
+                finally:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait()
+                clear_at = time.monotonic() + 5
+                left = procs_for(td)
+                while left and time.monotonic() < clear_at:
+                    time.sleep(0.05)
+                    left = procs_for(td)
+                self.assertEqual(left, [], "a sandboxed process still references the lane scratch")
+                lane_marks = clone / "tmp" / "integrate"
+                self.assertTrue((lane_marks / f"{SLUG}.dispatched").is_file())
+                (td / "cache" / "sleep").unlink()
+                blocked = _lane(clone, env)
+                self.assertEqual(blocked.returncode, 2, "the premise: the stale marker blocks the relaunch")
+                dirs = [f"integrate={state}", f"integrate={lane_marks}"]
+                inactive = _systemctl(td, "inactive", 3)
+                self.assertEqual(_sweep(td, dirs, inactive), "", "a fresh marker must be held")
+                out = _sweep(td, dirs, inactive, now=time.time() + 3600)
+                self.assertEqual(out.split(), ["dead-lane", "integrate", SLUG, "inactive"])
+                self.assertIn(f"--user is-active dolios-lane-integrate-{SLUG}", (td / "systemctl.calls").read_text())
+                self.assertFalse((state / f"{SLUG}.dispatched").exists())
+                self.assertFalse((lane_marks / f"{SLUG}.dispatched").exists())
+                self.assertEqual(len(list(lane_marks.glob(f"{SLUG}.dispatched.dead-*"))), 1, "the marker was not kept aside")
+                run = _lane(clone, env)
+                self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+                self.assertNotIn("already dispatched", run.stderr)
             finally:
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
-            lane_marks = clone / "tmp" / "integrate"
-            self.assertTrue((lane_marks / f"{SLUG}.dispatched").is_file())
-            (td / "cache" / "sleep").unlink()
-            blocked = _lane(clone, env)
-            self.assertEqual(blocked.returncode, 2, "the premise: the stale marker blocks the relaunch")
-            dirs = [f"integrate={state}", f"integrate={lane_marks}"]
-            inactive = _systemctl(td, "inactive", 3)
-            self.assertEqual(_sweep(td, dirs, inactive), "", "a fresh marker must be held")
-            out = _sweep(td, dirs, inactive, now=time.time() + 3600)
-            self.assertEqual(out.split(), ["dead-lane", "integrate", SLUG, "inactive"])
-            self.assertIn(f"--user is-active dolios-lane-integrate-{SLUG}", (td / "systemctl.calls").read_text())
-            self.assertFalse((state / f"{SLUG}.dispatched").exists())
-            self.assertFalse((lane_marks / f"{SLUG}.dispatched").exists())
-            self.assertEqual(len(list(lane_marks.glob(f"{SLUG}.dispatched.dead-*"))), 1, "the marker was not kept aside")
-            run = _lane(clone, env)
-            self.assertEqual(run.returncode, 0, run.stderr[-3000:])
-            self.assertNotIn("already dispatched", run.stderr)
+                reap(td)
 
     def _marker(self, td: Path, age: float = 3600) -> Path:
         d = td / "st"
