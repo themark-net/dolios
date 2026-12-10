@@ -9,7 +9,10 @@ text, so it runs as if that text were hostile:
   dir is mounted read-only. Commits go to a private object store; after the
   cage exits the driver copies new objects and only the result ref back onto
   the host. Other lanes' worktree metadata stays read-only. The quarantine
-  root (scripts/quarantine_clone.py) is mounted read-only.
+  root (scripts/quarantine_clone.py) is mounted read-only. The image has no
+  /usr/bin/python3 (the interpreter is /usr/local/bin/python3). base_run
+  bind-mounts a read-only shim from this cage's private dir at that path so
+  PATH=/usr/bin:/bin and #!/usr/bin/env python3 run the image interpreter.
 - No ~/.ssh, no SSH agent, no other checkout, no real ~/.grok.
   A throwaway GROK_HOME per run has memory off and no MCP servers. The xAI
   credential is XAI_API_KEY passed by name, or the host auth.json mounted
@@ -1381,6 +1384,47 @@ def quarantine_tree(qroot: Path, slug: str) -> Path | None:
     return tree
 
 
+# dolios-test ships Python only at /usr/local/bin/python3. Lane checks set
+# PATH=/usr/bin:/bin and run #!/usr/bin/env python3, which looks up python3
+# there. The shim is the whole compatibility layer: it execs the image
+# interpreter and nothing else.
+_PYTHON3_SHIM = b'#!/bin/sh\nexec /usr/local/bin/python3 "$@"\n'
+
+
+def _python3_shim(cage: Path) -> Path:
+    """Write cage/bin/python3 (mode 0555) and return it.
+
+    Idempotent: a file that is already the shim is left in place. A replace
+    is a temp file in the same directory plus rename, so a reader never sees
+    a partial script. The cage directory is private to this run and is
+    removed with it.
+    """
+    bindir = cage / "bin"
+    bindir.mkdir(parents=True, exist_ok=True)
+    dest = bindir / "python3"
+    try:
+        if dest.read_bytes() == _PYTHON3_SHIM and stat.S_IMODE(dest.stat().st_mode) == 0o555:
+            return dest
+    except OSError:
+        pass
+    fd, tmp_name = tempfile.mkstemp(prefix=".python3-", dir=bindir)
+    try:
+        os.write(fd, _PYTHON3_SHIM)
+        os.fchmod(fd, 0o555)
+        os.close(fd)
+        fd = -1
+        os.replace(tmp_name, dest)
+    except BaseException:
+        if fd >= 0:
+            os.close(fd)
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+    return dest
+
+
 def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
              store: GitStore | None = None, quarantine_slug: str = "") -> list[str]:
     # Rootless podman with --userns=keep-id. Processes run as the invoking
@@ -1395,11 +1439,16 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
     # keep-id keeps file ownership on the bind-mounted worktree correct
     # without granting root. Pinning identity to repo-local config means a
     # lane commit never carries an identity the repository did not opt into.
+    # /usr/bin/python3 is a read-only bind of the private shim above. The
+    # mount is :ro so a lane cannot replace the interpreter it finds on
+    # PATH=/usr/bin:/bin.
     home = cage / "home"
+    shim = _python3_shim(cage)
     argv = [podman, "run", "--rm", "--pull=never", f"--network={network}", "--userns=keep-id",
             "--cap-drop=all", "--security-opt=no-new-privileges", "--pids-limit=2048", "--memory=16g",
             "--tmpfs=/tmp:rw,size=4g", f"--volume={wt}:{wt}:rw", f"--volume={home}:{home}:rw",
             f"--volume={SCRIPT_DIR / 'lane_cage_entry.sh'}:{SCRIPT_DIR / 'lane_cage_entry.sh'}:ro",
+            f"--volume={shim}:/usr/bin/python3:ro",
             f"--workdir={wt}", f"--env=HOME={home}", "--env=GIT_TERMINAL_PROMPT=0",
             "--env=PYTHONDONTWRITEBYTECODE=1", "--env=PYTHONPYCACHEPREFIX=/tmp/pycache"]
     argv += git_mounts(wt, store)

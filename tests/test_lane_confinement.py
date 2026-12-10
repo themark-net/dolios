@@ -87,6 +87,54 @@ class CageArgvTest(unittest.TestCase):
         self.assertIn("--env=PYTHONPYCACHEPREFIX=/tmp/pycache", argv)
         self.assertIn("--tmpfs=/tmp:rw,size=4g", argv)
 
+    def test_base_run_mounts_only_a_readonly_python3_shim(self):
+        """The only new volume is a read-only /usr/bin/python3 from the cage dir.
+
+        Fail: a missing mount leaves PATH=/usr/bin:/bin with no python3, and a
+        :rw mount (or any other new writable volume) would let a lane replace
+        the interpreter. Recover: the shim stays mode 0555 under the cage dir,
+        and a second base_run leaves those bytes in place.
+        """
+        cage = self.td / "cage"
+        cage.mkdir()
+        os.chmod(cage, 0o700)
+        store = lane_cage.prepare_git_store(self.wt, cage)
+        argv = lane_cage.base_run("podman", "img", self.wt, cage, "none", store)
+        again = lane_cage.base_run("podman", "img", self.wt, cage, "none", store)
+
+        def split_volume(arg: str) -> tuple[str, str, str]:
+            source, dest, mode = arg.split("=", 1)[1].rsplit(":", 2)
+            return source, dest, mode
+
+        vols = [a for a in argv if a.startswith("--volume=")]
+        usr = [a for a in vols if split_volume(a)[1] == "/usr/bin" or split_volume(a)[1].startswith("/usr/bin/")]
+        self.assertEqual(usr, [a for a in again if a.startswith("--volume=") and split_volume(a)[1].startswith("/usr/bin")])
+        self.assertEqual(len(usr), 1, usr)
+        source, dest, mode = split_volume(usr[0])
+        shim = cage / "bin" / "python3"
+        self.assertEqual(dest, "/usr/bin/python3")
+        self.assertEqual(mode, "ro")
+        self.assertEqual(Path(source), shim)
+        self.assertTrue(Path(source).resolve().is_relative_to(cage.resolve()))
+        self.assertEqual(shim.read_bytes(), b'#!/bin/sh\nexec /usr/local/bin/python3 "$@"\n')
+        self.assertEqual(stat.S_IMODE(shim.stat().st_mode), 0o555)
+
+        home = cage / "home"
+        entry = lane_cage.SCRIPT_DIR / "lane_cage_entry.sh"
+        expected = [
+            f"--volume={self.wt}:{self.wt}:rw",
+            f"--volume={home}:{home}:rw",
+            f"--volume={entry}:{entry}:ro",
+            *lane_cage.git_mounts(self.wt, store),
+        ]
+        rest = [a for a in vols if a != usr[0]]
+        self.assertCountEqual(rest, expected)
+        rw = [a for a in vols if split_volume(a)[2] == "rw"]
+        rw_without_shim = [a for a in rest if split_volume(a)[2] == "rw"]
+        self.assertCountEqual(rw, rw_without_shim)
+        for arg in rw:
+            self.assertFalse(split_volume(arg)[1].startswith("/usr"), arg)
+
     def test_eval_lane_argv_is_confined(self):
         argv = cage_print("eval", self.wt, self.prompt)["argv"]
         joined = " ".join(argv)
@@ -729,6 +777,28 @@ def _real_cage_ready() -> bool:
     if shutil.which("podman") is None:
         return False
     return subprocess.run(["podman", "image", "exists", lane_cage.DEFAULT_IMAGE], capture_output=True).returncode == 0
+
+
+def _podman_env_seeing_image() -> dict | None:
+    """Env in which `podman image exists` sees the lane image, or None.
+
+    scripts/run_tests.py points XDG_DATA_HOME at an empty slot. Rootless
+    podman then ignores ~/.local/share/containers and the in-cage shim test
+    would skip even when the image is installed. Drop that variable only
+    after the current env cannot see the image.
+    """
+    if shutil.which("podman") is None:
+        return None
+    env = dict(os.environ, DOLIOS_PODMAN="podman")
+    env.pop("DOLIOS_CAGE_FAKE", None)
+    image = lane_cage.DEFAULT_IMAGE
+    seen = subprocess.run(["podman", "image", "exists", image], capture_output=True, env=env)
+    if seen.returncode != 0 and env.get("XDG_DATA_HOME"):
+        env.pop("XDG_DATA_HOME", None)
+        seen = subprocess.run(["podman", "image", "exists", image], capture_output=True, env=env)
+    if seen.returncode != 0:
+        return None
+    return env
 
 
 
@@ -2452,6 +2522,90 @@ class RealCageTest(unittest.TestCase):
             r = subprocess.run([sys.executable, str(CAGE), "exec", "--wt", str(wt), "--", "python3", "-c", code],
                                capture_output=True, text=True, env=env, timeout=300)
         self.assertIn("NONET", r.stdout, r.stderr[-1000:])
+
+
+@unittest.skipUnless(_podman_env_seeing_image() is not None,
+                     "rootless podman and localhost/dolios-test:3.12 needed (make test-image)")
+class UsrBinPython3CageTest(unittest.TestCase):
+    def test_usr_bin_python3_runs_and_stays_read_only(self):
+        """PATH=/usr/bin:/bin runs the image interpreter and cannot replace it.
+
+        Fail: the image has no /usr/bin/python3, so env and a
+        #!/usr/bin/env python3 stub miss. A writable mount still looks closed
+        to open() because the shim is mode 0555, but the owner can chmod it
+        and then overwrite it. Recover: every write fails, the bytes stay,
+        python3 still runs in that cage, and a fresh exec runs it again.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            wt = td / "wt"
+            wt.mkdir()
+            git(wt, "init", "-q", "-b", "main")
+            git(wt, "config", "user.email", "t@example.com")
+            git(wt, "config", "user.name", "T")
+            (wt / "README").write_text("base\n", encoding="utf-8")
+            git(wt, "add", "README")
+            git(wt, "commit", "-qm", "base")
+            stub = wt / "envpy.py"
+            stub.write_text(
+                "#!/usr/bin/env python3\nimport sys\nprint('stub', sys.argv[1])\n",
+                encoding="utf-8",
+            )
+            stub.chmod(0o755)
+            checker = wt / "check_shim.sh"
+            checker.write_text(
+                "export PATH=/usr/bin:/bin\n"
+                "rc=0\n"
+                "command -v python3 || rc=1\n"
+                "python3 -c 'print(\"PY_C=\" + str(1+1))' || rc=1\n"
+                "python3 -c 'import sys; print(\"PY_ARG=\" + sys.argv[1])' ping || rc=1\n"
+                "./envpy.py hello || rc=1\n"
+                "attempt() {\n"
+                "  name=$1\n"
+                "  shift\n"
+                "  if \"$@\"; then echo \"WRITE $name=ok\"; rc=1; else echo \"WRITE $name=fail\"; fi\n"
+                "}\n"
+                "attempt append sh -c 'printf x >> /usr/bin/python3'\n"
+                "attempt truncate sh -c ': > /usr/bin/python3'\n"
+                "attempt rm rm -f /usr/bin/python3\n"
+                "attempt mv sh -c 'printf evil > /tmp/evil-py && mv /tmp/evil-py /usr/bin/python3'\n"
+                "attempt redir sh -c 'echo x > /usr/bin/python3'\n"
+                "attempt chmod sh -c 'chmod u+w /usr/bin/python3 && echo x > /usr/bin/python3'\n"
+                "echo SHIM_BEGIN\n"
+                "cat /usr/bin/python3 || rc=1\n"
+                "echo SHIM_END\n"
+                "python3 -c 'import os,stat; print(\"MODE=%o\" % stat.S_IMODE(os.stat(\"/usr/bin/python3\").st_mode))' || rc=1\n"
+                "python3 -c 'print(\"RECOVER=\" + str(1+1))' || rc=1\n"
+                "exit $rc\n",
+                encoding="utf-8",
+            )
+            checker.chmod(0o755)
+            env = _podman_env_seeing_image()
+            r = subprocess.run(
+                [sys.executable, str(CAGE), "exec", "--wt", str(wt), "--", "sh", str(checker)],
+                capture_output=True, text=True, env=env, timeout=180,
+            )
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            text = r.stdout
+            self.assertIn("/usr/bin/python3\n", text)
+            self.assertIn("PY_C=2\n", text)
+            self.assertIn("PY_ARG=ping\n", text)
+            self.assertIn("stub hello\n", text)
+            for name in ("append", "truncate", "rm", "mv", "redir", "chmod"):
+                self.assertIn(f"WRITE {name}=fail\n", text)
+                self.assertNotIn(f"WRITE {name}=ok\n", text)
+            start = text.index("SHIM_BEGIN\n") + len("SHIM_BEGIN\n")
+            end = text.index("\nSHIM_END\n", start)
+            self.assertEqual(text[start:end] + "\n", '#!/bin/sh\nexec /usr/local/bin/python3 "$@"\n')
+            self.assertIn("MODE=555\n", text)
+            self.assertIn("RECOVER=2\n", text)
+            fresh = subprocess.run(
+                [sys.executable, str(CAGE), "exec", "--wt", str(wt), "--",
+                 "env", "PATH=/usr/bin:/bin", "python3", "-c", "print(1+1)"],
+                capture_output=True, text=True, env=env, timeout=180,
+            )
+        self.assertEqual(fresh.returncode, 0, fresh.stdout + fresh.stderr)
+        self.assertEqual(fresh.stdout.strip(), "2")
 
 
 if __name__ == "__main__":
