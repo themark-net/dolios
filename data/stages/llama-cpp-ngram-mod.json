@@ -20,7 +20,8 @@
     "eval/evq1107/llama-cpp-ngram-mod/VERDICT",
     "eval/evq1107/llama-cpp-ngram-mod/results.json",
     "median decode 185.59 tok/s vs 39.37 tok/s with the flag off (4.71x), 5/5 identical",
-    "receipt:eval/integrate/llama-cpp-ngram-mod/receipt.json"
+    "receipt:eval/integrate/llama-cpp-ngram-mod/receipt.json",
+    "probe:eval/evals/llama-cpp-ngram-mod/results.json"
   ],
   "tier_ceiling": "I3",
   "rationale": "operator approval 2026-11-08 10:03am PT. Raise tier_ceiling only. Catalog tier A still computes I1. catalog_stage_eval.py keeps a higher existing ceiling.",
