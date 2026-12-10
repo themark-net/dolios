@@ -94,10 +94,10 @@
         "code": "demote-2of2",
         "detail": "demote-2of2",
         "exit": 1,
-        "finished": "2026-12-09T05:01:30-0800",
+        "finished": "2026-12-10T05:02:07-0800",
         "outcome": "fail",
         "slug": "hiroute",
-        "started": "2026-12-09T05:01:30-0800",
+        "started": "2026-12-10T05:02:07-0800",
         "week": "2026-W50"
       },
       "slug": "hiroute",
@@ -282,7 +282,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-09T05:01:30-0800",
+      "last_checked": "2026-12-10T05:02:07-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -309,7 +309,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-09T05:01:30-0800",
+      "last_checked": "2026-12-10T05:02:07-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -344,9 +344,9 @@
       "checked_week": "2026-W50",
       "demoted_by_recheck": true,
       "failure_class": "binary-missing",
-      "failures": 2,
-      "last_checked": "2026-12-09T05:01:30-0800",
-      "last_strike": "2026-12-09T05:01:30-0800",
+      "failures": 3,
+      "last_checked": "2026-12-10T05:02:07-0800",
+      "last_strike": "2026-12-10T05:02:07-0800",
       "reason": "demote-2of2",
       "status": "demoted"
     },
@@ -355,7 +355,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-09T05:01:30-0800",
+      "last_checked": "2026-12-10T05:02:07-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -409,7 +409,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-09T05:01:30-0800",
+      "last_checked": "2026-12-10T05:02:07-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -427,7 +427,7 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-09T05:01:30-0800",
+      "last_checked": "2026-12-10T05:02:07-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -463,7 +463,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-09T05:01:30-0800",
+      "last_checked": "2026-12-10T05:02:07-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     }
