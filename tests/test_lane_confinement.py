@@ -2549,6 +2549,11 @@ class CageRootSocketPathTest(unittest.TestCase):
             self.assertFalse(str(root).startswith(str(long_tmp)), root)
             cage = lane_cage.prepare_cage(root)
             try:
+                root_st = os.lstat(root)
+                self.assertFalse(stat.S_ISLNK(root_st.st_mode), root)
+                self.assertTrue(stat.S_ISDIR(root_st.st_mode), root)
+                self.assertEqual(root_st.st_uid, os.getuid())
+                self.assertEqual(stat.S_IMODE(root_st.st_mode), 0o700)
                 sock_path = cage / "sock" / "egress.sock"
                 self.assertLessEqual(len(str(sock_path)), 107)
                 srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -2567,6 +2572,72 @@ class CageRootSocketPathTest(unittest.TestCase):
     def test_short_base_is_kept_and_explicit_dir_wins(self):
         self.assertEqual(self._root(TMPDIR="/tmp"), Path("/tmp/dolios-lane-cages"))
         self.assertEqual(self._root(TMPDIR="/tmp/" + "x" * 200, DOLIOS_LANE_CAGE_DIR="/tmp/explicit"), Path("/tmp/explicit"))
+
+    def test_private_cage_dir_is_0700_and_refuses_a_planted_path(self):
+        """Fail: the short-socket parent is 0777, or a symlink is followed.
+        Recover: a dir this uid owns is mode 0700; a symlink or other uid is refused.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            fresh = lane_cage._ensure_private_cage_dir(parent / "fresh")
+            fresh_st = os.lstat(fresh)
+            self.assertFalse(stat.S_ISLNK(fresh_st.st_mode))
+            self.assertEqual(fresh_st.st_uid, os.getuid())
+            self.assertEqual(stat.S_IMODE(fresh_st.st_mode), 0o700)
+
+            loose = parent / "loose"
+            os.mkdir(loose, 0o777)
+            os.chmod(loose, 0o777)
+            (loose / "keep").write_text("keep", encoding="utf-8")
+            tightened = lane_cage._ensure_private_cage_dir(loose)
+            self.assertEqual(stat.S_IMODE(os.lstat(tightened).st_mode), 0o700)
+            self.assertEqual((loose / "keep").read_text(encoding="utf-8"), "keep")
+
+            target = parent / "target"
+            target.mkdir()
+            link = parent / "link"
+            link.symlink_to(target, target_is_directory=True)
+            with self.assertRaises(lane_cage.CageError):
+                lane_cage._ensure_private_cage_dir(link)
+            self.assertEqual(list(target.iterdir()), [])
+            self.assertTrue(link.is_symlink())
+
+            planted = parent / "file"
+            planted.write_text("nope", encoding="utf-8")
+            with self.assertRaises(lane_cage.CageError):
+                lane_cage._ensure_private_cage_dir(planted)
+            self.assertEqual(planted.read_text(encoding="utf-8"), "nope")
+
+            other = parent / "other"
+            os.mkdir(other, 0o755)
+            os.chmod(other, 0o755)
+            before = os.lstat(other)
+            with patch.object(lane_cage.os, "getuid", return_value=before.st_uid + 1):
+                with self.assertRaises(lane_cage.CageError):
+                    lane_cage._ensure_private_cage_dir(other)
+            after = os.lstat(other)
+            self.assertEqual(after.st_ino, before.st_ino)
+            self.assertEqual(after.st_uid, before.st_uid)
+            self.assertEqual(stat.S_IMODE(after.st_mode), 0o755)
+
+    def test_prepare_cage_does_not_follow_a_planted_fallback_symlink(self):
+        """Fail: prepare_cage mkdir(exist_ok) follows /tmp/dolios-lane-cages-<uid>.
+        Recover: CageError, the symlink stays, and the target stays empty.
+        """
+        link = Path("/tmp") / f"dolios-lane-cages-{os.getuid()}"
+        if link.exists() or link.is_symlink():
+            self.skipTest(f"{link} already exists")
+        target = Path(tempfile.mkdtemp(prefix="dolios-cage-plant-"))
+        try:
+            link.symlink_to(target, target_is_directory=True)
+            with self.assertRaises(lane_cage.CageError):
+                lane_cage.prepare_cage(link)
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(list(target.iterdir()), [])
+        finally:
+            if link.is_symlink():
+                link.unlink()
+            shutil.rmtree(target, ignore_errors=True)
 
 
 @unittest.skipUnless(_podman_env_seeing_image() is not None,

@@ -1533,8 +1533,78 @@ def build_grok_argv(args, cage: Path, store: GitStore | None = None) -> tuple[li
     return argv, {"credential": cred, "image": image}
 
 
+def _ensure_private_cage_dir(path: Path) -> Path:
+    """Create or reuse path as mode 0700 owned by this uid.
+
+    /tmp is shared. A planted symlink must not be followed, and a directory
+    owned by another user must not be used: both let that user swap the cage.
+    mkdir applies umask, so a directory this uid created is chmod'd to 0700.
+    """
+    uid = os.getuid()
+    try:
+        os.mkdir(path, 0o700)
+    except FileExistsError:
+        pass
+    except OSError as exc:
+        raise CageError(f"lane cage dir {path} unavailable: {exc}") from exc
+    else:
+        # mkdir does not follow a final symlink (that is FileExistsError).
+        try:
+            os.chmod(path, 0o700)
+        except OSError as exc:
+            raise CageError(f"lane cage dir {path} could not be made mode 0700") from exc
+    try:
+        fd = os.open(os.fspath(path), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError as exc:
+        raise CageError(
+            f"lane cage dir {path} is not a private directory owned by uid {uid}"
+        ) from exc
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid != uid:
+            raise CageError(
+                f"lane cage dir {path} is not a private directory owned by uid {uid}"
+            )
+        if stat.S_IMODE(st.st_mode) != 0o700:
+            try:
+                os.fchmod(fd, 0o700)
+            except OSError as exc:
+                raise CageError(f"lane cage dir {path} could not be made mode 0700") from exc
+            st = os.fstat(fd)
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid != uid or stat.S_IMODE(st.st_mode) != 0o700:
+            raise CageError(f"lane cage dir {path} is not mode 0700 owned by uid {uid}")
+        try:
+            listed = os.lstat(path)
+        except OSError as exc:
+            raise CageError(
+                f"lane cage dir {path} is not a private directory owned by uid {uid}"
+            ) from exc
+        swapped = (
+            stat.S_ISLNK(listed.st_mode)
+            or not stat.S_ISDIR(listed.st_mode)
+            or listed.st_ino != st.st_ino
+            or listed.st_dev != st.st_dev
+            or listed.st_uid != uid
+        )
+        if swapped:
+            raise CageError(
+                f"lane cage dir {path} is not a private directory owned by uid {uid}"
+            )
+    finally:
+        os.close(fd)
+    return path
+
+
 def prepare_cage(root: Path) -> Path:
-    root.mkdir(parents=True, exist_ok=True)
+    # The short-socket fallback lives on shared /tmp. Never mkdir(exist_ok)
+    # there: that follows a planted symlink and accepts another user's dir.
+    if root.parent == Path("/tmp") and root.name == f"dolios-lane-cages-{os.getuid()}":
+        tmp = os.stat("/tmp")
+        if not stat.S_ISDIR(tmp.st_mode) or (tmp.st_mode & stat.S_ISVTX) == 0:
+            raise CageError("lane cage short socket dir refused: /tmp is not a sticky directory")
+        root = _ensure_private_cage_dir(root)
+    else:
+        root.mkdir(parents=True, exist_ok=True)
     cage = Path(tempfile.mkdtemp(prefix="cage-", dir=root))
     (cage / "home" / ".grok").mkdir(parents=True)
     (cage / "home" / ".grok" / "config.toml").write_text(GROK_HOME_CONFIG, encoding="utf-8")
