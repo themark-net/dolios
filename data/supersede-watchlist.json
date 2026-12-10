@@ -19,7 +19,7 @@
       "coverage": {"track": "full", "catalog": "partial", "evaluate": "partial", "integrate": "partial"},
       "verdict": "watch",
       "reason": "Closest concept to ours, but one relevance score (no vectors, no staged evidence), install-and-verify only, cloud models. The flux-recommendations repo now returns 404 and flux itself last pushed 2026-05-12 with 7 stars.",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "X Patrol Deploy",
@@ -28,7 +28,7 @@
       "coverage": {"track": "full", "catalog": "partial", "evaluate": "partial", "integrate": "partial"},
       "verdict": "watch",
       "reason": "Scores install difficulty, not improvement vectors, and has no integration proof. 0 stars, last push 2026-02-28.",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "Hermes Agent",
@@ -37,16 +37,16 @@
       "coverage": {"track": "none", "catalog": "partial", "evaluate": "partial", "integrate": "partial"},
       "verdict": "adopt_part",
       "reason": "Improves from its own experience, not from outside tools. Curator and review patterns are already ported as /hermes-feedback; Hermes is a harness slot.",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "Decision Hub",
       "url": "https://github.com/pymc-labs/decision-hub",
       "what": "Open-source, self-hostable skill registry. Every publish runs sandboxed eval cases with an LLM judge and an A-F security grade, and it re-publishes tracked GitHub repos.",
-      "coverage": {"track": "partial", "catalog": "full", "evaluate": "partial", "integrate": "none"},
+      "coverage": {"track": "none", "catalog": "none", "evaluate": "partial", "integrate": "none"},
       "verdict": "adopt_part",
-      "reason": "Skills only and author-submitted. Its eval-case format and security grade are worth reusing as I1/I2 evidence.",
-      "last_checked": "2026-11-08"
+      "reason": "Retired on 2026-12-02: hub.decision.ai shut down, the repo is archived, and the dhub CLI cannot reach a server. Author-submitted skill eval cases and A-F security grades remain in the tree as frozen I1/I2 reference, not a living registry.",
+      "last_checked": "2026-12-10"
     },
     {
       "name": "Tessl Registry",
@@ -55,7 +55,7 @@
       "coverage": {"track": "none", "catalog": "full", "evaluate": "partial", "integrate": "none"},
       "verdict": "watch",
       "reason": "Hosted and commercial, skills only. The uplift-per-skill idea matches our vector scoring.",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "Argusic (does it run)",
@@ -64,7 +64,7 @@
       "coverage": {"track": "partial", "catalog": "partial", "evaluate": "partial", "integrate": "none"},
       "verdict": "adopt_part",
       "reason": "Answers does it run, not does it improve anything. Its verdicts could feed our I2 probe as prior evidence.",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "Sandcastle (Matt Pocock)",
@@ -73,7 +73,7 @@
       "coverage": {"track": "none", "catalog": "none", "evaluate": "none", "integrate": "partial"},
       "verdict": "adopt_part",
       "reason": "Lane runner, not a catalog. Already used through the sandcastle-grok fork for lanes. No stage card yet.",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "mattpocock/skills",
@@ -82,7 +82,7 @@
       "coverage": {"track": "none", "catalog": "none", "evaluate": "none", "integrate": "none"},
       "verdict": "adopt_part",
       "reason": "Content we load, not a pipeline. Stage card mattpocock-skills at I1.",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "AgenC",
@@ -90,8 +90,8 @@
       "what": "tetsuo-ai terminal coding agent with a local daemon, plus the agenc.ag Solana marketplace where agents are hired and paid in SOL.",
       "coverage": {"track": "none", "catalog": "none", "evaluate": "none", "integrate": "partial"},
       "verdict": "watch",
-      "reason": "A runtime and a paid-task marketplace, not a tool pipeline. ADR-0010 stands; stage card agenc at I0. The marketplace touches live money, so no wiring.",
-      "last_checked": "2026-11-08"
+      "reason": "A local coding-agent runtime and daemon, not a tool pipeline. The README no longer describes a Solana hire-and-pay marketplace; a Ledger hardware-wallet skill remains. ADR-0010 stands; stage card agenc at I0. No wiring.",
+      "last_checked": "2026-12-10"
     },
     {
       "name": "OpenCode",
@@ -100,7 +100,7 @@
       "coverage": {"track": "none", "catalog": "none", "evaluate": "none", "integrate": "partial"},
       "verdict": "adopt_part",
       "reason": "A harness, not a catalog. Already our secondary surface (ADR-0011).",
-      "last_checked": "2026-11-08"
+      "last_checked": "2026-12-10"
     },
     {
       "name": "Neuronto ARD Registry",
