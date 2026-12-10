@@ -1445,7 +1445,7 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
     home = cage / "home"
     shim = _python3_shim(cage)
     argv = [podman, "run", "--rm", "--pull=never", f"--network={network}", "--userns=keep-id",
-            "--cap-drop=all", "--security-opt=no-new-privileges", "--pids-limit=2048", "--memory=16g",
+            "--init", "--cap-drop=all", "--security-opt=no-new-privileges", "--pids-limit=2048", "--memory=16g",
             "--tmpfs=/tmp:rw,size=4g", f"--volume={wt}:{wt}:rw", f"--volume={home}:{home}:rw",
             f"--volume={SCRIPT_DIR / 'lane_cage_entry.sh'}:{SCRIPT_DIR / 'lane_cage_entry.sh'}:ro",
             f"--volume={shim}:/usr/bin/python3:ro",
@@ -1543,13 +1543,22 @@ def prepare_cage(root: Path) -> Path:
     return cage
 
 
+SOCK_PATH_MAX = 100
+
+
 def cage_root(wt: Path) -> Path:
     if os.environ.get("DOLIOS_LANE_CAGE_DIR"):
         return Path(os.environ["DOLIOS_LANE_CAGE_DIR"])
     # Outside the worktree (the agent must not see its own cage) and short
     # enough for a unix socket path.
     base = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
-    return Path(base) / "dolios-lane-cages"
+    root = Path(base) / "dolios-lane-cages"
+    # An AF_UNIX path holds ~107 bytes. Inside the lane cage there is no
+    # XDG_RUNTIME_DIR, so TMPDIR (a run dir under the worktree) is the base and
+    # the egress socket path can overflow. Fall back to a short private dir.
+    if len(str(root / "cage-xxxxxxxx" / "sock" / "egress.sock")) > SOCK_PATH_MAX:
+        root = Path("/tmp") / f"dolios-lane-cages-{os.getuid()}"
+    return root
 
 
 def cmd_grok(args) -> int:

@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -2524,6 +2525,50 @@ class RealCageTest(unittest.TestCase):
         self.assertIn("NONET", r.stdout, r.stderr[-1000:])
 
 
+class CageRootSocketPathTest(unittest.TestCase):
+    """The egress socket path must fit in sun_path (107 bytes).
+
+    Fail: inside the lane cage there is no XDG_RUNTIME_DIR, so cage_root() used
+    TMPDIR, a run dir under the worktree, and 'AF_UNIX path too long' parked
+    every nested lane run. Recover: a long base falls back to a short private
+    dir under /tmp; a short base is left alone.
+    """
+
+    def _root(self, **env):
+        keep = {k: v for k, v in os.environ.items() if k not in ("XDG_RUNTIME_DIR", "DOLIOS_LANE_CAGE_DIR", "TMPDIR")}
+        keep.update(env)
+        # gettempdir() caches its answer, so set the cache with the env.
+        with patch.dict(os.environ, keep, clear=True), patch.object(tempfile, "tempdir", keep.get("TMPDIR")):
+            return lane_cage.cage_root(Path("/wt"))
+
+    def test_long_tmpdir_falls_back_to_a_short_dir_where_a_socket_binds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            long_tmp = Path(tmp) / ("d" * 40) / ("e" * 40) / ("f" * 40)
+            long_tmp.mkdir(parents=True)
+            root = self._root(TMPDIR=str(long_tmp))
+            self.assertFalse(str(root).startswith(str(long_tmp)), root)
+            cage = lane_cage.prepare_cage(root)
+            try:
+                sock_path = cage / "sock" / "egress.sock"
+                self.assertLessEqual(len(str(sock_path)), 107)
+                srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                try:
+                    srv.bind(str(sock_path))
+                finally:
+                    srv.close()
+                self.assertEqual(stat.S_IMODE(cage.stat().st_mode), 0o700)
+            finally:
+                shutil.rmtree(cage, ignore_errors=True)
+                try:
+                    root.rmdir()
+                except OSError:
+                    pass
+
+    def test_short_base_is_kept_and_explicit_dir_wins(self):
+        self.assertEqual(self._root(TMPDIR="/tmp"), Path("/tmp/dolios-lane-cages"))
+        self.assertEqual(self._root(TMPDIR="/tmp/" + "x" * 200, DOLIOS_LANE_CAGE_DIR="/tmp/explicit"), Path("/tmp/explicit"))
+
+
 @unittest.skipUnless(_podman_env_seeing_image() is not None,
                      "rootless podman and localhost/dolios-test:3.12 needed (make test-image)")
 class UsrBinPython3CageTest(unittest.TestCase):
@@ -2606,6 +2651,45 @@ class UsrBinPython3CageTest(unittest.TestCase):
             )
         self.assertEqual(fresh.returncode, 0, fresh.stdout + fresh.stderr)
         self.assertEqual(fresh.stdout.strip(), "2")
+
+    def test_orphans_are_reaped_by_an_init(self):
+        """An orphaned child must not stay a zombie in the cage.
+
+        Fail: without podman --init the command is PID 1 and never reaps
+        orphans, so a process that exited stays visible ('orphan still alive').
+        Recover: with --init the orphan is gone shortly after it exits.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            wt = Path(tmp) / "wt"
+            wt.mkdir()
+            git(wt, "init", "-q", "-b", "main")
+            git(wt, "config", "user.email", "t@example.com")
+            git(wt, "config", "user.name", "T")
+            (wt / "README").write_text("base\n", encoding="utf-8")
+            git(wt, "add", "README")
+            git(wt, "commit", "-qm", "base")
+            script = wt / "orphan.py"
+            script.write_text(
+                "import os, sys, time\n"
+                "r, w = os.pipe()\n"
+                "if os.fork() == 0:\n"
+                "    if os.fork() == 0:\n"
+                "        os.write(w, str(os.getpid()).encode())\n"
+                "        os._exit(0)\n"
+                "    os._exit(0)\n"
+                "pid = int(os.read(r, 32))\n"
+                "os.wait()\n"
+                "time.sleep(1.5)\n"
+                "print('ORPHAN_GONE' if not os.path.exists('/proc/%d' % pid) else 'ORPHAN_ALIVE')\n",
+                encoding="utf-8",
+            )
+            env = _podman_env_seeing_image()
+            r = subprocess.run(
+                [sys.executable, str(CAGE), "exec", "--wt", str(wt), "--", "python3", str(script)],
+                capture_output=True, text=True, env=env, timeout=180,
+            )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("ORPHAN_GONE", r.stdout)
 
 
 if __name__ == "__main__":
