@@ -219,9 +219,13 @@ class AgentLintBuildGuardTests(_CloudBuildFailureTests):
 
 class RealAgentLintBuildTests(_CloudBuildFailureTests):
     def setUp(self) -> None:
-        super().setUp()
+        # Skip BEFORE the fixture exists. A SkipTest raised in setUp skips
+        # tearDown, so a skip after super().setUp() left the fixture repo (a
+        # nested .git) and its side dir in tmp/cloud-build-tests, and that
+        # nested repo parked catalog lanes (stale-worktree-nested-repo).
         if not REAL_BIN.is_file():
             self.skipTest("pinned agentlint is not installed under tmp/agentlint-venv")
+        super().setUp()
 
     def test_real_binary_blocks_a_fake_token_prefix(self) -> None:
         grok = _write_exe(

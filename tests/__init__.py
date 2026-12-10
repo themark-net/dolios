@@ -44,3 +44,30 @@ if _os.environ.get("DOLIOS_TEST_REAL_QUARANTINE") != "1":
         _shutil.rmtree(path, ignore_errors=True)
 
     _atexit.register(_drop_qdir)
+
+# A non-PASS cloud build keeps its doliosb-* worktree outside the fixture.
+# tearDown deletes only the fixture, so the gitdir dangles. Sweep those
+# orphans when the test process exits. Checked again inside the handler so a
+# late DOLIOS_TEST_KEEP_BUILD_WORKTREES=1 still skips. The handler must not
+# raise: atexit runs this before the quarantine cleanup (last registered runs
+# first) and one handler must not stop the other.
+if _os.environ.get("DOLIOS_TEST_KEEP_BUILD_WORKTREES") != "1":
+    import atexit as _atexit_wt
+
+    from tests._cloud_worktrees import default_parents as _default_wt_parents
+    from tests._cloud_worktrees import sweep_orphans as _sweep_wt_orphans
+
+    _wt_scratch = _os.path.join(
+        _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+        "tmp",
+    )
+
+    def _sweep_build_worktrees(scratch=_wt_scratch) -> None:
+        try:
+            if _os.environ.get("DOLIOS_TEST_KEEP_BUILD_WORKTREES") == "1":
+                return
+            _sweep_wt_orphans(_default_wt_parents(), scratch)
+        except Exception:
+            return
+
+    _atexit_wt.register(_sweep_build_worktrees)

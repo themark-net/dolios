@@ -117,6 +117,8 @@ def _init_repo(path: Path) -> Path:
 class CloudBuildSkeletonTests(unittest.TestCase):
     def setUp(self) -> None:
         SCRATCH.mkdir(parents=True, exist_ok=True)
+        # Tests here write a <id>-receipt dir beside the fixture; remove it too.
+        self.addCleanup(shutil.rmtree, SCRATCH / (self.id().replace(".", "_") + "-receipt"), True)
         self.repo = _init_repo(SCRATCH / self.id().replace(".", "_"))
 
     def tearDown(self) -> None:
@@ -221,6 +223,8 @@ class CloudBuildSkeletonTests(unittest.TestCase):
 class CloudBuildDispatchTests(unittest.TestCase):
     def setUp(self) -> None:
         SCRATCH.mkdir(parents=True, exist_ok=True)
+        # Tests here write a <id>-receipt dir beside the fixture; remove it too.
+        self.addCleanup(shutil.rmtree, SCRATCH / (self.id().replace(".", "_") + "-receipt"), True)
         self.repo = _init_repo(SCRATCH / self.id().replace(".", "_"))
 
     def tearDown(self) -> None:

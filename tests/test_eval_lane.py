@@ -339,6 +339,14 @@ class EvalLaneTest(unittest.TestCase):
             self.assertIn("bootstrap/grok-cli/skills/catalog-apply-and-ceiling/SKILL.md", prompt)
             self.assertIn("bootstrap/grok-cli/skills/catalog-loop-operator/SKILL.md", prompt)
             self.assertIn("tmp/TICKET-widget.md", prompt)
+            # Fail: the lane agent wrote scratch under /tmp and its rm was refused
+            # headless (permission required), which ended the session early.
+            # Recover: both prompts keep scratch in the worktree and forbid rm.
+            for name in ("widget-implement.prompt", "widget-review.prompt"):
+                text = (state / name).read_text(encoding="utf-8")
+                self.assertIn("tmp/ops/eval/evals/widget/", text, name)
+                self.assertIn("never under /tmp", text, name)
+                self.assertIn("Do not run rm", text, name)
 
     def test_guard_keeps_another_lanes_card_after_rebase(self):
         with tempfile.TemporaryDirectory() as tmp:

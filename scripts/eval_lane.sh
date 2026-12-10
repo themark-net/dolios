@@ -401,12 +401,17 @@ lane_host_prefetch "$SLUG" "$WT/data/stages/${SLUG}.json"
 cd "$prefetch_cwd" || park_exit "restore cwd failed"
 impl="$MARK_DIR/${SLUG}-implement.prompt"
 review="$MARK_DIR/${SLUG}-review.prompt"
+# The headless cage refuses rm, and any path outside the worktree. A lane that
+# wrote its commit message or probe output under /tmp then stopped at the
+# refused cleanup. Keep all scratch inside the worktree and delete nothing.
+SCRATCH_NOTE="Scratch: write every temp file (commit-message files, probe output, notes) under tmp/ops/eval/evals/${SLUG}/ inside this worktree (gitignored), never under /tmp. Do not run rm or any cleanup command; leave scratch where it is, the lane moves it. Commit with git commit -m, or git commit -F on a file in that folder."
 preamble=$(python3 "$SCRIPT_DIR/../dolioslib/untrusted_text.py" preamble) || park_exit "preamble failed"
 {
   printf '%s\n\n' "$preamble"
   printf '%s\n' "$skill_reads"
   printf '%s\n' "Follow those skills, then tmp/TICKET-${SLUG}.md."
   printf '%s\n' "$PREFETCH_NOTE"
+  printf '%s\n' "$SCRATCH_NOTE"
 } > "$impl"
 {
   printf '%s\n\n' "$preamble"
@@ -414,6 +419,7 @@ preamble=$(python3 "$SCRIPT_DIR/../dolioslib/untrusted_text.py" preamble) || par
   printf '%s\n' "Follow those skills, then tmp/TICKET-${SLUG}.md."
   printf '%s\n' "Self-review the diff. Fix correctness, scope, secrets, and tests. Do not push."
   printf '%s\n' "$PREFETCH_NOTE"
+  printf '%s\n' "$SCRATCH_NOTE"
 } > "$review"
 
 run_grok implement "$impl" || {
