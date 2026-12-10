@@ -54,8 +54,21 @@ if _os.environ.get("DOLIOS_TEST_REAL_QUARANTINE") != "1":
 if _os.environ.get("DOLIOS_TEST_KEEP_BUILD_WORKTREES") != "1":
     import atexit as _atexit_wt
 
+    from tests._cloud_worktrees import REGISTRY_ENV as _WT_REGISTRY_ENV
     from tests._cloud_worktrees import default_parents as _default_wt_parents
+    from tests._cloud_worktrees import new_registry as _new_wt_registry
+    from tests._cloud_worktrees import registered_paths as _registered_wt_paths
     from tests._cloud_worktrees import sweep_orphans as _sweep_wt_orphans
+
+    # Per-process registry. Build scripts started by this process append the
+    # doliosb-* worktrees they create; the exit sweep removes only those. A
+    # child interpreter (a nested test run) inherits the registry of its parent.
+    if not (_os.environ.get(_WT_REGISTRY_ENV) or "").strip():
+        try:
+            _os.environ[_WT_REGISTRY_ENV] = _new_wt_registry()
+            _os.environ[_WT_REGISTRY_ENV + "_OWNER"] = str(_os.getpid())
+        except OSError:
+            pass
 
     _wt_scratch = _os.path.join(
         _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
@@ -66,8 +79,24 @@ if _os.environ.get("DOLIOS_TEST_KEEP_BUILD_WORKTREES") != "1":
         try:
             if _os.environ.get("DOLIOS_TEST_KEEP_BUILD_WORKTREES") == "1":
                 return
-            _sweep_wt_orphans(_default_wt_parents(), scratch)
+            _sweep_wt_orphans(_default_wt_parents(), scratch, _registered_wt_paths())
         except Exception:
             return
 
+    def _drop_wt_registry(env_name=_WT_REGISTRY_ENV) -> None:
+        # Only the process that made the registry removes it (children inherit it).
+        try:
+            name = (_os.environ.get(env_name) or "").strip()
+            folder = _os.path.dirname(name)
+            if name and _os.path.basename(folder).startswith("dolios-wt-registry-"):
+                # The owner pid travels in the environment, so a child
+                # interpreter that inherited the registry does not delete it.
+                if _os.stat(folder).st_uid == _os.getuid() and _os.environ.get(env_name + "_OWNER") == str(_os.getpid()):
+                    _shutil.rmtree(folder, ignore_errors=True)
+        except Exception:
+            return
+
+    # Registered first, so it runs last (atexit is last-in first-out): the
+    # sweep above still finds the registry.
+    _atexit_wt.register(_drop_wt_registry)
     _atexit_wt.register(_sweep_build_worktrees)

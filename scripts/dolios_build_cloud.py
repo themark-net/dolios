@@ -2537,6 +2537,16 @@ class CloudBuild:
             # Create the directory first so the short root never holds a 0755 tree.
             # git worktree add accepts an empty directory and keeps its mode.
             dest.mkdir()
+            # Test runs set this to a private file. Record the worktree so the
+            # test process's exit sweep removes only worktrees it created and
+            # leaves doliosb-* directories from earlier runs alone.
+            _registry = (os.environ.get("DOLIOS_TEST_BUILD_WORKTREE_REGISTRY") or "").strip()
+            if _registry:
+                try:
+                    with open(_registry, "a", encoding="utf-8") as _handle:
+                        _handle.write(str(dest) + "\n")
+                except OSError:
+                    pass
             os.chmod(dest, 0o700)
             proc = _git(self.repo, ["worktree", "add", "--detach", str(dest), self.base_sha])
         except OSError:

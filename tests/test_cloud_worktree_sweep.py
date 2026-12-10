@@ -318,6 +318,8 @@ class CloudWorktreeSweepTests(unittest.TestCase):
 
         side_file = self.scratch / "not-a-parent"
         side_file.write_text("x\n", encoding="utf-8")
+        # This process created the orphan: it is in this process's registry.
+        mine = {os.path.realpath(orphan)}
         holder = subprocess.Popen(
             [sys.executable, "-c", "import time; time.sleep(30)"],
             cwd=orphan,
@@ -328,6 +330,7 @@ class CloudWorktreeSweepTests(unittest.TestCase):
             held = sweep_orphans(
                 [parent, self.scratch / "no-such-parent", side_file],
                 SCRATCH_ROOT,
+                mine,
             )
             self.assertNotIn("doliosb-orphan", {path.name for path in held})
             self.assertTrue(orphan.is_dir(), orphan)
@@ -336,6 +339,7 @@ class CloudWorktreeSweepTests(unittest.TestCase):
         removed = sweep_orphans(
             [parent, self.scratch / "no-such-parent", side_file],
             SCRATCH_ROOT,
+            mine,
         )
         removed_names = {path.name for path in removed}
         self.assertEqual(removed_names, {"doliosb-orphan"})
@@ -351,6 +355,44 @@ class CloudWorktreeSweepTests(unittest.TestCase):
         self.assertEqual(note.read_text(encoding="utf-8"), "not a directory\n")
         self.assertFalse((SCRATCH_ROOT / "sweep-tests-evil").exists())
         self.assertFalse((SCRATCH_ROOT / "pg-sweep-keep").exists())
+
+    def _fake_orphan(self, parent: Path, name: str) -> Path:
+        """A doliosb-* dir whose gitdir is under this scratch and already gone."""
+        missing = self.scratch / ("gone-" + name) / ".git" / "worktrees" / "wt"
+        path = parent / name
+        path.mkdir()
+        (path / ".git").write_text("gitdir: %s\n" % missing, encoding="utf-8")
+        return path
+
+    def test_sweep_leaves_a_pre_existing_orphan_from_an_earlier_run(self) -> None:
+        # Fail: the sweep matches orphans by gitdir pattern only, so it deletes
+        # doliosb-* dirs that earlier runs (pregate, older lanes) left in the
+        # main checkout tmp. Lead decides about those. Recover: only worktrees
+        # recorded in this process's registry are removed.
+        parent = self.scratch / "parents"
+        parent.mkdir()
+        old = self._fake_orphan(parent, "doliosb-old")
+        mine = self._fake_orphan(parent, "doliosb-mine")
+        removed = sweep_orphans([parent], SCRATCH_ROOT, {os.path.realpath(mine)})
+        self.assertEqual({p.name for p in removed}, {"doliosb-mine"})
+        self.assertTrue(old.is_dir(), old)
+        self.assertFalse(mine.exists(), mine)
+        # No registry at all (sweep_orphans called without one) removes nothing.
+        old2 = self._fake_orphan(parent, "doliosb-old2")
+        self.assertEqual(sweep_orphans([parent], SCRATCH_ROOT), [])
+        self.assertTrue(old2.is_dir(), old2)
+
+    def test_fresh_interpreter_leaves_an_orphan_it_did_not_create(self) -> None:
+        # Same guard through the real exit hook: a fresh interpreter that
+        # imports tests and exits must leave an orphan made before it started,
+        # even when that orphan's gitdir is under this checkout's tmp/*-tests.
+        parent = self.scratch / "parents"
+        parent.mkdir()
+        old = self._fake_orphan(parent, "doliosb-old")
+        proc = self._fresh(keep=False)
+        detail = (proc.stdout or "") + (proc.stderr or "")
+        self.assertEqual(proc.returncode, 0, detail)
+        self.assertTrue(old.is_dir(), old)
 
 
 if __name__ == "__main__":

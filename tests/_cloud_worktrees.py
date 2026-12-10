@@ -43,14 +43,66 @@ def default_parents() -> list[Path]:
         return []
 
 
-def sweep_orphans(parents: Sequence[Path], scratch_root: Path) -> list[Path]:
-    """Remove owned doliosb-* orphans under parents. Never raises.
+REGISTRY_ENV = "DOLIOS_TEST_BUILD_WORKTREE_REGISTRY"
+
+
+def new_registry() -> str:
+    """Create this test process's own empty registry file and return its path.
+
+    Only build worktrees recorded in it may be swept. The file lives in a 0700
+    directory under /tmp (never TMPDIR: that points inside a checkout).
+    """
+    import tempfile
+
+    folder = tempfile.mkdtemp(prefix="dolios-wt-registry-", dir="/tmp")
+    path = os.path.join(folder, "paths")
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    os.close(fd)
+    return path
+
+
+def registered_paths() -> set[str] | None:
+    """Real paths recorded in this process's registry, or None when there is none.
+
+    None means "sweep nothing". An unreadable or missing registry is None too.
+    """
+    name = (os.environ.get(REGISTRY_ENV) or "").strip()
+    if not name:
+        return None
+    try:
+        with open(name, "r", encoding="utf-8", errors="replace") as handle:
+            lines = handle.read(1_000_000).splitlines()
+    except OSError:
+        return None
+    found: set[str] = set()
+    for line in lines:
+        line = line.strip()
+        if line.startswith(os.sep):
+            try:
+                found.add(os.path.realpath(line))
+            except OSError:
+                continue
+    return found
+
+
+def sweep_orphans(
+    parents: Sequence[Path],
+    scratch_root: Path,
+    registered: set[str] | None = None,
+) -> list[Path]:
+    """Remove owned doliosb-* orphans under parents that this process created.
+
+    registered is the set of real paths from this process's registry (see
+    registered_paths). None, or an empty set, removes nothing: a doliosb-*
+    directory that an earlier run left behind is never this process's to delete.
 
     Returns the directories that were removed. The gitdir text is only a
     decision. The only path deleted is the listed doliosb-* directory itself.
     """
     try:
-        return _sweep(parents, scratch_root)
+        if not registered:
+            return []
+        return _sweep(parents, scratch_root, registered)
     except Exception:
         return []
 
@@ -138,7 +190,7 @@ def _is_under_var(path: Path) -> bool:
     return len(parts) >= 2 and parts[0] == os.sep and parts[1] == "var"
 
 
-def _sweep(parents: Sequence[Path] | None, scratch_root: Path) -> list[Path]:
+def _sweep(parents: Sequence[Path] | None, scratch_root: Path, registered: set[str]) -> list[Path]:
     if parents is None:
         return []
     # A single path is not a list of parents. A str would otherwise iterate
@@ -156,13 +208,13 @@ def _sweep(parents: Sequence[Path] | None, scratch_root: Path) -> list[Path]:
     removed: list[Path] = []
     for parent in parents:
         try:
-            removed.extend(_sweep_parent(Path(parent), scratch, cwds))
+            removed.extend(_sweep_parent(Path(parent), scratch, cwds, registered))
         except Exception:
             continue
     return removed
 
 
-def _sweep_parent(parent: Path, scratch: Path, cwds: list[str]) -> list[Path]:
+def _sweep_parent(parent: Path, scratch: Path, cwds: list[str], registered: set[str]) -> list[Path]:
     try:
         if not parent.is_dir():
             return []
@@ -183,6 +235,9 @@ def _sweep_parent(parent: Path, scratch: Path, cwds: list[str]) -> list[Path]:
             if not entry.is_dir(follow_symlinks=False):
                 continue
             path = Path(entry.path)
+            # Not recorded by this process: left by an earlier run. Keep it.
+            if os.path.realpath(path) not in registered:
+                continue
             if not _is_orphan(path, scratch, cwds):
                 continue
             if _remove_real_dir(path):
