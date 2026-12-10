@@ -580,7 +580,7 @@ class ShortRootSelectionTests(unittest.TestCase):
 
 class LongEnvStillFindsShortRootTests(unittest.TestCase):
     def test_long_checkout_tmpdir_and_home_still_get_a_sandbox_visible_socket_root(self) -> None:
-        # Fail: on a long checkout (GHA: /home/runner/work/dolios/dolios) with a
+        # Fail: on a long checkout (GHA: a ~/work/dolios/dolios style path) with a
         # test-set TMPDIR and HOME under that checkout, every env-derived parent is
         # too long for the harness2 socket and the build ends in worktree-failed.
         # Recover: the account's real ~/.cache is a candidate too, so a short
@@ -588,7 +588,7 @@ class LongEnvStillFindsShortRootTests(unittest.TestCase):
         mod = _load_cloud()
         keys = ("TMPDIR", "HOME", "XDG_RUNTIME_DIR", "DOLIOS_BUILD_WORKTREE_ROOT")
         saved = {key: os.environ.get(key) for key in keys}
-        long_root = Path("/home/runner/work/dolios/dolios")
+        long_root = Path("/ci/runner-home/work/dolios/dolios")
         saved_root = mod._dolios_main_root
         try:
             os.environ.pop("DOLIOS_BUILD_WORKTREE_ROOT", None)
