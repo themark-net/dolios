@@ -3,7 +3,8 @@
 
 Default module list: every tests/test_*.py under the repo root.
 Each child gets a fresh TMPDIR and DOLIOS_STATE_DIR (plus XDG dirs) under the
-run directory. -j 1 runs those subprocesses one at a time, in sorted order.
+run directory, and APPORT_REPORT_DIR set to a private directory beside that
+TMPDIR. -j 1 runs those subprocesses one at a time, in sorted order.
 
   python3 scripts/run_tests.py
   python3 scripts/run_tests.py -j 16 tests.test_hedge tests.test_cli
@@ -43,11 +44,11 @@ SERIAL: list[tuple[str, str]] = [
     ),
     (
         "tests.test_dolios_build_cloud",
-        "shares tmp/cloud-build-tests with slice2 and creates /var/tmp/doliosb-* worktrees. Passes alone on a clean scratch",
+        "shares tmp/cloud-build-tests with slice2 and creates doliosb-* worktrees outside /var. Passes alone on a clean scratch",
     ),
     (
         "tests.test_dolios_build_cloud_slice2",
-        "shares tmp/cloud-build-tests and snapshots /var/tmp/doliosb-* while the cloud module creates those directories. Passes alone on a clean scratch",
+        "shares tmp/cloud-build-tests and snapshots doliosb-* worktrees while the cloud module creates those directories. Passes alone on a clean scratch",
     ),
     (
         "tests.test_dolios_build_phase_clock",
@@ -179,6 +180,38 @@ def _emit(lock: threading.Lock, text: str) -> None:
         print(text, flush=True)
 
 
+
+def _under_var(path: Path) -> bool:
+    for text in (str(path), os.path.realpath(path)):
+        if text == "/var" or text.startswith("/var" + os.sep):
+            return True
+    return False
+
+
+def _safe_tmp_root() -> Path:
+    """Parent for the run directory. Never under /var.
+
+    Apport files a crash dialog for an uncaught exception in a script under
+    /var, so a TMPDIR of /var/tmp would put every child's scratch there.
+    Fall back to this checkout's tmp/ (gitignored), then /tmp.
+    """
+    candidates = []
+    env_tmp = (os.environ.get("TMPDIR") or "").strip()
+    if env_tmp:
+        candidates.append(Path(env_tmp))
+    candidates.append(Path(__file__).resolve().parents[1] / "tmp")
+    candidates.append(Path("/tmp"))
+    for cand in candidates:
+        if _under_var(cand):
+            continue
+        try:
+            cand.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            continue
+        if os.access(str(cand), os.W_OK):
+            return cand
+    return Path("/tmp")
+
 def run_one(root: Path, module: str, run_dir: Path) -> dict:
     slot = run_dir / module.replace(".", "_")
     tmp = slot / "tmp"
@@ -189,6 +222,13 @@ def run_one(root: Path, module: str, run_dir: Path) -> dict:
     env = os.environ.copy()
     env["TMPDIR"] = str(tmp)
     env["TMP"] = str(tmp)
+    # Apport files a dialog for an uncaught exception in a script under /var.
+    # This private dir replaces any inherited APPORT_REPORT_DIR and is removed
+    # with the slot below, including when the child fails.
+    apport = slot / "apport"
+    apport.mkdir(parents=True, exist_ok=True)
+    os.chmod(apport, 0o700)
+    env["APPORT_REPORT_DIR"] = str(apport)
     env["DOLIOS_STATE_DIR"] = str(state)
     env["XDG_CACHE_HOME"] = str(xdg / "cache")
     env["XDG_CONFIG_HOME"] = str(xdg / "config")
@@ -336,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
             "shard": shard_label,
             "results": [],
         }
-        parent_tmp = os.environ.get("TMPDIR") or tempfile.gettempdir()
+        parent_tmp = str(_safe_tmp_root())
         if args.run_dir:
             run_dir = args.run_dir
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -350,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"receipt: {receipt_path}", flush=True)
         return 0
-    parent_tmp = os.environ.get("TMPDIR") or tempfile.gettempdir()
+    parent_tmp = str(_safe_tmp_root())
     if args.run_dir:
         run_dir = args.run_dir
         run_dir.mkdir(parents=True, exist_ok=True)

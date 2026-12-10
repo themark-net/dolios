@@ -133,10 +133,10 @@ The runner summary line on a PASS is `PASS ok branch=cloud/<slug>-<stamp> receip
 |-------|------|
 | Default receipt | `<repo>/pipelines/dogfood/build-cloud/<stamp>/receipt.json` |
 | Branch | `cloud/<slug>-<stamp>` in the `--repo` repo |
-| Worktree | `/var/tmp/doliosb-<stamp>-<pid>` (mode 0700), removed when the run finishes unless `--keep-worktree` |
+| Worktree | `doliosb-<stamp>-<pid>` (mode 0700) outside `/tmp`, `/run`, and `/var`, removed when the run finishes unless `--keep-worktree` |
 | Cloud pid file | `<repo>/tmp/cloud-build.pids.json` |
 
-The caller branch name does not change. The `cloud/` ref remains after the worktree is removed. The worktree is not under the caller repo. When `$XDG_RUNTIME_DIR` is outside `/tmp` and `/run` and the harness2 socket still fits in 107 bytes, that directory is the parent. Otherwise `/var/tmp`, then `~/.cache`. `DOLIOS_BUILD_WORKTREE_ROOT` replaces the search.
+The caller branch name does not change. The `cloud/` ref remains after the worktree is removed. The worktree is not under the caller repo. Parents, in order: `$DOLIOS_BUILD_WORKTREE_ROOT` when set; `$TMPDIR` when it is outside `/var`, `/tmp`, and `/run`; `$XDG_RUNTIME_DIR` when it is outside `/var`; the main checkout `tmp/` (parent of the git common dir, created if missing); `~/.cache`. The harness2 socket must fit in 107 bytes. `/var/tmp` is not a candidate.
 
 ## How to land a cloud/ branch
 

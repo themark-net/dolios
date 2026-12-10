@@ -407,6 +407,13 @@ cd "$RUN_ROOT"
 ps -u "$(id -un)" -o pid= >"$LOG_DIR/ps-before.txt" 2>/dev/null || PS_BEFORE_FAILED=1
 # Remember pids while they are still under the run, so a later chdir is still a leak.
 ORPHAN_SEEN="$LOG_DIR/orphan-seen.txt"; : >"$ORPHAN_SEEN"; touch "$LOG_DIR/.orphan-sample"
+# Apport files a crash dialog for an uncaught Python exception whose script
+# path is under /var. Reports for this run go under the scratch and leave
+# when cleanup removes it. Always override an inherited value.
+export APPORT_REPORT_DIR="$SCRATCH/apport"
+mkdir -p "$APPORT_REPORT_DIR"
+chmod 0700 "$APPORT_REPORT_DIR"
+
 python3 "$SCRIPT_DIR/pregate_orphans.py" watch "$ORPHAN_SEEN" "$LOG_DIR/.orphan-sample" "$RUN_ROOT" "$SCRATCH" &
 SAMPLER_PID=$!
 

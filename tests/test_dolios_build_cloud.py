@@ -73,9 +73,10 @@ def _worktree_paths(repo: Path) -> list[Path]:
 def _drop_external_worktrees(repo: Path) -> None:
     """Remove build worktrees that live outside the fixture repo.
 
-    Fail: --keep-worktree leaves /var/tmp/doliosb-* registered, and the class
+    Fail: --keep-worktree leaves a doliosb-* worktree registered, and the class
     tearDown only deletes the fixture. Recover: git worktree remove, then
-    delete the short directory. The caller repo stays.
+    delete the short directory. The caller repo stays. The short directory
+    is outside /var.
     """
     if not repo.exists():
         return
@@ -287,6 +288,7 @@ class CloudBuildPassTests(unittest.TestCase):
         self.side.mkdir(parents=True, exist_ok=True)
 
     def tearDown(self) -> None:
+        _drop_external_worktrees(self.repo)
         shutil.rmtree(self.repo, ignore_errors=True)
         shutil.rmtree(self.side, ignore_errors=True)
 
@@ -563,6 +565,7 @@ class CloudBuildRetryTests(unittest.TestCase):
         self.side.mkdir(parents=True, exist_ok=True)
 
     def tearDown(self) -> None:
+        _drop_external_worktrees(self.repo)
         shutil.rmtree(self.repo, ignore_errors=True)
         shutil.rmtree(self.side, ignore_errors=True)
 
@@ -1101,6 +1104,7 @@ class CloudBuildNoChangeTests(unittest.TestCase):
         self.side.mkdir(parents=True, exist_ok=True)
 
     def tearDown(self) -> None:
+        _drop_external_worktrees(self.repo)
         shutil.rmtree(self.repo, ignore_errors=True)
         shutil.rmtree(self.side, ignore_errors=True)
 
@@ -2730,6 +2734,11 @@ class CloudBuildFailureTests(unittest.TestCase):
         worktree = extras[0]
         self.assertTrue(worktree.is_dir())
         self.assertTrue(worktree.name.startswith("doliosb-"), worktree.name)
+        resolved = os.path.realpath(worktree)
+        # Fail: the kept tree is still /var/tmp/doliosb-*, so a later failing
+        # test in that tree pops an Apport dialog. Recover: the short root
+        # is outside /var (main checkout tmp/, a usable TMPDIR, or ~/.cache).
+        self.assertFalse(resolved == "/var" or resolved.startswith("/var" + os.sep), resolved)
         self.assertEqual(stat.S_IMODE(worktree.stat().st_mode), 0o700)
         self.assertEqual(worktree.stat().st_uid, os.getuid())
         self.assertTrue(any(worktree.iterdir()))
@@ -2823,6 +2832,7 @@ class CloudBuildGateReasonTests(unittest.TestCase):
         self.side.mkdir(parents=True, exist_ok=True)
 
     def tearDown(self) -> None:
+        _drop_external_worktrees(self.repo)
         shutil.rmtree(self.repo, ignore_errors=True)
         shutil.rmtree(self.side, ignore_errors=True)
 

@@ -3,9 +3,11 @@
 
 The checkout this process was started from is never switched, reset, stashed,
 or committed. Work happens in a detached git worktree at a short 0700
-path outside /tmp and /run. The default is /var/tmp/doliosb-<stamp>-<pid>.
-Nothing is pushed and no PR is opened. This runner does not read auth.json
-and does not start a local model.
+path outside /tmp, /run, and /var. The directory is doliosb-<stamp>-<pid>
+under $TMPDIR when that path is usable, else $XDG_RUNTIME_DIR, else the
+main checkout's tmp/, else ~/.cache. /var/tmp is not used. Nothing is
+pushed and no PR is opened. This runner does not read auth.json and does
+not start a local model.
 
 Exit codes:
   0  PASS, or a clean --dry-run, or --reap
@@ -473,20 +475,69 @@ def _ordinary_test(rel: str) -> bool:
     return not _protected_gate_path(rel)
 
 
+def _under_prefixes(path: Path, roots: tuple[str, ...]) -> bool:
+    """True when path, or its realpath, is one of roots or a child of one."""
+    texts = [str(path)]
+    try:
+        texts.append(os.path.realpath(path))
+    except OSError:
+        pass
+    for text in texts:
+        for root in roots:
+            if text == root or text.startswith(root + os.sep):
+                return True
+    return False
+
+
 def _under_hidden_root(path: Path) -> bool:
     """True when the harness2 sandbox would hide this path.
 
     host_main mounts a fresh tmpfs on /tmp and /run. A checkout there cannot
     run the sandbox tests.
     """
-    try:
-        text = os.path.realpath(path)
-    except OSError:
-        text = str(path)
-    for root in ("/tmp", "/run"):
-        if text == root or text.startswith(root + os.sep):
-            return True
-    return False
+    return _under_prefixes(path, ("/tmp", "/run"))
+
+
+def _dolios_main_root() -> Path:
+    """Parent of this script's git common dir.
+
+    A lane worktree under tmp/<slug> shares the main checkout's .git, so
+    scratch belongs in that checkout's tmp/. The repo being built is not
+    this path and is never used as the worktree parent.
+    """
+    script_dir = Path(__file__).resolve().parent
+    proc = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(script_dir),
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    common = (proc.stdout or "").strip()
+    if proc.returncode == 0 and common:
+        return Path(common).parent
+    return script_dir.parent
+
+
+def _pin_apport_report_dir(env: dict[str, str], scratch: Path) -> Path:
+    """Private 0700 report dir inside scratch. Always replaces APPORT_REPORT_DIR.
+
+    Apport opens a crash dialog for an uncaught exception in a script whose
+    path is under /var. Reports for this run go here and leave when the
+    scratch directory is removed.
+    """
+    dest = scratch / "apport"
+    dest.mkdir(parents=True, exist_ok=True)
+    os.chmod(dest, 0o700)
+    env["APPORT_REPORT_DIR"] = str(dest)
+    os.environ["APPORT_REPORT_DIR"] = str(dest)
+    return dest
 
 
 def _abs_path(path: Path) -> Path:
@@ -518,29 +569,57 @@ def _socket_fits(worktree: Path) -> bool:
 
 
 def short_worktree_path(stamp: str) -> Path:
-    """One build worktree. 0700, outside /tmp and /run, socket under 107 bytes.
+    """One build worktree. 0700, outside /tmp, /run, and /var.
 
     The directory name includes the pid so two repos that start in the same
-    microsecond do not share /var/tmp. $XDG_RUNTIME_DIR is used only when it
-    is not under /tmp or /run and the socket path fits. Otherwise
-    /var/tmp/doliosb-<stamp>-<pid>, then ~/.cache.
-    DOLIOS_BUILD_WORKTREE_ROOT, when set, is the parent and is not replaced.
+    microsecond do not share a parent. Candidate order:
+    DOLIOS_BUILD_WORKTREE_ROOT when set (that parent is not replaced);
+    $TMPDIR when it is set and not under /var, /tmp, or /run;
+    $XDG_RUNTIME_DIR when it is not under /var;
+    <main checkout>/tmp (created if missing);
+    ~/.cache.
+    /tmp and /run still lose on the socket check, because the sandbox hides
+    them. The first candidate whose parent is writable and whose harness2
+    socket fits is used. When none fit, the first candidate is returned so
+    the caller reports socket-path. /var/tmp is never returned.
     """
     name = "doliosb-%s-%s" % (stamp, os.getpid())
     override = (os.environ.get("DOLIOS_BUILD_WORKTREE_ROOT") or "").strip()
     if override:
-        return _abs_path(Path(override).expanduser()) / name
+        parent = _abs_path(Path(override).expanduser())
+        # An override under /var brings back the Apport crash dialog. Ignore it.
+        if not _under_prefixes(parent, ("/var",)):
+            return parent / name
     candidates: list[Path] = []
+    tmpdir = (os.environ.get("TMPDIR") or "").strip()
+    if tmpdir:
+        parent = _abs_path(Path(tmpdir).expanduser())
+        if not _under_prefixes(parent, ("/var", "/tmp", "/run")):
+            candidates.append(parent / name)
     xdg = (os.environ.get("XDG_RUNTIME_DIR") or "").strip()
     if xdg:
-        candidates.append(_abs_path(Path(xdg).expanduser()) / name)
-    candidates.append(Path("/var/tmp") / name)
-    candidates.append(Path.home() / ".cache" / name)
+        parent = _abs_path(Path(xdg).expanduser())
+        if not _under_prefixes(parent, ("/var",)):
+            candidates.append(parent / name)
+    main_tmp = _dolios_main_root() / "tmp"
+    try:
+        main_tmp.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    if not _under_prefixes(main_tmp, ("/var",)):
+        candidates.append(_abs_path(main_tmp) / name)
+    cache = Path.home() / ".cache"
+    if not _under_prefixes(cache, ("/var",)):
+        candidates.append(cache / name)
     for cand in candidates:
         parent = cand.parent
         if parent.is_dir() and os.access(str(parent), os.W_OK) and _socket_fits(cand):
             return cand
-    return Path("/var/tmp") / name
+    if candidates:
+        return candidates[0]
+    # Every candidate is under /var (for example a checkout under /var). /tmp is
+    # outside /var; the caller still reports socket-path if the sandbox hides it.
+    return Path("/tmp") / name
 
 
 def _alive(pid: int) -> bool:
@@ -804,15 +883,16 @@ def worktree_recovery(task: str, ref: str, detail: str) -> str:
         return (
             "The build worktree would hide the harness2 socket or make it longer "
             "than 107 bytes. Unset DOLIOS_BUILD_WORKTREE_ROOT or point it at a short "
-            "directory outside /tmp and /run, then rerun ./dolios build %s. "
+            "directory outside /tmp, /run, and /var, then rerun ./dolios build %s. "
             "The caller checkout was not changed."
             % quoted
         )
     if detail == "short-root":
         return (
             "The short worktree directory could not be created for base %s. "
-            "Make /var/tmp writable, or set DOLIOS_BUILD_WORKTREE_ROOT to a short "
-            "directory outside /tmp and /run, then rerun ./dolios build %s. "
+            "Make the main checkout tmp directory writable, or set "
+            "DOLIOS_BUILD_WORKTREE_ROOT to a short directory outside /tmp, /run, "
+            "and /var, then rerun ./dolios build %s. "
             "The caller checkout was not changed."
             % (ref, quoted)
         )
@@ -1637,6 +1717,7 @@ class CloudBuild:
             tmp = self.worktree / "tmp"
             tmp.mkdir(parents=True, exist_ok=True)
             env["TMPDIR"] = str(tmp)
+            _pin_apport_report_dir(env, tmp)
         try:
             from dolioslib.otel import child_env as otel_child
 
@@ -1738,6 +1819,10 @@ class CloudBuild:
             env["TMPDIR"] = str(gate_tmp)
         except OSError:
             pass
+        if self.worktree is not None:
+            # After the secret scrub, so an inherited APPORT_REPORT_DIR cannot
+            # survive on a fresh flake env or on child_env's copy.
+            _pin_apport_report_dir(env, self.worktree / "tmp")
         status, code, out, err = run_command(
             argv,
             where,
@@ -2432,7 +2517,7 @@ class CloudBuild:
                 _git(self.repo, ["worktree", "remove", "--force", str(dest)])
                 if dest.exists():
                     shutil.rmtree(dest, ignore_errors=True)
-            # Create the directory first so /var/tmp never holds a 0755 tree.
+            # Create the directory first so the short root never holds a 0755 tree.
             # git worktree add accepts an empty directory and keeps its mode.
             dest.mkdir()
             os.chmod(dest, 0o700)
@@ -2451,6 +2536,8 @@ class CloudBuild:
         try:
             os.chmod(dest, 0o700)
             (dest / "tmp").mkdir(parents=True, exist_ok=True)
+            # Run start: this process and every later child report here.
+            _pin_apport_report_dir(os.environ, dest / "tmp")
         except OSError:
             self.recovery_detail = "short-root"
             return "worktree-failed"
