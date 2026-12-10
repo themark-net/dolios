@@ -124,6 +124,16 @@ def mentions_bwrap(root: Path, module: str) -> bool:
     return "bwrap" in text or "needs_sandbox" in text
 
 
+def mentions_pasta(root: Path, module: str) -> bool:
+    """True when the module skips loopback cases if pasta cannot exec a command."""
+    path = module_file(root, module)
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return "_pasta_usable_or_skip" in text
+
+
 def parse_shard(text: str) -> tuple[int, int]:
     """i/n with 0 <= i < n. Anything else is a usage error (exit 2)."""
     parts = text.split("/")
@@ -339,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--receipt", type=Path, default=None)
     ap.add_argument("--list", action="store_true", help="print the default module list and exit")
     ap.add_argument("--print-bwrap", action="store_true", help="print modules whose source mentions bwrap, then exit")
+    ap.add_argument("--print-pasta", action="store_true", help="print modules whose source skips when pasta cannot exec, then exit")
     ap.add_argument("--shard", default=None, help="run shard i/n (0 <= i < n) by stable module-name hash")
     ap.add_argument("--run-dir", type=Path, default=None)
     args = ap.parse_args(argv)
@@ -357,6 +368,12 @@ def main(argv: list[str] | None = None) -> int:
         chosen = apply_shard(modules or default_modules(root), shard)
         for name in chosen:
             if mentions_bwrap(root, name):
+                print(name)
+        return 0
+    if args.print_pasta:
+        chosen = apply_shard(modules or default_modules(root), shard)
+        for name in chosen:
+            if mentions_pasta(root, name):
                 print(name)
         return 0
     if not modules:

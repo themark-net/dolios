@@ -538,8 +538,9 @@ PY
 check_ubuntu_parity() {
   # One suite run for this commit. bwrap is hidden so this matches the pinned
   # ubuntu-24.04 image. eval-structural does not run the suite again. It
-  # re-runs only the bwrap-sensitive modules with the host PATH, so sandbox
-  # tests still execute on nimo. A docs-only or empty selection runs nothing.
+  # re-runs bwrap-sensitive modules with the host PATH, and pasta-dependent
+  # modules where pasta can exec, so sandbox tests still execute on nimo.
+  # A docs-only or empty selection runs nothing.
   echo "selection mode=$SEL_MODE modules=$SEL_COUNT reason=$SEL_REASON"
   if [[ "$SEL_MODE" == "error" ]]; then
     echo "selection failed"
@@ -559,7 +560,9 @@ check_eval_structural() {
   # so the tracked pipelines/eval/*.latest.md files are never rewritten (--in-place).
   # Unittests are SKIP here. ubuntu-parity already ran the selected suite once
   # with bwrap hidden. Modules whose source mentions bwrap run again with the
-  # host PATH so the sandbox cases are not only skipped.
+  # host PATH so the sandbox cases are not only skipped. Modules whose source
+  # skips when pasta cannot exec run again via scripts/pregate_pasta_rerun.sh
+  # (a transient user unit when this process has NoNewPrivs=1).
   if [[ "$SEL_MODE" == "error" ]]; then
     echo "selection failed"
     return 1
@@ -584,18 +587,41 @@ check_eval_structural() {
   if [[ -f "$SEL_JSON" ]]; then
     python3 scripts/test_select.py --structural-checks --selection "$SEL_JSON"
   fi
+  # Empty arguments make run_tests.py print every module, so an empty
+  # selection must return before --print-bwrap / --print-pasta.
   if [[ "$SEL_MODE" == "none" || "$SEL_MODE" == "structural" || "${SEL_COUNT:-0}" -eq 0 ]]; then
     echo "no bwrap re-run (mode=$SEL_MODE)"
     return 0
   fi
+  # An empty bwrap list must not return: the pasta re-run is independent.
+  local rc=0
   mapfile -t BWRAP_MODS < <(python3 scripts/run_tests.py --print-bwrap "${SEL_MODULES[@]}")
   if [[ ${#BWRAP_MODS[@]} -eq 0 ]]; then
     echo "no bwrap-sensitive modules in the selection"
-    return 0
+  else
+    echo "bwrap-sensitive re-run: ${#BWRAP_MODS[@]} module(s) with host PATH"
+    export DOLIOS_STATE_DIR="$SCRATCH/state-bwrap"
+    mkdir -p "$DOLIOS_STATE_DIR"
+    python3 scripts/run_tests.py --receipt "$RECEIPTS/bwrap-host.json" "${BWRAP_MODS[@]}" || rc=$?
   fi
-  echo "bwrap-sensitive re-run: ${#BWRAP_MODS[@]} module(s) with host PATH"
-  export DOLIOS_STATE_DIR="$SCRATCH/state-bwrap"; mkdir -p "$DOLIOS_STATE_DIR"
-  python3 scripts/run_tests.py --receipt "$RECEIPTS/bwrap-host.json" "${BWRAP_MODS[@]}"
+  # A detector crash must not look like "no pasta modules" and skip the re-run.
+  local pasta_list
+  if ! pasta_list="$(python3 scripts/run_tests.py --print-pasta "${SEL_MODULES[@]}")"; then
+    echo "pasta module detection failed"
+    return 1
+  fi
+  local -a PASTA_MODS=()
+  if [[ -n "$pasta_list" ]]; then
+    mapfile -t PASTA_MODS <<< "$pasta_list"
+  fi
+  if [[ ${#PASTA_MODS[@]} -eq 0 ]]; then
+    echo "no pasta-dependent modules in the selection"
+  else
+    export DOLIOS_STATE_DIR="$SCRATCH/state-pasta"
+    mkdir -p "$DOLIOS_STATE_DIR"
+    bash "$SCRIPT_DIR/pregate_pasta_rerun.sh" "${PASTA_MODS[@]}" || rc=$?
+  fi
+  return "$rc"
 }
 
 check_suite() {
@@ -625,8 +651,9 @@ check_gate_hash() {
 }
 
 # Selection is one diff. ubuntu-parity runs that list once (bwrap hidden).
-# eval-structural skips the suite inside run_structural and re-runs only
-# bwrap-sensitive modules with the host PATH.
+# eval-structural skips the suite inside run_structural and re-runs
+# bwrap-sensitive modules with the host PATH, then pasta-dependent modules
+# where pasta can exec.
 SEL_JSON="$LOG_DIR/selection.json"
 SEL_MODE="error"
 SEL_COUNT=0
@@ -674,7 +701,7 @@ should_run lint && run_check lint "filemode, launchers, encoded payloads, smoke_
 should_run ci-parity && run_check ci-parity "bwrap hidden; runtime-dir tests pin auto_unsafe=False and pass" check_ci_parity
 should_run gate-hash && run_check gate-hash "tests/ and gate files match HEAD; no committed gate-file change vs base" check_gate_hash
 should_run ubuntu-parity && run_check ubuntu-parity "selected suite once with bwrap hidden (mode=${SEL_MODE} modules=${SEL_COUNT})" check_ubuntu_parity
-should_run eval-structural && run_check eval-structural "G0 steps with unittests skipped; bwrap-sensitive modules again on host PATH (mode=${SEL_MODE})" check_eval_structural
+should_run eval-structural && run_check eval-structural "G0 steps with unittests skipped; bwrap-sensitive modules again on host PATH; pasta modules where pasta can exec (mode=${SEL_MODE})" check_eval_structural
 if should_run suite; then
   if [[ "$FORCE_SUITE" -eq 1 || ",$ONLY," == *",suite,"* ]]; then
     run_check suite "extra host-PATH run of the selection; use --force-suite" check_suite

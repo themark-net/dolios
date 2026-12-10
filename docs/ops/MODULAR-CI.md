@@ -58,7 +58,7 @@ A changed data file under `sources/` or `data/` that a test mentions by path or 
 
 Ubuntu-24.04 has no usable bwrap. Pregate's `ubuntu-parity` check mirrors that: it runs the selected modules once with `bwrap` removed from `PATH`. That is the only full pass of the selection.
 
-`eval-structural` then runs the G0 commands with `run_structural.py --skip-unittests`. The unittest check is printed as `SKIP` with a reason. It is not a silent pass of the suite. After that, modules whose source contains the string `bwrap` run again with the host `PATH`, so the sandbox cases still execute on nimo. On this tree that subset is 22 of 171 modules (`python3 scripts/run_tests.py --print-bwrap`).
+`eval-structural` then runs the G0 commands with `run_structural.py --skip-unittests`. The unittest check is printed as `SKIP` with a reason. It is not a silent pass of the suite. After that, modules whose source contains the string `bwrap` run again with the host `PATH`, so the sandbox cases still execute on nimo. On this tree that subset is 22 of 171 modules (`python3 scripts/run_tests.py --print-bwrap`). Modules whose source contains `_pasta_usable_or_skip` then run again (`python3 scripts/run_tests.py --print-pasta`). When the pregate process has `NoNewPrivs=1`, `scripts/pregate_pasta_rerun.sh` runs that list in a transient `systemd-run --user` unit with `DOLIOS_SANDBOX_MUST_RUN=1`. No unit is installed. If that bus is unavailable, the modules run in-process without `MUST_RUN` and the skips stay skips.
 
 `ci-parity` still runs the two runtime-dir tests with bwrap hidden. The standalone `suite` check stays skipped unless `--force-suite` or `--only suite`. `--full` ignores the diff and runs every module.
 
