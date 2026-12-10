@@ -1,0 +1,119 @@
+{
+  "eval_mode": "card-only",
+  "remeasured": false,
+  "server_started": false,
+  "cloned": false,
+  "downloaded": false,
+  "download_bytes": 0,
+  "metric": "ngram_over_baseline_tok_s",
+  "threshold": 1.15,
+  "value": 4.7144,
+  "identical": 5,
+  "identical_bar": 5,
+  "compared": 5,
+  "off_median_tok_s": 39.3667,
+  "on_median_tok_s": 185.5895,
+  "method": "ngram_probe.summarize on the stored modes, plus an independent median of the same tok/s rows",
+  "source": "probe:eval/evq1107/llama-cpp-ngram-mod/results.json",
+  "source_sha256": "6f7ee48dd8736d1bd8a5a358dbf52620964ba290e2e8fba0887ca1ce3bbd4001",
+  "source_bytes": 21501,
+  "stored_summary_matches_summarize": true,
+  "independent_median_matches": true,
+  "all_ratios_at_least_threshold": true,
+  "all_outputs_identical": true,
+  "kind_min_ratio": {
+    "repeat": 3.7739,
+    "edit": 2.9161
+  },
+  "kind_median_ratio": {
+    "repeat": 8.3151,
+    "edit": 3.8153
+  },
+  "prompts": [
+    {
+      "id": "repeat-load-rows",
+      "kind": "repeat",
+      "off_tok_s": 38.98408031920056,
+      "on_tok_s": 147.12252013675192,
+      "ratio": 3.7739,
+      "identical": true,
+      "on_expected": true,
+      "off_expected": true,
+      "content_equal": true,
+      "content_chars": 612
+    },
+    {
+      "id": "repeat-clamp-scores",
+      "kind": "repeat",
+      "off_tok_s": 41.65093600065928,
+      "on_tok_s": 349.8495646871845,
+      "ratio": 8.3996,
+      "identical": true,
+      "on_expected": true,
+      "off_expected": true,
+      "content_equal": true,
+      "content_chars": 600
+    },
+    {
+      "id": "repeat-merge-maps",
+      "kind": "repeat",
+      "off_tok_s": 35.64209666566039,
+      "on_tok_s": 296.36665196735686,
+      "ratio": 8.3151,
+      "identical": true,
+      "on_expected": true,
+      "off_expected": true,
+      "content_equal": true,
+      "content_chars": 773
+    },
+    {
+      "id": "edit-retry-delay",
+      "kind": "edit",
+      "off_tok_s": 39.783295148565934,
+      "on_tok_s": 116.01147164598694,
+      "ratio": 2.9161,
+      "identical": true,
+      "on_expected": false,
+      "off_expected": false,
+      "content_equal": true,
+      "content_chars": 437
+    },
+    {
+      "id": "edit-row-label",
+      "kind": "edit",
+      "off_tok_s": 39.36673849965214,
+      "on_tok_s": 185.58950800648068,
+      "ratio": 4.7144,
+      "identical": true,
+      "on_expected": true,
+      "off_expected": true,
+      "content_equal": true,
+      "content_chars": 531
+    }
+  ],
+  "recorded_acceptance": [1.0, 1.0, 0.78646, 0.47396, 0.57031],
+  "recorded_mod_bytes": 4194304,
+  "recorded_model_bytes": 4683074048,
+  "recorded_pin_commit": "6f3a9f3dee3c27545371044a3a38005721ac8a8e",
+  "recorded_version_line": "version: 1 (6f3a9f3de) built with GNU 11.2.1 for Linux x86_64",
+  "recorded_spec_defaults": {
+    "n_min": 48,
+    "n_max": 64,
+    "n_match": 24
+  },
+  "receipt_ratio": 2.216,
+  "receipt_identical_outputs": "yes",
+  "binaries_present_here": {
+    "llama_cli": false,
+    "llama_server": false,
+    "known_model_blob": false
+  },
+  "i3_probe_here": {
+    "code": 1,
+    "detail": "llama-cli missing"
+  },
+  "default_off": {
+    "code": 0,
+    "stdout": "engine: baseline"
+  }
+}
