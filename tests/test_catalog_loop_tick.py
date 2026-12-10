@@ -13,7 +13,7 @@ import stat
 import subprocess
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -120,6 +120,16 @@ def build_repo(td: Path, cards: dict[str, dict]) -> Path:
         dest = seed / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel, dest)
+    # The real watchlist's last_checked ages past recheck_days. supersede_check
+    # then reports stale and catalog_loop.sh queues a supersede-recheck lane
+    # that takes a launch slot. Stamp today in this seed only; every other
+    # field stays, and the stale-watchlist test overwrites the dates itself.
+    watch = seed / "data" / "supersede-watchlist.json"
+    watched = json.loads(watch.read_text(encoding="utf-8"))
+    checked = date.today().isoformat()
+    for proj in watched["projects"]:
+        proj["last_checked"] = checked
+    watch.write_text(json.dumps(watched, indent=2) + "\n", encoding="utf-8")
     os.chmod(seed / "scripts" / "catalog_loop.sh", 0o755)
     os.chmod(seed / "scripts" / "supersede_recheck_lane.sh", 0o755)
     os.chmod(seed / "scripts" / "i3_probes.py", 0o755)
@@ -600,6 +610,43 @@ class CatalogLoopTickTest(unittest.TestCase):
             status2 = json.loads((state2 / "loop.latest.json").read_text(encoding="utf-8"))
             self.assertEqual(status2["launched"], [])
             self.assertNotIn("supersede_recheck_lane.sh", log2.read_text(encoding="utf-8") if log2.exists() else "")
+
+    def test_fresh_watchlist_fixture_reports_no_stale_on_the_real_clock(self):
+        """Fail: build_repo keeps the real last_checked, those dates pass
+        recheck_days, and supersede_check reports stale entries that take a
+        launch slot. Recover: the seed stamps last_checked to today, the real
+        checker (no --today) reports stale=0, and the project records stay."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            clone = build_repo(td, {"zz-open": card("zz-open")})
+            real = json.loads((ROOT / "data" / "supersede-watchlist.json").read_text(encoding="utf-8"))
+            fixture = json.loads((clone / "data" / "supersede-watchlist.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                [proj["name"] for proj in fixture["projects"]],
+                [proj["name"] for proj in real["projects"]],
+            )
+            self.assertEqual(
+                {key: value for key, value in fixture.items() if key != "projects"},
+                {key: value for key, value in real.items() if key != "projects"},
+            )
+            self.assertEqual(
+                [{key: value for key, value in proj.items() if key != "last_checked"} for proj in fixture["projects"]],
+                [{key: value for key, value in proj.items() if key != "last_checked"} for proj in real["projects"]],
+            )
+            today = date.today().isoformat()
+            self.assertTrue(fixture["projects"])
+            for proj in fixture["projects"]:
+                self.assertEqual(proj["last_checked"], today)
+            proc = subprocess.run(
+                ["python3", "scripts/supersede_check.py"],
+                cwd=clone,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertRegex(proc.stdout, r"(?m)^projects=\d+ candidates=\d+ stale=0$")
+            self.assertFalse(any(line.startswith("stale:") for line in proc.stdout.splitlines()))
 
     def test_tick_triages_i0_offline_safe_and_a_down_model_does_not_fail(self):
         """Fail: the tick calls Ollama, triages after the queue, or a broken

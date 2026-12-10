@@ -300,6 +300,16 @@ class RunOnMainPreLaneCopyTest(unittest.TestCase):
             self.assertIn(f"{SLUG} {receipt['land_nonce']}", recorded)
 
 
+def _pasta_usable_or_skip(test: unittest.TestCase) -> None:
+    """Skip when pasta cannot exec a command. On nimo the AppArmor profile
+    execs unconfined, and a no_new_privs caller cannot make that succeed."""
+    mod = _imc()
+    if mod.pasta_path() is None or not mod.pasta_ok():
+        if os.environ.get("DOLIOS_SANDBOX_MUST_RUN") == "1":
+            test.fail("DOLIOS_SANDBOX_MUST_RUN=1 but pasta cannot exec a command; the loopback tests must run here")
+        test.skipTest("pasta cannot exec a command here (AppArmor refuses it under no_new_privs)")
+
+
 def _listener() -> tuple[socket.socket, int]:
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
@@ -352,8 +362,7 @@ class SandboxSurfaceTest(unittest.TestCase):
 
     @needs_sandbox
     def test_fu_net_loopback_reaches_only_the_declared_port(self):
-        if _imc().pasta_path() is None:
-            self.skipTest("pasta not installed")
+        _pasta_usable_or_skip(self)
         a, port_ok = _listener()
         b, port_no = _listener()
         try:
@@ -396,6 +405,81 @@ class SandboxSurfaceTest(unittest.TestCase):
             spec = {"script": "scripts/main_checks/t.py", "net": "loopback", "ports": [6006],
                     "sha256": hashlib.sha256(b"print(1)\n").hexdigest()}
             self.assertEqual(mod.run_check(root, "t", spec), (2, "sandbox-unavailable"))
+
+    def test_pasta_that_cannot_exec_fails_closed_without_running_the_check(self):
+        """Fail: pasta prints the AppArmor denial and exits 1, so run_check
+        reports check-exit-1 as if the check had run. Recover: the probe fails
+        closed (sandbox-unavailable) and the check command is never started."""
+        if _imc()._sandbox_hidden():
+            self.skipTest("sandbox hidden by DOLIOS_TEST_HIDE_SANDBOX (pregate/CI parity pass)")
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            log = td / "invocations.txt"
+            log.write_text("", encoding="utf-8")
+            fake = td / "pasta"
+            fake.write_text(textwrap.dedent(f"""\
+                #!/usr/bin/env python3
+                import pathlib, sys
+                path = pathlib.Path({str(log)!r})
+                path.write_text(path.read_text(encoding="utf-8") + " ".join(sys.argv) + "\\n", encoding="utf-8")
+                sys.stderr.write("Failed to start command or shell: Operation not permitted\\n")
+                raise SystemExit(1)
+            """), encoding="utf-8")
+            fake.chmod(0o755)
+            root = td / "repo"
+            (root / "scripts" / "main_checks").mkdir(parents=True)
+            body = 'import json\nprint(json.dumps({"outcome": "pass"}))\n'
+            (root / "scripts" / "main_checks" / "t.py").write_text(body, encoding="utf-8")
+            spec = {"script": "scripts/main_checks/t.py", "timeout": 30, "net": "loopback", "ports": [9],
+                    "sha256": hashlib.sha256(body.encode()).hexdigest()}
+            mod = _imc()
+            old = mod.PASTA_PATHS
+            mod.PASTA_PATHS = (str(fake),)
+            try:
+                result = mod.run_check(root, "t", spec)
+            finally:
+                mod.PASTA_PATHS = old
+            self.assertEqual(result, (2, "sandbox-unavailable"))
+            lines = [line for line in log.read_text(encoding="utf-8").splitlines() if line]
+            self.assertEqual(len(lines), 1, lines)
+            self.assertIn("/usr/bin/true", lines[0])
+            self.assertNotIn("main_checks", lines[0])
+
+    @needs_sandbox
+    def test_pasta_that_execs_past_double_dash_is_usable(self):
+        """Fail: a pasta that can run its command is treated as missing, so a
+        loopback check fails closed. Recover: pasta_ok is true and the check
+        passes."""
+        if _imc()._sandbox_hidden():
+            self.skipTest("sandbox hidden by DOLIOS_TEST_HIDE_SANDBOX (pregate/CI parity pass)")
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            fake = td / "pasta"
+            fake.write_text(textwrap.dedent("""\
+                #!/usr/bin/env python3
+                import os, sys
+                argv = sys.argv[1:]
+                if "--" in argv:
+                    argv = argv[argv.index("--") + 1:]
+                if not argv:
+                    raise SystemExit(127)
+                os.execvp(argv[0], argv)
+            """), encoding="utf-8")
+            fake.chmod(0o755)
+            root = td / "repo"
+            (root / "scripts" / "main_checks").mkdir(parents=True)
+            body = 'import json\nprint(json.dumps({"outcome": "pass"}))\n'
+            (root / "scripts" / "main_checks" / "t.py").write_text(body, encoding="utf-8")
+            spec = {"script": "scripts/main_checks/t.py", "timeout": 30, "net": "loopback", "ports": [9],
+                    "sha256": hashlib.sha256(body.encode()).hexdigest()}
+            mod = _imc()
+            old = mod.PASTA_PATHS
+            mod.PASTA_PATHS = (str(fake),)
+            try:
+                self.assertTrue(mod.pasta_ok())
+                self.assertEqual(mod.run_check(root, "t", spec), (0, "check-pass"))
+            finally:
+                mod.PASTA_PATHS = old
 
 
 class RecheckPinResetTest(unittest.TestCase):
@@ -489,6 +573,8 @@ class ReviewerFollowupsTest(unittest.TestCase):
         tcp, tcp_port = _listener()
         try:
             for net in ({}, {"net": "loopback", "ports": [tcp_port]}):
+                if net.get("net") == "loopback":
+                    _pasta_usable_or_skip(self)
                 with tempfile.TemporaryDirectory() as tmp:
                     body = textwrap.dedent(f"""\
                         import json, socket
@@ -569,8 +655,7 @@ class ReviewerFollowupsTest(unittest.TestCase):
 
     @needs_sandbox
     def test_fu2_a_listener_inside_is_not_reachable_from_the_host(self):
-        if _imc().pasta_path() is None:
-            self.skipTest("pasta not installed")
+        _pasta_usable_or_skip(self)
         probe = socket.socket()
         probe.bind(("127.0.0.1", 0))
         inner = probe.getsockname()[1]

@@ -27,7 +27,8 @@ Only trusted code runs:
     process group. No "net": no network. "net": "loopback" with "ports":
     [p, ...] runs under pasta in its own netns: only lo, each declared port
     forwarded to the host's 127.0.0.1 (Phoenix 6006), no route anywhere else.
-    Any other "net" value is refused; no pasta = fail closed.
+    Any other "net" value is refused. No pasta, or a pasta that cannot
+    start a command, fails closed (sandbox-unavailable).
     No working bwrap = fail closed (exit 1, sandbox-unavailable).
   * It must exit 0 and print one JSON object. With "pass" every named field
     must match exactly (type too); without it "outcome" must be exactly "pass".
@@ -429,6 +430,21 @@ def sandbox_ok(bwrap: str | None = None) -> bool:
     return proc.returncode == 0
 
 
+def pasta_ok(pasta: str | None = None) -> bool:
+    """True only when pasta can exec a command. The AppArmor pasta profile
+    execs unconfined; under no_new_privs that exec is denied and pasta exits 1."""
+    pasta = pasta or pasta_path()
+    if pasta is None:
+        return False
+    try:
+        proc = subprocess.run([pasta, "-q", "--no-udp", "--no-icmp", "-t", "none", "-u", "none",
+                               "--", "/usr/bin/true"],
+                              capture_output=True, timeout=20, stdin=subprocess.DEVNULL, env=dict(SAFE_ENV))
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0
+
+
 def passes(doc, want) -> bool:
     if not isinstance(doc, dict):
         return False
@@ -464,6 +480,8 @@ def run_check(root: Path, slug: str, spec: dict, bwrap: str | None = None) -> tu
         if spec.get("net") != "loopback" or ports is None:
             return 2, "check-net-spec-refused"
         if pasta is None:
+            return 2, "sandbox-unavailable"
+        if not pasta_ok(pasta):
             return 2, "sandbox-unavailable"
         prefix, net = net_wrap(pasta, ports), "loopback"
     bwrap = bwrap or bwrap_path()
