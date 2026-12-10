@@ -119,6 +119,18 @@ def _assert_ok_line(test: unittest.TestCase, blob: str, name: str) -> None:
     test.assertNotIn("... ERROR", window)
 
 
+
+
+def _skipped_for_bwrap(blob: str, name: str) -> bool:
+    """True when this loopback test was skipped because bwrap is absent."""
+    lines = blob.splitlines()
+    starts = [i for i, line in enumerate(lines)
+              if line.startswith(name + " ") or line.startswith(name + "(")]
+    if not starts:
+        return False
+    window = "\n".join(lines[starts[0]:starts[0] + 6])
+    return "... skipped" in window and "bwrap sandbox unavailable" in window
+
 class PregatePastaRerunTest(unittest.TestCase):
     def _scratch(self, root: Path) -> Path:
         scratch = root / "scratch"
@@ -370,8 +382,13 @@ class PregatePastaRerunTest(unittest.TestCase):
             self.assertIn(SUCCESS, proc.stdout)
         else:
             self.assertIn(DIRECT, proc.stdout)
+        # Where bwrap works (nimo, the G0 sandbox job) all three must be ok.
+        # ubuntu shards and pregate's bwrap-hidden pass have no bwrap, so they
+        # skip with the bwrap reason. A skip for pasta is a failure everywhere.
+        self.assertNotIn("pasta cannot exec", blob)
         for name in LOOPBACK:
-            _assert_ok_line(self, blob, name)
+            if not _skipped_for_bwrap(blob, name):
+                _assert_ok_line(self, blob, name)
         self.assertNotIn("FAILED (", blob)
 
 
