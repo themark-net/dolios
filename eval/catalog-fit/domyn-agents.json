@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is an agent harness that executes tool calls and potentially rewrites or logs them via hooks. This constitutes a high blast radius due to potential runtime takeover and config rewrite capabilities, which exceeds the safe scope for local-first catalog installation. It requires tracking as awareness only.",
+  "slug": "domyn-agents",
+  "verdict": "awareness"
+}
