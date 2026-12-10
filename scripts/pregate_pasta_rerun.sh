@@ -17,6 +17,14 @@
 # Fail: pasta still cannot exec inside the unit. Recover: none. MUST_RUN=1
 # makes the loopback tests fail and this script exits with that status.
 #
+# DOLIOS_TEST_HIDE_SANDBOX=1 is the GHA-runner condition (pregate ubuntu-parity
+# hides bwrap). Forward that switch into the unit and do not set MUST_RUN:
+# the loopback tests skip with the bwrap reason, and MUST_RUN would fail them
+# for the wrong reason. The direct (NoNewPrivs=0) path inherits the caller's
+# env and also leaves MUST_RUN unset in that mode.
+# Unhidden callers are unchanged: MUST_RUN=1 inside the unit, hide forced empty
+# so a hide switch in the user manager cannot make pasta vanish.
+#
 # PREGATE_FORCE_NNP=0|1 overrides /proc/self/status. Tests only.
 # The bus probe runs `true`, so a test stub can tell it from the real run.
 set -euo pipefail
@@ -45,29 +53,55 @@ run_unittest() {
   return "$rc"
 }
 
+# GHA-runner conditions: bwrap is hidden. Do not force the loopback tests to run.
+gha=0
+if [[ "${DOLIOS_TEST_HIDE_SANDBOX:-}" == "1" ]]; then
+  gha=1
+  unset DOLIOS_SANDBOX_MUST_RUN
+fi
+
 if [[ "$nnp" == "0" ]]; then
-  echo "pasta re-run: direct (caller has no_new_privs=0)"
+  if [[ "$gha" == "1" ]]; then
+    echo "pasta re-run: GHA-runner conditions (bwrap hidden)"
+  else
+    echo "pasta re-run: direct (caller has no_new_privs=0)"
+  fi
   run_unittest "$@" || exit $?
   exit 0
 fi
 
 if timeout 30 systemd-run --user --pipe --wait --quiet -- true; then
-  echo "pasta re-run: via systemd-run --user (caller has no_new_privs=1); DOLIOS_SANDBOX_MUST_RUN=1"
   wd="$(pwd)"
-  args=(
-    systemd-run
-    --user
-    --pipe
-    --wait
-    --quiet
-    --collect
-    --working-directory="$wd"
-    --setenv=DOLIOS_SANDBOX_MUST_RUN=1
-    --setenv=PYTHONDONTWRITEBYTECODE=1
-    # A hide switch in the user manager would make pasta_path() return None
-    # and MUST_RUN would fail the loopback tests for the wrong reason.
-    --setenv=DOLIOS_TEST_HIDE_SANDBOX=
-  )
+  if [[ "$gha" == "1" ]]; then
+    echo "pasta re-run: GHA-runner conditions (bwrap hidden)"
+    args=(
+      systemd-run
+      --user
+      --pipe
+      --wait
+      --quiet
+      --collect
+      --working-directory="$wd"
+      --setenv=PYTHONDONTWRITEBYTECODE=1
+      --setenv=DOLIOS_TEST_HIDE_SANDBOX=1
+    )
+  else
+    echo "pasta re-run: via systemd-run --user (caller has no_new_privs=1); DOLIOS_SANDBOX_MUST_RUN=1"
+    args=(
+      systemd-run
+      --user
+      --pipe
+      --wait
+      --quiet
+      --collect
+      --working-directory="$wd"
+      --setenv=DOLIOS_SANDBOX_MUST_RUN=1
+      --setenv=PYTHONDONTWRITEBYTECODE=1
+      # A hide switch in the user manager would make pasta_path() return None
+      # and MUST_RUN would fail the loopback tests for the wrong reason.
+      --setenv=DOLIOS_TEST_HIDE_SANDBOX=
+    )
+  fi
   if [[ -n "${TMPDIR:-}" && -z "${TMP:-}" ]]; then
     args+=("--setenv=TMP=${TMPDIR}")
   fi
@@ -84,5 +118,8 @@ if timeout 30 systemd-run --user --pipe --wait --quiet -- true; then
 fi
 
 echo "pasta re-run: systemd-run --user unavailable; keeping skip-with-reason behavior"
+if [[ "$gha" == "1" ]]; then
+  echo "pasta re-run: GHA-runner conditions (bwrap hidden)"
+fi
 run_unittest "$@" || exit $?
 exit 0

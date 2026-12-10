@@ -13,6 +13,13 @@ the must-run flag, so a skip stays a skip.
 How a broken pasta fails: inside the unit the must-run flag is set, so the
 three loopback tests fail and the helper exits non-zero. The real-module
 test is the operate-or-fail check for that path.
+
+How the hidden-bwrap path fails: ubuntu-parity sets DOLIOS_TEST_HIDE_SANDBOX=1
+and the helper used to drop that switch and force the must-run flag. The
+loopback tests then fail instead of skipping the way the ubuntu shards skip.
+Recovery: forward the switch, do not set the must-run flag, and require the
+bwrap skip. A skip for pasta is still a failure. Where bwrap is on PATH and
+the caller did not hide it, all three must pass and no skip is allowed.
 """
 from __future__ import annotations
 
@@ -34,6 +41,7 @@ SUCCESS = (
 )
 FALLBACK = "pasta re-run: systemd-run --user unavailable; keeping skip-with-reason behavior"
 DIRECT = "pasta re-run: direct (caller has no_new_privs=0)"
+GHA = "pasta re-run: GHA-runner conditions (bwrap hidden)"
 LOOPBACK = (
     "test_fu_net_loopback_reaches_only_the_declared_port",
     "test_f1_f2_host_sockets_and_loopback_are_unreachable",
@@ -52,7 +60,14 @@ if cmd == ["true"]:
     raise SystemExit(0 if os.environ.get("PREGATE_STUB_PROBE", "ok") == "ok" else 1)
 if not cmd:
     raise SystemExit(2)
-os.execvp(cmd[0], cmd)
+# systemd-run applies --setenv before exec. The module must see that env,
+# not the caller's, or a dropped hide switch would still look forwarded.
+env = os.environ.copy()
+for arg in args:
+    if arg.startswith("--setenv="):
+        key, _, val = arg[len("--setenv="):].partition("=")
+        env[key] = val
+os.execvpe(cmd[0], cmd, env)
 """
 
 FAIL_MODULE = """import unittest
@@ -72,6 +87,15 @@ class T(unittest.TestCase):
     def test_must_run_stays_unset(self):
         path = pathlib.Path(os.environ["PREGATE_PASTA_MARKER"])
         path.write_text(os.environ.get("DOLIOS_SANDBOX_MUST_RUN", ""), encoding="utf-8")
+"""
+
+ENV_MODULE = """import os, pathlib, unittest
+class T(unittest.TestCase):
+    def test_records_sandbox_env(self):
+        path = pathlib.Path(os.environ["PREGATE_PASTA_MARKER"])
+        hide = os.environ.get("DOLIOS_TEST_HIDE_SANDBOX")
+        must = os.environ.get("DOLIOS_SANDBOX_MUST_RUN")
+        path.write_text("hide=" + repr(hide) + "\\nmust=" + repr(must) + "\\n", encoding="utf-8")
 """
 
 
@@ -173,6 +197,7 @@ class PregatePastaRerunTest(unittest.TestCase):
         (tests / "test_planned_fail.py").write_text(FAIL_MODULE, encoding="utf-8")
         (tests / "test_also.py").write_text(ALSO_MODULE, encoding="utf-8")
         (tests / "test_marker.py").write_text(MARKER_MODULE, encoding="utf-8")
+        (tests / "test_env_seen.py").write_text(ENV_MODULE, encoding="utf-8")
         return project
 
     def _run(self, cwd: Path, env: dict[str, str], *modules: str, timeout: int = 60):
@@ -346,8 +371,8 @@ class PregatePastaRerunTest(unittest.TestCase):
 
     def test_pregate_still_runs_pasta_when_no_sandbox_modules(self) -> None:
         text = (ROOT / "scripts" / "pregate.sh").read_text(encoding="utf-8")
-        call = text.index('bash "$SCRIPT_DIR/pregate_pasta_rerun.sh"')
         start = text.index("mapfile -t BWRAP_MODS")
+        call = text.index('bash "$SCRIPT_DIR/pregate_pasta_rerun.sh"', start)
         section = text[start:call]
         self.assertLess(start, call)
         self.assertNotIn("return 0", section)
@@ -356,14 +381,128 @@ class PregatePastaRerunTest(unittest.TestCase):
         self.assertLess(text.index(host), call)
         self.assertIn(host, section)
 
+    def test_ubuntu_parity_reruns_pasta_after_bwrap_is_hidden(self) -> None:
+        """Fail: ubuntu-parity hides bwrap and never re-runs pasta modules on
+        that path, so a miss that only shows up under the systemd-run unit
+        stays green. Recovery: after nobwrap_env the check calls
+        pregate_pasta_rerun.sh, and a detector failure fails the check."""
+        text = (ROOT / "scripts" / "pregate.sh").read_text(encoding="utf-8")
+        start = text.index("check_ubuntu_parity()")
+        end = text.index("\ncheck_eval_structural()")
+        body = text[start:end]
+        hide = body.index("\n  nobwrap_env\n")
+        call = body.index('bash "$SCRIPT_DIR/pregate_pasta_rerun.sh"')
+        self.assertLess(hide, call)
+        between = body[hide:call]
+        self.assertIn("--print-pasta", between)
+        self.assertIn("pasta module detection failed", body)
+        self.assertNotIn("return 0", between)
+
+    def test_hide_switch_is_forwarded_without_must_run(self) -> None:
+        """Fail: hide=1 is forced empty and MUST_RUN=1 is set, so the loopback
+        tests fail for the wrong reason. Recovery: the unit gets hide=1, no
+        MUST_RUN, and the module sees that."""
+        with tempfile.TemporaryDirectory(prefix="dolios-pasta-hide-") as tmp:
+            root = Path(tmp)
+            scratch = self._scratch(root)
+            project = self._project(root)
+            bindir = self._install_stub(root)
+            log = root / "stub.jsonl"
+            marker = root / "marker"
+            env = self._env(
+                scratch,
+                PATH=str(bindir) + os.pathsep + os.environ.get("PATH", ""),
+                PREGATE_STUB_LOG=str(log),
+                PREGATE_STUB_PROBE="ok",
+                PREGATE_FORCE_NNP="1",
+                PREGATE_PASTA_MARKER=str(marker),
+                DOLIOS_TEST_HIDE_SANDBOX="1",
+            )
+            proc = self._run(project, env, "tests.test_env_seen")
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob)
+            self.assertIn(GHA, proc.stdout)
+            self.assertNotIn(SUCCESS, blob)
+            rows = _invocations(log)
+            self.assertGreaterEqual(len(rows), 2, rows)
+            argv = rows[-1]["argv"]
+            self.assertIn("--setenv=DOLIOS_TEST_HIDE_SANDBOX=1", argv)
+            self.assertFalse(
+                any(item.startswith("--setenv=DOLIOS_SANDBOX_MUST_RUN") for item in argv),
+                argv,
+            )
+            self.assertEqual(marker.read_text(encoding="utf-8"), "hide='1'\nmust=None\n")
+
+    def test_unhidden_unit_still_sets_must_run_and_clears_hide(self) -> None:
+        """Fail: the host path stops forcing MUST_RUN or stops clearing hide.
+        Recovery: the unit argv is MUST_RUN=1 and hide empty, and the module
+        sees those values."""
+        with tempfile.TemporaryDirectory(prefix="dolios-pasta-host-") as tmp:
+            root = Path(tmp)
+            scratch = self._scratch(root)
+            project = self._project(root)
+            bindir = self._install_stub(root)
+            log = root / "stub.jsonl"
+            marker = root / "marker"
+            env = self._env(
+                scratch,
+                PATH=str(bindir) + os.pathsep + os.environ.get("PATH", ""),
+                PREGATE_STUB_LOG=str(log),
+                PREGATE_STUB_PROBE="ok",
+                PREGATE_FORCE_NNP="1",
+                PREGATE_PASTA_MARKER=str(marker),
+            )
+            proc = self._run(project, env, "tests.test_env_seen")
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob)
+            self.assertIn(SUCCESS, proc.stdout)
+            self.assertNotIn(GHA, blob)
+            argv = _invocations(log)[-1]["argv"]
+            self.assertIn("--setenv=DOLIOS_SANDBOX_MUST_RUN=1", argv)
+            self.assertIn("--setenv=DOLIOS_TEST_HIDE_SANDBOX=", argv)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "hide=''\nmust='1'\n")
+
+    def test_direct_hide_switch_leaves_must_run_unset(self) -> None:
+        """Fail: NoNewPrivs=0 with hide=1 still runs under MUST_RUN.
+        Recovery: the direct run inherits hide and leaves MUST_RUN unset."""
+        with tempfile.TemporaryDirectory(prefix="dolios-pasta-direct-hide-") as tmp:
+            root = Path(tmp)
+            scratch = self._scratch(root)
+            project = self._project(root)
+            bindir = self._install_stub(root)
+            log = root / "stub.jsonl"
+            marker = root / "marker"
+            env = self._env(
+                scratch,
+                PATH=str(bindir) + os.pathsep + os.environ.get("PATH", ""),
+                PREGATE_STUB_LOG=str(log),
+                PREGATE_STUB_PROBE="fail",
+                PREGATE_FORCE_NNP="0",
+                PREGATE_PASTA_MARKER=str(marker),
+                DOLIOS_TEST_HIDE_SANDBOX="1",
+                DOLIOS_SANDBOX_MUST_RUN="1",
+            )
+            proc = self._run(project, env, "tests.test_env_seen")
+            blob = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 0, blob)
+            self.assertIn(GHA, proc.stdout)
+            self.assertNotIn(DIRECT, blob)
+            self.assertNotIn(SUCCESS, blob)
+            self.assertEqual(_invocations(log), [])
+            self.assertEqual(marker.read_text(encoding="utf-8"), "hide='1'\nmust=None\n")
+
     def test_real_module_runs_the_three_loopback_tests(self) -> None:
-        """Operate-or-fail: the three loopback tests must print '... ok' and
-        this process must not gain a unit file under ~/.config/systemd."""
+        """Operate-or-fail: under the caller's hide switch the three loopback
+        tests either all pass or all skip for bwrap, and this process must not
+        gain a unit file under ~/.config/systemd."""
         parent = ROOT / "tmp"
         parent.mkdir(parents=True, exist_ok=True)
         scratch_root = Path(tempfile.mkdtemp(prefix="pregate-pasta-operate-", dir=parent))
         scratch = self._scratch(scratch_root)
-        env = self._env(scratch)
+        extra = {}
+        if os.environ.get("DOLIOS_TEST_HIDE_SANDBOX") == "1":
+            extra["DOLIOS_TEST_HIDE_SANDBOX"] = os.environ["DOLIOS_TEST_HIDE_SANDBOX"]
+        env = self._env(scratch, **extra)
         before = _unit_files()
         try:
             proc = self._run(
@@ -378,17 +517,31 @@ class PregatePastaRerunTest(unittest.TestCase):
         blob = proc.stdout + proc.stderr
         self.assertEqual(before, after, sorted(after - before))
         self.assertEqual(proc.returncode, 0, blob[-6000:])
-        if _no_new_privs() == "1":
+        if os.environ.get("DOLIOS_TEST_HIDE_SANDBOX") == "1":
+            self.assertIn(GHA, proc.stdout)
+            self.assertNotIn(SUCCESS, blob)
+        elif _no_new_privs() == "1":
             self.assertIn(SUCCESS, proc.stdout)
         else:
             self.assertIn(DIRECT, proc.stdout)
-        # Where bwrap works (nimo, the G0 sandbox job) all three must be ok.
-        # ubuntu shards and pregate's bwrap-hidden pass have no bwrap, so they
-        # skip with the bwrap reason. A skip for pasta is a failure everywhere.
+        # bwrap present and not hidden (nimo, the G0 sandbox job): all three
+        # must be ok and no skip is allowed. Ubuntu shards have no bwrap and
+        # do not set the hide switch. A skip for pasta is a failure everywhere.
         self.assertNotIn("pasta cannot exec", blob)
-        for name in LOOPBACK:
-            if not _skipped_for_bwrap(blob, name):
+        bwrap_here = (
+            shutil.which("bwrap") is not None
+            and os.environ.get("DOLIOS_TEST_HIDE_SANDBOX") != "1"
+        )
+        if bwrap_here:
+            self.assertNotIn("... skipped", blob)
+            for name in LOOPBACK:
                 _assert_ok_line(self, blob, name)
+        else:
+            for name in LOOPBACK:
+                self.assertTrue(
+                    _skipped_for_bwrap(blob, name),
+                    f"{name} was not skipped because bwrap is unavailable\n" + blob[-4000:],
+                )
         self.assertNotIn("FAILED (", blob)
 
 

@@ -540,6 +540,9 @@ check_ubuntu_parity() {
   # ubuntu-24.04 image. eval-structural does not run the suite again. It
   # re-runs bwrap-sensitive modules with the host PATH, and pasta-dependent
   # modules where pasta can exec, so sandbox tests still execute on nimo.
+  # Pasta-dependent modules also run here, still with bwrap hidden, through
+  # pregate_pasta_rerun.sh. That is the systemd-run path under GHA-runner
+  # conditions (bwrap hidden). A module that fails only there fails this check.
   # A docs-only or empty selection runs nothing.
   echo "selection mode=$SEL_MODE modules=$SEL_COUNT reason=$SEL_REASON"
   if [[ "$SEL_MODE" == "error" ]]; then
@@ -552,7 +555,27 @@ check_ubuntu_parity() {
   fi
   nobwrap_env
   export DOLIOS_STATE_DIR="$SCRATCH/state-ubuntu"; mkdir -p "$DOLIOS_STATE_DIR"
-  python3 scripts/run_tests.py --receipt "$RECEIPTS/ubuntu-tests.json" "${SEL_MODULES[@]}"
+  local rc=0
+  python3 scripts/run_tests.py --receipt "$RECEIPTS/ubuntu-tests.json" "${SEL_MODULES[@]}" || rc=$?
+  # Detector failure must fail the check (same pattern as eval-structural).
+  local pasta_list
+  if ! pasta_list="$(python3 scripts/run_tests.py --print-pasta "${SEL_MODULES[@]}")"; then
+    echo "pasta module detection failed"
+    return 1
+  fi
+  local -a PASTA_MODS=()
+  if [[ -n "$pasta_list" ]]; then
+    mapfile -t PASTA_MODS <<< "$pasta_list"
+  fi
+  if [[ ${#PASTA_MODS[@]} -eq 0 ]]; then
+    echo "no pasta-dependent modules in the selection"
+  else
+    echo "pasta re-run under GHA-runner conditions: ${#PASTA_MODS[@]} module(s)"
+    export DOLIOS_STATE_DIR="$SCRATCH/state-ubuntu-pasta"
+    mkdir -p "$DOLIOS_STATE_DIR"
+    bash "$SCRIPT_DIR/pregate_pasta_rerun.sh" "${PASTA_MODS[@]}" || rc=$?
+  fi
+  return "$rc"
 }
 
 check_eval_structural() {
@@ -700,7 +723,7 @@ fi
 should_run lint && run_check lint "filemode, launchers, encoded payloads, smoke_contract, catalog, workflow image pin" check_lint
 should_run ci-parity && run_check ci-parity "bwrap hidden; runtime-dir tests pin auto_unsafe=False and pass" check_ci_parity
 should_run gate-hash && run_check gate-hash "tests/ and gate files match HEAD; no committed gate-file change vs base" check_gate_hash
-should_run ubuntu-parity && run_check ubuntu-parity "selected suite once with bwrap hidden (mode=${SEL_MODE} modules=${SEL_COUNT})" check_ubuntu_parity
+should_run ubuntu-parity && run_check ubuntu-parity "selected suite once with bwrap hidden, then pasta modules under that same hide (mode=${SEL_MODE} modules=${SEL_COUNT})" check_ubuntu_parity
 should_run eval-structural && run_check eval-structural "G0 steps with unittests skipped; bwrap-sensitive modules again on host PATH; pasta modules where pasta can exec (mode=${SEL_MODE})" check_eval_structural
 if should_run suite; then
   if [[ "$FORCE_SUITE" -eq 1 || ",$ONLY," == *",suite,"* ]]; then
