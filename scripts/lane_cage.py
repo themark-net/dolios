@@ -90,8 +90,8 @@ ALWAYS_DENY = ("task", "get_task_output", "wait_tasks", "kill_task", "workflow",
 
 # IDs that must never appear in any lane's --tools allowlist, whatever a
 # tuple above says. A lane gets no subagents, no workflows, no background
-# tasks, no scheduler and no web tools through --tools (supersede reaches
-# the web through x.ai, not through a tool ID). The cage refuses a lane
+# tasks, no scheduler and no web tools through --tools (supersede has no
+# web tool and reads host-prefetched files). The cage refuses a lane
 # whose tools overlap this set, and refuses an ALWAYS_DENY that has lost an
 # entry of it (web_search and web_fetch are covered by --disable-web-search).
 LANE_FORBIDDEN_TOOLS = frozenset({
@@ -109,7 +109,7 @@ KIND_GROUPS = {
     "eval": ("edit", "shell"),
     "integrate": ("edit", "shell"),
     "build": ("edit", "shell"),
-    # Supersede keeps web (served through x.ai) but gets no shell and no new files.
+    # Supersede has no web tool and reads host-prefetched files. No shell, no new files.
     "supersede": ("read_edit",),
 }
 WEB_KINDS = frozenset({"supersede"})
