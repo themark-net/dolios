@@ -1,0 +1,30 @@
+{
+  "name": "Uber Vibe request-only destructive tools",
+  "integration_stage": "I0",
+  "intent": "pattern_only",
+  "entry": "sources/entries/223-uber-vibe-request-only-destructive-tools.md",
+  "source": "https://www.uber.com/us/en/blog/ai-vibe-coding/",
+  "post": "https://x.com/UberEng/status/2131092922678608292",
+  "license": "no SPDX; public article, cite only, no code",
+  "uses": "Design pattern, no code: destructive tools only record a request, and a human must Confirm within 30 minutes before it runs.",
+  "features": [
+    "destructive tool records a pending request instead of executing",
+    "human Confirm/Cancel prompt sent to the requester",
+    "request expires after 30 minutes without a confirm"
+  ],
+  "potential": "medium",
+  "next_gate": "Design read (ref lane): map the pattern onto write-guard-mcp and the delivery tiers, and name the destructive actions in Dolios that should become request-only. Integration means developing the request, confirm, and expiry path in Dolios, not installing anything. No code copy. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "code_copy",
+    "install",
+    "uber_service_dependency",
+    "gate_wiring"
+  ],
+  "evidence": [
+    "entry:sources/entries/223-uber-vibe-request-only-destructive-tools.md",
+    "article:https://www.uber.com/us/en/blog/ai-vibe-coding/"
+  ],
+  "handoff_by": "llm"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Uber Vibe living spec staging verification",
+  "integration_stage": "I0",
+  "intent": "pattern_only",
+  "entry": "sources/entries/226-uber-vibe-living-spec-staging-verification.md",
+  "source": "https://www.uber.com/us/en/blog/ai-vibe-coding/",
+  "post": "https://x.com/UberEng/status/2131092922678608292",
+  "license": "no SPDX; public article, cite only, no code",
+  "uses": "Design pattern, no code: every app keeps a spec.md of expected behavior that agents verify end to end in a headless browser on a staging slot before publishing.",
+  "features": [
+    "spec.md of expected behavior kept current by the owner",
+    "new version pushed to a staging slot before publish",
+    "headless-browser end-to-end checks against the spec",
+    "problems reported before publish"
+  ],
+  "potential": "medium",
+  "next_gate": "Design read (ref lane): check where Dolios lanes record expected behavior today and whether a staging verification step exists for UI changes. Integration means developing the spec-to-staging-check step for Dolios UI work. No code copy. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "code_copy",
+    "install",
+    "uber_service_dependency",
+    "gate_wiring"
+  ],
+  "evidence": [
+    "entry:sources/entries/226-uber-vibe-living-spec-staging-verification.md",
+    "article:https://www.uber.com/us/en/blog/ai-vibe-coding/"
+  ],
+  "handoff_by": "llm"
+}

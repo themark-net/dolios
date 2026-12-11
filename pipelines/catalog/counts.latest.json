@@ -1,7 +1,7 @@
 {
-  "card_count": 180,
-  "cards_sha256": "ac230a0fd7d53ab8c28551da63a88d422363acf481ca4b2ae6916c01fa39a038",
-  "coverage": "180 tools registered",
+  "card_count": 186,
+  "cards_sha256": "e504b56ee0ed0a8ea14947424415130078486e34a073805d56b6da8344072618",
+  "coverage": "186 tools registered",
   "i2_plus": 24,
   "missing_fields": {
     "evidence": 3,
@@ -9,7 +9,7 @@
     "next_gate": 2,
     "non_goals": 2,
     "potential": 2,
-    "tier_ceiling": 47,
+    "tier_ceiling": 53,
     "uses": 2
   },
   "per_intent": {
@@ -33,7 +33,7 @@
     "local_smoke_patched_llamacpp_gguf": 1,
     "optional_pin": 1,
     "pattern_extract_self_mod": 1,
-    "pattern_only": 2,
+    "pattern_only": 8,
     "primary_harness": 1,
     "ref_only": 3,
     "reference": 2,
@@ -47,7 +47,7 @@
     "watch": 3
   },
   "per_stage": {
-    "I0": 87,
+    "I0": 93,
     "I1": 69,
     "I2": 4,
     "I3": 20

@@ -1,0 +1,31 @@
+{
+  "name": "Uber Vibe second-agent audit loop",
+  "integration_stage": "I0",
+  "intent": "pattern_only",
+  "entry": "sources/entries/227-uber-vibe-second-agent-audit-loop.md",
+  "source": "https://www.uber.com/us/en/blog/ai-vibe-coding/",
+  "post": "https://x.com/UberEng/status/2131092922678608292",
+  "license": "no SPDX; public article, cite only, no code",
+  "uses": "Design pattern, no code: a separate agent periodically sweeps past run logs for tool-call failures and unresolved issues to tighten skills and evals.",
+  "features": [
+    "separate agent reviews past answers and runs",
+    "checks whether the problem was resolved",
+    "looks for tool call failures",
+    "improves the original setup and adds evals"
+  ],
+  "potential": "medium",
+  "next_gate": "Design read (ref lane): see which Dolios run receipts and logs a periodic audit could read, and whether repeated failures are tracked today. Integration means developing an audit pass that proposes skill and eval changes for review. No code copy. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "code_copy",
+    "install",
+    "uber_service_dependency",
+    "gate_wiring"
+  ],
+  "evidence": [
+    "entry:sources/entries/227-uber-vibe-second-agent-audit-loop.md",
+    "article:https://www.uber.com/us/en/blog/ai-vibe-coding/"
+  ],
+  "handoff_by": "llm"
+}

@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 180 tools registered.
+Coverage: 186 tools registered.
 
-Cards: 180. I2+: 24.
+Cards: 186. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 87 |
+| I0 | 93 |
 | I1 | 69 |
 | I2 | 4 |
 | I3 | 20 |
@@ -39,7 +39,7 @@ Cards: 180. I2+: 24.
 | local_smoke_patched_llamacpp_gguf | 1 |
 | optional_pin | 1 |
 | pattern_extract_self_mod | 1 |
-| pattern_only | 2 |
+| pattern_only | 8 |
 | primary_harness | 1 |
 | ref_only | 3 |
 | reference | 2 |
@@ -62,7 +62,7 @@ Cards: 180. I2+: 24.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 47 |
+| tier_ceiling | 53 |
 
 ## Tools
 
@@ -246,5 +246,11 @@ Cards: 180. I2+: 24.
 | Tracekit | I0 | awareness |
 | trailofbits-skills | I0 | awareness |
 | Tree-sitter Analyzer | I1 | staged_evaluation |
+| Uber Vibe graduated release control | I0 | pattern_only |
+| Uber Vibe living spec staging verification | I0 | pattern_only |
+| Uber Vibe request-only destructive tools | I0 | pattern_only |
+| Uber Vibe second-agent audit loop | I0 | pattern_only |
+| Uber Vibe shorter pointer skills | I0 | pattern_only |
+| Uber Vibe zero-credential identity passthrough | I0 | pattern_only |
 | vibecosystem | I0 | awareness |
 | write-guard-mcp | I3 | first_party |
