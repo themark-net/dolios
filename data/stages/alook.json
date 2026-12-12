@@ -1,0 +1,33 @@
+{
+  "name": "Alook",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/230-alook.md",
+  "github": "https://github.com/alookai/alook",
+  "pin": "6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af",
+  "license": "Apache-2.0",
+  "uses": "Self-hostable shared rooms where people and local coding agents get persistent identities (handle, inbox, memberships); a local daemon runs the agents and a wake worker delivers unread messages.",
+  "features": [
+    "persistent agent identity: handle, inbox, room memberships",
+    "local daemon (`alook-daemon`) manages agent processes over WebSocket",
+    "wake worker dispatches unread messages to local agents",
+    "fully local install via `npx @alook/app onboard` (UI on localhost:15210, local SQLite account); hosted alook.ai optional",
+    "supports Claude Code, Codex, Cursor, OpenCode, Pi, Grok, Antigravity"
+  ],
+  "potential": "medium",
+  "next_gate": "Ref-lane design read of the identity/inbox/wake model, then optional eval-auto trial on nimo at commit 6b0f50f with HOME and npm cache under $DOLIOS_TMP: local account, one sandboxed test agent, rooms working with no alook.ai traffic. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "npx into the real HOME",
+    "exposing local ports beyond localhost",
+    "wiring real Dolios bots without an eval-auto result"
+  ],
+  "evidence": [
+    "entry:sources/entries/230-alook.md",
+    "pin:6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af"
+  ],
+  "handoff_by": "llm"
+}
