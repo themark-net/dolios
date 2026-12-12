@@ -1,0 +1,33 @@
+{
+  "name": "Orca",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/229-orca.md",
+  "github": "https://github.com/stablyai/orca",
+  "pin": "373c763bbc1eb5fadee9a46329204a7c66705364",
+  "license": "MIT",
+  "uses": "Agent IDE (desktop app, Remote Orca Server, Orca CLI) that runs any terminal coding agent on the user's own subscriptions in parallel git worktrees, with lead/worker orchestration, diff review fed back to the agent, and scheduled or triggered bots.",
+  "features": [
+    "one git worktree per agent, created from the GUI or `orca worktree create`",
+    "orchestration: a lead agent splits work to worker agents in their own workspaces",
+    "diff review and annotation fed back to the agent",
+    "schedules and triggers (cron-style, PR opened, failed check, webhook) and `orca automations`",
+    "Linux build; CLI is `orca-ide` on Linux"
+  ],
+  "potential": "medium",
+  "next_gate": "Eval-auto trial on nimo at commit 373c763, extracted under $DOLIOS_TMP with a throwaway HOME and telemetry off: same 3-task set through Orca orchestration (lead plus two workers) vs the current lane tool; compare pass rate, wall time, review round-trips, leftover worktrees. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "Slack/Linear/GitHub bot wiring",
+    "public artifact links",
+    "nimo system changes without operator approval"
+  ],
+  "evidence": [
+    "entry:sources/entries/229-orca.md",
+    "pin:373c763bbc1eb5fadee9a46329204a7c66705364"
+  ],
+  "handoff_by": "llm"
+}
