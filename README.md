@@ -1,4 +1,4 @@
-Dolios finds, evaluates, and runs AI agent tools. It promotes only what passes real fit checks, runs everything local by default with cost estimates before you spend, and gives you one graph view of the whole pipeline.
+Local AI dev tools, scored and ready to run. Each tool is scored against a fixed gate, and tools that fail stay on record with the reason.
 
 # Dolios
 
