@@ -414,3 +414,14 @@ anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
 Entry 222 (`smoke_222.py`) is a metadata receipt for Domyn Agents. It reads the pinned GitHub commit of domynai/domyn-agents
 through `$DOMYN_AGENTS_FETCH_BIN` or a stdlib fetch of the commits API, checks the SHA and exits 2 without cloning or installing
 anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 229 (`smoke_229.py`) is a metadata receipt for Orca. It reads the pinned GitHub commit of stablyai/orca through
+`$ORCA_FETCH_BIN` or a stdlib fetch of the commits API (child gets a temp HOME), checks the SHA, records any `orca-ide`
+binary via `find_bin` without running it, content-hashes the Orca paths under the real HOME in a `finally`, and exits 2
+without cloning or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 230 (`smoke_230.py`) is a metadata receipt for Alook. It reads the pinned GitHub commit of alookai/alook through
+`$ALOOK_FETCH_BIN` or a stdlib fetch of the commits API (child gets a temp HOME), checks the SHA, records any
+`alook-daemon` / `alook-app` binary via `find_bin` without running it, content-hashes `~/.alook` and related paths under
+the real HOME in a `finally`, and exits 2 without running `npx` or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides
+the timeout.
