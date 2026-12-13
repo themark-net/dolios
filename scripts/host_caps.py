@@ -308,10 +308,22 @@ def run_variant(name: str, modules: list[str], root: Path, scratch: Path, timeou
     row.update(rc=rc, seconds=round(time.time() - t0, 1), **_parse(txt))
     caps = row["inner_caps"] if "ok" in row.get("inner_caps", {}) else {"ok": {}}
     row.update(classify(rc, txt, caps, host if spec["mode"] == "fs" else None))
+    leaked = ineffective_hide(spec["hide"], spec["mode"], caps)
+    if row.get("status") == "FAIL" and leaked:
+        # The PATH hide did not remove the tool (code finds it by absolute path), so the
+        # failure comes from the PATH change alone and says nothing about a host without it.
+        row.update(status="variant-not-supported", hide_ineffective=leaked)
     if spec["hide"] and "ok" in caps:
         row["hide_effective"] = all(not caps["ok"].get(t, False) or t == "user-bus" for t in spec["hide"])
     row["tail"] = txt[-1500:]
     return row
+
+
+def ineffective_hide(hide: list[str], mode: str | None, caps: dict) -> list[str]:
+    """Tools a PATH-only hide left usable (absolute-path lookup). fs hides are not judged here."""
+    if mode != "path":
+        return []
+    return [t for t in hide if caps.get("ok", {}).get(t)]
 
 
 def matrix_verdict(rows: list[dict]) -> str:

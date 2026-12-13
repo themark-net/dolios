@@ -92,6 +92,17 @@ class ClassifyTest(unittest.TestCase):
                          "host-not-supported")
 
 
+class IneffectiveHideTest(unittest.TestCase):
+    def test_path_hide_that_leaves_the_tool_reachable_is_flagged(self):
+        """Fail: a PATH-only hide on a host whose code finds bwrap by absolute path scores the
+        test's own PATH assumption as FAIL (seen on nimo, test_pregate_pasta operate test).
+        Recover: the row is variant-not-supported with hide_ineffective."""
+        self.assertEqual(HC.ineffective_hide(["bwrap"], "path", caps(bwrap=True)), ["bwrap"])
+        self.assertEqual(HC.ineffective_hide(["bwrap"], "path", caps(bwrap=False)), [])
+        self.assertEqual(HC.ineffective_hide(["bwrap"], "fs", caps(bwrap=True)), [])
+        self.assertEqual(HC.ineffective_hide([], None, caps()), [])
+
+
 class ProbeTest(unittest.TestCase):
     def test_probe_tags_every_capability(self):
         got = HC.probe(fast=True)
