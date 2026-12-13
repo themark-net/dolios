@@ -109,7 +109,7 @@
       "coverage": {"track": "partial", "catalog": "partial", "evaluate": "none", "integrate": "none"},
       "verdict": "watch",
       "reason": "It crawls outside registries and keeps a deduped record per server and tool. Its bench scores its own retrieval, not outside tools on improvement vectors, and it does not wire a tool with a local-first run. Query the public index as an untrusted discovery feed. Do not install search hits.",
-      "last_checked": "2026-11-11"
+      "last_checked": "2026-12-12"
     }
   ]
 }
