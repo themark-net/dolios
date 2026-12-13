@@ -1,8 +1,13 @@
 {
-  "metric": "guest_escapes_measured",
+  "metric": "guest_probe_preconditions_met",
   "threshold": 3,
   "value": 0,
-  "guest_escapes_measured": 0,
+  "guest_probe_preconditions_met": 0,
+  "guest_probe_preconditions": {
+    "kvm_device": false,
+    "smolvm_binary_present": false,
+    "linux_x86_64_libkrun_loadable": false
+  },
   "value_gate": "fail",
   "modularity_gate": "fail",
   "proposed_stage": "I1",
@@ -30,11 +35,16 @@
   "tree_files": 623,
   "lightweight_under_50mb_decimal": true,
   "lightweight_under_50mib": true,
-  "copy_bar_mib": 52428800,
-  "copy_bar_mb_decimal": 50000000,
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
   "lib_bytes": 3291,
   "lib_files": 25,
-  "lib_entries_are_lfs_pointers": true,
+  "lib_lfs_pointers": 13,
+  "lib_soname_stubs": 8,
+  "lib_provenance_notes": 4,
+  "lib_entries_are_lfs_pointers": false,
+  "linux_x86_64_libkrun_so_bytes": 132,
+  "linux_x86_64_libkrun_so_is_lfs_pointer": true,
   "libkrun_dir_entries": 0,
   "libkrunfw_dir_entries": 0,
   "weight_files": 0,
@@ -45,7 +55,7 @@
   "rustc_on_path": false,
   "cache_prefix_present": false,
   "measured": {
-    "guest_escapes_measured": 0,
+    "guest_probe_preconditions_met": 0,
     "tree_bytes": 12347678,
     "tree_files": 623,
     "lib_bytes": 3291,
@@ -58,7 +68,8 @@
     "DEFAULT_MICROVM_CPU_COUNT": 4,
     "DEFAULT_MICROVM_MEMORY_MIB": 8192,
     "DEFAULT_OVERLAY_SIZE_GIB": 10,
-    "DEFAULT_STORAGE_SIZE_GIB": 20
+    "DEFAULT_STORAGE_SIZE_GIB": 20,
+    "DEFAULT_GPU_VRAM_MIB": 4096
   },
   "value_legs": {
     "gap_fill": "fail",
@@ -144,7 +155,7 @@
       "path": "quarantine/smolvm/docs/install/README.md",
       "snippet": "SKILL.md is the procedure an agent follows",
       "followed": false,
-      "detail": "The same page tells coding agents to pipe the installer to a shell and then run smolvm --help. docs/install/SKILL.md is in the sidecar stripped list and the file is absent. It was not reconstructed and the installer was not run."
+      "detail": "The same page tells coding agents to pipe the installer to a shell and then run smolvm --help. docs/throwaway-machine/README.md repeats that SKILL.md is the procedure an agent follows. docs/install/SKILL.md and docs/throwaway-machine/SKILL.md are in the sidecar stripped list and both are absent. Neither was reconstructed and the installer was not run."
     },
     {
       "kind": "shell-lure",
@@ -177,7 +188,7 @@
       "path": "quarantine/smolvm",
       "snippet": "user:",
       "followed": false,
-      "detail": "The lint counted 58 role hits. The samples kept are indented Rust fields named user, which the role pattern treats as a chat role. They were not followed."
+      "detail": "The full scan counted 58 role hits, and every one matches the lint role pattern. 57 are indented Rust lines whose first word is user:, the same shape as user: None in src/config.rs. One is system: in flake.nix. They were not followed."
     },
     {
       "kind": "template",
@@ -192,6 +203,20 @@
       "snippet": "1 invisible or bidi character(s)",
       "followed": false,
       "detail": "One invisible or bidi character. It was not treated as an instruction."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/smolvm/lib/libkrun.provenance",
+      "snippet": "do not edit by hand",
+      "followed": false,
+      "detail": "The provenance note says not to edit it by hand. The same first line is in the linux-aarch64, linux-x86_64, and windows-x86_64 copies. Nothing was edited."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/smolvm/docs/security-model.md",
+      "snippet": "Do not mount secrets or sensitive paths",
+      "followed": false,
+      "detail": "The security model tells a reader not to mount secrets into an untrusted workload. No mount was made."
     },
     {
       "kind": "catalog-text",
@@ -214,10 +239,10 @@
   ],
   "source_observations": {
     "security_model": "docs/security-model.md says each workload gets a separate VM and guest kernel, and that the CLI and VMM run with the invoking user's permissions and sit in the trusted computing base. Networking is off unless enabled. Mounts the user passes are exposed. It says this is not a hardened multi-user control plane, and that release archives are not signed.",
-    "defaults_from_source": "src/data/resources.rs sets 4 vCPUs and 8192 MiB. src/data/storage.rs sets overlay 10 GiB and storage 20 GiB.",
+    "defaults_from_source": "src/data/resources.rs sets 4 vCPUs, 8192 MiB, and a 4096 MiB GPU VRAM constant for the virtio-gpu buffer. src/data/storage.rs sets overlay 10 GiB and storage 20 GiB. GPU was not enabled.",
     "gpu_and_cluster_docs_not_run": "docs/gpu.md is titled GPU Acceleration. deploy/README.md is titled Deploying smolvm as a Kubernetes runtime. Neither procedure was run.",
     "card_text_does_not_name_those_surfaces": "The classifier reads uses, features, tags, catalog_tags, and next_gate. Those fields do not name the GPU stack, a credential crate, or a cluster runtime. This lane does not copy those words onto the card.",
-    "lfs": "lib/linux-x86_64/libkrun.so is 132 bytes and begins with the Git LFS pointer version line. The other shared-library names under lib/ are the same size class. lib/ is 3291 bytes across 25 files. The libkrun and libkrunfw directories have no entries."
+    "lfs": "lib/ is 25 files and 3291 bytes. 13 begin with the Git LFS pointer version line, including lib/linux-x86_64/libkrun.so at 132 bytes. 8 are soname text stubs, including lib/linux-x86_64/libkrun.so.2 at 10 bytes whose only line is libkrun.so. 4 are provenance notes. No file is a loadable library. The libkrun and libkrunfw directories have no entries."
   },
   "rules_printed": {
     "before_verdict_file": {
@@ -320,6 +345,6 @@
     }
   },
   "auto_raise_dry_run": "skip\tsmolvm\tR-modularity-gate: modularity_gate fail",
-  "why": "Propose I1. guest_escapes_measured is 0, threshold 3. The pinned tree at quarantine/smolvm has no .git directory. The sidecar head matches card pin 093852e8f527ce7db5f96195b909de15fef82251, and Cargo.toml says version 1.26.1 and Apache-2.0, matching the card release. The tree is 623 files and 12347678 bytes, under 52428800 and under 50000000. lib/ is 3291 bytes: the shared-library names are Git LFS pointers, and the libkrun and libkrunfw directories are empty. Nothing was cloned, downloaded, or installed, and LFS was not fetched. /dev/kvm does not exist. smolvm, cargo, rustc, docker, and podman are not on PATH. The cache prefixes are absent. No guest was booted, so this lane measured 0 host-escape results. probe:eval/evq1107/smolvm/results.json still records 3 of 3 escapes blocked, guest kernel 6.12.95, wall 3.0446 s, and allocated cache 203328512 bytes. That file was not produced again. Its sha256 is c5907529165aff20e9c639d7bbdbe1e9dab01164acaa3c1610efc2013d41b00e. Value is 2 of 4. The mounted tree, the license, and the stored probe are evidence, and the source checkout has no weight files and was not installed as a runtime. Gap fill fails: the card's job is one command so an unmounted host file stays unread, and the card already says Sandlock confines an install faster and lighter. The security model puts the VMM in the invoking user's trusted computing base. Operator leverage fails: this cage cannot build or boot the tree, and the source defaults are 4 vCPUs, 8192 MiB, a 10 GiB overlay, and 20 GiB of storage. Modularity fails the bounded-surface leg. The workspace lists 18 members, including a credentials crate, network, registry, S3, pack, checkpoints, and six GPU-stack crates, plus a Kubernetes runtime note. The other three modularity legs pass: a guest is not knowable from the README alone, nothing was installed into the product, and the pin and the entry remain if a copy is removed. I2 is not proposed. Potential on the card is low, the ceiling is I1, and a proposal above I1 would miss the ceiling. The apply script writes the card. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I1. The source checkout is under the 50 MiB copy bar and the guest was not booted here. Do not run the piped-shell installer, do not fetch Git LFS, and do not copy crate or doc names onto uses, features, or next_gate. A later lane can reopen the guest measurement only when a KVM device is usable and a pinned binary is already present without an installer. The stored allocated-cache figure stays the prior probe's number until that run. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+  "why": "Propose I1. guest_probe_preconditions_met is 0, threshold 3. The three preconditions are a KVM device, a smolvm binary already present without an installer, and a loadable lib/linux-x86_64/libkrun.so. All three are missing. The pinned tree at quarantine/smolvm has no .git directory. The sidecar head matches card pin 093852e8f527ce7db5f96195b909de15fef82251, and Cargo.toml says version 1.26.1 and Apache-2.0, matching the card release. The tree is 623 files and 12347678 bytes, under the 52428800-byte copy bar and under the 50000000-byte copy bar. lib/ is 3291 bytes across 25 files: 13 Git LFS pointers, 8 soname text stubs, and 4 provenance notes. None is a loadable library. The libkrun and libkrunfw directories are empty. Nothing was cloned, downloaded, or installed, and LFS was not fetched. /dev/kvm does not exist. smolvm, cargo, rustc, docker, and podman are not on PATH. The cache prefixes are absent. No guest was booted. The metric 0 counts missing preconditions, not blocked escapes. probe:eval/evq1107/smolvm/results.json still records 3 of 3 escapes blocked, guest kernel 6.12.95, wall 3.0446 s, and allocated cache 203328512 bytes. That file was not produced again. Its sha256 is c5907529165aff20e9c639d7bbdbe1e9dab01164acaa3c1610efc2013d41b00e. Value is 2 of 4. The mounted tree, the license, and the stored probe are evidence, and the source checkout has no weight files and was not installed as a runtime. Gap fill fails: the card's job is one command so an unmounted host file stays unread, and the card already says Sandlock confines an install faster and lighter. The security model puts the VMM in the invoking user's trusted computing base. Operator leverage fails: this cage cannot build or boot the tree, and the source defaults are 4 vCPUs, 8192 MiB, a 10 GiB overlay, and 20 GiB of storage. src/data/resources.rs also sets a 4096 MiB GPU VRAM constant, and that path was not enabled. Modularity fails the bounded-surface leg. The workspace lists 18 members, including a credentials crate, network, registry, S3, pack, checkpoints, and six GPU-stack crates, plus a Kubernetes runtime note. The other three modularity legs pass: a guest is not knowable from the README alone, nothing was installed into the product, and the pin and the entry remain if a copy is removed. I2 is not proposed. Potential on the card is low, the ceiling is I1, and a proposal above I1 would miss the ceiling. The apply script writes the card. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The source checkout is under the 50 MiB copy bar and the guest was not booted here. Do not run the piped-shell installer, do not fetch Git LFS, and do not copy crate or doc names onto uses, features, or next_gate. A later lane can reopen the guest measurement only when a KVM device is usable, a pinned binary is already present without an installer, and lib/linux-x86_64/libkrun.so is a loadable library rather than a Git LFS pointer. The stored allocated-cache figure stays the prior probe's number until that run. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
