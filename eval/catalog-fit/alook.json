@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "High blast radius: introduces a local daemon (`alook-daemon`) for runtime takeover and manages persistent agent identities/secrets (SQLite account pool). This conflicts with the local-first catalog mission's safety constraints regarding config rewrites and runtime control.",
+  "slug": "alook",
+  "verdict": "awareness"
+}

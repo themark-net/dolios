@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' and 'account sign-up' as non-goals. It is a self-improvement loop for agent harnesses that operates within a temporary directory without requiring persistent installation or external accounts, fitting the criteria for skip_install where a safe default (or no-install) exists.",
+  "slug": "auto-hillclimb",
+  "verdict": "skip_install"
+}

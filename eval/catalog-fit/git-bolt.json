@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "High blast radius: installs native Git hooks that rewrite commit metadata (BLAKE3 headers) and modifies runtime behavior of the version control system. This constitutes a significant config rewrite and potential runtime takeover, violating the low/medium blast radius requirement for fit. Additionally, the tool is AI-written and not human-audited, posing security risks.",
+  "slug": "git-bolt",
+  "verdict": "awareness"
+}

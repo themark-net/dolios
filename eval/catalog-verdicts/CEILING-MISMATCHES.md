@@ -19,7 +19,7 @@ Apply adds two write caps the scan does not need. A failing modularity gate caps
 
 A tool whose uses, features, or tags cover CI, testing, or review cannot sit above I2 unless self_pipeline passes the same check as scripts/catalog_check.py (applied with evidence, not_applicable with a reason, or pending with grace). That check does not promote a card. Notes, a scan summary, and a report stay I1 even when tier_ceiling is I3.
 
-Scanned 180 cards. Mismatches 9.
+Scanned 190 cards. Mismatches 9.
 
 | Tool | Stage | Evidence ceiling | Tier ceiling | Allowed | Why |
 | --- | --- | --- | --- | --- | --- |
@@ -62,6 +62,12 @@ Aliases: `staged_eval` -> `staged_evaluation`, `adhoc_probe` -> `ad_hoc_probe`, 
 | SkillSpector | `advisory_skill_scan` |
 | SmythOS Studio | `reference` |
 | Strata | `local_probe_stayed_i2` |
+| Uber Vibe graduated release control | `pattern_only` |
+| Uber Vibe living spec staging verification | `pattern_only` |
+| Uber Vibe request-only destructive tools | `pattern_only` |
+| Uber Vibe second-agent audit loop | `pattern_only` |
+| Uber Vibe shorter pointer skills | `pattern_only` |
+| Uber Vibe zero-credential identity passthrough | `pattern_only` |
 | adr-tools | `optional_pin` |
 | agent-cage (PNNL) | `primary_harness` |
 | agentplay | `design_reference` |
