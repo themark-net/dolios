@@ -62,7 +62,7 @@ Cards: 190. I2+: 24.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 57 |
+| tier_ceiling | 56 |
 
 ## Tools
 

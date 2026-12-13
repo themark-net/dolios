@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly states 'no code copy', 'No Feature GO', and lists 'install' in non_goals. It is a design pattern specification rather than an installable tool or library. Dolios catalogs tools; this is a conceptual gate/pattern to be implemented internally, not a third-party dependency to install.",
+  "slug": "uber-vibe-request-only-destructive-tools",
+  "verdict": "skip_install"
+}

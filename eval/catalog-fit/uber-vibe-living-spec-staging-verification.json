@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install' and 'code_copy' in its non_goals. It describes a design pattern (spec.md + headless checks) rather than a standalone installable tool that fills a unique gap in the catalog. No safe default is required to be installed as it is not a functional utility but a process definition.",
+  "slug": "uber-vibe-living-spec-staging-verification",
+  "verdict": "skip_install"
+}

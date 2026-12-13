@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install' in its non_goals and describes itself as a 'Design pattern, no code'. It provides no executable tool or script to install. While it has high blast radius potential (config rewrite/runtime takeover), the primary reason for skipping is that it is not an installable artifact.",
+  "slug": "uber-vibe-graduated-release-control",
+  "verdict": "skip_install"
+}

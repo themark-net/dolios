@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install' and 'code_copy' in its non_goals. It is a design pattern/concept rather than an installable tool or skill that fills a functional gap in the local-first catalog.",
+  "slug": "uber-vibe-second-agent-audit-loop",
+  "verdict": "skip_install"
+}
