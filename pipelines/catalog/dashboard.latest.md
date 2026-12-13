@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 186 tools registered.
+Coverage: 190 tools registered.
 
-Cards: 186. I2+: 24.
+Cards: 190. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 93 |
+| I0 | 97 |
 | I1 | 69 |
 | I2 | 4 |
 | I3 | 20 |
@@ -23,7 +23,7 @@ Cards: 186. I2+: 24.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 75 |
+| awareness | 79 |
 | awareness_fit_gate_failed | 1 |
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
@@ -62,7 +62,7 @@ Cards: 186. I2+: 24.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 53 |
+| tier_ceiling | 57 |
 
 ## Tools
 
@@ -84,6 +84,7 @@ Cards: 186. I2+: 24.
 | AI Session Search | I0 | awareness |
 | ai-memory | I1 | staged_evaluation |
 | Aider | I1 | catalog_default |
+| Alook | I0 | awareness |
 | anti-slop | I0 | awareness |
 | Antigravity-Manager | I1 | skip_install |
 | Argus | I0 | awareness |
@@ -92,6 +93,7 @@ Cards: 186. I2+: 24.
 | assay | I1 | staged_evaluation |
 | Atomic Task Graph (ATG) | I2 | submodule_later |
 | Auto-Company | I1 | catalog_default |
+| auto-hillclimb | I0 | awareness |
 | awesome-hermes-skills | I1 | catalog_default |
 | Axon | I1 | staged_evaluation |
 | book-to-skill | I0 | awareness |
@@ -134,6 +136,7 @@ Cards: 186. I2+: 24.
 | Finn Loop / eval-loop / 8-exits patterns | I1 | catalog_default |
 | Foremerge | I1 | staged_eval |
 | freeapp | I0 | ref_only |
+| git-bolt | I0 | awareness |
 | gitai | I1 | staged_eval |
 | GOAT | I0 | awareness |
 | Graphify | I0 | watch |
@@ -209,6 +212,7 @@ Cards: 186. I2+: 24.
 | OpenLore | I1 | staged_evaluation |
 | OpenQodex | I1 | staged_eval |
 | OpenShell | I0 | awareness |
+| Orca | I0 | awareness |
 | Overtime | I0 | awareness |
 | Pi-Harness | I0 | awareness |
 | Pipecat | I0 | ref_only |

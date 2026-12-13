@@ -46,3 +46,28 @@ python3 scripts/catalog_eval_queue.py
 ## Next (231)
 
 - Catalog HOLD 70-75 untouched. No Feature GO.
+
+# X intake 2026-12-12 (recommendation): entry 232 and stage card
+
+## What landed
+
+- Entry `sources/entries/232-git-bolt.md`, I0 awareness, stage card `data/stages/git-bolt.json`.
+  Transparent BLAKE3 commit-ID overlay for Git via native hooks, SHA-1 and SHA-256 repos
+  (servil-software-factory/git-bolt, Rust, Apache-2.0 per GitHub with a dual-licence expression in `Cargo.toml`, pin 6dc22d5).
+  Source: @zooko's recommendation post https://x.com/zooko/status/2131847727277572455, queued at the operator's request.
+- Smoke `examples/x-intake-local/smoke_232.py`, 10 stub tests. Commit-metadata only; exits 2 because nothing is installed.
+  Content-hashes `~/.git-bolt`, `~/.config/git-bolt`, `~/.cargo/bin/git-bolt`, `~/.gitconfig` and `~/.config/git` before and after.
+
+## Queue mode
+
+- 232: `trial` gate. Ref-lane read of `DESIGN.md`, `SPEC.md` and the hook sources first; then on nimo with HOME and
+  CARGO_HOME under `$DOLIOS_TMP`: build, `git bolt enable --local` in a scratch repo only (never `--global`), commit,
+  `git bolt fsck`, tamper check. The README says it is AI-written and not yet human-audited.
+
+## How to check
+
+```
+python3 -m unittest tests.test_x_intake_smoke_232
+python3 scripts/catalog_check.py
+python3 scripts/catalog_eval_queue.py
+```

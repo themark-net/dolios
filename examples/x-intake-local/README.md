@@ -433,3 +433,9 @@ is), runs `uv sync --frozen --no-dev` with python3.12 (uv Python downloads off, 
 needs replay exit 0 and "the recorded rule reproduces the record: yes"; exit 2 when uv, python3.12, git or the network
 for the clone/sync is missing, or HEAD is not the pin. It never runs a live climb. `DOLIOS_XINTAKE_TIMEOUT` overrides the
 per-step timeout (default 600 s).
+
+Entry 232 (`smoke_232.py`) is a metadata receipt for git-bolt. It reads the pinned commit through the GitHub commits API
+(or `$GIT_BOLT_FETCH_BIN`) in a temp HOME, records a local `git-bolt` binary via `find_bin` without running it,
+content-hashes `~/.git-bolt`, `~/.config/git-bolt`, `~/.cargo/bin/git-bolt`, `~/.gitconfig` and `~/.config/git` in a
+`finally` (any change exits 1), and exits 2 without running `cargo` or enabling anything. `DOLIOS_XINTAKE_TIMEOUT`
+overrides the timeout.

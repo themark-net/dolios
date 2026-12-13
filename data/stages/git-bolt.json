@@ -1,0 +1,34 @@
+{
+  "name": "git-bolt",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/232-git-bolt.md",
+  "github": "https://github.com/servil-software-factory/git-bolt",
+  "pin": "6dc22d5b34e500a6d3821e24db41b8221881b15c",
+  "license": "Apache-2.0",
+  "uses": "Transparent overlay that stamps every Git commit with a 256-bit BLAKE3 hash of its full tree and prior history via native Git hooks, in SHA-1 and SHA-256 repos; stock Git and collaborators keep working.",
+  "features": [
+    "native Git hooks add `bolt-tree` / `bolt-parent` BLAKE3 headers to each new commit",
+    "`git bolt enable` (--global default, --local per repo); `git bolt fsck` verifies the whole repo",
+    "verifies anchored history on `git fetch`; one adopter anchors history for the team",
+    "same canonical BLAKE3 commit ID claimed across SHA-1 to SHA-256 conversion",
+    "Rust CLI installed with `cargo install git-bolt --locked`; README says AI-written and not yet human-audited"
+  ],
+  "potential": "medium",
+  "next_gate": "Ref-lane design read of DESIGN.md, SPEC.md and the hook sources, then optional eval-auto trial on nimo at commit 6dc22d5 with HOME and CARGO_HOME under $DOLIOS_TMP: build, git bolt enable --local in a scratch repo, commit, git bolt fsck, tamper check. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "git bolt enable --global",
+    "enabling on any Dolios or operator repo without an eval-auto result",
+    "cargo install into the real HOME"
+  ],
+  "evidence": [
+    "entry:sources/entries/232-git-bolt.md",
+    "pin:6dc22d5b34e500a6d3821e24db41b8221881b15c",
+    "post:https://x.com/zooko/status/2131847727277572455"
+  ],
+  "handoff_by": "llm"
+}
