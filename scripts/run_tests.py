@@ -13,7 +13,11 @@ TMPDIR. -j 1 runs those subprocesses one at a time, in sorted order.
 
 Exit 0 when every module passes. Exit 1 when any module fails. The failing
 module's output tail is printed. A JSON receipt records modules, rc, seconds,
-and the skip count parsed from unittest output.
+and the skip count parsed from unittest output. It also records host_caps
+(scripts/host_caps.py probe --fast: bwrap, pasta, user bus, no_new_privs) and,
+for each failing module, host_class: "host-not-supported" when every failure
+names a tool this host lacks, else "FAIL". host_class is advisory: rc and
+status are unchanged, so a host gap still fails the run closed.
 """
 from __future__ import annotations
 
@@ -287,6 +291,24 @@ def _print_result(lock: threading.Lock, row: dict) -> None:
         _emit(lock, f"FAIL {row['module']} output tail:\n{tail}")
 
 
+def _host_caps_module():
+    import importlib.util
+    path = Path(__file__).resolve().parent / "host_caps.py"
+    spec = importlib.util.spec_from_file_location("dolios_host_caps", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def host_caps_or_error() -> tuple[object | None, dict]:
+    """(module, caps). A probe error is recorded, never raised."""
+    try:
+        mod = _host_caps_module()
+        return mod, mod.probe(fast=True)
+    except Exception as exc:  # noqa: BLE001 - a receipt field must not break the run
+        return None, {"error": f"{type(exc).__name__}: {exc}"[:300]}
+
+
 def execute(root: Path, modules: list[str], jobs: int, run_dir: Path) -> dict:
     serial_set = {name for name, _reason in SERIAL}
     pool = [name for name in modules if name not in serial_set]
@@ -314,6 +336,12 @@ def execute(root: Path, modules: list[str], jobs: int, run_dir: Path) -> dict:
     by_module = {row["module"]: row for row in rows}
     ordered = [by_module[name] for name in modules if name in by_module]
     failed = [row for row in ordered if row["status"] != "PASS"]
+    hc_mod, caps = host_caps_or_error()
+    for row in failed:
+        if hc_mod is not None and "ok" in caps:
+            row["host_class"] = hc_mod.classify(row["rc"], row.get("output") or "", caps)["status"]
+        else:
+            row["host_class"] = "FAIL"
     public = []
     for row in ordered:
         public.append({k: v for k, v in row.items() if k != "output"})
@@ -326,6 +354,8 @@ def execute(root: Path, modules: list[str], jobs: int, run_dir: Path) -> dict:
         "serial": [name for name, _reason in SERIAL if name in serial_set and name in modules],
         "shard": None,
         "results": public,
+        "host_caps": caps,
+        "host_not_supported": sum(1 for row in failed if row.get("host_class") == "host-not-supported"),
     }
     return receipt
 
@@ -421,6 +451,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"modules={len(modules)} failed={sum(1 for row in receipt['results'] if row['status'] != 'PASS')} "
         f"skips={receipt['skips']} seconds={receipt['seconds']:.2f} jobs={jobs}"
+        + (f" host_not_supported={receipt['host_not_supported']}" if receipt.get("host_not_supported") else "")
         + (f" shard={shard_label}" if shard_label else ""),
         flush=True,
     )

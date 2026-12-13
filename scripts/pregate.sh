@@ -19,6 +19,11 @@
 # refused (exit 2). An unresolvable --base exits 2.
 #
 # Checks: lint ci-parity ubuntu-parity eval-structural suite orphans gate-hash
+# Opt-in: tool-hidden (--only tool-hidden, or PREGATE_TOOL_HIDDEN=1 to add it
+#   to a full run): bwrap/pasta-sensitive selected modules under the
+#   scripts/host_caps.py matrix (host, env-hide, PATH-hidden bwrap, fs-hidden
+#   bwrap). FAIL only when a variant FAILs; host-not-supported and
+#   variant-not-supported rows are reported, not failed.
 # Logs and summary persist in <state>/pregate-runs/<run-id>/.
 # State defaults to <git-common-parent>/tmp. Set PREGATE_STATE_ROOT to move it.
 # Exit: 0 PASS, 1 FAIL (or no check passed), 2 usage/setup error, 130/143 signal.
@@ -31,6 +36,7 @@ set -euo pipefail
 : "${DOLIOS_TMP:=${DOLIOS_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || printf %s "${XDG_CACHE_HOME:-${HOME}/.cache}/dolios")}/tmp}"
 
 ALL_CHECKS="lint ci-parity ubuntu-parity eval-structural suite orphans gate-hash"
+OPT_CHECKS="tool-hidden"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 REF="HEAD"
@@ -71,7 +77,7 @@ done
 
 if [[ -n "$ONLY" ]]; then
   for c in ${ONLY//,/ }; do
-    [[ " $ALL_CHECKS " == *" $c "* ]] || die2 "unknown check '$c' (valid: $ALL_CHECKS)"
+    [[ " $ALL_CHECKS $OPT_CHECKS " == *" $c "* ]] || die2 "unknown check '$c' (valid: $ALL_CHECKS $OPT_CHECKS)"
   done
 fi
 [[ "$STEP_TIMEOUT" =~ ^[0-9]+$ ]] || die2 "PREGATE_STEP_TIMEOUT must be seconds"
@@ -310,6 +316,11 @@ record() {
 }
 
 should_run() {
+  if [[ " $OPT_CHECKS " == *" $1 "* ]]; then
+    [[ ",$ONLY," == *",$1,"* ]] && return 0
+    [[ -z "$ONLY" && "${PREGATE_TOOL_HIDDEN:-}" == "1" ]]
+    return
+  fi
   [[ -z "$ONLY" ]] && return 0
   [[ ",$ONLY," == *",$1,"* ]]
 }
@@ -647,6 +658,21 @@ check_eval_structural() {
   return "$rc"
 }
 
+check_tool_hidden() {
+  # T1 class: a test that only passes where the author's host has bwrap/pasta.
+  # host_caps.py writes one row per variant; see its docstring for the limits
+  # of each hide (PATH misses absolute-path lookups; the fs view sets
+  # no_new_privs, so it reports variant-not-supported when that leaks).
+  if [[ "$SEL_MODE" == "error" ]]; then echo "selection failed"; return 1; fi
+  if [[ "${SEL_COUNT:-0}" -eq 0 ]]; then echo "no unittest modules (mode=$SEL_MODE)"; return 0; fi
+  local -a MODS=()
+  mapfile -t MODS < <( { python3 scripts/run_tests.py --print-bwrap "${SEL_MODULES[@]}"; \
+                         python3 scripts/run_tests.py --print-pasta "${SEL_MODULES[@]}"; } | sort -u)
+  if [[ ${#MODS[@]} -eq 0 ]]; then echo "no bwrap/pasta-sensitive modules in the selection"; return 0; fi
+  export DOLIOS_STATE_DIR="$SCRATCH/state-tool-hidden"; mkdir -p "$DOLIOS_STATE_DIR"
+  python3 "$SCRIPT_DIR/host_caps.py" matrix --root "$RUN_ROOT" --out "$RECEIPTS/tool-hidden.json" "${MODS[@]}"
+}
+
 check_suite() {
   export DOLIOS_STATE_DIR="$SCRATCH/state-suite"; mkdir -p "$DOLIOS_STATE_DIR"
   if [[ "${SEL_COUNT:-0}" -eq 0 ]]; then
@@ -732,6 +758,7 @@ if should_run suite; then
     record SKIP suite "ubuntu-parity already ran the selected suite once; use --force-suite"
   fi
 fi
+should_run tool-hidden && run_check tool-hidden "host_caps matrix over bwrap/pasta-sensitive modules; no variant FAIL" check_tool_hidden
 should_run orphans && run_check orphans "no new live processes under the run root or scratch" check_orphans
 
 if [[ "$FAIL_COUNT" -eq 0 && "$PASS_COUNT" -gt 0 && "$SEL_MODE" != "error" && -f "$SEL_JSON" ]]; then

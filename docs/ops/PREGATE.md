@@ -84,3 +84,15 @@ The summary line `selection: mode=... modules=...` is the diff `ubuntu-parity` r
 - a private ops note
 - a private ops note
 - a private ops note
+
+## Host capabilities and the tool-hidden matrix
+
+`scripts/host_caps.py` tags what this host can do (`bwrap`, `pasta`, `user-bus`, `nnp`) and keeps a host gap from reading as a code failure.
+
+- `python3 scripts/host_caps.py probe` prints the tags as JSON (`--fast` skips the `systemd-run --user` round trip and only checks the bus socket).
+- `scripts/run_tests.py` receipts now carry `host_caps` and, per failing module, `host_class`: `host-not-supported` when every failure names a tool this host lacks (for example `pasta cannot exec` on a pasta-less box), otherwise `FAIL`. This is advisory: `rc` and `status` do not change, so the run still fails closed.
+- `python3 scripts/host_caps.py matrix --root WT MODULE...` runs the modules under `host`, `env-hide` (`DOLIOS_TEST_HIDE_SANDBOX=1`), `path-hide-bwrap` (PATH mirror without bwrap) and `fs-hide-bwrap` (a bwrap view with `/usr/bin/bwrap` masked; a `systemd-run` shim re-applies the mask inside the user unit). `fs-hide-pasta` is opt-in.
+- Row statuses: `PASS`, `FAIL`, `host-not-supported` (the host lacks the tool), `variant-not-supported` (the view lost more than the hidden tool, usually `no_new_privs=1` from bwrap), `variant-unavailable` (no usable bwrap). Only `FAIL` fails the matrix.
+- Pregate runs it as the opt-in `tool-hidden` check: `--only tool-hidden REF`, or `PREGATE_TOOL_HIDDEN=1` on a full run. Its rows go to `receipts/tool-hidden.json`.
+
+Known limit: PATH hiding misses code that looks bwrap/pasta up by absolute path (`integrate_main_check.BWRAP_PATHS`). The fs view does hide those paths, but it runs with `no_new_privs=1`, which sends `pregate_pasta_rerun.sh` down its MUST_RUN branch. On nimo the pasta-rerun tests at 63c51307 (a real CI failure) and 7f223fc7 (green) both come out `variant-not-supported`, not `FAIL`. Only a real host without bwrap and with `no_new_privs=0` (the GHA ubuntu shard) tells them apart.
