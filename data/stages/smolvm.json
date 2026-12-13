@@ -36,7 +36,8 @@
     "release:v1.26.1",
     "ops:eval/evq1107/smolvm/REPORT.md",
     "eval/evq1107/smolvm/VERDICT",
-    "eval/evq1107/smolvm/results.json"
+    "eval/evq1107/smolvm/results.json",
+    "probe:eval/evals/smolvm/results.json"
   ],
   "handoff_by": "llm"
 }
