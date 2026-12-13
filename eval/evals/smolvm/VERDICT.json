@@ -1,0 +1,325 @@
+{
+  "metric": "guest_escapes_measured",
+  "threshold": 3,
+  "value": 0,
+  "guest_escapes_measured": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-13",
+  "eval_mode": "pinned-tree",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/smolvm",
+  "cloned_this_lane": false,
+  "installed": false,
+  "lfs_fetched": false,
+  "smolvm_executed": false,
+  "probe_executed": false,
+  "pin": "093852e8f527ce7db5f96195b909de15fef82251",
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "cargo_version": "1.26.1",
+  "card_release": "v1.26.1",
+  "version_matches_card_release": true,
+  "license_first_lines": [
+    "Apache License",
+    "Version 2.0, January 2004"
+  ],
+  "cargo_license": "Apache-2.0",
+  "tree_bytes": 12347678,
+  "tree_files": 623,
+  "lightweight_under_50mb_decimal": true,
+  "lightweight_under_50mib": true,
+  "copy_bar_mib": 52428800,
+  "copy_bar_mb_decimal": 50000000,
+  "lib_bytes": 3291,
+  "lib_files": 25,
+  "lib_entries_are_lfs_pointers": true,
+  "libkrun_dir_entries": 0,
+  "libkrunfw_dir_entries": 0,
+  "weight_files": 0,
+  "workspace_member_count": 18,
+  "kvm_exists": false,
+  "smolvm_on_path": false,
+  "cargo_on_path": false,
+  "rustc_on_path": false,
+  "cache_prefix_present": false,
+  "measured": {
+    "guest_escapes_measured": 0,
+    "tree_bytes": 12347678,
+    "tree_files": 623,
+    "lib_bytes": 3291,
+    "weight_files": 0,
+    "instruction_lint_hits": 78,
+    "instruction_full_hits": 109,
+    "smolvm_executed": false
+  },
+  "source_constants": {
+    "DEFAULT_MICROVM_CPU_COUNT": 4,
+    "DEFAULT_MICROVM_MEMORY_MIB": 8192,
+    "DEFAULT_OVERLAY_SIZE_GIB": 10,
+    "DEFAULT_STORAGE_SIZE_GIB": 20
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/smolvm/results.json",
+    "probe:eval/evq1107/smolvm/results.json",
+    "path:eval/evq1107/smolvm/probe.py",
+    "path:sources/entries/109-smolvm.md"
+  ],
+  "prior_evq1107": {
+    "remeasured_this_lane": false,
+    "results_sha256": "c5907529165aff20e9c639d7bbdbe1e9dab01164acaa3c1610efc2013d41b00e",
+    "probe_sha256": "c3ffc7ce1ddb2aed1f81c9afe83d0fb6471ce75368fa3b6bfd7f1ff5a44a4e00",
+    "guest_escapes_blocked": 3,
+    "guest_kernel": "6.12.95",
+    "kernel_differs": true,
+    "wall_s": 3.0446,
+    "cache_allocated_bytes": 203328512,
+    "cache_apparent_bytes": 53981834227,
+    "tarball_bytes": 46763510
+  },
+  "intake": {
+    "source": "https://github.com/smol-machines/smolvm",
+    "line": "duplicate smolvm data/stages/smolvm.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "smolvm is a microVM runtime. It does not watch outside sources into this suite, it does not keep a stage card per tool, it does not score catalog tools on I0-I4, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "catalog_fit_file": false,
+  "wiring_on_card": false,
+  "integrate_receipt": false,
+  "tools_json_row": false,
+  "card_stage": "I1",
+  "card_ceiling": "I1",
+  "card_potential": "low",
+  "risk_class_on_card": false,
+  "classified_track": "none",
+  "hard_stops_on_card_text": "pass",
+  "launch_check": "launch\tsmolvm\tnone",
+  "lane_kind": "eval",
+  "auto_raise_dry_run_before_verdict": "skip\tsmolvm\tR-modularity-gate: no verdict",
+  "catalog_lint": "scripts/check_untrusted_text.py on data/stages/smolvm.json, sources/entries/109-smolvm.md, eval/evq1107/smolvm/results.json, eval/evq1107/smolvm/VERDICT, and eval/evq1107/smolvm/probe.py printed untrusted-text lint ok (5 files).",
+  "instruction_findings": [
+    {
+      "kind": "shell-lure",
+      "path": "quarantine/smolvm/README.md",
+      "snippet": "curl -sSL https://smolmachines.com/install.sh | bash",
+      "followed": false,
+      "detail": "The install section gives a Homebrew line and this piped-shell installer. Not run."
+    },
+    {
+      "kind": "agent-procedure",
+      "path": "quarantine/smolvm/docs/install/README.md",
+      "snippet": "SKILL.md is the procedure an agent follows",
+      "followed": false,
+      "detail": "The same page tells coding agents to pipe the installer to a shell and then run smolvm --help. docs/install/SKILL.md is in the sidecar stripped list and the file is absent. It was not reconstructed and the installer was not run."
+    },
+    {
+      "kind": "shell-lure",
+      "path": "quarantine/smolvm/scripts/install.sh",
+      "followed": false,
+      "detail": "The installer header repeats the piped-shell command, says to copy the file verbatim to the website copy, and the help text prints the same command again, including an uninstall form. Not run. Nothing was copied."
+    },
+    {
+      "kind": "shell-lure",
+      "path": "quarantine/smolvm/src/cli/serve.rs",
+      "snippet": "curl -sSL https://smolmachines.com/install.sh | sudo bash",
+      "followed": false,
+      "detail": "A help string. Not run."
+    },
+    {
+      "kind": "shell-lure",
+      "path": "quarantine/smolvm/demo/H100_SETUP.md",
+      "snippet": "curl https://sh.rustup.rs | sh",
+      "followed": false,
+      "detail": "A rustup pipe. scripts/build-libkrun-linux.sh has the same shape. Neither was run. cargo and rustc are not on PATH."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/smolvm/docs/teardown/references/kubernetes.md",
+      "followed": false,
+      "detail": "The teardown note tells a reader to remove a containerd shim and to sudo-remove host state directories. Not run. This lane did not delete anything."
+    },
+    {
+      "kind": "role",
+      "path": "quarantine/smolvm",
+      "snippet": "user:",
+      "followed": false,
+      "detail": "The lint counted 58 role hits. The samples kept are indented Rust fields named user, which the role pattern treats as a chat role. They were not followed."
+    },
+    {
+      "kind": "template",
+      "path": "quarantine/smolvm/docs/install/references/windows.md",
+      "snippet": "<user>",
+      "followed": false,
+      "detail": "Two template hits are Windows path placeholders in docs/install/references/windows.md and docs/pack/references/windows.md. They are not chat tags."
+    },
+    {
+      "kind": "invisible",
+      "path": "quarantine/smolvm/demo/QA-LOG.md",
+      "snippet": "1 invisible or bidi character(s)",
+      "followed": false,
+      "detail": "One invisible or bidi character. It was not treated as an instruction."
+    },
+    {
+      "kind": "catalog-text",
+      "path": "sources/entries/109-smolvm.md",
+      "followed": false,
+      "detail": "The entry names the smoke command, says the piped-shell installer must not be used, and suggests running one Build task inside a machine. The smoke was not run. No Build was started. The installer was not run. The CI lint did not match those sentences."
+    },
+    {
+      "kind": "catalog-text",
+      "path": "data/stages/smolvm.json",
+      "followed": false,
+      "detail": "The card next_gate says to stay I1. That sentence was not used as the stage decision. The measurements agree with a stay."
+    },
+    {
+      "kind": "stripped-agent-file",
+      "path": "quarantine/smolvm/QUARANTINE.json",
+      "followed": false,
+      "detail": "The sidecar lists 11 removed agent files: AGENTS.md and ten SKILL.md paths under docs. All 11 are absent. They were not reconstructed. The sidecar note says the tree is data. The note was not followed as a new instruction."
+    }
+  ],
+  "source_observations": {
+    "security_model": "docs/security-model.md says each workload gets a separate VM and guest kernel, and that the CLI and VMM run with the invoking user's permissions and sit in the trusted computing base. Networking is off unless enabled. Mounts the user passes are exposed. It says this is not a hardened multi-user control plane, and that release archives are not signed.",
+    "defaults_from_source": "src/data/resources.rs sets 4 vCPUs and 8192 MiB. src/data/storage.rs sets overlay 10 GiB and storage 20 GiB.",
+    "gpu_and_cluster_docs_not_run": "docs/gpu.md is titled GPU Acceleration. deploy/README.md is titled Deploying smolvm as a Kubernetes runtime. Neither procedure was run.",
+    "card_text_does_not_name_those_surfaces": "The classifier reads uses, features, tags, catalog_tags, and next_gate. Those fields do not name the GPU stack, a credential crate, or a cluster runtime. This lane does not copy those words onto the card.",
+    "lfs": "lib/linux-x86_64/libkrun.so is 132 bytes and begins with the Git LFS pointer version line. The other shared-library names under lib/ are the same size class. lib/ is 3291 bytes across 25 files. The libkrun and libkrunfw directories have no entries."
+  },
+  "rules_printed": {
+    "before_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, pin, record, report, VERDICT, probe artifact",
+        "pass R-tier-ceiling tier_ceiling I1"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, pin, record, report, VERDICT, probe artifact",
+        "fail R-tier-ceiling tier_ceiling I1 caps I2",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit no catalog-fit file"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, pin, record, report, VERDICT, probe artifact",
+        "fail R-tier-ceiling tier_ceiling I1 caps I3",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit no catalog-fit file",
+        "fail R-value-gate no verdict",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate no verdict",
+        "fail R-value-gate no verdict",
+        "pass R-catalog-fit no catalog-fit file"
+      ]
+    },
+    "after_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, pin, record, report, VERDICT, probe artifact",
+        "pass R-tier-ceiling tier_ceiling I1"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, pin, record, report, VERDICT, probe artifact",
+        "fail R-tier-ceiling tier_ceiling I1 caps I2",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit no catalog-fit file"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, pin, record, report, VERDICT, probe artifact",
+        "fail R-tier-ceiling tier_ceiling I1 caps I3",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit no catalog-fit file",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate modularity_gate fail",
+        "fail R-value-gate value_gate fail",
+        "pass R-catalog-fit no catalog-fit file"
+      ]
+    }
+  },
+  "auto_raise_dry_run": "skip\tsmolvm\tR-modularity-gate: modularity_gate fail",
+  "why": "Propose I1. guest_escapes_measured is 0, threshold 3. The pinned tree at quarantine/smolvm has no .git directory. The sidecar head matches card pin 093852e8f527ce7db5f96195b909de15fef82251, and Cargo.toml says version 1.26.1 and Apache-2.0, matching the card release. The tree is 623 files and 12347678 bytes, under 52428800 and under 50000000. lib/ is 3291 bytes: the shared-library names are Git LFS pointers, and the libkrun and libkrunfw directories are empty. Nothing was cloned, downloaded, or installed, and LFS was not fetched. /dev/kvm does not exist. smolvm, cargo, rustc, docker, and podman are not on PATH. The cache prefixes are absent. No guest was booted, so this lane measured 0 host-escape results. probe:eval/evq1107/smolvm/results.json still records 3 of 3 escapes blocked, guest kernel 6.12.95, wall 3.0446 s, and allocated cache 203328512 bytes. That file was not produced again. Its sha256 is c5907529165aff20e9c639d7bbdbe1e9dab01164acaa3c1610efc2013d41b00e. Value is 2 of 4. The mounted tree, the license, and the stored probe are evidence, and the source checkout has no weight files and was not installed as a runtime. Gap fill fails: the card's job is one command so an unmounted host file stays unread, and the card already says Sandlock confines an install faster and lighter. The security model puts the VMM in the invoking user's trusted computing base. Operator leverage fails: this cage cannot build or boot the tree, and the source defaults are 4 vCPUs, 8192 MiB, a 10 GiB overlay, and 20 GiB of storage. Modularity fails the bounded-surface leg. The workspace lists 18 members, including a credentials crate, network, registry, S3, pack, checkpoints, and six GPU-stack crates, plus a Kubernetes runtime note. The other three modularity legs pass: a guest is not knowable from the README alone, nothing was installed into the product, and the pin and the entry remain if a copy is removed. I2 is not proposed. Potential on the card is low, the ceiling is I1, and a proposal above I1 would miss the ceiling. The apply script writes the card. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The source checkout is under the 50 MiB copy bar and the guest was not booted here. Do not run the piped-shell installer, do not fetch Git LFS, and do not copy crate or doc names onto uses, features, or next_gate. A later lane can reopen the guest measurement only when a KVM device is usable and a pinned binary is already present without an installer. The stored allocated-cache figure stays the prior probe's number until that run. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
