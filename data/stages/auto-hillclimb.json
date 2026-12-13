@@ -1,0 +1,33 @@
+{
+  "name": "auto-hillclimb",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/231-auto-hillclimb.md",
+  "github": "https://github.com/interstellarninja/auto-hillclimb",
+  "pin": "1da494de0621c10528195fbbfa1a4795b098dad3",
+  "license": "MIT",
+  "uses": "Self-improvement loop for agent harnesses: frozen hashed case set, baseline scored twice for noise, candidate arms scored beside an unchanged control, kept only if they beat noise and hold on held-out cases; a person releases.",
+  "features": [
+    "climb declaration: target, frozen hashed case set, editable surface, spend cap",
+    "noise reading from a repeated baseline; same-epoch unchanged control per arm",
+    "held-out confirmation before a winner is reported; person-only release",
+    "proposers: claude_code, replay, operator (a person or their own coding agent edits arms)",
+    "offline `replay` recomputes every keep decision from a recorded run with no network or key"
+  ],
+  "potential": "high",
+  "next_gate": "Ref-lane design read of the climb declaration, noise/keep rule and operator proposer, then optional eval-auto trial on nimo at commit 1da494d: fake-target climb, then a small Dolios skill or prompt climb with a Grok Build lane as operator and a local endpoint only if the target accepts one. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "live climb on a paid provider",
+    "setting any API key",
+    "promotion without the person-release step"
+  ],
+  "evidence": [
+    "entry:sources/entries/231-auto-hillclimb.md",
+    "pin:1da494de0621c10528195fbbfa1a4795b098dad3"
+  ],
+  "handoff_by": "llm"
+}

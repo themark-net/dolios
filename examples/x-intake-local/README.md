@@ -425,3 +425,11 @@ Entry 230 (`smoke_230.py`) is a metadata receipt for Alook. It reads the pinned 
 `alook-daemon` / `alook-app` binary via `find_bin` without running it, content-hashes `~/.alook` and related paths under
 the real HOME in a `finally`, and exits 2 without running `npx` or installing anything. `DOLIOS_XINTAKE_TIMEOUT` overrides
 the timeout.
+
+Entry 231 (`smoke_231.py`) runs the upstream offline replay of auto-hillclimb. It clones
+interstellarninja/auto-hillclimb at the pinned commit into `$DOLIOS_TMP/auto-hillclimb` (or uses `$AUTO_HILLCLIMB_DIR` as
+is), runs `uv sync --frozen --no-dev` with python3.12 (uv Python downloads off, cache under `$DOLIOS_TMP/uv-cache`), then
+`auto-hillclimb replay examples/hermes_preflight_1/run` under `bwrap --unshare-net` with a temp HOME and no keys. Exit 0
+needs replay exit 0 and "the recorded rule reproduces the record: yes"; exit 2 when uv, python3.12, git or the network
+for the clone/sync is missing, or HEAD is not the pin. It never runs a live climb. `DOLIOS_XINTAKE_TIMEOUT` overrides the
+per-step timeout (default 600 s).
