@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is a design pattern or meta-skill specification ('Design read', 'Integration means developing shorter skill versions') rather than an installable tool. It explicitly lists 'install' and 'gate_wiring' as non-goals. It does not fill a stage gap in the local-first catalog but describes how to manage skills. High blast radius potential if interpreted as a config rewrite mechanism, but primarily it is off-mission for a tool catalog.",
+  "slug": "uber-vibe-shorter-pointer-skills",
+  "verdict": "awareness"
+}
