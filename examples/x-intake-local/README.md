@@ -439,3 +439,9 @@ Entry 232 (`smoke_232.py`) is a metadata receipt for git-bolt. It reads the pinn
 content-hashes `~/.git-bolt`, `~/.config/git-bolt`, `~/.cargo/bin/git-bolt`, `~/.gitconfig` and `~/.config/git` in a
 `finally` (any change exits 1), and exits 2 without running `cargo` or enabling anything. `DOLIOS_XINTAKE_TIMEOUT`
 overrides the timeout.
+
+Entry 233 (`smoke_233.py`) is a metadata receipt for Clef-2 (Cloudflare/clef-2). It reads the Hugging Face model API at the
+pinned revision (or `$CLEF2_FETCH_BIN`) in a temp HOME, records total file bytes, shard count, licence, gated flag and
+custom-code presence, and compares the total with the nimo 64 GiB VRAM budget and RAM+VRAM. It content-hashes the
+Clef / Clef-2 HF cache dirs, `~/.cache/huggingface/token` and `~/.huggingface` in a `finally` (any change exits 1), and
+exits 2 without downloading weights or importing torch. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.

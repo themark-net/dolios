@@ -15,3 +15,4 @@ llama-cpp-server-mode	Card is the bring-up record; in use.
 atomic-task-graph-atg	The operator stopped ATG 2026-11-08 (negative result). Do not auto-raise or promote to I3. Receipt had no real model call.
 deepseek-v4-1-flash-1017-gguf	Smallest quant 233 GB > nimo 132.5 GB RAM+VRAM. Out of the GPU queue 2026-11-10.
 antigravity-manager	Skip-install (2026-11-11): LiteLLM with our own keys already covers account/key pooling; no install.
+clef-2	BF16 files 113.9 GB > nimo 64 GiB VRAM carve-out, no quantized weights. Catalog-only 2026-12-13; sibling Clef v1 (55.0 GB) is the trial candidate.

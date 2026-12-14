@@ -1,0 +1,34 @@
+{
+  "name": "Clef-2",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/233-clef-2.md",
+  "huggingface": "https://huggingface.co/Cloudflare/clef-2",
+  "pin": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+  "license": "Apache-2.0",
+  "uses": "Open-weight multimodal typed-decision model: state plus typed questions (noul, choice, score) to option probabilities in one forward pass, no free text; ships a systemone() adapter for the Jev/SystemOne POST /v1/systemone body.",
+  "features": [
+    "Qwen/Qwen4-35B-A3B BF16 backbone with vision encoder plus a joint schema head",
+    "typed noul / choice / score answers with per-option probabilities, no output parsing",
+    "systemone() takes a Jev/SystemOne request body (same wire as Entry 086 Laya and the ADR-0016 typesafe lane)",
+    "about 113.9 GB of BF16 weights, no quantized weights; card examples target CUDA",
+    "custom code: the model loader uses trust_remote_code; sibling Clef v1 (Cloudflare/clef) is about 55.0 GB"
+  ],
+  "potential": "medium",
+  "next_gate": "Clef-2 stays catalog-only (over the nimo 64 GiB budget). Optional eval-auto trial of sibling Clef v1 on nimo under $DOLIOS_TMP with ROCm torch via systemone() on the 48-case typed-decisions trial beside the ADR-0016 lane and Laya, after an approved over-25 GB GPU pull. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "HF token",
+    "Clef-2 weight download",
+    "default decision-lane change"
+  ],
+  "evidence": [
+    "entry:sources/entries/233-clef-2.md",
+    "pin:0fe0dd34811ce7402715d7f37ea48ae3147394df",
+    "post:https://x.com/victormustar/status/2131676479821955304"
+  ],
+  "handoff_by": "llm"
+}

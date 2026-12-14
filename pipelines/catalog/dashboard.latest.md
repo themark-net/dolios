@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 190 tools registered.
+Coverage: 191 tools registered.
 
-Cards: 190. I2+: 24.
+Cards: 191. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 97 |
+| I0 | 98 |
 | I1 | 69 |
 | I2 | 4 |
 | I3 | 20 |
@@ -23,7 +23,7 @@ Cards: 190. I2+: 24.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 79 |
+| awareness | 80 |
 | awareness_fit_gate_failed | 1 |
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
@@ -62,7 +62,7 @@ Cards: 190. I2+: 24.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 56 |
+| tier_ceiling | 57 |
 
 ## Tools
 
@@ -111,6 +111,7 @@ Cards: 190. I2+: 24.
 | Chroma (or LanceDB) | I0 | watch |
 | claude-code-unified-agents | I1 | curated_paths_pack |
 | claude-codex-settings | I1 | pattern_only |
+| Clef-2 | I0 | awareness |
 | Cloudflare security-audit skill | I0 | awareness |
 | codebase-memory-mcp | I3 | smoke_path |
 | CodeGuard | I0 | awareness |
