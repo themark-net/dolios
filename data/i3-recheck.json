@@ -1,6 +1,6 @@
 {
-  "outage": 0,
-  "outage_runs": 0,
+  "outage": 9,
+  "outage_runs": 1,
   "results": [
     {
       "failure_class": "cage-down",
@@ -17,20 +17,20 @@
       "status": "flagged"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "bumblebee",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "bumblebee",
-      "status": "working"
+      "status": "flagged"
     },
     {
       "failure_class": "cage-down",
@@ -40,20 +40,20 @@
       "status": "flagged"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "destructive-command-guard",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "destructive-command-guard",
-      "status": "working"
+      "status": "flagged"
     },
     {
       "failure_class": "pass",
@@ -62,30 +62,30 @@
         "code": "ok-no-receipt",
         "detail": "ok-no-receipt",
         "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
+        "finished": "2026-12-14T00:01:18-0800",
         "outcome": "pass",
         "slug": "grok-cli-bootstrap",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "grok-cli-bootstrap",
       "status": "working"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "headson",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "headson",
-      "status": "working"
+      "status": "flagged"
     },
     {
       "failure_class": "binary-missing",
@@ -117,30 +117,30 @@
         "code": "ok",
         "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
+        "finished": "2026-12-14T00:01:18-0800",
         "outcome": "pass",
         "slug": "llama-cpp-ngram-mod",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "llama-cpp-ngram-mod",
       "status": "working"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "neatroots",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "neatroots",
-      "status": "working"
+      "status": "flagged"
     },
     {
       "failure_class": "pass",
@@ -149,30 +149,30 @@
         "code": "ok",
         "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
+        "finished": "2026-12-14T00:01:18-0800",
         "outcome": "pass",
         "slug": "ollama",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "ollama",
       "status": "working"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "opencode-mem",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "opencode-mem",
-      "status": "working"
+      "status": "flagged"
     },
     {
       "failure_class": "pass",
@@ -181,11 +181,11 @@
         "code": "ok-no-receipt",
         "detail": "ok-no-receipt",
         "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
+        "finished": "2026-12-14T00:01:18-0800",
         "outcome": "pass",
         "slug": "project-process-bootstrap",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "project-process-bootstrap",
       "status": "working"
@@ -198,20 +198,20 @@
       "status": "flagged"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "sandlock",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "sandlock",
-      "status": "working"
+      "status": "flagged"
     },
     {
       "failure_class": "none",
@@ -221,52 +221,52 @@
       "status": "flagged"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok-no-receipt",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok-no-receipt",
-        "detail": "ok-no-receipt",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "skillspector",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "skillspector",
-      "status": "working"
+      "status": "flagged"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "sponsio",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "sponsio",
-      "status": "working"
+      "status": "flagged"
     },
     {
-      "failure_class": "pass",
-      "reason": "ok",
+      "failure_class": "mixed",
+      "reason": "flag-outage-mass",
       "receipt": {
-        "code": "ok",
-        "detail": "ok",
-        "exit": 0,
-        "finished": "2026-12-07T00:00:50-0800",
-        "outcome": "pass",
+        "code": "flag-outage-mass",
+        "detail": "flag-outage-mass",
+        "exit": 1,
+        "finished": "2026-12-14T00:01:18-0800",
+        "outcome": "fail",
         "slug": "taste-skill",
-        "started": "2026-12-07T00:00:50-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T00:01:18-0800",
+        "week": "2026-W51"
       },
       "slug": "taste-skill",
-      "status": "working"
+      "status": "flagged"
     },
     {
       "failure_class": "cage-down",
@@ -296,13 +296,13 @@
       "status": "flagged"
     },
     "bumblebee": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "codebase-memory-mcp": {
       "checked_week": "2026-W50",
@@ -314,31 +314,31 @@
       "status": "flagged"
     },
     "destructive-command-guard": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "grok-cli-bootstrap": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
+      "last_checked": "2026-12-14T00:01:18-0800",
       "reason": "ok-no-receipt",
       "status": "working"
     },
     "headson": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "hiroute": {
       "checked_week": "2026-W50",
@@ -360,47 +360,47 @@
       "status": "flagged"
     },
     "llama-cpp-ngram-mod": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
+      "last_checked": "2026-12-14T00:01:18-0800",
       "reason": "ok",
       "status": "working"
     },
     "neatroots": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "ollama": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
+      "last_checked": "2026-12-14T00:01:18-0800",
       "reason": "ok",
       "status": "working"
     },
     "opencode-mem": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "project-process-bootstrap": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
+      "last_checked": "2026-12-14T00:01:18-0800",
       "reason": "ok-no-receipt",
       "status": "working"
     },
@@ -414,13 +414,13 @@
       "status": "flagged"
     },
     "sandlock": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "skill-up": {
       "checked_week": "2026-W50",
@@ -432,31 +432,31 @@
       "status": "flagged"
     },
     "skillspector": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok-no-receipt",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "sponsio": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "taste-skill": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
-      "failure_class": "pass",
+      "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-07T00:00:50-0800",
-      "reason": "ok",
-      "status": "working"
+      "last_checked": "2026-12-14T00:01:18-0800",
+      "reason": "flag-outage-mass",
+      "status": "flagged"
     },
     "write-guard-mcp": {
       "checked_week": "2026-W50",
@@ -468,5 +468,5 @@
       "status": "flagged"
     }
   },
-  "week": "2026-W50"
+  "week": "2026-W51"
 }
