@@ -1,6 +1,6 @@
 {
-  "outage": 9,
-  "outage_runs": 1,
+  "outage": 0,
+  "outage_runs": 0,
   "results": [
     {
       "failure_class": "cage-down",
@@ -94,11 +94,11 @@
         "code": "demote-2of2",
         "detail": "demote-2of2",
         "exit": 1,
-        "finished": "2026-12-13T22:01:49-0800",
+        "finished": "2026-12-14T23:00:49-0800",
         "outcome": "fail",
         "slug": "hiroute",
-        "started": "2026-12-13T22:01:49-0800",
-        "week": "2026-W50"
+        "started": "2026-12-14T23:00:49-0800",
+        "week": "2026-W51"
       },
       "slug": "hiroute",
       "status": "demoted"
@@ -278,20 +278,20 @@
   ],
   "slugs": {
     "agent-cage-pnnl": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-13T22:01:49-0800",
+      "last_checked": "2026-12-14T23:00:49-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
     "arize-phoenix": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-13T22:01:49-0800",
+      "last_checked": "2026-12-14T23:00:49-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -305,11 +305,11 @@
       "status": "flagged"
     },
     "codebase-memory-mcp": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-13T22:01:49-0800",
+      "last_checked": "2026-12-14T23:00:49-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -341,21 +341,21 @@
       "status": "flagged"
     },
     "hiroute": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": true,
       "failure_class": "binary-missing",
-      "failures": 5,
-      "last_checked": "2026-12-13T22:01:49-0800",
-      "last_strike": "2026-12-13T22:01:49-0800",
+      "failures": 6,
+      "last_checked": "2026-12-14T23:00:49-0800",
+      "last_strike": "2026-12-14T23:00:49-0800",
       "reason": "demote-2of2",
       "status": "demoted"
     },
     "litellm": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-13T22:01:49-0800",
+      "last_checked": "2026-12-14T23:00:49-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -405,11 +405,11 @@
       "status": "working"
     },
     "repowise": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-13T22:01:49-0800",
+      "last_checked": "2026-12-14T23:00:49-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -423,11 +423,11 @@
       "status": "flagged"
     },
     "skill-up": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-13T22:01:49-0800",
+      "last_checked": "2026-12-14T23:00:49-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -459,11 +459,11 @@
       "status": "flagged"
     },
     "write-guard-mcp": {
-      "checked_week": "2026-W50",
+      "checked_week": "2026-W51",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-13T22:01:49-0800",
+      "last_checked": "2026-12-14T23:00:49-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     }
