@@ -445,3 +445,14 @@ pinned revision (or `$CLEF2_FETCH_BIN`) in a temp HOME, records total file bytes
 custom-code presence, and compares the total with the nimo 64 GiB VRAM budget and RAM+VRAM. It content-hashes the
 Clef / Clef-2 HF cache dirs, `~/.cache/huggingface/token` and `~/.huggingface` in a `finally` (any change exits 1), and
 exits 2 without downloading weights or importing torch. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 234 (`smoke_234.py`) is a metadata receipt for Omega (future-agi/omega). It reads the public GitHub REST API
+(or `$OMEGA_FETCH_BIN`) in a temp HOME: tag `v1.4.1` must be type commit at the pinned sha, and `license.spdx_id` must be
+Apache-2.0. It may record the npm dist-tag latest for `@future-agi/omega` as a note, not a pass/fail input. It
+content-hashes `~/.config/omega`, `~/.omega` and `~/.local/bin/omega` in a `finally` (any change exits 1), and exits 2
+without installing or running the tool. No token. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 235 (`smoke_235.py`) is a metadata receipt for goose (aaif-goose/goose). It reads the public GitHub REST API
+(or `$GOOSE_FETCH_BIN`) in a temp HOME: tag `v1.63.0` must be type commit at the pinned sha, and `license.spdx_id` must be
+Apache-2.0. It content-hashes `~/.config/goose`, `~/.goose` and `~/.local/bin/goose` in a `finally` (any change exits 1),
+and exits 2 without installing or running the tool. No token. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.

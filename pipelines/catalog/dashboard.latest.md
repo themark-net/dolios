@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 191 tools registered.
+Coverage: 193 tools registered.
 
-Cards: 191. I2+: 24.
+Cards: 193. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 98 |
+| I0 | 100 |
 | I1 | 69 |
 | I2 | 4 |
 | I3 | 20 |
@@ -23,7 +23,7 @@ Cards: 191. I2+: 24.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 80 |
+| awareness | 82 |
 | awareness_fit_gate_failed | 1 |
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
@@ -62,7 +62,7 @@ Cards: 191. I2+: 24.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 57 |
+| tier_ceiling | 59 |
 
 ## Tools
 
@@ -140,6 +140,7 @@ Cards: 191. I2+: 24.
 | git-bolt | I0 | awareness |
 | gitai | I1 | staged_eval |
 | GOAT | I0 | awareness |
+| goose | I0 | awareness |
 | Graphify | I0 | watch |
 | GraphJin | I0 | watch |
 | Grok CLI bootstrap | I3 | first_party |
@@ -203,6 +204,7 @@ Cards: 191. I2+: 24.
 | Nightshift | I0 | awareness |
 | odai | I0 | design_reference |
 | Ollama | I3 | host_runtime |
+| Omega | I0 | awareness |
 | Open Steps | I0 | awareness |
 | Open WebUI | I1 | catalog_default |
 | OpenClaude-Portable | I0 | awareness |
