@@ -10,7 +10,7 @@ Fails (exit 1) when the tracked tree has:
   5. under eval/: a traces/ dir, a .jsonl log (inputs under fixtures/ are
      fine), a .log file, or a prose REPORT.md / notes.md;
   6. an absolute /home/<user> path (the agent-cage container user is fine);
-  7. the owner's first name in text (LICENSE files are exempt; "Mark the" and
+  7. the owner's first name in text (LICENSE and NOTICE files are exempt; "Mark the" and
      "Mark it" as verbs and one cited third-party author are fine);
   8. an operator-private DEVELOP checkout path (tilde or $HOME or %h
      plus DEVELOP, /home/<user>/DEVELOP, or Path.home() / "DEVELOP").
@@ -116,6 +116,7 @@ DOLIOS_DEFAULT_RE = re.compile(
 _OWNER = "Ma" + "rk"
 OWNER_RE = re.compile(r"\b" + _OWNER + r"\b(?! Ritson\b)(?! (?:the|it)\b)")
 TEXT_EXEMPT_PREFIXES = ("LICENSE",)
+TEXT_EXEMPT_NAMES = ("NOTICE",)
 
 
 def git_files(root: Path) -> list[str]:
@@ -184,7 +185,8 @@ def _text(root: Path, rel: str) -> str | None:
 
 def text_problems(root: Path, rel: str) -> list[str]:
     """Rules 6, 7 and 8: operator home paths, the owner's name, and DEVELOP paths."""
-    if rel in EMPLOYER_EXEMPT or rel.split("/")[-1].startswith(TEXT_EXEMPT_PREFIXES):
+    base = rel.split("/")[-1]
+    if rel in EMPLOYER_EXEMPT or base.startswith(TEXT_EXEMPT_PREFIXES) or base in TEXT_EXEMPT_NAMES:
         return []
     text = _text(root, rel)
     if text is None or (

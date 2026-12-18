@@ -157,6 +157,16 @@ class PublicPathsGuardTests(unittest.TestCase):
         proc = _run(self.repo)
         self.assertEqual(proc.returncode, 0, proc.stdout)
 
+    def test_owner_name_allowed_in_notice(self) -> None:
+        # The Apache NOTICE credits the copyright holder, like LICENSE.
+        self._write("NOTICE", "Dolios\nCopyright 2026 %s Pleake\n" % OWNER)
+        proc = _run(self.repo)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        # The exemption is only for the NOTICE file itself.
+        self._write("docs/NOTICE.md", "Copyright 2026 %s\n" % OWNER)
+        proc = _run(self.repo)
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+
     def test_real_tree_passes(self) -> None:
         proc = subprocess.run([sys.executable, str(GUARD)], cwd=ROOT, capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stdout[-3000:])
