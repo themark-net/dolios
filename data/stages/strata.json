@@ -9,7 +9,12 @@
   "features": [
     "openai-compatible /v1",
     "terminal launch, plan, status, and stop",
-    "gfx1151 HIP engine 0.1.58"
+    "gfx1151 HIP engine 0.1.58",
+    "v0.2.34: Qwen4-35B-A3B on the main strata engine on every AMD card (strata-q4-lite removed)",
+    "prebuilt linux-x86_64-hip-halo engine 0.1.84 for gfx1151, bundles its own HIP and hipBLASLt 1.4.1 libraries",
+    "reads ISTA-DASLab GSQ-RCO IQ2_S, IQ3_XXS, IQ3_S and Unsloth UD-Q4_K_XL, UD-IQ4_XS, UD-IQ3_XXS GGUFs of Qwen4-35B-A3B",
+    "built-in MTP draft layer from the Qwen4 file (--spec 3)",
+    "OpenAI- and Anthropic-compatible localhost APIs"
   ],
   "potential": "high",
   "next_gate": "Stay I2 until a later same-prompt trial reaches at least 0.9x Ollama decode on this host. Then add an opt-in that detects a server the operator already started (DOLIOS_STRATA_BASE and optional strata --status). dolios must not start, stop, download, or update Strata. Ollama stays the default.",
@@ -29,7 +34,15 @@
     "eval/catchup-1107/strata/receipt.json",
     "eval/catchup-1107/strata/strata-bench.json",
     "eval/catchup-1107/strata/ollama-bench.json",
-    "median decode 51.86 tok/s vs Ollama 61.71 tok/s (0.84x, bar 0.90x), 18/18 valid"
+    "median decode 51.86 tok/s vs Ollama 61.71 tok/s (0.84x, bar 0.90x), 18/18 valid",
+    "pin:v0.2.34 eb6613fa60b2cf8ce565bd240950988ff67baf22 (2026-12-18)",
+    "strata-engine-0.1.84-linux-x86_64-hip-halo.tar.gz sha256 98d3eb531a985e6067795b659d7aa0c269d5577a10a2376433c5a658ca43c680 (SHA256SUMS.txt match; ldd: no missing library on nimo; not executed)",
+    "strata-control-0.1.84-linux-x86_64.tar.gz sha256 31dba1e9187041191e783fcfb5c0c9c1e65d96351fcad913d6f6f0851fc609c7 (SHA256SUMS.txt match; COMMIT eb6613fa)",
+    "community AMD notes: https://github.com/jordan01236/strata-qwen4 @ a0afda2f052cb21565847d570bb2b9d96f3ef00d (patch on base 781d7d55a, RDNA3/RDNA4 only, not needed for v0.2.34 Qwen4 on gfx1151)",
+    "docs/automation/strata-qwen4-prep-2026-12-18.md"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "pin": "eb6613fa60b2cf8ce565bd240950988ff67baf22",
+  "license": "MIT",
+  "upstream_version": "v0.2.34 (engine and Control 0.1.84)"
 }

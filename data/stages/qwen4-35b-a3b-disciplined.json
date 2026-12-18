@@ -1,0 +1,34 @@
+{
+  "name": "Qwen4-35B-A3B-Disciplined",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/239-qwen4-35b-a3b-disciplined.md",
+  "github": "https://huggingface.co/Doomertapes/Qwen4-35B-A3B-Disciplined",
+  "pin": "e2a9e0930fa76f50213d536d48dc7c73f5cd15c6",
+  "license": "Apache-2.0",
+  "uses": "Community fine-tune of ISTA-DASLab GSQ-RCO IQ3_XXS Qwen4-35B-A3B: a LoRA adapter trained to answer lawful sensitive requests in chosen topics while keeping operator-defined refusal categories and prompt-injection resistance. Ships a GGUF, a LoRA GGUF, a Strata pack, and a public method white paper.",
+  "features": [
+    "GGUF GSQ-RCO IQ3_XXS-Q8 in two shards: 16.09 GB plus 11.52 GB n-gram table, 27.61 GB total",
+    "LoRA adapter in GGUF format, 35 MB",
+    "Strata pack strata/trunk40-gsq3q8.gguf 15.60 GB with expert profile",
+    "WHITEPAPER.md: data-centric LoRA pipeline with teacher-written answers and ordered gate benches",
+    "base: ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+  ],
+  "potential": "low",
+  "next_gate": "Awareness only. Compare against the unmodified ISTA-DASLab IQ3_XXS base on the same task set before any trial; the 27.61 GB GGUF is over 25 GB. No change to the local lane default. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API keys",
+    "reproducing the training pipeline"
+  ],
+  "evidence": [
+    "entry:sources/entries/239-qwen4-35b-a3b-disciplined.md",
+    "pin:e2a9e0930fa76f50213d536d48dc7c73f5cd15c6",
+    "post:https://x.com/DoomerTapes/status/2133962651583586398",
+    "docs/automation/strata-qwen4-prep-2026-12-18.md"
+  ],
+  "handoff_by": "llm"
+}

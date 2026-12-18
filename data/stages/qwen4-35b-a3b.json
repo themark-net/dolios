@@ -11,7 +11,11 @@
     "35B total / 3B active MoE",
     "hybrid linear plus sparse attention, n-gram embeddings",
     "1M-token native context, image and video input",
-    "ggml-org GGUF: Q4_K_M ~32.9 GB, Q8_0 ~49.0 GB"
+    "ggml-org GGUF: Q4_K_M ~32.9 GB, Q8_0 ~49.0 GB",
+    "ISTA-DASLab GSQ-RCO IQ3_XXS model file 15.54 GB plus shared n-gram table (Q8_0 21.76 GB or BF16 40.96 GB): 37.30 GB or 56.50 GB total",
+    "unsloth UD-Q4_K_XL 36.24 GB and UD-Q8_K_XL 62.29 GB, both shards including the engram table",
+    "strata-engine .strata packs: Compact 11.49 GB, Balanced 22.64 GB, Balanced-v3 24.87 GB, Ultra 28.08 GB",
+    "ggml-org Q4_K_M 32.9 GB already on this host from the 2026-12-04 trial (sha256 verified), usable without a new pull"
   ],
   "potential": "high",
   "next_gate": "Eval-auto trial in the OpenCode lane: Q4_K_M vs qwen3.6:35b on the same small task set, downloads and config under $DOLIOS_TMP. No Feature GO.",
@@ -24,7 +28,13 @@
   ],
   "evidence": [
     "entry:sources/entries/217-qwen4-35b-a3b.md",
-    "pin:849378c8db0d4537b7c6731738147378729d8920"
+    "pin:849378c8db0d4537b7c6731738147378729d8920",
+    "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ 38e9fe264223145a2c0b52e77d569da0a1161e9f (Apache-2.0)",
+    "unsloth/Qwen4-35B-A3B-GGUF file sizes from the Hugging Face tree API (2026-12-18)",
+    "strata-engine/Qwen4-35B-A3B-Strata @ 7075570aadec5c33168c9295521d032bc2b83c48",
+    "post:https://x.com/DoomerTapes/status/2133999720863511013",
+    "trial 2026-12-07 (llama-server, ggml-org Q4_K_M): skill-up 13/20 vs qwen3.6:35b 20/20, harder 18/24 vs 19/24, decode 32 to 35 vs 59 tok/s",
+    "docs/automation/strata-qwen4-prep-2026-12-18.md"
   ],
   "handoff_by": "llm",
   "promotion_history": [

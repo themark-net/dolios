@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 196 tools registered.
+Coverage: 197 tools registered.
 
-Cards: 196. I2+: 24.
+Cards: 197. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 103 |
+| I0 | 104 |
 | I1 | 69 |
 | I2 | 4 |
 | I3 | 20 |
@@ -23,7 +23,7 @@ Cards: 196. I2+: 24.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 88 |
+| awareness | 89 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 196. I2+: 24.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 62 |
+| tier_ceiling | 63 |
 
 ## Tools
 
@@ -224,6 +224,7 @@ Cards: 196. I2+: 24.
 | Qwen3.8-27B OpenCode LoRA | I0 | awareness |
 | Qwen3.8-27B pi and Hermes LoRA | I0 | awareness |
 | Qwen4-35B-A3B | I0 | awareness |
+| Qwen4-35B-A3B-Disciplined | I0 | awareness |
 | Reasonix | I0 | awareness |
 | repository-harness | I0 | awareness |
 | repowise | I3 | smoke_path |
