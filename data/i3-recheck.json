@@ -1,6 +1,6 @@
 {
-  "outage": 9,
-  "outage_runs": 1,
+  "outage": 0,
+  "outage_runs": 0,
   "results": [
     {
       "failure_class": "cage-down",
@@ -253,6 +253,13 @@
       "status": "flagged"
     },
     {
+      "failure_class": "none",
+      "reason": "flag-no-probe",
+      "receipt": null,
+      "slug": "strata",
+      "status": "flagged"
+    },
+    {
       "failure_class": "mixed",
       "reason": "flag-outage-mass",
       "receipt": {
@@ -447,6 +454,15 @@
       "failures": 0,
       "last_checked": "2026-12-18T02:01:50-0800",
       "reason": "flag-outage-mass",
+      "status": "flagged"
+    },
+    "strata": {
+      "checked_week": "2026-W51",
+      "demoted_by_recheck": false,
+      "failure_class": "none",
+      "failures": 0,
+      "last_checked": "2026-12-18T15:02:50-0800",
+      "reason": "flag-no-probe",
       "status": "flagged"
     },
     "taste-skill": {
