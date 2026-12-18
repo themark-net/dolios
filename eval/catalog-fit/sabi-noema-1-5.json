@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'model file download' and 'install outside $DOLIOS_TMP' as non-goals. It requires a specific llama.cpp patch and a trial lane rather than being a standalone installable tool for the catalog. A safe default exists (current local coding model) without installing this specific unpatched or partially configured artifact.",
+  "slug": "sabi-noema-1-5",
+  "verdict": "skip_install"
+}

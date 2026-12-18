@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'install outside $DOLIOS_TMP' and 'account sign-up' as non-goals. It is designed for a temporary trial ($DOLIOS_TMP) to check code using Lean 4, implying no persistent installation or integration into the local-first catalog is intended or required. A safe default (standard linting/type-checking) exists for general code verification without this specialized tool.",
+  "slug": "code-proof",
+  "verdict": "skip_install"
+}

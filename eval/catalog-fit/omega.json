@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "High blast radius: long-running agent teams with runtime takeover, state persistence, and self-improvement capabilities pose significant control risks. Additionally, the tool is off-mission for a local-first catalog focused on evaluation/integration utilities rather than autonomous agent orchestration.",
+  "slug": "omega",
+  "verdict": "awareness"
+}
