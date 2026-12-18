@@ -1,6 +1,6 @@
 {
   "name": "Strata",
-  "integration_stage": "I2",
+  "integration_stage": "I3",
   "intent": "local_probe_stayed_i2",
   "entry": "sources/entries/162-strata.md",
   "github": "https://github.com/Niko1221/Strata",
@@ -39,10 +39,42 @@
     "strata-engine-0.1.84-linux-x86_64-hip-halo.tar.gz sha256 98d3eb531a985e6067795b659d7aa0c269d5577a10a2376433c5a658ca43c680 (SHA256SUMS.txt match; ldd: no missing library on nimo; not executed)",
     "strata-control-0.1.84-linux-x86_64.tar.gz sha256 31dba1e9187041191e783fcfb5c0c9c1e65d96351fcad913d6f6f0851fc609c7 (SHA256SUMS.txt match; COMMIT eb6613fa)",
     "community AMD notes: https://github.com/jordan01236/strata-qwen4 @ a0afda2f052cb21565847d570bb2b9d96f3ef00d (patch on base 781d7d55a, RDNA3/RDNA4 only, not needed for v0.2.34 Qwen4 on gfx1151)",
-    "docs/automation/strata-qwen4-prep-2026-12-18.md"
+    "path:docs/automation/strata-qwen4-prep-2026-12-18.md",
+    "eval/strata-qwen4-1218/strata-qwen4-bench.json",
+    "eval/strata-qwen4-1218/receipt.json",
+    "receipt:eval/integrate/strata/receipt.json"
   ],
   "handoff_by": "llm",
   "pin": "eb6613fa60b2cf8ce565bd240950988ff67baf22",
   "license": "MIT",
-  "upstream_version": "v0.2.34 (engine and Control 0.1.84)"
+  "upstream_version": "v0.2.34 (engine and Control 0.1.84)",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I2",
+      "to": "I3",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-modularity-gate",
+        "R-catalog-fit",
+        "R-value-gate",
+        "R-main-receipt",
+        "R-self-pipeline"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-18",
+      "verdict": "eval/strata-qwen4-1218/strata/VERDICT.json"
+    }
+  ]
 }

@@ -12,8 +12,8 @@ Cards: 197. I2+: 24.
 |-------|------:|
 | I0 | 104 |
 | I1 | 69 |
-| I2 | 4 |
-| I3 | 20 |
+| I2 | 3 |
+| I3 | 21 |
 
 ## Intent counts
 
@@ -246,7 +246,7 @@ Cards: 197. I2+: 24.
 | Sponsio | I3 | adhoc_probe |
 | Squadra | I1 | staged_evaluation |
 | StarSling Skills | I2 | ad_hoc_probe |
-| Strata | I2 | local_probe_stayed_i2 |
+| Strata | I3 | local_probe_stayed_i2 |
 | SysKnife | I0 | awareness |
 | taste-skill | I3 | ad_hoc_probe |
 | TeaQL Agent Kit | I0 | awareness |

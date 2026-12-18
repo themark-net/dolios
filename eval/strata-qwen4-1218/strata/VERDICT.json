@@ -1,0 +1,27 @@
+{
+  "metric": "median_decode_tok_s",
+  "value": 96.72,
+  "threshold": 55.54,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I3",
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "Second local engine next to Ollama on the same OpenAI-compatible API; Ollama already serves this host, so no missing capability is filled."
+    },
+    "operator_leverage": {
+      "met": true,
+      "note": "Serves Qwen4-35B-A3B on gfx1151 at median decode 96.72 tok/s with valid tool calls, and ./dolios launch --headless smoked it through LOCAL_OPENAI_BASE_URL."
+    },
+    "evidence": {
+      "met": true,
+      "note": "Live bench 18/18 valid (eval/strata-qwen4-1218/strata-qwen4-bench.json), main status receipt eval/integrate/strata/receipt.json (engine 0.1.84, loaded=true)."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Runs as a separate loopback server the operator starts; dolios does not start, stop, download, or update it. MIT. No runtime takeover."
+    }
+  },
+  "note": "Live run 2026-12-18: Strata 0.1.84 serving qwen4-35b-a3b-gsq-rco-iq3_xxs. Threshold 55.54 is 0.9x the 2026-11-07 Ollama qwen3.6:35b decode of 61.71 tok/s; the models differ, so the speed comparison is indicative only."
+}

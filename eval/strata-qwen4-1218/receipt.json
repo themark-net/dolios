@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-18",
+  "host": "nimo (AMD Strix Halo, gfx1151, ROCm/HIP 7.1.1)",
+  "stack": {
+    "strata": "v0.2.34, commit eb6613fa60b2cf8ce565bd240950988ff67baf22, Control and engine 0.1.84 linux-x86_64-hip-halo",
+    "model": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF IQ3_XXS @ 38e9fe264223145a2c0b52e77d569da0a1161e9f + BF16 n-gram table",
+    "files": {
+      "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf": {
+        "bytes": 15537914144,
+        "sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033",
+        "matches_upstream": true
+      },
+      "ngram/Qwen4-35B-A3B-ngram-BF16.gguf": {
+        "bytes": 40960917696,
+        "sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+        "matches_upstream": true
+      },
+      "strata-engine-0.1.84-linux-x86_64-hip-halo.tar.gz": {
+        "sha256": "98d3eb531a985e6067795b659d7aa0c269d5577a10a2376433c5a658ca43c680",
+        "matches_SHA256SUMS": true
+      },
+      "strata-control-0.1.84-linux-x86_64.tar.gz": {
+        "sha256": "31dba1e9187041191e783fcfb5c0c9c1e65d96351fcad913d6f6f0851fc609c7",
+        "matches_SHA256SUMS": true
+      }
+    }
+  },
+  "server": {
+    "base_url": "http://127.0.0.1:18158",
+    "model_id": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+    "context": 32768,
+    "drafting": "MTP",
+    "kv": "int8",
+    "load": "clean",
+    "ple_table": "38.1 GiB BF16 table loaded in RAM (--ple-io ram), not locked",
+    "expert_cache": "10240 of 10240 experts in the GPU cache, 11.28 GiB"
+  },
+  "bench": {
+    "harness": "eval/catchup-1107/strata/bench.py",
+    "file": "eval/strata-qwen4-1218/strata-qwen4-bench.json",
+    "median_decode_tok_s": 96.72,
+    "median_prompt_tok_s": 136.84,
+    "valid": "18/18",
+    "tool_call": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Lisbon\"}",
+      "valid": "3/3"
+    },
+    "reference": {
+      "strata_2026-11-07_qwen3.6_ud_q4_k_xl_decode_tok_s": 51.86,
+      "ollama_qwen3.6_35b_decode_tok_s": 61.71,
+      "note": "different model and settings; not a like-for-like comparison"
+    }
+  },
+  "dolios_launch_headless": {
+    "LOCAL_OPENAI_BASE_URL=http://127.0.0.1:18158": {
+      "ok": true,
+      "live": "READY",
+      "base_url": "http://127.0.0.1:18158/v1",
+      "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs",
+      "smoke_ok": true,
+      "smoke_field": "content",
+      "harness": "grok",
+      "engine": "openai-compat"
+    },
+    "LOCAL_OPENAI_BASE_URL=http://127.0.0.1:18158/v1": {
+      "ok": false,
+      "live": "FAIL",
+      "error": "no local engine",
+      "engine": "strata",
+      "status": "partial"
+    },
+    "quirk": "A base URL ending in /v1 makes the detector probe /v1/v1/models, so the launch reports no local engine. Use the bare origin."
+  }
+}

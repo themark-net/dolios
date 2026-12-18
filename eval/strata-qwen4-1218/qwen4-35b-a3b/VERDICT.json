@@ -1,0 +1,27 @@
+{
+  "metric": "median_decode_tok_s",
+  "value": 96.72,
+  "threshold": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I2",
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "Successor candidate to the local qwen3.6:35b default; the 2026-12-07 task trial scored it below qwen3.6:35b (harder set 18/24 vs 19/24). No task-quality run on Strata yet."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "Faster decode on Strata (96.72 tok/s) but no evidence yet that it improves coding results over qwen3.6:35b; the lane default stays."
+    },
+    "evidence": {
+      "met": true,
+      "note": "Live Strata bench 18/18 valid with tool calls 3/3 and a passing dolios headless smoke (eval/strata-qwen4-1218/)."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Weights only, served by a separate engine. The 56.50 GB pull was approved by the operator on 2026-12-18. Apache-2.0."
+    }
+  },
+  "note": "Live run 2026-12-18 on Strata 0.1.84, ISTA-DASLab IQ3_XXS + BF16 table. Speed and API smoke only; no task-quality comparison against qwen3.6:35b in this run."
+}
