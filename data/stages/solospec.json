@@ -1,0 +1,35 @@
+{
+  "name": "SoloSpec",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/237-solospec.md",
+  "github": "https://github.com/NVlabs/SoloSpec",
+  "pin": "da016f3991ee90392d6876de5abee8eaa7bd7219",
+  "license": "MIT",
+  "uses": "Lossless LoRA self-drafting speculative decoding: the adapter on drafts a block of tokens in parallel, the adapter off verifies with the frozen base, and both share a KV cache. No separate draft model.",
+  "features": [
+    "LoRA on drafts a block in parallel; LoRA off verifies",
+    "PyTorch, SGLang, and vLLM serving notes, plus training code",
+    "adapters for Qwen3.8-27B (92M two-pass, 402M one-pass), DiffusionGemma-26B-A4B, and Nemotron-3.5-Lightning-30B-A3B",
+    "authors report up to 3.7x decode speedup over autoregressive decoding and 1.5x over DFlash"
+  ],
+  "potential": "medium",
+  "next_gate": "Catalog-only at I0. Optional later keyless trial on nimo under $DOLIOS_TMP only after a non-NVIDIA serving path is checked. Adapter sizes fit the memory carve-out. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "serving-engine install",
+    "NVIDIA-only checkpoint as the trial path"
+  ],
+  "evidence": [
+    "entry:sources/entries/237-solospec.md",
+    "pin:da016f3991ee90392d6876de5abee8eaa7bd7219",
+    "post:https://x.com/yume_arasaki/status/2133602719441342801",
+    "post:https://x.com/yume_arasaki/status/2133603057636417879",
+    "post:https://x.com/PavloMolchanov/status/2132752843060720071"
+  ],
+  "handoff_by": "llm"
+}

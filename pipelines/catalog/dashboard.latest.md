@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 193 tools registered.
+Coverage: 196 tools registered.
 
-Cards: 193. I2+: 24.
+Cards: 196. I2+: 24.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 100 |
+| I0 | 103 |
 | I1 | 69 |
 | I2 | 4 |
 | I3 | 20 |
@@ -23,7 +23,7 @@ Cards: 193. I2+: 24.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 82 |
+| awareness | 85 |
 | awareness_fit_gate_failed | 1 |
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
@@ -62,7 +62,7 @@ Cards: 193. I2+: 24.
 | non_goals | 2 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 59 |
+| tier_ceiling | 62 |
 
 ## Tools
 
@@ -113,6 +113,7 @@ Cards: 193. I2+: 24.
 | claude-codex-settings | I1 | pattern_only |
 | Clef-2 | I0 | awareness |
 | Cloudflare security-audit skill | I0 | awareness |
+| code-proof | I0 | awareness |
 | codebase-memory-mcp | I3 | smoke_path |
 | CodeGuard | I0 | awareness |
 | colibri | I1 | local_probe_stayed_i1 |
@@ -233,6 +234,7 @@ Cards: 193. I2+: 24.
 | Rulora | I1 | staged_eval |
 | runx | I0 | awareness |
 | RustXNG | I0 | awareness |
+| Sabi-Noema-1.5 | I0 | awareness |
 | Sandlock | I3 | adhoc_probe |
 | skill-up | I3 | trial_1107 |
 | Skills Manager | I0 | awareness |
@@ -240,6 +242,7 @@ Cards: 193. I2+: 24.
 | Sloptrim | I1 | staged_evaluation |
 | smolvm | I1 | staged_eval |
 | SmythOS Studio | I1 | reference |
+| SoloSpec | I0 | awareness |
 | Speedrun | I0 | awareness |
 | Sponsio | I3 | adhoc_probe |
 | Squadra | I1 | staged_evaluation |

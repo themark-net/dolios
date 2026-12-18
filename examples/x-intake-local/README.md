@@ -456,3 +456,23 @@ Entry 235 (`smoke_235.py`) is a metadata receipt for goose (aaif-goose/goose). I
 (or `$GOOSE_FETCH_BIN`) in a temp HOME: tag `v1.63.0` must be type commit at the pinned sha, and `license.spdx_id` must be
 Apache-2.0. It content-hashes `~/.config/goose`, `~/.goose` and `~/.local/bin/goose` in a `finally` (any change exits 1),
 and exits 2 without installing or running the tool. No token. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 236 (`smoke_236.py`) is a metadata receipt for Sabi-Noema-1.5 (sabicap/sabi-noema-1.5-GGUF). It reads the public
+Hugging Face model API (or `$SABI_NOEMA_FETCH_BIN`) in a temp HOME: `sha` must be the pin, `cardData.license` must be
+`apache-2.0`, and siblings must include `llama_cpp_loopres.patch`. It content-hashes the Hugging Face hub dirs for both
+sabicap repos, `~/.cache/huggingface/token`, and `~/.huggingface` in a `finally` (any change exits 1), and exits 2
+without downloading files or running the model. No token. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 237 (`smoke_237.py`) is a metadata receipt for SoloSpec (NVlabs/SoloSpec). It reads the public GitHub REST API
+(or `$SOLOSPEC_FETCH_BIN`) in a temp HOME: commit `da016f3991ee90392d6876de5abee8eaa7bd7219` must match, and
+`license.spdx_id` must be MIT. It content-hashes `~/.config/solospec`, `~/.solospec` and `~/.local/bin/solospec` in a
+`finally` (any change exits 1), and exits 2 without installing or running a serving engine. No token.
+`DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 238 (`smoke_238.py`) is a metadata receipt for code-proof (facebookresearch/code-proof). It reads the public
+GitHub REST API (or `$CODE_PROOF_FETCH_BIN`) in a temp HOME: commit `cfc4616452dbd273e2a14286441f40b89d174c9f` must
+match. `license.spdx_id` is `NOASSERTION` because a header line sits above the Apache text; the smoke reads `LICENSE`
+at the pin and requires the Apache License Version 2.0 wording. It records the SPDX id and the header restriction as
+notes, not as a pass. It content-hashes `~/.config/code-proof`, `~/.code-proof` and `~/.local/bin/code-proof` in a
+`finally` (any change exits 1), and exits 2 without installing Lean or running the skill. No token.
+`DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.

@@ -1,0 +1,35 @@
+{
+  "name": "code-proof",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/238-code-proof.md",
+  "github": "https://github.com/facebookresearch/code-proof",
+  "pin": "cfc4616452dbd273e2a14286441f40b89d174c9f",
+  "license": "Apache-2.0",
+  "uses": "Agent skill (skills/code-proof) that uses Lean 4 and Leanified Hoare Logic to find bugs in real code and to prove their absence in sequential C.",
+  "features": [
+    "breeze lane: short autonomous checks, on the order of minutes",
+    "flight lane: multi-function Leanified Hoare Logic semantics",
+    "cert lane: ProofCert for sequential C, backed by CompCert semantics",
+    "muta-assist for generated semantics",
+    "LICENSE header forbids using the codebase to train, fine-tune, distill, evaluate, or develop ML models"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP as a code-verification skill on CPU with Lean 4. Use it only to check code. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "upstream installer",
+    "train or develop ML models"
+  ],
+  "evidence": [
+    "entry:sources/entries/238-code-proof.md",
+    "pin:cfc4616452dbd273e2a14286441f40b89d174c9f",
+    "post:https://x.com/alex_verem/status/2133592893822824682",
+    "post:https://x.com/alex_verem/status/2133592821722747385"
+  ],
+  "handoff_by": "llm"
+}

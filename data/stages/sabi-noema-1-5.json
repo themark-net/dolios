@@ -1,0 +1,36 @@
+{
+  "name": "Sabi-Noema-1.5",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/236-sabi-noema-1-5.md",
+  "huggingface": "https://huggingface.co/sabicap/sabi-noema-1.5-GGUF",
+  "pin": "87a26989f9ece8fe9fbecc7ebd5d74d12e40f6d0",
+  "license": "Apache-2.0",
+  "uses": "27B agentic coding model on Qwen3.8-27B with LoopRes: the middle 32 layers run twice, so each token gets 96 layers of compute at a 27B footprint. GGUF builds need a llama.cpp LoopRes patch.",
+  "features": [
+    "loops the middle 32 layers twice (LoopRes, arxiv:2611.31094)",
+    "authors report 34% to 57% fewer reasoning tokens than competing open models",
+    "authors report compatibility with existing DFlash2 drafters without retraining",
+    "GGUF repo lists Q4_K_M, Q8_0, BF16, an mmproj file, and llama_cpp_loopres.patch",
+    "authors report AMD Strix Halo speeds; those figures are not a Dolios measurement"
+  ],
+  "potential": "high",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP against the current local coding model on one small task, after llama.cpp in that tree has the LoopRes patch. No file download in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "HF token",
+    "paid API key",
+    "model file download",
+    "apply the LoopRes patch in this intake"
+  ],
+  "evidence": [
+    "entry:sources/entries/236-sabi-noema-1-5.md",
+    "pin:87a26989f9ece8fe9fbecc7ebd5d74d12e40f6d0",
+    "post:https://x.com/alex_verem/status/2133504436139856008",
+    "post:https://x.com/sabi/status/2133358778930385115"
+  ],
+  "handoff_by": "llm"
+}
