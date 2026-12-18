@@ -6,7 +6,7 @@
 **Why separate?**  
 Standard Stage 1-4 scoring (LLM compatibility, tok/s, Docker glue, stars) underweights what matters here: role fidelity, consensus quality, safety under autonomy, economic realism, and whether the loop actually *converges* instead of thrashing. A 14-agent Bezos/Vogels/Munger company that burns tokens forever without shipping is a different failure mode than a slow Ollama server.
 
-**Operator default:** Grok Build CLI + agent-cage. These systems are evaluated as **patterns + optional external runtimes**, not as replacements for the primary stack ([ADR-0010](../adr/0010-reject-agenc-as-primary-runtime.md)).
+**Operator default:** Grok Build CLI + agent-cage. These systems are evaluated as **patterns + optional external runtimes**, not as replacements for the primary stack ([ADR-0010](../adr/0010-reject-agenc-as-primary-runtime.md), posture superseded by [ADR-0013](../adr/0013-optional-operator-tuis-empirical-preference.md)).
 
 ---
 

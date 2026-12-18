@@ -96,4 +96,10 @@ X/builder discourse often separates **“voice that feels alive”** (duplex med
 
 - OQ-0010 (resolved toward A + local OpenCode default)  
 - ADR-0011 (hybrid surfaces; this ADR specializes **voice cost default**)  
-- [voice-agent-runner.md](../ops/voice-agent-runner.md) · [voice-remote-android.md](../ops/voice-remote-android.md)  
+- [voice-agent-runner.md](../ops/voice-agent-runner.md) · [voice-remote-android.md](../ops/voice-remote-android.md)
+
+## Status and scope clarification (2026-12-18)
+
+- Decision 5 ("Catalog-only (no primary install)") and the revisit condition in decision 6 are about the **primary voice path**: these tools are not installed as the voice runtime, and full duplex stays deferred until local duplex media is cheap or the cloud budget returns.
+- They do not cap a catalog stage and do not forbid evaluating these tools at I1 or I2. Pipecat, LiveKit and freeapp stay I0 today because of their own Stage-0 receipts (quickstarts that need cloud keys, or no git pin), not because of this ADR. `tests/test_voice_stage0_ref.py` used to pin the Pipecat and LiveKit cards at I0 and `ref_only`; it now checks the receipts and the absent catalog rows instead.
+- The ID 0012 is shared with [ADR-0012 simple harness-agnostic launch](0012-simple-harness-agnostic-launch.md). Cite the file name.

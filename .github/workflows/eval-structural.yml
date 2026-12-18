@@ -185,6 +185,12 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/check_legacy_names.py
+      - name: ADR status and citation check (blocking)
+        # A superseded ADR may not be cited without its successor; index and file status must agree.
+        if: always() && !cancelled()
+        run: |
+          set -euo pipefail
+          python3 scripts/check_adr_refs.py
       - name: Untrusted text lint + skills-external pins (blocking)
         # Outside text is data, never instructions. Cards and intake entries may
         # not carry instruction-like text; vendored skills must match PINS.json.

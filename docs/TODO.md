@@ -99,7 +99,7 @@ Active work is also tracked as issues: https://github.com/themark-net/dolios/iss
 | T-0064 | P3 | todo | Auth file-mount EBUSY (grok-home dir) | - | T-0045 | [#11](https://github.com/themark-net/dolios/issues/11) · Env polish |
 | T-0043 | P3 | todo | Write-guard mcp-host wiring | - | T-0031 | [#12](https://github.com/themark-net/dolios/issues/12) · Parked |
 | T-0062 | P3 | todo | Laguna local model DoD | - | - | [#13](https://github.com/themark-net/dolios/issues/13) · Hardware-gated |
-| T-0046 | P3 | todo | Re-evaluate AgenC | [ADR-0010](adr/0010-reject-agenc-as-primary-runtime.md) | T-0044 | [#14](https://github.com/themark-net/dolios/issues/14) |
+| T-0046 | P3 | todo | Re-evaluate AgenC | [ADR-0013](adr/0013-optional-operator-tuis-empirical-preference.md) (supersedes [ADR-0010](adr/0010-reject-agenc-as-primary-runtime.md) posture) | T-0044 | [#14](https://github.com/themark-net/dolios/issues/14) |
 
 ### Active - follow-ups (OQs answered; not blocked)
 
@@ -187,7 +187,7 @@ Active work is also tracked as issues: https://github.com/themark-net/dolios/iss
 | T-0012 | P1 | done | LiteLLM recipes by DEPLOY_PROFILE (local / balanced / max) | config/litellm/{local-only,balanced,max-performance}.yaml + cage smoke |
 | T-0003 | P1 | done | Eval harness MVP (OQ-0002 option 5) | tier0 smokes + tier1 scored task; make eval-mvp; DSPy deferred |
 | T-0041 | P1 | done | Eval harness v0.2: multi-task suite + multi-model matrix | 002-fix-sum-evens; make eval-suite/matrix/v02; 3×2 matrix green |
-| T-0044 | P1 | done | AgenC install experiment + smoke (then demoted) | Trial only; **ADR-0010** rejects as primary; host uninstalled; catalog B/watch |
+| T-0044 | P1 | done | AgenC install experiment + smoke (then demoted) | Trial only; **ADR-0010** rejects as primary (posture later superseded by ADR-0013); host uninstalled; catalog B/watch |
 | T-0045 | P1 | done | Grok Build in agent-cage + filesystem MCP on catalog workspace | `make cage-workspace-sync` / `cage-grok-ready`; project `.grok` → mcp-host filesystem |
 | T-0047 | P1 | done | Cage Grok session resumption (persist + host→cage import) | `grok-state/sessions` mount; `cage-grok-sessions-import-host`; `cage-grok-resume` |
 | T-0042 | P2 | done | Catalog re-score + absorb S-tier clusters; recover sources 001-055 | TOOLS.md + tools.json v0.4.2; eval-framework Grok-first; setup-local-agent-env rewritten |

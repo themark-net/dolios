@@ -59,3 +59,7 @@ Explicitly marked as unknown until deployment. Initial catalog entries can leave
 - Session discussion 2026-07-27 on optional interfaces and empirical preference
 - Upstream AgenC: https://github.com/tetsuo-ai/agenc-core , https://agenc.tech , marketplace kit + MCP
 - agent-cage: https://github.com/pnnl/agent-cage (primary isolation lab)
+
+## Status and scope clarification (2026-12-18)
+
+Audit of ADR enforcement found that the consequences above were only partly applied. Several files still cited ADR-0010 as if it stood: the AgenC stage card (intent `demoted_adr0010`, `tier_ceiling` I0), the AgenC TOOLS.md note ("Reference only - not primary"), the bootstrap and integration READMEs, and `data/supersede-watchlist.json` ("ADR-0010 stands"). Neither ADR-0010 nor this ADR sets a stage or ceiling. Under this ADR, AgenC is scored and staged like any other tool by `data/promotion-rules.json`; only becoming the default or primary runtime stays out of scope.

@@ -27,7 +27,7 @@ Public catalog note. Operator records stay in the private ops repo.
 
 ## Stage
 
-The card stays I0 with tier ceiling I0, posture reference_only, per ADR-0010. The refresh changes facts only
+The card stays I0 with tier ceiling I0, posture reference_only, per ADR-0010 (superseded in posture by ADR-0013; see docs/automation/adr-enforcement-audit-2026-12-18.md). The refresh changes facts only
 (pin, version, features, references). It does not change the judgment fields.
 
 ## Pipeline (2026-12-17)
@@ -37,4 +37,4 @@ The card stays I0 with tier ceiling I0, posture reference_only, per ADR-0010. Th
 - `catalog_apply_verdict.py --card data/stages/agenc.json --verdict eval/evq1107/agenc/VERDICT.json`: `STAY I0`, value_gate fail, modularity_gate pass. Card unchanged by apply.
 - `catalog_auto_raise.py --slug agenc`: `skip`, R-value-gate: value_gate fail. Ceiling stays I0.
 - Gates: catalog_check, check_catalog_scores, check_untrusted_text, check_public_paths pass; stage, promotion, and verdict test modules pass.
-- Next: a ceiling raise needs a new verdict whose value_gate passes. ADR-0010 keeps AgenC reference only.
+- Next: a ceiling raise needs a new verdict whose value_gate passes. ADR-0010 keeps AgenC reference only (superseded in posture by ADR-0013).

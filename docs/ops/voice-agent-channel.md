@@ -140,7 +140,7 @@ So: **useful scaffold**, not yet “hands-free agentic coding.” Gaps: shared s
 
 **Recommendation (not yet decided):**
 
-1. **Do not** make Hermes Agent the primary runtime (ADR-0010/0011 posture).  
+1. **Do not** make Hermes Agent the primary runtime (ADR-0010/0011 posture; ADR-0013).  
 2. **Do** catalog Hermes voice + hermes-voice-assistant as **A/B reference**.  
 3. Prefer **voice edge (STT/TTS) → our worker/monitor text agents** (OpenCode local + Grok monitor with tools/GitHub).  
 4. Phone/VoIP = phase 4 after local mic loop works.

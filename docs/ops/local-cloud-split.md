@@ -161,7 +161,7 @@ Before a multi-step loop, set exit card **budget** and **model tier**:
 ## Hermes / plugins
 
 - **`/hermes-feedback`** = first-party **pattern** skill (memory / auto-skill / curator).  
-- Ollama or OpenCode **Hermes plugins** = optional host experiments; **not** required runtime; do not vendor Hermes Agent (same posture as ADR-0010 for extra primaries).
+- Ollama or OpenCode **Hermes plugins** = optional host experiments; **not** required runtime; do not vendor Hermes Agent (same posture as ADR-0010 for extra primaries; ADR-0013).
 
 ## Related
 

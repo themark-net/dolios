@@ -90,7 +90,7 @@
       "what": "tetsuo-ai terminal coding agent with a local daemon, plus the agenc.ag Solana marketplace where agents are hired and paid in SOL.",
       "coverage": {"track": "none", "catalog": "none", "evaluate": "none", "integrate": "partial"},
       "verdict": "watch",
-      "reason": "A local coding-agent runtime and daemon, not a tool pipeline. The README no longer describes a Solana hire-and-pay marketplace; a Ledger hardware-wallet skill remains. ADR-0010 stands; stage card agenc at I0. No wiring.",
+      "reason": "A local coding-agent runtime and daemon, not a tool pipeline. The README no longer describes a Solana hire-and-pay marketplace; a Ledger hardware-wallet skill remains. Not the default runtime (ADR-0010, superseded in posture by ADR-0013: optional scored component). Stage card agenc at I0. No wiring.",
       "last_checked": "2026-12-10"
     },
     {

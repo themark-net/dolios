@@ -2,13 +2,13 @@
 """
 Centralized idempotent local agent environment check for dolios.
 
-Authoritative operator path (ADR-0002, ADR-0010, T-0045/T-0047):
+Authoritative operator path (ADR-0002, ADR-0010 as superseded in posture by ADR-0013, T-0045/T-0047):
   Grok Build CLI + agent-cage (+ optional host Ollama/LiteLLM)
 
 This script is a **health / guidance** helper. Prefer Make targets for real work:
   make cage-grok | cage-grok-net-smoke | cage-grok-ready | eval-v02
 
-AgenC is catalog-only (ADR-0010) — not invoked or installed here.
+AgenC is not the default runtime (ADR-0010; ADR-0013 makes it an optional scored component) — not invoked or installed here.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def setup_operator_path() -> None:
     print("\n=== Operator path (authoritative) ===")
     print("Primary: Grok Build CLI (ADR-0002)")
     print("Lab:     agent-cage with make cage-grok / cage-grok-run / cage-grok-resume")
-    print("Not:     AgenC as primary (ADR-0010 demoted; T-0046 re-eval later)")
+    print("Not:     AgenC as primary (ADR-0010; optional scored component per ADR-0013; T-0046 re-eval later)")
     print("Docs:    docs/ops/DEPLOY.md, harness/agent-cage/overlays/grok/README.md")
 
 

@@ -61,7 +61,7 @@ Capture what future agents need without re-deriving it.
 | **Stack facts** | make targets, policy files, session volume paths | Memory + short note in module docs if durable for the repo |
 | **Mistakes** | wrong session cwd encoding, POLICY missing grok.com, rsync chown on bind-mount | Memory ("gotcha") + TODO/OQ if still open |
 | **Tools that worked** | `make cage-grok-net-smoke`, import-host-sessions script | Memory; skill if multi-step |
-| **Decisions** | ADR-0010 reject AgenC primary | Point to `docs/adr/` — do not restate entire ADR in memory |
+| **Decisions** | ADR-0010 reject AgenC primary (posture superseded by ADR-0013) | Point to `docs/adr/` — do not restate entire ADR in memory |
 | **Open threads** | blocked OQs, next TODO | `docs/TODO.md` / `docs/OPEN_QUESTIONS.md` — not only chat |
 
 ### Steps

@@ -23,9 +23,8 @@ Cards: 196. I2+: 24.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 85 |
+| awareness | 88 |
 | awareness_fit_gate_failed | 1 |
-| blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
 | design_reference | 4 |
@@ -40,7 +39,7 @@ Cards: 196. I2+: 24.
 | pattern_extract_self_mod | 1 |
 | pattern_only | 8 |
 | primary_harness | 1 |
-| ref_only | 3 |
+| ref_only | 1 |
 | reference | 2 |
 | skip_install | 1 |
 | smoke_path | 3 |
@@ -58,7 +57,7 @@ Cards: 196. I2+: 24.
 | uses | 2 |
 | features | 5 |
 | potential | 2 |
-| non_goals | 2 |
+| non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
 | tier_ceiling | 62 |
@@ -152,7 +151,7 @@ Cards: 196. I2+: 24.
 | HarnessRouter | I0 | awareness |
 | headson | I3 | ad_hoc_probe |
 | Hermes Agent (feedback loops) | I1 | catalog_default |
-| Hermes Teammates | I0 | blocked_on_hermes_wiring |
+| Hermes Teammates | I0 | awareness |
 | HiRoute | I2 | adhoc_probe |
 | Hyper-Extract | I0 | awareness |
 | Hyperframes | I1 | catalog_default |
@@ -173,7 +172,7 @@ Cards: 196. I2+: 24.
 | LEANN | I1 | catalog_default |
 | Learn Harness Engineering | I0 | awareness |
 | LiteLLM | I3 | smoke_path |
-| LiveKit | I0 | ref_only |
+| LiveKit | I0 | awareness |
 | llama.cpp (server mode) | I1 | catalog_default |
 | llama.cpp ngram-mod | I3 | speed_probe |
 | llamafile | I0 | awareness |
@@ -218,7 +217,7 @@ Cards: 196. I2+: 24.
 | Orca | I0 | awareness |
 | Overtime | I0 | awareness |
 | Pi-Harness | I0 | awareness |
-| Pipecat | I0 | ref_only |
+| Pipecat | I0 | awareness |
 | ponytail (skills pack) | I1 | catalog_default |
 | project-process bootstrap | I3 | first_party |
 | QWED | I0 | awareness |

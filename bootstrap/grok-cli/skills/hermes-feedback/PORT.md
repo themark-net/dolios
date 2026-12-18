@@ -11,4 +11,4 @@
   - Auto-skill → `/create-skill` discipline + `.grok/skills` / bootstrap first-party layout
   - Curator → explicit inventory of skill dirs + archive/pin (no 7-day daemon)
 - **Omitted:** Hermes runtime scheduler, token-cost toggles as product flags, automatic 90-day daemon, credential-pool proxy
-- **Policy:** ADR-0009 hybrid (pattern port, not subtree embed); ADR-0002 Grok-first; ADR-0010 no AgenC dependency
+- **Policy:** ADR-0009 hybrid (pattern port, not subtree embed); ADR-0002 Grok-first; ADR-0010 (ADR-0013) no AgenC dependency

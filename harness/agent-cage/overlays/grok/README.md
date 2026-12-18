@@ -103,7 +103,7 @@ make cage-grok-ready         # smoke
 | **Filesystem MCP** on cage `/workspace` (includes catalog) | **Yes** — wired by `grok-mcp-preset` |
 | **Grok built-in tools / subagents** (`grok --agent`, `--agents`) | **Yes** — Grok Build CLI feature; runs *inside* the cage process |
 | **Host Ollama as model backend** | Separate path: `make local-ollama-up` + LiteLLM smoke; not auto-selected by Grok overlay |
-| **AgenC marketplace / multi-agent job bus** | **No** — demoted ([ADR-0010](../../../../docs/adr/0010-reject-agenc-as-primary-runtime.md)); re-eval TODO later |
+| **AgenC marketplace / multi-agent job bus** | **No** — not the default ([ADR-0010](../../../../docs/adr/0010-reject-agenc-as-primary-runtime.md); optional scored component per ADR-0013); re-eval TODO later |
 | **Other CLIs as Grok MCP tools** (Claude/OpenCode) | Not preset; optional future MCP entries |
 
 **Pitfalls fixed in this overlay:**

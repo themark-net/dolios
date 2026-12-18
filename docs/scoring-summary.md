@@ -127,7 +127,7 @@ C1 Org Design & Role Fidelity · C2 Autonomy & Cycle Design · C3 Shared Memory 
 5. **awesome-hermes-skills + Company org patterns** (Entries 053 + 037) - Skill scale and organization.
 6. **Auto-Company** (Entry 066) - Best full autonomous company blueprint; extract patterns, do not adopt as primary runtime.
 
-These should drive **Grok+cage** ports (skills, eval tasks, optional smokes)-not AgenC (ADR-0010).  
+These should drive **Grok+cage** ports (skills, eval tasks, optional smokes)-not AgenC (ADR-0010, posture superseded by ADR-0013).  
 Checker: `python3 bootstrap/setup-local-agent-env.py`. Catalog: T-0042 triple-write.
 
 ## Next Steps

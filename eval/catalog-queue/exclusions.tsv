@@ -1,5 +1,5 @@
 slug	reason
-hermes-teammates	Blocked until Hermes is wired as Dolios bot interface.
+hermes-teammates	Hermes bot interface is wired as opt-in (DOLIOS_BOT_INTERFACE=hermes, dolioslib/bot_interface.py). Plugin needs Hermes >= 0.21.4; nimo host Hermes is 0.16.0. Trial only with an isolated HERMES_HOME on a newer Hermes.
 monid	Hosted pay-per-call gateway on a prepaid balance (paid account).
 bespoke-nimble	Upstream recipe can't run on nimo as documented (smoke exits 2).
 mlx-mlx-lm	Apple Silicon only.

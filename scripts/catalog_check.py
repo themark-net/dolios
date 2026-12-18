@@ -269,6 +269,14 @@ def main(argv: list[str] | None = None) -> int:
         problems.append("JSON tools missing from TOOLS.md: %s" % missing)
 
     problems += ["toolsets: %s" % p for p in registry.validate(root_dir=ROOT)]
+    try:
+        from scripts import check_adr_refs  # noqa: WPS433
+    except ImportError:
+        import importlib.util
+        _spec = importlib.util.spec_from_file_location("check_adr_refs", ROOT / "scripts" / "check_adr_refs.py")
+        check_adr_refs = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(check_adr_refs)
+    problems += ["adr refs: %s" % p for p in check_adr_refs.check(ROOT)]
 
     toolsets = {t.get("id"): t for t in registry.toolset_rows(ROOT)}
     linked: dict[str, str] = {}

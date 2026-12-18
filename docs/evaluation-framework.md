@@ -5,7 +5,7 @@
 **Extension:** Design/coding assist lanes (structural / implement) - [evaluation/design-coding-assist-rubric.md](evaluation/design-coding-assist-rubric.md) · `data/eval-lanes.json`
 
 **Operator defaults:** Grok Build CLI ([ADR-0002](adr/0002-grok-cli-primary-interface.md)), agent-cage lab, LiteLLM/Ollama as needed.  
-**Not default:** AgenC primary runtime ([ADR-0010](adr/0010-reject-agenc-as-primary-runtime.md)).
+**Not default:** AgenC primary runtime ([ADR-0010](adr/0010-reject-agenc-as-primary-runtime.md), posture superseded by [ADR-0013](adr/0013-optional-operator-tuis-empirical-preference.md)).
 
 ## Full evaluation pipeline
 

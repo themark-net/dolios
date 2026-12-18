@@ -18,7 +18,7 @@ python3 scripts/integrate_intake.py
 python3 scripts/integrate_intake.py --json
 ```
 
-Same cards, same bytes. A ceiling of I0, I1, I2, blank, or any value other than I3 or I4 is flagged `tier_ceiling below I3: needs the operator`. Do not change the ceiling in the lane. Ask the operator before a ticket for a flagged card.
+Same cards, same bytes. A ceiling of I0, I1, I2, blank, or any value other than I3 or I4 is flagged `tier_ceiling below I3: <rule IDs>`, the ceiling rules from `data/promotion-rules.json` that fail for the card now, or `tier_ceiling below I3: rules pass` when the next auto-raise raises it. Ceilings are rule-driven; nobody signs off. Do not change the ceiling in the lane.
 
 ## Ticket template
 

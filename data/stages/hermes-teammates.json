@@ -1,12 +1,12 @@
 {
   "name": "Hermes Teammates",
   "integration_stage": "I0",
-  "intent": "blocked_on_hermes_wiring",
+  "intent": "awareness",
   "entry": "sources/entries/138-hermes-teammates.md",
   "github": "https://github.com/100yenadmin/hermes-teammates",
   "uses": "Fixed tester/reviewer roster inside Hermes.",
   "potential": "medium",
-  "next_gate": "Blocked until Hermes is wired as Dolios bot interface (hermes-wire).",
+  "next_gate": "Hermes bot interface is wired as opt-in (DOLIOS_BOT_INTERFACE=hermes). Trial inside an isolated HERMES_HOME on Hermes >= 0.21.4 (plugin requires_hermes); the nimo host Hermes is 0.16.0.",
   "tier_ceiling": "I1",
   "non_goals": [
     "feature_go",

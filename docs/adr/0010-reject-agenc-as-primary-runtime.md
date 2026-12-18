@@ -1,7 +1,7 @@
 # ADR-0010: Reject AgenC as primary runtime; Grok CLI + agent-cage remain defaults
 
 - **Date:** 2026-07-12
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0013](0013-optional-operator-tuis-empirical-preference.md) (2026-07-27) for the absolute "catalog-only / not primary" posture; the trial record and the Grok CLI + agent-cage defaults stand
 - **Supersedes:** informal claims that AgenC is “primary host runtime” (bootstrap/integration READMEs, T-0044 narrative)
 - **Related:** [ADR-0002](0002-grok-cli-primary-interface.md) (Grok CLI primary - **affirmed**), OQ-0005
 
@@ -67,3 +67,9 @@ Definition of success for ongoing operator work (not AgenC):
 - ADR-0002, OQ-0005, `harness/agent-cage/overlays/grok/`
 - Upstream: https://github.com/tetsuo-ai/agenc-core · https://get.agenc.ag/install.sh
 - Trial notes: obscure permission TUI; Google remote login vs `/grok-login`; comparison to Grok/Claude/OpenCode
+
+## Status and scope clarification (2026-12-18)
+
+- The index has listed this ADR as **Superseded by 0013** since 2026-07-27, but this file still said Accepted. ADR-0013 replaced the absolute "catalog-only / not primary" posture: the full AgenC surface is a first-class, optional, scored component, and the 2026-07-12 friction notes are scored input, not a categorical rejection.
+- What still holds: Grok CLI + agent-cage stay the default operator path and isolation lab. AgenC is not the primary or default runtime.
+- What this ADR never decided: a catalog stage or tier ceiling for AgenC, and whether AgenC may be evaluated as a tool at I1 or I2. "Catalog only" and "reference / watch" described its role as a default, not a stage cap. The UX gates above govern only reconsidering AgenC **as primary**.

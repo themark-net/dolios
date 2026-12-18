@@ -1,7 +1,7 @@
 {
   "name": "LiveKit",
   "integration_stage": "I0",
-  "intent": "ref_only",
+  "intent": "awareness",
   "notes_doc": "docs/ops/voice-stack-stage0-ref.md",
   "entry": "sources/entries/151-livekit.md",
   "issues": [
@@ -109,5 +109,8 @@
       "by": "rules",
       "date": "2026-11-11"
     }
+  ],
+  "non_goals": [
+    "primary voice runtime"
   ]
 }
