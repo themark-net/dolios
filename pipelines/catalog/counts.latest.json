@@ -1,6 +1,6 @@
 {
   "card_count": 196,
-  "cards_sha256": "b21255ff905818413036e7efdee43d49f83fb7d7dc71d0068947ee484bdc87a0",
+  "cards_sha256": "99796e256a1381d9761a0d134a610c198e9a59f08907652595cfe5de76863bf1",
   "coverage": "196 tools registered",
   "i2_plus": 24,
   "missing_fields": {
@@ -21,7 +21,6 @@
     "awareness_fit_gate_failed": 1,
     "catalog_default": 24,
     "curated_paths_pack": 1,
-    "demoted_adr0010": 1,
     "design_reference": 4,
     "eval_under_250gb_pool": 1,
     "evq1107_probe": 1,
@@ -40,7 +39,7 @@
     "smoke_path": 3,
     "speed_probe": 1,
     "staged_eval": 7,
-    "staged_evaluation": 21,
+    "staged_evaluation": 22,
     "submodule_later": 1,
     "trial_1107": 1,
     "watch": 3
