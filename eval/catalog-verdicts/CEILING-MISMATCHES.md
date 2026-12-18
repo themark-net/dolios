@@ -49,15 +49,12 @@ Aliases: `staged_eval` -> `staged_evaluation`, `adhoc_probe` -> `ad_hoc_probe`, 
 | GraphJin | `watch` |
 | Graphify | `watch` |
 | Grok CLI bootstrap | `first_party` |
-| Hermes Teammates | `blocked_on_hermes_wiring` |
 | Kolibri-1 | `local_smoke_patched_llamacpp_gguf` |
 | Laguna S 2.1 | `eval_under_250gb_pool` |
 | LiteLLM | `smoke_path` |
-| LiveKit | `ref_only` |
 | MUE-X | `pattern_only` |
 | Multica | `reference` |
 | Ollama | `host_runtime` |
-| Pipecat | `ref_only` |
 | SkillSpector | `advisory_skill_scan` |
 | SmythOS Studio | `reference` |
 | Strata | `local_probe_stayed_i2` |

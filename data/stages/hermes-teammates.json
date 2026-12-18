@@ -81,6 +81,39 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-11-11"
+    },
+    {
+      "kind": "ceiling",
+      "from": "I1",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "R-not-excluded",
+          "detail": "excluded: Hermes bot interface is wired as opt-in (DOLIOS_BOT_INTERFACE=hermes, dolioslib/bot_interface.py). Plugin needs Hermes >= 0.21.4; nimo host Hermes is 0.16.0. Trial only with an isolated HERMES_HOME on a newer Hermes."
+        },
+        {
+          "rule": "R-modularity-gate",
+          "detail": "no verdict"
+        },
+        {
+          "rule": "R-value-gate",
+          "detail": "no verdict"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-18"
     }
   ]
 }
