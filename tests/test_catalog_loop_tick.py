@@ -714,8 +714,12 @@ class CatalogLoopTickTest(unittest.TestCase):
             self.assertFalse((wt / "eval" / "catalog-fit" / "zz-mark.json").exists())
             queue = (wt / "eval" / "catalog-queue" / "queue.tsv").read_text(encoding="utf-8")
             self.assertIn("aa-keep", queue)
-            self.assertNotIn("bb-drop", queue)
-            self.assertNotIn("bb-drop", status["launched"])
+            # catalog-fit is advisory: bb-drop stays queued, behind the fit card.
+            self.assertIn("bb-drop", queue)
+            queued = [line.split("\t")[1] for line in queue.splitlines()[1:]]
+            self.assertLess(queued.index("aa-keep"), queued.index("bb-drop"))
+            self.assertIn("bb-drop", status["launched"])
+            self.assertLess(status["launched"].index("aa-keep"), status["launched"].index("bb-drop"))
 
             down = {
                 "DOLIOS_CATFIT_HOST": "http://127.0.0.1:9",

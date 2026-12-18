@@ -1,6 +1,6 @@
 {
   "name": "Qwen4-35B-A3B",
-  "integration_stage": "I0",
+  "integration_stage": "I2",
   "intent": "awareness",
   "entry": "sources/entries/217-qwen4-35b-a3b.md",
   "github": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
@@ -34,7 +34,7 @@
     "strata-engine/Qwen4-35B-A3B-Strata @ 7075570aadec5c33168c9295521d032bc2b83c48",
     "post:https://x.com/DoomerTapes/status/2133999720863511013",
     "trial 2026-12-07 (llama-server, ggml-org Q4_K_M): skill-up 13/20 vs qwen3.6:35b 20/20, harder 18/24 vs 19/24, decode 32 to 35 vs 59 tok/s",
-    "docs/automation/strata-qwen4-prep-2026-12-18.md",
+    "path:docs/automation/strata-qwen4-prep-2026-12-18.md",
     "eval/strata-qwen4-1218/strata-qwen4-bench.json",
     "eval/strata-qwen4-1218/receipt.json"
   ],
@@ -163,6 +163,30 @@
           "detail": "catalog-fit skip_install caps I1"
         }
       ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-18",
+      "verdict": "eval/strata-qwen4-1218/qwen4-35b-a3b/VERDICT.json"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I2",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-modularity-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [],
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-18",

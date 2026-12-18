@@ -54,10 +54,13 @@ NEGATIVE = frozenset({"skip_install", "redundant", "awareness"})
 REQUIRED = ("slug", "fit", "overlap_with", "verdict", "reason", "confidence")
 # Prior decisions (intent, posture, integration_stage, tier_ceiling) are left
 # out on purpose, so the model judges the tool, not an earlier label.
+# Catalog bookkeeping (next_gate, non_goals) is left out too: every I0 card
+# says its next gate is a trial and keeps installs under $DOLIOS_TMP, and the
+# model read that boilerplate as a reason for skip_install (qwen4-35b-a3b).
 # Free-text "notes" is left out: it is the field most likely to carry pasted
 # upstream prose. The rest is fenced as untrusted data in build_prompt.
 CARD_KEYS = (
-    "name", "uses", "features", "potential", "next_gate", "non_goals",
+    "name", "uses", "features", "potential",
     "risk_class", "catalog_tags", "tags", "github",
 )
 SLUG_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
@@ -197,7 +200,8 @@ def build_prompt(slug: str, subject: dict, gate: dict) -> str:
         "2. redundant: an existing cataloged tool already does the job; name it in overlap_with.",
         "3. skip_install: the tool is optional, adds no unique gap, and a safe default exists.",
         "4. fit: the tool fills a real gap with low or medium blast radius.",
-        "non_goals and parked wiring limit scope; they do not make a useful tool skip_install.",
+        "Catalog stage bookkeeping (next gate, non-goals, install isolation) is not shown;",
+        "judge the tool itself. A missing trial is not a reason for skip_install.",
         "",
         "Rubric dimensions:",
     ]

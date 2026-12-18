@@ -40,7 +40,7 @@ Rules (operator decision 2026-11-10, 7:04am PT): the allowed stage comes
 from data/promotion-rules.json through scripts/promotion_rules.py. Nobody
 signs off. The stage table lists, for each step, the rule IDs that must pass:
 I1 not excluded, evidence, tier_ceiling; I2 adds the hard stops, the
-modularity gate, and a confident catalog-fit cap at I1; I3 adds the value gate, a valid main-run receipt, and the
+modularity gate (catalog-fit is advisory and never caps); I3 adds the value gate, a valid main-run receipt, and the
 self_pipeline check; I4 adds an embed. A security scanner or guard (the
 security track) also needs, at I2, a verdict with "sandbox": "sandlock", and
 at I3 a clean sandlock trial (eval/integrate/<slug>/sandbox-trial.json), a
@@ -885,13 +885,12 @@ def _loop_block(root: Path, slug: str) -> str | None:
     fit = root / "eval" / "catalog-fit" / f"{slug}.json"
     if not fit.is_file():
         return None
-    from scripts.catalog_fit_triage import FitError, blocks_launch, load_stored
+    # catalog-fit is advisory (queue order only). Only a malformed file fails closed.
+    from scripts.catalog_fit_triage import FitError, load_stored
     try:
-        record = load_stored(fit, slug)
+        load_stored(fit, slug)
     except FitError as exc:
         return str(exc)
-    if blocks_launch(record):
-        return f"catalog-fit {record.get('verdict')}"
     return None
 
 

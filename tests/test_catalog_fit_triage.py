@@ -6,7 +6,7 @@ skip_install still starts a trial, a load error on qwen3.6:35b aborts instead
 of retrying qwen2.5:14b, or an explicit model silently falls back. How we
 recover: replay exits non-zero, unusable JSON escalates (exit 3) and is not
 fit, low confidence leaves promotion and the queue unchanged, a confident
-negative caps I1 and drops the queue row, a load error retries once and
+negative is advisory and sorts to the back of the queue, a load error retries once and
 records fallback_from, and an explicit DOLIOS_CATFIT_MODEL does not retry.
 A hard stop still fails first. pending writes exit 0 and 3, skips exit 1,
 and keeps going.
@@ -22,7 +22,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -342,7 +342,7 @@ class CatalogFitTriageTest(unittest.TestCase):
             fit.call_model = old
             fit.model_installed = old_tags
 
-    def test_promotion_caps_i2_and_launch_but_hard_stop_wins(self) -> None:
+    def test_promotion_treats_catalog_fit_as_advisory_and_hard_stop_wins(self) -> None:
         rules = pr.load_rules(ROOT)
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
@@ -376,8 +376,10 @@ class CatalogFitTriageTest(unittest.TestCase):
 
             _write_fit(root, _stored(slug, "awareness", 1.0))
             allowed, _passed, failing = stage()
-            self.assertEqual(allowed, "I1")
-            self.assertEqual([rid for rid, ok, _d in failing if not ok], ["R-catalog-fit"])
+            self.assertEqual(allowed, "I2")
+            self.assertEqual([rid for rid, ok, _d in failing if not ok], [])
+            advisory = pr.c_catalog_fit(ctx, "I2")
+            self.assertEqual(advisory, (True, "advisory: catalog-fit awareness"))
             i1, _p, i1_fail = pr.stage_allowed(rules, ctx, kind="stage", top="I1")
             self.assertEqual(i1, "I1")
             self.assertEqual(i1_fail, [])
@@ -386,14 +388,13 @@ class CatalogFitTriageTest(unittest.TestCase):
             self.assertNotIn("R-catalog-fit", [rid for rid, _ok, _d in scanned])
             ctx.mode = "apply"
             capped = ar.plan(card, GATES, root=root, slug=slug)
-            self.assertNotEqual(capped["action"], "raise")
-            self.assertIn("R-catalog-fit", capped["reason"])
-            self.assertFalse(capped["hard"])
+            self.assertEqual(capped["action"], "raise")
+            self.assertTrue(capped["reason"].startswith("rules passed"), capped["reason"])
             self.assertFalse(pr.is_hard_stop(rules, "R-catalog-fit"))
 
             proc = _run([str(RAISE), "--root", str(root), "--launch-check", slug])
             self.assertEqual(proc.returncode, 0, proc.stderr)
-            self.assertEqual(proc.stdout.strip(), f"skip\t{slug}\tR-catalog-fit")
+            self.assertEqual(proc.stdout.strip(), f"launch\t{slug}\tnone")
 
             _write_fit(root, _stored(slug, "awareness", 0.1, exit_code=0))
             quiet = _run([str(RAISE), "--root", str(root), "--launch-check", slug])
@@ -416,12 +417,11 @@ class CatalogFitTriageTest(unittest.TestCase):
             self.assertTrue(pr.is_hard_stop(rules, "HS-runtime-takeover"))
             _write_fit(root, _stored(take, "awareness", 1.0))
             both = [rid for rid, ok, _d in pr.launch_results(rules, take_ctx) if not ok]
-            self.assertEqual(both[0], "HS-runtime-takeover")
-            self.assertIn("R-catalog-fit", both)
+            self.assertEqual(both, ["HS-runtime-takeover"])
             shown = _run([str(RAISE), "--root", str(root), "--launch-check", take])
             self.assertEqual(shown.stdout.strip(), f"skip\t{take}\tHS-runtime-takeover")
 
-    def test_queue_drops_confident_skip_and_keeps_low_confidence(self) -> None:
+    def test_queue_keeps_confident_skip_and_sorts_it_last(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             tmp = Path(raw)
             stages = tmp / "stages"
@@ -462,9 +462,11 @@ class CatalogFitTriageTest(unittest.TestCase):
             self.assertEqual(out.read_bytes(), blob)
             self.assertIn("unchanged", second.stdout)
             text = blob.decode("utf-8")
-            self.assertNotIn("drop-skip", text)
+            self.assertIn("drop-skip", text)
             self.assertIn("keep-low", text)
             self.assertIn("keep-fit", text)
+            order = [line.split("\t")[1] for line in text.splitlines()[1:]]
+            self.assertEqual(order, ["keep-fit", "keep-low", "drop-skip"])
 
             previous = out.read_bytes()
             (fit_dir / "drop-skip.json").write_text("{", encoding="utf-8")
@@ -504,8 +506,10 @@ class CatalogFitTriageTest(unittest.TestCase):
             ])
             self.assertEqual(queued.returncode, 0, queued.stderr)
             text = out.read_text(encoding="utf-8")
-            self.assertNotIn(slug, text)
+            self.assertIn(slug, text)
             self.assertIn(other, text)
+            order = [line.split("\t")[1] for line in text.splitlines()[1:]]
+            self.assertEqual(order, [other, slug])
 
             bad = root / "bad.json"
             bad.write_text(json.dumps({"probe-stay": "not json"}), encoding="utf-8")
@@ -739,7 +743,7 @@ class CatalogFitTriageTest(unittest.TestCase):
             ])
             self.assertEqual(queued.returncode, 0, queued.stderr)
             text = out.read_text(encoding="utf-8")
-            self.assertNotIn("bb-skip", text)
+            self.assertIn("bb-skip", text)
             self.assertIn("aa-low", text)
             self.assertIn("cc-down", text)
             self.assertIn("gg-later", text)
@@ -750,3 +754,120 @@ class CatalogFitTriageTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CatalogFitAdvisoryBehaviorTest(unittest.TestCase):
+    """DOL-10: catalog-fit is advisory queue ordering, never a launch block or I1 cap.
+
+    Fail: a confident skip_install still blocks --launch-check or holds apply at I1,
+    the queue drops or misorders negative-fit rows, or the triage payload still
+    carries I0 bookkeeping (next_gate, non_goals) or prior decisions.
+    Recover: malformed fit files still fail closed everywhere.
+    """
+
+    def setUp(self) -> None:
+        from tests._model_choice_isolation import begin
+        self._iso, self._iso_saved = begin(prefix="dolios-catfit-adv-")
+        self._gate = os.environ.get("DOLIOS_JEV_CONF_GATE")
+        os.environ["DOLIOS_JEV_CONF_GATE"] = "0.85"
+
+    def tearDown(self) -> None:
+        from tests._model_choice_isolation import end
+        end(self._iso, self._iso_saved)
+        if self._gate is None:
+            os.environ.pop("DOLIOS_JEV_CONF_GATE", None)
+        else:
+            os.environ["DOLIOS_JEV_CONF_GATE"] = self._gate
+
+    def _repo(self, tmp: Path, slug: str) -> Path:
+        repo = tmp / "repo"
+        (repo / "data" / "stages").mkdir(parents=True)
+        shutil.copy2(ROOT / "data" / "promotion-rules.json", repo / "data" / "promotion-rules.json")
+        card = _card(slug)
+        card["integration_stage"] = "I1"
+        card["tier_ceiling"] = "I3"
+        card["evidence"] = ["path:eval/probe/result.json"]
+        (repo / "data" / "stages" / f"{slug}.json").write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+        _write_fit(repo, _stored(slug, "skip_install", 0.95))
+        return repo
+
+    def test_confident_skip_install_neither_blocks_launch_nor_caps_apply(self) -> None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("cav_adv", ROOT / "scripts" / "catalog_apply_verdict.py")
+        cav = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cav)
+        with tempfile.TemporaryDirectory() as raw:
+            tmp = Path(raw)
+            slug = "adv-skip"
+            repo = self._repo(tmp, slug)
+            proc = _run([str(RAISE), "--root", str(repo), "--launch-check", slug])
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(proc.stdout.strip().split("\t")[0], "launch", proc.stdout)
+
+            card = repo / "data" / "stages" / f"{slug}.json"
+            verdict = tmp / "verdict.json"
+            verdict.write_text(json.dumps({
+                "metric": "probe_score", "value": 1, "threshold": 1,
+                "value_gate": "pass", "modularity_gate": "pass", "proposed_stage": "I2",
+            }), encoding="utf-8")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = cav.apply_verdict(card, verdict, None, repo)
+            self.assertEqual(rc, 0, buf.getvalue())
+            self.assertEqual(json.loads(card.read_text(encoding="utf-8"))["integration_stage"], "I2", buf.getvalue())
+
+            # Malformed fit file still fails closed at launch.
+            (repo / "eval" / "catalog-fit" / f"{slug}.json").write_text("{", encoding="utf-8")
+            broken = _run([str(RAISE), "--root", str(repo), "--launch-check", slug])
+            self.assertTrue(broken.stdout.strip().startswith("skip"), broken.stdout)
+            self.assertEqual(broken.stdout.strip(), f"skip\t{slug}\tR-catalog-fit")
+
+    def test_queue_orders_fit_then_unscored_then_negative(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            tmp = Path(raw)
+            stages = tmp / "stages"
+            stages.mkdir()
+            fit_dir = tmp / "catalog-fit"
+            fit_dir.mkdir()
+            exc = tmp / "exclusions.tsv"
+            exc.write_text("slug\treason\n", encoding="utf-8")
+            out = tmp / "queue.tsv"
+            # Slugs chosen so plain alphabetical order would differ from fit order.
+            plan = {
+                "a-negative": ("skip_install", 0.95),
+                "b-aware": ("awareness", 0.9),
+                "c-fit": ("fit", 0.95),
+                "d-unscored": None,
+                "e-low": ("skip_install", 0.3),
+                "f-fit": ("fit", 0.9),
+                "g-redundant": ("redundant", 0.99),
+            }
+            for slug, rec in plan.items():
+                (stages / f"{slug}.json").write_text(json.dumps(_card(slug)), encoding="utf-8")
+                if rec is not None:
+                    (fit_dir / f"{slug}.json").write_text(
+                        json.dumps(_stored(slug, rec[0], rec[1]), indent=2, sort_keys=True) + "\n",
+                        encoding="utf-8",
+                    )
+            proc = _run([str(QUEUE), "--stages", str(stages), "--exclusions", str(exc),
+                         "--catalog-fit", str(fit_dir), "--out", str(out)])
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            order = [line.split("\t")[1] for line in out.read_text(encoding="utf-8").splitlines()[1:]]
+            self.assertEqual(order, ["c-fit", "f-fit", "d-unscored", "e-low",
+                                     "a-negative", "b-aware", "g-redundant"])
+
+    def test_triage_payload_omits_bookkeeping_and_prior_decisions(self) -> None:
+        card = {
+            "name": "payload", "uses": "does a thing", "features": ["x"], "potential": "medium",
+            "next_gate": "Eval-auto trial in the lane, downloads under $DOLIOS_TMP",
+            "non_goals": ["install outside $DOLIOS_TMP"],
+            "intent": "awareness", "posture": "reference", "integration_stage": "I0",
+            "tier_ceiling": "I1", "notes": "note",
+        }
+        subject = fit.project_card(card, "payload")
+        for key in ("next_gate", "non_goals", "intent", "posture", "integration_stage", "tier_ceiling", "notes"):
+            self.assertNotIn(key, subject)
+        self.assertEqual(subject["uses"], "does a thing")
+        gate = fit.load_gate(ROOT)
+        prompt = fit.build_prompt("payload", subject, gate)
+        self.assertNotIn("DOLIOS_TMP", prompt.split("Subject (", 1)[1])

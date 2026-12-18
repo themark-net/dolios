@@ -44,13 +44,17 @@ Operator decision, 2026-11-10 7:04am PT: rules move cards through the pipeline, 
 - `S-profile-readonly`: that trial's `profile` (written by `scripts/integrations/sandlock/confine.py`) writes only under `./tmp/`, `/tmp/` or `$TMPDIR` (plus `/dev/null`, which reaches no file), has network `deny` or a pinned fetch list, `sudo` false, a clean env, and no read of the home root or a secrets path (`.ssh`, `.gnupg`, `.aws`, `.grok`, `.config`, `.netrc`, `.dev.vars`, `auth.json`, `.docker`, `.kube`).
 - `S-wiring`: the card's `wiring` is `advisory` or `non-blocking` (a CI step with the comment `# dolios-advisory: <slug>` and `continue-on-error: true`), or `deny-only` with an existing `fail_open_test`.
 - `S-ci-green`: eval-structural concluded success on origin/main (public API, no token; `DOLIOS_MAIN_GREEN=1` or `0` overrides in tests).
-- `R-catalog-fit`: a confident `skip_install`, `redundant`, or `awareness` in `eval/catalog-fit/<slug>.json` caps the stage at I1 and blocks launch. A missing file or a confidence under the Jev gate passes.
+- `R-catalog-fit`: advisory. Reports the stored `eval/catalog-fit/<slug>.json` verdict and never fails on it, so a confident `skip_install`, `redundant`, or `awareness` neither caps the stage nor blocks launch. A malformed file fails closed.
 
 ## Catalog-fit
 
 `R-catalog-fit` is not a hard stop. It runs in apply, ceiling, and launch, after the hard stops.
 
-When `eval/catalog-fit/<slug>.json` exists, confidence is at or above the Jev gate (`scripts/dolios_jev_230.py`, default 0.85), and the verdict is `skip_install`, `redundant`, or `awareness`, a target above I1 fails and launch fails. No Grok lane starts. A missing file or a confidence under the gate passes, and the normal eval lane decides. A malformed file fails closed. Hard stops are unchanged and are still evaluated first.
+Since 2026-12-18 catalog-fit is advisory and only orders the eval queue. It is a pre-eval guess by a local model from the card text, so it cannot decide redundancy; a real eval verdict (`VERDICT.json`) and operator approvals govern promotion and hard stops, and catalog-fit never overrides them.
+
+`scripts/catalog_eval_queue.py` sorts within each mode: a confident `fit` (confidence at or above the Jev gate, `scripts/dolios_jev_230.py`, default 0.85) first, then no file or a confidence under the gate, then a confident `skip_install`, `redundant`, or `awareness` at the back. No row is dropped for its catalog-fit verdict. `R-catalog-fit` passes with `advisory: catalog-fit <verdict>` for a confident negative, `verdict fit`, `conf low`, or `no catalog-fit file`. A malformed file fails closed. Hard stops are unchanged and are still evaluated first.
+
+The triage prompt leaves out `next_gate` and `non_goals` along with `intent`, `posture`, `integration_stage`, and `tier_ceiling`, so normal I0 wording ("next gate: trial", "install under $DOLIOS_TMP") is not read as a reason to skip.
 
 `scripts/catalog_fit_triage.py --write` writes the file. The rubric is `data/decision-gates/catalog-fit.v0.json`.
 
@@ -84,7 +88,7 @@ Edit `data/promotion-rules.json` and, for a new rule ID, add its check to `CHECK
 
 - `value_gate` and `modularity_gate` may be `pass`, `fail`, or `unscored`.
 - `unscored` means nobody scored the gate. The batch converter `catalog_evq_verdicts.py` writes `unscored` for both gates, because a one-line `STAY In` note scored neither. Before this, it wrote `value_gate: fail` and `modularity_gate: pass`.
-- `unscored` never passes a gate, so I2+ (modularity) and I3+ (value) still need a real `pass`. It is not a scored fail: it never demotes a card or lowers a ceiling. `catalog_auto_raise.py --launch-check` adds `needs-scored-eval` for such a card. Launch can still be blocked by other rules, such as R-catalog-fit or a hard stop.
+- `unscored` never passes a gate, so I2+ (modularity) and I3+ (value) still need a real `pass`. It is not a scored fail: it never demotes a card or lowers a ceiling. `catalog_auto_raise.py --launch-check` adds `needs-scored-eval` for such a card. Launch can still be blocked by other rules, such as a hard stop.
 - Optional `value_criteria` on a verdict: `gap_fill`, `operator_leverage`, `evidence`, `blast_radius`, each `{"met": bool, "note": str}`, matching the Value gate in integration-stages.md. `value_gate` is `pass` only when at least 3 are true. A writer may also require its trial to have run (`"trial_ok": false` turns a 3-of-4 into `fail`); it can never turn fewer than 3 into `pass`.
 - A `pass` or `fail` must be backed by `value_criteria` or by a real lane metric. A synthesized `batch_report_verdict` that says `pass` or `fail` without `value_criteria` is malformed.
 - Regenerate the synthesized verdicts with `python3 scripts/catalog_evq_verdicts.py --batch evq1107 --regenerate`. Same inputs, same bytes.

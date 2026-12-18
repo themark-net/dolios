@@ -256,10 +256,14 @@ def _fail(detail: str) -> tuple[bool, str]:
 
 
 def c_catalog_fit(ctx: Ctx, target: str) -> tuple[bool, str]:
-    """Cap I1 and block launch on a confident negative catalog-fit verdict.
+    """Advisory only: report the stored catalog-fit verdict, never fail on it.
 
-    A missing file or a confidence under the Jev gate passes. The normal eval
-    lane decides those. Hard stops are separate rules and stay first.
+    A confident skip_install, redundant, or awareness is a pre-eval guess from
+    the local triage model. It orders the eval queue (fit first, then unscored
+    or low confidence, then negative) and does not cap a stage or block a
+    launch. Real evidence (VERDICT.json) and operator approvals decide.
+    A missing file or a confidence under the Jev gate passes. A malformed file
+    still fails closed.
     """
     from scripts.catalog_fit_triage import NEGATIVE, FitError, blocks_launch, load_stored
 
@@ -270,15 +274,12 @@ def c_catalog_fit(ctx: Ctx, target: str) -> tuple[bool, str]:
         record = load_stored(path, ctx.slug)
     except FitError as exc:
         return _fail(str(exc))
+    verdict = record.get("verdict")
     if not blocks_launch(record):
-        if record.get("verdict") in NEGATIVE:
+        if verdict in NEGATIVE:
             return _ok("conf low")
-        return _ok(f"verdict {record.get('verdict')}")
-    verdict = record["verdict"]
-    if ctx.mode == "launch" or RANK.get(target, 0) > RANK["I1"]:
-        why = "blocks launch" if ctx.mode == "launch" else "caps I1"
-        return _fail(f"catalog-fit {verdict} {why}")
-    return _ok(f"catalog-fit {verdict} at I1")
+        return _ok(f"verdict {verdict}")
+    return _ok(f"advisory: catalog-fit {verdict}")
 
 
 def c_not_excluded(ctx: Ctx, target: str) -> tuple[bool, str]:

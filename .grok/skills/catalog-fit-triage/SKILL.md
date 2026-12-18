@@ -47,7 +47,7 @@ python3 scripts/catalog_fit_triage.py replay [--mock PATH] [--model NAME] [--out
 
 ## What a stored verdict does
 
-A confident `skip_install`, `redundant`, or `awareness` (confidence at or above the Jev gate) caps promotion at I1 via `R-catalog-fit` and blocks launch. The eval queue omits that slug. A missing file or a low confidence passes: the normal eval lane decides. Hard stops in `data/promotion-rules.json` still run first.
+Catalog-fit is advisory. A confident `skip_install`, `redundant`, or `awareness` (confidence at or above the Jev gate) does not cap promotion and does not block launch. The eval queue keeps that slug and sorts it to the back of its mode, after unscored or low-confidence cards and confident `fit` cards. The triage prompt omits `next_gate` and `non_goals`. A missing file or a low confidence passes: the normal eval lane decides. Hard stops in `data/promotion-rules.json` still run first.
 
 ## Factory
 

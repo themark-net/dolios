@@ -293,7 +293,9 @@ class ExcludedClampTest(unittest.TestCase):
         }), encoding="utf-8")
         return path
 
-    def test_catalog_fit_awareness_does_not_clamp_or_promote(self):
+    def test_catalog_fit_awareness_is_advisory_and_evidence_decides(self):
+        """Catalog-fit awareness no longer refuses. The verdict and evidence decide:
+        an I3 proposal clamps to I1 on evidence, an I1 proposal promotes to I1."""
         mod = load_mod()
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
@@ -308,18 +310,28 @@ class ExcludedClampTest(unittest.TestCase):
             self._verdict(verdict, "I3")
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
-                with self.assertRaises(mod.Refuse):
-                    mod.apply_verdict(card, verdict, None, repo)
-            self.assertNotIn("clamped", buf.getvalue())
-            self.assertEqual(json.loads(card.read_text())["integration_stage"], "I0")
+                self.assertEqual(mod.apply_verdict(card, verdict, None, repo), 0)
+            self.assertIn("clamped I3 -> I1", buf.getvalue())
+            self.assertEqual(json.loads(card.read_text())["integration_stage"], "I1")
+
+    def test_catalog_fit_awareness_does_not_block_an_i1_proposal(self):
+        mod = load_mod()
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = td / "repo"
+            (repo / "data").mkdir(parents=True)
+            shutil.copy2(ROOT / "data" / "promotion-rules.json", repo / "data" / "promotion-rules.json")
+            fit = repo / "eval" / "catalog-fit"
+            fit.mkdir(parents=True)
+            shutil.copy2(ROOT / "eval" / "catalog-fit" / "goat.json", fit / "goat.json")
+            card = self._card(repo, "goat")
+            verdict = td / "verdict.json"
             self._verdict(verdict, "I1")
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
-                with self.assertRaises(mod.Refuse):
-                    mod.apply_verdict(card, verdict, None, repo)
-            self.assertNotIn("clamped", buf.getvalue())
-            self.assertNotIn("PROMOTE", buf.getvalue())
-            self.assertEqual(json.loads(card.read_text())["integration_stage"], "I0")
+                self.assertEqual(mod.apply_verdict(card, verdict, None, repo), 0)
+            self.assertIn("PROMOTE", buf.getvalue())
+            self.assertEqual(json.loads(card.read_text())["integration_stage"], "I1")
 
     def test_a_normal_card_still_clamps_when_it_is_not_excluded(self):
         mod = load_mod()

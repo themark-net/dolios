@@ -7,8 +7,12 @@ That file is not an input. Exclusions are a separate committed input. Do not
 hand-edit the generated queue.
 
 Sort key
-    (mode rank, slug)
+    (mode rank, catalog-fit rank, slug)
     mode rank is trial 0, model 1, ref 2.
+    catalog-fit rank is 0 for a confident ``fit``, 1 for no catalog-fit file
+    or a confidence under the Jev gate, and 2 for a confident ``skip_install``,
+    ``redundant``, or ``awareness``. Catalog-fit only orders rows; it never
+    drops one.
     slug is the card filename without ``.json``, in Unicode code point order
     (Python's default string order). A slug field inside the JSON is not the
     id. The filename is already the slug.
@@ -39,11 +43,10 @@ Filters
     A slug listed in the exclusions file is omitted. The reason is required and
     is not copied into the queue. A slug with no card is kept in the exclusions
     file so the reason stays on record.
-    A confident catalog-fit verdict also omits the row, so no trial lane
-    starts. The file is ``eval/catalog-fit/<slug>.json``. Confidence is at or
-    above the Jev conf gate (``scripts/dolios_jev_230.py``) and the verdict is
-    ``skip_install``, ``redundant``, or ``awareness``. Low confidence and a
-    ``fit`` verdict stay in the queue. A missing catalog-fit directory changes
+    A catalog-fit verdict never omits a row. The file is
+    ``eval/catalog-fit/<slug>.json`` and only changes order (see Sort key).
+    Confidence is compared with the Jev conf gate
+    (``scripts/dolios_jev_230.py``). A missing catalog-fit directory changes
     nothing. The reader uses the confidence number, not a stored exit field.
     ``tier_ceiling``, ``handoff_by``, ``potential``, and ``features`` do not
     change membership or order.
@@ -255,8 +258,9 @@ def load_cards(stages: Path) -> list[tuple[str, str, str, str, str, str]]:
     return rows
 
 
-def render(rows: list[tuple[str, str, str, str, str, str]]) -> bytes:
-    ordered = sorted(rows, key=lambda row: (MODE_RANK[row[1]], row[0]))
+def render(rows: list[tuple[str, str, str, str, str, str]], fit_ranks: dict[str, int] | None = None) -> bytes:
+    ranks = fit_ranks or {}
+    ordered = sorted(rows, key=lambda row: (MODE_RANK[row[1]], ranks.get(row[0], 1), row[0]))
     lines = ["\t".join(HEADER)]
     for number, row in enumerate(ordered, start=1):
         lines.append("\t".join((str(number), *row)))
@@ -288,15 +292,16 @@ def publish(dest: Path, payload: bytes) -> bool:
     return True
 
 
-def _fit_drops(catalog_fit: Path, loaded: list[tuple[str, str, str, str, str, str]], skipped: dict) -> set[str]:
-    """Slugs a confident negative catalog-fit file removes. Missing dir is a no-op."""
+def _fit_ranks(catalog_fit: Path, loaded: list[tuple[str, str, str, str, str, str]]) -> dict[str, int]:
+    """slug -> catalog-fit order rank (0 fit, 1 unscored/low, 2 negative). Missing dir is a no-op."""
     if not catalog_fit.exists():
-        return set()
+        return {}
     if not catalog_fit.is_dir():
         raise QueueError(f"{catalog_fit.name}: catalog-fit is not a directory")
     from scripts.catalog_fit_triage import FitError, blocks_launch, load_stored
+    import scripts.dolios_jev_230 as jev
 
-    dropped: set[str] = set()
+    ranks: dict[str, int] = {}
     for row in loaded:
         slug = row[0]
         path = catalog_fit / f"{slug}.json"
@@ -306,18 +311,25 @@ def _fit_drops(catalog_fit: Path, loaded: list[tuple[str, str, str, str, str, st
             record = load_stored(path, slug)
         except FitError as exc:
             raise QueueError(str(exc)) from exc
-        if slug not in skipped and blocks_launch(record):
-            dropped.add(slug)
-    return dropped
+        if blocks_launch(record):
+            ranks[slug] = 2
+        elif (
+            record.get("verdict") == "fit"
+            and jev.conf_chip(float(record["confidence"]), jev.conf_gate()) == jev.CHIP_CONF_OK
+        ):
+            ranks[slug] = 0
+        else:
+            ranks[slug] = 1
+    return ranks
 
 
 def build(stages: Path, exclusions: Path, catalog_fit: Path | None = None) -> tuple[bytes, int, int]:
     fit_dir = DEFAULT_CATFIT if catalog_fit is None else catalog_fit
     skipped = load_exclusions(exclusions)
     loaded = load_cards(stages)
-    dropped = _fit_drops(fit_dir, loaded, skipped)
-    rows = [row for row in loaded if row[0] not in skipped and row[0] not in dropped]
-    return render(rows), len(rows), len(loaded) - len(rows)
+    ranks = _fit_ranks(fit_dir, loaded)
+    rows = [row for row in loaded if row[0] not in skipped]
+    return render(rows, ranks), len(rows), len(loaded) - len(rows)
 
 
 def main(argv: list[str] | None = None) -> int:

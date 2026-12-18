@@ -4,15 +4,15 @@ Stage cards are the source of truth.
 
 Coverage: 197 tools registered.
 
-Cards: 197. I2+: 24.
+Cards: 197. I2+: 25.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 104 |
+| I0 | 103 |
 | I1 | 69 |
-| I2 | 3 |
+| I2 | 4 |
 | I3 | 21 |
 
 ## Intent counts
@@ -223,7 +223,7 @@ Cards: 197. I2+: 24.
 | QWED | I0 | awareness |
 | Qwen3.8-27B OpenCode LoRA | I0 | awareness |
 | Qwen3.8-27B pi and Hermes LoRA | I0 | awareness |
-| Qwen4-35B-A3B | I0 | awareness |
+| Qwen4-35B-A3B | I2 | awareness |
 | Qwen4-35B-A3B-Disciplined | I0 | awareness |
 | Reasonix | I0 | awareness |
 | repository-harness | I0 | awareness |
