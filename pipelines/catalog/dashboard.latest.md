@@ -28,7 +28,6 @@ Cards: 196. I2+: 24.
 | blocked_on_hermes_wiring | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
-| demoted_adr0010 | 1 |
 | design_reference | 4 |
 | eval_under_250gb_pool | 1 |
 | evq1107_probe | 1 |
@@ -47,7 +46,7 @@ Cards: 196. I2+: 24.
 | smoke_path | 3 |
 | speed_probe | 1 |
 | staged_eval | 7 |
-| staged_evaluation | 21 |
+| staged_evaluation | 22 |
 | submodule_later | 1 |
 | trial_1107 | 1 |
 | watch | 3 |
@@ -69,7 +68,7 @@ Cards: 196. I2+: 24.
 | Id | Stage | Intent |
 |----|-------|--------|
 | adr-tools | I1 | optional_pin |
-| AgenC | I0 | demoted_adr0010 |
+| AgenC | I0 | staged_evaluation |
 | Agent Autoloop | I1 | awareness |
 | Agent Beacon | I0 | awareness |
 | Agent Cockpit | I0 | awareness |

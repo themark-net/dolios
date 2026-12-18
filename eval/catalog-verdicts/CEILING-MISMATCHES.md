@@ -41,7 +41,6 @@ Aliases: `staged_eval` -> `staged_evaluation`, `adhoc_probe` -> `ad_hoc_probe`, 
 
 | Tool | Intent |
 | --- | --- |
-| AgenC | `demoted_adr0010` |
 | Antigravity-Manager | `skip_install` |
 | Atomic Task Graph (ATG) | `submodule_later` |
 | Chroma (or LanceDB) | `watch` |
