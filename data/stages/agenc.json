@@ -1,7 +1,7 @@
 {
   "name": "AgenC",
   "integration_stage": "I0",
-  "intent": "demoted_adr0010",
+  "intent": "staged_evaluation",
   "notes_doc": "docs/ops/agenc-reeval-stance.md",
   "issues": [
     14
@@ -31,7 +31,7 @@
     "pin:126ee5b793a6aaa8edbbd9c0cbdbead5bcb938f1",
     "notes_doc:docs/automation/agenc-refresh-2026-12-17.md"
   ],
-  "tier_ceiling": "I0",
+  "tier_ceiling": "I2",
   "uses": "Watch a daemon coding agent. Keep it off the operator seat. The 2026-11-07 read of 0.19.32 found no gap that beats Grok plus cage.",
   "features": [
     "terminal daemon",
@@ -43,7 +43,7 @@
     "MCP client and MCP server; opt-in OS sandbox (bubblewrap/Landlock, Seatbelt)"
   ],
   "potential": "low",
-  "next_gate": "Stay I0 reference. Re-open only if a scored gap beats Grok plus cage. This read did not. Gap B stays Dolios build timeout. No install, no daemon, no gate wiring. Not a Feature GO.",
+  "next_gate": "Optional scored component (ADR-0013). Eligible for I1 staged evaluation or an I2 ad-hoc probe up to the I2 ceiling. I3 needs a scored value gate (3 of 4 criteria) and modularity gate plus a main-run receipt. Not the default runtime.",
   "handoff_by": "llm",
   "non_goals": [
     "primary runtime",
@@ -141,5 +141,18 @@
     }
   ],
   "version": "0.19.38",
-  "upstream_checked": "2026-12-17"
+  "upstream_checked": "2026-12-17",
+  "ceiling_reason": "ADR-0013 (2026-07-27) supersedes the catalog-only posture of ADR-0010: AgenC is an optional, first-class scored component, while Grok CLI + agent-cage stay the defaults (ADR-0002). ADR-0013 does not cap AgenC at I0, so I1 staged evaluation and I2 ad-hoc probe are allowed. I3+ still needs the value and modularity gates and a main-run receipt.",
+  "ceiling_history": [
+    {
+      "from": "I0",
+      "to": "I2",
+      "by": "rules",
+      "date": "2026-12-17",
+      "reason": "ADR-0013 supersedes ADR-0010 catalog-only posture; AgenC is an optional scored component; I2 ceiling allows evaluation",
+      "evidence": [
+        "docs/adr/0013-optional-operator-tuis-empirical-preference.md"
+      ]
+    }
+  ]
 }

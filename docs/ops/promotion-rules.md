@@ -79,3 +79,12 @@ Each line is `pass` or `fail`, the rule ID, and the detail. Exit 3 when a rule f
 ## Changing a rule
 
 Edit `data/promotion-rules.json` and, for a new rule ID, add its check to `CHECKS` in `scripts/promotion_rules.py`. Loading fails closed when the file and the checks disagree. A rule change is a pipeline change: its own commit, a test, and the catalog-first note.
+
+## Unscored gates and value_criteria (2026-12-17)
+
+- `value_gate` and `modularity_gate` may be `pass`, `fail`, or `unscored`.
+- `unscored` means nobody scored the gate. The batch converter `catalog_evq_verdicts.py` writes `unscored` for both gates, because a one-line `STAY In` note scored neither. Before this, it wrote `value_gate: fail` and `modularity_gate: pass`.
+- `unscored` never passes a gate, so I2+ (modularity) and I3+ (value) still need a real `pass`. It is not a scored fail: it never demotes a card or lowers a ceiling. `catalog_auto_raise.py --launch-check` adds `needs-scored-eval` for such a card. Launch can still be blocked by other rules, such as R-catalog-fit or a hard stop.
+- Optional `value_criteria` on a verdict: `gap_fill`, `operator_leverage`, `evidence`, `blast_radius`, each `{"met": bool, "note": str}`, matching the Value gate in integration-stages.md. `value_gate` is `pass` only when at least 3 are true. A writer may also require its trial to have run (`"trial_ok": false` turns a 3-of-4 into `fail`); it can never turn fewer than 3 into `pass`.
+- A `pass` or `fail` must be backed by `value_criteria` or by a real lane metric. A synthesized `batch_report_verdict` that says `pass` or `fail` without `value_criteria` is malformed.
+- Regenerate the synthesized verdicts with `python3 scripts/catalog_evq_verdicts.py --batch evq1107 --regenerate`. Same inputs, same bytes.

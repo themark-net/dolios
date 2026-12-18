@@ -322,8 +322,17 @@ def _gate(ctx: Ctx, key: str) -> tuple[bool, str]:
     verdict = ctx.verdict
     if not isinstance(verdict, dict):
         return _fail("no verdict")
-    if verdict.get(key) != "pass":
-        return _fail(f"{key} {verdict.get(key)!s}")
+    value = verdict.get(key)
+    if value == "unscored":
+        # Nobody scored this gate. It never passes, but it is not a scored
+        # fail: the card needs a scored eval (see needs_scored_eval).
+        return _fail(f"{key} unscored: needs scored eval")
+    if key == "value_gate" and value in ("pass", "fail"):
+        problem = _av().value_gate_backing_problem(verdict)
+        if problem:
+            return _fail(f"value_gate unbacked: {problem}")
+    if value != "pass":
+        return _fail(f"{key} {value!s}")
     return _ok(f"{key} pass")
 
 
@@ -594,3 +603,10 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def needs_scored_eval(verdict: dict | None) -> bool:
+    """True when the latest verdict left a gate unscored."""
+    if not isinstance(verdict, dict):
+        return False
+    return "unscored" in (verdict.get("value_gate"), verdict.get("modularity_gate"))

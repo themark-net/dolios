@@ -45,11 +45,19 @@ def build_verdict(tool: str, measured: dict) -> str:
         "metric": "probe_not_product_lever",
         "threshold": 1,
         "value": 1 if trial_ok else 0,
+        # pass only when the trial ran and at least 3 of 4 criteria are met
         "value_gate": "pass" if trial_ok and value_n >= 3 else "fail",
         "modularity_gate": "pass" if modularity_ok else "fail",
         "proposed_stage": "I3",
         "tool": tool,
         "measured": measured,
+        "value_criteria": {
+            "gap_fill": {"met": bool(gap), "note": "completion ok"},
+            "operator_leverage": {"met": bool(leverage), "note": "completion ok and not a product lever"},
+            "evidence": {"met": bool(evidence), "note": "completion ok and no timeout"},
+            "blast_radius": {"met": bool(blast), "note": "download not blocked"},
+            "trial_ok": bool(trial_ok),
+        },
         "value_legs": {
             "gap_fill": _leg(gap),
             "operator_leverage": _leg(leverage),

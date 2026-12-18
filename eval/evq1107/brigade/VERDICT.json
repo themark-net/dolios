@@ -2,8 +2,8 @@
   "metric": "batch_report_verdict",
   "threshold": 1,
   "value": 0,
-  "value_gate": "fail",
-  "modularity_gate": "pass",
+  "value_gate": "unscored",
+  "modularity_gate": "unscored",
   "proposed_stage": "I0",
   "why": "0 duplicate claims of 94 in 4.9699s, same 0 as exclusive markers in 0.004s",
   "source": "eval/evq1107/brigade/VERDICT"

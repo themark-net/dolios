@@ -522,9 +522,13 @@ def main(argv: list[str] | None = None) -> int:
                 raise RaiseError(f"rules: {exc}") from exc
             ctx = pr.Ctx(card=card, slug=slug, root=root, name=str(card.get("name") or slug), approved=approved)
             failed = [(rid, detail) for rid, ok, detail in pr.launch_results(rules, ctx) if not ok]
+            unscored = pr.needs_scored_eval(latest_verdict(root, slug)[1])
             if failed:
                 rid = failed[0][0]
-                print(f"skip\t{slug}\t{'excluded' if rid == 'R-not-excluded' else rid}")
+                # An unscored verdict is not a scored fail. Say the card still
+                # needs a scored eval, so the skip is not read as a verdict.
+                tail = "; needs-scored-eval" if unscored else ""
+                print(f"skip\t{slug}\t{'excluded' if rid == 'R-not-excluded' else rid}{tail}")
                 return 0
             if needs_gpu_driver(card, approved):
                 print(f"skip\t{slug}\tgpu-driver")
@@ -550,7 +554,7 @@ def main(argv: list[str] | None = None) -> int:
                     return 0
                 print(f"skip\t{slug}\tsecurity: ceiling rules not met")
                 return 0
-            print(f"launch\t{slug}\tnone")
+            print(f"launch\t{slug}\t{'needs-scored-eval' if unscored else 'none'}")
             return 0
         paths = iter_cards(stages)
         if args.slug:

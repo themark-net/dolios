@@ -2,8 +2,8 @@
   "metric": "batch_report_verdict",
   "threshold": 1,
   "value": 0,
-  "value_gate": "fail",
-  "modularity_gate": "pass",
+  "value_gate": "unscored",
+  "modularity_gate": "unscored",
   "proposed_stage": "I0",
   "why": "tree receipt 2/2 but slot 0.837s vs git worktree 0.222s and gap B unchanged",
   "source": "eval/evq1107/har/VERDICT"

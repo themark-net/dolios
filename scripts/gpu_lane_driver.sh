@@ -117,11 +117,11 @@ def as_int(value):
 doc = {
     "metric": "gpu_headroom",
     "threshold": 30,
-    "value_gate": "fail",
-    "modularity_gate": "pass",
+    "value_gate": "unscored",
+    "modularity_gate": "unscored",
     "proposed_stage": "I0",
     "result": "stay",
-    "reason": "gpu busy past wait bound",
+    "reason": "gpu busy past wait bound; the tool was not evaluated",
     "gpu_use_pct": as_int(use),
     "free_gib": as_int(free_gib),
 }

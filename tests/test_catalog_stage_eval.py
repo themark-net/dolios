@@ -47,9 +47,9 @@ class CatalogStageEvalTests(unittest.TestCase):
         apply() does not write integration_stage. The real stage files stay."""
         by = {r["name"]: r for r in self.mod.evaluations()}
         self.assertIn("not_integrated", by["Graphify"]["posture"])
-        self.assertEqual(by["Graphify"]["tier_ceiling"], "I0")
+        self.assertEqual(by["Graphify"]["tier_ceiling"], "I2")
         self.assertEqual(by["Graphify"]["integration_stage"], "I0")
-        self.assertEqual(by["AgenC"]["tier_ceiling"], "I0")
+        self.assertEqual(by["AgenC"]["tier_ceiling"], "I2")
         live = load_stages(ROOT)["tools"]["codebase-memory-mcp"]
         self.assertEqual(by["codebase-memory-mcp"]["tier_ceiling"], "I3")
         self.assertEqual(by["codebase-memory-mcp"]["integration_stage"], live["integration_stage"])

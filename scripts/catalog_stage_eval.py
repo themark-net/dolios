@@ -140,9 +140,17 @@ def posture_flags(notes: str) -> list[str]:
     return [name for name, rx in POSTURE if rx.search(notes or "")]
 
 
+# A "not primary" / "reference only" note says the tool is not the default
+# runtime. It does not say never evaluate it, so it caps at I2 (ad-hoc probe),
+# not I0. I3+ still needs the value and modularity gates.
+NOT_PRIMARY_CEILING = "I2"
+
+
 def tier_ceiling(tier: str, flags: list[str]) -> str:
-    if "i0_explicit" in flags or "skip_install" in flags or "reference_only" in flags:
+    if "i0_explicit" in flags or "skip_install" in flags:
         return "I0"
+    if "reference_only" in flags:
+        return NOT_PRIMARY_CEILING
     if "not_integrated" in flags or "i1_stay" in flags or "docs_only" in flags or "pattern_only" in flags:
         return "I1"
     return TIER_CEILING.get(tier, "I1")

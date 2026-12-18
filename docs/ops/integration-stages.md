@@ -203,3 +203,7 @@ Since 2026-11-10 every move between these stages, and every tier_ceiling raise, 
 ## Resolution source
 
 OQ-0003 (2026-07-30): Wait for first embed; define value + modularity thresholds; separate integration-stage rubric; staged evaluation default; lightweight intermediary probe (<50 MB) when potential ambiguous; full integration is a later state.
+
+### Not primary runtime is not never evaluate
+
+A `reference only` or `not primary` note in TOOLS.md means the tool is not the default runtime. `catalog_stage_eval.py` now caps such a card at I2, not I0, unless the note also says I0 or skip install. AgenC (ADR-0013, which supersedes ADR-0010's catalog-only posture: AgenC is an optional, first-class scored component; Grok CLI + agent-cage stay the defaults) has `tier_ceiling` I2 and a `ceiling_reason` on its card. I3+ for AgenC still needs the value and modularity gates and a main-run receipt.

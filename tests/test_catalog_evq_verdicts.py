@@ -51,7 +51,7 @@ class EvqVerdictsTest(unittest.TestCase):
             dest = root / "eval" / "evq9" / "stay" / "VERDICT.json"
             data = json.loads(dest.read_text(encoding="utf-8"))
             self.assertEqual(data["proposed_stage"], "I0")
-            self.assertEqual(data["value_gate"], "fail")
+            self.assertEqual(data["value_gate"], "unscored")
             self.assertEqual(data["pin"], SHA)
             self.assertEqual(data["why"], "reference: no gain here")
             self.assertEqual(data["source"], "eval/evq9/stay/VERDICT")

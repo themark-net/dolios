@@ -616,6 +616,60 @@ def _read_object(path: Path, kind: str) -> dict:
     return data
 
 
+GATE_VALUES = ("pass", "fail", "unscored")
+VALUE_CRITERIA = ("gap_fill", "operator_leverage", "evidence", "blast_radius")
+# A synthesized verdict copies a one-line batch note. It measured nothing, so
+# it can only say unscored.
+SYNTHESIZED_METRICS = frozenset({"batch_report_verdict"})
+
+
+def value_criteria_count(data: dict) -> int | None:
+    """How many of the 4 value criteria are true, or None when absent/invalid."""
+    crit = data.get("value_criteria")
+    if not isinstance(crit, dict):
+        return None
+    if "trial_ok" in crit and not isinstance(crit.get("trial_ok"), bool):
+        return None
+    count = 0
+    for key in VALUE_CRITERIA:
+        leg = crit.get(key)
+        if not isinstance(leg, dict) or not isinstance(leg.get("met"), bool):
+            return None
+        note = leg.get("note", "")
+        if not isinstance(note, str):
+            return None
+        count += 1 if leg["met"] else 0
+    return count
+
+
+def value_gate_backing_problem(data: dict) -> str | None:
+    """Why value_gate is not backed, or None.
+
+    value_criteria, when present, is 4 objects {met: bool, note: str}.
+    value_gate is pass only when at least 3 are true, fail when fewer are.
+    A pass or fail with no value_criteria needs a real lane metric: a named
+    metric other than the synthesized batch_report_verdict.
+    """
+    gate = data.get("value_gate")
+    if "value_criteria" in data:
+        n = value_criteria_count(data)
+        if n is None:
+            return "value_criteria must give gap_fill, operator_leverage, evidence, blast_radius as {met: bool, note: str}"
+        want = "pass" if n >= 3 else "fail"
+        # A writer may also require its trial to have run (trial_ok false
+        # turns a 3-of-4 into fail). It can never turn fewer than 3 into pass.
+        if want == "fail" and gate == "fail":
+            return None
+        if want == "pass" and gate == "fail" and data["value_criteria"].get("trial_ok") is False:
+            return None
+        if gate != want:
+            return f"value_gate {gate} disagrees with value_criteria ({n} of 4 met, so {want})"
+        return None
+    if gate in ("pass", "fail") and data.get("metric") in SYNTHESIZED_METRICS:
+        return f"value_gate {gate} on synthesized {data.get('metric')} needs value_criteria or unscored"
+    return None
+
+
 def parse_verdict(path: Path) -> dict:
     data = _read_object(path, "verdict")
     metric = data.get("metric")
@@ -625,8 +679,11 @@ def parse_verdict(path: Path) -> dict:
     if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
         raise Refuse("malformed-verdict: threshold must be a number")
     for gate in ("value_gate", "modularity_gate"):
-        if data.get(gate) not in ("pass", "fail"):
-            raise Refuse(f"malformed-verdict: {gate} must be pass or fail")
+        if data.get(gate) not in GATE_VALUES:
+            raise Refuse(f"malformed-verdict: {gate} must be pass, fail, or unscored")
+    problem = value_gate_backing_problem(data)
+    if problem:
+        raise Refuse(f"malformed-verdict: {problem}")
     if _stage(data.get("proposed_stage")) is None:
         raise Refuse("malformed-verdict: proposed_stage must be I0, I1, I2, I3, or I4")
     if "intent" in data and canonical_intent(data.get("intent")) is None:

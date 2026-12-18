@@ -2,8 +2,8 @@
   "metric": "batch_report_verdict",
   "threshold": 1,
   "value": 0,
-  "value_gate": "fail",
-  "modularity_gate": "pass",
+  "value_gate": "unscored",
+  "modularity_gate": "unscored",
   "proposed_stage": "I0",
   "why": "CodeSQL was skipped at startup on the pinned binary, the file list matched 6/6 only beside a default sqlite, read_only blocked 3/3 sqlite mutations, and the binary is 162586808 bytes",
   "source": "eval/evq1107/graphjin/VERDICT"

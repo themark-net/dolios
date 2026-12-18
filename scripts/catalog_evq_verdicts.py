@@ -17,7 +17,7 @@ Skipped, with a reason on stdout:
   other-stage   --stage was given and the line names another stage
 
 Fields: metric batch_report_verdict, threshold 1, value 0, value_gate
-fail (STAY means no gain), modularity_gate pass, proposed_stage the
+unscored, modularity_gate unscored (a STAY line scored neither gate), proposed_stage the
 stated stage, pin from the card when it is a 40-hex SHA, why the rest of
 the line, source the one-line file. Same inputs, same bytes. Prints
 "wrote <slug>" or "skip <slug> <reason>".
@@ -44,8 +44,8 @@ def verdict_for(line: str, card: dict, source: str) -> dict | None:
         "metric": "batch_report_verdict",
         "threshold": 1,
         "value": 0,
-        "value_gate": "fail",
-        "modularity_gate": "pass",
+        "value_gate": "unscored",
+        "modularity_gate": "unscored",
         "proposed_stage": stage,
         "why": why,
         "source": source,
@@ -56,7 +56,7 @@ def verdict_for(line: str, card: dict, source: str) -> dict | None:
     return data
 
 
-def run(root: Path, batch: str, only_stage: str | None, write: bool) -> list[str]:
+def run(root: Path, batch: str, only_stage: str | None, write: bool, regenerate: bool = False) -> list[str]:
     out: list[str] = []
     base = root / "eval" / batch
     for line_path in sorted(base.glob("*/VERDICT")):
@@ -66,9 +66,15 @@ def run(root: Path, batch: str, only_stage: str | None, write: bool) -> list[str
         if not card_path.is_file():
             out.append(f"skip {slug} no-card")
             continue
+        existing = None
         if dest.exists():
-            out.append(f"skip {slug} has-json")
-            continue
+            if not regenerate:
+                out.append(f"skip {slug} has-json")
+                continue
+            existing = json.loads(dest.read_text(encoding="utf-8"))
+            if not isinstance(existing, dict) or existing.get("metric") != "batch_report_verdict":
+                out.append(f"skip {slug} not-synthesized")
+                continue
         card = json.loads(card_path.read_text(encoding="utf-8"))
         line = line_path.read_text(encoding="utf-8")
         rel = line_path.relative_to(root).as_posix()
@@ -79,12 +85,27 @@ def run(root: Path, batch: str, only_stage: str | None, write: bool) -> list[str
         if only_stage and data["proposed_stage"] != only_stage:
             out.append(f"skip {slug} other-stage")
             continue
-        if card.get("integration_stage") != data["proposed_stage"]:
+        if existing is None and regenerate:
+            out.append(f"skip {slug} no-json")
+            continue
+        if existing is None and card.get("integration_stage") != data["proposed_stage"]:
             out.append(f"skip {slug} stage-differs")
             continue
+        if existing is not None:
+            # Keep the pin recorded when the verdict was first written.
+            data.pop("pin", None)
+            if "pin" in existing:
+                data["pin"] = existing["pin"]
+            for key, value in existing.items():
+                if key not in data:
+                    data[key] = value
+        text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+        if existing is not None and dest.read_text(encoding="utf-8") == text:
+            out.append(f"unchanged {slug}")
+            continue
         if write:
-            dest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        out.append(f"wrote {slug}")
+            dest.write_text(text, encoding="utf-8")
+        out.append(f"{'rewrote' if existing is not None else 'wrote'} {slug}")
     return out
 
 
@@ -94,11 +115,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--batch", required=True, help="directory under eval/, e.g. evq1107")
     parser.add_argument("--stage", help="only lines that STAY at this stage")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--regenerate",
+        action="store_true",
+        help="rewrite an existing batch_report_verdict VERDICT.json from its line (gate fields only change)",
+    )
     args = parser.parse_args(argv)
     if "/" in args.batch or args.batch in ("", ".", ".."):
         sys.stderr.write("bad batch\n")
         return 2
-    for row in run(Path(args.root).resolve(), args.batch, args.stage, not args.dry_run):
+    for row in run(Path(args.root).resolve(), args.batch, args.stage, not args.dry_run, args.regenerate):
         print(row)
     return 0
 
