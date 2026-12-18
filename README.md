@@ -390,7 +390,7 @@ All additions should improve the local-first, deployable stack (Grok CLI + MCP +
 
 ## License
 
-MIT for this repository. Individual tools carry their own licenses.
+Apache-2.0 for this repository (see `LICENSE` and `NOTICE`). Individual tools and vendored third-party components carry their own licenses.
 
 ---
 
