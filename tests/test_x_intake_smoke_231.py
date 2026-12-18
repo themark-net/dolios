@@ -227,3 +227,108 @@ class Smoke231(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SMOKE_LIB = ROOT / "examples/x-intake-local"
+# Child prints, forks a grandchild that keeps stdout/stderr open for 30 s, and exits 0.
+ORPHAN_CHILD = (
+    "import os, sys, time\n"
+    "sys.stdout.write('child out\\n'); sys.stdout.flush()\n"
+    "sys.stderr.write('child err\\n'); sys.stderr.flush()\n"
+    "if os.fork() == 0:\n"
+    "    time.sleep(30)\n"
+    "    os._exit(0)\n"
+    "os._exit(0)\n"
+)
+
+
+def _load_smoke_lib():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("x_intake_smoke_lib_231", SMOKE_LIB / "smoke.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _group_alive(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    # Zombies in the group still answer killpg 0; check for a live (non-zombie) member.
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+        except OSError:
+            continue
+        fields = stat[stat.rfind(")") + 2:].split()
+        if int(fields[2]) == pgid and fields[0] != "Z":
+            return True
+    return False
+
+
+class SpawnKillOnExit231(unittest.TestCase):
+    """dolios#1: _spawn(kill_on_exit=True) must not wait on pipes a grandchild holds open.
+
+    Calls _spawn directly, so no bwrap is involved on any host (the smoke-level test above only
+    reaches this path on hosts where bwrap --unshare-pid is unavailable, e.g. ubuntu-24.04 CI).
+    """
+
+    def setUp(self):
+        self.lib = _load_smoke_lib()
+
+    def _spawn_or_fail(self, *args, **kwargs):
+        # The unfixed _spawn raises TimeoutExpired here; report it as a failure, not an error.
+        try:
+            return self.lib._spawn(*args, **kwargs)
+        except subprocess.TimeoutExpired as exc:
+            self.fail("_spawn(kill_on_exit=True) timed out waiting on grandchild-held pipes: %s" % exc)
+
+    def test_grandchild_holding_pipes_does_not_block_return(self):
+        import time
+        with tempfile.TemporaryDirectory() as td:
+            start = time.monotonic()
+            proc = self._spawn_or_fail(
+                [sys.executable, "-c", ORPHAN_CHILD], {"PATH": "/usr/bin:/bin"}, td, 10, kill_on_exit=True,
+            )
+            elapsed = time.monotonic() - start
+            self.assertEqual(proc.returncode, 0)
+            self.assertEqual(proc.stdout, "child out\n")
+            self.assertEqual(proc.stderr, "child err\n")
+            self.assertLess(elapsed, 8, "_spawn waited on the grandchild instead of the child")
+
+    def test_grandchild_holding_pipes_is_killed_on_return(self):
+        import time
+        with tempfile.TemporaryDirectory() as td:
+            marker = Path(td) / "pgid"
+            # Record the child's pid (== its new session/process group id) before it forks.
+            child = "import os\nopen(%r, 'w').write(str(os.getpid()))\n" % str(marker) + ORPHAN_CHILD
+            self._spawn_or_fail(
+                [sys.executable, "-c", child], {"PATH": "/usr/bin:/bin"}, td, 10, kill_on_exit=True,
+            )
+            pgid = int(marker.read_text())
+            deadline = time.monotonic() + 5
+            while _group_alive(pgid) and time.monotonic() < deadline:
+                time.sleep(0.1)
+            alive = _group_alive(pgid)
+            if alive:
+                try:
+                    os.killpg(pgid, 9)
+                except OSError:
+                    pass
+            self.assertFalse(alive, "grandchild survived _spawn(kill_on_exit=True)")
+
+    def test_hanging_child_still_times_out(self):
+        import time
+        with tempfile.TemporaryDirectory() as td:
+            start = time.monotonic()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                self.lib._spawn(
+                    [sys.executable, "-c", "import time; time.sleep(60)"],
+                    {"PATH": "/usr/bin:/bin"}, td, 2, kill_on_exit=True,
+                )
+            self.assertLess(time.monotonic() - start, 10)

@@ -21,6 +21,7 @@ New x-intake smokes must start every subprocess with run_isolated below, not wit
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import re
@@ -141,25 +142,63 @@ def _spawn(
     kill_on_exit does that same SIGKILL after a normal return as well. Entries 157-161
     set it so a bwrap child that exits and leaves a grandchild cannot outlive the smoke.
     """
+    if kill_on_exit:
+        return _spawn_kill_on_exit(cmd, env, cwd, timeout)
     proc = subprocess.Popen(
         cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
     )
     try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _kill_group(proc)
         try:
-            out, err = proc.communicate(timeout=timeout)
+            proc.communicate(timeout=5)
         except subprocess.TimeoutExpired:
-            _kill_group(proc)
+            proc.kill()
+            proc.wait(timeout=5)
+        raise subprocess.TimeoutExpired(cmd, timeout)
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+
+
+def _spawn_kill_on_exit(
+    cmd: list[str],
+    env: dict,
+    cwd: str | None,
+    timeout: float,
+) -> subprocess.CompletedProcess:
+    """kill_on_exit path: capture to temp files and wait on the child itself.
+
+    A grandchild that outlives the child keeps inherited stdout/stderr open. With pipes,
+    communicate() waits for EOF on those pipes, so it blocks until the timeout even though
+    the child already exited (dolios#1, hosts without bwrap --unshare-pid). Temp files have
+    no EOF to wait for: wait() returns when the child exits, the group is SIGKILLed, and the
+    captured output is read back.
+    """
+    with tempfile.TemporaryFile() as out_f, tempfile.TemporaryFile() as err_f:
+        proc = subprocess.Popen(
+            cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+            stdout=out_f, stderr=err_f, start_new_session=True,
+        )
+        try:
             try:
-                proc.communicate(timeout=5)
+                proc.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait(timeout=5)
-            raise subprocess.TimeoutExpired(cmd, timeout)
-        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
-    finally:
-        if kill_on_exit:
+                _kill_group(proc)
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=5)
+                raise subprocess.TimeoutExpired(cmd, timeout)
+        finally:
             _kill_group(proc)
+        # Same decoding as text=True on the pipe path (locale encoding, universal newlines).
+        out_f.seek(0)
+        err_f.seek(0)
+        with io.TextIOWrapper(out_f, encoding=None) as t_out, io.TextIOWrapper(err_f, encoding=None) as t_err:
+            out, err = t_out.read(), t_err.read()
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
 
 
 def _probe_bwrap() -> tuple[str, ...]:
