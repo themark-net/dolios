@@ -16,9 +16,9 @@
     "#watch"
   ],
   "catalog_github": "https://github.com/tetsuo-ai/agenc-core",
-  "pin": "126ee5b793a6aaa8edbbd9c0cbdbead5bcb938f1",
+  "pin": "53490e1f687803b6071c78d875b6e410049ce1f4",
   "license": "MIT",
-  "package": "@tetsuo-ai/agenc 0.19.32",
+  "package": "@tetsuo-ai/agenc 0.19.38",
   "posture": [
     "reference_only"
   ],
@@ -27,14 +27,20 @@
     "notes_doc:docs/ops/agenc-reeval-stance.md",
     "ops:eval/evq1107/agenc/REPORT.md",
     "eval/evq1107/agenc/VERDICT",
-    "pin:126ee5b793a6aaa8edbbd9c0cbdbead5bcb938f1"
+    "pin:53490e1f687803b6071c78d875b6e410049ce1f4",
+    "pin:126ee5b793a6aaa8edbbd9c0cbdbead5bcb938f1",
+    "notes_doc:docs/automation/agenc-refresh-2026-12-17.md"
   ],
   "tier_ceiling": "I0",
   "uses": "Watch a daemon coding agent. Keep it off the operator seat. The 2026-11-07 read of 0.19.32 found no gap that beats Grok plus cage.",
   "features": [
     "terminal daemon",
     "headless print",
-    "verified-change spine"
+    "verified-change spine",
+    "background agents and a channel gateway (Telegram, Discord, Slack, WebChat)",
+    "budget-bounded execution with daemon-owned reservations",
+    "17 model providers, default grok; local models via Ollama and LM Studio",
+    "MCP client and MCP server; opt-in OS sandbox (bubblewrap/Landlock, Seatbelt)"
   ],
   "potential": "low",
   "next_gate": "Stay I0 reference. Re-open only if a scored gap beats Grok plus cage. This read did not. Gap B stays Dolios build timeout. No install, no daemon, no gate wiring. Not a Feature GO.",
@@ -133,5 +139,7 @@
       "date": "2026-11-11",
       "verdict": "eval/evq1107/agenc/VERDICT.json"
     }
-  ]
+  ],
+  "version": "0.19.38",
+  "upstream_checked": "2026-12-17"
 }
