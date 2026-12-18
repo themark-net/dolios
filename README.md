@@ -6,9 +6,9 @@ Local AI dev tools, scored and ready to run. Each tool is scored against a fixed
 
 **Dolios. It gets sent out, finds the tools, applies the standards, and reports back with receipts.**
 
-Dolios is both a high-standard catalog of local LLM development tools *and* an orientation toward building the software that actually deploys and runs them reliably.
+Dolios keeps a high-standard catalog of local LLM development tools and builds the software that deploys and runs the tools that pass.
 
-Dolios, the loyal servant from the Odyssey, is sent out to discover candidates, apply the standards, reject what does not meet them, and deliver only the components that are worth using. The goal is not merely "tools that exist," but tooling that helps people ship working local LLM systems instead of fighting endless "it works on my machine" problems - both for the tools themselves and for the products built with them.
+The name comes from Dolios, the loyal servant in the Odyssey. He is sent out to find candidates, apply the standards, reject what misses them, and bring back only the components worth using. The catalog favors tools that help people ship working local LLM systems, for the tools themselves and for the products built with them.
 
 Repository: https://github.com/themark-net/dolios
 
