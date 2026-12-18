@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly lists 'serving-engine install' and 'install outside $DOLIOS_TMP' as non-goals. It is an optional optimization for specific NVIDIA serving engines (PyTorch, SGLang, vLLM) rather than a core Dolios utility. A safe default exists without installing this specialized adapter.",
+  "slug": "solospec",
+  "verdict": "skip_install"
+}
