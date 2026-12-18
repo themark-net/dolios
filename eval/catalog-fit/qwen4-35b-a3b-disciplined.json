@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject explicitly states 'No change to the local lane default' and lists 'install outside $DOLIOS_TMP' as a non-goal. It is an optional community fine-tune with low potential that does not fill a unique gap in the local-first catalog mission, and a safe default exists.",
+  "slug": "qwen4-35b-a3b-disciplined",
+  "verdict": "skip_install"
+}
