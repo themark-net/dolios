@@ -1,6 +1,6 @@
 {
   "name": "AgentLint",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/189-agentlint.md",
   "github": "https://github.com/mauhpr/agentlint",
@@ -27,7 +27,8 @@
   ],
   "evidence": [
     "entry:sources/entries/189-agentlint.md",
-    "pin:1fff2d5990ede5895e3e0a4fe2d6ffd4e9883e1c"
+    "pin:1fff2d5990ede5895e3e0a4fe2d6ffd4e9883e1c",
+    "probe:eval/evals/agentlint/results.json"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -118,6 +119,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-18"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-18",
+      "verdict": "VERDICT.json"
     }
   ],
   "tier_ceiling": "I2",
