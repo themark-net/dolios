@@ -191,6 +191,20 @@
       "status": "working"
     },
     {
+      "failure_class": "none",
+      "reason": "flag-no-probe",
+      "receipt": null,
+      "slug": "qwen4-35b-a3b",
+      "status": "flagged"
+    },
+    {
+      "failure_class": "none",
+      "reason": "flag-no-probe",
+      "receipt": null,
+      "slug": "qwen4-35b-a3b-disciplined",
+      "status": "flagged"
+    },
+    {
       "failure_class": "cage-down",
       "reason": "flag-cage-down",
       "receipt": null,
@@ -410,6 +424,24 @@
       "last_checked": "2026-12-14T00:01:18-0800",
       "reason": "ok-no-receipt",
       "status": "working"
+    },
+    "qwen4-35b-a3b": {
+      "checked_week": "2026-W51",
+      "demoted_by_recheck": false,
+      "failure_class": "none",
+      "failures": 0,
+      "last_checked": "2026-12-18T22:02:51-0800",
+      "reason": "flag-no-probe",
+      "status": "flagged"
+    },
+    "qwen4-35b-a3b-disciplined": {
+      "checked_week": "2026-W51",
+      "demoted_by_recheck": false,
+      "failure_class": "none",
+      "failures": 0,
+      "last_checked": "2026-12-18T22:02:51-0800",
+      "reason": "flag-no-probe",
+      "status": "flagged"
     },
     "repowise": {
       "checked_week": "2026-W51",
