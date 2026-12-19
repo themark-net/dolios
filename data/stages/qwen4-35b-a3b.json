@@ -191,6 +191,34 @@
       "by": "rules",
       "date": "2026-12-18",
       "verdict": "eval/strata-qwen4-1218/qwen4-35b-a3b/VERDICT.json"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "R-value-gate",
+          "detail": "value_gate fail"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-18",
+      "verdict": "eval/strata-qwen4-1218/qwen4-35b-a3b/VERDICT.json"
     }
   ]
 }
