@@ -476,3 +476,10 @@ at the pin and requires the Apache License Version 2.0 wording. It records the S
 notes, not as a pass. It content-hashes `~/.config/code-proof`, `~/.code-proof` and `~/.local/bin/code-proof` in a
 `finally` (any change exits 1), and exits 2 without installing Lean or running the skill. No token.
 `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
+
+Entry 240 (`smoke_240.py`) is a metadata receipt for Local Deep Research (LearningCircuit/local-deep-research).
+It reads the public GitHub REST API (or `$LOCAL_DEEP_RESEARCH_FETCH_BIN`) in a temp HOME: commit
+`ceec2e8579349f48bb9756eae4c639df900b6bc1` must match, and `license.spdx_id` must be MIT. It content-hashes
+`~/.config/local-deep-research`, `~/.local-deep-research` and `~/.local/bin/local-deep-research` in a `finally`
+(any change exits 1), and exits 2 without installing or running the harness, the web UI, or the MCP server.
+No token. `DOLIOS_XINTAKE_TIMEOUT` overrides the timeout.
