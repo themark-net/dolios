@@ -10,8 +10,8 @@ Cards: 198. I2+: 25.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 104 |
-| I1 | 69 |
+| I0 | 103 |
+| I1 | 70 |
 | I2 | 4 |
 | I3 | 21 |
 
@@ -77,7 +77,7 @@ Cards: 198. I2+: 25.
 | agent-custody | I0 | awareness |
 | agent-manager | I1 | (missing) |
 | agentgg | I0 | awareness |
-| AgentLint | I0 | awareness |
+| AgentLint | I1 | awareness |
 | agentplay | I0 | design_reference |
 | AI Session Search | I0 | awareness |
 | ai-memory | I1 | staged_evaluation |
