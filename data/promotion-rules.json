@@ -16,7 +16,7 @@
     "R-evidence": {"modes": ["apply", "scan"], "check": "the evidence list supports the target, up to I2 (I1: any artifact; I2: a measured probe, make:, or path:)"},
     "R-tier-ceiling": {"modes": ["apply", "scan"], "check": "target is at or below tier_ceiling when the card has one"},
     "R-modularity-gate": {"modes": ["apply", "ceiling"], "check": "the verdict's modularity_gate is pass. \"unscored\" never passes, but it is not a scored fail: it does not demote or lower a ceiling, and --launch-check marks the card needs-scored-eval"},
-    "R-value-gate": {"modes": ["apply", "ceiling"], "check": "the verdict's value_gate is pass. \"unscored\" never passes, but it is not a scored fail: it does not demote or lower a ceiling, and --launch-check marks the card needs-scored-eval. A pass or fail must be backed by value_criteria (gap_fill, operator_leverage, evidence, blast_radius; pass only at 3 of 4 true) or by a real lane metric"},
+    "R-value-gate": {"modes": ["apply", "ceiling"], "check": "the verdict's value_gate is pass. \"unscored\" never passes, but it is not a scored fail: it does not demote or lower a ceiling, and --launch-check marks the card needs-scored-eval. A pass or fail must be backed by value_criteria (gap_fill, operator_leverage, evidence, blast_radius; pass only at 3 of 4 true) or by a real lane metric. Pareto cost-efficiency clause (2026-12-18): operator_leverage may be met with via \"pareto\" when the candidate is at or slightly below the incumbent on raw quality, if a cost_quality block shows quality_delta_pts >= -5, tool_calls_ok true, and at least one of decode_speedup_x >= 1.4, footprint_ratio <= 0.7, or local_zero_dollar true. A cost_quality block, when present, must give incumbent, quality_delta_pts, decode_speedup_x, footprint_ratio, local_zero_dollar, tool_calls_ok, basis."},
     "R-main-receipt": {"modes": ["apply", "scan"], "check": "a receipt: evidence item is a valid main-run receipt (run_kind pipeline or gate) whose main_sha is an ancestor of origin/main"},
     "R-self-pipeline": {"modes": ["apply", "scan"], "check": "a CI, testing, or review tool passes the catalog_check self_pipeline check at I3"},
     "R-embed": {"modes": ["apply", "scan"], "check": "a submodule: or subtree: evidence item"},
@@ -58,5 +58,33 @@
     }
   },
   "launch": ["R-not-excluded", "HS-live-money", "HS-release-deploy", "HS-secrets", "HS-runtime-takeover", "HS-gpu-unapproved", "HS-pull-over-25gb-unapproved", "R-classifiable", "R-catalog-fit"],
-  "retry": "A refusal with no hard-stop rule is re-applied by catalog_apply_verdict.py --retry-refused once eval-structural is green on origin/main."
+  "retry": "A refusal with no hard-stop rule is re-applied by catalog_apply_verdict.py --retry-refused once eval-structural is green on origin/main.",
+  "review_triggers": {
+    "scope": "Re-test the promotion rules and assumptions, including the Pareto cost-efficiency clause on R-value-gate. Whichever trigger fires first.",
+    "decided": "2026-12-18",
+    "time_backstop": {
+      "every_days": 90,
+      "last_reviewed": "2026-12-18",
+      "next_due": "2027-03-18"
+    },
+    "events": [
+      {
+        "id": "pareto-volume-or-reversion",
+        "when": "3 or more promotions used cost_quality, or any Pareto-promoted tool is later demoted or reverted for quality"
+      },
+      {
+        "id": "frontier-cost-shift",
+        "when": "a new frontier model tier, or frontier cost per shipped change moves by 25 percent or more from the baseline of about $0.20 and 70k tokens"
+      },
+      {
+        "id": "local-stack-shift",
+        "when": "a new host or GPU, a major local runtime or ROCm update, or a new local incumbent replacing qwen3.6:35b on the harder set"
+      },
+      {
+        "id": "benchmark-saturation",
+        "when": "3 or more local candidates score 22/24 or better on the harder set"
+      }
+    ],
+    "doc": "docs/ops/integration-stages.md#re-testing-rules--assumptions"
+  }
 }

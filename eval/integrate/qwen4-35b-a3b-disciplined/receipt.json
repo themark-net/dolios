@@ -1,0 +1,11 @@
+{
+  "slug": "qwen4-35b-a3b-disciplined",
+  "run_kind": "gate",
+  "main_sha": "91e9ac4b24b39484601becf6fdfea9c3189c7dc9",
+  "run_id": "qwen4-35b-a3b-disciplined-91e9ac4b24b3-20261219T050450Z",
+  "started": "2026-12-19T05:04:50Z",
+  "finished": "2026-12-19T05:04:50Z",
+  "outcome": "ok",
+  "tool_version": "0.1.84",
+  "did": "Recorded the 2026-12-18 task-quality run of qwen4-35b-a3b-disciplined on Strata 0.1.84 (harder set 18/24, skill-up set 20/20, bench 18/18 valid, tool calls 3/3). Status check on the same Strata server at receipt time: loaded=true. Did not start the server."
+}

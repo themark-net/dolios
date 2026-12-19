@@ -1,6 +1,6 @@
 {
   "name": "Qwen4-35B-A3B-Disciplined",
-  "integration_stage": "I0",
+  "integration_stage": "I3",
   "intent": "awareness",
   "entry": "sources/entries/239-qwen4-35b-a3b-disciplined.md",
   "github": "https://huggingface.co/Doomertapes/Qwen4-35B-A3B-Disciplined",
@@ -28,7 +28,8 @@
     "entry:sources/entries/239-qwen4-35b-a3b-disciplined.md",
     "pin:e2a9e0930fa76f50213d536d48dc7c73f5cd15c6",
     "post:https://x.com/DoomerTapes/status/2133962651583586398",
-    "docs/automation/strata-qwen4-prep-2026-12-18.md"
+    "path:docs/automation/strata-qwen4-prep-2026-12-18.md",
+    "receipt:eval/integrate/qwen4-35b-a3b-disciplined/receipt.json"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -100,6 +101,83 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-18"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I3",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-modularity-gate",
+        "R-catalog-fit",
+        "R-value-gate",
+        "R-main-receipt",
+        "R-self-pipeline"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-18",
+      "verdict": "eval/strata-qwen4-1218/qwen4-35b-a3b-disciplined/VERDICT.json"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "raise",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-18",
+      "verdict": "eval/strata-qwen4-1218/qwen4-35b-a3b-disciplined/VERDICT.json"
+    }
+  ],
+  "tier_ceiling": "I3",
+  "ceiling_history": [
+    {
+      "from": "",
+      "to": "I3",
+      "by": "catalog_loop",
+      "date": "2026-12-18",
+      "reason": "rules passed for I3: R-not-excluded, HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover, HS-gpu-unapproved, HS-pull-over-25gb-unapproved, R-classifiable, R-modularity-gate, R-value-gate, R-catalog-fit",
+      "evidence": [
+        "eval/strata-qwen4-1218/qwen4-35b-a3b-disciplined/VERDICT.json"
+      ],
+      "rules": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ]
     }
   ]
 }

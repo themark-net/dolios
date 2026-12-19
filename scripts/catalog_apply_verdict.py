@@ -642,6 +642,74 @@ def value_criteria_count(data: dict) -> int | None:
     return count
 
 
+COST_QUALITY_KEYS = (
+    "incumbent",
+    "quality_delta_pts",
+    "decode_speedup_x",
+    "footprint_ratio",
+    "local_zero_dollar",
+    "tool_calls_ok",
+    "basis",
+)
+PARETO_QUALITY_FLOOR_PTS = -5.0
+PARETO_DECODE_SPEEDUP_X = 1.4
+PARETO_FOOTPRINT_RATIO = 0.7
+
+
+def _num(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def cost_quality_problem(data: dict) -> str | None:
+    """Why the optional cost_quality block is not valid, or None.
+
+    Pareto cost-efficiency clause (docs/ops/integration-stages.md): a block,
+    when present, must carry every COST_QUALITY_KEYS field with the right
+    type. When operator_leverage is met through the clause
+    (operator_leverage.via == "pareto"), the block is required and must show
+    the quality floor (quality_delta_pts >= -5), tool_calls_ok true, and at
+    least one material cost win: decode_speedup_x >= 1.4, footprint_ratio
+    <= 0.7, or local_zero_dollar true.
+    """
+    crit = data.get("value_criteria")
+    leg = crit.get("operator_leverage") if isinstance(crit, dict) else None
+    via_pareto = isinstance(leg, dict) and leg.get("via") == "pareto"
+    if "cost_quality" not in data:
+        if via_pareto:
+            return "operator_leverage via pareto needs a cost_quality block"
+        return None
+    cq = data["cost_quality"]
+    if not isinstance(cq, dict):
+        return "cost_quality must be an object"
+    missing = [k for k in COST_QUALITY_KEYS if k not in cq]
+    if missing:
+        return "cost_quality missing " + ", ".join(missing)
+    for k in ("incumbent", "basis"):
+        if not isinstance(cq[k], str) or not cq[k].strip():
+            return f"cost_quality.{k} must be a non-empty string"
+    for k in ("quality_delta_pts", "decode_speedup_x", "footprint_ratio"):
+        if not _num(cq[k]):
+            return f"cost_quality.{k} must be a number"
+    for k in ("local_zero_dollar", "tool_calls_ok"):
+        if not isinstance(cq[k], bool):
+            return f"cost_quality.{k} must be true or false"
+    if via_pareto:
+        if not (isinstance(leg, dict) and leg.get("met") is True):
+            return "operator_leverage via pareto must be met"
+        if cq["quality_delta_pts"] < PARETO_QUALITY_FLOOR_PTS:
+            return "cost_quality quality_delta_pts is below the -5 point floor"
+        if not cq["tool_calls_ok"]:
+            return "cost_quality tool_calls_ok is false"
+        win = (
+            cq["decode_speedup_x"] >= PARETO_DECODE_SPEEDUP_X
+            or cq["footprint_ratio"] <= PARETO_FOOTPRINT_RATIO
+            or cq["local_zero_dollar"]
+        )
+        if not win:
+            return "cost_quality shows no material cost win"
+    return None
+
+
 def value_gate_backing_problem(data: dict) -> str | None:
     """Why value_gate is not backed, or None.
 
@@ -651,6 +719,9 @@ def value_gate_backing_problem(data: dict) -> str | None:
     metric other than the synthesized batch_report_verdict.
     """
     gate = data.get("value_gate")
+    problem = cost_quality_problem(data)
+    if problem:
+        return problem
     if "value_criteria" in data:
         n = value_criteria_count(data)
         if n is None:

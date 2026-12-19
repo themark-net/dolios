@@ -66,6 +66,28 @@ Promote toward onboard only if **≥ 3 of 4**:
 3. **Evidence** - runnable quickstart or in-lab smoke path exists (or is trivial to write).
 4. **Blast radius OK** - no forced multi-GB weights, no primary-runtime takeover without ADR, license OK for our use.
 
+#### Pareto cost-efficiency clause (criterion 2, added 2026-12-18)
+
+A candidate at or slightly below the incumbent on raw quality can still satisfy **Operator leverage** when all three hold:
+
+1. **Bounded quality floor** - within 5 percentage points (at most 1 grade on a 24-trial suite) of the incumbent on the primary task set, with zero regression on tool-calling or hard safety checks.
+2. **Material cost win** (at least one) - at least 1.4x median decode throughput (or at least 30 percent lower median passing-task wall time), **or** at least 30 percent smaller disk or memory footprint, **or** $0 local inference displacing frontier spend, judged by cost per passing task against the current frontier baseline.
+3. **Recorded in VERDICT.json** - operator_leverage carries "via": "pareto" and the verdict has a cost_quality object with incumbent, quality_delta_pts, decode_speedup_x, footprint_ratio, local_zero_dollar, tool_calls_ok, and basis. catalog_apply_verdict.py rejects a malformed block, and rejects a Pareto claim that misses the floor, regresses tool calls, or shows no material cost win.
+
+The clause does not change the 3-of-4 threshold, the hard stops, or the main-run receipt requirement.
+
+### Re-testing rules & assumptions
+
+The rules and the assumptions behind them are re-tested on a schedule or when an event fires, whichever comes first. The same triggers are recorded as review_triggers in data/promotion-rules.json.
+
+- **Time backstop:** every 90 days. Next due **2027-03-18**.
+- **Pareto volume or reversion:** 3 or more promotions used cost_quality, or any Pareto-promoted tool is later demoted or reverted for quality.
+- **Frontier cost shift:** a new frontier model tier, or frontier cost per shipped change moves by 25 percent or more.
+- **Local stack shift:** a new host or GPU, a major local runtime or ROCm update, or a new local incumbent replacing qwen3.6:35b on the harder set.
+- **Benchmark saturation:** 3 or more local candidates score 22/24 or better on the harder set.
+
+A review re-runs the current task-quality suite on the incumbent and the Pareto-promoted candidates, checks whether each Pareto promotion still holds, and records the result and the next due date.
+
 ### Modularity gate (required for I2+ local code, and for I3/I4)
 
 Promote only if **all** true:

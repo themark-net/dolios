@@ -1,0 +1,11 @@
+{
+  "slug": "qwen4-35b-a3b",
+  "run_kind": "pipeline",
+  "main_sha": "91e9ac4b24b39484601becf6fdfea9c3189c7dc9",
+  "run_id": "qwen4-35b-a3b-91e9ac4b24b3-20261219T050450Z",
+  "started": "2026-12-19T05:04:50Z",
+  "finished": "2026-12-19T05:04:50Z",
+  "outcome": "ok",
+  "tool_version": "0.1.84",
+  "did": "Read GET /v1/status from the Strata server the operator already started. service=strata loaded=true, model qwen4-35b-a3b-gsq-rco-iq3_xxs. Did not start the server."
+}

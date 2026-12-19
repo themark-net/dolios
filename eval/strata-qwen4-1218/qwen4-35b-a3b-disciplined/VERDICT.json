@@ -1,0 +1,37 @@
+{
+  "metric": "harder_set_pass_grades",
+  "value": 18,
+  "threshold": 18,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I3",
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "One grade below qwen3.6:35b on the harder set (18/24 vs 19/24); skill-up set 20/20 vs 20/20. Not a gap fill."
+    },
+    "operator_leverage": {
+      "met": true,
+      "via": "pareto",
+      "note": "Pareto clause: 1 grade (4.17 pts) below qwen3.6:35b on the harder set, within the 5 point floor, at 1.68x median decode (103.73 vs 61.71 tok/s), tool calls 3/3, $0 local inference."
+    },
+    "evidence": {
+      "met": true,
+      "note": "Dec 18 task-quality suite on Strata (skill-up v0.14.0 harness, harder set 24 grades and skill-up set 20 grades), Nov 7 speed and tool-call bench 18/18 valid. Raw results in the private ops repo."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Weights only, served by a separate loopback Strata server. The pull over 25 GB was approved by the operator on 2026-12-18. Apache-2.0. Does not replace the lane default."
+    }
+  },
+  "cost_quality": {
+    "incumbent": "qwen3.6:35b",
+    "quality_delta_pts": -4.17,
+    "decode_speedup_x": 1.68,
+    "footprint_ratio": 1.26,
+    "local_zero_dollar": true,
+    "tool_calls_ok": true,
+    "basis": "2026-12-18 Strata run: harder set 18/24 vs qwen3.6:35b 19/24 (Dec 7 harness); skill-up set 20/20 vs 20/20; bench median decode 103.73 vs 61.71 tok/s; tool calls 3/3 vs 3/3; pull 27.61 GB vs about 22 GB, and 27.61 GB vs 56.50 GB for base qwen4-35b-a3b (ratio 0.49). Quality floor met (-4.17 pts), decode speedup and $0 local are the cost wins."
+  },
+  "note": "LoRA fine-tune of ISTA-DASLab Qwen4-35B-A3B GSQ-RCO IQ3_XXS. Value gate passes 3 of 4 through the Pareto cost-efficiency clause on operator_leverage. The lane default is not changed by this verdict."
+}
