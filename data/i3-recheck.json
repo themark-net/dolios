@@ -1,6 +1,6 @@
 {
-  "outage": 9,
-  "outage_runs": 1,
+  "outage": 0,
+  "outage_runs": 0,
   "results": [
     {
       "failure_class": "cage-down",
@@ -125,6 +125,13 @@
       },
       "slug": "llama-cpp-ngram-mod",
       "status": "working"
+    },
+    {
+      "failure_class": "none",
+      "reason": "flag-no-probe",
+      "receipt": null,
+      "slug": "muse-glimmer-1-5-30b",
+      "status": "flagged"
     },
     {
       "failure_class": "mixed",
@@ -388,6 +395,15 @@
       "last_checked": "2026-12-14T00:01:18-0800",
       "reason": "ok",
       "status": "working"
+    },
+    "muse-glimmer-1-5-30b": {
+      "checked_week": "2026-W51",
+      "demoted_by_recheck": false,
+      "failure_class": "none",
+      "failures": 0,
+      "last_checked": "2026-12-19T06:00:50-0800",
+      "reason": "flag-no-probe",
+      "status": "flagged"
     },
     "neatroots": {
       "checked_week": "2026-W51",
