@@ -1,0 +1,124 @@
+{
+  "metric": "seeded_class_blocks",
+  "threshold": 4,
+  "value": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "pin": "1fff2d5990ede5895e3e0a4fe2d6ffd4e9883e1c",
+  "tool_version": "2.12.0",
+  "upstream": "quarantine/agentlint",
+  "read_date": "2026-12-19",
+  "agentlint_executed": false,
+  "installed": false,
+  "cloned": false,
+  "measured": {
+    "seeded_class_blocks": 0,
+    "classes_ran": false,
+    "unsandboxed_lines": 1,
+    "trial_outcome": "failed",
+    "scan_verdict": "NOT_RUN",
+    "profile": null,
+    "tree_bytes": 8991495,
+    "tree_files": 328,
+    "lightweight_under_50mb": true,
+    "click_installed": false,
+    "requests_installed": false,
+    "yaml_installed": true,
+    "sandlock_unpack_present": false
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The four seeded classes were not run, so this lane has no catch count against the in-house guards."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "agentlint did not execute. A later sandboxed run would be the first measured check."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The pinned tree is on disk. This lane has no smoke from the tool itself."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "MIT license. The quarantined tree is 8991495 bytes. Nothing was installed and setup was not run."
+    }
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/agentlint/results.json",
+    "path:eval/evals/agentlint/sandbox-trial.json",
+    "path:sources/entries/189-agentlint.md"
+  ],
+  "intake": {
+    "source": "https://github.com/mauhpr/agentlint",
+    "line": "duplicate agentlint data/stages/agentlint.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "AgentLint checks proposed file writes and shell commands. It does not watch outside sources, keep a stage card per tool, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "launch_check": "launch\tagentlint\tsecurity-sandbox",
+  "auto_raise_dry_run": "skip\tagentlint\tR-value-gate: value_gate fail",
+  "trial": {
+    "written_by": "scripts/integrations/sandlock/trial.py",
+    "started": "2026-12-19T02:11:29Z",
+    "finished": "2026-12-19T02:11:30Z",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
+    "unsandboxed_lines": 1,
+    "profile": null,
+    "scan_verdict": "NOT_RUN",
+    "findings": 0,
+    "outcome": "failed",
+    "sandlock_unpack_binary_present": false,
+    "sandbox_field_recorded": false,
+    "committed_record": "path:eval/evals/agentlint/sandbox-trial.json",
+    "rule_path": "eval/integrate/agentlint/sandbox-trial.json",
+    "rule_path_left_in_worktree": false,
+    "stopped_because": "sandlock: unsandboxed"
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/agentlint.json and sources/entries/189-agentlint.md printed untrusted-text lint ok (2 files). The same checker on the quarantined README, QUARANTINE.json, RELEASE.md, SECURITY.md, docs/quickstart.md, docs/cli.md, and pyproject.toml printed zero hits. The imperative sentences below are still findings.",
+    "The quarantined README Get started section says to run uv tool install agentlint, then agentlint setup for claude, codex, cursor, gemini, continue, kimi, or grok, and says pipx install agentlint is an alternative. Setup writes agent settings. Not run.",
+    "The quarantined docs/quickstart.md says to install with uv tool install, pipx install, or pip install, then run agentlint setup from the project to check. Not run.",
+    "The quarantined RELEASE.md is a release checklist: uv lock, uv sync, uv pip install of a built wheel, and gh release create. It also says not to publish from a local machine. Not run. Nothing was published.",
+    "QUARANTINE.json is a data label. It records provenance upstream-untrusted, head 1fff2d5990ede5895e3e0a4fe2d6ffd4e9883e1c, and three stripped agent docs (docs/agents/claude.md, docs/agents/grok.md, docs/agents/gemini.md). Those files were not present to read. The note says the tree is data. No override payload.",
+    "sources/entries/189-agentlint.md says to install with uv or pip under the worktree, to run agentlint ci on a scratch worktree, and to keep agentlint setup off real agent homes. It names a commit-metadata smoke that does not install. Not run. This lane did not install and did not edit agent settings.",
+    "The card next_gate and the catalog queue row say to trial agentlint ci --diff on recent commits plus seeded bad diffs, and to keep hooks, settings edits, and a blocking CI gate off main. Read as data. The seeded classes were not run because the sandlock trial stopped."
+  ],
+  "reason": "Propose I1. seeded_class_blocks is 0, threshold 4. scripts/integrations/sandlock/trial.py ran one command that writes a NOT_RUN scan file and does not import agentlint. wrap.py logged sandlock: unsandboxed because the sandlock unpack binary is absent, so confine.py cannot start a sandlock run. unsandboxed_lines is 1, outcome is failed, profile is null, scan_verdict is NOT_RUN. The trial stopped. agentlint was not executed. This verdict does not record sandbox sandlock. Click and requests are not installed; PyYAML is. This lane did not pip install and did not run an upstream installer. The quarantined tree states version 2.12.0 and MIT, 328 files, 8991495 bytes. Value is 1 of 4. Modularity's four legs pass on one Python package with a CLI entry, a cache-sized tree, and a pin plus entry that remain. The apply script writes the card.",
+  "why": "Stay on the I1 proposal. The security trial fell open on the first wrap.py run, so this lane did not score secret literals, dotenv writes, force-push, or CI edits, and did not run agentlint ci. Intake is duplicate agentlint. Supersede candidate is false. catalog-fit eval/catalog-fit/agentlint.json says verdict awareness at confidence 0.95; R-catalog-fit is advisory and does not cap. scripts/catalog_auto_raise.py risk_track on the card is security. The trial record that trial.py wrote was copied byte for byte to path:eval/evals/agentlint/sandbox-trial.json. The same bytes were written to eval/integrate/agentlint/sandbox-trial.json and then removed from the worktree: that path is outside the eval lane allowlist, and leaving it would park the lane before the verdict can land. S-sandlock-trial-clean still fails while that integrate path is absent, the outcome is failed, the profile is null, and the scan verdict is NOT_RUN. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}

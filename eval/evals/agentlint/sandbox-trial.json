@@ -1,0 +1,22 @@
+{
+  "slug": "agentlint",
+  "run_kind": "sandbox-trial",
+  "sandbox": "sandlock",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "started": "2026-12-19T02:11:29Z",
+  "finished": "2026-12-19T02:11:30Z",
+  "command": [
+    "python3",
+    "tmp/ops/eval/evals/agentlint/not_run.py",
+    "./tmp/sandlock-trial/agentlint/stage/scan.json"
+  ],
+  "exit_code": 0,
+  "unsandboxed_lines": 1,
+  "profile": null,
+  "tool_version": "not-executed",
+  "pin": "1fff2d5990ede5895e3e0a4fe2d6ffd4e9883e1c",
+  "did": "stopped before agentlint; sandlock unpack binary absent and click is not installed",
+  "scan_verdict": "NOT_RUN",
+  "findings": 0,
+  "outcome": "failed"
+}

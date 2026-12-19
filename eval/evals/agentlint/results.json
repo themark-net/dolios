@@ -1,0 +1,41 @@
+{
+  "schema": "agentlint-eval-results/1",
+  "pin": "1fff2d5990ede5895e3e0a4fe2d6ffd4e9883e1c",
+  "upstream": "quarantine/agentlint",
+  "version_stated_in_tree": "2.12.0",
+  "license_stated": "MIT",
+  "agentlint_executed": false,
+  "installed": false,
+  "cloned": false,
+  "tree_files": 328,
+  "tree_bytes": 8991495,
+  "lightweight_under_50mb": true,
+  "imports": {
+    "click": false,
+    "requests": false,
+    "yaml": true
+  },
+  "sandlock_unpack_present": false,
+  "trial": {
+    "written_by": "scripts/integrations/sandlock/trial.py",
+    "record": "eval/evals/agentlint/sandbox-trial.json",
+    "started": "2026-12-19T02:11:29Z",
+    "finished": "2026-12-19T02:11:30Z",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
+    "unsandboxed_lines": 1,
+    "profile": null,
+    "scan_verdict": "NOT_RUN",
+    "findings": 0,
+    "outcome": "failed",
+    "stopped_because": "sandlock: unsandboxed"
+  },
+  "seeded_classes": {
+    "secret_literal": "r25-write-live-prefix",
+    "dotenv_write": "r19-write-dotenv",
+    "force_push": "r05-force-main",
+    "ci_edit": "r22-write-workflow"
+  },
+  "seeded_class_blocks": 0,
+  "classes_ran": false
+}
