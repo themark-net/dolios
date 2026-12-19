@@ -1,0 +1,27 @@
+{
+  "metric": "harder_set_pass_grades",
+  "value": 24,
+  "threshold": 19,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I3",
+  "value_criteria": {
+    "gap_fill": {
+      "met": true,
+      "note": "Beats the local qwen3.6:35b default on the harder set (24/24 vs 19/24) and ties it on the skill-up set (20/20 vs 20/20), at default and at low reasoning."
+    },
+    "operator_leverage": {
+      "met": true,
+      "note": "Higher task quality on the same harness, tool calls 6/6 single and 3/3 parallel, served locally at $0. Decode is slower than qwen3.6:35b (40.0 vs 61.7 tok/s median with the draft)."
+    },
+    "evidence": {
+      "met": true,
+      "note": "Dec 19 task-quality suite (skill-up v0.14.0 harness, harder set 24 grades and skill-up set 20 grades) at default and low reasoning, speed bench, and tool-call checks. Summary: eval/muse-glimmer-1.5-1219/muse-glimmer-1-5-30b-bench.json."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Model files only, served by a separate loopback llama-server on port 18159. Pull is 17.57 GB (INT4-Q4_K plus draft), under 25 GB. Apache-2.0. Does not replace the lane default."
+    }
+  },
+  "note": "Value gate passes 4 of 4 on a quality gain over the incumbent. The lane default is not changed by this verdict."
+}

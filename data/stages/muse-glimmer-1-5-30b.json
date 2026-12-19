@@ -1,0 +1,140 @@
+{
+  "name": "Muse Glimmer 1.5 30B",
+  "integration_stage": "I3",
+  "intent": "awareness",
+  "entry": "sources/entries/241-muse-glimmer-1-5-30b.md",
+  "github": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+  "pin": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+  "license": "Apache-2.0",
+  "uses": "Open-weight dense multimodal model (about 29.6B parameters) for agentic coding and local inference; challenger to the local qwen3.6:35b OpenCode lane default.",
+  "features": [
+    "dense causal transformer with a ~1.8B perception encoder, 1M+ token context, image and video input",
+    "GGUF INT4-Q4_K 15.69 GB plus DFlash-2 draft 1.88 GB",
+    "bench with draft: median decode 40.0 tok/s, prompt 413 tok/s, TTFT 0.41 s; 12.8 tok/s decode without draft",
+    "reasoning_effort low, medium, high, xhigh; template default xhigh",
+    "tool calls 6/6 single and 3/3 parallel correct",
+    "community LoRA adapter (8.6 MB) from AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF loads on the INT4-Q4_K file"
+  ],
+  "potential": "high",
+  "next_gate": "Side-by-side decision against qwen3.6:35b for the local OpenCode lane, including decode speed. No change to the lane default from this card. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API keys"
+  ],
+  "evidence": [
+    "entry:sources/entries/241-muse-glimmer-1-5-30b.md",
+    "pin:4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+    "meta-models/Muse-Glimmer-1.5-30B-GGUF @ 916bf4e6737f6e99751310a7d4c569f21da516aa (Apache-2.0)",
+    "post:https://x.com/BasedTorba/status/2134139590277579144",
+    "trial 2026-12-19 (llama-server, INT4-Q4_K plus DFlash-2 draft): harder set 24/24 and skill-up set 20/20 at default and low reasoning, vs qwen3.6:35b 19/24 and 20/20",
+    "bench:eval/muse-glimmer-1.5-1219/muse-glimmer-1-5-30b-bench.json",
+    "receipt:eval/integrate/muse-glimmer-1-5-30b/receipt.json"
+  ],
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I2",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-modularity-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-19",
+      "verdict": "eval/muse-glimmer-1.5-1219/muse-glimmer-1-5-30b/VERDICT.json"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "raise",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-19",
+      "verdict": "eval/muse-glimmer-1.5-1219/muse-glimmer-1-5-30b/VERDICT.json"
+    },
+    {
+      "kind": "stage",
+      "from": "I2",
+      "to": "I3",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-modularity-gate",
+        "R-catalog-fit",
+        "R-value-gate",
+        "R-main-receipt",
+        "R-self-pipeline"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-19",
+      "verdict": "eval/muse-glimmer-1.5-1219/muse-glimmer-1-5-30b/VERDICT.json"
+    }
+  ],
+  "tier_ceiling": "I3",
+  "ceiling_history": [
+    {
+      "from": "",
+      "to": "I3",
+      "by": "catalog_loop",
+      "date": "2026-12-19",
+      "reason": "rules passed for I3: R-not-excluded, HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover, HS-gpu-unapproved, HS-pull-over-25gb-unapproved, R-classifiable, R-modularity-gate, R-value-gate, R-catalog-fit",
+      "evidence": [
+        "eval/muse-glimmer-1.5-1219/muse-glimmer-1-5-30b/VERDICT.json"
+      ],
+      "rules": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ]
+    }
+  ]
+}

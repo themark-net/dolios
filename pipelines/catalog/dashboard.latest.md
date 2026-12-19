@@ -2,9 +2,9 @@
 
 Stage cards are the source of truth.
 
-Coverage: 198 tools registered.
+Coverage: 199 tools registered.
 
-Cards: 198. I2+: 26.
+Cards: 199. I2+: 27.
 
 ## Stage counts
 
@@ -13,7 +13,7 @@ Cards: 198. I2+: 26.
 | I0 | 102 |
 | I1 | 70 |
 | I2 | 3 |
-| I3 | 23 |
+| I3 | 24 |
 
 ## Intent counts
 
@@ -23,7 +23,7 @@ Cards: 198. I2+: 26.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 90 |
+| awareness | 91 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -196,6 +196,7 @@ Cards: 198. I2+: 26.
 | multi-agent-generator | I0 | design_reference |
 | multi-agents | I0 | awareness |
 | Multica | I1 | reference |
+| Muse Glimmer 1.5 30B | I3 | awareness |
 | Muxin | I0 | awareness |
 | Mycelium | I0 | awareness |
 | nano-onto | I0 | awareness |

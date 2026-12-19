@@ -1,0 +1,22 @@
+### Entry 241: Muse Glimmer 1.5 30B: Meta open-weight dense multimodal model for agentic coding and local deployment
+
+- **URL**: https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B (Apache-2.0; not gated). Checked at revision `4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa` (last modified 2026-12-18 21:19 UTC; 13:19 PT). GGUF: https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF at revision `916bf4e6737f6e99751310a7d4c569f21da516aa`.
+- **Date**: 2026-12-19
+- **Source / Poster**: post by @BasedTorba, https://x.com/BasedTorba/status/2134139590277579144 (Muse Glimmer 1.5). Community uncensored variant noted from https://x.com/atomic_chat_hq/status/2134064194043736527.
+- **Summary / Key Claims** (upstream model card; its claims, not verified here): 30B-class dense causal transformer (about 29.6B parameters including a ~1.8B perception encoder) built for agentic workflows and coding with local deployment in mind. Claims stronger agentic and coding ability, shorter reasoning traces, 1M+ token context, image and video input, and faster local inference from quantization-aware distillation plus DFlash-2 speculative decoding.
+- **Why it matters here**: the local OpenCode lane default is `qwen3.6:35b`, and the Qwen4-35B-A3B builds (Entries 217 and 239) are the current challengers. Muse Glimmer 1.5 is a same-size-class dense model that scored above both on our task-quality sets, so it is a candidate for the local lane and a reference point for the value gate.
+- **Overlap**: competes with `qwen3.6:35b`, Entry 217 (Qwen4-35B-A3B), and Entry 239 (Qwen4-35B-A3B-Disciplined).
+- **Fit on this host**: GGUF `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` 15,686,273,440 bytes (15.69 GB) plus `dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` draft 1,883,980,192 bytes (1.88 GB), both sha256 verified; vision `mmproj` 1.66 GB not downloaded (text-only tests). Peak memory in the bench: 18.0 GiB GTT and 1.6 GiB VRAM. Needs a llama.cpp build with Muse Glimmer 1.5 support (built from source at `50e24fd`); the installed Ollama 0.40.21 is below the 0.40.25 minimum. No account or key.
+- **Verified** (2026-12-19): revision, license tag apache-2.0, not gated, and file sizes read from the Hugging Face API. `catalog_intake_dedupe.py` reported the source as new.
+- **Findings** (2026-12-19 trial, llama-server, INT4-Q4_K plus DFlash-2 draft, same skill-up v0.14.0 harness as the 2026-12-18 Qwen4 comparison):
+  - Default reasoning (template `xhigh`): harder set 24/24, skill-up set 20/20, no timeouts. Median case 48.6 s and 40.0 s.
+  - Low reasoning: harder set 24/24, skill-up set 20/20, no timeouts. Median case 41.2 s and 34.9 s; wall time 16.8 and 11.7 min.
+  - Comparison: qwen3.6:35b 19/24 and 20/20; qwen4-35b-a3b on Strata 19/24 and 18/20; qwen4-35b-a3b-disciplined on Strata 18/24 and 20/20.
+  - Bench with the draft: median decode 40.0 tok/s (12.8 tok/s without the draft), prompt 413 tok/s, TTFT 0.41 s. Slower decode than qwen3.6:35b (61.7 tok/s).
+  - Tool calls: 6/6 single calls and 3/3 parallel calls correct.
+  - The harness sends `reasoning_effort: "none"`, which this model maps to its template default (`xhigh`), so the first run reasoned at `xhigh`.
+  - Community variant AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF (revision `bf8fdd74c85fb5203b6e015733f1a7621be8ac7d`, Apache-2.0): its 8.6 MB LoRA adapter loaded on the INT4-Q4_K file together with the draft, and five sanity prompts were coherent. Not quality-tested on the task sets.
+- **Extracted Repos / Tools**: https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B, https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF, https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF
+- **TOOLS.md Link**: None. Stage card `data/stages/muse-glimmer-1-5-30b.json`.
+- **Non-goals**: no change to the local lane default without a side-by-side decision, no install outside `$DOLIOS_TMP`, no vision tests. Catalog HOLD 70-75 untouched. No Feature GO.
+- **Status**: Cataloged from the 2026-12-19 trial; stage set by the promotion rules.

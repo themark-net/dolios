@@ -1,0 +1,11 @@
+{
+  "slug": "muse-glimmer-1-5-30b",
+  "run_kind": "pipeline",
+  "main_sha": "6e4a575f0a8249ca87bc22a6115660dbb7b4035a",
+  "run_id": "muse-glimmer-1-5-30b-6e4a575f0a82-20261219T125351Z",
+  "started": "2026-12-19T12:53:50Z",
+  "finished": "2026-12-19T12:53:51Z",
+  "outcome": "ok",
+  "tool_version": "llama-server 50e24fd",
+  "did": "Read GET /health and GET /v1/models from the llama-server the operator already started. status=ok, model muse-glimmer-1.5-int4. Did not start the server."
+}

@@ -1,0 +1,59 @@
+{
+  "slug": "muse-glimmer-1-5-30b",
+  "date": "2026-12-19",
+  "runtime": "llama-server 50e24fd, Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf plus dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "bench": {
+    "method": "eval/catchup-1107/strata/bench.py, 6 prompts x 3, temperature 0",
+    "median_decode_tok_s": 40.0,
+    "median_prompt_tok_s": 413.5,
+    "median_ttft_s": 0.41,
+    "decode_tok_s_without_draft": 12.76,
+    "mean_draft_acceptance": 0.42,
+    "peak_gtt_gib": 18.0,
+    "peak_vram_gib": 1.6
+  },
+  "tool_calls": {
+    "single": "6/6",
+    "parallel": "3/3"
+  },
+  "quality": {
+    "harness": "skill-up v0.14.0, OpenCode 1.18.32, temperature 0, seed 230, 2 iterations, with and without skill",
+    "muse_default_xhigh": {
+      "harder": "24/24",
+      "skillup": "20/20",
+      "median_case_s": [
+        48.6,
+        40.0
+      ],
+      "timeouts": 0
+    },
+    "muse_low": {
+      "harder": "24/24",
+      "skillup": "20/20",
+      "median_case_s": [
+        41.2,
+        34.9
+      ],
+      "timeouts": 0
+    },
+    "qwen3.6:35b": {
+      "harder": "19/24",
+      "skillup": "20/20"
+    },
+    "qwen4-35b-a3b": {
+      "harder": "19/24",
+      "skillup": "18/20"
+    },
+    "qwen4-35b-a3b-disciplined": {
+      "harder": "18/24",
+      "skillup": "20/20"
+    }
+  },
+  "uncensored_lora": {
+    "adapter": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF LoRA, 8.6 MB",
+    "loaded_on_int4_q4_k_with_draft": true,
+    "sanity_prompts_coherent": 5,
+    "sanity_prompts_refused": 0,
+    "q4_k_m_fallback_needed": false
+  }
+}
