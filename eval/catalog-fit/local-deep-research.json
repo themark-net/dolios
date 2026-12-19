@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": true,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "Fills a clear gap for local-first agentic deep research with encrypted storage and MCP integration. Blast radius is low (user-space Python package). No safe default exists in the current catalog.",
+  "slug": "local-deep-research",
+  "verdict": "fit"
+}
