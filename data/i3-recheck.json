@@ -94,10 +94,10 @@
         "code": "demote-2of2",
         "detail": "demote-2of2",
         "exit": 1,
-        "finished": "2026-12-18T00:00:59-0800",
+        "finished": "2026-12-19T00:01:50-0800",
         "outcome": "fail",
         "slug": "hiroute",
-        "started": "2026-12-18T00:00:59-0800",
+        "started": "2026-12-19T00:01:50-0800",
         "week": "2026-W51"
       },
       "slug": "hiroute",
@@ -303,7 +303,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-18T00:00:59-0800",
+      "last_checked": "2026-12-19T00:01:50-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -312,7 +312,7 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-18T00:00:59-0800",
+      "last_checked": "2026-12-19T00:01:50-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -330,7 +330,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-18T00:00:59-0800",
+      "last_checked": "2026-12-19T00:01:50-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -365,9 +365,9 @@
       "checked_week": "2026-W51",
       "demoted_by_recheck": true,
       "failure_class": "binary-missing",
-      "failures": 9,
-      "last_checked": "2026-12-18T00:00:59-0800",
-      "last_strike": "2026-12-18T00:00:59-0800",
+      "failures": 10,
+      "last_checked": "2026-12-19T00:01:50-0800",
+      "last_strike": "2026-12-19T00:01:50-0800",
       "reason": "demote-2of2",
       "status": "demoted"
     },
@@ -376,7 +376,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-18T00:00:59-0800",
+      "last_checked": "2026-12-19T00:01:50-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -448,7 +448,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-18T00:00:59-0800",
+      "last_checked": "2026-12-19T00:01:50-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -466,7 +466,7 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-18T00:00:59-0800",
+      "last_checked": "2026-12-19T00:01:50-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -511,7 +511,7 @@
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-18T00:00:59-0800",
+      "last_checked": "2026-12-19T00:01:50-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     }
