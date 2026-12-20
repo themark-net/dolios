@@ -1,5 +1,6 @@
 {
   "probe": "static-package",
+  "read_date": "2026-12-20",
   "tree": "quarantine/deep-research-skill",
   "pin": "199811528de7dab339492ea05036cccbd73e27de",
   "pin_matches_attestation": true,
@@ -10,6 +11,9 @@
   "total_bytes": 20785,
   "stage0_legs_present": 1,
   "threshold": 3,
+  "license_open": "pass",
+  "quickstart_under_5min": "fail",
+  "hello_world_exercised": "fail",
   "deep_skill_body_present": false,
   "sibling_skill_body_present": false,
   "installed": false,
@@ -20,6 +24,10 @@
   "download_bytes": 0,
   "secret_hits": 0,
   "injection_hits": 0,
+  "stub_tests_passed": 7,
+  "stub_tests_failed": 0,
+  "stub_tests_seconds": 2.371,
+  "stub_tests_exercise_skill": false,
   "exit_code": 0,
   "verdict": "STAY",
   "proposed_stage": "I0"

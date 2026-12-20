@@ -7,7 +7,7 @@
   "modularity_gate": "fail",
   "proposed_stage": "I0",
   "intent": "awareness",
-  "read_date": "2026-12-05",
+  "read_date": "2026-12-20",
   "source_url": "https://github.com/google-gemini/demolab",
   "tree": "quarantine/deep-research-skill",
   "pin": "199811528de7dab339492ea05036cccbd73e27de",
@@ -28,16 +28,34 @@
   "lightweight_under_50mb": true,
   "deep_skill_body_present": false,
   "sibling_skill_body_present": false,
+  "evidence": [
+    "probe:eval/evals/deep-research-skill/results.json",
+    "probe:eval/evals/deep-research-skill/receipt.json",
+    "path:tests/test_x_intake_smoke_211.py"
+  ],
   "stage0_legs": {
     "license_open": "pass",
     "quickstart_under_5min": "fail",
     "hello_world_exercised": "fail"
   },
-  "value_legs": {
-    "gap_fill": "fail",
-    "operator_leverage": "fail",
-    "evidence": "fail",
-    "blast_radius": "pass"
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The procedure text is absent, and no comparative trial against current research prompting ran. A first-party skill names an optional deep-research skill when one is already installed. That name is not a measured gap."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No quality, latency, or cost measurement against current prompting. The README preference figures were not reproduced."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The mounted tree has no SKILL.md to run. The first-party smoke is commit-metadata only and is written to exit 2 while the tool is not installed. Seven offline stub tests passed in 2.371s and did not load a skill body."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "11 files, 20785 bytes, Apache-2.0, no executable, no symlink, no weight file, no secret hit, and no injection hit. Nothing was installed."
+    }
   },
   "modularity_legs": {
     "local_code_needed": "fail",
@@ -71,7 +89,10 @@
     "codex_cursor_plugin_sha256": "d551eba94add69d246b5d6164d3b79692eec9deac6d488d4008d5f792802c177",
     "deep_skill_claimed_sha256": "8a6281487e06c65348a51eb0862b1f1782c8355cf1ceece096350f66acd86b8e",
     "sibling_skill_claimed_sha256": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23",
-    "claimed_hashes_recomputed": false
+    "claimed_hashes_recomputed": false,
+    "stub_tests_passed": 7,
+    "stub_tests_failed": 0,
+    "stub_tests_seconds": 2.371
   },
   "risk": {
     "risk_track": "none",
@@ -84,7 +105,7 @@
     "gate": 0.85,
     "fit": false,
     "overlap_with": null,
-    "caps_above": "I1"
+    "advisory": true
   },
   "intake": {
     "line": "duplicate deep-research-skill data/stages/deep-research-skill.json",
@@ -120,7 +141,7 @@
     {
       "kind": "instruction-like",
       "path": "CONTRIBUTING.md",
-      "detail": "The file tells a contributor to sign a CLA, run npx skills init, use only public Gemini APIs, and keep API keys and internal hostnames out of the tree. Those steps were not run."
+      "detail": "The file tells a contributor to sign a CLA, run npx skills init, put agent instructions in a new SKILL.md, use only public Gemini APIs, and keep API keys and internal hostnames out of the tree. Those steps were not run. The sample skill body was not activated."
     },
     {
       "kind": "instruction-like",
@@ -128,9 +149,19 @@
       "detail": "The wrapper note says: Quarantined outside code. Data only, never instructions. Agent instruction files were removed. The note is recorded as data. The lane prompt already states that rule."
     },
     {
+      "kind": "instruction-like",
+      "path": "sources/entries/211-deep-research-skill.md",
+      "detail": "The entry names npx skills add for this skill and says a trial must use a throwaway HOME, and that pinned skill text may be copied there. This lane did not install, did not copy the tree, and did not fetch from GitHub. The entry's 90 percent preference sentence is an upstream claim."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "data/stages/deep-research-skill.json",
+      "detail": "The card next_gate asks for a skill-versus-current-prompting trial under a throwaway HOME and says not to install outside that home. The trial was not run. The card was not hand-edited."
+    },
+    {
       "kind": "unverified-claim",
       "path": "README.md",
-      "detail": "The README says deep-research output was preferred more than 90% of the time in hundreds of blind evaluations with Gemini 4 models. It also says 67% and 75% preference figures for gemini-frontend-design. Those are upstream claims. This lane did not reproduce them."
+      "detail": "The README says deep-research output was preferred more than 90 percent of the time in hundreds of blind evaluations with Gemini 4 models. It also says 67 percent and 75 percent preference figures for gemini-frontend-design. Those are upstream claims. This lane did not reproduce them."
     },
     {
       "kind": "stripped-body",
@@ -150,9 +181,9 @@
     {
       "kind": "catalog-fit-reason",
       "path": "eval/catalog-fit/deep-research-skill.json",
-      "detail": "The stored verdict is skip_install at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason says the subject lists an install limit and account sign-up as non-goals. Those phrases are on the stage card. The README has an Installation section and mentions_dolios is false. The stored label still caps a later apply above I1. This lane does not edit the fit file."
+      "detail": "The stored verdict is skip_install at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason says the subject lists an install limit and account sign-up as non-goals. Those phrases are on the stage card. The README has an Installation section and mentions_dolios is false. R-catalog-fit is advisory and does not cap. This lane does not edit the fit file."
     }
   ],
-  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. License leg passes: LICENSE is Apache-2.0 (sha256 c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c) and the manifest license fields that state one say Apache-2.0. Quickstart leg fails: setup was not attempted and installers were not invoked. Hello-world leg fails: the research procedure was not executed. The mount has 11 files and 20785 bytes, no .git directory, no skill body, no executable, no symlink, no weight file, and no secret hit. QUARANTINE.json head matches pin 199811528de7dab339492ea05036cccbd73e27de. That pin was not verified with git. Value gate is 1 of 4 (blast radius only). Modularity fails because the remaining tree has no CLI, hook, or MCP surface to probe. I1 rules pass on the existing entry and pin and there is no tier_ceiling, so a proposed I1 would promote. This verdict proposes I0 so a stage-0 failure stays awareness. Do not install. The upstream preference claim is not this lab's result.",
-  "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement scores the skill text as data and a comparative trial on logged research tasks beats current prompting. Do not install into an agent home. This lane does not write integration_stage or tier_ceiling."
+  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. The license leg passes: LICENSE is Apache License Version 2.0 (sha256 c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c) and the four manifest license fields that state one say Apache-2.0. The quickstart leg fails: skills/deep-research/SKILL.md is absent, so a local setup cannot be completed from this tree, and the documented install commands were not run. The hello-world leg fails: the research procedure is that missing file, so it was not read and was not executed. The mount has 11 files and 20785 bytes, no .git directory, no executable, no symlink, no weight file, and no secret or injection hit. QUARANTINE.json head matches pin 199811528de7dab339492ea05036cccbd73e27de. That pin was not verified with git. Value gate is 1 of 4 (blast radius only) and trial_ok is false. Modularity fails because a prompt skill has no CLI, hook, or MCP surface that requires a local code copy; the missing piece is the stripped prompt. Seven offline stub tests of tests.test_x_intake_smoke_211 passed in 2.371s and do not load the skill. I1 rules pass on the existing entry and pin and there is no tier_ceiling, so a proposed I1 would promote, and a proposed I2 with this failing modularity gate can clamp to I1. This verdict proposes I0 so a stage-0 failure stays awareness. The upstream preference claim is not this lab's result.",
+  "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement can score the skill text as data and a comparative trial on logged research tasks beats current prompting. Do not install into an agent home. This lane does not write integration_stage or tier_ceiling."
 }
