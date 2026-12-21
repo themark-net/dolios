@@ -19,7 +19,8 @@
   "evidence": [
     "https://github.com/langfuse/langfuse",
     "license:MIT",
-    "entry:sources/entries/181-langfuse.md"
+    "entry:sources/entries/181-langfuse.md",
+    "probe:eval/evals/langfuse/results.json"
   ],
   "tier_ceiling": "I1",
   "risk_class": "none",
