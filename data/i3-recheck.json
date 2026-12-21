@@ -94,11 +94,11 @@
         "code": "demote-2of2",
         "detail": "demote-2of2",
         "exit": 1,
-        "finished": "2026-12-20T00:02:09-0800",
+        "finished": "2026-12-21T01:00:21-0800",
         "outcome": "fail",
         "slug": "hiroute",
-        "started": "2026-12-20T00:02:09-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T01:00:21-0800",
+        "week": "2026-W52"
       },
       "slug": "hiroute",
       "status": "demoted"
@@ -306,20 +306,20 @@
   ],
   "slugs": {
     "agent-cage-pnnl": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-20T00:02:09-0800",
+      "last_checked": "2026-12-21T01:00:21-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
     "arize-phoenix": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-20T00:02:09-0800",
+      "last_checked": "2026-12-21T01:00:21-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -333,11 +333,11 @@
       "status": "flagged"
     },
     "codebase-memory-mcp": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-20T00:02:09-0800",
+      "last_checked": "2026-12-21T01:00:21-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -369,21 +369,21 @@
       "status": "flagged"
     },
     "hiroute": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": true,
       "failure_class": "binary-missing",
-      "failures": 11,
-      "last_checked": "2026-12-20T00:02:09-0800",
-      "last_strike": "2026-12-20T00:02:09-0800",
+      "failures": 12,
+      "last_checked": "2026-12-21T01:00:21-0800",
+      "last_strike": "2026-12-21T01:00:21-0800",
       "reason": "demote-2of2",
       "status": "demoted"
     },
     "litellm": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-20T00:02:09-0800",
+      "last_checked": "2026-12-21T01:00:21-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -460,11 +460,11 @@
       "status": "flagged"
     },
     "repowise": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-20T00:02:09-0800",
+      "last_checked": "2026-12-21T01:00:21-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     },
@@ -478,11 +478,11 @@
       "status": "flagged"
     },
     "skill-up": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-20T00:02:09-0800",
+      "last_checked": "2026-12-21T01:00:21-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -523,11 +523,11 @@
       "status": "flagged"
     },
     "write-guard-mcp": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "cage-down",
       "failures": 0,
-      "last_checked": "2026-12-20T00:02:09-0800",
+      "last_checked": "2026-12-21T01:00:21-0800",
       "reason": "flag-cage-down",
       "status": "flagged"
     }
