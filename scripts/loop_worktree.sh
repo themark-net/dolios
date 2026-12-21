@@ -132,6 +132,15 @@ fi
 # While any active dolios-lane-integrate-* unit has this worktree as its
 # working directory, leave the tree as it is for this tick. A systemctl
 # that cannot answer keeps the old behavior (reset).
+# The hold has a time limit: DOLIOS_LOOP_HOLD_MAX_SEC (default 21600, 6
+# hours; a non-negative integer, anything else falls back to the default).
+# If the holding unit has been active longer than the limit, the reset is
+# still held (resetting under a live lane is the FU4 bug) but an ALERT is
+# printed to stderr so an operator notices the stuck lane.
+HOLD_MAX_SEC=21600
+if [[ "${DOLIOS_LOOP_HOLD_MAX_SEC:-}" =~ ^[0-9]+$ ]]; then
+  HOLD_MAX_SEC=$DOLIOS_LOOP_HOLD_MAX_SEC
+fi
 lane_units_on_wt() {
   local sc="${DOLIOS_SYSTEMCTL:-systemctl}" units u wd
   units=$("$sc" --user list-units --type=service --state=active,activating,deactivating \
@@ -144,6 +153,20 @@ lane_units_on_wt() {
 }
 if held_by=$(lane_units_on_wt); then
   echo "loop worktree reset held: $held_by is active on $WT_ABS" >&2
+  # Age of the holding unit, from its monotonic start time vs /proc/uptime.
+  # Unknown age (empty/zero/non-numeric timestamp, unreadable uptime, or a
+  # failing systemctl) keeps the plain hold with no ALERT.
+  _sc="${DOLIOS_SYSTEMCTL:-systemctl}"
+  _started_us=$("$_sc" --user show -p ActiveEnterTimestampMonotonic --value "$held_by" 2>/dev/null) || _started_us=""
+  _uptime_sec=$(awk '{print $1}' /proc/uptime 2>/dev/null) || _uptime_sec=""
+  _age=""
+  if [[ "$_started_us" =~ ^[0-9]+$ && "$_started_us" != "0" && "$_uptime_sec" =~ ^[0-9]+(\.[0-9]*)?$ || "$_uptime_sec" =~ ^\.[0-9]+$ ]]; then
+    _age=$(awk -v s="$_started_us" -v u="$_uptime_sec" 'BEGIN { a = int(u - s / 1000000); if (a < 0) a = 0; print a }' 2>/dev/null) || _age=""
+  fi
+  if [[ "$_age" =~ ^[0-9]+$ ]] && (( _age > HOLD_MAX_SEC )); then
+    echo "ALERT loop worktree reset held too long: $held_by active ${_age}s limit ${HOLD_MAX_SEC}s" >&2
+  fi
+  unset _sc _started_us _uptime_sec _age
 else
   git -C "$WT_ABS" reset -q --hard "$target"
   git -C "$WT_ABS" clean -qfdx -e tmp/

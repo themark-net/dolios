@@ -152,13 +152,25 @@ class LoopWorktreeBehaviorTest(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
 
 
-def _fake_systemctl(td: Path, wt: Path, active: bool) -> Path:
+def _fake_systemctl(td: Path, wt: Path, active: bool, monotonic=None) -> Path:
     sc = td / "systemctl"
     unit = "dolios-lane-integrate-demo.service" if active else ""
-    sc.write_text("#!/bin/sh\n"
-                  "for a in \"$@\"; do case \"$a\" in list-units) "
-                  f"[ -n '{unit}' ] && echo '{unit} loaded active running demo'; exit 0;; "
-                  f"show) echo '{wt}'; exit 0;; esac; done\nexit 1\n")
+    # monotonic=None keeps the legacy behaviour: every "show" returns the
+    # worktree path, so the age is unknown (non-numeric) and no ALERT fires.
+    # When set, "show -p ActiveEnterTimestampMonotonic" returns it while
+    # "show -p WorkingDirectory" still returns the path.
+    mono = "" if monotonic is None else str(monotonic)
+    sc.write_text(
+        "#!/bin/sh\n"
+        "is_show=0; is_mono=0\n"
+        "for a in \"$@\"; do case \"$a\" in list-units) "
+        f"[ -n '{unit}' ] && echo '{unit} loaded active running demo'; exit 0;; "
+        "show) is_show=1;; "
+        "ActiveEnterTimestampMonotonic) is_mono=1;; esac; done\n"
+        "if [ \"$is_show\" -eq 1 ]; then "
+        f"if [ \"$is_mono\" -eq 1 ]; then echo '{mono}'; else echo '{wt}'; fi; exit 0; fi\n"
+        "exit 1\n"
+    )
     sc.chmod(0o755)
     return sc
 
@@ -166,29 +178,85 @@ def _fake_systemctl(td: Path, wt: Path, active: bool) -> Path:
 class LaneUnitResetHoldTest(unittest.TestCase):
     """FU4/T7 stopgap: no reset under an active integrate lane on this wt."""
 
-    def _run(self, td, repo, wt, sc):
+    def _run(self, td, repo, wt, sc, extra_env=None):
         env = dict(os.environ, DOLIOS_LOOP_REPO=str(repo), DOLIOS_SYSTEMCTL=str(sc))
+        if extra_env:
+            env.update(extra_env)
         return subprocess.run(["bash", str(SCRIPT), "--wt", str(wt), "--", "true"],
                               env=env, text=True, capture_output=True, timeout=60)
+
+    def _setup_held(self, td, repo, wt):
+        first = self._run(td, repo, wt, _fake_systemctl(td, wt, active=False))
+        self.assertEqual(first.returncode, 0, first.stderr)
+        old = git(wt, "rev-parse", "HEAD").stdout.strip()
+        (repo / "README").write_text("y\n")
+        git(repo, "commit", "-qam", "next")
+        git(repo, "push", "-q", "origin", "main")
+        (wt / "scripts-helper.txt").write_text("lane in flight\n")
+        return old
 
     def test_an_active_lane_on_the_wt_holds_the_reset_and_a_gone_one_releases_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
             repo = make_repo(td)
             wt = td / "wt"
-            first = self._run(td, repo, wt, _fake_systemctl(td, wt, active=False))
-            self.assertEqual(first.returncode, 0, first.stderr)
-            old = git(wt, "rev-parse", "HEAD").stdout.strip()
-            (repo / "README").write_text("y\n")
-            git(repo, "commit", "-qam", "next")
-            git(repo, "push", "-q", "origin", "main")
-            (wt / "scripts-helper.txt").write_text("lane in flight\n")
+            old = self._setup_held(td, repo, wt)
             held = self._run(td, repo, wt, _fake_systemctl(td, wt, active=True))
             self.assertEqual(held.returncode, 0, held.stderr)
             self.assertIn("reset held: dolios-lane-integrate-demo.service", held.stderr)
+            self.assertNotIn("ALERT", held.stderr)
             self.assertEqual(git(wt, "rev-parse", "HEAD").stdout.strip(), old)
             self.assertTrue((wt / "scripts-helper.txt").exists(), "the clean ran under the lane")
             other = self._run(td, repo, wt, _fake_systemctl(td, td / "elsewhere", active=True))
             self.assertNotIn("reset held", other.stderr, "a lane on another worktree held this one")
             self.assertNotEqual(git(wt, "rev-parse", "HEAD").stdout.strip(), old)
             self.assertFalse((wt / "scripts-helper.txt").exists())
+
+    def test_hold_longer_than_limit_still_holds_and_alerts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = make_repo(td)
+            wt = td / "wt"
+            old = self._setup_held(td, repo, wt)
+            held = self._run(td, repo, wt, _fake_systemctl(td, wt, active=True, monotonic=1),
+                             extra_env={"DOLIOS_LOOP_HOLD_MAX_SEC": "0"})
+            self.assertEqual(held.returncode, 0, held.stderr)
+            self.assertIn("reset held: dolios-lane-integrate-demo.service", held.stderr)
+            self.assertIn("ALERT loop worktree reset held too long: "
+                          "dolios-lane-integrate-demo.service active ", held.stderr)
+            self.assertIn(" limit 0s", held.stderr)
+            self.assertEqual(git(wt, "rev-parse", "HEAD").stdout.strip(), old)
+            self.assertTrue((wt / "scripts-helper.txt").exists(), "the clean ran under the lane")
+
+    def test_recent_hold_with_default_limit_does_not_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = make_repo(td)
+            wt = td / "wt"
+            old = self._setup_held(td, repo, wt)
+            uptime = float(Path("/proc/uptime").read_text().split()[0])
+            monotonic = int((uptime - 10) * 1_000_000)
+            held = self._run(td, repo, wt, _fake_systemctl(td, wt, active=True, monotonic=monotonic))
+            self.assertEqual(held.returncode, 0, held.stderr)
+            self.assertIn("reset held: dolios-lane-integrate-demo.service", held.stderr)
+            self.assertNotIn("ALERT", held.stderr)
+            self.assertEqual(git(wt, "rev-parse", "HEAD").stdout.strip(), old)
+            self.assertTrue((wt / "scripts-helper.txt").exists())
+
+    def test_invalid_hold_max_sec_falls_back_to_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            repo = make_repo(td)
+            wt = td / "wt"
+            old = self._setup_held(td, repo, wt)
+            uptime = float(Path("/proc/uptime").read_text().split()[0])
+            monotonic = int((uptime - 10) * 1_000_000)
+            for bad in ("bogus", "-1", "1.5", ""):
+                held = self._run(td, repo, wt,
+                                 _fake_systemctl(td, wt, active=True, monotonic=monotonic),
+                                 extra_env={"DOLIOS_LOOP_HOLD_MAX_SEC": bad})
+                self.assertEqual(held.returncode, 0, held.stderr)
+                self.assertIn("reset held: dolios-lane-integrate-demo.service", held.stderr)
+                self.assertNotIn("ALERT", held.stderr)
+                self.assertEqual(git(wt, "rev-parse", "HEAD").stdout.strip(), old)
+                self.assertTrue((wt / "scripts-helper.txt").exists())
