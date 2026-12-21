@@ -1,0 +1,233 @@
+{
+  "metric": "i0_reopen_legs_met",
+  "threshold": 3,
+  "value": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-21",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "graphjin_executed": false,
+  "download_bytes": 0,
+  "runs": 0,
+  "github": "https://github.com/dosco/graphjin",
+  "pin_field": "v3.21.6 b8c6bbbafcd95c8ae99bb71eee88508b95a97414",
+  "pin_is_full_40_hex": false,
+  "pin_commit_recorded": "b8c6bbbafcd95c8ae99bb71eee88508b95a97414",
+  "license_claimed": "Apache-2.0",
+  "license_file_seen": false,
+  "card_intent_stored": "watch",
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "pin is not a full 40-hex commit",
+    "cli_exit": 3,
+    "cli_line": "prefetch=skip reason=pin is not a full 40-hex commit",
+    "dedicated_root_marker_remains": true
+  },
+  "binary": {
+    "recorded_bytes": 162586808,
+    "recorded_sha256": "e6f0fd88f99b07e8036ba7db76f24f0fceab697935559d154e823b5951f46805",
+    "sha_matches_card": true,
+    "copy_bar_bytes": 52428800,
+    "bytes_over_copy_bar": 110158008,
+    "cache_bin_is_file": false,
+    "on_path": false,
+    "graphjin_bin_env_set": false,
+    "dolios_tmp_set": false,
+    "quarantine_dir_env_set": false,
+    "default_quarantine_slug_exists": false
+  },
+  "stored_results_sha256": "2781a15f169caee062ba785d2d1c3ce1e0d3371f779eae4c707c7e77384b4683",
+  "stored_results_bytes": 5965,
+  "stored_probe_sha256": "f8ac111c196f1931c939d5989d58646516e6e102b636771aa7f65af970db9d08",
+  "stored_probe_bytes": 23352,
+  "i0_reopen_legs_met": 0,
+  "reopen_legs": {
+    "codesql_in_binary_under_50mb": {
+      "met": false,
+      "code_up": false,
+      "binary_bytes": 162586808,
+      "note": "The code world did not listen. The stored log says codesql requires a cgo-enabled build with bundled tree-sitter grammars and then Skipping. Recorded binary_bytes is 162586808, which is 110158008 bytes over the 52428800 byte copy bar."
+    },
+    "functions_named_in_slice": {
+      "met": false,
+      "function_name_count": 0,
+      "code_rows_present": false,
+      "note": "The stored code object has no code_rows field. The results text has no function name. The probe source would have asked gj_code for symbol names only after listen, and listen did not happen."
+    },
+    "beats_codebase_memory_review_count": {
+      "met": false,
+      "review_count": 0,
+      "codebase_memory_comparison_count": 0,
+      "note": "The only codebase-memory string in the stored results is the slice path data/stages/codebase-memory-mcp.json. There is no review count and no comparison."
+    }
+  },
+  "recount": {
+    "files_no_db_listed": 0,
+    "files_no_db_error": "database not found: default",
+    "files_ro_listed": 6,
+    "files_ro_size_match": 6,
+    "files_ro_content_match": true,
+    "files_ro_content_bytes": 788,
+    "write_guard_card_bytes_now": 788,
+    "ro_notes_blocked": 3,
+    "ro_db_still_seed": true,
+    "file_insert_says_read_only": false,
+    "file_insert_body": "{\"data\": {\"repo_files\": []}}",
+    "file_insert_slice_unchanged": true,
+    "control_writes_silent": 3,
+    "control_db_still_seed": false,
+    "prod_adhoc_refused": true,
+    "prod_adhoc_error": "unknown graphql query: adhoc",
+    "prod_saved_files": 6,
+    "prod_db_still_seed": true,
+    "mcp_status": "ran",
+    "mcp_framing": "line",
+    "mcp_ok": true,
+    "mcp_tools": [
+      "execute_graphql",
+      "execute_saved_query",
+      "get_current_config",
+      "graphql_help",
+      "query_catalog",
+      "validate_config",
+      "validate_where_clause"
+    ],
+    "mcp_file_count": 6,
+    "mcp_mutate_says_read_only": true,
+    "mcp_update_tool_present": false,
+    "elapsed_s": 1.362,
+    "slice_count": 6
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "CodeSQL did not start, so this slice did not name functions or produce a review count against codebase-memory. The file list was 6 of 6 only beside a default sqlite and 0 with database not found: default. Catalog-fit is skip_install at 0.85. The card non-goals exclude replacing codebase-memory and write-guard. Potential on the card is low."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The stored read-only notes veto blocked 3 of 3 mutations and the line MCP call returned the same block, and that pair is not wired. There is no tools.json row, no TOOLS.md row, and no main-run receipt. The recorded binary is 162586808 bytes. This lane did not run the binary."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evq1107/graphjin/results.json is present and the recount matches its fields (sha256 2781a15f169caee062ba785d2d1c3ce1e0d3371f779eae4c707c7e77384b4683, 5965 bytes). path:examples/x-intake-local/smoke_103_105.py is present. The entry names pipelines/smoke/graphjin/latest.json and that file is absent. This lane did not execute the smoke or the probe."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "The entry claims Apache-2.0. No LICENSE file from the upstream tree was in this worktree. The recorded binary is 162586808 bytes, over the 52428800 byte copy bar and under 25 GB. No weights, no tools.json row, and no product-runtime takeover. The server-side agent is a card non-goal."
+    }
+  },
+  "value_legs_met": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The cgo skip, the default-database requirement for the file list, and the file-insert response that did not say read-only are measured in the stored probe. Docs text alone does not settle them.",
+    "bounded_surface": "The recorded unit is one binary with serve and mcp entrypoints and a config directory. The eval slice is the read-only GraphQL and MCP surface. Agent, watches, JS workflows, and the extra databases stay outside that slice.",
+    "isolatable": "No data/tools.json row, no TOOLS.md row, and no Make target. The recorded install path is a cache binary, and that file is absent here.",
+    "reversible": "The card pin, the entry, and the sha256 fields remain if the binary is absent. Deleting a cache copy would not remove the catalog record."
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/graphjin.json",
+    "verdict": "skip_install",
+    "confidence": 0.85,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "rule": "advisory: catalog-fit skip_install"
+  },
+  "risk_track": "none",
+  "hard_stops": [],
+  "excluded": false,
+  "pipeline_role_hits": ["word:review"],
+  "self_pipeline_status": "not_applicable",
+  "tools_json_row": false,
+  "tools_md_row": false,
+  "smoke_receipt_present": false,
+  "integrate_receipt_present": false,
+  "evidence_ceiling_before_apply": "I2",
+  "evidence_kinds_before_apply": "entry, report, VERDICT, probe artifact, pin",
+  "tier_ceiling_on_card": "I0",
+  "integration_stage_on_card": "I0",
+  "latest_verdict_before_this_file": "eval/evq1107/graphjin/VERDICT.json",
+  "rules_checked": {
+    "apply_I0": "no stage rules",
+    "apply_I1": "fail R-tier-ceiling tier_ceiling I0 caps I1",
+    "apply_I2": "fail R-tier-ceiling tier_ceiling I0 caps I2; pass R-modularity-gate modularity_gate pass; pass R-catalog-fit advisory: catalog-fit skip_install",
+    "apply_I3": "fail R-tier-ceiling tier_ceiling I0 caps I3; fail R-value-gate value_gate fail; fail R-main-receipt missing-main-receipt; pass R-self-pipeline",
+    "ceiling_I3": "pass R-modularity-gate modularity_gate pass; fail R-value-gate value_gate fail; pass R-catalog-fit advisory: catalog-fit skip_install; pass R-classifiable none; hard stops pass",
+    "decide_ceiling": "I0; evidence I2; tier_ceiling I0 caps the evidence"
+  },
+  "intake": {
+    "source": "https://github.com/dosco/graphjin",
+    "line": "duplicate graphjin data/stages/graphjin.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false
+  },
+  "evidence": [
+    "probe:eval/evals/graphjin/results.json",
+    "probe:eval/evq1107/graphjin/results.json",
+    "probe:eval/evq1107/graphjin/probe.py",
+    "path:examples/x-intake-local/smoke_103_105.py",
+    "path:data/stages/write-guard-mcp.json"
+  ],
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/graphjin.json pin",
+      "detail": "The eval was card-only. scripts/lane_prefetch.py classify returned skip, reason pin is not a full 40-hex commit. The CLI on a dedicated scratch root printed prefetch=skip reason=pin is not a full 40-hex commit and exited 3. The marker file in that root remained. The github URL matches the allowed form. The pin field is v3.21.6, a space, then 40 hex digits. That hex string is also the commit in the stored probe. It is not a bare pin, so the prefetcher does not fetch it. Nothing was cloned, downloaded, or installed. graphjin was not executed."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/104-graphjin.md",
+      "detail": "The entry names a global npm install, a deb, an rpm, and a Docker image as install channels, and it names a smoke command plus a receipt path. The recovery table tells a reader to write an absolute sqlite path, to set read_only and production and use saved queries, and to keep one pinned version and delete older binaries. CI find_instruction_like returned no hits. This lane did not install, did not run the smoke, and did not delete anything."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/graphjin.json next_gate",
+      "detail": "The card text says Stay I0, names the three reopen legs, and says do not wire a gate. CI find_instruction_like returned no hits. This lane scored those three legs from the stored probe. The stay matches that score. The sentence was not used as an order in place of the recount."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "examples/x-intake-local/smoke_103_105.py",
+      "detail": "The in-repo smoke tells an operator to download a release tarball and extract a binary before the check can run. This lane did not download or extract it. The smoke was not executed."
+    },
+    {
+      "kind": "missing-claimed-receipt",
+      "where": "sources/entries/104-graphjin.md",
+      "detail": "The entry names a smoke receipt at pipelines/smoke/graphjin/latest.json. That file is absent. The stored probe at probe:eval/evq1107/graphjin/results.json is present. There is no eval/integrate/graphjin/receipt.json."
+    },
+    {
+      "kind": "file-insert-not-a-read-only-error",
+      "where": "probe:eval/evq1107/graphjin/results.json files_ro.file_insert",
+      "detail": "Sqlite notes insert, update, and delete each returned mutations blocked: table app.notes is read-only, and the db rows stayed the seed. The file mutation returned data with an empty repo_files list, said_read_only false, and an empty error, while slice_unchanged stayed true and new_slice_files stayed empty. The 3 of 3 block is the notes trio. It does not cover that file mutation response."
+    },
+    {
+      "kind": "latest-verdict-order",
+      "where": "scripts/catalog_auto_raise.py latest_verdict",
+      "detail": "Sorted eval/**/graphjin/VERDICT.json still ends at eval/evq1107/graphjin/VERDICT.json, because evq1107 sorts after evals. That batch file is metric batch_report_verdict with both gates unscored and proposed_stage I0. This lane's file is the one the eval driver passes to catalog_apply_verdict.py. A later tick that calls latest_verdict still reads the batch file until that order changes. This lane did not edit the batch file or the sorter."
+    }
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/graphjin.json returned skip, reason pin is not a full 40-hex commit, and the CLI on a dedicated scratch root printed prefetch=skip reason=pin is not a full 40-hex commit and exited 3. The pin field is v3.21.6, a space, then 40 hex digits. Nothing was cloned, downloaded, or installed. graphjin was not executed. The cache binary is absent, graphjin is not on PATH, GRAPHJIN_BIN and DOLIOS_TMP are unset, DOLIOS_QUARANTINE_DIR is unset, and the default quarantine slug directory is absent. Stay I0. i0_reopen_legs_met is 0 of 3. Threshold 3 is the three legs named on the card. CodeSQL did not start and the recorded binary is 162586808 bytes, 110158008 bytes over 52428800. Function names in the slice are 0. A review count against codebase-memory is 0. A recount of probe:eval/evq1107/graphjin/results.json matches its fields (sha256 2781a15f169caee062ba785d2d1c3ce1e0d3371f779eae4c707c7e77384b4683, 5965 bytes). The file list is 0 without a default sqlite and 6 of 6 beside one. Notes mutations are blocked 3 of 3 and the seed rows remain. The control world wrote the db. Production refused the ad-hoc query unknown graphql query: adhoc and served the saved file list of 6. Line MCP listed 6 files and blocked a notes insert. The file-insert response did not say read-only and did not add a slice file. Value gate is 2 of 4. Modularity gate passes on the recorded single-binary slice. Catalog-fit is skip_install at 0.85 and the current rule is advisory. Risk track is none and hard stops are empty. Intake is duplicate graphjin. Supersede candidate is false. The card intent stays watch. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I0. The eval was card-only. i0_reopen_legs_met is 0 of 3. A later measurement can reopen only when a fetched tree has a bare 40-hex pin, CodeSQL starts in a binary at or under 52428800 bytes, the slice functions are named, and a review count beats codebase-memory. Do not wire a gate from this verdict. Do not add a data/tools.json row. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
