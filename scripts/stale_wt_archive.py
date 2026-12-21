@@ -11,6 +11,9 @@ ever relaunching. Classes (git status --porcelain --ignored --untracked-files=al
   ignored   only ignored paths ("!!"): archive, then the caller removes it
   dirty     a tracked change or an unignored untracked path: hold
   error     git failed: hold
+A clean/ignored status is re-checked with git ls-files -v: a tracked entry
+with a lowercase tag (assume-unchanged) or "S" (skip-worktree) hides changes
+from status, so such a worktree is classed dirty (or error if ls-files fails).
 The archive is DIR/stale-<slug>-<branch>-<epoch>.tar.gz, created O_EXCL |
 O_NOFOLLOW, mode 0600. It holds every ignored regular file except bytecode
 (__pycache__/, *.pyc, *.pyo); links and special files are left out. Per the
@@ -68,6 +71,27 @@ def _status(wt: Path) -> list[str] | None:
     return [e.decode("utf-8", "surrogateescape") for e in r.stdout.split(b"\0") if e]
 
 
+def _has_hidden_flags(wt: Path) -> bool | None:
+    """True if any tracked entry is hidden from status via ls-files -v flags.
+
+    Each NUL-separated entry is one tag character, a space, then the path.
+    Lowercase tags (e.g. 'h' assume-unchanged, 's' skip-worktree in the
+    lowercase form) and 'S' (skip-worktree) hide changes from git status.
+    Returns None if git ls-files fails.
+    """
+    r = subprocess.run(["git", "--no-optional-locks", "-C", str(wt), "ls-files", "-v", "-z"],
+                       capture_output=True)
+    if r.returncode != 0:
+        return None
+    for raw in r.stdout.split(b"\0"):
+        if not raw:
+            continue
+        tag = raw[:1].decode("utf-8", "surrogateescape")
+        if tag == "S" or (tag and tag.islower()):
+            return True
+    return False
+
+
 def classify(wt: Path) -> str:
     if wt.is_symlink() or not wt.is_dir():
         return "error"
@@ -75,9 +99,18 @@ def classify(wt: Path) -> str:
     if entries is None:
         return "error"
     if not entries:
-        return "clean"
-    # -z keeps rename sources as their own entry; any non-"!!" entry is dirt.
-    return "ignored" if all(e.startswith("!! ") for e in entries) else "dirty"
+        cls = "clean"
+    elif all(e.startswith("!! ") for e in entries):
+        cls = "ignored"
+    else:
+        return "dirty"
+    # status cannot see assume-unchanged / skip-worktree changes.
+    hidden = _has_hidden_flags(wt)
+    if hidden is None:
+        return "error"
+    if hidden:
+        return "dirty"
+    return cls
 
 
 def _bytecode(rel: str) -> bool:
