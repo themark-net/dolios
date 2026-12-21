@@ -62,11 +62,11 @@
         "code": "ok-no-receipt",
         "detail": "ok-no-receipt",
         "exit": 0,
-        "finished": "2026-12-14T00:01:18-0800",
+        "finished": "2026-12-21T00:00:50-0800",
         "outcome": "pass",
         "slug": "grok-cli-bootstrap",
-        "started": "2026-12-14T00:01:18-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T00:00:50-0800",
+        "week": "2026-W52"
       },
       "slug": "grok-cli-bootstrap",
       "status": "working"
@@ -117,11 +117,11 @@
         "code": "ok",
         "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-14T00:01:18-0800",
+        "finished": "2026-12-21T00:00:50-0800",
         "outcome": "pass",
         "slug": "llama-cpp-ngram-mod",
-        "started": "2026-12-14T00:01:18-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T00:00:50-0800",
+        "week": "2026-W52"
       },
       "slug": "llama-cpp-ngram-mod",
       "status": "working"
@@ -156,11 +156,11 @@
         "code": "ok",
         "detail": "ok",
         "exit": 0,
-        "finished": "2026-12-14T00:01:18-0800",
+        "finished": "2026-12-21T00:00:50-0800",
         "outcome": "pass",
         "slug": "ollama",
-        "started": "2026-12-14T00:01:18-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T00:00:50-0800",
+        "week": "2026-W52"
       },
       "slug": "ollama",
       "status": "working"
@@ -188,11 +188,11 @@
         "code": "ok-no-receipt",
         "detail": "ok-no-receipt",
         "exit": 0,
-        "finished": "2026-12-14T00:01:18-0800",
+        "finished": "2026-12-21T00:00:50-0800",
         "outcome": "pass",
         "slug": "project-process-bootstrap",
-        "started": "2026-12-14T00:01:18-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T00:00:50-0800",
+        "week": "2026-W52"
       },
       "slug": "project-process-bootstrap",
       "status": "working"
@@ -351,11 +351,11 @@
       "status": "flagged"
     },
     "grok-cli-bootstrap": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-14T00:01:18-0800",
+      "last_checked": "2026-12-21T00:00:50-0800",
       "reason": "ok-no-receipt",
       "status": "working"
     },
@@ -388,11 +388,11 @@
       "status": "flagged"
     },
     "llama-cpp-ngram-mod": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-14T00:01:18-0800",
+      "last_checked": "2026-12-21T00:00:50-0800",
       "reason": "ok",
       "status": "working"
     },
@@ -415,11 +415,11 @@
       "status": "flagged"
     },
     "ollama": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-14T00:01:18-0800",
+      "last_checked": "2026-12-21T00:00:50-0800",
       "reason": "ok",
       "status": "working"
     },
@@ -433,29 +433,29 @@
       "status": "flagged"
     },
     "project-process-bootstrap": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-14T00:01:18-0800",
+      "last_checked": "2026-12-21T00:00:50-0800",
       "reason": "ok-no-receipt",
       "status": "working"
     },
     "qwen4-35b-a3b": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-19T23:02:50-0800",
+      "last_checked": "2026-12-21T00:00:50-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
     "qwen4-35b-a3b-disciplined": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-19T23:02:50-0800",
+      "last_checked": "2026-12-21T00:00:50-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -532,5 +532,5 @@
       "status": "flagged"
     }
   },
-  "week": "2026-W51"
+  "week": "2026-W52"
 }
