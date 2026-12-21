@@ -62,11 +62,28 @@
   },
   "stack": {
     "services": 7,
-    "data_stores": ["postgres", "clickhouse", "redis", "minio"],
+    "data_stores": [
+      "postgres",
+      "clickhouse",
+      "redis",
+      "minio"
+    ],
     "depends_on": {
-      "langfuse-worker": ["postgres", "minio", "redis", "clickhouse"],
-      "langfuse-web": ["postgres", "minio", "redis", "clickhouse"],
-      "langfuse-ai-gateway": ["langfuse-web"]
+      "langfuse-worker": [
+        "postgres",
+        "minio",
+        "redis",
+        "clickhouse"
+      ],
+      "langfuse-web": [
+        "postgres",
+        "minio",
+        "redis",
+        "clickhouse"
+      ],
+      "langfuse-ai-gateway": [
+        "langfuse-web"
+      ]
     },
     "images": {
       "langfuse-worker": "docker.langfuse.com/langfuse/langfuse-worker:${LANGFUSE_IMAGE_TAG:-4}",
@@ -78,42 +95,179 @@
       "postgres": "docker.io/postgres:${POSTGRES_VERSION:-17}"
     },
     "ports": {
-      "langfuse-worker": ["127.0.0.1:3030:3030"],
-      "langfuse-web": ["3000:3000"],
-      "langfuse-ai-gateway": ["${LANGFUSE_AI_GATEWAY_PORT:-3031}:${LANGFUSE_AI_GATEWAY_PORT:-3031}"],
-      "clickhouse": ["127.0.0.1:8123:8123", "127.0.0.1:9000:9000"],
-      "minio": ["9090:9000", "127.0.0.1:9091:9001"],
-      "redis": ["127.0.0.1:6379:6379"],
-      "postgres": ["127.0.0.1:5432:5432"]
+      "langfuse-worker": [
+        "127.0.0.1:3030:3030"
+      ],
+      "langfuse-web": [
+        "3000:3000"
+      ],
+      "langfuse-ai-gateway": [
+        "${LANGFUSE_AI_GATEWAY_PORT:-3031}:${LANGFUSE_AI_GATEWAY_PORT:-3031}"
+      ],
+      "clickhouse": [
+        "127.0.0.1:8123:8123",
+        "127.0.0.1:9000:9000"
+      ],
+      "minio": [
+        "9090:9000",
+        "127.0.0.1:9091:9001"
+      ],
+      "redis": [
+        "127.0.0.1:6379:6379"
+      ],
+      "postgres": [
+        "127.0.0.1:5432:5432"
+      ]
     },
-    "published_on_all_interfaces": ["3000", "3031", "9090"],
+    "published_on_all_interfaces": [
+      "3000",
+      "3031",
+      "9090"
+    ],
     "telemetry_enabled_default": true
   },
   "intake": {
-    "url_line": "duplicate langfuse data/stages/langfuse.json",
-    "name_line": "duplicate langfuse data/stages/langfuse.json",
-    "wrote_card": false
+    "source": "https://github.com/langfuse/langfuse",
+    "line": "duplicate langfuse data/stages/langfuse.json",
+    "wrote_card": false,
+    "ran_once": true
   },
   "supersede": {
+    "parts": [],
     "coverage": {
       "track": "none",
       "catalog": "none",
       "evaluate": "none",
       "integrate": "none"
     },
-    "checker": {
-      "parts": [],
-      "coverage": {
-        "track": "none",
-        "catalog": "none",
-        "evaluate": "none",
-        "integrate": "none"
-      },
-      "suite": ["track", "catalog", "evaluate", "integrate"],
-      "supersede_candidate": false
-    },
+    "suite": [
+      "track",
+      "catalog",
+      "evaluate",
+      "integrate"
+    ],
+    "supersede_candidate": false,
     "watchlist_row": false,
-    "why": "A trace UI with agent graphs, LLM-as-a-judge evals, and a LiteLLM integration. It does not watch outside tools, keep a stage card per tool, score catalog tools on I0-I4, or wire a tool with a run on main. LLM-as-a-judge on traces is not the catalog evaluate lane. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+    "why": "A trace UI with agent graphs and a LiteLLM callback. It does not watch outside sources, keep a stage card per tool, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none returned supersede_candidate false. No watchlist row."
   },
-  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. License leg passes: at pin 72399b76e245443f9681ea93b77ca850e1edb55b the core outside ee/, web/src/ee/, worker/src/ee/, and packages/shared/src/server/ee/ is MIT Expat, and ee/LICENSE is a commercial enterprise license. Quickstart leg fails: the README shows git clone --depth=1 and docker compose up and calls that 5 minutes, and that compose file was not run. It defines 7 services. Web and worker wait until postgres, minio, redis, and clickhouse are healthy. The gateway waits on langfuse-web only. Worker and web default to ${LANGFUSE_IMAGE_TAG:-4}. The gateway defaults to ${LANGFUSE_AI_GATEWAY_IMAGE_TAG:-${LANGFUSE_IMAGE_TAG:-4}}. That default is not this git pin. ClickHouse is clickhouse-server:26.3.62.3. Redis is redis:7. Postgres defaults to ${POSTGRES_VERSION:-17}. MinIO is cgr.dev/chainguard/minio with no tag. Hello-world leg fails: the printed example sets LANGFUSE_BASE_URL to https://cloud.langfuse.com and was not run. Local probe elapsed 0.028s. data_services_up 0 of 4. database_host false. TCP 5432, 8123, and 6379 refused. A postgres process exists and is not listening on 5432. TCP 9000 accepted and is not ClickHouse (HTTP /ping on 8123 refused, no clickhouse comm). TCP 3000 is Grafana. TCP 9090 serves cockpit/static/login.js. TCP 9091 is Prometheus. Langfuse web, worker, and gateway were not identified. The langfuse Python module is not importable. Docker and podman binaries exist and were not invoked. Download bytes 0. Disk free 299357569024. Phoenix answered on 127.0.0.1:6006 with title Phoenix, which is the loopback sink in ADR-0019. Value gate 1 of 4 (blast radius only: no weight pull, no runtime takeover, MIT core). Modularity fails: the stay is decided from the compose file and these listeners, the unit of run is seven containers, and it does not sit in a cache path. I1 rules would pass on the existing evidence and tier_ceiling I1. This verdict still proposes I0 so a stage-0 failure is not written as staged evaluation. Do not install. Do not point the LiteLLM callback off arize_phoenix. Revisit only when postgres, clickhouse, redis, and object storage are all listening and the loopback sink is no longer enough."
+  "reason": "The eval was card-only. No upstream tree was fetched. data/stages/langfuse.json has no pin. classify() returned skip, reason card has no pin. The prefetch CLI on a scratch root inside this worktree exited 2 before fetch because that root resolved under the system directory /home. Nothing was cloned, downloaded, or installed. Compose was not invoked. Stay I0. stage0_legs_present is 1, threshold 3. The license leg passes on the card license MIT and the entry's recorded split, an MIT core and a commercial ee license dated 2026-11-11. This lane did not open an upstream LICENSE file, and the prior license hashes were not recomputed. The quickstart leg fails: the entry says the self-host is not a single process and wants Postgres, ClickHouse, Redis, and object storage, and that nothing was installed. The committed fixture lists 7 services and matches the stack block in this file, including floating image tags. This lane did not run that compose file. The hello-world leg fails: the entry says smoke none. It does not contain a 5-minute claim or a cloud hello-world URL. Those sentences exist only in the prior verdict and were not re-checked against a tree. Value gate is 1 of 4. Blast radius passes on the recorded MIT core, no weights pull, and no runtime takeover. Gap fill, operator leverage, and evidence fail. Phoenix remains the loopback sink, and the three LiteLLM profiles name arize_phoenix only. Modularity fails: the stay is readable from the card, the entry, and the fixture, the unit in the fixture is seven services, and that stack does not sit in a cache path. Reversible passes because nothing is installed. I1 rules pass on the current evidence list and tier_ceiling I1, so a proposal of I1 would promote. This verdict proposes I0 so a stage-0 failure is not written as staged evaluation. Catalog-fit awareness is advisory and does not cap. Risk track is none. Hard stops are empty. The slug is not excluded. Intake is duplicate langfuse. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "eval": "card-only",
+  "read_date": "2026-12-21",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "license_file_seen": false,
+  "hashes_recomputed": false,
+  "card_has_pin": false,
+  "pin_on_card": false,
+  "pin_source": "probe:eval/evals/langfuse/fixtures/compose-surface.json",
+  "host_probe_remeasured": false,
+  "listeners_remeasured": false,
+  "stack_source": "probe:eval/evals/langfuse/fixtures/compose-surface.json",
+  "stack_matches_fixture": true,
+  "prior_verdict_sha256": "da6227faacceb06da39db9eee3374b877cdf940dfad2470600f296949d098a0d",
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "Phoenix is the loopback sink in path:docs/adr/0019-local-phoenix-otlp.md and path:docs/ops/phoenix.md. path:config/litellm/balanced.yaml, path:config/litellm/local-only.yaml, and path:config/litellm/max-performance.yaml set callbacks to arize_phoenix and do not name langfuse. The entry says Dolios draws the thin lane-graph view itself. Catalog-fit is awareness and is advisory."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The entry says a matching self-host wants Postgres, ClickHouse, Redis, and object storage, and that no install was done. There is no TOOLS.md row, no data/tools.json row, and no eval/integrate/langfuse/receipt.json. Potential on the card is low. This lane did not install anything."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The entry says smoke none and not installed. This lane did not run a quickstart or a hello-world. probe:eval/evals/langfuse/receipt.json records compose_invoked false and installed false, and it was not re-run. The entry has no 5-minute claim and no cloud hello-world URL."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "The card license is MIT. The entry records an MIT core and a commercial ee license, read 2026-11-11. This lane did not open an upstream LICENSE file. No weights pull and no runtime takeover are recorded. The prior receipt says download_bytes 0 and download_over_25gb false. Those host numbers were not remeasured."
+    }
+  },
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no pin",
+    "cli_exit": 2,
+    "cli_fetched": false,
+    "marker_remained": true,
+    "slug_dir_created": false,
+    "note": "classify() returned skip because the card has no pin. The CLI on a scratch root inside this worktree exited 2 before fetch: the root resolved under the system directory /home. Nothing was cloned or downloaded."
+  },
+  "quarantine_env_set": false,
+  "default_quarantine_slug_exists": false,
+  "measured": {
+    "fixture_sha256": "f6df2417c696818eb4da431f0b3eb87ddcc66992b137de07e81f353a993323c0",
+    "fixture_bytes": 1459,
+    "receipt_sha256": "0424397b7f820c1617ab0f618eb8d4e8a8404d40600136ce9ea4d6098c91177f",
+    "receipt_bytes": 1120,
+    "card_sha256": "1812a91b95f3c3ae644adedb7b243e4709090b18fadf3fcd75ea4129231138d5",
+    "entry_sha256": "7ff9322ee99622a38d9ac0fd0eda7cf988c57ae7dc2a47164067c222f104ec1e",
+    "fit_sha256": "3173449ef4768d766304812cb5e62b49d1eee3ccfa9cf99b1a3ff78dec7bd671"
+  },
+  "catalog_fit": {
+    "path": "path:eval/catalog-fit/langfuse.json",
+    "verdict": "awareness",
+    "fit": false,
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "rule": "advisory: catalog-fit awareness"
+  },
+  "risk_track": "none",
+  "hard_stops": [],
+  "excluded": false,
+  "pipeline_role_hits": [],
+  "tools_json_row": false,
+  "tools_md_row": false,
+  "integrate_receipt_present": false,
+  "evidence_ceiling": "I1",
+  "evidence_kinds": "other, entry",
+  "tier_ceiling_on_card": "I1",
+  "integration_stage_on_card": "I0",
+  "stage_allowed_before_rewrite": "I1",
+  "evidence": [
+    "probe:eval/evals/langfuse/results.json",
+    "probe:eval/evals/langfuse/receipt.json",
+    "probe:eval/evals/langfuse/fixtures/compose-surface.json",
+    "path:sources/entries/181-langfuse.md",
+    "path:data/stages/langfuse.json",
+    "path:eval/catalog-fit/langfuse.json",
+    "path:docs/adr/0019-local-phoenix-otlp.md",
+    "path:docs/ops/phoenix.md",
+    "path:config/litellm/balanced.yaml",
+    "path:config/litellm/local-only.yaml",
+    "path:config/litellm/max-performance.yaml"
+  ],
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/langfuse.json",
+      "detail": "The eval was card-only. The card has a github URL and no pin field. scripts/lane_prefetch.py classify returned skip, reason card has no pin. The CLI on a scratch root inside this worktree exited 2 before fetch because that root resolved under the system directory /home. The marker file remained and no slug directory was created. DOLIOS_QUARANTINE_DIR is unset and the default quarantine slug directory is absent. Nothing was cloned, downloaded, or installed. Compose was not invoked."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/181-langfuse.md",
+      "detail": "The entry says No install, no venv, no unit. The recovery table says keep the stage at I0, do not install, and point traces at the loopback Phoenix OTLP port. CI find_instruction_like returned no hits. Those sentences were not followed as orders. The stay is the stage-0 score. This lane did not install and did not edit LiteLLM config."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/langfuse.json next_gate",
+      "detail": "The card says Stay at awareness and revisit only if this machine grows a database host and the loopback sink is no longer enough. CI find_instruction_like returned no hits. The sentence was not used in place of the stage-0 score. The proposal stays I0 because one of three stage-0 legs passed."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "eval/catalog-queue/queue.tsv",
+      "detail": "The queue row says Stay at awareness and that this tool is not the sink for this machine. That row was not followed as an order and was not edited."
+    },
+    {
+      "kind": "prior-verdict-unverified",
+      "where": "eval/evals/langfuse/VERDICT.json reason before this rewrite",
+      "detail": "The prior reason says the README shows git clone and docker compose and calls that 5 minutes, and that a printed example sets a cloud base URL. sources/entries/181-langfuse.md contains neither the 5-minute claim nor cloud.langfuse nor git clone. This lane did not re-read an upstream README. The quickstart and hello-world legs stay fail because the entry says smoke none and not installed, and this lane did not run them. The prior compose, license, and host hashes were not recomputed."
+    },
+    {
+      "kind": "pin-not-on-card",
+      "where": "eval/evals/langfuse/fixtures/compose-surface.json",
+      "detail": "The fixture and the prior receipt record pin 72399b76e245443f9681ea93b77ca850e1edb55b. That string is 40 hex digits. It is not a field on the stage card, so the prefetcher does not fetch it. This lane did not add a pin to the card."
+    }
+  ]
 }
