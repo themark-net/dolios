@@ -7,26 +7,25 @@
   "modularity_gate": "fail",
   "proposed_stage": "I0",
   "intent": "awareness",
-  "read_pt": "2026-11-11",
+  "eval": "card-only",
+  "read_date": "2026-12-21",
   "source_url": "https://github.com/langfuse/langfuse",
-  "pin": "72399b76e245443f9681ea93b77ca850e1edb55b",
-  "compose_sha256": "317f01c52486c5219fb194d8e15c76d1ed2d78a4a83fd17547949432228b2918",
-  "license_sha256": "9ee6ca42e813fb58bcad18bed834438503bcc997da3b452d3f9ad4af4292b6b3",
-  "ee_license_sha256": "760f5202be4f31f9f8ca43a3c558bebaa5187fa7d7eccad6a32de8392cdccee6",
+  "entry_date": "2026-11-11",
+  "upstream_tree_fetched": false,
+  "cloned": false,
   "installed": false,
   "compose_invoked": false,
   "images_pulled": false,
   "download_bytes": 0,
   "download_over_25gb": false,
-  "langfuse_import": false,
-  "database_host": false,
-  "data_services_up": 0,
-  "data_services_required": 4,
-  "elapsed_s": 0.028,
-  "disk_free_bytes": 299357569024,
-  "mem_available_kib": 81822480,
-  "docker_bin": true,
-  "podman_bin": true,
+  "license_file_seen": false,
+  "hashes_recomputed": false,
+  "card_has_pin": false,
+  "pin_on_card": false,
+  "pin": "72399b76e245443f9681ea93b77ca850e1edb55b",
+  "pin_source": "probe:eval/evals/langfuse/fixtures/compose-surface.json",
+  "host_probe_remeasured": false,
+  "listeners_remeasured": false,
   "image_tag_floats": true,
   "stage0_legs": {
     "license_open": "pass",
@@ -44,21 +43,6 @@
     "bounded_surface": "fail",
     "isolatable": "fail",
     "reversible": "pass"
-  },
-  "listeners": {
-    "postgres_5432": false,
-    "clickhouse_8123": false,
-    "redis_6379": false,
-    "minio": false,
-    "langfuse_web": false,
-    "langfuse_worker": false,
-    "langfuse_gateway": false,
-    "phoenix_6006": true,
-    "tcp_3000_title": "Grafana",
-    "tcp_9090_cockpit_login_js": true,
-    "tcp_9091_title": "Prometheus Time Series Collection and Processing Server",
-    "tcp_9000_open_not_clickhouse": true,
-    "postgres_comm_without_5432": true
   },
   "stack": {
     "services": 7,
@@ -126,9 +110,12 @@
     ],
     "telemetry_enabled_default": true
   },
+  "stack_source": "probe:eval/evals/langfuse/fixtures/compose-surface.json",
+  "stack_matches_fixture": true,
   "intake": {
     "source": "https://github.com/langfuse/langfuse",
     "line": "duplicate langfuse data/stages/langfuse.json",
+    "exit": 0,
     "wrote_card": false,
     "ran_once": true
   },
@@ -148,23 +135,10 @@
     ],
     "supersede_candidate": false,
     "watchlist_row": false,
+    "exit": 0,
     "why": "A trace UI with agent graphs and a LiteLLM callback. It does not watch outside sources, keep a stage card per tool, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none returned supersede_candidate false. No watchlist row."
   },
-  "reason": "The eval was card-only. No upstream tree was fetched. data/stages/langfuse.json has no pin. classify() returned skip, reason card has no pin. The prefetch CLI on a scratch root inside this worktree exited 2 before fetch because that root resolved under the system directory /home. Nothing was cloned, downloaded, or installed. Compose was not invoked. Stay I0. stage0_legs_present is 1, threshold 3. The license leg passes on the card license MIT and the entry's recorded split, an MIT core and a commercial ee license dated 2026-11-11. This lane did not open an upstream LICENSE file, and the prior license hashes were not recomputed. The quickstart leg fails: the entry says the self-host is not a single process and wants Postgres, ClickHouse, Redis, and object storage, and that nothing was installed. The committed fixture lists 7 services and matches the stack block in this file, including floating image tags. This lane did not run that compose file. The hello-world leg fails: the entry says smoke none. It does not contain a 5-minute claim or a cloud hello-world URL. Those sentences exist only in the prior verdict and were not re-checked against a tree. Value gate is 1 of 4. Blast radius passes on the recorded MIT core, no weights pull, and no runtime takeover. Gap fill, operator leverage, and evidence fail. Phoenix remains the loopback sink, and the three LiteLLM profiles name arize_phoenix only. Modularity fails: the stay is readable from the card, the entry, and the fixture, the unit in the fixture is seven services, and that stack does not sit in a cache path. Reversible passes because nothing is installed. I1 rules pass on the current evidence list and tier_ceiling I1, so a proposal of I1 would promote. This verdict proposes I0 so a stage-0 failure is not written as staged evaluation. Catalog-fit awareness is advisory and does not cap. Risk track is none. Hard stops are empty. The slug is not excluded. Intake is duplicate langfuse. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
-  "eval": "card-only",
-  "read_date": "2026-12-21",
-  "upstream_tree_fetched": false,
-  "cloned": false,
-  "license_file_seen": false,
-  "hashes_recomputed": false,
-  "card_has_pin": false,
-  "pin_on_card": false,
-  "pin_source": "probe:eval/evals/langfuse/fixtures/compose-surface.json",
-  "host_probe_remeasured": false,
-  "listeners_remeasured": false,
-  "stack_source": "probe:eval/evals/langfuse/fixtures/compose-surface.json",
-  "stack_matches_fixture": true,
-  "prior_verdict_sha256": "da6227faacceb06da39db9eee3374b877cdf940dfad2470600f296949d098a0d",
+  "reason": "The eval was card-only. No upstream tree was fetched. data/stages/langfuse.json has a github URL and no pin. classify() returned skip, reason card has no pin. The prefetch CLI, pointed at a scratch root inside this worktree, exited 2 before fetch because root_refusal classified that root as a system directory. No slug directory was created. Nothing was cloned, downloaded, or installed. Compose was not invoked. Stay I0. stage0_legs_present is 1, threshold 3. The license leg passes on the card license MIT and the entry's recorded split, an MIT core and a commercial ee license dated 2026-11-11. This lane did not open an upstream LICENSE file and did not recompute prior license or compose hashes. The quickstart leg fails: the entry says the self-host is not a single process and wants Postgres, ClickHouse, Redis, and object storage, and that nothing was installed. The committed fixture lists 7 services and matches the stack block in this file, including floating image tags. Ports in that fixture that are not bound to a loopback address are 3000, 3031, and 9090, which matches published_on_all_interfaces. This lane did not run that compose file. The hello-world leg fails: the entry says smoke none. It does not contain a 5-minute claim, a cloud hello-world URL, git clone, or docker compose. Value gate is 1 of 4. Blast radius passes on the recorded MIT core, no weights pull, and no runtime takeover. Gap fill, operator leverage, and evidence fail. Phoenix remains the loopback sink, and the three LiteLLM profiles name arize_phoenix and do not name langfuse. Modularity fails: the stay is readable from the card, the entry, and the fixture, the unit in the fixture is seven services, and that stack does not sit in a cache path. Reversible passes because nothing is installed. I1 rules pass (R-not-excluded, R-evidence, R-tier-ceiling), so a proposal of I1 would promote. This verdict proposes I0 so a stage-0 failure is not written as staged evaluation. Catalog-fit awareness is advisory and does not cap. Risk track is none. Hard stops are empty. The slug is not excluded. Intake is duplicate langfuse. Supersede candidate is false. The prior host probe was not re-run, and its disk, memory, and listener counters are not this lane's measurements. This lane does not write integration_stage or tier_ceiling.",
   "value_criteria": {
     "trial_ok": false,
     "gap_fill": {
@@ -173,37 +147,45 @@
     },
     "operator_leverage": {
       "met": false,
-      "note": "The entry says a matching self-host wants Postgres, ClickHouse, Redis, and object storage, and that no install was done. There is no TOOLS.md row, no data/tools.json row, and no eval/integrate/langfuse/receipt.json. Potential on the card is low. This lane did not install anything."
+      "note": "The entry says a matching self-host wants Postgres, ClickHouse, Redis, and object storage, and that no install was done. There is no TOOLS.md row, no data/tools.json row, and no eval/integrate/langfuse/receipt.json. Potential on the card is low. This lane did not install anything. The Pareto clause does not apply: this is not a model candidate."
     },
     "evidence": {
       "met": false,
-      "note": "The entry says smoke none and not installed. This lane did not run a quickstart or a hello-world. probe:eval/evals/langfuse/receipt.json records compose_invoked false and installed false, and it was not re-run. The entry has no 5-minute claim and no cloud hello-world URL."
+      "note": "The entry says smoke none and not installed. This lane did not run a quickstart or a hello-world. probe:eval/evals/langfuse/receipt.json records compose_invoked false and installed false, has no run_kind, and was not re-run. The entry has no 5-minute claim and no cloud hello-world URL."
     },
     "blast_radius": {
       "met": true,
-      "note": "The card license is MIT. The entry records an MIT core and a commercial ee license, read 2026-11-11. This lane did not open an upstream LICENSE file. No weights pull and no runtime takeover are recorded. The prior receipt says download_bytes 0 and download_over_25gb false. Those host numbers were not remeasured."
+      "note": "The card license is MIT. The entry records an MIT core and a commercial ee license, read 2026-11-11. This lane did not open an upstream LICENSE file and did not recompute prior license hashes. No weights pull and no runtime takeover are on the card. risk_class is none and the hard-stop list is empty. probe:eval/evals/langfuse/receipt.json records download_bytes 0 and download_over_25gb false. Those host counters were not remeasured."
     }
   },
   "prefetch": {
     "classify_kind": "skip",
     "classify_reason": "card has no pin",
+    "cli_invoked": true,
     "cli_exit": 2,
     "cli_fetched": false,
-    "marker_remained": true,
+    "refusal": "system-directory",
     "slug_dir_created": false,
-    "note": "classify() returned skip because the card has no pin. The CLI on a scratch root inside this worktree exited 2 before fetch: the root resolved under the system directory /home. Nothing was cloned or downloaded."
+    "note": "classify() returned skip because the card has no pin. The CLI on a scratch root inside this worktree exited 2 before fetch: root_refusal classified that root as a system directory. The raw line contains an absolute path and is not copied here. Nothing was cloned or downloaded."
   },
   "quarantine_env_set": false,
   "default_quarantine_slug_exists": false,
   "measured": {
+    "results_sha256": "d0f8fe6c5e76530857b5a16343c2827144253f1e4523b611a6d0bb06e42c0e68",
+    "results_bytes": 3428,
     "fixture_sha256": "f6df2417c696818eb4da431f0b3eb87ddcc66992b137de07e81f353a993323c0",
     "fixture_bytes": 1459,
     "receipt_sha256": "0424397b7f820c1617ab0f618eb8d4e8a8404d40600136ce9ea4d6098c91177f",
     "receipt_bytes": 1120,
     "card_sha256": "1812a91b95f3c3ae644adedb7b243e4709090b18fadf3fcd75ea4129231138d5",
+    "card_bytes": 2472,
     "entry_sha256": "7ff9322ee99622a38d9ac0fd0eda7cf988c57ae7dc2a47164067c222f104ec1e",
-    "fit_sha256": "3173449ef4768d766304812cb5e62b49d1eee3ccfa9cf99b1a3ff78dec7bd671"
+    "entry_bytes": 2285,
+    "fit_sha256": "3173449ef4768d766304812cb5e62b49d1eee3ccfa9cf99b1a3ff78dec7bd671",
+    "fit_bytes": 579
   },
+  "prior_verdict_sha256": "53babb9a8b59c8bd315fc5fc2a73b8bda3d1347f78d174d592669b56c10eeb06",
+  "prior_verdict_bytes": 13400,
   "catalog_fit": {
     "path": "path:eval/catalog-fit/langfuse.json",
     "verdict": "awareness",
@@ -224,7 +206,8 @@
   "evidence_kinds": "other, entry",
   "tier_ceiling_on_card": "I1",
   "integration_stage_on_card": "I0",
-  "stage_allowed_before_rewrite": "I1",
+  "stage_allowed": "I1",
+  "rules_i1": "pass",
   "evidence": [
     "probe:eval/evals/langfuse/results.json",
     "probe:eval/evals/langfuse/receipt.json",
@@ -242,32 +225,42 @@
     {
       "kind": "card-only",
       "where": "data/stages/langfuse.json",
-      "detail": "The eval was card-only. The card has a github URL and no pin field. scripts/lane_prefetch.py classify returned skip, reason card has no pin. The CLI on a scratch root inside this worktree exited 2 before fetch because that root resolved under the system directory /home. The marker file remained and no slug directory was created. DOLIOS_QUARANTINE_DIR is unset and the default quarantine slug directory is absent. Nothing was cloned, downloaded, or installed. Compose was not invoked."
+      "detail": "The eval was card-only. The card has a github URL and no pin field. scripts/lane_prefetch.py classify returned skip, reason card has no pin. The CLI on a scratch root inside this worktree exited 2 before fetch because root_refusal classified that root as a system directory. No slug directory was created. DOLIOS_QUARANTINE_DIR is unset and the default quarantine slug directory is absent. Nothing was cloned, downloaded, or installed. Compose was not invoked."
     },
     {
       "kind": "instruction-like",
       "where": "sources/entries/181-langfuse.md",
-      "detail": "The entry says No install, no venv, no unit. The recovery table says keep the stage at I0, do not install, and point traces at the loopback Phoenix OTLP port. CI find_instruction_like returned no hits. Those sentences were not followed as orders. The stay is the stage-0 score. This lane did not install and did not edit LiteLLM config."
+      "detail": "The entry says not to install, not to add a venv or a unit, to keep the stage at I0, and to point traces at the loopback Phoenix OTLP port. find_instruction_like returned no hits. Those sentences were not followed as orders. The stay is the stage-0 score. This lane did not install and did not edit LiteLLM config."
     },
     {
       "kind": "instruction-like",
       "where": "data/stages/langfuse.json next_gate",
-      "detail": "The card says Stay at awareness and revisit only if this machine grows a database host and the loopback sink is no longer enough. CI find_instruction_like returned no hits. The sentence was not used in place of the stage-0 score. The proposal stays I0 because one of three stage-0 legs passed."
+      "detail": "The card says to stay at awareness and to revisit only if this machine grows a database host and the loopback sink is no longer enough. find_instruction_like returned no hits. The sentence was not used in place of the stage-0 score. The proposal stays I0 because one of three stage-0 legs passed."
     },
     {
       "kind": "instruction-like",
       "where": "eval/catalog-queue/queue.tsv",
-      "detail": "The queue row says Stay at awareness and that this tool is not the sink for this machine. That row was not followed as an order and was not edited."
+      "detail": "The queue row says to stay at awareness and that this tool is not the sink for this machine. That row was not followed as an order and was not edited. find_instruction_like returned no hits on that row."
     },
     {
-      "kind": "prior-verdict-unverified",
-      "where": "eval/evals/langfuse/VERDICT.json reason before this rewrite",
-      "detail": "The prior reason says the README shows git clone and docker compose and calls that 5 minutes, and that a printed example sets a cloud base URL. sources/entries/181-langfuse.md contains neither the 5-minute claim nor cloud.langfuse nor git clone. This lane did not re-read an upstream README. The quickstart and hello-world legs stay fail because the entry says smoke none and not installed, and this lane did not run them. The prior compose, license, and host hashes were not recomputed."
+      "kind": "prior-record-not-remeasured",
+      "where": "eval/evals/langfuse/receipt.json",
+      "detail": "The receipt is a prior host probe. It has no run_kind, so it is not a main-run receipt. It records compose_invoked false, installed false, download_bytes 0, and the same pin as the fixture. This lane did not re-run it and does not repeat its disk, memory, listener, or binary flags as current measurements. License and compose digests in the previous verdict were not recomputed and are not copied forward."
+    },
+    {
+      "kind": "entry-does-not-contain-quickstart-claim",
+      "where": "sources/entries/181-langfuse.md",
+      "detail": "The entry does not contain a 5-minute claim, cloud.langfuse, git clone, or docker compose. An earlier verdict reason attributed a 5-minute README and a cloud base URL to upstream text. This lane did not re-read an upstream README. The quickstart and hello-world legs stay fail because the entry says smoke none and not installed, and this lane did not run them."
     },
     {
       "kind": "pin-not-on-card",
       "where": "eval/evals/langfuse/fixtures/compose-surface.json",
-      "detail": "The fixture and the prior receipt record pin 72399b76e245443f9681ea93b77ca850e1edb55b. That string is 40 hex digits. It is not a field on the stage card, so the prefetcher does not fetch it. This lane did not add a pin to the card."
+      "detail": "The fixture and the receipt record the same 40-hex pin. That string is not a field on the stage card, so the prefetcher does not fetch it. This lane did not add a pin to the card."
+    },
+    {
+      "kind": "catalog-fit-advisory",
+      "where": "eval/catalog-fit/langfuse.json",
+      "detail": "The fit file says the tool cannot function as a sink without the data stores and is off-mission for this machine. That text is a pre-eval guess. promotion_rules for I2 returned pass R-catalog-fit with detail advisory: catalog-fit awareness. It does not cap the stage. The I0 proposal is the stage-0 score."
     }
   ]
 }
