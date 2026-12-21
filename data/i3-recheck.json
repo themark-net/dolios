@@ -1,6 +1,6 @@
 {
-  "outage": 0,
-  "outage_runs": 0,
+  "outage": 9,
+  "outage_runs": 1,
   "results": [
     {
       "failure_class": "cage-down",
@@ -23,11 +23,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "bumblebee",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "bumblebee",
       "status": "flagged"
@@ -46,11 +46,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "destructive-command-guard",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "destructive-command-guard",
       "status": "flagged"
@@ -78,11 +78,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "headson",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "headson",
       "status": "flagged"
@@ -140,11 +140,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "neatroots",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "neatroots",
       "status": "flagged"
@@ -172,11 +172,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "opencode-mem",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "opencode-mem",
       "status": "flagged"
@@ -225,11 +225,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "sandlock",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "sandlock",
       "status": "flagged"
@@ -248,11 +248,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "skillspector",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "skillspector",
       "status": "flagged"
@@ -264,11 +264,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "sponsio",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "sponsio",
       "status": "flagged"
@@ -287,11 +287,11 @@
         "code": "flag-outage-mass",
         "detail": "flag-outage-mass",
         "exit": 1,
-        "finished": "2026-12-20T02:01:50-0800",
+        "finished": "2026-12-21T02:01:50-0800",
         "outcome": "fail",
         "slug": "taste-skill",
-        "started": "2026-12-20T02:01:50-0800",
-        "week": "2026-W51"
+        "started": "2026-12-21T02:01:50-0800",
+        "week": "2026-W52"
       },
       "slug": "taste-skill",
       "status": "flagged"
@@ -324,11 +324,11 @@
       "status": "flagged"
     },
     "bumblebee": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
@@ -342,11 +342,11 @@
       "status": "flagged"
     },
     "destructive-command-guard": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
@@ -360,11 +360,11 @@
       "status": "working"
     },
     "headson": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
@@ -406,11 +406,11 @@
       "status": "flagged"
     },
     "neatroots": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
@@ -424,11 +424,11 @@
       "status": "working"
     },
     "opencode-mem": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
@@ -469,11 +469,11 @@
       "status": "flagged"
     },
     "sandlock": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
@@ -487,20 +487,20 @@
       "status": "flagged"
     },
     "skillspector": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
     "sponsio": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
@@ -514,11 +514,11 @@
       "status": "flagged"
     },
     "taste-skill": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "mixed",
       "failures": 0,
-      "last_checked": "2026-12-20T02:01:50-0800",
+      "last_checked": "2026-12-21T02:01:50-0800",
       "reason": "flag-outage-mass",
       "status": "flagged"
     },
