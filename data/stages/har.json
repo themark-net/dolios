@@ -25,7 +25,8 @@
     "entry:sources/entries/107-har.md",
     "ops:eval/evq1107/har/REPORT.md",
     "eval/evq1107/har/VERDICT",
-    "eval/evq1107/har/numbers.json"
+    "eval/evq1107/har/numbers.json",
+    "probe:eval/evals/har/results.json"
   ],
   "handoff_by": "llm",
   "promotion_history": [
