@@ -1,0 +1,261 @@
+{
+  "metric": "i2_reopen_legs_met",
+  "threshold": 2,
+  "value": 0,
+  "i2_reopen_legs_met": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-22",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "har_executed": false,
+  "github": "https://github.com/os-factory/har",
+  "pin_on_card": false,
+  "pin_is_full_40_hex": false,
+  "recorded_git_head": "874e9a1127e00d8d07524aca6b3c52cc62270111",
+  "recorded_git_head_len": 40,
+  "recorded_git_head_is_card_pin": false,
+  "recorded_npm": "@osfactory/har@1.16.0",
+  "license_claimed": "Apache-2.0",
+  "license_file_seen": false,
+  "copy_bar_bytes": 52428800,
+  "tarball_bytes": 829841,
+  "tarball_under_copy_bar": true,
+  "recorded_prefix_string": "47M",
+  "recorded_npm_cache_string": "35M",
+  "prefix_reweighed": false,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no pin",
+    "run_exit": 3,
+    "run_line": "prefetch=skip reason=card has no pin",
+    "marker_remains": true,
+    "slug_dir_created": false,
+    "cli_exit": 2,
+    "cli_fetched": false
+  },
+  "stored_numbers_sha256": "6b9ae5e820c6780da7c2ce54d2df2299c419cb6aee1c9e5cdbfc9e2fd5385ef2",
+  "stored_numbers_bytes": 1931,
+  "slot_over_worktree": "3.770270270270270270270270270",
+  "slot_s": "0.837",
+  "worktree_total_s": "0.222",
+  "worktree_part_sum_s": "0.220",
+  "worktree_parts_match_total": false,
+  "tree_match_hits": 2,
+  "commit_sha_in_receipt": false,
+  "reopen_legs": {
+    "slot_beats_git_worktree": {
+      "met": false,
+      "slot_s": "0.837",
+      "worktree_total_s": "0.222",
+      "worktree_part_sum_s": "0.220",
+      "ratio_over_total": "3.770270270270270270270270270",
+      "note": "launch_s + verify_green_s + teardown_s is 0.837 and equals the stored launch_verify_teardown_s. The stored baseline total_s is 0.222. add_s + check_s + remove_s is 0.220, which is 0.002 under total_s. 0.837 is greater than both. The slot does not beat the git worktree baseline."
+    },
+    "dolios_build_catalog_check": {
+      "met": false,
+      "integrate_receipt": false,
+      "smoke_receipt": false,
+      "catalog_check_named_in_numbers": false,
+      "note": "eval/integrate/har/receipt.json is absent. pipelines/smoke/har/latest.json is absent. The stored numbers are a throwaway-repo slot. commit_sha_in_receipt is false. No dolios build run with catalog_check is in this worktree."
+    }
+  },
+  "gap_b": {
+    "source": "docs/eval/TOOLSET-RANKING.md",
+    "what": "./dolios build 3 h timeout",
+    "moved": false,
+    "note": "The stored numbers have no dolios build timing. Gap B is unchanged."
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The recorded slot is slower than a git worktree (0.837s versus 0.222s, ratio 3.770270270270270270270270270). commit_sha_in_receipt is false, so the stored receipt does not replace a commit-sha pin. The numbers do not run catalog_check and do not move the 3 h ./dolios build timeout. Potential on the card is low. Catalog-fit is advisory skip_install at confidence 0.85. data/tools.json and TOOLS.md have no HAR row."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The recorded launch plus green verify plus teardown is 3.770 times the recorded git worktree total. There is no tools.json row, no TOOLS.md row, no wiring, and no main-run receipt. This lane did not run har. The 3 h build timeout is untouched."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evq1107/har/numbers.json is 1931 bytes, sha256 6b9ae5e820c6780da7c2ce54d2df2299c419cb6aee1c9e5cdbfc9e2fd5385ef2. The slot part sum matches the stored 0.837s. Tree match is 2 of 2. path:examples/x-intake-local/smoke_106_108.py is present (21543 bytes). pipelines/smoke/har/latest.json is absent. This lane did not execute the smoke or har."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "The entry claims Apache-2.0. No upstream LICENSE file was in this worktree. The stored tarball is 829841 bytes, under the 52428800 byte copy bar and under 25 GB. The stored prefix string is 47M and the npm cache string is 35M; this lane did not reweigh a directory. No weights. No tools.json row. The card non-goals include feature_go, har hq, telemetry on, init in a product checkout, and mission control. The entry says default telemetry writes agent hook files. The stored probe records cache_otel_exporter_enabled false and login_home_unchanged 1. That hook default is an operational risk. It is not a multi-GB weight pull and it is not a product-runtime takeover."
+    }
+  },
+  "value_legs_met": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The stored numbers show commit_sha_in_receipt false, a green verify exit 0, a failing verify exit 1, and telemetry-off state. The README claim alone does not settle the tree-versus-commit receipt or the hook write.",
+    "bounded_surface": "The recorded unit is one npm CLI, @osfactory/har@1.16.0, with env launch, verify, and teardown. har hq, Mission Control, and agent scaffolding are card non-goals and stay outside this slice.",
+    "isolatable": "No data/tools.json row, no TOOLS.md row, and no Make target that assumes har is installed. The entry describes a temp HOME. That home is not present here. har, node, and npm are absent on PATH.",
+    "reversible": "The entry and the stage card remain if a cache copy is absent. Deleting a cache copy would not remove the catalog record. No copy is present in this worktree."
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/har.json",
+    "verdict": "skip_install",
+    "confidence": 0.85,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "exit": 0,
+    "rule": "advisory: catalog-fit skip_install"
+  },
+  "risk_track": "none",
+  "hard_stops": [],
+  "card_blocks": [],
+  "excluded": false,
+  "pipeline_role_hits": [],
+  "self_pipeline_on_card": false,
+  "tools_json_row": false,
+  "tools_md_row": false,
+  "smoke_receipt_present": false,
+  "integrate_receipt_present": false,
+  "evidence_ceiling_before_apply": "I1",
+  "evidence_kinds_before_apply": "entry, report, VERDICT, other",
+  "tier_ceiling_on_card": "I1",
+  "integration_stage_on_card": "I0",
+  "latest_verdict_before_this_file": "eval/evq1107/har/VERDICT.json",
+  "rules_checked_before_this_file": {
+    "source": "python3 scripts/promotion_rules.py --slug har with no --verdict, so the sorted latest file eval/evq1107/har/VERDICT.json",
+    "apply_I1_exit": 0,
+    "apply_I2_exit": 3,
+    "apply_I3_exit": 3,
+    "ceiling_I3_exit": 3,
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: entry, report, VERDICT, other",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "apply_I2": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, report, VERDICT, other",
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "fail R-modularity-gate modularity_gate unscored: needs scored eval",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ],
+    "ceiling_I3": [
+      "pass R-not-excluded",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-classifiable none",
+      "fail R-modularity-gate modularity_gate unscored: needs scored eval",
+      "fail R-value-gate value_gate unscored: needs scored eval",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ]
+  },
+  "rules_with_this_verdict_on_card_bytes": {
+    "source": "python3 scripts/promotion_rules.py --slug har --verdict eval/evals/har/VERDICT.json. The card file is not retyped by that command.",
+    "apply_I1_exit": 0,
+    "apply_I2_exit": 3,
+    "apply_I3_exit": 3,
+    "ceiling_I3_exit": 3,
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: entry, report, VERDICT, other",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "apply_I2": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, report, VERDICT, other",
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ],
+    "apply_I3_added": [
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt",
+      "pass R-self-pipeline"
+    ],
+    "ceiling_I3": [
+      "pass R-classifiable none",
+      "pass R-modularity-gate modularity_gate pass",
+      "fail R-value-gate value_gate fail",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ]
+  },
+  "rules_on_retyped_copy": {
+    "wrote_card": false,
+    "evidence_ceiling": "I2",
+    "evidence_kinds": "entry, report, VERDICT, other, probe artifact",
+    "appended": "probe:eval/evals/har/results.json",
+    "integration_stage": "I0",
+    "tier_ceiling": "I1",
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, report, VERDICT, other, probe artifact",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "apply_I2_failed": ["R-tier-ceiling tier_ceiling I1 caps I2"],
+    "apply_I2_modularity": "pass",
+    "apply_I3_failed": [
+      "R-tier-ceiling tier_ceiling I1 caps I3",
+      "R-value-gate value_gate fail",
+      "R-main-receipt missing-main-receipt"
+    ]
+  },
+  "intake": {
+    "source": "https://github.com/os-factory/har",
+    "line": "duplicate har data/stages/har.json",
+    "exit": 0,
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "HAR is a per-repo worktree and verify CLI. It does not watch outside sources for new tools, it does not keep a stage card per tool, it does not score catalog tools on I0-I4 improvement vectors, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row was added."
+  },
+  "evidence": [
+    "probe:eval/evals/har/results.json",
+    "probe:eval/evq1107/har/numbers.json",
+    "path:examples/x-intake-local/smoke_106_108.py"
+  ],
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/har.json, sources/entries/107-har.md, eval/evq1107/har/numbers.json, eval/evq1107/har/VERDICT, eval/evq1107/har/VERDICT.json, and eval/catalog-fit/har.json printed untrusted-text lint ok (6 files). find_instruction_like with lint true on those files and on examples/x-intake-local/smoke_106_108.py returned 0 hits.",
+    "find_instruction_like with lint false on examples/x-intake-local/smoke_106_108.py returned one shell-lure snippet, the words curl and bash, inside the cass-memory missing-binary reason. That sentence says not to use that installer. It is not a har command. This lane did not run curl or bash.",
+    "sources/entries/107-har.md records a past npm prefix install of @osfactory/har@1.16.0 and a temp HOME trial. That sentence was not run. node, npm, and har are absent on PATH. Nothing was installed.",
+    "The same entry names python3 examples/x-intake-local/smoke_106_108.py --entry har. That command was not run. pipelines/smoke/har/latest.json is absent. The smoke file's har missing-binary string tells an operator to install the package. That string was not followed.",
+    "The entry non-goals say no global npm install, no har onboard, no har env init in a product checkout, no har hq, no har telemetry on, no agent scaffolding, no commit hooks in a real repo, and no Mission Control. This lane adds the verdict and the recount only.",
+    "The entry recovery row says to turn telemetry off first and to point HOME at a temp directory. har was not executed. No har home was created.",
+    "The same recovery row says to edit .har/stages.json verification stages toward unittest, make eval-structural, and catalog_check. That edit was not made. No .har directory was created.",
+    "The card next_gate and eval/catalog-queue/queue.tsv row for har say to stay I0, to avoid wiring a gate, and that a later probe can argue I2 only if a slot receipt beats a git worktree plus catalog_check on a real dolios build run. Read as data. i2_reopen_legs_met is 0 of 2. This lane does not wire a gate."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched. scripts.lane_prefetch.classify on data/stages/har.json returned skip, reason card has no pin. The in-process prefetch run on a scratch directory under tmp/ops/eval/evals/har printed prefetch=skip reason=card has no pin and exited 3. The marker file remained and the slug directory was not created. The prefetch CLI on that same directory exited 2 with a root refusal before any fetch, because the directory resolves under a system directory. It did not print prefetch=ok. The card stores https://github.com/os-factory/har and has no pin field. The entry and eval/evq1107/har/numbers.json record gitHead 874e9a1127e00d8d07524aca6b3c52cc62270111, which is 40 hex characters, and that string is not the card pin. git merge-base --is-ancestor on that gitHead against origin/main was unavailable. Nothing was cloned, downloaded, or installed. har, node, and npm are absent on PATH. DOLIOS_QUARANTINE_DIR, DOLIOS_TMP, DOLIOS_ROOT, XDG_CACHE_HOME, HAR_BIN, and HAR_NODE were unset. The default quarantine directory for this slug is absent, tmp/har is absent, and tools/_probe/har is absent. Stay I0. i2_reopen_legs_met is 0 of 2. The stored numbers file is 1931 bytes and its sha256 is 6b9ae5e820c6780da7c2ce54d2df2299c419cb6aee1c9e5cdbfc9e2fd5385ef2. launch_s 0.28 plus verify_green_s 0.384 plus teardown_s 0.173 equals the stored launch_verify_teardown_s 0.837. The stored baseline total_s is 0.222. The baseline parts add_s 0.125 plus check_s 0.045 plus remove_s 0.05 equal 0.220, which is 0.002 under the stored total. The slot over the stored total is 3.770270270270270270270270270. The slot over the part sum is 3.804545454545454545454545455. Both are above 1, so the slot does not beat the git worktree. Tree match is 2 of 2 (clean_match 1 and dirty_match 1). verify_green_rc is 0 and verify_fail_rc is 1. commit_sha_in_receipt is false. worktree_removed, branch_kept, login_home_unchanged, and primary_head_unchanged are 1. cache_otel_exporter_enabled is false. There is no integrate receipt and no smoke receipt, and the numbers do not record catalog_check on a dolios build. docs/eval/TOOLSET-RANKING.md gap B is the 3 h ./dolios build timeout. The stored numbers do not time that command. Gap B is unchanged. Value gate is 2 of 4. The recount and the smoke file are an in-lab evidence path. Blast radius stays inside the written bar: the tarball is 829841 bytes, the license claim is Apache-2.0, and the card does not make har the product runtime. The entry's default telemetry hook write is recorded and was not re-run. Gap fill and operator leverage fail because the slot is slower than git worktree and does not move gap B. Modularity's four legs pass on the recorded CLI. I1 is not proposed. The I1 in-repo set is an entry plus a TOOLS.md row plus a data/tools.json pin. The entry exists. TOOLS.md and data/tools.json have no HAR row, and this lane does not add those rows. Potential on the card is low. tier_ceiling is I1, so an I1 proposal would be inside the ceiling. This verdict stays at I0. I2 is not proposed. A passing modularity gate does not lift the stage. This lane does not write integration_stage or tier_ceiling. A copy passed through retype_evidence, and not written, gains probe:eval/evals/har/results.json. Evidence ceiling on that copy is I2. I1 rules pass on that copy. I2 fails R-tier-ceiling because tier_ceiling is I1. This verdict proposes I0, so the stage stays I0. python3 scripts/catalog_intake_dedupe.py on the github URL printed duplicate har data/stages/har.json and wrote no card. Supersede candidate is false.",
+  "next_gate": "Stay I0. The eval was card-only. i2_reopen_legs_met is 0 of 2. The stored slot is 0.837s against a git worktree total of 0.222s. Do not clone the catalog URL. Do not install the npm package. Do not run har on this lane. Do not add a data/tools.json row. Do not add a TOOLS.md row. Do not wire a gate. Not a Feature GO. A later measurement can argue I2 only when a slot receipt beats a git worktree plus catalog_check on a real dolios build run. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
