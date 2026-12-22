@@ -505,11 +505,11 @@
       "status": "flagged"
     },
     "strata": {
-      "checked_week": "2026-W51",
+      "checked_week": "2026-W52",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-20T17:00:39-0800",
+      "last_checked": "2026-12-21T17:01:13-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
