@@ -46,8 +46,14 @@
   "prefetch": {
     "classify_kind": "skip",
     "classify_reason": "card has no git url",
-    "cli_invoked": false,
-    "slug_tree_created": false
+    "cli_invoked": true,
+    "cli_exit": 3,
+    "cli_line": "prefetch=skip reason=card has no git url",
+    "cli_root": "default",
+    "quarantine_env_set": false,
+    "slug_dir_existed_before": false,
+    "slug_tree_created": false,
+    "worktree_root_refusal": "under the system directory /home"
   },
   "stage0_legs": {
     "license_open": "pass",
@@ -58,7 +64,7 @@
     "trial_ok": false,
     "gap_fill": {
       "met": false,
-      "note": "No trial ran against the current local coding model. Catalog-fit overlap_with is null and the stored verdict is skip_install. The entry names entries 206 and 212 as different Qwen3.8-27B adapters and entry 209 as another 27B candidate. Those three cards are still I0, and each stored fit verdict is skip_install with overlap_with null. Author token and speed claims were not measured."
+      "note": "No trial ran against the current local coding model. Catalog-fit overlap_with is null and the stored verdict is skip_install. The entry names entries 206 and 212 as different Qwen3.8-27B adapters and entry 209 as another 27B candidate. Those three cards are still I0, and each stored fit verdict is skip_install with overlap_with null. No stage card uses https://huggingface.co/Qwen/Qwen3.8-27B as its github URL. Author token and speed claims were not measured."
     },
     "operator_leverage": {
       "met": false,
@@ -66,7 +72,7 @@
     },
     "evidence": {
       "met": false,
-      "note": "The model quickstart was not exercised. path:examples/x-intake-local/smoke_236.py is a revision-metadata check and was not invoked live. The stub harness passed 14 of 14 in 2.800s and does not load a weight. pipelines/smoke/sabi-noema-1-5/latest.json is absent."
+      "note": "The model quickstart was not exercised. path:examples/x-intake-local/smoke_236.py is a revision-metadata check and was not invoked live. The stub harness passed 14 of 14 in 2.817s and does not load a weight. pipelines/smoke/sabi-noema-1-5/latest.json is absent."
     },
     "blast_radius": {
       "met": false,
@@ -90,13 +96,13 @@
     "copy_bar_bytes": 52428800,
     "weight_bearing": true,
     "bytes_weighed": 0,
-    "note": "A weight-bearing copy stays at I1 under the lightweight size gate. The entry names GGUF quant files and does not state their byte sizes. This lane weighed no file."
+    "note": "docs/ops/integration-stages.md keeps a weight-bearing copy at I1. The 50 MB bar is 52428800 bytes. The entry names GGUF quant files and does not state their byte sizes. This lane weighed no file. The promotion script does not apply that byte bar."
   },
   "measured": {
     "stage0_legs_present": 1,
     "harness_stub_tests_ran": 14,
     "harness_stub_tests_failed": 0,
-    "harness_stub_tests_seconds": 2.8,
+    "harness_stub_tests_seconds": 2.817,
     "model_exercised": false,
     "network_used": false
   },
@@ -202,7 +208,7 @@
     {
       "kind": "card-only",
       "where": "data/stages/sabi-noema-1-5.json",
-      "detail": "The eval was card-only. No upstream tree was fetched. The card stores the source under huggingface and has no github field. scripts/lane_prefetch.py classify() returned skip, reason card has no git url. The prefetch CLI was not started, so nothing was discarded or cloned. Nothing was downloaded. download_bytes is 0. The model was not executed. The LoopRes patch was not applied. setup_llamacpp.sh was not run."
+      "detail": "The eval was card-only. No upstream tree was fetched. The card stores the source under huggingface and has no github field. scripts/lane_prefetch.py classify() returned skip, reason card has no git url. The prefetch CLI on the default quarantine root printed prefetch=skip reason=card has no git url and exited 3. DOLIOS_QUARANTINE_DIR was unset. The slug directory was absent before and after, so discard did not remove a tree. root_refusal on this worktree says the path is under the system directory /home. Nothing was downloaded. download_bytes is 0. The model was not executed. The LoopRes patch was not applied. setup_llamacpp.sh was not run."
     },
     {
       "kind": "instruction-like",
@@ -242,7 +248,7 @@
     {
       "kind": "catalog-fit-reason",
       "where": "eval/catalog-fit/sabi-noema-1-5.json",
-      "detail": "Stored verdict skip_install, confidence 0.95, gate 0.85, chip_conf conf ok, fit false, overlap_with null, model qwen3.6:35b. The stored reason cites the non-goals about model file download and install location, and says a safe default already exists. The triage prompt leaves non_goals out, so that wording is not a skip reason. R-catalog-fit is advisory and does not cap. launch-check before this verdict printed launch sabi-noema-1-5 none. This lane does not edit the fit file. A 2026-12-17 ceiling ledger row on the card says catalog-fit skip_install caps I1. That row is historical. The current rule passes with advisory: catalog-fit skip_install. This lane does not edit promotion_history."
+      "detail": "Stored verdict skip_install, confidence 0.95, gate 0.85, chip_conf conf ok, fit false, overlap_with null, model qwen3.6:35b. The stored reason cites the non-goals about model file download and install location, and says a safe default already exists. scripts/catalog_fit_triage.py CARD_KEYS omits non_goals and next_gate, so that citation is not an input the current prompt supplies. R-catalog-fit still reports the stored verdict and passes with advisory: catalog-fit skip_install. It does not cap. launch-check before this verdict printed launch sabi-noema-1-5 none. This lane does not edit the fit file. A 2026-12-17 ceiling ledger row on the card says catalog-fit skip_install caps I1. That row is historical. The current rule passes with advisory: catalog-fit skip_install. This lane does not edit promotion_history."
     },
     {
       "kind": "missing-receipt",
@@ -255,6 +261,6 @@
       "detail": "The checker printed new https-huggingface-co-sabicap-sabi-noema-1-5-gguf for the card URL. The existing card is data/stages/sabi-noema-1-5.json. --write-card was not used."
     }
   ],
-  "reason": "The eval was card-only. No upstream tree was fetched: the card has no git url. classify() returned skip for that reason. The prefetch CLI was not started. Nothing was cloned, downloaded, or installed. download_bytes is 0. The model was not executed. Stay I0. Apply rules for a write of I1 pass before this verdict (R-not-excluded, evidence I1: entry, pin, other, no tier_ceiling). This eval still proposes I0 because Stage 0 is 1 of 3. stage0_legs_present is 1, threshold 3. The license leg passes on the card and the entry, both of which state Apache-2.0. No upstream LICENSE file was read. The quickstart leg fails: the live smoke was not run, the named artifacts are weight-bearing GGUF files this lane did not weigh, and the offline stub shows a matching pin exits 2 because the model is not run. The hello-world leg fails: the model was not served and no GGUF is in the worktree. Value gate is 0 of 4. Modularity fails on bounded surface. The I2 copy bar is 52428800 bytes and the artifact is weight-bearing, so a local copy would stay I1 even with a passing modularity gate. Catalog-fit is skip_install at 0.95 and the current rule is advisory: it does not cap the stage and it does not block launch. launch-check printed launch sabi-noema-1-5 none before and after this file existed. After the file existed, apply I1 still exits 0, apply I2 and I3 exit 3, and the ceiling dry-run skips on modularity_gate fail. Risk track is none. The slug is not excluded. The card has no tier_ceiling. Evidence on the card is entry, pin, and other, ceiling I1. The two post: items are the other kind, rank 1. Intake printed new for the Hugging Face URL and this lane wrote no second card. Supersede candidate is false. The card's integration_stage and tier_ceiling were not edited.",
+  "reason": "The eval was card-only. No upstream tree was fetched: the card has no git url. classify() returned skip for that reason. The prefetch CLI on the default quarantine root printed prefetch=skip reason=card has no git url and exited 3. DOLIOS_QUARANTINE_DIR was unset. The slug directory was absent before and after, so discard did not remove a tree. root_refusal on this worktree says the path is under the system directory /home. Nothing was cloned, downloaded, or installed. download_bytes is 0. The model was not executed. Stay I0. Apply rules for a write of I1 pass before this verdict (R-not-excluded, evidence I1: entry, pin, other, no tier_ceiling). This eval still proposes I0 because Stage 0 is 1 of 3. stage0_legs_present is 1, threshold 3. The license leg passes on the card and the entry, both of which state Apache-2.0. No upstream LICENSE file was read. The quickstart leg fails: the live smoke was not run, the named artifacts are weight-bearing GGUF files this lane did not weigh, and the offline stub at path:tests/test_x_intake_smoke_236.py passed 14 of 14 in 2.817s. A matching pin exits 2 because the model is not run. The hello-world leg fails: the model was not served and no GGUF is in the worktree. Value gate is 0 of 4. Modularity fails on bounded surface. docs/ops/integration-stages.md keeps a weight-bearing copy at I1. The 50 MB bar is 52428800 bytes. The entry names GGUF quant files and does not state their byte sizes. This lane weighed no file, so it did not show a copy under that bar. The promotion script does not apply that byte bar. A write of I2 still fails R-evidence because the card evidence is entry, pin, and other, and it fails R-modularity-gate. Catalog-fit is skip_install at 0.95 and the current rule is advisory: it does not cap the stage and it does not block launch. launch-check printed launch sabi-noema-1-5 none before and after this file existed. After the file existed, apply I1 still exits 0, apply I2 and I3 exit 3, and the ceiling dry-run skips on modularity_gate fail. Risk track is none. The slug is not excluded. The card has no tier_ceiling. Evidence on the card is entry, pin, and other, ceiling I1. The two post: items are the other kind, rank 1. Intake printed new for the Hugging Face URL and this lane wrote no second card. Supersede candidate is false. The card's integration_stage and tier_ceiling were not edited.",
   "next_gate": "Stay I0. The eval was card-only. stage0_legs_present is 1 of 3. A later measurement can reopen only when a fetched tree shows a LICENSE file for the Apache-2.0 claim, a hello-world exercises the GGUF through a patched local runtime, and that path is timed. The weight pull is not this lane. Do not download the GGUF or the BF16 repo here. Do not apply llama_cpp_loopres.patch here. Do not run setup_llamacpp.sh here. Do not add a TOOLS.md row or a data/tools.json row. Do not write a second card for the Hugging Face URL. Do not change the default lane model. Catalog-fit skip_install does not cap. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling. No Feature GO."
 }
