@@ -169,3 +169,49 @@ Before a multi-step loop, set exit card **budget** and **model tier**:
 - [human-decision-inventory.md](human-decision-inventory.md)  
 - [loop-engineering.md](loop-engineering.md)  
 - Issue [#76](https://github.com/themark-net/dolios/issues/76)
+
+## Difficulty-aware coding split (build-lane)
+
+\`config/model-choice.json\` carries \`build_routing\` and \`local_review_guard\`.
+\`dolioslib/split_route.py\` applies them. The split applies only when the
+operator enabled a cloud backend for \`build-lane\` (setup, the saved choice, or
+\`DOLIOS_MODEL_BUILD_LANE=cloud:<model>\`). Committed defaults stay local.
+
+| Difficulty | Cloud enabled | No cloud configured |
+|---|---|---|
+| easy | local first (arm C); frontier (arm A) after 2 failed local tries, or a local review reject the local fixup cannot clear | local |
+| medium | frontier (arm A) directly | local |
+| hard | frontier (arm A) directly | local |
+
+The hybrid arm B (frontier plan, local coder, frontier final review) is never a
+default: it spent more frontier tokens per shipped change than arm A and shipped
+fewer. \`DEPLOY_PROFILE=local-only\` keeps every difficulty local.
+
+\`\`\`bash
+python3 -m dolioslib.split_route route --difficulty easy --local-failures 2 --json
+scripts/build_lane.sh --route-only --difficulty medium
+scripts/build_lane.sh --wt WT --prompt FILE --difficulty easy --local-failures 1
+\`\`\`
+
+\`scripts/build_lane.sh --difficulty ...\` checks the route first. A local route
+prints the decision and exits 7 without starting the frontier cage; the caller
+runs the local build instead. Without \`--difficulty\` the lane behaves as before.
+
+### Single-turn local review guards
+
+\`\`\`bash
+python3 -m dolioslib.split_route review-cmd --prompt-file review.txt
+\`\`\`
+
+prints the argv and env for one guarded local review call:
+
+- MCP off: the call gets a throwaway \`GROK_HOME\` that holds only the
+  \`[model.*]\` tables copied from the operator's grok config, so no
+  \`[mcp_servers]\` are loaded. \`GROK_CLAUDE_MCPS_ENABLED\`,
+  \`GROK_CURSOR_MCPS_ENABLED\` and \`GROK_MANAGED_MCPS_ENABLED\` are set to 0,
+  \`GROK_CONFIG\` / \`GROK_CONFIG_PATH\` are dropped, and the MCP meta-tools
+  \`search_tool,use_tool\` are disallowed. The operator's grok config is only
+  read, never written.
+- Output cap: the local review model (\`qwen36\`) gets
+  \`max_completion_tokens = 1500\` in that throwaway home, the grok CLI's
+  per-response cap (the equivalent of Ollama \`num_predict\`).

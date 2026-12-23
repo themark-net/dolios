@@ -27,5 +27,22 @@
       "model": "qwen3.6:35b",
       "fallback": "qwen2.5:14b"
     }
+  },
+  "build_routing": {
+    "note": "Difficulty-aware coding split for build-lane (themark-net/dolios#2). Applies only when the operator enabled a cloud backend for build-lane; otherwise every difficulty stays local. Hybrid arm B is never a default.",
+    "easy": "local-first",
+    "medium": "frontier",
+    "hard": "frontier",
+    "local_tries_before_escalate": 2,
+    "default_arm_hybrid_b": false,
+    "local_plan_model": "qwen36",
+    "local_code_model": "qwen3coder",
+    "frontier_model": "grok-4.7"
+  },
+  "local_review_guard": {
+    "note": "Single-turn local review calls: no MCP servers (throwaway GROK_HOME with only [model.*] tables) and output capped at max_output_tokens.",
+    "disable_mcp": true,
+    "max_output_tokens": 1500,
+    "review_model": "qwen36"
   }
 }

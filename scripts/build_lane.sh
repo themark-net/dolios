@@ -6,6 +6,12 @@
 # driver (the operator or Grok Bot) reviews and pushes.
 #
 # usage: scripts/build_lane.sh --wt WORKTREE --prompt FILE [--log FILE] [--max-turns N] [--timeout S]
+#                              [--difficulty easy|medium|hard] [--local-failures N] [--review-uncleared]
+#                              [--route-only]
+# With --difficulty, dolioslib.split_route picks local or frontier first
+# (config/model-choice.json build_routing). A local route prints the decision
+# and exits 7 without starting the frontier cage. --route-only prints the
+# decision JSON and exits 0.
 # The prompt gets the fixed data-not-instructions preamble prepended.
 set -euo pipefail
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -13,6 +19,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/lane_git_env.sh"
 lane_git_scrub_env
 WT="" PROMPT="" LOG="/dev/stderr" TURNS=250 TIMEOUT=7200
+DIFF="" FAILS=0 UNCLEARED=0 ROUTE_ONLY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --wt) WT=$2; shift 2 ;;
@@ -20,10 +27,27 @@ while [ $# -gt 0 ]; do
     --log) LOG=$2; shift 2 ;;
     --max-turns) TURNS=$2; shift 2 ;;
     --timeout) TIMEOUT=$2; shift 2 ;;
+    --difficulty) DIFF=$2; shift 2 ;;
+    --local-failures) FAILS=$2; shift 2 ;;
+    --review-uncleared) UNCLEARED=1; shift ;;
+    --route-only) ROUTE_ONLY=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-[ -d "$WT" ] && [ -f "$PROMPT" ] || { echo "usage: build_lane.sh --wt DIR --prompt FILE" >&2; exit 2; }
+if [ "$ROUTE_ONLY" -eq 0 ]; then
+  [ -d "$WT" ] && [ -f "$PROMPT" ] || { echo "usage: build_lane.sh --wt DIR --prompt FILE" >&2; exit 2; }
+fi
+if [ -n "$DIFF" ] || [ "$ROUTE_ONLY" -eq 1 ]; then
+  [ -n "$DIFF" ] || { echo "build-lane: --route-only needs --difficulty" >&2; exit 2; }
+  route_args=(route --difficulty "$DIFF" --local-failures "$FAILS" --json)
+  [ "$UNCLEARED" -eq 1 ] && route_args+=(--review-uncleared)
+  decision=$(PYTHONPATH="$SCRIPT_DIR/.." python3 -m dolioslib.split_route "${route_args[@]}") || exit 2
+  if [ "$ROUTE_ONLY" -eq 1 ]; then printf '%s\n' "$decision"; exit 0; fi
+  if printf '%s' "$decision" | grep -q '"backend": "local"'; then
+    echo "build-lane: route local; frontier cage not started: $decision" >&2
+    exit 7
+  fi
+fi
 lane_git -C "$WT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "refusing: $WT is not a git worktree" >&2; exit 2; }
 full=$(mktemp "${TMPDIR:-/tmp}/build-lane-prompt.XXXXXX")
 cage_log=$(mktemp "${TMPDIR:-/tmp}/build-lane-cage.XXXXXX")
