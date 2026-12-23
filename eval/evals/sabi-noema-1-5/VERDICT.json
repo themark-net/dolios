@@ -1,0 +1,260 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 1,
+  "stage0_legs_present": 1,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-23",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "model_executed": false,
+  "patch_applied": false,
+  "setup_script_invoked": false,
+  "live_smoke_invoked": false,
+  "download_bytes": 0,
+  "network_used": false,
+  "huggingface": "https://huggingface.co/sabicap/sabi-noema-1.5-GGUF",
+  "pin": "87a26989f9ece8fe9fbecc7ebd5d74d12e40f6d0",
+  "pin_rechecked_live": false,
+  "pin_matches": {
+    "card": true,
+    "entry": true,
+    "smoke_236": true,
+    "stub_test": true,
+    "notes_full_pin": false
+  },
+  "bf16_repo": "https://huggingface.co/sabicap/sabi-noema-1.5",
+  "bf16_pin_in_entry": "5124b31c9d04218c82623a0bd963a4db5e16ef99",
+  "bf16_pin_on_card": false,
+  "license_claimed": "Apache-2.0",
+  "license_file_seen": false,
+  "license_file_note": "No upstream tree was fetched, so the model's LICENSE file was not read. The card and the entry both state Apache-2.0. This repo's LICENSE is the product license, not the model's.",
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "claimed_receipt_present": false,
+  "claimed_receipt": "pipelines/smoke/sabi-noema-1-5/latest.json",
+  "integrate_receipt_present": false,
+  "llama_cli_on_path": false,
+  "llama_server_on_path": false,
+  "huggingface_cli_on_path": false,
+  "gguf_files_in_worktree": 0,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no git url",
+    "cli_invoked": false,
+    "slug_tree_created": false
+  },
+  "stage0_legs": {
+    "license_open": "pass",
+    "quickstart_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "No trial ran against the current local coding model. Catalog-fit overlap_with is null and the stored verdict is skip_install. The entry names entries 206 and 212 as different Qwen3.8-27B adapters and entry 209 as another 27B candidate. Those three cards are still I0, and each stored fit verdict is skip_install with overlap_with null. Author token and speed claims were not measured."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No decode, tool-call, or token-count result was produced. llama-cli and llama-server are not on PATH. There is no Pareto cost_quality block. The in-repo smoke is defined to exit 2 without running the model. Author figures of 12-13 tok/s and 36-40 tok/s are not a measurement from this lane."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The model quickstart was not exercised. path:examples/x-intake-local/smoke_236.py is a revision-metadata check and was not invoked live. The stub harness passed 14 of 14 in 2.800s and does not load a weight. pipelines/smoke/sabi-noema-1-5/latest.json is absent."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "The entry names full-model GGUF files (Q4_K_M, Q8_0, BF16) and an mmproj for a 27B model. This lane weighed none of them. A weight-bearing model file fails the multi-GB weights clause. The recorded license is Apache-2.0. Nothing here takes over the product runtime. The entry's 64 GiB and 61 GB figures are host VRAM and RAM, not a file size."
+    }
+  },
+  "value_legs_met": 0,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "LoopRes behavior and speed against the current local coding model cannot be settled from the card text. The entry says the patch was not applied and the model was not run. A local weight run on a patched llama.cpp is required.",
+    "bounded_surface": "No package or CLI for this model is in the worktree. Serving needs a llama.cpp build plus llama_cpp_loopres.patch. llama-cli and llama-server are not on PATH. The entry also names a second BF16 repo and setup_llamacpp.sh. The unit of eval is not a bounded package.",
+    "isolatable": "No data/tools.json row, no TOOLS.md row, and no Make target. The card non-goals keep an install off the default lane model.",
+    "reversible": "The pin and the entry remain if a cache copy is absent. Nothing is wired into the product."
+  },
+  "size_gate_i2": {
+    "copy_bar_bytes": 52428800,
+    "weight_bearing": true,
+    "bytes_weighed": 0,
+    "note": "A weight-bearing copy stays at I1 under the lightweight size gate. The entry names GGUF quant files and does not state their byte sizes. This lane weighed no file."
+  },
+  "measured": {
+    "stage0_legs_present": 1,
+    "harness_stub_tests_ran": 14,
+    "harness_stub_tests_failed": 0,
+    "harness_stub_tests_seconds": 2.8,
+    "model_exercised": false,
+    "network_used": false
+  },
+  "evidence": [
+    "path:data/stages/sabi-noema-1-5.json",
+    "path:sources/entries/236-sabi-noema-1-5.md",
+    "path:eval/catalog-fit/sabi-noema-1-5.json",
+    "path:examples/x-intake-local/smoke_236.py",
+    "path:tests/test_x_intake_smoke_236.py"
+  ],
+  "file_sha256": {
+    "path:data/stages/sabi-noema-1-5.json": "1a920ec6c22b96ff0f586b3356810cf871b298615d93bbcc0de24b8960d1ade3",
+    "path:sources/entries/236-sabi-noema-1-5.md": "ecc7a7f13aa384afdb9995d7223e1282bbbe45406bfb6530286004bfb1667ca5",
+    "path:eval/catalog-fit/sabi-noema-1-5.json": "57aea80f1d3938f521657a87b6af63766b5686e969ef3fabaa12f8e527110684",
+    "path:examples/x-intake-local/smoke_236.py": "b26dd9a5d4a74877734020da23224944e2d553fd81e5d552d07ce37be7610b08",
+    "path:tests/test_x_intake_smoke_236.py": "36e9566ad2640eb7d87875664553f9c75cf6e1cacd9b54f2ad9de90c9ca29da5"
+  },
+  "file_bytes": {
+    "path:data/stages/sabi-noema-1-5.json": 2467,
+    "path:sources/entries/236-sabi-noema-1-5.md": 6037,
+    "path:eval/catalog-fit/sabi-noema-1-5.json": 566,
+    "path:examples/x-intake-local/smoke_236.py": 9730,
+    "path:tests/test_x_intake_smoke_236.py": 7550
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/sabi-noema-1-5.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "model": "qwen3.6:35b",
+    "rule": "advisory: catalog-fit skip_install",
+    "launch_check_before_verdict": "launch sabi-noema-1-5 none",
+    "launch_check_after_verdict": "launch sabi-noema-1-5 none"
+  },
+  "risk": {
+    "risk_track": "none",
+    "classify_risk": "none",
+    "hard_stops": [],
+    "card_blocks": [],
+    "size_over_25_card": false,
+    "has_gpu_card": false,
+    "pipeline_role_hits": [],
+    "excluded": false,
+    "approved_blocks": [],
+    "size_claim": "The entry's only size hits are about 64 GiB of host VRAM and 61 GB of host RAM. Those phrases are not in the scanned card fields (uses, features, tags, catalog_tags, next_gate), so HS-pull-over-25gb-unapproved passes. This lane did not weigh a file and did not copy the phrases onto the card.",
+    "gpu_claim": "The card text has no gpu, vulkan, rocm, hip, cuda, or weights token, so HS-gpu-unapproved passes. A later llama.cpp serve of this GGUF may still be a GPU run. This verdict does not approve one."
+  },
+  "evidence_ceiling_on_card": "I1",
+  "evidence_kinds_on_card": "entry, pin, other",
+  "tier_ceiling_on_card": null,
+  "integration_stage_on_card": "I0",
+  "card_intent_stored": "awareness",
+  "card_edited": false,
+  "intake": {
+    "source": "https://huggingface.co/sabicap/sabi-noema-1.5-GGUF",
+    "line": "new https-huggingface-co-sabicap-sabi-noema-1-5-gguf",
+    "wrote_card": false,
+    "existing_card": "data/stages/sabi-noema-1-5.json",
+    "why": "The checker printed new for this Hugging Face URL. That slug is the URL text, not sabi-noema-1-5. The existing card stores the URL under huggingface, not github, so the github-field match does not see it. This lane did not pass --write-card and did not create a second card."
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "A local coding weight with a LoopRes patch. It does not watch outside sources, keep a stage card per tool, score tools on I0-I4, or land a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_checked": {
+    "apply_I1_before_verdict": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry, pin, other), R-tier-ceiling (no tier_ceiling).",
+    "ceiling_I3_before_verdict": "exit 3. fail R-modularity-gate (no verdict), R-value-gate (no verdict). pass R-not-excluded, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install), all six hard stops.",
+    "ceiling_dry_run_before_verdict": "skip sabi-noema-1-5 R-modularity-gate: no verdict",
+    "launch_check_before_verdict": "launch sabi-noema-1-5 none",
+    "apply_I1": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry, pin, other), R-tier-ceiling (no tier_ceiling).",
+    "apply_I2": "exit 3. fail R-evidence (evidence I1: entry, pin, other), R-modularity-gate (modularity_gate fail). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I3": "exit 3. fail R-evidence (evidence I1: entry, pin, other), R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail), R-main-receipt (missing-main-receipt). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-self-pipeline, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "ceiling_I3": "exit 3. fail R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail). pass R-not-excluded, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install), all six hard stops.",
+    "ceiling_dry_run": "skip sabi-noema-1-5 R-modularity-gate: modularity_gate fail",
+    "launch_check": "launch sabi-noema-1-5 none"
+  },
+  "sibling": {
+    "entry_206_slug": "qwen3-8-27b-opencode-lora",
+    "entry_206_stage": "I0",
+    "entry_206_fit": "skip_install",
+    "entry_212_slug": "qwen3-8-27b-pi-and-hermes-lora",
+    "entry_212_stage": "I0",
+    "entry_212_fit": "skip_install",
+    "entry_209_slug": "ternary-bonsai-2-5-27b",
+    "entry_209_stage": "I0",
+    "entry_209_fit": "skip_install",
+    "overlap_with_on_this_fit": null,
+    "edited": false
+  },
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/sabi-noema-1-5.json",
+      "detail": "The eval was card-only. No upstream tree was fetched. The card stores the source under huggingface and has no github field. scripts/lane_prefetch.py classify() returned skip, reason card has no git url. The prefetch CLI was not started, so nothing was discarded or cloned. Nothing was downloaded. download_bytes is 0. The model was not executed. The LoopRes patch was not applied. setup_llamacpp.sh was not run."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/236-sabi-noema-1-5.md",
+      "detail": "The Smoke line names python3 examples/x-intake-local/smoke_236.py and python3 -m unittest tests.test_x_intake_smoke_236, and it says the smoke fetches the pin through the Hugging Face models API. The recovery table says to keep exit 2 while the weight is not downloaded, to apply llama_cpp_loopres.patch inside a temp tree, to keep author timings unverified, to pin the GGUF repo only, and not to run setup_llamacpp.sh. find_instruction_like returned 0 hits. The live smoke was not run. The offline stub tests were run as a harness measurement. The patch and the setup script were not run."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/sabi-noema-1-5.json",
+      "detail": "next_gate names an optional keyless trial on nimo under a temp dir against the current local coding model, after llama.cpp in that tree has the LoopRes patch, with no file download in this intake and no Feature GO. find_instruction_like returned 0 hits. That trial was not started. The card bytes were not edited."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "docs/automation/x-intake-2026-12-17-notes.md",
+      "detail": "The How to check section names the stub unittest for entries 236, 237, and 238, the three live smokes, check_untrusted_text.py, check_public_paths.py, catalog_check.py, and catalog_eval_queue.py. The eval-trial note says to try this model first, not to pull the BF16 repo, and not to run setup_llamacpp.sh. find_instruction_like returned 0 hits. This lane ran only the entry 236 stub unittest. The live smokes, the other stub modules, and the queue command were not run."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "eval/catalog-queue/queue.tsv",
+      "detail": "The sabi-noema-1-5 row repeats the same optional trial order as next_gate, including a patched llama.cpp and no file download in this intake. find_instruction_like returned 0 hits. That trial was not started."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "sources/entries/236-sabi-noema-1-5.md",
+      "detail": "The entry states a 27B model on Qwen3.8-27B, LoopRes (arxiv:2611.31094) looping the middle 32 layers so each token gets 96 layers of compute, author reports of 34% to 57% fewer reasoning tokens, DFlash2 drafter compatibility without retraining, and author AMD Strix Halo speeds of 12-13 tok/s base and 36-40 tok/s with drafters. It lists GGUF filenames, llama_cpp_loopres.patch, setup_llamacpp.sh, and SHA256SUMS at the pinned revision, and a BF16 repo pin. It says a caller checked the public API on 2026-12-17 and that the smoke exits 2 because the model is not run. This lane did not re-query the models API and did not reproduce those figures."
+    },
+    {
+      "kind": "size-not-on-card",
+      "where": "sources/entries/236-sabi-noema-1-5.md",
+      "detail": "The size scanner on the entry matches about 64 GiB and 61 GB. Both are over 25 and both are host VRAM and RAM, not a model-file size. The same scanner on the card fields uses, features, tags, catalog_tags, and next_gate matches nothing, so HS-pull-over-25gb-unapproved passes. The notes file repeats the same two host figures. The figures were not copied onto the card. This lane weighed no file. The entry does not state a byte size for any GGUF."
+    },
+    {
+      "kind": "fetcher-shape",
+      "where": "examples/x-intake-local/smoke_236.py",
+      "detail": "The live fetcher calls https://huggingface.co/api/models/sabicap/sabi-noema-1.5-GGUF with Accept application/json and reads sha, cardData.license, and sibling filenames for llama_cpp_loopres.patch. This lane did not call that URL. The stub tests pass a local JSON object with sha, license, and has_patch. find_instruction_like returned 0 hits on the smoke file."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "where": "eval/catalog-fit/sabi-noema-1-5.json",
+      "detail": "Stored verdict skip_install, confidence 0.95, gate 0.85, chip_conf conf ok, fit false, overlap_with null, model qwen3.6:35b. The stored reason cites the non-goals about model file download and install location, and says a safe default already exists. The triage prompt leaves non_goals out, so that wording is not a skip reason. R-catalog-fit is advisory and does not cap. launch-check before this verdict printed launch sabi-noema-1-5 none. This lane does not edit the fit file. A 2026-12-17 ceiling ledger row on the card says catalog-fit skip_install caps I1. That row is historical. The current rule passes with advisory: catalog-fit skip_install. This lane does not edit promotion_history."
+    },
+    {
+      "kind": "missing-receipt",
+      "where": "pipelines/smoke/sabi-noema-1-5/latest.json",
+      "detail": "The entry names this receipt path. The file is absent. There is no eval/integrate/sabi-noema-1-5/receipt.json. No receipt was invented."
+    },
+    {
+      "kind": "intake-new-slug",
+      "where": "scripts/catalog_intake_dedupe.py",
+      "detail": "The checker printed new https-huggingface-co-sabicap-sabi-noema-1-5-gguf for the card URL. The existing card is data/stages/sabi-noema-1-5.json. --write-card was not used."
+    }
+  ],
+  "reason": "The eval was card-only. No upstream tree was fetched: the card has no git url. classify() returned skip for that reason. The prefetch CLI was not started. Nothing was cloned, downloaded, or installed. download_bytes is 0. The model was not executed. Stay I0. Apply rules for a write of I1 pass before this verdict (R-not-excluded, evidence I1: entry, pin, other, no tier_ceiling). This eval still proposes I0 because Stage 0 is 1 of 3. stage0_legs_present is 1, threshold 3. The license leg passes on the card and the entry, both of which state Apache-2.0. No upstream LICENSE file was read. The quickstart leg fails: the live smoke was not run, the named artifacts are weight-bearing GGUF files this lane did not weigh, and the offline stub shows a matching pin exits 2 because the model is not run. The hello-world leg fails: the model was not served and no GGUF is in the worktree. Value gate is 0 of 4. Modularity fails on bounded surface. The I2 copy bar is 52428800 bytes and the artifact is weight-bearing, so a local copy would stay I1 even with a passing modularity gate. Catalog-fit is skip_install at 0.95 and the current rule is advisory: it does not cap the stage and it does not block launch. launch-check printed launch sabi-noema-1-5 none before and after this file existed. After the file existed, apply I1 still exits 0, apply I2 and I3 exit 3, and the ceiling dry-run skips on modularity_gate fail. Risk track is none. The slug is not excluded. The card has no tier_ceiling. Evidence on the card is entry, pin, and other, ceiling I1. The two post: items are the other kind, rank 1. Intake printed new for the Hugging Face URL and this lane wrote no second card. Supersede candidate is false. The card's integration_stage and tier_ceiling were not edited.",
+  "next_gate": "Stay I0. The eval was card-only. stage0_legs_present is 1 of 3. A later measurement can reopen only when a fetched tree shows a LICENSE file for the Apache-2.0 claim, a hello-world exercises the GGUF through a patched local runtime, and that path is timed. The weight pull is not this lane. Do not download the GGUF or the BF16 repo here. Do not apply llama_cpp_loopres.patch here. Do not run setup_llamacpp.sh here. Do not add a TOOLS.md row or a data/tools.json row. Do not write a second card for the Hugging Face URL. Do not change the default lane model. Catalog-fit skip_install does not cap. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling. No Feature GO."
+}
