@@ -58,7 +58,7 @@
     },
     "evidence": {
       "met": false,
-      "note": "The adapter quickstart was not exercised. path:examples/x-intake-local/smoke_206.py is a revision-metadata check and was not invoked live. The stub harness passed 7 of 7 in 2.420s and does not load a weight. pipelines/smoke/qwen38opencode/latest.json is absent."
+      "note": "The adapter quickstart was not exercised. path:examples/x-intake-local/smoke_206.py is a revision-metadata check and was not invoked live. The stub harness passed 7 of 7 in 2.399s and does not load a weight. pipelines/smoke/qwen38opencode/latest.json is absent."
     },
     "blast_radius": {
       "met": false,
@@ -88,7 +88,7 @@
     "stage0_legs_present": 1,
     "harness_stub_tests_ran": 7,
     "harness_stub_tests_failed": 0,
-    "harness_stub_tests_seconds": 2.420,
+    "harness_stub_tests_seconds": 2.399,
     "adapter_exercised": false,
     "network_used": false
   },
@@ -164,8 +164,8 @@
   },
   "rules_checked": {
     "apply_I1": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry, pin), R-tier-ceiling (no tier_ceiling).",
-    "apply_I2": "exit 3. fail R-evidence (evidence I1: entry, pin), R-modularity-gate (modularity_gate fail). pass R-tier-ceiling (no tier_ceiling), all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install).",
-    "apply_I3": "exit 3. fail R-evidence (evidence I1: entry, pin), R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail), R-main-receipt (missing-main-receipt). pass R-self-pipeline, R-catalog-fit (advisory: catalog-fit skip_install), hard stops, R-tier-ceiling.",
+    "apply_I2": "exit 3. fail R-evidence (evidence I1: entry, pin), R-modularity-gate (modularity_gate fail). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I3": "exit 3. fail R-evidence (evidence I1: entry, pin), R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail), R-main-receipt (missing-main-receipt). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-self-pipeline, R-catalog-fit (advisory: catalog-fit skip_install).",
     "ceiling_I3": "exit 3. fail R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail). pass R-not-excluded, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install), hard stops.",
     "ceiling_dry_run": "skip qwen3-8-27b-opencode-lora R-modularity-gate: modularity_gate fail",
     "launch_check": "launch qwen3-8-27b-opencode-lora none"
@@ -223,7 +223,7 @@
     {
       "kind": "fetcher-shape",
       "where": "examples/x-intake-local/smoke_206.py",
-      "detail": "The live fetcher calls the Hugging Face revision URL for this pin, sends Accept application/vnd.github+json, and reads sha and commit.message. This lane did not call that URL. The stub tests pass a local JSON object with those keys. find_instruction_like returned 0 hits on the smoke file."
+      "detail": "The live fetcher calls the Hugging Face revision URL for this pin, sends Accept application/vnd.github+json, and reads sha and commit.message from that response before it prints sha, match, and message. This lane did not call that URL. The stub tests print a local object with sha, match, and message, not commit.message. find_instruction_like returned 0 hits on the smoke file."
     },
     {
       "kind": "catalog-fit-reason",
