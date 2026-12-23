@@ -43,7 +43,8 @@ if [ -n "$DIFF" ] || [ "$ROUTE_ONLY" -eq 1 ]; then
   [ "$UNCLEARED" -eq 1 ] && route_args+=(--review-uncleared)
   decision=$(PYTHONPATH="$SCRIPT_DIR/.." python3 -m dolioslib.split_route "${route_args[@]}") || exit 2
   if [ "$ROUTE_ONLY" -eq 1 ]; then printf '%s\n' "$decision"; exit 0; fi
-  if printf '%s' "$decision" | grep -q '"backend": "local"'; then
+  backend=$(printf '%s' "$decision" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("backend", ""))') || exit 2
+  if [ "$backend" != "frontier" ]; then
     echo "build-lane: route local; frontier cage not started: $decision" >&2
     exit 7
   fi

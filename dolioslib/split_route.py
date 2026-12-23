@@ -167,7 +167,7 @@ def model_tables_only(text: str) -> str:
         if m:
             name = m.group(1).replace('"', "").replace("'", "").strip()
             keep = name.startswith("model.") and not line.lstrip().startswith("[[")
-        if keep:
+        if keep and not line.lstrip().startswith("#"):
             out.append(line)
     return "\n".join(out).rstrip() + "\n" if out else ""
 
@@ -205,7 +205,7 @@ def source_grok_home() -> Path:
     return Path(raw).expanduser() if raw else Path.home() / ".grok"
 
 
-def prepare_review_home(dest: Path, *, source: Path | None = None, root: Path | None = None) -> Path:
+def prepare_review_home(dest: Path, *, source: Path | None = None, root: Path | None = None, review_model: str | None = None) -> Path:
     """Write a throwaway GROK_HOME for one local review call. Reads, never writes, the source."""
     guard = review_guard(root)
     src = Path(source) if source is not None else source_grok_home()
@@ -213,7 +213,9 @@ def prepare_review_home(dest: Path, *, source: Path | None = None, root: Path | 
         text = (src / "config.toml").read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         text = ""
-    body = _cap_model(model_tables_only(text), str(guard["review_model"]), int(guard["max_output_tokens"]))
+    body = model_tables_only(text)
+    for mid in sorted({str(guard["review_model"]), str(review_model or guard["review_model"])}):
+        body = _cap_model(body, mid, int(guard["max_output_tokens"]))
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     os.chmod(dest, 0o700)
@@ -238,7 +240,7 @@ def review_argv(prompt_file: str, *, grok: str = "grok", model: str | None = Non
         "--no-plan",
         "--disable-web-search",
         "--disallowed-tools", "search_tool,use_tool",
-        "--max-turns", "2",
+        "--max-turns", "1",
     ]
 
 
@@ -279,7 +281,7 @@ def _main(argv: list[str] | None = None) -> int:
                 "on" if d["cloud_enabled"] else "off", d["reason"]))
         return 0
     home = Path(args.home) if args.home else Path(tempfile.mkdtemp(prefix="dolios-review-home-"))
-    prepare_review_home(home)
+    prepare_review_home(home, review_model=args.model)
     print(json.dumps({
         "argv": review_argv(args.prompt_file, grok=args.grok, model=args.model),
         "env": {"GROK_HOME": str(home), **MCP_OFF_ENV},
