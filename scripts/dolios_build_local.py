@@ -73,6 +73,7 @@ from dolioslib.build_size import (  # noqa: E402
     line_cap_reason,
     resolve_caps,
 )
+from dolioslib.opencode_flags import opencode_run_argv  # noqa: E402
 from dolioslib.review_chunks import (  # noqa: E402
     BuildAlreadyRunning,
     ReviewBudgetExceeded,
@@ -4315,7 +4316,7 @@ def build_local(argv: list[str] | None = None) -> int:
                 targeted=review_targeted,
             )
             review_targeted = False
-            cmd = [binary, "run", "--pure", "--model", "ollama/%s" % args.model_name, "--variant", "none", prompt]
+            cmd = opencode_run_argv(binary, args.model_name, "none", prompt)
             git_saved = isolate_worktree_git(worktree)
             stub_binds = _stub_extra_rw()
             sandbox_extra_rw = [str(path) for path in stub_binds]

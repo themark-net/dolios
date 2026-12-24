@@ -17,6 +17,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+try:
+    from .opencode_flags import opencode_run_argv
+except ImportError:  # loaded as a plain script
+    from opencode_flags import opencode_run_argv
+
 EXIT_OK, EXIT_FAIL, EXIT_USAGE = 0, 1, 2
 FALLBACK_NOTICE = (
     "notice: DOLIOS_BOT_INTERFACE=hermes was requested but Hermes is missing; "
@@ -235,7 +240,7 @@ def run_opencode(prompt: str, env: dict, root: Path, timeout: float, base: str, 
     variant = "none" if reasoning == "off" else "high"
     config = write_opencode_config(work, base, model)
     sandbox = work / "opencode"
-    cmd = [binary, "run", "--pure", "--model", f"ollama/{model}", "--variant", variant, prompt]
+    cmd = opencode_run_argv(binary, model, variant, prompt)
     child_env = _scrub(
         env,
         OPENAI_BASE_URL=base,

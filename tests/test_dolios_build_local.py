@@ -1923,9 +1923,15 @@ class CloudBuildUnchangedTests(unittest.TestCase):
         self.assertTrue((version.stdout or version.stderr).strip())
         help_proc = subprocess.run([binary, "run", "--help"], text=True, capture_output=True, timeout=20)
         text = (help_proc.stdout or "") + (help_proc.stderr or "")
-        self.assertIn("--pure", text)
         self.assertIn("--model", text)
-        self.assertIn("--variant", text)
+        # opencode builds without --pure / --variant (for example v2.6.6) are
+        # supported: the harness detects support and only passes listed flags.
+        from dolioslib.opencode_flags import opencode_run_argv
+
+        argv = opencode_run_argv(binary, "m", "none", "prompt")
+        self.assertEqual("--pure" in argv, "--pure" in text)
+        self.assertEqual("--variant" in argv, "--variant" in text)
+        self.assertIn("--model", argv)
 
 
 class GateTests(unittest.TestCase):

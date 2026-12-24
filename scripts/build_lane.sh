@@ -20,7 +20,12 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 lane_git_scrub_env
 WT="" PROMPT="" LOG="/dev/stderr" TURNS=250 TIMEOUT=7200
 DIFF="" FAILS=0 UNCLEARED=0 ROUTE_ONLY=0
+usage() { echo "usage: build_lane.sh --wt DIR --prompt FILE [--log FILE] [--max-turns N] [--timeout S] [--difficulty easy|medium|hard] [--local-failures N] [--review-uncleared] [--route-only]" >&2; }
+need_value() { [ "$1" -ge 2 ] || { echo "build_lane.sh: $2 needs a value" >&2; usage; exit 2; }; }
 while [ $# -gt 0 ]; do
+  case "$1" in
+    --wt|--prompt|--log|--max-turns|--timeout|--difficulty|--local-failures) need_value $# "$1" ;;
+  esac
   case "$1" in
     --wt) WT=$2; shift 2 ;;
     --prompt) PROMPT=$2; shift 2 ;;

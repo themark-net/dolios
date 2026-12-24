@@ -215,3 +215,45 @@ prints the argv and env for one guarded local review call:
 - Output cap: the local review model (`qwen36`) gets
   `max_completion_tokens = 1500` in that throwaway home, the grok CLI's
   per-response cap (the equivalent of Ollama `num_predict`).
+
+
+## Follow-ups (themark-net/dolios#3)
+
+- Source config stays read-only: `review-cmd --home DIR` exits 2 and writes
+  nothing when DIR resolves (symlinks included) to the source grok home or the
+  operator's default grok home.
+- TOML filtering parses the source config as TOML instead of scanning lines. A
+  line such as `[mcp_servers.x]` inside a multi-line string in a model table
+  stays string content, and models defined inline under `[model]` are kept
+  along with `[model.<id>]` tables. A source that does not parse copies
+  nothing.
+- `local_review_guard.disable_mcp` is read at runtime (default true). When it
+  is false the source config is copied whole and the MCP-off env and
+  `--disallowed-tools` are not applied.
+- Temp home lifecycle: a default `review-cmd` home carries a marker, and the
+  printed JSON includes a `cleanup` argv
+  (`python3 -m dolioslib.split_route review-cleanup DIR`) that removes only
+  such homes. `review-cmd --exec` (and `scripts/local_review.sh`) runs the
+  guarded review and removes its temp home on exit. Default homes older than
+  6 hours are swept on the next default `review-cmd`.
+- `scripts/build_lane.sh` value flags with no argument exit 2 with usage.
+
+### End-to-end local arm
+
+`scripts/build_split.sh --wt WT --prompt FILE --difficulty easy` is the
+canonical caller. It runs `build_lane.sh`; when that exits 7 (local route) it
+runs `scripts/dolios_build_local.py --repo WT --prompt-file FILE` and returns
+its status. Other exit statuses pass through unchanged.
+`--local-build-arg ARG` forwards extra local build options.
+
+### Guarded local review entry point
+
+`scripts/local_review.sh --prompt-file FILE [--model ID]` runs one
+single-turn local review through the guarded `review-cmd --exec`, so it uses
+no MCP servers and the <= 1500 token cap by default, and leaves no temp home.
+
+### opencode flag detection
+
+`dolioslib/opencode_flags.py` reads the installed opencode help and passes
+`--pure` and `--variant` only when that build lists them (opencode v2.6.6
+rejects both). The installed opencode is not modified.
