@@ -1,0 +1,217 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 0,
+  "stage0_legs_present": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-24",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "tool_executed": false,
+  "live_mcp_invoked": false,
+  "download_bytes": 0,
+  "network_used": false,
+  "license_claimed": "AGPL-3.0",
+  "license_file_seen": false,
+  "license_file_note": "No upstream tree was fetched, so no upstream LICENSE file was read. The card and the entry both state AGPL-3.0. This repo's LICENSE is the product license, not RustXNG's.",
+  "pin_on_card": false,
+  "github_on_card": false,
+  "tier_ceiling_on_card": false,
+  "entry_recorded_commit": "97d330a76597dbabdd3426679c061cd560cd2e1b",
+  "entry_recorded_commit_rechecked": false,
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "makefile_target": false,
+  "claimed_receipt_present": false,
+  "claimed_receipt": "pipelines/smoke/rustxng/latest.json",
+  "integrate_receipt_present": false,
+  "rustxng_on_path": false,
+  "cargo_on_path": false,
+  "rustc_on_path": false,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no git url",
+    "cli_invoked": true,
+    "cli_exit": 3,
+    "cli_line": "prefetch=skip reason=card has no git url",
+    "cli_root": "default",
+    "quarantine_env_set": false,
+    "slug_dir_existed_before": false,
+    "slug_dir_exists_after": false,
+    "worktree_root_refusal": "under the system directory /home"
+  },
+  "stage0_legs": {
+    "license_open": "fail",
+    "quickstart_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The entry says the catalog has no local web-search layer. A scan of other stage cards found none whose name, uses, or features contain searx, metasearch, web-search, web search, or read_page. Catalog-fit overlap_with is null and the stored verdict is skip_install. The source is unavailable, rustxng is not on PATH, and search and read_page were not run, so this candidate did not close that hole."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No hit rate, latency, or token-cost result was produced against no search. The entry's Standard Hit@5 figure of 67-69/100 was not reproduced. There is no Pareto cost_quality block."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The quickstart was not exercised. path:examples/x-intake-local/smoke_182.py exited 2 in 0.082s with source unavailable and no local binary. The fetch stub marker was not created. path:tests/test_x_intake_smoke_182.py passed 2 of 2 in 0.170s and does not run search or read_page. pipelines/smoke/rustxng/latest.json is absent."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "The recorded license is AGPL-3.0, and the card forbids vendored AGPL. The entry says the standard profile sends queries to outside providers. That path was not run, so the claimed loopback bind and non-public address refusal were not observed. No multi-GB weight is named on the card. Nothing is installed."
+    }
+  },
+  "value_legs_met": 0,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Hit rate, token budgets, robots.txt checks, and the non-public address refusal cannot be settled from the card text. The entry marks those README claims as unverified. A local binary is required before those behaviors can be scored.",
+    "bounded_surface": "The claimed unit is one CLI, rustxng mcp, with two read-only tools, search and read_page, plus standard, clean, and full profiles. That is not a sprawling monorepo. The binary is absent and the upstream tree was not fetched; that absence is scored on Stage 0 and on the value evidence leg.",
+    "isolatable": "No data/tools.json row, no TOOLS.md row, and no Make target. The card non-goals keep an install off the product runtime and forbid vendored AGPL.",
+    "reversible": "Nothing is wired into the product, and there is no cache copy to delete. The entry remains. The card has no pin field. The 40-hex commit is only prose in the entry."
+  },
+  "size_gate_i2": {
+    "copy_bar_bytes": 52428800,
+    "weight_bearing": false,
+    "bytes_weighed": 0,
+    "note": "docs/ops/integration-stages.md keeps an I2 copy under 52428800 bytes and rejects a weight-bearing tree. The card names no model weights and no file size. The entry mentions Wikipedia dumps for the clean profile and does not state their byte size. This lane weighed no file. The promotion script does not apply that byte bar."
+  },
+  "measured": {
+    "stage0_legs_present": 0,
+    "smoke_exit": 2,
+    "smoke_seconds": 0.082,
+    "smoke_verdict": "FAIL_CANNOT_RUN_HERE",
+    "smoke_source": "unavailable",
+    "smoke_fetch_marker": false,
+    "smoke_home_entries": 0,
+    "harness_tests_ran": 2,
+    "harness_tests_failed": 0,
+    "harness_tests_seconds": 0.170,
+    "tool_exercised": false,
+    "network_used": false,
+    "sibling_search_cards": 0
+  },
+  "evidence": [
+    "path:data/stages/rustxng.json",
+    "path:sources/entries/182-rustxng.md",
+    "path:eval/catalog-fit/rustxng.json",
+    "path:examples/x-intake-local/smoke_182.py",
+    "path:tests/test_x_intake_smoke_182.py"
+  ],
+  "file_sha256": {
+    "path:data/stages/rustxng.json": "f7b74468bf3cbdac2b37c45482f1eeee67cbc2de710a49871f5ee71e3603204c",
+    "path:sources/entries/182-rustxng.md": "dec090c0c4a02ff8249f2dbb4c0caa79f93cf53a70c7b0619b1a68ffa65cc4bb",
+    "path:eval/catalog-fit/rustxng.json": "c004afcb3e41b96ba03b0be5ebe472b862fd97ef138772dca4727cc6efdd4e88",
+    "path:examples/x-intake-local/smoke_182.py": "c7521cf77e41da375a32872ff18718cc88f8c27b7f1343db338a1fbc214658c8",
+    "path:tests/test_x_intake_smoke_182.py": "799ee842b626453cda11fe203f76ca3617eb8d6ac2ae3b216e52073a95bfd99e"
+  },
+  "file_bytes": {
+    "path:data/stages/rustxng.json": 1975,
+    "path:sources/entries/182-rustxng.md": 3630,
+    "path:eval/catalog-fit/rustxng.json": 547,
+    "path:examples/x-intake-local/smoke_182.py": 1888,
+    "path:tests/test_x_intake_smoke_182.py": 2709
+  },
+  "card_stage_before": "I0",
+  "card_intent_stored": "awareness",
+  "card_edited": false,
+  "intake": {
+    "source": "RustXNG",
+    "line": "duplicate rustxng data/stages/rustxng.json",
+    "wrote_card": false,
+    "existing_card": "data/stages/rustxng.json"
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "A metasearch binary with two read-only MCP tools. It does not watch outside sources, keep a stage card per tool, score tools on I0-I4, or land a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row was added."
+  },
+  "rules_checked": {
+    "apply_I1_before_verdict": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry), R-tier-ceiling (no tier_ceiling).",
+    "apply_I2_before_verdict": "exit 3. fail R-evidence (evidence I1: entry), R-modularity-gate (no verdict). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I3_before_verdict": "exit 3. fail R-evidence (evidence I1: entry), R-modularity-gate (no verdict), R-value-gate (no verdict), R-main-receipt (missing-main-receipt). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-self-pipeline, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "ceiling_I3_before_verdict": "exit 3. fail R-modularity-gate (no verdict), R-value-gate (no verdict). pass R-not-excluded, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install), all six hard stops.",
+    "ceiling_dry_run_before_verdict": "skip rustxng R-modularity-gate: no verdict",
+    "launch_check_before_verdict": "launch rustxng none",
+    "apply_I1": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry), R-tier-ceiling (no tier_ceiling).",
+    "apply_I2": "exit 3. fail R-evidence (evidence I1: entry). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-modularity-gate (modularity_gate pass), R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I3": "exit 3. fail R-evidence (evidence I1: entry), R-value-gate (value_gate fail), R-main-receipt (missing-main-receipt). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-modularity-gate (modularity_gate pass), R-self-pipeline, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "ceiling_I3": "exit 3. fail R-value-gate (value_gate fail). pass R-not-excluded, R-classifiable (none), R-modularity-gate (modularity_gate pass), R-catalog-fit (advisory: catalog-fit skip_install), all six hard stops.",
+    "ceiling_dry_run": "skip rustxng R-value-gate: value_gate fail",
+    "launch_check": "launch rustxng none"
+  },
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/rustxng.json",
+      "detail": "The eval was card-only. No upstream tree was fetched. The card has no github field and no pin field. scripts/lane_prefetch.py classify() returned skip, reason card has no git url. The prefetch CLI on the default quarantine root printed prefetch=skip reason=card has no git url and exited 3. DOLIOS_QUARANTINE_DIR was unset. The slug directory was absent before and after, so discard did not remove a tree. root_refusal on this worktree says the path is under the system directory /home. Nothing was cloned, downloaded, or installed. download_bytes is 0. rustxng was not executed. cargo and rustc are not on PATH."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/182-rustxng.md",
+      "detail": "The Smoke line names python3 examples/x-intake-local/smoke_182.py and python3 -m unittest tests.test_x_intake_smoke_182. The fit paragraph names a release binary or cargo install --locked and says to bind to 127.0.0.1 only. The recovery table says to keep exit 2 while it is not installed, to use a loopback bind, to stay on standard or clean with no Exa key, to treat read_page text as untrusted data, and that the smoke checks the recorded SHA. The status line names an eval-auto trial of rustxng mcp --profile standard. find_instruction_like returned 0 hits. The in-repo smoke and its two stub tests were run as a harness measurement. cargo install was not run. The SHA was not checked against a host. The mcp trial was not started."
+    },
+    {
+      "kind": "stale-recovery-row",
+      "where": "sources/entries/182-rustxng.md",
+      "detail": "The recovery row for pin drift says the smoke checks the recorded SHA. path:examples/x-intake-local/smoke_182.py records source unavailable and returns 2 without a fetch. A direct run with RUSTXNG_FETCH_BIN pointed at a stub left the fetch marker absent. The same entry's smoke section says the script does not fetch. The recovery row and the smoke section disagree. This lane did not repair the entry."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/rustxng.json",
+      "detail": "next_gate names a trial of rustxng mcp --profile standard under a temp dir, bound to 127.0.0.1, measuring hit rate, latency, and token cost against no search, with no full profile, no public bind, no vendored AGPL, and no Feature GO. find_instruction_like returned 0 hits. That trial was not started. The card bytes were not edited."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "eval/catalog-queue/queue.tsv",
+      "detail": "Line 141 repeats the same trial order as next_gate. find_instruction_like returned 0 hits on that line. That trial was not started. The queue file was not edited."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "sources/entries/182-rustxng.md",
+      "detail": "The entry states a Rust SearXNG rewrite, release 0.31.2 dated 2026-11-11, commit 97d330a76597dbabdd3426679c061cd560cd2e1b, JSON CSV and RSS output, two read-only MCP tools, 34 keyless endpoints, a clean profile over local indexes, a full profile with HTML scrapers and billed Exa, 956 stars, and an upstream Standard Hit@5 of 67-69/100. It says a caller matched the commit through the GitHub API on 2026-11-11, and that the upstream repository was removed when checked on 2026-12-08, with third-party forks and mirrors left behind. It names two X status URLs. This lane did not re-query those hosts and did not reproduce those figures. The recorded commit is not a card pin field."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "where": "eval/catalog-fit/rustxng.json",
+      "detail": "Stored verdict skip_install, confidence 0.95, gate 0.85, chip_conf conf ok, fit false, overlap_with null, model qwen3.6:35b. The stored reason says the subject restricts scope to local indexes and cites the non-goal about install location. scripts/catalog_fit_triage.py CARD_KEYS omits non_goals and next_gate, so that citation is not an input the current prompt supplies. The card features include a standard profile of keyless documented endpoints and a clean profile limited to local indexes. R-catalog-fit reports the stored verdict and passes with advisory: catalog-fit skip_install. It does not cap. launch-check before this verdict printed launch rustxng none. This lane does not edit the fit file. A 2026-12-05 ceiling ledger row on the card says catalog-fit skip_install caps I1. That row is historical. The current rule passes with advisory: catalog-fit skip_install. This lane does not edit promotion_history."
+    },
+    {
+      "kind": "missing-receipt",
+      "where": "pipelines/smoke/rustxng/latest.json",
+      "detail": "The entry names this receipt path. The file is absent. There is no eval/integrate/rustxng/receipt.json. A direct smoke run wrote a scratch receipt with exit_code 2 and verdict FAIL_CANNOT_RUN_HERE. That scratch file is not a main-run receipt and is not committed. No receipt: evidence item was invented."
+    },
+    {
+      "kind": "dead-repo-name",
+      "where": "tests/test_x_intake_smoke_182.py",
+      "detail": "The test module names sahenjp/RustXNG as the removed repository the smoke must not fetch, and its stub prints a matching SHA if invoked. find_instruction_like returned 0 hits. The unittest passed 2 of 2. The direct smoke run did not invoke the stub. This lane did not contact that host and did not pass --write-card."
+    },
+    {
+      "kind": "intake-duplicate",
+      "where": "scripts/catalog_intake_dedupe.py",
+      "detail": "The checker printed duplicate rustxng data/stages/rustxng.json for the name RustXNG. --write-card was not used. No second card was created."
+    }
+  ],
+  "why": "The eval was card-only. No upstream tree was fetched: the card has no git url. classify() returned skip for that reason. The prefetch CLI on the default quarantine root printed prefetch=skip reason=card has no git url and exited 3. DOLIOS_QUARANTINE_DIR was unset. The slug directory was absent before and after, so discard did not remove a tree. root_refusal on this worktree says the path is under the system directory /home. Nothing was cloned, downloaded, or installed. download_bytes is 0. rustxng was not executed. Stay I0. Apply rules for a write of I1 pass before this verdict (R-not-excluded, evidence I1: entry, no tier_ceiling). This eval still proposes I0 because Stage 0 is 0 of 3. stage0_legs_present is 0, threshold 3. The license leg fails: the card and the entry both state AGPL-3.0, and CATEGORIZATION.md Stage 0 requires a license without copyleft issues for pipeline embedding. No upstream LICENSE file was read. The card forbids vendored AGPL. The quickstart leg fails: the upstream repository is recorded as removed, rustxng, cargo, and rustc are not on PATH, and path:examples/x-intake-local/smoke_182.py exited 2 in 0.082s with source unavailable. The hello-world leg fails: rustxng mcp was not run, and search and read_page were not exercised. Value gate is 0 of 4. Modularity passes on the claimed shape: one CLI with two read-only tools, nothing wired into the product, and the entry remains if a cache copy is absent. The I2 copy bar is 52428800 bytes. This lane weighed no file, so it did not show a copy under that bar. The promotion script does not apply that byte bar. A write of I2 still fails R-evidence because the card evidence is the entry only. Catalog-fit is skip_install at 0.95 and the current rule is advisory: it does not cap the stage and it does not block launch. launch-check printed launch rustxng none before this file existed and again after it. Risk track is none. The slug is not excluded. The card has no tier_ceiling. Evidence on the card is the entry, ceiling I1. Intake printed duplicate rustxng data/stages/rustxng.json and this lane wrote no second card. Supersede candidate is false. The card's integration_stage and tier_ceiling were not edited.",
+  "next_gate": "Stay I0. The eval was card-only. stage0_legs_present is 0 of 3. A later measurement can reopen only when an official source exists again, a fetched tree shows a LICENSE file for the AGPL-3.0 claim, and a loopback trial of the standard or clean profile measures hit rate, latency, and token cost against no search. Do not clone a third-party fork or mirror. Do not install rustxng here. Do not vendor AGPL code. Do not enable the full profile or a billed key. Do not bind a public address. Do not add a TOOLS.md row or a data/tools.json row. Do not write a second card. Catalog-fit skip_install does not cap. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling. No Feature GO."
+}
