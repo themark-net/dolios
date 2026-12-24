@@ -572,6 +572,30 @@ class OpencodeFlagDetectionTests(unittest.TestCase):
         self.assertIn("--variant", argv)
         self.assertFalse(marker.exists())
 
+    def test_commands_header_cli_reads_variant_from_run_help(self) -> None:
+        """B1: opencode 1.18.x top-level --help says "Commands:" and lists --pure,
+        while --variant appears only under run --help."""
+        from dolioslib import opencode_flags as of
+
+        b = self.fake("oc-118",
+                      'if [ "$1" = "--help" ]; then\n'
+                      '  echo "Commands:"\n'
+                      '  echo "  opencode run [message..]     run opencode with a message"\n'
+                      '  echo "      --pure          run without external plugins"\n'
+                      "  exit 0\nfi\n"
+                      'if [ "$1" = "run" ] && [ "$2" = "--help" ]; then\n'
+                      '  echo "opencode run [message..]"\n'
+                      '  echo "Options:"\n'
+                      '  echo "      --pure          run without external plugins"\n'
+                      '  echo "      --variant       model variant"\n'
+                      "  exit 0\nfi\n"
+                      "exit 3\n")
+        argv = of.opencode_run_argv(b, "m", "none", "p")
+        self.assertIn("--pure", argv)
+        self.assertIn("--variant", argv)
+        self.assertEqual(argv[argv.index("--variant") + 1], "none")
+        self.assertIn("--variant", of.opencode_run_argv(b, "m", "high", "p"))
+
     @unittest.skipUnless(shutil.which("opencode"), "opencode not installed")
     def test_installed_opencode_argv_matches_its_help(self) -> None:
         from dolioslib import opencode_flags as of

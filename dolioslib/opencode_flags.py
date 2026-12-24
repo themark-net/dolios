@@ -22,15 +22,29 @@ def _run(argv: list[str]) -> str:
     return (proc.stdout or "") + (proc.stderr or "")
 
 
+def _lists_run_subcommand(top: str) -> bool:
+    """True when top-level help is a real CLI listing that has a run subcommand.
+
+    opencode 1.18.x prints "Commands:" with lines like "opencode run [message..]";
+    v2.x prints "SUBCOMMANDS" / "OpenCode command line". Test stubs print a usage
+    line or nothing, and must not be asked for run --help (they act as the agent).
+    """
+    if "SUBCOMMANDS" in top or "OpenCode command line" in top:
+        return True
+    if re.search(r"(?mi)^\s*commands:\s*$", top):
+        return True
+    return bool(re.search(r"(?m)^\s+(?:\S*opencode\s+)?run(?:\s|$|\s*\[)", top))
+
+
 def run_help_text(binary: str) -> str:
     """Help text for opencode run, without starting an agent.
 
     Test stubs often act as the agent on any run argv, so first ask
-    <binary> --help. Only a real CLI (top-level help lists SUBCOMMANDS) is
+    <binary> --help. Only a real CLI (top-level help lists its commands, including run) is
     then asked for run --help, where its run flags are listed.
     """
     top = _run([binary, "--help"])
-    if "SUBCOMMANDS" in top or "OpenCode command line" in top:
+    if _lists_run_subcommand(top):
         run_help = _run([binary, "run", "--help"])
         if run_help.strip():
             return run_help
