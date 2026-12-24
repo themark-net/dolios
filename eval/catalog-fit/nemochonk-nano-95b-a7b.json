@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is an LLM model, not a tool or utility. Dolios catalogs tools for local-first workflows, not base models. A safe default (system-provided or previously cataloged LLM) exists for inference tasks.",
+  "slug": "nemochonk-nano-95b-a7b",
+  "verdict": "skip_install"
+}

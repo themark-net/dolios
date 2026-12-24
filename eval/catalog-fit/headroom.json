@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": true,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "Fills a specific gap in local context compression for tool outputs and RAG chunks. It operates as a library/proxy/MCP server with low blast radius (no config rewrites or system services) and no paid keys required for local use. Distinct from existing catalog tools.",
+  "slug": "headroom",
+  "verdict": "fit"
+}

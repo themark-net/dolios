@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": true,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "Fills a specific gap in deterministic query-aware context compaction for long-running agents. The tool is local-first (Python standard library core), has low blast radius (no runtime takeover or secrets handling), and provides unique value not covered by existing catalog tools.",
+  "slug": "tameru-compaction-system",
+  "verdict": "fit"
+}
