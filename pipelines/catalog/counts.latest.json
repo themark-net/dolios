@@ -1,7 +1,7 @@
 {
-  "card_count": 199,
-  "cards_sha256": "65646ef729c19fc510903657f59c89f0bdce8b172c383dcc0a79a6073d2c8b36",
-  "coverage": "199 tools registered",
+  "card_count": 202,
+  "cards_sha256": "c7a8fd180131bc9e382a718d9bb892d14d544ef0288e642d8d61ff0b2bdad388",
+  "coverage": "202 tools registered",
   "i2_plus": 27,
   "missing_fields": {
     "evidence": 3,
@@ -9,7 +9,7 @@
     "next_gate": 2,
     "non_goals": 0,
     "potential": 2,
-    "tier_ceiling": 61,
+    "tier_ceiling": 64,
     "uses": 2
   },
   "per_intent": {
@@ -17,7 +17,7 @@
     "ad_hoc_probe": 5,
     "adhoc_probe": 4,
     "advisory_skill_scan": 1,
-    "awareness": 91,
+    "awareness": 94,
     "awareness_fit_gate_failed": 1,
     "catalog_default": 24,
     "curated_paths_pack": 1,
@@ -45,7 +45,7 @@
     "watch": 3
   },
   "per_stage": {
-    "I0": 102,
+    "I0": 105,
     "I1": 70,
     "I2": 3,
     "I3": 24

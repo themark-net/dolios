@@ -1,0 +1,41 @@
+{
+  "name": "NemoChonk Nano 95B-A7B",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/242-nemochonk-nano-95b-a7b.md",
+  "huggingface": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+  "pin": "001e8a39c5a0559a4da5683056bcc5547f0a2a18",
+  "license": "Mistral 5 Ecosystem Open-Weight License",
+  "uses": "Open-weight MoE (95.2B total, 6.7B active on the upstream card) for local coding and agent use, with GGUF and an AMD ROCmFP4 build. Challenger to the local qwen3.6:35b lane. Catalog-only at I0.",
+  "features": [
+    "upstream card: 95.2B total / 6.7B active, 1M-token context, language and vision, reasoning effort low / high / max",
+    "jointly pretrained by Mistral and NVIDIA (upstream card; not a Dolios measurement)",
+    "Unsloth GGUF pin 230bd63684ec5070de38c6feecec8ce2767de429",
+    "ROCmFP4 GGUF pin a5226e067fbf7b00aa96520c5e974f2bcf2fc8dd",
+    "intake text attributes Strata Compact 38.15 GB (94.58% next-token agreement) and Ultra 50.7 GB (98.25%); not remeasured here",
+    "not gated; no NVIDIA stack required for a local GGUF path"
+  ],
+  "potential": "high",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of one already-local GGUF quant beside qwen3.6:35b on one small coding task. No weight download in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "HF token",
+    "paid API key",
+    "weight download",
+    "model load in this intake",
+    "change the local lane default"
+  ],
+  "evidence": [
+    "entry:sources/entries/242-nemochonk-nano-95b-a7b.md",
+    "pin:001e8a39c5a0559a4da5683056bcc5547f0a2a18",
+    "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF @ 230bd63684ec5070de38c6feecec8ce2767de429",
+    "kingjones777/NemoChonk-Nano-95B-A7B-Preview-ROCmFP4-GGUF @ a5226e067fbf7b00aa96520c5e974f2bcf2fc8dd",
+    "post:https://x.com/yume_arasaki/status/2135888184860950943",
+    "post:https://x.com/yume_arasaki/status/2135889250394714320",
+    "page:https://gufo.blog/benchmarks/nemochonk-nano"
+  ],
+  "handoff_by": "llm"
+}

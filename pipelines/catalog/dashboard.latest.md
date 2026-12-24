@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 199 tools registered.
+Coverage: 202 tools registered.
 
-Cards: 199. I2+: 27.
+Cards: 202. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 102 |
+| I0 | 105 |
 | I1 | 70 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 199. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 91 |
+| awareness | 94 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 199. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 61 |
+| tier_ceiling | 64 |
 
 ## Tools
 
@@ -149,6 +149,7 @@ Cards: 199. I2+: 27.
 | Harness Score | I0 | awareness |
 | harness2 | I1 | staged_evaluation |
 | HarnessRouter | I0 | awareness |
+| Headroom | I0 | awareness |
 | headson | I3 | ad_hoc_probe |
 | Hermes Agent (feedback loops) | I1 | catalog_default |
 | Hermes Teammates | I0 | awareness |
@@ -201,6 +202,7 @@ Cards: 199. I2+: 27.
 | Mycelium | I0 | awareness |
 | nano-onto | I0 | awareness |
 | neatroots | I3 | ad_hoc_probe |
+| NemoChonk Nano 95B-A7B | I0 | awareness |
 | Neuronto ARD Registry | I1 | (missing) |
 | Nightshift | I0 | awareness |
 | odai | I0 | design_reference |
@@ -250,6 +252,7 @@ Cards: 199. I2+: 27.
 | StarSling Skills | I2 | ad_hoc_probe |
 | Strata | I3 | local_probe_stayed_i2 |
 | SysKnife | I0 | awareness |
+| Tameru Compaction System | I0 | awareness |
 | taste-skill | I3 | ad_hoc_probe |
 | TeaQL Agent Kit | I0 | awareness |
 | Ternary Bonsai 2.5 27B | I0 | awareness |

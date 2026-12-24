@@ -1,0 +1,37 @@
+{
+  "name": "Tameru Compaction System",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/243-tameru-compaction-system.md",
+  "github": "https://github.com/0xWhiteMage/tameru-compaction-system",
+  "pin": "ae1a20820d14cdd7bef044172297d91ad36492f0",
+  "license": "Apache-2.0",
+  "uses": "Deterministic query-aware context compaction for long-running agents. Default extract path is local Python with an empty dependency list and no model call. Catalog-only at I0.",
+  "features": [
+    "Python >=3.10 package tameru-compaction-system, standard-library core, console script tameru-compress",
+    "upstream: fail-open, pins instructions and recent blocks, keeps evidence, optional recoverable originals",
+    "default strategy extract does not call an LLM; summarise and auto can",
+    "related Hermes plugin is a separate Apache-2.0 repo and is not part of this pin"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of compress_context on one local tool log, with recovery storage left off. No install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "upstream install",
+    "semantic extra",
+    "summary endpoint",
+    "recovery-store writes in the smoke"
+  ],
+  "evidence": [
+    "entry:sources/entries/243-tameru-compaction-system.md",
+    "pin:ae1a20820d14cdd7bef044172297d91ad36492f0",
+    "post:https://x.com/yume_arasaki/status/2135710709564781015",
+    "post:https://x.com/yume_arasaki/status/2135710830746595535",
+    "post:https://x.com/yume_arasaki/status/2135526641531294045"
+  ],
+  "handoff_by": "llm"
+}

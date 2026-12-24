@@ -1,0 +1,36 @@
+{
+  "name": "Headroom",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/244-headroom.md",
+  "github": "https://github.com/headroomlabs-ai/headroom",
+  "pin": "28b03933cebde35596cd806410e61ea5d577f54a",
+  "license": "Apache-2.0",
+  "uses": "Local context compression layer (library, proxy, MCP server) for tool outputs, logs, files, and RAG chunks before they reach an LLM. Catalog-only at I0.",
+  "features": [
+    "Python package headroom-ai (import headroom), requires Python >=3.11",
+    "one-function API compress(messages) plus a proxy and an MCP server",
+    "upstream claims about 20% fewer tokens for coding agents and 60-95% fewer for JSON; not a Dolios measurement",
+    "third-party dependencies (not a standard-library package); no NVIDIA stack and no paid key for a local compress call"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of headroom.compress on one local JSON tool log. No install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "upstream install",
+    "proxy",
+    "MCP server",
+    "tokenizer download"
+  ],
+  "evidence": [
+    "entry:sources/entries/244-headroom.md",
+    "pin:28b03933cebde35596cd806410e61ea5d577f54a",
+    "post:https://x.com/yume_arasaki/status/2135526641531294045",
+    "post:https://x.com/alex_verem/status/2135465182478647653"
+  ],
+  "handoff_by": "llm"
+}
