@@ -509,7 +509,7 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-22T17:01:50-0800",
+      "last_checked": "2026-12-23T17:01:50-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
