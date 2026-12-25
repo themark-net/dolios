@@ -11,7 +11,7 @@ Use this when a verdict should move `integration_stage`, or when a passing eval 
 
 Every move from I0 to I4, and every ceiling raise, is decided by the rules file. Nobody signs off and nothing waits for a person, except a hard stop.
 
-- Stage steps (default track): I1 needs `R-not-excluded`, `R-evidence`, `R-tier-ceiling`. I2 adds the hard stops, `R-modularity-gate`, and `R-catalog-fit` (advisory: reports the catalog-fit verdict, never caps). I3 adds `R-value-gate`, `R-main-receipt`, `R-self-pipeline`. I4 adds `R-embed`.
+- Stage steps (default track): I1 needs `R-not-excluded`, `R-evidence`, `R-tier-ceiling`. I2 adds `R-modularity-gate` and `R-catalog-fit` (advisory: reports the catalog-fit verdict, never caps). The six hard stops are listed from the I2 step, but they pass for a target of I2 and apply only to host promotion (I3 or I4). I3 adds `R-value-gate`, `R-main-receipt`, `R-self-pipeline`. I4 adds `R-embed`.
 - Security track (a scanner or guard): I2 also needs `S-sandlock-verdict` (the verdict records `"sandbox": "sandlock"`). I3 also needs `S-sandlock-trial-clean`, `S-profile-readonly`, `S-wiring`, and `S-ci-green`. There is no GATE.json and no Tester or Reviewer sign-off.
 - Ceiling (auto-raise): default track I3 when not excluded, no hard stop, `R-classifiable`, the latest verdict passes both gates, (`R-catalog-fit` is advisory and never caps). Security track I2 when not excluded, no hard stop, and classifiable, with catalog-fit advisory only; I3 when the trial is clean, the profile is read-only, the wiring passes, and both gates pass.
 - Print the rules for one card: `python3 scripts/promotion_rules.py --slug <slug> --mode apply --target I3`.
@@ -22,7 +22,7 @@ Only these stop and write a needs-mark row (kind `hard-stop`, reason starts with
 
 - `HS-live-money`, `HS-release-deploy`, `HS-secrets`, `HS-runtime-takeover`, `HS-gpu-unapproved`, `HS-pull-over-25gb-unapproved`.
 
-GPU and over-25 GB blocks clear per slug through `eval/catalog-queue/approvals.tsv` in the private ops checkout (`slug`, `block`, `decided`, `note`; block is `gpu` or `pull-over-25gb`). `--launch-check` prints `skip <slug> gpu-driver` for an approved card: the loop never starts it, and `scripts/gpu_lane_driver.sh` runs approved lanes one at a time after GPU, RAM, and disk checks. A release, deploy, money, secrets, or takeover hit cannot be approved there.
+Hard stops read structured card fields only (`risk_class`, planned or observed actions, explicit GPU requests, measured download sizes); card prose is an advisory hint and never blocks. They apply to host promotion (I3+); a sandboxed eval launch of an I0 or I1 card is never blocked by a hard stop, and neither is an I2 eval-lane launch of a card whose `hard_stop_scope` limits the stop to a real install. Any of the six categories clears per slug through `eval/catalog-queue/approvals.tsv` in the private ops checkout (`slug`, `block`, `decided`, `note`, optional `stage`; a legacy row with no stage covers every stage). `--launch-check` prints `skip <slug> gpu-driver` for a slug with a `gpu` or `pull-over-25gb` approval: the loop never starts it, and `scripts/gpu_lane_driver.sh` runs approved lanes one at a time after GPU, RAM, and disk checks.
 
 Everything else that used to wait (ceiling flags, demotion flags, parked lanes, unknown risk, exclusions that name the operator) is a failed rule in the card's `promotion_history`, not a row.
 
@@ -49,11 +49,11 @@ Never demote by hand. Never lower a ceiling. Never touch a card whose ceiling is
 
 A slug listed in `eval/catalog-queue/exclusions.tsv` fails `R-not-excluded` in apply and auto-raise. `atomic-task-graph-atg` stays on that list.
 
-## Risk track and word lists
+## Risk track and word lists (advisory hints)
 
 `risk_class` on the card wins when it is one of `security`, `live-money`, `runtime-takeover`, `secrets`, or `none`. An invalid value fails `R-classifiable`. With no field, the tokens decide. A card with no tokens fails `R-classifiable`.
 
-`risk_class: none` or `security` wins over the money, takeover, and secrets words. It does not override a GPU hit, a pull over 25 GB, or a release or deploy hit.
+Since 2026-12-25 these word lists and the size pattern feed only `prose_hints` and the security-track choice. They never raise a hard stop and never block a launch; hard stops read structured fields only. `risk_class: none` or `security` wins over the money, takeover, and secrets words.
 
 The lists live in `scripts/catalog_auto_raise.py`. These tokens must match that script.
 

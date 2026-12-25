@@ -93,9 +93,9 @@ class ReceiptLinkTest(unittest.TestCase):
         write_receipt(self.repo, "sectool", self.main_sha)
         cases.append(("sectool", card(self.repo, "sectool", risk_class="security")))
         write_receipt(self.repo, "moneytool", self.main_sha)
-        cases.append(("moneytool", card(self.repo, "moneytool", uses="Places trading orders through a broker.")))
+        cases.append(("moneytool", card(self.repo, "moneytool", risk_class="live-money", uses="Places trading orders through a broker.")))
         write_receipt(self.repo, "gputool", self.main_sha)
-        cases.append(("gputool", card(self.repo, "gputool", risk_class="none", uses="Runs a ROCm gpu kernel.")))
+        cases.append(("gputool", card(self.repo, "gputool", risk_class="none", requires_gpu=True, uses="Runs a ROCm gpu kernel.")))
         write_receipt(self.repo, "lowceil", self.main_sha)
         cases.append(("lowceil", card(self.repo, "lowceil", ceiling="I1", risk_class="none")))
         cases.append(("noreceipt", card(self.repo, "noreceipt", risk_class="none")))
@@ -119,7 +119,7 @@ class ReceiptLinkTest(unittest.TestCase):
         stays I2.
         """
         write_receipt(self.repo, "gputool", self.main_sha)
-        path = card(self.repo, "gputool", risk_class="none", uses="Runs a ROCm gpu kernel.")
+        path = card(self.repo, "gputool", risk_class="none", requires_gpu=True, uses="Runs a ROCm gpu kernel.")
         body = json.loads(path.read_text(encoding="utf-8"))
         updated, linked, note = self.mod.link_main_receipt(body, self.repo, "gputool")
         self.assertEqual(note, "linked")

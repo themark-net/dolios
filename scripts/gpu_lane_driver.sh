@@ -25,8 +25,8 @@
 #     MemAvailable >= DOLIOS_GPU_MIN_RAM_GIB. Otherwise wait DOLIOS_GPU_WAIT_SEC and
 #     check again, up to DOLIOS_GPU_MAX_WAITS times, then park "no headroom".
 #     The driver never stops, signals, or reconfigures another process.
-#   - Disk: a slug approved for pull-over-25gb needs the largest GB figure on
-#     its card (default 40) plus DOLIOS_GPU_DISK_MARGIN_GB free under
+#   - Disk: a slug approved for pull-over-25gb needs its structured or measured
+#     artifact size (default 40 when the card has none) plus DOLIOS_GPU_DISK_MARGIN_GB free under
 #     DOLIOS_GPU_PULL_DIR (default ~/.cache/dolios/tools), else park "no disk".
 # Then it writes the lane marker (noclobber), a GPU ticket in
 # $STATE/tickets/TICKET-<slug>.md, and runs scripts/eval_lane.sh in the
@@ -203,11 +203,15 @@ headroom() {
 approved_pull() { awk -F'\t' -v s="$1" '$1==s && $2=="pull-over-25gb" {f=1} END {exit !f}' "$APPROVALS"; }
 
 need_gb() {
-  local card="$ROOT/data/stages/$1.json" n=""
-  if [ -f "$card" ]; then
-    n=$(grep -o -i -E '[0-9]+(\.[0-9]+)? ?gi?b\b' "$card" | grep -o -E '^[0-9]+(\.[0-9]+)?' | sort -n | tail -n 1)
-  fi
-  printf '%s\n' "${n:-40}" | awk '{printf "%d\n", $1 + 0.999}'
+  # Structured or measured artifact size (download_gb, download_bytes,
+  # artifact_path, or the same keys in resources / resource_manifest /
+  # measured). Card prose is not read. No structured size: 40.
+  local n=""
+  n=$(python3 "$ROOT/scripts/catalog_auto_raise.py" --root "$ROOT" --disk-need "$1" 2>/dev/null) || n=""
+  case "$n" in
+    ''|*[!0-9]*) n=40 ;;
+  esac
+  printf '%s\n' "$n"
 }
 
 free_gb() { df -P -BG "$PULL_DIR" | awk 'NR==2 {gsub("G","",$4); print $4}'; }

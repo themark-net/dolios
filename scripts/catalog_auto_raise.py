@@ -187,64 +187,265 @@ def has_gpu(tokens: set[str]) -> bool:
     return bool(parts & {"gpu", "vulkan", "rocm", "hip", "cuda"})
 
 
-APPROVABLE = ("gpu", "pull-over-25gb")
+APPROVABLE = ("gpu", "pull-over-25gb", "live-money", "release-deploy", "runtime-takeover", "secrets")
 APPROVALS_REL = "eval/catalog-queue/approvals.tsv"
-APPROVALS_HEADER = "slug\tblock\tdecided\tnote"
+APPROVALS_HEADER = "slug	block	decided	note"
+APPROVAL_STAGES = ("*",) + STAGES
+PULL_LIMIT_GB = 25.0
+GB = 1_000_000_000  # decimal GB, as model downloads are published
+
+# Structured resource and action fields. Card prose (uses, features, tags,
+# catalog_tags, next_gate) never raises a hard stop: it is an advisory hint.
+DOWNLOAD_GB_KEYS = ("download_gb", "measured_download_gb", "artifact_gb", "pull_gb")
+DOWNLOAD_GIB_KEYS = ("download_gib", "measured_download_gib", "artifact_gib")
+DOWNLOAD_BYTES_KEYS = ("download_bytes", "artifact_bytes", "measured_bytes", "measured_download_bytes")
+ARTIFACT_PATH_KEYS = ("artifact_path", "local_artifact")
+GPU_KEYS = ("requires_gpu", "gpu_required", "gpu_device", "device_passthrough", "host_model_lock")
+MANIFEST_KEYS = ("resources", "resource_manifest", "measured")
+ACTION_KEYS = ("planned_actions", "host_actions", "observed_effects", "observed_findings", "sandbox_findings")
+ACTION_ALIASES = {
+    "gpu": "gpu",
+    "pull-over-25gb": "pull-over-25gb",
+    "live-money": "live-money",
+    "release-deploy": "release-deploy",
+    "release": "release-deploy",
+    "deploy": "release-deploy",
+    "runtime-takeover": "runtime-takeover",
+    "secrets": "secrets",
+}
+CATEGORY_RULE = {
+    "live-money": "HS-live-money",
+    "release-deploy": "HS-release-deploy",
+    "secrets": "HS-secrets",
+    "runtime-takeover": "HS-runtime-takeover",
+    "gpu": "HS-gpu-unapproved",
+    "pull-over-25gb": "HS-pull-over-25gb-unapproved",
+}
+RULE_CATEGORY = {rid: cat for cat, rid in CATEGORY_RULE.items()}
+STOP_ORDER = ["HS-live-money", "HS-release-deploy", "HS-secrets", "HS-runtime-takeover",
+              "HS-gpu-unapproved", "HS-pull-over-25gb-unapproved"]
 
 
-def load_approvals(root: Path) -> dict[str, frozenset[str]]:
-    """slug -> approved blocks. A missing file is no approvals. Bad rows raise RaiseError."""
+class ApprovalSet(frozenset):
+    """Approved categories for one slug. Behaves like the old frozenset of
+    blocks; .stages maps a category to the stages its rows name ("*" = any)."""
+
+    def __new__(cls, blocks=(), stages: dict | None = None):
+        obj = super().__new__(cls, blocks)
+        obj.stages = {k: frozenset(v) for k, v in (stages or {}).items()}
+        return obj
+
+    def allows(self, block: str, stage: str | None) -> bool:
+        """True when a row approves block at stage. A row naming stage S covers
+        S and every later stage. A legacy row (no stage) covers every stage."""
+        if block not in self:
+            return False
+        scopes = self.stages.get(block) or frozenset({"*"})
+        if "*" in scopes or stage is None:
+            return True
+        want = RANK.get(stage, 0)
+        return any(RANK.get(s, 99) <= want for s in scopes)
+
+
+def _stage_token(text: str) -> str | None:
+    key = text.strip()
+    if key in ("*", "all", "any"):
+        return "*"
+    up = key.upper()
+    return up if up in STAGES else None
+
+
+def load_approvals(root: Path) -> dict[str, ApprovalSet]:
+    """slug -> ApprovalSet. A missing file is no approvals. Bad rows raise RaiseError.
+
+    Legacy rows: slug, block, decided, note (or slug, block). Optional stage
+    column: header "slug block decided note stage", or slug, block, stage.
+    block is one of the six categories: gpu, pull-over-25gb, live-money,
+    release-deploy, runtime-takeover, secrets.
+    """
     from scripts.ops_paths import ops_path
 
     path = ops_path(APPROVALS_REL, Path(root))
     if not path.is_file():
         return {}
     lines = path.read_text(encoding="utf-8").splitlines()
-    if not lines or lines[0].rstrip("\r") != APPROVALS_HEADER:
+    header = lines[0].rstrip("\r").split("	") if lines else []
+    header = [h.strip() for h in header]
+    if header[:4] != APPROVALS_HEADER.split("	") and header != ["slug", "block"]:
         raise RaiseError(f"{APPROVALS_REL}: header must be {APPROVALS_HEADER!r}")
+    stage_col = header.index("stage") if "stage" in header else None
     found: dict[str, set[str]] = {}
+    stages: dict[str, dict[str, set[str]]] = {}
+    date_re = re.compile(r"\d{4}-\d{2}-\d{2}")
     for lineno, raw in enumerate(lines[1:], start=2):
         if not raw.strip():
             continue
-        parts = raw.rstrip("\r").split("\t")
-        if len(parts) != 4 or not all(part.strip() for part in parts):
-            raise RaiseError(f"{APPROVALS_REL}:{lineno}: need slug, block, decided, note")
-        slug, block, decided = parts[0].strip(), parts[1].strip(), parts[2].strip()
+        parts = [part.strip() for part in raw.rstrip("\r").split("	")]
+        if len(parts) < 2 or not parts[0] or not parts[1]:
+            raise RaiseError(f"{APPROVALS_REL}:{lineno}: need at least slug and block")
+        slug, block = parts[0], parts[1]
+        block = ACTION_ALIASES.get(block, block)
         if block not in APPROVABLE:
-            raise RaiseError(f"{APPROVALS_REL}:{lineno}: block must be gpu or pull-over-25gb")
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", decided):
+            raise RaiseError(f"{APPROVALS_REL}:{lineno}: block must be one of {', '.join(APPROVABLE)}")
+        stage = "*"
+        if stage_col is not None and len(parts) > stage_col and parts[stage_col]:
+            stage = _stage_token(parts[stage_col]) or ""
+        elif len(parts) == 3 and not date_re.fullmatch(parts[2]):
+            stage = _stage_token(parts[2]) or ""
+        elif len(parts) == 5 and stage_col is None:
+            stage = _stage_token(parts[4]) or ""
+        if not stage:
+            raise RaiseError(f"{APPROVALS_REL}:{lineno}: stage must be *, I0, I1, I2, I3, or I4")
+        if len(parts) >= 4 or (len(parts) == 3 and stage == "*" and not date_re.fullmatch(parts[2])):
+            decided = parts[2]
+            if not date_re.fullmatch(decided):
+                raise RaiseError(f"{APPROVALS_REL}:{lineno}: decided must be YYYY-MM-DD")
+            if not parts[3]:
+                raise RaiseError(f"{APPROVALS_REL}:{lineno}: need slug, block, decided, note")
+        elif len(parts) == 3 and not date_re.fullmatch(parts[2]) and stage == "*":
             raise RaiseError(f"{APPROVALS_REL}:{lineno}: decided must be YYYY-MM-DD")
+        if len(parts) > max(4, (stage_col or 0) + 1):
+            raise RaiseError(f"{APPROVALS_REL}:{lineno}: too many columns")
         found.setdefault(slug, set()).add(block)
-    return {slug: frozenset(blocks) for slug, blocks in found.items()}
+        stages.setdefault(slug, {}).setdefault(block, set()).add(stage)
+    return {slug: ApprovalSet(blocks, stages.get(slug)) for slug, blocks in found.items()}
 
 
-def card_blocks(card: dict) -> list[str]:
-    """Every launch block on the card, in check order."""
-    tokens = tokens_of(card)
+def _blobs(card: dict) -> list[dict]:
+    out = [card]
+    for key in MANIFEST_KEYS:
+        value = card.get(key)
+        if isinstance(value, dict):
+            out.append(value)
+    return out
+
+
+def _number(value: object) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def structured_download_gb(card: dict, root: Path | None = None) -> tuple[float, str] | None:
+    """Largest measured or declared artifact size in GB, with its source.
+
+    Reads structured fields only (download_gb, download_bytes, ... on the card
+    or in resources / resource_manifest / measured), plus the byte size of a
+    local artifact_path under root. Card prose is never read.
+    """
+    best: tuple[float, str] | None = None
+
+    def keep(gb: float, source: str) -> None:
+        nonlocal best
+        if best is None or gb > best[0]:
+            best = (gb, source)
+
+    for blob in _blobs(card):
+        where = "" if blob is card else "manifest "
+        for key in DOWNLOAD_GB_KEYS:
+            n = _number(blob.get(key))
+            if n is not None and n >= 0:
+                keep(n, f"{where}{key} {n:g}")
+        for key in DOWNLOAD_GIB_KEYS:
+            n = _number(blob.get(key))
+            if n is not None and n >= 0:
+                keep(n * (1024 ** 3) / GB, f"{where}{key} {n:g}")
+        for key in DOWNLOAD_BYTES_KEYS:
+            n = _number(blob.get(key))
+            if n is not None and n >= 0:
+                keep(n / GB, f"{where}{key} {int(n)}")
+        for key in ARTIFACT_PATH_KEYS:
+            rel = blob.get(key)
+            if root is None or not isinstance(rel, str) or not rel.strip():
+                continue
+            rel = rel.strip()
+            if rel.startswith("/") or ".." in Path(rel).parts:
+                continue
+            path = Path(root) / rel
+            if path.is_file():
+                size = path.stat().st_size
+                keep(size / GB, f"{where}{key} {rel} {size} bytes")
+    return best
+
+
+def _truthy(value: object) -> bool:
+    return value is True or (isinstance(value, str) and value.strip().lower() in ("true", "yes"))
+
+
+def structured_gpu(card: dict) -> str:
+    """Source text when the card explicitly requests the GPU, else empty."""
+    for blob in _blobs(card):
+        for key in GPU_KEYS:
+            if _truthy(blob.get(key)):
+                return f"{key} true"
+    if "gpu" in structured_actions(card):
+        return "planned action gpu"
+    return ""
+
+
+def structured_actions(card: dict) -> dict[str, str]:
+    """category -> source field for declared or observed actions."""
+    found: dict[str, str] = {}
+    sources: list[tuple[str, object]] = [(key, card.get(key)) for key in ACTION_KEYS]
+    for key in MANIFEST_KEYS:
+        value = card.get(key)
+        if isinstance(value, dict):
+            sources.append((f"{key}.actions", value.get("actions")))
+    for key, value in sources:
+        items: list[str] = []
+        if isinstance(value, str):
+            items = [value]
+        elif isinstance(value, list):
+            items = [item for item in value if isinstance(item, str)]
+        elif isinstance(value, dict):
+            items = [k for k, v in value.items() if isinstance(k, str) and _truthy(v)]
+        for item in items:
+            cat = ACTION_ALIASES.get(item.strip().lower())
+            if cat and cat not in found:
+                found[cat] = key
+    return found
+
+
+def card_blocks(card: dict, root: Path | None = None) -> list[str]:
+    """Structured resource blocks on the card (pull-over-25gb, gpu), in check order."""
     blocks: list[str] = []
-    if size_over_25(card):
+    size = structured_download_gb(card, root)
+    if size is not None and size[0] > PULL_LIMIT_GB:
         blocks.append("pull-over-25gb")
-    if has_gpu(tokens):
+    if structured_gpu(card):
         blocks.append("gpu")
-    if tokens & RELEASE_TOKENS or any(part in RELEASE_TOKENS for token in tokens for part in token.split("-")):
-        blocks.append("release-deploy")
     return blocks
 
 
-def block_reason(card: dict, approved: frozenset[str] = frozenset()) -> str:
-    """gpu, pull-over-25gb, release-deploy, or empty when the card may launch.
-
-    approved names operator-approved blocks (gpu, pull-over-25gb) to ignore.
-    """
-    for block in card_blocks(card):
-        if block not in approved:
+def block_reason(card: dict, approved: frozenset[str] = frozenset(), root: Path | None = None) -> str:
+    """gpu, pull-over-25gb, or empty when no structured block is unapproved."""
+    for block in card_blocks(card, root):
+        if not _allows(approved, block, "I3"):
             return block
     return ""
 
 
+def _allows(approved: frozenset[str], block: str, stage: str | None) -> bool:
+    allows = getattr(approved, "allows", None)
+    if callable(allows):
+        return bool(allows(block, stage))
+    return block in approved
+
+
 def needs_gpu_driver(card: dict, approved: frozenset[str]) -> bool:
-    """True when an approved block is what kept this card from launching."""
-    return any(block in approved for block in card_blocks(card))
+    """True when the operator approved a GPU or over-25 GB run for this slug.
+
+    The loop must not start those lanes; scripts/gpu_lane_driver.sh runs them
+    one at a time.
+    """
+    return "gpu" in approved or "pull-over-25gb" in approved
 
 
 HARD_CLASSES = {
@@ -270,30 +471,114 @@ def risk_track(card: dict) -> str:
     return "security" if tokens & SECURITY_TOKENS else "none"
 
 
-def hard_stops(card: dict, approved: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
-    """(rule ID, detail) for every hard stop on the card. Empty when none."""
-    found: list[tuple[str, str]] = []
+def prose_hints(card: dict) -> list[str]:
+    """Advisory only: prose keyword and size hits. Never blocks or writes a row."""
+    hints: list[str] = []
+    tokens = tokens_of(card)
+    for name, words in (("live-money", LIVE_MONEY_TOKENS), ("runtime-takeover", RUNTIME_TOKENS),
+                        ("secrets", SECRETS_TOKENS)):
+        hit = sorted(tokens & words)
+        if hit:
+            hints.append(f"{name}: card text names {', '.join(hit)}")
+    if tokens & RELEASE_TOKENS or any(part in RELEASE_TOKENS for token in tokens for part in token.split("-")):
+        hints.append("release-deploy: card text names a release or deploy")
+    if has_gpu(tokens):
+        hints.append("gpu: card text names a GPU run")
+    if size_over_25(card):
+        hints.append("pull-over-25gb: card text names a size over 25 GB")
+    return hints
+
+
+def host_only_scope(card: dict) -> bool:
+    """hard_stop_scope limits the stop to a real (host) install."""
+    scope = card.get("hard_stop_scope")
+    if not isinstance(scope, str):
+        return False
+    low = scope.lower()
+    return "real install" in low or "host install" in low or "install only" in low or "host promotion" in low
+
+
+def _integrate_launch(card: dict, root: Path | None) -> bool:
+    """True when launching this card starts an integrate lane (I2, ceiling I3
+    or I4, no receipt yet): the host-install path."""
+    if card.get("integration_stage") != "I2" or card.get("tier_ceiling") not in ("I3", "I4"):
+        return False
+    evidence = card.get("evidence") or []
+    if isinstance(evidence, list) and any(
+        isinstance(item, str) and item.strip().lower().startswith("receipt:") for item in evidence
+    ):
+        return False
+    slug = card.get("slug")
+    if root is not None and isinstance(slug, str) and slug:
+        if (Path(root) / "eval" / "integrate" / slug / "receipt.json").is_file():
+            return False
+    return True
+
+
+def is_sandboxed(card: dict, target: str | None, mode: str | None, root: Path | None = None) -> bool:
+    """Sandboxed eval: a launch of an I0/I1 card, or a move to I1 or I2.
+
+    A launch of an I2 card whose hard_stop_scope limits the stop to a real
+    install is sandboxed too, unless that launch is an integrate lane.
+    """
+    if mode == "launch":
+        stage = card.get("integration_stage")
+        if stage in (None, "", "I0", "I1"):
+            return True
+        return stage == "I2" and host_only_scope(card) and not _integrate_launch(card, root)
+    return target in ("I1", "I2")
+
+
+def hard_stops(card: dict, approved: frozenset[str] = frozenset(), *, target: str | None = "I3",
+               mode: str | None = None, root: Path | None = None) -> list[tuple[str, str]]:
+    """(rule ID, detail) for every hard stop that applies. Empty when none.
+
+    Hard stops read structured fields only: risk_class, planned or observed
+    actions, explicit GPU requests, and measured or declared download sizes.
+    They apply to host promotion (target I3 or I4, or an integrate launch of
+    an I2+ card). Sandboxed eval launches and moves to I1 or I2 are contained
+    by the lane cage and are never blocked by a hard stop.
+    """
+    if is_sandboxed(card, target, mode, root):
+        return []
+    stage = target if target in RANK else "I3"
+    found: dict[str, str] = {}
     raw = card.get("risk_class")
     key = raw.strip().lower() if isinstance(raw, str) else ""
-    tokens = tokens_of(card)
-    if key in RISK_ENUM:
-        if key in HARD_CLASSES:
-            found.append((HARD_CLASSES[key], f"risk_class {key}"))
-    else:
-        for name, words in (("live-money", LIVE_MONEY_TOKENS), ("runtime-takeover", RUNTIME_TOKENS), ("secrets", SECRETS_TOKENS)):
-            hit = sorted(tokens & words)
-            if hit:
-                found.append((HARD_CLASSES[name], f"card text names {', '.join(hit)}"))
-    for block in card_blocks(card):
-        if block == "release-deploy":
-            found.append(("HS-release-deploy", "card text names a release or deploy"))
-        elif block == "gpu" and block not in approved:
-            found.append(("HS-gpu-unapproved", "card text names a GPU run; no gpu row in approvals.tsv"))
-        elif block == "pull-over-25gb" and block not in approved:
-            found.append(("HS-pull-over-25gb-unapproved", "card text is over 25 GB; no pull-over-25gb row in approvals.tsv"))
-    order = ["HS-live-money", "HS-release-deploy", "HS-secrets", "HS-runtime-takeover", "HS-gpu-unapproved", "HS-pull-over-25gb-unapproved"]
-    found.sort(key=lambda item: order.index(item[0]))
-    return found
+    if key in HARD_CLASSES:
+        found[key] = f"risk_class {key}"
+    for cat, source in structured_actions(card).items():
+        if cat in HARD_CLASSES or cat == "release-deploy":
+            found.setdefault(cat, f"{source} names {cat}")
+    gpu = structured_gpu(card)
+    if gpu and not _allows(approved, "gpu", stage):
+        found["gpu"] = f"{gpu}; no gpu row in approvals.tsv for {stage}"
+    size = structured_download_gb(card, root)
+    if size is not None and size[0] > PULL_LIMIT_GB and not _allows(approved, "pull-over-25gb", stage):
+        found["pull-over-25gb"] = f"measured download {size[0]:.2f} GB ({size[1]}) is over 25 GB; no pull-over-25gb row in approvals.tsv for {stage}"
+    out: list[tuple[str, str]] = []
+    for cat, detail in found.items():
+        if cat in approved and _allows(approved, cat, stage) and cat not in ("gpu", "pull-over-25gb"):
+            continue
+        out.append((CATEGORY_RULE[cat], detail))
+    out.sort(key=lambda item: STOP_ORDER.index(item[0]))
+    return out
+
+
+def disk_need_gb(root: Path, slug: str, default: int = 40) -> int:
+    """Disk GB a pull needs: structured or measured artifact size, else default."""
+    import math
+    path = Path(root) / "data" / "stages" / f"{slug}.json"
+    try:
+        card = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return default
+    if not isinstance(card, dict):
+        return default
+    size = structured_download_gb(card, Path(root))
+    if size is None:
+        return default
+    return int(math.ceil(size[0]))
 
 
 def latest_verdict(root: Path, slug: str) -> tuple[Path | None, dict | None]:
@@ -485,6 +770,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Print the plan. Write nothing.")
     parser.add_argument("--launch-check", default="", help="Print launch or skip for this slug and do not write.")
     parser.add_argument("--kind", default="", help="Print integrate or eval for this slug and do not write.")
+    parser.add_argument("--disk-need", default="", help="Print the disk GB a pull for this slug needs (structured size, else 40).")
     args = parser.parse_args(argv)
     root = Path(args.root).expanduser().resolve()
     stages = Path(args.stages).expanduser() if args.stages else root / "data" / "stages"
@@ -492,6 +778,9 @@ def main(argv: list[str] | None = None) -> int:
         stages = root / stages
     today = args.date.strip() or pt_today()
     try:
+        if args.disk_need:
+            print(disk_need_gb(root, args.disk_need))
+            return 0
         if args.kind:
             path = stages / f"{args.kind}.json"
             if not path.is_file():
