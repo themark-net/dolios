@@ -72,7 +72,9 @@ class GpuApprovalsTest(unittest.TestCase):
             self.assertEqual(check(root, "gpu-no"), "skip\tgpu-no\tHS-gpu-unapproved")
             self.assertEqual(check(root, "both"), "skip\tboth\tHS-gpu-unapproved")  # pull approved, gpu not
             self.assertEqual(check(root, "rel"), "skip\trel\tHS-release-deploy")
-            self.assertTrue(check(root, "prose").startswith("launch\tprose\t"), check(root, "prose"))
+            # An I2 integrate launch is host promotion: prose gates it while the
+            # card has no structured field (Reviewer B1).
+            self.assertTrue(check(root, "prose").startswith("skip\tprose\tHS-"), check(root, "prose"))
             self.assertTrue(check(root, "i1-gpu").startswith("launch\ti1-gpu\t"), check(root, "i1-gpu"))
             env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
             out = root / "nm.tsv"
@@ -84,7 +86,7 @@ class GpuApprovalsTest(unittest.TestCase):
             self.assertNotIn("both\thard-stop\tHS-pull-over-25gb-unapproved", text)
             self.assertIn("both\thard-stop\tHS-gpu-unapproved: ", text)
             self.assertNotIn("big-ex\t", text)
-            self.assertNotIn("prose\t", text)
+            self.assertIn("prose\thard-stop\tHS-", text)
             self.assertIn("i1-gpu\thard-stop\tHS-gpu-unapproved: ", text)
             self.assertIn("rel\thard-stop\tHS-release-deploy: ", text)
 

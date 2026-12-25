@@ -13,9 +13,10 @@ move cards, nobody signs off). kind is hard-stop and reason starts with the
 rule ID from data/promotion-rules.json:
   HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover,
   HS-gpu-unapproved, HS-pull-over-25gb-unapproved.
-Hard stops read structured card fields only (risk_class, planned or observed
+Hard stops read structured card fields (risk_class, planned or observed
 actions, explicit GPU requests, measured download sizes), evaluated for host
-promotion (I3). Card prose never writes a row. A card's optional
+promotion (I3). At host promotion a category whose structured field is absent
+falls back to card prose, so such a card still writes a row. A card's optional
 hard_stop_scope string is appended to the reason, so the row names the one
 action still waiting (for example "real install only"). The scope is also
 enforced: a host-only scope does not block a sandboxed eval launch.
