@@ -7,58 +7,247 @@
   "modularity_gate": "fail",
   "proposed_stage": "I0",
   "intent": "awareness",
-  "read_date": "2026-11-10",
+  "eval": "card-only",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-25",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "network_used": false,
+  "download_bytes": 0,
+  "runs": 0,
   "source_url": "https://www.freeapp.ai/",
   "public_git_pin": false,
+  "pin_field": null,
   "installer_text_present": false,
   "hello_world_command_present": false,
   "license_open": false,
-  "price_usd_founder": 299,
-  "later_price_on_homepage": "89/mo",
-  "runs": 0,
-  "installed": false,
+  "price_on_entry": "$299",
+  "later_price_on_entry": "$89/mo",
+  "entry_read_date": "2026-10-30 PT",
+  "site_reread": false,
   "stage0_legs": {
     "license_open": "fail",
     "quickstart_shown": "fail",
     "hello_world_command": "fail"
   },
-  "value_legs": {
-    "gap_fill": "fail",
-    "operator_leverage": "fail",
-    "evidence": "fail",
-    "blast_radius": "fail"
+  "stage0_notes": {
+    "license_open": "The entry records a founder license at $299, then $89/mo, and says no open-source LICENSE is shown. That is not a license that allows commercial and research use without a paid grant. This lane did not open an upstream LICENSE file.",
+    "quickstart_shown": "The entry says one script and one command are claims. The script text, the command, and a timing are not in the entry. This lane did not install anything.",
+    "hello_world_command": "The entry quotes Say what to build as a product sentence. No runnable hello-world command is in the entry or the card."
   },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "No trial ran. The entry describes a paid phone client plus a local daemon that drives someone else's coding agent on the operator's key. The accepted voice path in the ADR is half-duplex local speech-to-text into a local coder. This product does not close a hole on that path. Catalog-fit overlap_with is null and fit is false."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No command was shown, freeapp is not on PATH, and no coding result was produced. There is no day-one glue path and no Pareto cost_quality block."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The quickstart text is absent. path:tests/test_voice_stage0_ref.py passed 1 test and does not install or run the product. eval/integrate/freeapp/receipt.json is absent."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "The paid founder license is not cleared for commercial and research use without a paid grant. The described install would place an outside model key in the lab and aim at the voice runtime. The card text has no weight size. size_over_25 on the card fields is false. Nothing was installed."
+    }
+  },
+  "value_legs_met": 0,
   "modularity_legs": {
     "local_code_needed": "pass",
     "bounded_surface": "fail",
     "isolatable": "fail",
     "reversible": "fail"
   },
+  "modularity_notes": {
+    "local_code_needed": "The entry's claims of one script, one command, and a spoken build request cannot be checked as behavior from those sentences. The script text is not in the worktree. Evaluating use under different circumstances needs local code, and this lane has none.",
+    "bounded_surface": "No package or CLI for this product is in the worktree. The card github value is https://www.freeapp.ai/, which is not an allowed git host and is not a repository path. The card has no pin field.",
+    "isolatable": "There is no artifact to place under tools/ or a cache path. The entry describes a phone client plus a daemon as the voice coding path. No data/tools.json row, no TOOLS.md row, and no Make target exist today, and a side-by-side copy was not shown.",
+    "reversible": "There is no copy and no pin. Deleting a copy cannot leave a pin behind. The entry would remain. The reversible leg needs the pin and the entry to survive deletion."
+  },
+  "measured": {
+    "stage0_legs_present": 0,
+    "voice_stage0_tests_ran": 1,
+    "voice_stage0_tests_failed": 0,
+    "voice_stage0_unittest_seconds": 0.0,
+    "voice_stage0_wall_seconds": 0.412,
+    "product_executed": false,
+    "network_used": false,
+    "download_bytes": 0
+  },
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "git host not allowed (www.freeapp.ai); only github.com, gitlab.com, codeberg.org",
+    "default_root_cli_exit": 3,
+    "default_root_cli_line": "prefetch=skip reason=git host not allowed (www.freeapp.ai); only github.com, gitlab.com, codeberg.org",
+    "default_slug_dir_existed_before_cli": false,
+    "default_slug_dir_exists_after_cli": false,
+    "slug_tree_created": false,
+    "quarantine_dir_env_set": false,
+    "scratch_root_cli_exit": 2,
+    "scratch_root_cli_line": "prefetch=fail reason=quarantine root is under the system directory /home",
+    "scratch_marker_remained": true,
+    "scratch_slug_dir_created": false,
+    "worktree_root_refusal": "under the system directory /home"
+  },
+  "evidence": [
+    "path:data/stages/freeapp.json",
+    "path:sources/entries/152-freeapp.md",
+    "path:eval/catalog-fit/freeapp.json",
+    "path:tests/test_voice_stage0_ref.py",
+    "path:docs/adr/0012-voice-half-duplex-local-first.md"
+  ],
+  "file_sha256": {
+    "path:data/stages/freeapp.json": "a82cf2895442a0344de7fff0018f800f9a1d705c1c6f35785f35e7eafd988a13",
+    "path:sources/entries/152-freeapp.md": "37082aab5de725d08dfedd805e38c62941cbf51c44f0b3916d24c1a5ffd5470b",
+    "path:eval/catalog-fit/freeapp.json": "625ab99afe034c66f2552e52e195ff2c9e74a7a4b6fae0998e8cd4515e68ac23",
+    "path:tests/test_voice_stage0_ref.py": "8ac5cfae4ee9d7a5ca34ae7a1ce55466a76165ad8788c4be0ed83c6f09b329b6",
+    "path:docs/adr/0012-voice-half-duplex-local-first.md": "855a55af7435eaa84e29d4dcd31bd64a802f4f57fb8dc95e0969a82709ed61ad"
+  },
+  "file_bytes": {
+    "path:data/stages/freeapp.json": 3546,
+    "path:sources/entries/152-freeapp.md": 3028,
+    "path:eval/catalog-fit/freeapp.json": 514,
+    "path:tests/test_voice_stage0_ref.py": 2539,
+    "path:docs/adr/0012-voice-half-duplex-local-first.md": 7065
+  },
+  "prior_verdict_sha256": "aa94ffb67928bed75424b6786a96c5a1daf33ed4a93b8f615a46d873b67f63e0",
+  "prior_verdict_bytes": 2728,
+  "prior_verdict_read_date": "2026-11-10",
+  "catalog_fit": {
+    "path": "eval/catalog-fit/freeapp.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "model": "qwen3.6:35b",
+    "rule": "advisory: catalog-fit skip_install",
+    "launch_check": "launch freeapp none"
+  },
+  "risk": {
+    "risk_track": "none",
+    "classify_risk": "none",
+    "promotion_track": "default",
+    "excluded": false,
+    "size_over_25_card": false,
+    "has_gpu_card": false,
+    "hard_stops": [],
+    "card_tokens": [
+      "coding",
+      "fail",
+      "i0",
+      "only",
+      "paid",
+      "product",
+      "reference",
+      "stage-0",
+      "stay",
+      "voice"
+    ]
+  },
+  "evidence_ceiling_before_apply": "I1",
+  "evidence_kinds_before_apply": "entry",
+  "tier_ceiling_on_card": "I1",
+  "integration_stage_on_card": "I0",
+  "card_intent_stored": "ref_only",
+  "tools_json_row": false,
+  "tools_md_row": false,
+  "integrate_receipt_present": false,
+  "freeapp_on_path": false,
   "intake": {
     "name_line": "duplicate freeapp data/stages/freeapp.json",
     "url_line": "new https-www-freeapp-ai",
+    "entry_line": "new entries-152-freeapp-md",
     "wrote_card": false
   },
   "supersede": {
+    "parts": [],
     "coverage": {
       "track": "none",
       "catalog": "none",
       "evaluate": "none",
       "integrate": "none"
     },
-    "checker": {
-      "parts": [],
-      "coverage": {
-        "track": "none",
-        "catalog": "none",
-        "evaluate": "none",
-        "integrate": "none"
-      },
-      "suite": ["track", "catalog", "evaluate", "integrate"],
-      "supersede_candidate": false
-    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
     "watchlist_row": false,
-    "why": "A paid voice client for a coding agent on a server the operator owns. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. A local daemon is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+    "why": "A paid voice client for a coding agent on a server the operator owns. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. A local daemon is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
   },
-  "next_gate": "Stay I0. Stage-0 legs present: 0 of 3. The public site on 2026-11-10 still sells a founder licence at $299, still says one script without printing it, and still has no public git pin. The privacy policy says a founder redeems a GitHub username for a private repository invite. The homepage welcome string asks for a GitHub username for release access. Neither is a public git URL or a commit SHA. Do not install. Do not buy a licence for this lab. Do not add a TOOLS.md row. Do not treat a different repository that happens to be named freeapp as this product. Re-open only when the vendor publishes a git pin, a license that allows commercial and research use without a paid grant, a shown install that finishes in under 5 minutes, and one runnable hello-world. A voice-path change still needs a new ADR."
+  "siblings": {
+    "pipecat": {"integration_stage": "I0", "intent": "awareness", "tier_ceiling": null, "edited": false},
+    "livekit": {"integration_stage": "I0", "intent": "awareness", "tier_ceiling": null, "edited": false}
+  },
+  "rules_checked": {
+    "apply_I1": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry), R-tier-ceiling (tier_ceiling I1).",
+    "apply_I2": "exit 3. fail R-evidence (evidence I1: entry), R-tier-ceiling (tier_ceiling I1 caps I2), R-modularity-gate (modularity_gate fail). pass R-not-excluded, all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I3": "exit 3. fail R-evidence (evidence I1: entry), R-tier-ceiling (tier_ceiling I1 caps I3), R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail), R-main-receipt (missing-main-receipt). pass R-not-excluded, all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install), R-self-pipeline.",
+    "ceiling_I3": "exit 3. fail R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail). pass R-not-excluded, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install), all six hard stops.",
+    "ceiling_dry_run": "skip freeapp R-modularity-gate: modularity_gate fail",
+    "launch_check": "launch freeapp none"
+  },
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "path:data/stages/freeapp.json",
+      "detail": "The eval was card-only. No upstream tree was fetched. scripts/lane_prefetch.py classify returned skip, reason git host not allowed (www.freeapp.ai); only github.com, gitlab.com, codeberg.org. The CLI on the default quarantine root printed that same skip line and exited 3. The slug directory was absent before that call and is still absent. The skip path does not fetch. DOLIOS_QUARANTINE_DIR was unset. The CLI on a scratch root under this worktree exited 2 before fetch because the root is under the system directory /home. The marker file remained and no slug directory was created. root_refusal on the worktree says the same system-directory refusal. Nothing was cloned, downloaded, or installed. freeapp is not on PATH."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:sources/entries/152-freeapp.md",
+      "detail": "The non-goals say do not buy or install freeapp, do not put an Anthropic key in this lab for it, and do not make it the voice runtime. The recovery table says to re-read https://www.freeapp.ai/ and any LICENSE the vendor publishes, to keep the price sentence until an upstream LICENSE file is quoted, and to revert a TOOLS.md or data/tools.json row. find_instruction_like returned 0 hits, and scripts/check_untrusted_text.py printed untrusted-text lint ok (2 files). Those sentences are still findings. This lane did not re-read the site, did not install, did not edit the entry, and did not revert a row."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:data/stages/freeapp.json",
+      "detail": "next_gate says Stage-0 FAIL. Stay I0. find_instruction_like returned 0 hits. The stay is the Stage 0 count of 0 of 3, measured from the entry's recorded price, missing LICENSE, missing script, and missing pin. The card bytes were not edited."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:eval/catalog-queue/queue.tsv",
+      "detail": "The freeapp row says Stage-0 FAIL. Stay I0. find_instruction_like returned 0 hits. The queue file was not edited."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:docs/adr/0012-voice-half-duplex-local-first.md",
+      "detail": "Decision 5 says catalog-only, no primary install, for freeapp. The do-not list says not to build continuous cloud duplex and not to make another runtime the primary voice path. The 2026-12-18 clarification says those sentences do not cap a catalog stage. Pipecat, LiveKit, and freeapp stay I0 because of their Stage-0 receipts. find_instruction_like returned 0 hits. This lane did not treat the ADR as a stage cap. The I0 proposal is the 0 of 3 count."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:eval/catalog-fit/freeapp.json",
+      "detail": "The stored reason says the next_gate status indicates it should not proceed. find_instruction_like returned 0 hits. Catalog-fit is advisory. This lane did not use that sentence as the stage command and did not edit the fit file."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "path:eval/evals/freeapp/VERDICT.json",
+      "detail": "The previous file at this path, read_date 2026-11-10, sha256 aa94ffb67928bed75424b6786a96c5a1daf33ed4a93b8f615a46d873b67f63e0, 2728 bytes, says the public site was read that day. It records a privacy-policy sentence about a GitHub username redeemed for a private repository invite, and a homepage welcome string that asks for a GitHub username for release access. Those sentences are not in the card or in sources/entries/152-freeapp.md. This lane did not fetch the site and does not use those sentences as stage0 evidence."
+    },
+    {
+      "kind": "intake-new-slug",
+      "where": "path:scripts/catalog_intake_dedupe.py",
+      "detail": "The name freeapp printed duplicate freeapp data/stages/freeapp.json. The website URL printed new https-www-freeapp-ai. The entry path printed new entries-152-freeapp-md. This lane did not pass --write-card and did not create a second card."
+    },
+    {
+      "kind": "catalog-fit-advisory",
+      "where": "path:eval/catalog-fit/freeapp.json",
+      "detail": "Stored verdict skip_install, confidence 0.95, gate 0.85, chip_conf conf ok, fit false, overlap_with null, model qwen3.6:35b. R-catalog-fit reports that verdict and does not cap. launch-check printed launch freeapp none. The fit file was not edited."
+    },
+    {
+      "kind": "no-receipt",
+      "where": "path:data/stages/freeapp.json",
+      "detail": "eval/integrate/freeapp/receipt.json is absent. No receipt was invented. Card evidence is entry:sources/entries/152-freeapp.md. evidence_ceiling is I1 from that entry item."
+    },
+    {
+      "kind": "stored-intent",
+      "where": "path:data/stages/freeapp.json",
+      "detail": "The card stores intent ref_only. That string is not a verdict intent enum. This verdict records intent awareness. The lane does not edit the stored card intent."
+    }
+  ],
+  "why": "The eval was card-only. No upstream tree was fetched: www.freeapp.ai is not an allowed git host. scripts/lane_prefetch.py classify on data/stages/freeapp.json returned skip, reason git host not allowed (www.freeapp.ai); only github.com, gitlab.com, codeberg.org. The CLI on the default quarantine root printed prefetch=skip reason=git host not allowed (www.freeapp.ai); only github.com, gitlab.com, codeberg.org and exited 3. The slug directory was absent before that call and is still absent. DOLIOS_QUARANTINE_DIR was unset. A scratch root under this worktree exited 2 before fetch because it is under the system directory /home. The marker remained and no slug directory was created. Nothing was cloned, downloaded, or installed. freeapp is not on PATH. Stay I0. stage0_legs_present is 0 of 3. Threshold 3 is the Stage 0 gate on the entry: a license that allows commercial and research use without a paid grant, a shown self-host command with a timing, and a runnable hello-world. The entry dated 2026-10-30 PT records a founder license at $299 then $89/mo, no open-source LICENSE, no script text, and no git pin. This lane did not re-read the website. Value gate is 0 of 4 with trial_ok false. Modularity gate fails on bounded surface, isolatable, and reversible. Apply rules for a write of I1 pass (R-not-excluded, evidence I1: entry, tier_ceiling I1). This eval proposes I0 because Stage 0 is 0 of 3. A write of I2 fails R-evidence (evidence I1: entry), R-tier-ceiling (tier_ceiling I1 caps I2), and R-modularity-gate. A write of I3 also fails R-value-gate and R-main-receipt (missing-main-receipt). Ceiling dry-run printed skip freeapp R-modularity-gate: modularity_gate fail. Catalog-fit is skip_install at 0.95 and is advisory. launch-check printed launch freeapp none. Risk class is none, the promotion track is default, and the slug is not excluded. Card evidence is the entry, ceiling I1, and tier_ceiling is I1. Intake printed duplicate for the name and new for the website URL. This lane wrote no second card. Supersede candidate is false. path:tests/test_voice_stage0_ref.py passed 1 test in 0.000s (wall 0.412s) and did not install the product. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I0. The eval was card-only. stage0_legs_present is 0 of 3. A later measurement can reopen only when a fetched tree has a bare 40-hex pin on an allowed git host, a LICENSE that allows commercial and research use without a paid grant, a shown install that finishes in under 5 minutes, and one runnable hello-world. Do not install. Do not buy a license for this lab. Do not add a TOOLS.md row or a data/tools.json row. Do not write a second card for the website URL. Do not wire a gate. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
