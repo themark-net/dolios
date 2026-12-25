@@ -1,6 +1,6 @@
 {
   "name": "trailofbits-skills",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/125-trailofbits-skills.md",
   "github": "https://github.com/trailofbits/skills",
@@ -29,7 +29,8 @@
     "tree:0d0c608ca7c7fe1c174c72f200c95c454fd24f83",
     "ops:eval/evq1107/trailofbits-skills/REPORT.md",
     "eval/evq1107/trailofbits-skills/VERDICT",
-    "eval/evq1107/trailofbits-skills/results.json"
+    "eval/evq1107/trailofbits-skills/results.json",
+    "probe:eval/evals/trailofbits-skills/results.json"
   ],
   "handoff_by": "llm",
   "self_pipeline": {
@@ -194,6 +195,22 @@
       "by": "rules",
       "date": "2026-12-18",
       "verdict": "eval/evq1107/trailofbits-skills/VERDICT.json"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-25",
+      "verdict": "VERDICT.json"
     }
   ]
 }
