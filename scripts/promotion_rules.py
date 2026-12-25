@@ -535,7 +535,7 @@ def c_ci_green(ctx: Ctx, target: str) -> tuple[bool, str]:
 
 def _hard(rid: str):
     def check(ctx: Ctx, target: str) -> tuple[bool, str]:
-        stops = dict(_ar().hard_stops(ctx.card, ctx.approved))
+        stops = dict(_ar().hard_stops(ctx.card, ctx.approved, target=target, mode=ctx.mode, root=ctx.root))
         if rid in stops:
             return _fail(stops[rid])
         return _ok()

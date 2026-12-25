@@ -39,8 +39,9 @@ Evidence comes only from the card's evidence list:
 Rules (operator decision 2026-11-10, 7:04am PT): the allowed stage comes
 from data/promotion-rules.json through scripts/promotion_rules.py. Nobody
 signs off. The stage table lists, for each step, the rule IDs that must pass:
-I1 not excluded, evidence, tier_ceiling; I2 adds the hard stops, the
-modularity gate (catalog-fit is advisory and never caps); I3 adds the value gate, a valid main-run receipt, and the
+I1 not excluded, evidence, tier_ceiling; I2 adds the modularity gate
+(catalog-fit is advisory and never caps; the hard stops are listed from I2
+but apply only to host promotion, I3 or I4); I3 adds the value gate, a valid main-run receipt, and the
 self_pipeline check; I4 adds an embed. A security scanner or guard (the
 security track) also needs, at I2, a verdict with "sandbox": "sandlock", and
 at I3 a clean sandlock trial (eval/integrate/<slug>/sandbox-trial.json), a

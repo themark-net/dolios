@@ -9,25 +9,33 @@ unset. --out overrides both.
 Columns: slug, kind, reason, evidence, since.
 
 Only hard stops are listed (operator decision 2026-11-10, 7:04am PT: rules
-move cards, nobody signs off). kind is always hard-stop and reason starts
-with the rule ID from data/promotion-rules.json:
+move cards, nobody signs off). kind is hard-stop and reason starts with the
+rule ID from data/promotion-rules.json:
   HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover,
   HS-gpu-unapproved, HS-pull-over-25gb-unapproved.
-Sources, in a stable order, deduped by slug+kind+reason:
-  each stage card's hard stops (scripts/catalog_auto_raise.py hard_stops,
-  with the ops approvals.tsv applied). A card's optional hard_stop_scope
-  string is appended to the reason, so the row names the one action still
-  waiting (for example "real install only"). A slug in exclusions.tsv is
-  closed: it never launches, so its card hard stops are not listed.
-  exclusions.tsv reasons that name a GPU run or a pull over 25 GB with no
-  approval for that slug
-Not listed any more: ceiling flags, demotion flags, parked lanes, unknown
-risk, and exclusions that name the operator. Each of those is a failed rule
-written to the card's promotion_history and re-checked by the loop. The
-catalog loop adds supersede-stop rows itself. --report and --parked are
-still accepted and ignored.
+Hard stops read structured card fields only (risk_class, planned or observed
+actions, explicit GPU requests, measured download sizes), evaluated for host
+promotion (I3). Card prose never writes a row. A card's optional
+hard_stop_scope string is appended to the reason, so the row names the one
+action still waiting (for example "real install only"). The scope is also
+enforced: a host-only scope does not block a sandboxed eval launch.
+approvals.tsv rows clear a stop for their slug and category, at the stage
+they name (a legacy row with no stage clears every stage).
 
-since is the ISO date on the first line of a parked marker, otherwise "-".
+A slug in exclusions.tsv is closed and never launches. It gets no hard-stop
+approval row. Two non-approval kinds keep closed facts visible:
+  capacity-exclusion  the exclusion reason says the artifact does not fit
+                      the host memory or VRAM budget (clef-2,
+                      tencent-hy4-1-flash). Not an approval ask.
+  closed-hard-stop    the closed card carries a structured live-money,
+                      release-deploy, secrets, or runtime-takeover stop
+                      (antigravity-manager, risk_class secrets).
+Rows are deduped by slug+kind+reason.
+
+since is the UTC date the row first appeared. Regenerating keeps the since
+of a row already in the output file (matched by slug, kind, and rule ID or
+reason), and stamps today's UTC date on a new row. DOLIOS_NEEDS_TODAY
+overrides today in tests.
 Atomic replace. No write when the bytes already match.
 """
 from __future__ import annotations
@@ -35,6 +43,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+from datetime import datetime, timezone
 import sys
 import tempfile
 from pathlib import Path
@@ -43,9 +52,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.catalog_auto_raise import (  # noqa: E402
-    GPU_TOKENS,
     load_approvals,
-    SIZE_RE,
     hard_stops,
 )
 from scripts.catalog_eval_queue import load_exclusions  # noqa: E402
@@ -79,24 +86,53 @@ def _since_text(text: str) -> str:
     return match.group(1) if match else "-"
 
 
-def exclusion_kind(reason: str) -> str:
-    lowered = reason.lower()
-    over = False
-    for match in SIZE_RE.finditer(reason):
-        try:
-            number = float(match.group(1))
-        except ValueError:
+CAPACITY_RE = re.compile(r"carve-out|vram|ram\+vram|does not fit|out of memory", re.IGNORECASE)
+CLOSED_STOPS = ("HS-live-money", "HS-release-deploy", "HS-secrets", "HS-runtime-takeover")
+
+
+def is_capacity_exclusion(reason: str) -> bool:
+    """True when an exclusion reason is a host capacity limit, not an approval ask."""
+    return bool(CAPACITY_RE.search(reason))
+
+
+def utc_today() -> str:
+    override = os.environ.get("DOLIOS_NEEDS_TODAY", "").strip()
+    if override:
+        return override
+    return datetime.now(timezone.utc).date().isoformat()
+
+
+def row_key(row) -> tuple[str, str, str]:
+    reason = row[2]
+    head = reason.split(":", 1)[0]
+    return (row[0], row[1], head if head.startswith("HS-") else reason)
+
+
+def previous_since(dest: Path) -> dict:
+    """since values already written in dest, by row key. Only ISO dates count."""
+    found: dict = {}
+    if not dest.is_file():
+        return found
+    try:
+        lines = dest.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return found
+    for line in lines[1:]:
+        parts = line.split("\t")
+        if len(parts) != 5:
             continue
-        if number > 25:
-            over = True
-    if over or "25 gb" in lowered or "25gb" in lowered:
-        return "pull-over-25gb"
-    tokens = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", lowered))
-    if tokens & GPU_TOKENS or "gpu" in lowered:
-        return "gpu"
-    if MARK_RE.search(reason):
-        return "excluded"
-    return ""
+        row = tuple(parts)
+        if DATE_RE.fullmatch(parts[4].strip()):
+            found.setdefault(row_key(row), parts[4].strip())
+    return found
+
+
+def stamp_since(rows, previous: dict, today: str):
+    out = []
+    for row in rows:
+        since = previous.get(row_key(row), today)
+        out.append((row[0], row[1], row[2], row[3], since))
+    return out
 
 
 def _load_cards(stages: Path) -> list[tuple[str, dict]]:
@@ -136,11 +172,12 @@ def collect(
         except Exception as exc:
             raise NeedsError(f"exclusions: {exc}") from exc
     rows: list[tuple[str, str, str, str, str]] = []
+    by_slug = dict(cards)
     for slug, card in cards:
         if slug in excluded:
             continue
         scope = card.get("hard_stop_scope")
-        for rid, detail in hard_stops(card, approvals.get(slug, frozenset())):
+        for rid, detail in hard_stops(card, approvals.get(slug, frozenset()), target="I3", mode="apply", root=root):
             if isinstance(scope, str) and scope.strip():
                 detail = f"{detail}; {scope.strip()}"
             rows.append((slug, "hard-stop", cell(f"{rid}: {detail}"), f"data/stages/{slug}.json", "-"))
@@ -148,13 +185,14 @@ def collect(
         evidence = evidence_for(root, exclusions)
         for slug in sorted(excluded):
             reason = excluded[slug]
-            kind = exclusion_kind(reason)
-            if kind not in ("gpu", "pull-over-25gb"):
+            if is_capacity_exclusion(reason):
+                rows.append((slug, "capacity-exclusion", cell(f"capacity exclusion, not an approval ask: {reason}"), evidence, "-"))
+            card = by_slug.get(slug)
+            if card is None:
                 continue
-            if kind in approvals.get(slug, frozenset()):
-                continue
-            rid = "HS-gpu-unapproved" if kind == "gpu" else "HS-pull-over-25gb-unapproved"
-            rows.append((slug, "hard-stop", cell(f"{rid}: exclusions.tsv: {reason}"), evidence, "-"))
+            for rid, detail in hard_stops(card, approvals.get(slug, frozenset()), target="I3", mode="apply", root=root):
+                if rid in CLOSED_STOPS:
+                    rows.append((slug, "closed-hard-stop", cell(f"{rid}: {detail}; closed in exclusions.tsv"), f"data/stages/{slug}.json", "-"))
     deduped: list[tuple[str, str, str, str, str]] = []
     seen: set[tuple[str, str, str]] = set()
     for row in rows:
@@ -220,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
     dest = pick(args.out, ops_path(NEEDS_MARK_REL, root))
     parked = [Path(item).expanduser() for item in args.parked]
     try:
-        payload = render(collect(stages, exclusions, report, parked, root))
+        rows = collect(stages, exclusions, report, parked, root)
+        payload = render(stamp_since(rows, previous_since(dest), utc_today()))
         changed = publish(dest, payload)
     except NeedsError as exc:
         sys.stderr.write(f"{exc}\n")

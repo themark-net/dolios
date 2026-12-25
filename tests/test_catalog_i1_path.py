@@ -114,7 +114,7 @@ class LegacyAndSlotsTest(unittest.TestCase):
                     "held-i1", integration_stage="I1", tier_ceiling="I2", evidence=["notes:local"],
                 ),
                 "aa-busy": card("aa-busy"),
-                "aa-gpu": card("aa-gpu", uses="needs a gpu"),
+                "aa-gpu": card("aa-gpu", integration_stage="I2", tier_ceiling="I2", requires_gpu=True),
                 "aa-unknown": card("aa-unknown", risk_class="mystery", uses=""),
             }
             clone = build_repo(td, cards)

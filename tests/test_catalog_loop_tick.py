@@ -320,17 +320,24 @@ class CatalogLoopTickTest(unittest.TestCase):
             td = Path(tmp)
             cards = {
                 "aa-evq": card("aa-evq"),
-                "aa-gpu": card("aa-gpu", uses="needs a gpu"),
-                "aa-huge": card("aa-huge", uses="pull a 37.6 GB pack"),
+                # Structured requests (2026-12-25): prose no longer raises a stop.
+                # Hard stops gate host promotion only, so stage these at I2 with
+                # an I3 ceiling: launching them is an integrate (host) lane and
+                # the stop genuinely blocks it. aa-prose sits at I3 so it neither
+                # launches nor takes a slot.
+                "aa-gpu": open_integrate("aa-gpu") | {"requires_gpu": True},
+                "aa-huge": open_integrate("aa-huge") | {"download_gb": 37.6},
+                "aa-prose": card("aa-prose", integration_stage="I3", tier_ceiling="I3",
+                                 evidence=["probe:local"], uses="needs a gpu to pull a 37.6 GB pack"),
                 "aa-i3": card("aa-i3", integration_stage="I3", tier_ceiling="I3", evidence=["probe:local"]),
                 "aa-int": open_integrate("aa-int"),
                 "aa-iopen": open_integrate("aa-iopen"),
                 "aa-landed": open_integrate("aa-landed"),
-                "aa-money": card("aa-money", risk_class="live-money"),
+                "aa-money": open_integrate("aa-money") | {"risk_class": "live-money"},
                 "aa-raise": card("aa-raise"),
                 "aa-sec": card("aa-sec", risk_class="security"),
                 "aa-stay": card("aa-stay", integration_stage="I4", tier_ceiling="I4"),
-                "aa-take": card("aa-take", risk_class="runtime-takeover"),
+                "aa-take": open_integrate("aa-take") | {"risk_class": "runtime-takeover"},
                 "aa-unknown": card("aa-unknown", risk_class="mystery", uses=""),
                 "zz-open": card("zz-open"),
             }
@@ -359,6 +366,10 @@ class CatalogLoopTickTest(unittest.TestCase):
             launched = set(status["launched"])
             # aa-sec: security scanner or guard, raised to I2 and launched under sandlock.
             self.assertEqual(launched, {"aa-iopen", "aa-raise", "aa-sec", "zz-open"})
+            # The I2 host-promotion cards with a structured hard stop are skipped.
+            reasons = {row["slug"]: row["reason"] for row in status.get("skip_reasons", [])}
+            for slug in ("aa-gpu", "aa-huge", "aa-money", "aa-take"):
+                self.assertIn(slug, reasons, reasons)
             text = log.read_text(encoding="utf-8")
             self.assertIn("--unit=dolios-lane-integrate-aa-iopen", text)
             self.assertIn("--unit=dolios-lane-eval-aa-raise", text)
@@ -373,7 +384,8 @@ class CatalogLoopTickTest(unittest.TestCase):
             sec = json.loads((wt / "data" / "stages" / "aa-sec.json").read_text(encoding="utf-8"))
             self.assertEqual(sec["tier_ceiling"], "I2")
             self.assertEqual(sec["ceiling_history"][-1]["to"], "I2")
-            for slug in ("aa-int", "aa-landed", "aa-evq", "aa-gpu", "aa-huge", "aa-money", "aa-take", "aa-unknown"):
+            for slug in ("aa-int", "aa-landed", "aa-evq", "aa-gpu", "aa-huge", "aa-money", "aa-take",
+                         "aa-prose", "aa-unknown"):
                 self.assertNotIn(slug, text, slug)
             ticket = (wt / "tmp" / "TICKET-aa-iopen.md").read_text(encoding="utf-8")
             self.assertIn("catalog-integrate-lane", ticket)
@@ -403,6 +415,7 @@ class CatalogLoopTickTest(unittest.TestCase):
             # Unknown risk and a demotion flag are failed rules, not rows.
             self.assertNotIn("aa-unknown\t", needs_text)
             self.assertNotIn("aa-i3\t", needs_text)
+            self.assertNotIn("aa-prose\t", needs_text)  # prose is an advisory hint
             self.assertNotIn("\naa-iopen\t", "\n" + needs_text)
             self.assertNotIn("\naa-int\t", "\n" + needs_text)
             log.write_text("", encoding="utf-8")
@@ -418,7 +431,7 @@ class CatalogLoopTickTest(unittest.TestCase):
         Recovery: write it under DOLIOS_OPS_ROOT and drop it from path_allowed."""
         with tempfile.TemporaryDirectory() as tmp:
             td = Path(tmp)
-            clone = build_repo(td, {"aa-gpu": card("aa-gpu", uses="needs a gpu"), "zz-open": card("zz-open")})
+            clone = build_repo(td, {"aa-gpu": card("aa-gpu", requires_gpu=True), "zz-open": card("zz-open")})
             ops = td / "ops"
             ops.mkdir()
             subprocess.check_call(["git", "init", "-q", "-b", "main"], cwd=ops)

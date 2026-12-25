@@ -17,7 +17,7 @@ Operator decision, 2026-11-10 7:04am PT: rules move cards through the pipeline, 
 | Step | Default track | Security track adds |
 | --- | --- | --- |
 | I1 | R-not-excluded, R-evidence, R-tier-ceiling | |
-| I2 | the six hard stops, R-modularity-gate, R-catalog-fit | S-sandlock-verdict |
+| I2 | R-modularity-gate, R-catalog-fit (the six hard stops are listed here but pass for a target of I2; they apply from I3) | S-sandlock-verdict |
 | I3 | R-value-gate, R-main-receipt, R-self-pipeline | S-sandlock-trial-clean, S-profile-readonly, S-wiring, S-ci-green |
 | I4 | R-embed | |
 
@@ -60,16 +60,32 @@ The triage prompt leaves out `next_gate` and `non_goals` along with `intent`, `p
 
 ## Hard stops
 
-The only rules that stop and write a needs-mark row (kind `hard-stop`, the reason starts with the rule ID):
+The only rules that stop host promotion and write a needs-mark row (kind `hard-stop`, the reason starts with the rule ID):
 
-- `HS-live-money`: live money or trading.
-- `HS-release-deploy`: a release or a deploy.
-- `HS-secrets`: secrets handling (keyring, vault, password or secrets managers, credential stores).
-- `HS-runtime-takeover`: privilege or host control.
-- `HS-gpu-unapproved`: a GPU run with no `gpu` row in the ops `approvals.tsv`.
-- `HS-pull-over-25gb-unapproved`: a pull over 25 GB with no `pull-over-25gb` row there.
+- `HS-live-money`: `risk_class` live-money, or `planned_actions` / observed findings name live-money.
+- `HS-release-deploy`: `planned_actions`, `host_actions`, or observed findings name release-deploy.
+- `HS-secrets`: `risk_class` secrets, or planned or observed actions name secrets.
+- `HS-runtime-takeover`: `risk_class` runtime-takeover, or planned or observed actions name runtime-takeover.
+- `HS-gpu-unapproved`: an explicit GPU request (`requires_gpu`, `gpu_device`, `device_passthrough`, or `host_model_lock` true, or a planned `gpu` action) with no `gpu` row in the ops `approvals.tsv` for that stage.
+- `HS-pull-over-25gb-unapproved`: a structured or measured download over 25 GB (`download_gb`, `download_gib`, `download_bytes`, `artifact_bytes`, the byte size of a repo-relative `artifact_path`, or the same keys inside `resources`, `resource_manifest`, or `measured`) with no `pull-over-25gb` row there for that stage.
 
-A card can narrow its row with `hard_stop_scope` (for example `real install only`): the scope is added to the reason, so the row names the one action still waiting. A sandboxed eval with a throwaway HOME is not that action. A slug in `eval/catalog-queue/exclusions.tsv` is closed: it never launches and gets no hard-stop row.
+Observed findings are read from `observed_effects`, `observed_findings`, `sandbox_findings`, and `resources.actions`. Each accepts a string, a list of category names, or an object of category to true.
+
+**Structured inputs only (2026-12-25).** Card prose (`uses`, `features`, `tags`, `catalog_tags`, `next_gate`) never raises a hard stop and never blocks a launch. Keyword and size hits in prose are advisory hints only (`prose_hints` in `scripts/catalog_auto_raise.py`). Negations ("No sudo install", "no GPU needed", "no release download"), artifact names ("release tarball"), paper citations, and unused model variants therefore raise nothing.
+
+**Stage scope.** Hard stops apply to host promotion: a stage target of I3 or I4, a ceiling raise to I3, and an integrate launch of an I2+ card. A sandboxed eval launch (an I0 or I1 card) and a move to I1 or I2 are contained by the lane cage (`--network=none`, capabilities dropped, no GPU device, 512 MiB prefetch cap, throwaway HOME), so no hard stop blocks them. `--launch-check` still prints `skip <slug> gpu-driver` for a slug with a `gpu` or `pull-over-25gb` approval, because `scripts/gpu_lane_driver.sh` runs those lanes one at a time.
+
+**`hard_stop_scope` is enforced.** A scope that says `real install only` (or host install only, install only, host promotion) limits the stop to host promotion. Besides the I0 and I1 launches, such a card also launches at I2 while that launch is an eval lane (ceiling below I3, or a receipt already exists). An integrate launch (I2, ceiling I3 or I4, no receipt) and any I3 or I4 launch stay blocked. magpie (`risk_class: runtime-takeover`, scope real install only) keeps its needs-mark row for a real install and launches its sandboxed eval.
+
+**Approvals.** `approvals.tsv` accepts all six categories: `gpu`, `pull-over-25gb`, `live-money`, `release-deploy`, `runtime-takeover`, `secrets`. Legacy rows `slug, block, decided, note` (or `slug, block`) approve the category at every stage. An optional `stage` column (header `slug block decided note stage`), a third column `slug, block, stage`, or a fifth column approves the category from that stage on. A bad block or stage fails closed.
+
+**Closed slugs.** A slug in `eval/catalog-queue/exclusions.tsv` is closed: it never launches and gets no hard-stop approval row. `catalog_needs_mark.py` still records two non-approval kinds so nothing is hidden:
+- `capacity-exclusion`: the exclusion reason is a host memory or VRAM limit (clef-2, tencent-hy4-1-flash, deepseek-v4-1-flash-1017-gguf). It is not a `pull-over-25gb` approval ask.
+- `closed-hard-stop`: the closed card carries a structured live-money, release-deploy, secrets, or runtime-takeover stop (antigravity-manager, `risk_class: secrets`).
+
+**`since`.** The UTC date the row first appeared. Regenerating keeps the `since` of a row already in the file; a new row, or an old row with `-`, gets today's UTC date.
+
+**Disk check.** `scripts/gpu_lane_driver.sh` sizes a pull from the structured or measured artifact size (`catalog_auto_raise.py --disk-need <slug>`), and uses 40 GB when the card has none. It does not read GB figures from card prose.
 
 ## Inspect one card
 
@@ -88,7 +104,7 @@ Edit `data/promotion-rules.json` and, for a new rule ID, add its check to `CHECK
 
 - `value_gate` and `modularity_gate` may be `pass`, `fail`, or `unscored`.
 - `unscored` means nobody scored the gate. The batch converter `catalog_evq_verdicts.py` writes `unscored` for both gates, because a one-line `STAY In` note scored neither. Before this, it wrote `value_gate: fail` and `modularity_gate: pass`.
-- `unscored` never passes a gate, so I2+ (modularity) and I3+ (value) still need a real `pass`. It is not a scored fail: it never demotes a card or lowers a ceiling. `catalog_auto_raise.py --launch-check` adds `needs-scored-eval` for such a card. Launch can still be blocked by other rules, such as a hard stop.
+- `unscored` never passes a gate, so I2+ (modularity) and I3+ (value) still need a real `pass`. It is not a scored fail: it never demotes a card or lowers a ceiling. `catalog_auto_raise.py --launch-check` adds `needs-scored-eval` for such a card. Launch can still be blocked by other rules, such as R-not-excluded. Hard stops apply to host promotion, not to a sandboxed eval launch.
 - Optional `value_criteria` on a verdict: `gap_fill`, `operator_leverage`, `evidence`, `blast_radius`, each `{"met": bool, "note": str}`, matching the Value gate in integration-stages.md. `value_gate` is `pass` only when at least 3 are true. A writer may also require its trial to have run (`"trial_ok": false` turns a 3-of-4 into `fail`); it can never turn fewer than 3 into `pass`.
 - A `pass` or `fail` must be backed by `value_criteria` or by a real lane metric. A synthesized `batch_report_verdict` that says `pass` or `fail` without `value_criteria` is malformed.
 - Regenerate the synthesized verdicts with `python3 scripts/catalog_evq_verdicts.py --batch evq1107 --regenerate`. Same inputs, same bytes.

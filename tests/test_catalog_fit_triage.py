@@ -411,13 +411,25 @@ class CatalogFitTriageTest(unittest.TestCase):
                 json.dumps(take_card, indent=2) + "\n", encoding="utf-8",
             )
             _write_fit(root, _stored(take, "fit", 1.0))
+            # An I1 launch is a sandboxed eval: the hard stop does not block it.
             take_ctx = pr.Ctx(card=take_card, slug=take, root=root, name=take, verdict=GATES, mode="launch")
             failed = [rid for rid, ok, _d in pr.launch_results(rules, take_ctx) if not ok]
-            self.assertEqual(failed, ["HS-runtime-takeover"])
+            self.assertEqual(failed, [])
             self.assertTrue(pr.is_hard_stop(rules, "HS-runtime-takeover"))
+            shown = _run([str(RAISE), "--root", str(root), "--launch-check", take])
+            self.assertTrue(shown.stdout.strip().startswith(f"launch\t{take}\t"), shown.stdout)
+            # Host promotion to I3: the hard stop wins over a confident fit.
+            take_ctx.mode = "apply"
+            host = [rid for rid, ok, _d in pr.evaluate(rules, take_ctx, pr.rule_ids(rules, "stage", "default", "I3"), "I3") if not ok]
+            self.assertIn("HS-runtime-takeover", host)
             _write_fit(root, _stored(take, "awareness", 1.0))
-            both = [rid for rid, ok, _d in pr.launch_results(rules, take_ctx) if not ok]
-            self.assertEqual(both, ["HS-runtime-takeover"])
+            both = [rid for rid, ok, _d in pr.evaluate(rules, take_ctx, pr.rule_ids(rules, "stage", "default", "I3"), "I3") if not ok]
+            self.assertIn("HS-runtime-takeover", both)
+            # An integrate launch of the same card at I2 is host promotion.
+            take_card["integration_stage"] = "I2"
+            take_ctx.mode = "launch"
+            self.assertEqual([rid for rid, ok, _d in pr.launch_results(rules, take_ctx) if not ok], ["HS-runtime-takeover"])
+            (root / "data" / "stages" / f"{take}.json").write_text(json.dumps(take_card, indent=2) + "\n", encoding="utf-8")
             shown = _run([str(RAISE), "--root", str(root), "--launch-check", take])
             self.assertEqual(shown.stdout.strip(), f"skip\t{take}\tHS-runtime-takeover")
 

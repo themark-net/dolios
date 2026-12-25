@@ -3,9 +3,11 @@
 Operator decision 2026-11-11: magpie's sandboxed eval is answered, a real
 install is still a hard stop; Antigravity-Manager is closed as skip-install.
 How this fails: the row keeps asking a question that was answered, or a
-closed card keeps a row and gets re-queued. How we recover: hard_stop_scope
-is appended to the row reason, and a slug in exclusions.tsv gets no card
-hard-stop row and no queue row.
+closed card keeps an approval row and gets re-queued. How we recover:
+hard_stop_scope is appended to the row reason, and a slug in exclusions.tsv
+gets no hard-stop approval row and no queue row. Since 2026-12-25 a closed
+card with a structured stop keeps only a closed-hard-stop row, which is not
+an approval ask.
 """
 from __future__ import annotations
 
@@ -53,7 +55,9 @@ class NeedsMarkScopeTest(unittest.TestCase):
         by = {row[0]: row for row in rows}
         self.assertEqual(by["mp"][2], "HS-runtime-takeover: risk_class runtime-takeover; real install only")
         self.assertEqual(by["plain"][2], "HS-secrets: risk_class secrets")
-        self.assertNotIn("ag", by)
+        self.assertEqual(by["ag"][1], "closed-hard-stop")
+        self.assertEqual(by["ag"][2], "HS-secrets: risk_class secrets; closed in exclusions.tsv")
+        self.assertNotIn("ag\thard-stop\t", "".join("\t".join(r) + "\n" for r in rows))
         payload, _count, omitted = build(self.stages, self.excl)
         self.assertNotIn(b"\tag\t", payload)
         self.assertIn(b"\tmp\t", payload)

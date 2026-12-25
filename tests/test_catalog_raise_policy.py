@@ -156,9 +156,13 @@ class RaisePolicyTest(unittest.TestCase):
             root = Path(tmp)
             stages = root / "data" / "stages"
             stages.mkdir(parents=True)
-            write_card(stages, "aa-gpu", card("aa-gpu", uses="needs a gpu"))
-            write_card(stages, "aa-huge", card("aa-huge", uses="pull a 37.6 GB pack"))
+            # Structured requests block the ceiling raise to I3 (host promotion).
+            write_card(stages, "aa-gpu", card("aa-gpu", requires_gpu=True))
+            write_card(stages, "aa-huge", card("aa-huge", download_gb=37.6))
             write_card(stages, "aa-open", card("aa-open", uses="open-weights format"))
+            # Prose alone never blocks (2026-12-25).
+            write_card(stages, "aa-prose", card("aa-prose", uses="needs a gpu to pull a 37.6 GB pack"))
+            verdict(root, "aa-prose")
             verdict(root, "aa-gpu")
             verdict(root, "aa-huge")
             verdict(root, "aa-open")
@@ -170,13 +174,15 @@ class RaisePolicyTest(unittest.TestCase):
             self.assertIn("refuse\taa-gpu\tHS-gpu-unapproved:", proc.stdout)
             self.assertIn("refuse\taa-huge\tHS-pull-over-25gb-unapproved:", proc.stdout)
             self.assertIn("raise\taa-open\t", proc.stdout)
+            self.assertIn("raise\taa-prose\t", proc.stdout)
             for slug in ("aa-gpu", "aa-huge"):
                 check = subprocess.run(
                     ["python3", str(RAISE), "--root", str(root), "--launch-check", slug],
                     capture_output=True, text=True, timeout=30,
                 )
                 self.assertEqual(check.returncode, 0, check.stderr)
-                self.assertTrue(check.stdout.startswith("skip\t"), check.stdout)
+                # I1 cards: the launch is a sandboxed eval and is not blocked.
+                self.assertTrue(check.stdout.startswith("launch\t"), check.stdout)
             open_check = subprocess.run(
                 ["python3", str(RAISE), "--root", str(root), "--launch-check", "aa-open"],
                 capture_output=True, text=True, timeout=30,
@@ -195,6 +201,7 @@ class RaisePolicyTest(unittest.TestCase):
             self.assertIn("aa-huge\thard-stop\tHS-pull-over-25gb-unapproved: ", text)
             self.assertNotIn("aa-open\t", text)
             self.assertNotIn("aa-open\trisky-class\t", text)
+            self.assertNotIn("aa-prose\t", text)
 
     def test_word_lists_in_the_skill_match_the_checker(self):
         source = RAISE.read_text(encoding="utf-8")
