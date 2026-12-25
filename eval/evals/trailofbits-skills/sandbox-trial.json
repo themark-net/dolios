@@ -1,0 +1,19 @@
+{
+  "slug": "trailofbits-skills",
+  "run_kind": "sandbox-trial",
+  "sandbox": "sandlock",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "started": "2026-12-25T10:59:38Z",
+  "finished": "2026-12-25T10:59:38Z",
+  "command": [
+    "python3",
+    "./tmp/ops/eval/evals/trailofbits-skills/not_run.py"
+  ],
+  "exit_code": 0,
+  "unsandboxed_lines": 1,
+  "profile": null,
+  "did": "sandlock-self-check",
+  "scan_verdict": "NOT_RUN",
+  "findings": 0,
+  "outcome": "failed"
+}

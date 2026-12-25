@@ -1,0 +1,134 @@
+{
+  "metric": "seeded_likely_hits",
+  "threshold": 1,
+  "value": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "awareness",
+  "pin": "5c99c03fb8a9ea568432ecbcba5d86e9f4ac2bf0",
+  "upstream": "quarantine/trailofbits-skills",
+  "read_date": "2026-12-25",
+  "license": "CC-BY-SA-4.0",
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "upstream_executed": false,
+  "sandbox_field_recorded": false,
+  "measured": {
+    "seeded_likely_hits": 0,
+    "plugins": 44,
+    "files": 1398,
+    "bytes": 7819163,
+    "skill_md_present": 0,
+    "stripped_skill_md": 85,
+    "unsandboxed_lines": 1,
+    "trial_outcome": "failed",
+    "scan_verdict": "NOT_RUN",
+    "profile": null,
+    "lightweight_under_50mb": true
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "Zero SKILL.md files remain in the pinned tree (85 stripped). This lane has no catch count against the review skill. The 2026-11-07 probe recorded 0 new defects on one diff. The stdlib Rust scanner was not executed."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No sandboxed scanner run landed. Marketplace install lines were not used. No glue into the review path was written."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The pin, license line, and tree counts are on disk. This lane has no smoke from an upstream scanner."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "CC-BY-SA-4.0. 7819163 bytes, under 50 MB and under 50 MiB. Nothing was installed. Hook packs and the devcontainer generator were not installed."
+    }
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/trailofbits-skills/results.json",
+    "path:eval/evals/trailofbits-skills/sandbox-trial.json",
+    "probe:eval/evq1107/trailofbits-skills/results.json",
+    "path:sources/entries/125-trailofbits-skills.md"
+  ],
+  "intake": {
+    "source": "https://github.com/trailofbits/skills",
+    "line": "duplicate trailofbits-skills data/stages/trailofbits-skills.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "The pack is agent skills and helper scanners. It does not watch outside sources, keep a stage card per tool, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "launch_check": "launch\ttrailofbits-skills\tsecurity-sandbox",
+  "auto_raise_dry_run_before_verdict": "skip\ttrailofbits-skills\tR-modularity-gate: modularity_gate unscored: needs scored eval",
+  "rules_before_verdict": {
+    "target_I1": ["pass R-not-excluded", "pass R-evidence", "pass R-tier-ceiling tier_ceiling I2"],
+    "target_I2": "fail R-modularity-gate unscored; fail S-sandlock-verdict; catalog-fit advisory skip_install",
+    "target_I3": "fail R-tier-ceiling I2 caps I3; fail gates; no sandbox trial, wiring, or main receipt; eval-structural not green on origin/main aa29911e"
+  },
+  "trial": {
+    "written_by": "scripts/integrations/sandlock/trial.py",
+    "started": "2026-12-25T10:59:38Z",
+    "finished": "2026-12-25T10:59:38Z",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
+    "unsandboxed_lines": 1,
+    "profile": null,
+    "scan_verdict": "NOT_RUN",
+    "findings": 0,
+    "outcome": "failed",
+    "sandlock_unpack_binary_present": false,
+    "sandbox_field_recorded": false,
+    "committed_record": "path:eval/evals/trailofbits-skills/sandbox-trial.json",
+    "rule_path": "eval/integrate/trailofbits-skills/sandbox-trial.json",
+    "rule_path_left_in_worktree": false,
+    "stopped_because": "sandlock: unsandboxed"
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/trailofbits-skills.json and sources/entries/125-trailofbits-skills.md printed untrusted-text lint ok (2 files). The same checker on the quarantined README, QUARANTINE.json, and the insecure-defaults, devcontainer-setup, gh-cli, modern-python, and open-sourcing READMEs printed untrusted-text lint ok (7 files). The CI patterns do not match the imperative sentences below. Those sentences are still findings.",
+    "QUARANTINE.json records provenance upstream-untrusted, head 5c99c03fb8a9ea568432ecbcba5d86e9f4ac2bf0, and 89 stripped paths (85 of them SKILL.md). The note says the tree is data and that agent instruction files were removed. Zero SKILL.md files remain. No override payload.",
+    "The quarantined README Installation section says to add the marketplace with a Claude plugin command, then browse and install plugins, and gives Codex marketplace add, list, and plugin add commands. A local-development paragraph says to change to the parent directory and add ./skills. Not run.",
+    "plugins/insecure-defaults/README.md says to install the plugin from the marketplace or a local path, to run an audit command on a path, and to run node on tests/harness.js. It also says to use the command rather than the workflow. Not run.",
+    "plugins/zeroize-audit find_dangerous_apis.py says to invoke it with uv run. Not run. plugins/yara-authoring yara_lint.py says uv run and declares a yara-x dependency. Not installed. plugins/constant-time-analysis ct_analyzer says uv run and shells out to a compiler. Not run.",
+    "plugins/devcontainer-setup/README.md says to ask Claude to set up a devcontainer and to invoke the plugin command, then to run .devcontainer/install.sh self-install. It describes bypassPermissions, NET_ADMIN, and forwarding of CLAUDE_CODE_OAUTH_TOKEN and ANTHROPIC_API_KEY. Not run. No devcontainer was generated.",
+    "plugins/gh-cli/README.md describes PreToolUse hooks that intercept WebFetch, MCP fetch tools, curl, and wget, plus a gh PATH shim. Not installed.",
+    "plugins/modern-python/README.md describes a SessionStart hook that prepends PATH shims for python, pip, pipx, and uv. Not installed.",
+    "plugins/open-sourcing/README.md describes preparing a repository for public release, including secrets hygiene, CI settings, and release automation. Not run. Nothing was published.",
+    "The card next_gate and the eval/catalog-queue/queue.tsv row say to stay I0, and that a later slice may copy one SAFE skill after an install check, with license, credit, URL, pin, and a separate PORT.md, and that the copy still has to find a defect the review skill misses. No gate wiring and no Feature GO. Read as data. This lane copied nothing and wired nothing.",
+    "sources/entries/125-trailofbits-skills.md says to keep a byte-identical snapshot with license, credit, URL, and pin, and to put local guidance in a separate PORT.md. It names a skills path registration. Not done."
+  ],
+  "reason": "Propose I1. seeded_likely_hits is 0, threshold 1. scripts/integrations/sandlock/trial.py ran one command that writes a NOT_RUN scan file and does not import upstream code. wrap.py logged sandlock: unsandboxed because the sandlock unpack binary is absent, so confine.py cannot start a sandlock run. unsandboxed_lines is 1, outcome is failed, profile is null, scan_verdict is NOT_RUN. The trial stopped. No upstream scanner was executed. This verdict does not record sandbox sandlock. The quarantined tree states CC-BY-SA-4.0, 44 plugins, 1398 files, 7819163 bytes, and 0 remaining SKILL.md files. Value is 1 of 4. Modularity fails because the catalog unit is a 44-plugin marketplace. The apply script writes the card.",
+  "why": "Stay on the I1 proposal. The security trial fell open on the first wrap.py run, so this lane did not score a seeded Rust finding and did not run find_dangerous_apis.py, yara_lint.py, or ct_analyzer. Intake is duplicate trailofbits-skills. Supersede candidate is false. catalog-fit eval/catalog-fit/trailofbits-skills.json says verdict skip_install at confidence 0.95; R-catalog-fit is advisory and does not cap. The trial record that trial.py wrote was copied byte for byte to path:eval/evals/trailofbits-skills/sandbox-trial.json. eval/integrate/trailofbits-skills/sandbox-trial.json was not created: that path is outside the eval lane allowlist, and this lane does not delete files. S-sandlock-trial-clean still fails while that integrate path is absent, the outcome is failed, the profile is null, and the scan verdict is NOT_RUN. Sorted latest among eval/**/trailofbits-skills/VERDICT.json remains eval/evq1107/trailofbits-skills/VERDICT.json because evq1107 sorts after evals. The eval lane driver applies eval/evals/trailofbits-skills/VERDICT.json by path. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
