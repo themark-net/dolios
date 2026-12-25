@@ -195,7 +195,8 @@ PULL_LIMIT_GB = 25.0
 GB = 1_000_000_000  # decimal GB, as model downloads are published
 
 # Structured resource and action fields. Card prose (uses, features, tags,
-# catalog_tags, next_gate) never raises a hard stop: it is an advisory hint.
+# catalog_tags, next_gate) never blocks a sandboxed eval launch. At host
+# promotion it still gates a category whose structured field is absent.
 DOWNLOAD_GB_KEYS = ("download_gb", "measured_download_gb", "artifact_gb", "pull_gb")
 DOWNLOAD_GIB_KEYS = ("download_gib", "measured_download_gib", "artifact_gib")
 DOWNLOAD_BYTES_KEYS = ("download_bytes", "artifact_bytes", "measured_bytes", "measured_download_bytes")
@@ -262,6 +263,8 @@ def load_approvals(root: Path) -> dict[str, ApprovalSet]:
     column: header "slug block decided note stage", or slug, block, stage.
     block is one of the six categories: gpu, pull-over-25gb, live-money,
     release-deploy, runtime-takeover, secrets.
+    When the header has a stage column, every row must fill it with an
+    explicit stage or *; a blank or missing stage cell raises RaiseError.
     """
     from scripts.ops_paths import ops_path
 
@@ -288,7 +291,12 @@ def load_approvals(root: Path) -> dict[str, ApprovalSet]:
         if block not in APPROVABLE:
             raise RaiseError(f"{APPROVALS_REL}:{lineno}: block must be one of {', '.join(APPROVABLE)}")
         stage = "*"
-        if stage_col is not None and len(parts) > stage_col and parts[stage_col]:
+        if stage_col is not None:
+            # The header names a stage column: a blank cell or a missing
+            # column is not an approval for every stage. Fail closed.
+            if len(parts) <= stage_col or not parts[stage_col]:
+                raise RaiseError(f"{APPROVALS_REL}:{lineno}: stage is blank or missing; "
+                                 "write *, I0, I1, I2, I3, or I4")
             stage = _stage_token(parts[stage_col]) or ""
         elif len(parts) == 3 and not date_re.fullmatch(parts[2]):
             stage = _stage_token(parts[2]) or ""
@@ -472,7 +480,8 @@ def risk_track(card: dict) -> str:
 
 
 def prose_hints(card: dict) -> list[str]:
-    """Advisory only: prose keyword and size hits. Never blocks or writes a row."""
+    """Prose keyword and size hits. Reporting only; the host-promotion fallback
+    reads the same hits through prose_fallback_stops."""
     hints: list[str] = []
     tokens = tokens_of(card)
     for name, words in (("live-money", LIVE_MONEY_TOKENS), ("runtime-takeover", RUNTIME_TOKENS),
@@ -529,19 +538,95 @@ def is_sandboxed(card: dict, target: str | None, mode: str | None, root: Path | 
     return target in ("I1", "I2")
 
 
+def _risk_class_declared(card: dict) -> bool:
+    """True when risk_class is one of the enum values (structured risk)."""
+    raw = card.get("risk_class")
+    return isinstance(raw, str) and raw.strip().lower() in RISK_ENUM
+
+
+def _action_fields_present(card: dict) -> bool:
+    """True when the card declares any planned or observed action field."""
+    for key in ACTION_KEYS:
+        if key in card and card.get(key) not in (None, "", [], {}):
+            return True
+    for key in MANIFEST_KEYS:
+        value = card.get(key)
+        if isinstance(value, dict) and value.get("actions") not in (None, "", [], {}):
+            return True
+    return False
+
+
+def _gpu_field_present(card: dict) -> bool:
+    """True when a structured GPU field exists, even when it says false."""
+    for blob in _blobs(card):
+        for key in GPU_KEYS:
+            if key in blob and blob.get(key) not in (None, ""):
+                return True
+    return "gpu" in structured_actions(card)
+
+
+def prose_fallback_stops(card: dict, approved: frozenset[str] = frozenset(),
+                         stage: str | None = "I3", root: Path | None = None) -> dict[str, str]:
+    """category -> detail for the prose hard stops the base rules raised.
+
+    Host-promotion fallback while cards carry no structured risk or resource
+    fields: a category falls back to card prose only when the structured
+    field for that category is absent. A declared risk_class (any enum value)
+    ends the prose scan for live-money, runtime-takeover, and secrets, as on
+    the base rules. Declared action fields end the release-deploy prose scan,
+    a structured GPU field (even false) ends the GPU prose scan, and a
+    structured or measured size ends the size prose scan.
+    """
+    found: dict[str, str] = {}
+    tokens = tokens_of(card)
+    actions = structured_actions(card)
+    if not _risk_class_declared(card):
+        for name, words in (("live-money", LIVE_MONEY_TOKENS), ("runtime-takeover", RUNTIME_TOKENS),
+                            ("secrets", SECRETS_TOKENS)):
+            hit = sorted(tokens & words)
+            if hit and name not in actions:
+                found[name] = f"card text names {', '.join(hit)} (prose fallback; no structured risk field)"
+    if not _action_fields_present(card) and (
+        tokens & RELEASE_TOKENS or any(part in RELEASE_TOKENS for token in tokens for part in token.split("-"))
+    ):
+        found["release-deploy"] = "card text names a release or deploy (prose fallback; no structured action field)"
+    if not _gpu_field_present(card) and has_gpu(tokens) and not _allows(approved, "gpu", stage):
+        found["gpu"] = f"card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for {stage}"
+    if structured_download_gb(card, root) is None and size_over_25(card) and not _allows(approved, "pull-over-25gb", stage):
+        found["pull-over-25gb"] = ("card text is over 25 GB (prose fallback; no structured size); "
+                                   f"no pull-over-25gb row in approvals.tsv for {stage}")
+    return found
+
+
+def _approval_stage(card: dict, target: str | None, mode: str | None) -> str:
+    """Stage a stage-scoped approval is checked against.
+
+    Apply and ceiling use their target. A host-promotion launch (an integrate
+    launch of an I2 card, or a launch of an I3 or I4 card) is checked against
+    the stage that launch installs: I3 for an I2 card, else the card stage.
+    """
+    if mode == "launch":
+        if card.get("integration_stage") == "I4":
+            return "I4"
+        return "I3"
+    return target if target in RANK else "I3"
+
+
 def hard_stops(card: dict, approved: frozenset[str] = frozenset(), *, target: str | None = "I3",
                mode: str | None = None, root: Path | None = None) -> list[tuple[str, str]]:
     """(rule ID, detail) for every hard stop that applies. Empty when none.
 
-    Hard stops read structured fields only: risk_class, planned or observed
+    Hard stops read structured fields: risk_class, planned or observed
     actions, explicit GPU requests, and measured or declared download sizes.
+    At host promotion, a category whose structured field is absent falls back
+    to the card prose hints (prose_fallback_stops).
     They apply to host promotion (target I3 or I4, or an integrate launch of
     an I2+ card). Sandboxed eval launches and moves to I1 or I2 are contained
     by the lane cage and are never blocked by a hard stop.
     """
     if is_sandboxed(card, target, mode, root):
         return []
-    stage = target if target in RANK else "I3"
+    stage = _approval_stage(card, target, mode)
     found: dict[str, str] = {}
     raw = card.get("risk_class")
     key = raw.strip().lower() if isinstance(raw, str) else ""
@@ -556,6 +641,10 @@ def hard_stops(card: dict, approved: frozenset[str] = frozenset(), *, target: st
     size = structured_download_gb(card, root)
     if size is not None and size[0] > PULL_LIMIT_GB and not _allows(approved, "pull-over-25gb", stage):
         found["pull-over-25gb"] = f"measured download {size[0]:.2f} GB ({size[1]}) is over 25 GB; no pull-over-25gb row in approvals.tsv for {stage}"
+    # Host promotion only (sandboxed calls returned above): prose hints still
+    # gate a category whose structured field the card does not carry.
+    for cat, detail in prose_fallback_stops(card, approved, stage, root).items():
+        found.setdefault(cat, detail)
     out: list[tuple[str, str]] = []
     for cat, detail in found.items():
         if cat in approved and _allows(approved, cat, stage) and cat not in ("gpu", "pull-over-25gb"):

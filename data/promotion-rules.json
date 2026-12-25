@@ -34,7 +34,7 @@
     "HS-pull-over-25gb-unapproved": {"modes": ["apply", "ceiling", "launch"], "hard_stop": true, "check": "a structured or measured download over 25 GB (download_gb, download_bytes, artifact_path size, or the same keys in resources / resource_manifest / measured) with no pull-over-25gb row in the ops approvals.tsv for that stage. Applies only to host promotion (target I3 or I4, or an integrate launch of an I2+ card); sandboxed eval launches and moves to I1 or I2 are contained by the lane cage and never blocked."}
   },
   "hard_stops": ["HS-live-money", "HS-release-deploy", "HS-secrets", "HS-runtime-takeover", "HS-gpu-unapproved", "HS-pull-over-25gb-unapproved"],
-  "hard_stop_inputs": "Structured fields only. Card prose (uses, features, tags, catalog_tags, next_gate) is an advisory hint and never raises a hard stop or blocks a launch. hard_stop_scope such as 'real install only' is enforced: the stop applies to host promotion only.",
+  "hard_stop_inputs": "Structured fields first. Card prose (uses, features, tags, catalog_tags, next_gate) never blocks a sandboxed eval launch; at host promotion a category whose structured field is absent falls back to card prose. hard_stop_scope such as 'real install only' is enforced: the stop applies to host promotion only.",
   "stage": {
     "default": {
       "I1": ["R-not-excluded", "R-evidence", "R-tier-ceiling"],

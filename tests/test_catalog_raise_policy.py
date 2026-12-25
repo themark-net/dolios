@@ -160,7 +160,8 @@ class RaisePolicyTest(unittest.TestCase):
             write_card(stages, "aa-gpu", card("aa-gpu", requires_gpu=True))
             write_card(stages, "aa-huge", card("aa-huge", download_gb=37.6))
             write_card(stages, "aa-open", card("aa-open", uses="open-weights format"))
-            # Prose alone never blocks (2026-12-25).
+            # Prose never blocks a sandboxed I1 launch, but a ceiling raise to I3
+            # is host promotion and falls back to prose with no structured field.
             write_card(stages, "aa-prose", card("aa-prose", uses="needs a gpu to pull a 37.6 GB pack"))
             verdict(root, "aa-prose")
             verdict(root, "aa-gpu")
@@ -174,8 +175,8 @@ class RaisePolicyTest(unittest.TestCase):
             self.assertIn("refuse\taa-gpu\tHS-gpu-unapproved:", proc.stdout)
             self.assertIn("refuse\taa-huge\tHS-pull-over-25gb-unapproved:", proc.stdout)
             self.assertIn("raise\taa-open\t", proc.stdout)
-            self.assertIn("raise\taa-prose\t", proc.stdout)
-            for slug in ("aa-gpu", "aa-huge"):
+            self.assertIn("refuse\taa-prose\tHS-gpu-unapproved:", proc.stdout)
+            for slug in ("aa-gpu", "aa-huge", "aa-prose"):
                 check = subprocess.run(
                     ["python3", str(RAISE), "--root", str(root), "--launch-check", slug],
                     capture_output=True, text=True, timeout=30,
@@ -201,7 +202,7 @@ class RaisePolicyTest(unittest.TestCase):
             self.assertIn("aa-huge\thard-stop\tHS-pull-over-25gb-unapproved: ", text)
             self.assertNotIn("aa-open\t", text)
             self.assertNotIn("aa-open\trisky-class\t", text)
-            self.assertNotIn("aa-prose\t", text)
+            self.assertIn("aa-prose\thard-stop\tHS-gpu-unapproved: ", text)
 
     def test_word_lists_in_the_skill_match_the_checker(self):
         source = RAISE.read_text(encoding="utf-8")

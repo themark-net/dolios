@@ -320,7 +320,8 @@ class CatalogLoopTickTest(unittest.TestCase):
             td = Path(tmp)
             cards = {
                 "aa-evq": card("aa-evq"),
-                # Structured requests (2026-12-25): prose no longer raises a stop.
+                # Structured requests (2026-12-25); prose still gates host promotion
+                # for a category with no structured field.
                 # Hard stops gate host promotion only, so stage these at I2 with
                 # an I3 ceiling: launching them is an integrate (host) lane and
                 # the stop genuinely blocks it. aa-prose sits at I3 so it neither
@@ -415,7 +416,10 @@ class CatalogLoopTickTest(unittest.TestCase):
             # Unknown risk and a demotion flag are failed rules, not rows.
             self.assertNotIn("aa-unknown\t", needs_text)
             self.assertNotIn("aa-i3\t", needs_text)
-            self.assertNotIn("aa-prose\t", needs_text)  # prose is an advisory hint
+            # Host promotion falls back to prose while the card has no structured
+            # GPU or size field (Reviewer B1): aa-prose gets its needs-mark rows.
+            self.assertIn("aa-prose\thard-stop\tHS-gpu-unapproved: ", needs_text)
+            self.assertIn("aa-prose\thard-stop\tHS-pull-over-25gb-unapproved: ", needs_text)
             self.assertNotIn("\naa-iopen\t", "\n" + needs_text)
             self.assertNotIn("\naa-int\t", "\n" + needs_text)
             log.write_text("", encoding="utf-8")

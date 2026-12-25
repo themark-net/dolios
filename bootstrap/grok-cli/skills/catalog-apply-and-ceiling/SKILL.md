@@ -22,7 +22,7 @@ Only these stop and write a needs-mark row (kind `hard-stop`, reason starts with
 
 - `HS-live-money`, `HS-release-deploy`, `HS-secrets`, `HS-runtime-takeover`, `HS-gpu-unapproved`, `HS-pull-over-25gb-unapproved`.
 
-Hard stops read structured card fields only (`risk_class`, planned or observed actions, explicit GPU requests, measured download sizes); card prose is an advisory hint and never blocks. They apply to host promotion (I3+); a sandboxed eval launch of an I0 or I1 card is never blocked by a hard stop, and neither is an I2 eval-lane launch of a card whose `hard_stop_scope` limits the stop to a real install. Any of the six categories clears per slug through `eval/catalog-queue/approvals.tsv` in the private ops checkout (`slug`, `block`, `decided`, `note`, optional `stage`; a legacy row with no stage covers every stage). `--launch-check` prints `skip <slug> gpu-driver` for a slug with a `gpu` or `pull-over-25gb` approval: the loop never starts it, and `scripts/gpu_lane_driver.sh` runs approved lanes one at a time after GPU, RAM, and disk checks.
+Hard stops read structured card fields (`risk_class`, planned or observed actions, explicit GPU requests, measured download sizes). At host promotion, a category whose structured field is absent falls back to card prose; card prose never blocks a sandboxed eval launch. They apply to host promotion (I3+); a sandboxed eval launch of an I0 or I1 card is never blocked by a hard stop, and neither is an I2 eval-lane launch of a card whose `hard_stop_scope` limits the stop to a real install. Any of the six categories clears per slug through `eval/catalog-queue/approvals.tsv` in the private ops checkout (`slug`, `block`, `decided`, `note`, optional `stage`; a legacy row with no stage covers every stage; when the header has a `stage` column, a blank or missing stage cell fails closed). `--launch-check` prints `skip <slug> gpu-driver` for a slug with a `gpu` or `pull-over-25gb` approval: the loop never starts it, and `scripts/gpu_lane_driver.sh` runs approved lanes one at a time after GPU, RAM, and disk checks.
 
 Everything else that used to wait (ceiling flags, demotion flags, parked lanes, unknown risk, exclusions that name the operator) is a failed rule in the card's `promotion_history`, not a row.
 
@@ -53,7 +53,7 @@ A slug listed in `eval/catalog-queue/exclusions.tsv` fails `R-not-excluded` in a
 
 `risk_class` on the card wins when it is one of `security`, `live-money`, `runtime-takeover`, `secrets`, or `none`. An invalid value fails `R-classifiable`. With no field, the tokens decide. A card with no tokens fails `R-classifiable`.
 
-Since 2026-12-25 these word lists and the size pattern feed only `prose_hints` and the security-track choice. They never raise a hard stop and never block a launch; hard stops read structured fields only. `risk_class: none` or `security` wins over the money, takeover, and secrets words.
+Since 2026-12-25 these word lists and the size pattern feed only `prose_hints` and the security-track choice. They never block a sandboxed eval launch. At host promotion they still raise a hard stop for a category whose structured field is absent on the card. `risk_class: none` or `security` wins over the money, takeover, and secrets words.
 
 The lists live in `scripts/catalog_auto_raise.py`. These tokens must match that script.
 

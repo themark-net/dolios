@@ -7,9 +7,11 @@ action trigger is missed; a sandboxed eval is blocked by a stop scoped to a
 real install; an approvals.tsv category or legacy row shape is rejected; a
 capacity exclusion is filed as an approval ask; or a regenerated needs-mark
 row loses its original since date.
-How we recover: hard stops read structured fields only, apply to host
-promotion (I3+), honor hard_stop_scope and stage-scoped approvals, and
-needs-mark keeps capacity exclusions and closed hard stops apart.
+How we recover: hard stops read structured fields, fall back to prose at host
+promotion (I3+) for a category whose structured field is absent, never block a
+sandboxed I0/I1 launch on prose, honor hard_stop_scope and stage-scoped
+approvals (a blank stage cell fails closed), and needs-mark keeps capacity
+exclusions and closed hard stops apart.
 """
 from __future__ import annotations
 
@@ -103,21 +105,67 @@ class Base(unittest.TestCase):
 
 
 class ProseNeverBlocksTest(Base):
-    def test_prose_raises_no_hard_stop_and_does_not_block_launch(self) -> None:
+    """Prose never blocks a sandboxed eval. These fixtures declare
+    risk_class none, so the money, takeover, and secrets prose scan is off;
+    GPU, release, and size prose still gate host promotion while the card has
+    no structured field for that category (Reviewer B1, 2026-12-25)."""
+
+    HOST_PROSE_STOPS = {
+        "hal0-like": [],
+        "argus-like": [],
+        "decision-cascade-like": ["HS-gpu-unapproved"],
+        "qwed-like": ["HS-release-deploy"],
+        "sysknife-like": ["HS-release-deploy"],
+        "goose-like": ["HS-release-deploy", "HS-gpu-unapproved"],
+        "agentgg-like": ["HS-release-deploy"],
+        "paper-like": ["HS-gpu-unapproved", "HS-pull-over-25gb-unapproved"],
+        "variant-like": ["HS-pull-over-25gb-unapproved"],
+        "ternary-like": ["HS-gpu-unapproved"],
+    }
+
+    def test_prose_does_not_block_sandboxed_launch_or_moves_below_i3(self) -> None:
         for slug, text in PROSE_CASES.items():
             with self.subTest(slug=slug):
                 body = card(slug, "I0", uses=text, next_gate=text, tags=[text])
                 self.write(body)
-                self.assertEqual(ar.hard_stops(body, target="I3", mode="apply", root=self.root), [])
-                self.assertEqual(self.host_failures(body), [])
+                for target in ("I1", "I2"):
+                    self.assertEqual(ar.hard_stops(body, target=target, mode="apply", root=self.root), [])
+                self.assertEqual(ar.hard_stops(body, target="I1", mode="launch", root=self.root), [])
                 self.assertTrue(self.launch(slug).startswith("launch\t" + slug), self.launch(slug))
                 self.assertTrue(ar.prose_hints(body) or "ternary" in text or "release" in text or "sudo" in text or "payment" in text)
 
-    def test_prose_writes_no_needs_mark_row(self) -> None:
+    def test_prose_gates_host_promotion_when_structured_fields_are_absent(self) -> None:
+        for slug, text in PROSE_CASES.items():
+            with self.subTest(slug=slug):
+                body = card(slug, "I0", uses=text, next_gate=text, tags=[text])
+                want = self.HOST_PROSE_STOPS[slug]
+                for target in ("I3", "I4"):
+                    got = [rid for rid, _d in ar.hard_stops(body, target=target, mode="apply", root=self.root)]
+                    self.assertEqual(got, want)
+                got = [rid for rid, _d in ar.hard_stops(body, target="I3", mode="ceiling", root=self.root)]
+                self.assertEqual(got, want)
+                self.assertEqual(self.host_failures(body), want)
+
+    def test_declared_structured_fields_end_the_prose_fallback(self) -> None:
+        text = "Install the release tarball; vulkan listed; BF16 ~30.0 GB."
+        declared = card("d", "I2", uses=text, requires_gpu=False, download_gb=4, planned_actions=["build"])
+        self.assertEqual(ar.hard_stops(declared, target="I3", mode="apply", root=self.root), [])
+        bare = card("b", "I2", uses=text)
+        bare.pop("risk_class")
+        self.assertEqual([rid for rid, _d in ar.hard_stops(bare, target="I3", mode="apply", root=self.root)],
+                         ["HS-release-deploy", "HS-gpu-unapproved", "HS-pull-over-25gb-unapproved"])
+
+    def test_prose_needs_mark_rows_follow_host_promotion(self) -> None:
         for slug, text in PROSE_CASES.items():
             self.write(card(slug, "I1", uses=text))
         rows = nm.collect(self.stages, self.queue / "exclusions.tsv", self.root / "none.md", [], self.root)
-        self.assertEqual(rows, [])
+        got: dict[str, list[str]] = {}
+        for slug, kind, reason, _e, _s in rows:
+            self.assertEqual(kind, "hard-stop")
+            got.setdefault(slug, []).append(reason.split(":", 1)[0])
+        want = {slug: sorted(ids) for slug, ids in self.HOST_PROSE_STOPS.items() if ids}
+        got = {slug: sorted(ids) for slug, ids in got.items()}
+        self.assertEqual(got, want)
 
 
 class StructuredTriggersTest(Base):
@@ -274,7 +322,10 @@ class NeedsMarkKindsTest(Base):
         self.assertIn(("closed", "closed-hard-stop"), by)
         self.assertFalse(any(r[0] == "cap" and r[1] == "hard-stop" for r in rows))
         self.assertFalse(any("pull-over-25gb" in r[2] for r in rows if r[0] == "cap"))
-        self.assertFalse(any(r[0] == "skip" for r in rows))
+        # "release tarball" prose gates host promotion again (B1 fallback); a
+        # closed card records it as closed-hard-stop, never as an approval ask.
+        self.assertIn(("skip", "closed-hard-stop"), by)
+        self.assertFalse(any(r[0] == "skip" and r[1] == "hard-stop" for r in rows))
 
     def test_since_is_preserved_across_regeneration(self) -> None:
         self.write(card("money", "I1", risk_class="live-money"))
@@ -299,6 +350,127 @@ class NeedsMarkKindsTest(Base):
         self.assertTrue(text.rstrip("\n").endswith("\t2026-12-25"), text)
 
 
+REAL_STAGES = ROOT / "data" / "stages"
+# Real public catalog cards that prose stopped at host promotion on the base
+# rules (50c38726) and that carry no structured risk or resource field.
+REAL_HOST_STOPS = {
+    "argus": "HS-live-money",
+    "hal0": "HS-runtime-takeover",
+    "goose": "HS-release-deploy",
+    "colibri": "HS-pull-over-25gb-unapproved",
+    "laguna-s-2-1": "HS-gpu-unapproved",
+    "qwen4-35b-a3b": "HS-pull-over-25gb-unapproved",
+    "strata": "HS-gpu-unapproved",
+}
+
+
+class RealCatalogHostPromotionTest(Base):
+    """B1: real cards without structured fields still stop at host promotion,
+    while their sandboxed I0/I1 launches are not blocked by card prose."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        # No approvals, so an approved GPU or pull row cannot hide a stop.
+        self.approvals_backup = None
+
+    def real(self, slug: str) -> dict:
+        return json.loads((REAL_STAGES / (slug + ".json")).read_text(encoding="utf-8"))
+
+    def test_real_cards_stop_at_host_promotion(self) -> None:
+        for slug, rid in REAL_HOST_STOPS.items():
+            with self.subTest(slug=slug):
+                body = self.real(slug)
+                for mode, target in (("apply", "I3"), ("apply", "I4"), ("ceiling", "I3")):
+                    got = [r for r, _d in ar.hard_stops(body, target=target, mode=mode, root=ROOT)]
+                    self.assertIn(rid, got, (slug, mode, target, got))
+        stopped = []
+        for path in sorted(REAL_STAGES.glob("*.json")):
+            if path.name.startswith("_"):
+                continue
+            body = json.loads(path.read_text(encoding="utf-8"))
+            if ar.hard_stops(body, target="I3", mode="apply", root=ROOT):
+                stopped.append(path.stem)
+        self.assertGreaterEqual(len(stopped), len(REAL_HOST_STOPS))
+        for slug in REAL_HOST_STOPS:
+            self.assertIn(slug, stopped)
+
+    def test_real_cards_write_needs_mark_rows(self) -> None:
+        rows = nm.collect(REAL_STAGES, ROOT / "eval" / "catalog-queue" / "exclusions.tsv",
+                          self.root / "none.md", [], self.root)
+        hard = {r[0] for r in rows if r[1] == "hard-stop"}
+        for slug in REAL_HOST_STOPS:
+            self.assertIn(slug, hard)
+
+    def test_real_sandboxed_launches_are_not_blocked_by_prose(self) -> None:
+        for slug in REAL_HOST_STOPS:
+            body = self.real(slug)
+            if body.get("integration_stage") not in (None, "", "I0", "I1"):
+                continue
+            with self.subTest(slug=slug):
+                self.assertEqual(ar.hard_stops(body, target="I1", mode="launch", root=ROOT), [])
+                path = self.stages / (slug + ".json")
+                path.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+                out = self.launch(slug)
+                self.assertFalse(out.startswith("skip\t" + slug + "\tHS-"), out)
+
+
+class BlankStageCellTest(Base):
+    """B2: with a stage header, a blank or missing stage never means *."""
+
+    def load(self, text: str):
+        self.approve(text)
+        return ar.load_approvals(self.root)
+
+    def test_blank_or_missing_stage_fails_closed(self) -> None:
+        header = "slug\tblock\tdecided\tnote\tstage\n"
+        for row in ("x\tgpu\t2026-12-25\tok\t\n",      # empty stage cell
+                    "x\tgpu\t2026-12-25\tok\t   \n",   # whitespace stage cell
+                    "x\tgpu\t2026-12-25\tok\n",          # missing 5th column
+                    "x\tgpu\t2026-12-25\n"):               # missing note and stage
+            with self.subTest(row=row):
+                with self.assertRaises(ar.RaiseError):
+                    self.load(header + row)
+
+    def test_explicit_star_and_legacy_rows_still_cover_every_stage(self) -> None:
+        star = self.load("slug\tblock\tdecided\tnote\tstage\nx\tgpu\t2026-12-25\tok\t*\n")["x"]
+        legacy = self.load("slug\tblock\tdecided\tnote\nx\tgpu\t2026-12-25\tok\n")["x"]
+        for approved in (star, legacy):
+            for stage in ("I0", "I1", "I2", "I3", "I4"):
+                self.assertTrue(approved.allows("gpu", stage))
+
+    def test_blank_stage_does_not_clear_host_promotion(self) -> None:
+        self.approve("slug\tblock\tdecided\tnote\tstage\nx\tgpu\t2026-12-25\tok\t\n")
+        body = card("x", "I2", requires_gpu=True)
+        self.write(body)
+        out = subprocess.run(["python3", str(RAISE), "--root", str(self.root), "--launch-check", "x"],
+                             capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(out.returncode, 0, out.stdout)
+        with self.assertRaises(ar.RaiseError):
+            ar.hard_stops(body, ar.load_approvals(self.root).get("x", frozenset()), target="I3", mode="apply")
+
+
+class LaunchApprovalStageTest(Base):
+    """--launch-check checks a stage-scoped approval against the stage the
+    integrate launch installs (I3), not I1."""
+
+    def test_i2_and_i3_approvals_clear_integrate_launch(self) -> None:
+        for stage in ("I2", "I3", "*"):
+            with self.subTest(stage=stage):
+                self.write(card("m", "I2", risk_class="live-money"))
+                self.approve("slug\tblock\tdecided\tnote\tstage\nm\tlive-money\t2026-12-25\tok\t" + stage + "\n")
+                self.assertTrue(self.launch("m").startswith("launch\tm"), self.launch("m"))
+        self.write(card("m", "I2", risk_class="live-money"))
+        self.approve("slug\tblock\tdecided\tnote\tstage\nm\tlive-money\t2026-12-25\tok\tI4\n")
+        self.assertEqual(self.launch("m"), "skip\tm\tHS-live-money")
+        self.approve("slug\tblock\tdecided\tnote\nm\tlive-money\t2026-12-25\tok\n")
+        self.assertTrue(self.launch("m").startswith("launch\tm"), self.launch("m"))
+
+    def test_stage_scoped_gpu_approval_clears_integrate_launch(self) -> None:
+        self.write(card("g", "I2", requires_gpu=True))
+        self.approve("slug\tblock\tdecided\tnote\tstage\ng\tgpu\t2026-12-25\tok\tI3\n")
+        self.assertEqual(self.launch("g"), "skip\tg\tgpu-driver")
+
+
 class DiskNeedTest(Base):
     def need(self, slug: str) -> str:
         out = subprocess.run(["python3", str(RAISE), "--root", str(self.root), "--disk-need", slug],
@@ -317,10 +489,71 @@ class DiskNeedTest(Base):
         self.assertEqual(self.need("bytes"), "26")
         self.assertEqual(self.need("missing"), "40")
 
+    def run_driver(self, slug: str, body: dict, free_gb: int, margin: int) -> tuple[bool, bool, str]:
+        """Run gpu_lane_driver.sh for one approved pull with stubbed GPU, df,
+        and lane. Returns (lane ran, parked for no disk, parked text)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            root = td / "wt"
+            (root / "scripts").mkdir(parents=True)
+            (root / "data" / "stages").mkdir(parents=True)
+            for name in ("catalog_auto_raise.py", "catalog_eval_queue.py", "ops_paths.py", "promotion_rules.py"):
+                src = ROOT / "scripts" / name
+                if src.is_file():
+                    (root / "scripts" / name).write_bytes(src.read_bytes())
+            ops_q = root / "tmp" / "ops" / "eval" / "catalog-queue"
+            ops_q.mkdir(parents=True)
+            (ops_q / "approvals.tsv").write_text(
+                "slug\tblock\tdecided\tnote\n" + slug + "\tpull-over-25gb\t2026-11-10\tok\n", encoding="utf-8")
+            (root / "data" / "stages" / (slug + ".json")).write_text(json.dumps(body) + "\n", encoding="utf-8")
+            bin_dir = td / "bin"
+            bin_dir.mkdir()
+            smi = bin_dir / "rocm-smi"
+            smi.write_text("#!/bin/sh\necho 'GPU[0]\t\t: GPU use (%): 5'\n", encoding="utf-8")
+            df = bin_dir / "df"
+            df.write_text("#!/bin/sh\necho 'Filesystem 1G-blocks Used Available Use% Mounted on'\n"
+                          "echo '/dev/stub 100000 1 " + str(free_gb) + "G 1% /stub'\n", encoding="utf-8")
+            for stub in (smi, df):
+                stub.chmod(0o755)
+            lane = td / "lane.sh"
+            log = td / "lane.log"
+            lane.write_text("#!/bin/bash\necho ran >> " + str(log) + "\nexit 0\n", encoding="utf-8")
+            lane.chmod(0o755)
+            state = td / "loop" / "eval"
+            env = {k: v for k, v in os.environ.items() if k != "DOLIOS_OPS_ROOT"}
+            env.update({
+                "PATH": str(bin_dir) + ":" + env["PATH"],
+                "DOLIOS_GPU_LANE": str(lane),
+                "DOLIOS_GPU_SAMPLE_SEC": "0",
+                "DOLIOS_GPU_WAIT_SEC": "0",
+                "DOLIOS_GPU_MAX_WAITS": "1",
+                "DOLIOS_GPU_MIN_RAM_GIB": "0",
+                "DOLIOS_GPU_PULL_DIR": str(td),
+                "DOLIOS_GPU_DISK_MARGIN_GB": str(margin),
+            })
+            proc = subprocess.run(["bash", str(DRIVER), "--root", str(root), "--state", str(state)],
+                                  capture_output=True, text=True, env=env, timeout=60)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            gpu = state.parent / "gpu"
+            parked = gpu / (slug + ".parked")
+            text = parked.read_text(encoding="utf-8") if parked.is_file() else ""
+            return log.is_file(), text.startswith("no disk"), text
+
     def test_driver_uses_disk_need(self) -> None:
-        text = DRIVER.read_text(encoding="utf-8")
-        self.assertIn("--disk-need", text)
-        self.assertNotIn("gi?b", text)
+        # 100 GB free, margin 10: a pull runs only when need <= 90.
+        # Structured 95 GB with prose 2 GB: the structured size parks it.
+        ran, parked, text = self.run_driver("big", card("big", download_gb=95, uses="tiny 2 GB"), 100, 10)
+        self.assertTrue(parked, text)
+        self.assertFalse(ran)
+        self.assertIn("need 95G", text)
+        # Prose 500 GB with no structured size: default 40 GB, so it runs.
+        ran, parked, text = self.run_driver("prose", card("prose", uses="BF16 ~500 GB"), 100, 10)
+        self.assertTrue(ran, text)
+        self.assertFalse(parked, text)
+        # Structured 20 GB with prose 500 GB: structured size, runs.
+        ran, parked, text = self.run_driver("small", card("small", download_gb=20, uses="BF16 ~500 GB"), 100, 10)
+        self.assertTrue(ran, text)
+        self.assertFalse(parked, text)
 
 
 if __name__ == "__main__":
