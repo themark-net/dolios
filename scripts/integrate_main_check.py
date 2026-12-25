@@ -379,13 +379,53 @@ def net_wrap(pasta: str, ports: list[int]) -> list[str]:
     return argv + ["--"]
 
 
+_PROC_MOUNT: dict[str, list[str]] = {}
+
+
+def proc_mount_args(bwrap: str) -> list[str]:
+    """How the sandbox gets /proc.
+
+    Normally a fresh procfs for the sandbox's own PID namespace ("--proc").
+    Inside the lane cage the container runtime masks paths under /proc with
+    locked mounts, and the kernel then refuses a fresh procfs in a nested PID
+    namespace ("Can't mount proc on /proc: Operation not permitted"), so every
+    check exited 1. In that case bind the cage's own /proc read-only instead:
+    it keeps the runtime's masks, and the PID namespace is still unshared.
+    The choice is probed once per bwrap path."""
+    cached = _PROC_MOUNT.get(bwrap)
+    if cached is not None:
+        return list(cached)
+    fresh = ["--proc", "/proc"]
+    # Popen + communicate, the same shape run_check uses, so tests that stand
+    # in a fake Popen keep working.
+    try:
+        proc = subprocess.Popen([bwrap, "--unshare-all", "--die-with-parent", "--ro-bind", "/", "/",
+                                 "--dev", "/dev", "--proc", "/proc", "/bin/true"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                stdin=subprocess.DEVNULL, env=dict(SAFE_ENV))
+        try:
+            proc.communicate(timeout=20)
+            ok = proc.returncode == 0
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.communicate()
+            ok = False
+    except (OSError, AttributeError, TypeError):
+        # No usable probe (for example a test double for Popen): keep the
+        # normal fresh procfs.
+        ok = True
+    choice = fresh if ok else ["--ro-bind", "/proc", "/proc"]
+    _PROC_MOUNT[bwrap] = choice
+    return list(choice)
+
+
 def sandbox_argv(bwrap: str, root: Path, cache: str, net: str, binds: list[str] | None = None) -> list[str]:
     argv = [bwrap, "--unshare-all"]
     if net == "loopback":
         # The netns is pasta's (see net_wrap); bwrap must not replace it.
         argv.append("--share-net")
     argv += ["--die-with-parent", "--new-session", "--clearenv",
-             "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+             "--dev", "/dev", *proc_mount_args(bwrap), "--tmpfs", "/tmp",
              # Empty runtime and spool dirs: no host unix socket (docker.sock,
              # /run/user, /var/tmp) is reachable even if a bind below held one.
              "--tmpfs", "/run", "--tmpfs", "/var/tmp", "--symlink", "../run", "/var/run"]
