@@ -16,3 +16,4 @@ atomic-task-graph-atg	The operator stopped ATG 2026-11-08 (negative result). Do 
 deepseek-v4-1-flash-1017-gguf	Smallest quant 233 GB > nimo 132.5 GB RAM+VRAM. Out of the GPU queue 2026-11-10.
 antigravity-manager	Skip-install (2026-11-11): LiteLLM with our own keys already covers account/key pooling; no install.
 clef-2	BF16 files 113.9 GB > nimo 64 GiB VRAM carve-out, no quantized weights. Catalog-only 2026-12-13; sibling Clef v1 (55.0 GB) is the trial candidate.
+tencent-hy4-1-flash	Official INT4 82.58 GiB and SAGE-REXL3 101.45 GiB both exceed the nimo 64 GiB VRAM carve-out. SAGE-REXL3 targets ExLlamaV3/CUDA. No local ROCm GGUF. Catalog-only 2026-12-24.

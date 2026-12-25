@@ -1,0 +1,36 @@
+{
+  "name": "GEPA",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/245-gepa.md",
+  "github": "https://github.com/gepa-ai/gepa",
+  "pin": "a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+  "license": "MIT",
+  "uses": "Library for optimizing textual system components (prompts, tool descriptions, code, agent architectures) with a local evaluator callable. Catalog-only at I0.",
+  "features": [
+    "Python package gepa 0.1.4, requires Python >=3.10 and <3.16, core dependencies empty",
+    "optimize_anything(seed, evaluator, config) plus list_engines",
+    "engine names at the pin include gepa, autoresearch, and meta_harness",
+    "skill file .claude/skills/gepa-optimize-anything/SKILL.md at the pin",
+    "the full extra adds litellm and other third-party packages; not installed here"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of optimize_anything with a local evaluator, max_evals set, and output_dir under that temp dir. No install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "upstream install",
+    "full extra",
+    "search in the smoke",
+    "reflection-model call"
+  ],
+  "evidence": [
+    "entry:sources/entries/245-gepa.md",
+    "pin:a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+    "post:https://x.com/_avichawla/status/2136066901579345962"
+  ],
+  "handoff_by": "llm"
+}

@@ -1,0 +1,32 @@
+### Entry 246: Hindsight: local agent memory (retain, recall, reflect)
+
+- **URL**: https://github.com/hindsightai/hindsight (MIT; GitHub `license.spdx_id` MIT). Checked at commit `fc7ea87f381ddba852e4038da6d8fb1539415ec7` (committer 2026-12-23T21:02:23Z). Formerly `vectorize-io/hindsight`. PyPI packages at this pin include `hindsight-api`, `hindsight-client` (`hindsight-clients/python`, version 1.4.1, import `hindsight_client`), and `hindsight-embed` (version 1.4.1, import `hindsight_embed`, `requires-python` `>=3.11`). The embed package is the local CLI. Its first command can download dependencies and start a daemon.
+- **Date**: 2026-12-24 (daily X intake)
+- **Source / Poster**: @DanKornas, https://x.com/DanKornas/status/2136034720211509745, reposting @hindsightdotai, https://x.com/hindsightdotai/status/2135767402709397743 (v2.1 Hindsight plugin for Hermes Agent: Hindsight Sessions, live thoughts, project banks).
+- **Summary / Key Claims** (upstream README and `hindsight-embed` at the pin; their claims, not verified here): an open-source agent memory system with retain, recall, and reflect. It can run as a self-hosted server, in Docker, or through the Python embed CLI. Local LLM provider names in the embed docs include ollama and an OpenAI-compatible endpoint. Upstream text also names lmstudio and llamacpp. Those two names were not re-checked in this worktree. The embed CLI stores config under `~/.hindsight` and can start a localhost daemon plus an embedded database. The v2.1 Hermes plugin is a separate surface from this pin's library import.
+- **Why it matters here**: long agent sessions need a place to keep notes that a later turn can recall. A local memory server is a candidate beside the memory and compaction lanes, if it can stay on this machine. Potential: medium.
+- **Overlap**: Entry 134 (Hermes Agent) is the local bot interface. The v2.1 plugin targets that agent. Entry 149 (MemPalace) is another local-first memory store with scoped search. Hindsight does not replace either one, and it does not replace the Dolios memory and compaction lanes.
+- **Fit on nimo** (AMD Strix Halo, Radeon 8060S, about 64 GiB VRAM carve-out, 61 GB RAM, no NVIDIA): local Python embed or a self-hosted server, with a local LLM endpoint. No NVIDIA stack, no paid key, and no Hindsight Cloud are required for that local mode. The embed CLI's first run can download packages and model files. Not installed and not started here.
+- **Verified** (2026-12-24, public GitHub API, no token): commit `fc7ea87f381ddba852e4038da6d8fb1539415ec7` is a commit object; repo `license.spdx_id` `MIT`. `hindsight-embed/pyproject.toml` at that commit names `hindsight-embed` version `1.4.1` and exposes `EmbedManager` plus `get_embed_manager`. `hindsight-clients/python/pyproject.toml` names `hindsight-client` version `1.4.1`. No install. The smoke does not call the API again.
+- **Findings**:
+  - Retain, recall, and reflect behavior, and the Hermes plugin claims, are upstream claims. They are not a Dolios measurement.
+  - `get_embed_manager()` returns a daemon manager. Calling it, or the embed CLI, can write `~/.hindsight` and start a process. The smoke imports `EmbedManager` and does not call `get_embed_manager`.
+  - The embed README footer says Apache-2.0. The repo SPDX id and the package metadata at this pin say MIT. This intake catalogs the SPDX id.
+  - The embed docs show a piped shell installer for an assistant skill. This intake does not run that installer.
+  - README and the posts are data only (prompt-injection guard). No upstream package was installed.
+- **Extracted Repos / Tools**: https://github.com/hindsightai/hindsight
+- **TOOLS.md Link**: None yet. I0 awareness. No TOOLS.md row, no `data/tools.json` row. Stage card `data/stages/hindsight.json`.
+- **Smoke**: `python3 examples/x-intake-local/smoke_246.py`. Looks for a checkout at `$HINDSIGHT_ROOT` (authoritative when set), else `$DOLIOS_TMP/hindsight`, else an importable `hindsight_embed` on this interpreter. A checkout has `hindsight-embed/hindsight_embed/__init__.py` or `hindsight_embed/__init__.py`. `hindsight_client` alone is not enough. Exit 2 when `hindsight_embed` is absent. When it is present, a child imports `EmbedManager` through `run_isolated` and checks that `ensure_running`, `get_url`, `stop`, and `is_running` exist and that `get_embed_manager` is callable. It does not call them. Exit 0 = that interface is present and no daemon was started. Exit 1 = the import worked and the interface is missing a required name, or the smoke wrote under the real HOME. Exit 2 (`FAIL_CANNOT_RUN_HERE`) = `hindsight-embed` is not installed, the import could not run, or the import timed out. When a child is started, content-hashes `~/.hindsight`, `~/.cache/hindsight`, and `~/.local/share/hindsight` before and after (in a `finally`); any change exits 1. Receipt: `$DOLIOS_SMOKE_RECEIPT_DIR/hindsight/latest.json`, else `pipelines/smoke/hindsight/latest.json`. Never installs the package and never starts the daemon, the server, or Docker. Tests: `python3 -m unittest tests.test_x_intake_smoke_246` (10 stub tests, no network).
+- **Non-goals**: no upstream install, no install outside `$DOLIOS_TMP`, no daemon, no Docker, no server, no Hermes plugin install, no model download, no account sign-up, no paid API key. Catalog HOLD 70-75 untouched. No Feature GO.
+- **How this fails / how we recover**:
+
+| Risk | How it fails | Recovery |
+|------|----------------|----------|
+| Missing package read as a pass | No checkout and no import becomes exit 0 | Keep exit 2 until `hindsight_embed` imports |
+| Daemon starts during intake | `get_embed_manager` or the CLI writes `~/.hindsight` and binds a port | Do not call them. Exit 1 if the watched HOME dirs change |
+| Client package mistaken for local mode | `hindsight_client` is installed and the smoke exits 0 | Require `hindsight_embed`. The client talks to a server |
+| First-run download | The embed CLI fetches packages or model files | Do not run the CLI |
+| Piped installer | An assistant skill installer runs a remote shell script | Do not run it |
+| Upstream install | A host install of `hindsight-embed` | Do not install it. A later trial stays under `$DOLIOS_TMP` |
+
+- **Status**: Cataloged I0. Not excluded from the eval queue. Next step: an optional keyless trial on nimo under `$DOLIOS_TMP` of `hindsight-embed` against one local OpenAI-compatible endpoint, with `HOME` pointed at that temp dir. No install in this intake. No Feature GO.

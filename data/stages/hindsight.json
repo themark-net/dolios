@@ -1,0 +1,39 @@
+{
+  "name": "Hindsight",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/246-hindsight.md",
+  "github": "https://github.com/hindsightai/hindsight",
+  "pin": "fc7ea87f381ddba852e4038da6d8fb1539415ec7",
+  "license": "MIT",
+  "uses": "Local agent memory (retain, recall, reflect) via a self-hosted server, Docker, or the hindsight-embed CLI. Catalog-only at I0.",
+  "features": [
+    "PyPI hindsight-embed 1.4.1 (import hindsight_embed, Python >=3.11) and hindsight-client 1.4.1",
+    "embed CLI can use a local LLM provider (ollama or an OpenAI-compatible endpoint); upstream also names lmstudio and llamacpp (not re-checked here)",
+    "get_embed_manager returns a daemon manager; the smoke does not call it",
+    "v2.1 Hermes plugin is a separate surface and is not part of this pin's import",
+    "repo SPDX MIT; the embed README footer says Apache-2.0"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of hindsight-embed against one local OpenAI-compatible endpoint, with HOME pointed at that temp dir. No install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "upstream install",
+    "daemon",
+    "docker",
+    "server",
+    "hermes plugin install",
+    "model download"
+  ],
+  "evidence": [
+    "entry:sources/entries/246-hindsight.md",
+    "pin:fc7ea87f381ddba852e4038da6d8fb1539415ec7",
+    "post:https://x.com/DanKornas/status/2136034720211509745",
+    "post:https://x.com/hindsightdotai/status/2135767402709397743"
+  ],
+  "handoff_by": "llm"
+}

@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 202 tools registered.
+Coverage: 205 tools registered.
 
-Cards: 202. I2+: 27.
+Cards: 205. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 105 |
+| I0 | 108 |
 | I1 | 70 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 202. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 94 |
+| awareness | 97 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 202. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 64 |
+| tier_ceiling | 67 |
 
 ## Tools
 
@@ -136,6 +136,7 @@ Cards: 202. I2+: 27.
 | Finn Loop / eval-loop / 8-exits patterns | I1 | catalog_default |
 | Foremerge | I1 | staged_eval |
 | freeapp | I0 | ref_only |
+| GEPA | I0 | awareness |
 | git-bolt | I0 | awareness |
 | gitai | I1 | staged_eval |
 | GOAT | I0 | awareness |
@@ -153,6 +154,7 @@ Cards: 202. I2+: 27.
 | headson | I3 | ad_hoc_probe |
 | Hermes Agent (feedback loops) | I1 | catalog_default |
 | Hermes Teammates | I0 | awareness |
+| Hindsight | I0 | awareness |
 | HiRoute | I2 | adhoc_probe |
 | Hyper-Extract | I0 | awareness |
 | Hyperframes | I1 | catalog_default |
@@ -255,6 +257,7 @@ Cards: 202. I2+: 27.
 | Tameru Compaction System | I0 | awareness |
 | taste-skill | I3 | ad_hoc_probe |
 | TeaQL Agent Kit | I0 | awareness |
+| Tencent Hy4.1-Flash | I0 | awareness |
 | Ternary Bonsai 2.5 27B | I0 | awareness |
 | Thermite | I0 | awareness |
 | Tracekit | I0 | awareness |

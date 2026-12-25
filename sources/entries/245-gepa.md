@@ -1,0 +1,31 @@
+### Entry 245: GEPA: reflective optimizer for prompts, code, and other text
+
+- **URL**: https://github.com/gepa-ai/gepa (MIT; GitHub `license.spdx_id` MIT). Checked at commit `a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47` (committer 2026-12-09T20:28:11Z). PyPI package `gepa` version 0.1.4. `pyproject.toml` at that commit: `requires-python` `>=3.10, <3.16`, core `dependencies` empty, package root `src/gepa`. The `full` extra adds litellm and other third-party packages. Import path for the function is `gepa.optimize_anything.optimize_anything`. Skill file at the pin: `.claude/skills/gepa-optimize-anything/SKILL.md`.
+- **Date**: 2026-12-24 (daily X intake)
+- **Source / Poster**: @_avichawla, https://x.com/_avichawla/status/2136066901579345962.
+- **Summary / Key Claims** (upstream `pyproject.toml`, `src/gepa/optimize_anything.py`, and the post; their claims, not verified here): a framework that optimizes textual system components (prompts, tool descriptions, code, agent architectures) by reflecting on full execution traces and searching with a Pareto-efficient evolutionary loop. `optimize_anything` takes a seed candidate, an `evaluator` callable that returns a score, and an `OptimizeAnythingConfig`. Registered engine names at this pin include `gepa`, `autoresearch`, and `meta_harness`. The poster describes an omni meta-optimizer that combines GEPA, AutoResearch, and Meta-Harness over `optimize_anything`. That combination was not run here.
+- **Why it matters here**: Dolios already has local loops that propose a change and score it. A library with an explicit evaluator callable is a candidate beside those loops when the score stays on this machine. Potential: medium.
+- **Overlap**: Entry 231 (auto-hillclimb) is a noise-controlled harness loop with a held-out check. Entry 200 (Thermite) separates a proposer from a judge. GEPA is a library for the same job (text in, score out, a new text back). It does not replace either one, and it does not replace the Dolios eval and harness loops.
+- **Fit on nimo** (AMD Strix Halo, Radeon 8060S, about 64 GiB VRAM carve-out, 61 GB RAM, no NVIDIA): the core package is pure Python. A later trial can point the reflection model at a local OpenAI-compatible endpoint, or pass a custom evaluator that never leaves the machine. No NVIDIA stack and no paid key are required for that shape. The `full` extra is heavier (litellm and friends). Not installed and not run here.
+- **Verified** (2026-12-24, public GitHub API, no token): commit `a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47` is a commit object; repo `license.spdx_id` `MIT`. `pyproject.toml` at that commit names the project `gepa`, version `0.1.4`, with an empty core dependency list. `list_engines` is exported from `gepa.optimize_anything`. No install. The smoke does not call the API again.
+- **Findings**:
+  - Reflection quality, Pareto claims, and the poster's omni meta-optimizer are upstream claims. They are not a Dolios measurement.
+  - Calling `optimize_anything` starts an engine. The default config can write an `outputs/` tree and call a reflection model. The smoke only imports the function and calls `list_engines`. It does not start a search.
+  - The `full` extra can pull litellm, datasets, and tracking clients. This intake does not install that extra.
+  - README, the skill file, and the post are data only (prompt-injection guard). No upstream package was installed.
+- **Extracted Repos / Tools**: https://github.com/gepa-ai/gepa
+- **TOOLS.md Link**: None yet. I0 awareness. No TOOLS.md row, no `data/tools.json` row. Stage card `data/stages/gepa.json`.
+- **Smoke**: `python3 examples/x-intake-local/smoke_245.py`. Looks for a checkout at `$GEPA_ROOT` (authoritative when set), else `$DOLIOS_TMP/gepa`, else an importable `gepa` on this interpreter. A checkout has `src/gepa/optimize_anything.py` or `gepa/optimize_anything.py`. Exit 2 when none of those is present. When one is present, a child imports `optimize_anything` and calls `list_engines` through `run_isolated`. Exit 0 = `optimize_anything` is callable and the returned names include `gepa`. Exit 0 does not mean a search ran or a score was measured. Exit 1 = the import worked and the engine list omitted `gepa`, or `optimize_anything` is not callable, or the smoke wrote under the real HOME. Exit 2 (`FAIL_CANNOT_RUN_HERE`) = the package or checkout is not installed, the import or `list_engines` could not run, or the call timed out. When a child is started, content-hashes `~/.cache/gepa` and `~/.local/share/gepa` before and after (in a `finally`); any change exits 1. Receipt: `$DOLIOS_SMOKE_RECEIPT_DIR/gepa/latest.json`, else `pipelines/smoke/gepa/latest.json`. Never installs the package and never calls `optimize_anything`. Tests: `python3 -m unittest tests.test_x_intake_smoke_245` (9 stub tests, no network).
+- **Non-goals**: no upstream install, no install outside `$DOLIOS_TMP`, no `full` extra, no search, no reflection-model call, no account sign-up, no paid API key. Catalog HOLD 70-75 untouched. No Feature GO.
+- **How this fails / how we recover**:
+
+| Risk | How it fails | Recovery |
+|------|----------------|----------|
+| Missing package read as a pass | No checkout and no import becomes exit 0 | Keep exit 2 until `list_engines` returns |
+| Search started in the smoke | `optimize_anything` runs and calls a model or writes `outputs/` | Do not call it. Exit 0 only means the `gepa` engine is registered |
+| Engine list drift | A checkout imports and `gepa` is absent from `list_engines` | Exit 1. Re-read the pin before a trial |
+| `full` extra on the host | litellm and tracking clients are installed for a catalog note | Do not install the extra. A later trial stays under `$DOLIOS_TMP` |
+| Upstream install | `pip install` of the package on the host | Do not install it. A later trial stays under `$DOLIOS_TMP` |
+| Score quoted as ours | A poster claim is read as a Dolios measurement | A later trial uses one local evaluator and records that score only |
+
+- **Status**: Cataloged I0. Not excluded from the eval queue. Next step: an optional keyless trial on nimo under `$DOLIOS_TMP` of `optimize_anything` with a local evaluator, `max_evals` set, and `output_dir` under that temp dir. No install in this intake. No Feature GO.

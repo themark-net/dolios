@@ -1,0 +1,39 @@
+{
+  "name": "Tencent Hy4.1-Flash",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/247-tencent-hy4-1-flash.md",
+  "huggingface": "https://huggingface.co/tencent/Hy4.1-flash",
+  "pin": "e08355106a4203e212bc512c809912a28d2509ff",
+  "license": "Tencent Hy License",
+  "uses": "Open-weight multimodal MoE (intake text: 220B total, 12B active). Official INT4 and the SAGE-REXL3 quant are over the nimo VRAM carve-out. Catalog-only at I0.",
+  "features": [
+    "intake text: 220B total / 12B active, native vision, 1M-token context, claimed 74.9% OSWorld 2.1",
+    "base revision e08355106a4203e212bc512c809912a28d2509ff, cardData.license other, license_name tencent-hy-license, not gated",
+    "community quant vcruz305/Hy4.1-Flash-SAGE-REXL3-5.36bpw revision 921925b965d74e1c7dd45884b8a6025f1fc1673c, exllamav3/rexl3, not gated",
+    "intake text: official INT4 82.58 GiB; SAGE-REXL3 101.45 GiB and a claimed 97.29% next-token agreement versus BF16",
+    "no local ROCm GGUF in this intake; SAGE-REXL3 targets ExLlamaV3 on CUDA"
+  ],
+  "potential": "low",
+  "next_gate": "Stay catalog-only. Official INT4 and SAGE-REXL3 both exceed the nimo 64 GiB VRAM carve-out, and there is no local ROCm GGUF. No weight download. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "HF token",
+    "paid API key",
+    "weight download",
+    "model load",
+    "exllamav3 serve",
+    "change the local lane default"
+  ],
+  "evidence": [
+    "entry:sources/entries/247-tencent-hy4-1-flash.md",
+    "pin:e08355106a4203e212bc512c809912a28d2509ff",
+    "vcruz305/Hy4.1-Flash-SAGE-REXL3-5.36bpw @ 921925b965d74e1c7dd45884b8a6025f1fc1673c",
+    "post:https://x.com/yume_arasaki/status/2136250583422210469",
+    "post:https://x.com/yume_arasaki/status/2136251246399086618"
+  ],
+  "handoff_by": "llm"
+}
