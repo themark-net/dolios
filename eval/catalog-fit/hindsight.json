@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is a self-hosted server and daemon manager for agent memory. This implies runtime takeover, potential autostart capabilities, and management of secrets/account pools (embedding vectors/credentials), constituting high blast radius. It also deviates from the local-first catalog mission by introducing a persistent background service rather than a standalone tool.",
+  "slug": "hindsight",
+  "verdict": "awareness"
+}

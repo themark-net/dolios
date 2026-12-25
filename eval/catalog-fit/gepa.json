@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The tool is explicitly catalog-only at I0 with no installed components. It provides optimization logic for textual components but lacks a unique gap in the local-first catalog mission as it requires external evaluators and does not provide a standalone utility that fills a stage gap without installation.",
+  "slug": "gepa",
+  "verdict": "skip_install"
+}

@@ -35,5 +35,46 @@
     "post:https://x.com/yume_arasaki/status/2136250583422210469",
     "post:https://x.com/yume_arasaki/status/2136251246399086618"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "R-classifiable",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "R-not-excluded",
+          "detail": "excluded: Official INT4 82.58 GiB and SAGE-REXL3 101.45 GiB both exceed the nimo 64 GiB VRAM carve-out. SAGE-REXL3 targets ExLlamaV3/CUDA. No local ROCm GGUF. Catalog-only 2026-12-24."
+        },
+        {
+          "rule": "HS-gpu-unapproved",
+          "detail": "card text names a GPU run; no gpu row in approvals.tsv"
+        },
+        {
+          "rule": "HS-pull-over-25gb-unapproved",
+          "detail": "card text is over 25 GB; no pull-over-25gb row in approvals.tsv"
+        },
+        {
+          "rule": "R-modularity-gate",
+          "detail": "no verdict"
+        },
+        {
+          "rule": "R-value-gate",
+          "detail": "no verdict"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-24"
+    }
+  ]
 }
