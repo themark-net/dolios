@@ -12,7 +12,7 @@
   ],
   "potential": "low",
   "next_gate": "Stay I0. A later probe can argue I2 only if a Python secret written to a log is reported and the false injection findings on the deploy script and the redaction diff are gone. I3 needs Tester and Reviewer and is not this lane.",
-  "tier_ceiling": "I1",
+  "tier_ceiling": "I2",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75"
@@ -126,6 +126,48 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-18"
+    },
+    {
+      "kind": "ceiling",
+      "from": "I1",
+      "to": "I2",
+      "result": "raise",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-25"
+    }
+  ],
+  "ceiling_history": [
+    {
+      "from": "I1",
+      "to": "I2",
+      "by": "catalog_loop",
+      "date": "2026-12-25",
+      "reason": "rules passed for I2: R-not-excluded, HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover, HS-gpu-unapproved, HS-pull-over-25gb-unapproved, R-classifiable, R-catalog-fit",
+      "evidence": [],
+      "rules": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ]
     }
   ]
 }

@@ -105,6 +105,49 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-18"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I2",
+      "result": "raise",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-25"
+    }
+  ],
+  "tier_ceiling": "I2",
+  "ceiling_history": [
+    {
+      "from": "",
+      "to": "I2",
+      "by": "catalog_loop",
+      "date": "2026-12-25",
+      "reason": "rules passed for I2: R-not-excluded, HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover, HS-gpu-unapproved, HS-pull-over-25gb-unapproved, R-classifiable, R-catalog-fit",
+      "evidence": [],
+      "rules": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ]
     }
   ]
 }
