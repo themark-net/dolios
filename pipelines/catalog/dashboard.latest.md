@@ -10,8 +10,8 @@ Cards: 205. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 108 |
-| I1 | 70 |
+| I0 | 107 |
+| I1 | 71 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -261,7 +261,7 @@ Cards: 205. I2+: 27.
 | Ternary Bonsai 2.5 27B | I0 | awareness |
 | Thermite | I0 | awareness |
 | Tracekit | I0 | awareness |
-| trailofbits-skills | I0 | awareness |
+| trailofbits-skills | I1 | awareness |
 | Tree-sitter Analyzer | I1 | staged_evaluation |
 | Uber Vibe graduated release control | I0 | pattern_only |
 | Uber Vibe living spec staging verification | I0 | pattern_only |
