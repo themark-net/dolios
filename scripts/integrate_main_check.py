@@ -379,7 +379,38 @@ def net_wrap(pasta: str, ports: list[int]) -> list[str]:
     return argv + ["--"]
 
 
-_PROC_MOUNT: dict[str, list[str]] = {}
+_PROC_MOUNT: dict[str, tuple[str, ...]] = {}
+
+
+def _locked_proc_refusal(stderr: object) -> bool:
+    """True only for bwrap's locked-/proc refusal: "Can't mount proc on /proc:
+    Operation not permitted" (case-insensitive). Anything else is not that."""
+    if isinstance(stderr, bytes):
+        text = stderr.decode("utf-8", "replace")
+    elif isinstance(stderr, str):
+        text = stderr
+    else:
+        return False
+    text = text.lower()
+    return "can't mount proc" in text and "operation not permitted" in text
+
+
+def _stop_probe(proc: subprocess.Popen) -> None:
+    """Kill a timed-out probe and its whole process group, then reap it."""
+    pid = getattr(proc, "pid", 0)
+    if isinstance(pid, int) and pid > 0:
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+    try:
+        proc.kill()
+    except (ProcessLookupError, PermissionError, OSError, AttributeError):
+        pass
+    try:
+        proc.communicate()
+    except (OSError, ValueError, subprocess.SubprocessError, AttributeError, TypeError):
+        pass
 
 
 def proc_mount_args(bwrap: str) -> list[str]:
@@ -388,33 +419,45 @@ def proc_mount_args(bwrap: str) -> list[str]:
     Normally a fresh procfs for the sandbox's own PID namespace ("--proc").
     Inside the lane cage the container runtime masks paths under /proc with
     locked mounts, and the kernel then refuses a fresh procfs in a nested PID
-    namespace ("Can't mount proc on /proc: Operation not permitted"), so every
-    check exited 1. In that case bind the cage's own /proc read-only instead:
-    it keeps the runtime's masks, and the PID namespace is still unshared.
-    The choice is probed once per bwrap path."""
+    namespace ("Can't mount proc on /proc: Operation not permitted"). Only on
+    that refusal, bind the cage's own /proc read-only instead: it keeps the
+    runtime's masks, and the PID namespace is still unshared. Any other probe
+    failure (crash, invalid flag, userns error, empty stderr, timeout, or a
+    probe that cannot start) keeps the normal fresh procfs, so the sandbox
+    fails closed rather than exposing the caller's /proc.
+
+    Deterministic probe outcomes are cached once per bwrap path. A timeout or
+    a probe that cannot start is not cached, so the next call probes again."""
     cached = _PROC_MOUNT.get(bwrap)
     if cached is not None:
         return list(cached)
-    fresh = ["--proc", "/proc"]
+    fresh = ("--proc", "/proc")
     # Popen + communicate, the same shape run_check uses, so tests that stand
     # in a fake Popen keep working.
     try:
         proc = subprocess.Popen([bwrap, "--unshare-all", "--die-with-parent", "--ro-bind", "/", "/",
                                  "--dev", "/dev", "--proc", "/proc", "/bin/true"],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                stdin=subprocess.DEVNULL, env=dict(SAFE_ENV))
-        try:
-            proc.communicate(timeout=20)
-            ok = proc.returncode == 0
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.communicate()
-            ok = False
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                stdin=subprocess.DEVNULL, env=dict(SAFE_ENV),
+                                start_new_session=True)
     except (OSError, AttributeError, TypeError):
-        # No usable probe (for example a test double for Popen): keep the
-        # normal fresh procfs.
-        ok = True
-    choice = fresh if ok else ["--ro-bind", "/proc", "/proc"]
+        # The probe could not start (or a test double stood in for Popen):
+        # keep the normal fresh procfs and do not cache.
+        return list(fresh)
+    try:
+        _out, err = proc.communicate(timeout=20)
+    except subprocess.TimeoutExpired:
+        _stop_probe(proc)
+        return list(fresh)
+    except (OSError, AttributeError, TypeError, ValueError):
+        _stop_probe(proc)
+        return list(fresh)
+    if proc.returncode == 0:
+        choice = fresh
+    elif proc.returncode is not None and _locked_proc_refusal(err):
+        choice = ("--ro-bind", "/proc", "/proc")
+    else:
+        choice = fresh
     _PROC_MOUNT[bwrap] = choice
     return list(choice)
 
