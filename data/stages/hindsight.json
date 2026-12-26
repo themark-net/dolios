@@ -33,7 +33,9 @@
     "entry:sources/entries/246-hindsight.md",
     "pin:fc7ea87f381ddba852e4038da6d8fb1539415ec7",
     "post:https://x.com/DanKornas/status/2136034720211509745",
-    "post:https://x.com/hindsightdotai/status/2135767402709397743"
+    "post:https://x.com/hindsightdotai/status/2135767402709397743",
+    "probe:eval/evals/hindsight/results.json",
+    "probe:eval/evals/hindsight/probe.py"
   ],
   "handoff_by": "llm"
 }
