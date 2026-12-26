@@ -1,6 +1,6 @@
 {
   "name": "agentgg",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/161-agentgg.md",
   "github": "https://github.com/agentgg-dev/agentgg",
@@ -21,7 +21,8 @@
     "entry:sources/entries/161-agentgg.md",
     "ops:eval/ev1107/agentgg/REPORT.md",
     "eval/ev1107/agentgg/VERDICT",
-    "eval/ev1107/agentgg/results.json"
+    "eval/ev1107/agentgg/results.json",
+    "probe:eval/evals/agentgg/results.json"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -192,6 +193,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ],
   "ceiling_history": [
