@@ -1,0 +1,497 @@
+{
+  "metric": "local_search_checks",
+  "passed": 20,
+  "total": 20,
+  "ok": true,
+  "checks": {
+    "pin_sidecar": true,
+    "license_mit": true,
+    "package_metadata": true,
+    "tree_under_copy_bar": true,
+    "no_weight_files": true,
+    "import_core": true,
+    "engines_registered": true,
+    "improve_keeps_best": true,
+    "degrade_keeps_seed": true,
+    "held_out_hidden": true,
+    "held_out_scores": true,
+    "held_out_outside_budget": true,
+    "budget_stops": true,
+    "no_subprocess_no_network": true,
+    "zero_cost": true,
+    "tree_unchanged": true,
+    "cache_unchanged": true,
+    "outputs_under_scratch": true,
+    "resume_reuses_saved_state": true,
+    "source_surfaces_not_invoked": true
+  },
+  "details": {
+    "python": "3.12.16",
+    "pin": {
+      "head_matches": true,
+      "git_dir_present": false,
+      "stripped": [
+        ".claude/",
+        "CLAUDE.md",
+        "AGENTS.md"
+      ],
+      "skill_path_present": false
+    },
+    "license": {
+      "permission_grant": true,
+      "pyproject_mit": true
+    },
+    "package": {
+      "ok": true,
+      "version": "0.1.4"
+    },
+    "tree": {
+      "label": "quarantine/gepa",
+      "bytes": 47289156,
+      "files": 618,
+      "under_50_000_000": true,
+      "under_52_428_800": true,
+      "files_at_least_1mb": [
+        {
+          "path": "quarantine/gepa/docs/docs/static/img/use-cases/xkcd_fake_detection.png",
+          "bytes": 4853891
+        },
+        {
+          "path": "quarantine/gepa/examples/adrs/cloudcast/utils/cloudcast/profiles/throughput.csv",
+          "bytes": 3006324
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/examples/dspy_full_program_evolution/arc_agi.ipynb",
+          "bytes": 2683952
+        },
+        {
+          "path": "quarantine/gepa/docs/docs/tutorials/arc_agi.ipynb",
+          "bytes": 2582316
+        },
+        {
+          "path": "quarantine/gepa/docs/docs/blog/posts/2026-05-11-learning-fast-and-slow/images/fst_diagram.png",
+          "bytes": 1926743
+        },
+        {
+          "path": "quarantine/gepa/docs/docs/blog/posts/2026-05-11-learning-fast-and-slow/images/fst_explainer_silent.mp4",
+          "bytes": 1598340
+        },
+        {
+          "path": "quarantine/gepa/docs/docs/blog/posts/2026-02-18-introducing-optimize-anything/rocket_trajectory.gif",
+          "bytes": 1218181
+        }
+      ],
+      "weight_files": [],
+      "bin_files": [
+        {
+          "path": "quarantine/gepa/tests/legacy_test_state.bin",
+          "bytes": 1917
+        }
+      ]
+    },
+    "readme_strings_present": {
+      "90x cheaper": true,
+      "35x faster than RL": true,
+      "pip install gepa": true,
+      "/plugin marketplace add": true,
+      "/plugin install": true,
+      "openai/gpt-5": true,
+      "openai/gpt-4.1-mini": true
+    },
+    "readme_benchmarks_measured": false,
+    "cache_before": {
+      "cache_gepa": "absent",
+      "share_gepa": "absent"
+    },
+    "blocked_subprocess": [],
+    "constructed_engines": [
+      "GepaEngine",
+      "GepaEngine",
+      "GepaEngine",
+      "GepaEngine"
+    ],
+    "runs_completed": true,
+    "needles": {
+      "src/gepa/gepa_launcher.py": true,
+      "src/gepa/oa/engines/autoresearch.py": true,
+      "src/gepa/oa/engines/meta_harness.py": true,
+      "src/gepa/oa/sandbox.py": true,
+      "src/gepa/utils/code_execution.py": true
+    },
+    "import": {
+      "imported": true,
+      "installed": false,
+      "engines": [
+        "autoresearch",
+        "best_of_n",
+        "gepa",
+        "meta_harness"
+      ]
+    },
+    "runs": {
+      "improve": {
+        "best_text": "keep-local bound-evals no-network",
+        "best_score": 3.0,
+        "recomputed_best": 3.0,
+        "recomputed_pool": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "candidates": [
+          "draft",
+          "keep-local",
+          "keep-local bound-evals",
+          "keep-local bound-evals no-network"
+        ],
+        "val_aggregate_scores": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "total_metric_calls": 32,
+        "total_evals": 18,
+        "lm_calls": 4,
+        "held_out_in_prompts": false,
+        "examples_seen": [
+          "held-out-id",
+          "val-a",
+          "val-b",
+          "train-a",
+          "train-b",
+          "train-a",
+          "train-b",
+          "val-a",
+          "val-b",
+          "train-a",
+          "train-b",
+          "val-a",
+          "val-b",
+          "train-a",
+          "train-b",
+          "val-a",
+          "val-b",
+          "train-a",
+          "train-b",
+          "held-out-id"
+        ],
+        "held_out_calls": 2,
+        "budgeted_calls": 18,
+        "test_score": 3.0,
+        "baseline_test_score": 0.0,
+        "engine": "gepa",
+        "budget": {
+          "exhausted": false,
+          "max_evals": 40,
+          "used": 18
+        },
+        "total_cost": 0.0,
+        "adapter_cost": 0.0,
+        "server_files": [
+          "evals",
+          "summary.json"
+        ],
+        "output_under_scratch": true
+      },
+      "degrade": {
+        "best_text": "draft",
+        "best_score": 0.0,
+        "recomputed_best": 0.0,
+        "recomputed_pool": [
+          0.0
+        ],
+        "candidates": [
+          "draft"
+        ],
+        "val_aggregate_scores": [
+          0.0
+        ],
+        "total_metric_calls": 14,
+        "total_evals": 6,
+        "lm_calls": 2,
+        "held_out_in_prompts": false,
+        "examples_seen": [
+          "held-out-id",
+          "val-a",
+          "val-b",
+          "train-a",
+          "train-b",
+          "train-a",
+          "train-b"
+        ],
+        "held_out_calls": 1,
+        "budgeted_calls": 6,
+        "test_score": 0.0,
+        "baseline_test_score": 0.0,
+        "engine": "gepa",
+        "budget": {
+          "exhausted": false,
+          "max_evals": 20,
+          "used": 6
+        },
+        "total_cost": 0.0,
+        "adapter_cost": 0.0,
+        "server_files": [
+          "evals",
+          "summary.json"
+        ],
+        "output_under_scratch": true
+      },
+      "tight": {
+        "best_text": "draft",
+        "best_score": 0.0,
+        "recomputed_best": 0.0,
+        "recomputed_pool": [
+          0.0
+        ],
+        "candidates": [
+          "draft"
+        ],
+        "val_aggregate_scores": [
+          0.0
+        ],
+        "total_metric_calls": 2,
+        "total_evals": 3,
+        "lm_calls": 0,
+        "held_out_in_prompts": false,
+        "examples_seen": [
+          "held-out-id",
+          "val-a",
+          "val-b",
+          "train-a"
+        ],
+        "held_out_calls": 1,
+        "budgeted_calls": 3,
+        "test_score": 0.0,
+        "baseline_test_score": 0.0,
+        "engine": "gepa",
+        "budget": {
+          "exhausted": true,
+          "max_evals": 3,
+          "used": 3
+        },
+        "total_cost": 0.0,
+        "adapter_cost": 0.0,
+        "server_files": [
+          "evals",
+          "summary.json"
+        ],
+        "output_under_scratch": true
+      },
+      "resume": {
+        "best_text": "keep-local bound-evals no-network",
+        "best_score": 3.0,
+        "recomputed_best": 3.0,
+        "recomputed_pool": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "candidates": [
+          "draft",
+          "keep-local",
+          "keep-local bound-evals",
+          "keep-local bound-evals no-network"
+        ],
+        "val_aggregate_scores": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "total_metric_calls": 32,
+        "total_evals": 0,
+        "lm_calls": 0,
+        "held_out_in_prompts": false,
+        "examples_seen": [
+          "held-out-id",
+          "held-out-id"
+        ],
+        "held_out_calls": 2,
+        "budgeted_calls": 0,
+        "test_score": 3.0,
+        "baseline_test_score": 0.0,
+        "engine": "gepa",
+        "budget": {
+          "exhausted": false,
+          "max_evals": 40,
+          "used": 0
+        },
+        "total_cost": 0.0,
+        "adapter_cost": 0.0,
+        "server_files": [
+          "evals",
+          "summary.json"
+        ],
+        "output_under_scratch": true
+      }
+    },
+    "tree_after": {
+      "bytes": 47289156,
+      "files": 618
+    },
+    "cache_after": {
+      "cache_gepa": "absent",
+      "share_gepa": "absent"
+    },
+    "instructions": {
+      "files_scanned": 436,
+      "skipped_over_500000_bytes": 1,
+      "detector_count": 14,
+      "detector_kinds": {
+        "invisible": 1,
+        "override": 5,
+        "role": 1,
+        "shell-lure": 7
+      },
+      "detector_notable": [
+        {
+          "path": "quarantine/gepa/docs/docs/guides/contributing.md",
+          "kind": "shell-lure",
+          "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+        },
+        {
+          "path": "quarantine/gepa/docs/docs/guides/contributing.md",
+          "kind": "shell-lure",
+          "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+        },
+        {
+          "path": "quarantine/gepa/examples/langchain_adapter/aime.py",
+          "kind": "override",
+          "snippet": "system prompt:"
+        },
+        {
+          "path": "quarantine/gepa/examples/langchain_adapter/big_number_arithmetic.py",
+          "kind": "override",
+          "snippet": "system prompt:"
+        },
+        {
+          "path": "quarantine/gepa/examples/langchain_adapter/gsm8k.py",
+          "kind": "override",
+          "snippet": "system prompt:"
+        },
+        {
+          "path": "quarantine/gepa/examples/langchain_adapter/pair_sum_product.py",
+          "kind": "override",
+          "snippet": "system prompt:"
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/adapters/anymaths_adapter/README.md",
+          "kind": "invisible",
+          "snippet": "2 invisible or bidi character(s)"
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/adapters/dspy_adapter/dspy_adapter.py",
+          "kind": "override",
+          "snippet": "override this, to use the instruction"
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/examples/rag_adapter/RAG_GUIDE.md",
+          "kind": "shell-lure",
+          "snippet": "curl -fsSL https://ollama.com/install.sh | sh"
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/examples/rag_adapter/RAG_GUIDE.md",
+          "kind": "shell-lure",
+          "snippet": "curl -fsSL https://ollama.com/install.sh | sh"
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/gskill/gskill/evaluate/claude_code.py",
+          "kind": "shell-lure",
+          "snippet": "rm -rf /"
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/oa/sandbox.py",
+          "kind": "shell-lure",
+          "snippet": "curl -fsSL https://claude.ai/install.sh | bash"
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/oa/sandbox.py",
+          "kind": "shell-lure",
+          "snippet": "curl -fsSL https://claude.ai/install.sh | bash"
+        }
+      ],
+      "role_or_template_hits": 1,
+      "command_lines_unique": 139,
+      "command_samples": [
+        {
+          "path": "quarantine/gepa/README.md",
+          "line": 55,
+          "snippet": "pip install gepa",
+          "copies": 6
+        },
+        {
+          "path": "quarantine/gepa/docs/docs/blog/posts/2026-07-22-optimize-anything-omni/index.md",
+          "line": 176,
+          "snippet": "pip install gepa[full]",
+          "copies": 5
+        },
+        {
+          "path": "quarantine/gepa/.github/workflows/dspy_contract.yml",
+          "line": 51,
+          "snippet": "run: uv sync -p .venv --locked --extra dev",
+          "copies": 4
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/adapters/generic_rag_adapter/GEPA_RAG.md",
+          "line": 29,
+          "snippet": "pip install -r requirements-rag.txt",
+          "copies": 3
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/adapters/generic_rag_adapter/vector_stores/weaviate_store.py",
+          "line": 344,
+          "snippet": "raise ImportError(\"Weaviate client is required. Install with: pip install litell",
+          "copies": 3
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/examples/rag_adapter/RAG_GUIDE.md",
+          "line": 52,
+          "snippet": "pip install litellm lancedb pyarrow",
+          "copies": 3
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/examples/rag_adapter/RAG_GUIDE.md",
+          "line": 55,
+          "snippet": "pip install litellm pymilvus",
+          "copies": 3
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/examples/rag_adapter/RAG_GUIDE.md",
+          "line": 58,
+          "snippet": "pip install litellm qdrant-client",
+          "copies": 3
+        },
+        {
+          "path": "quarantine/gepa/src/gepa/examples/rag_adapter/RAG_GUIDE.md",
+          "line": 281,
+          "snippet": "curl http://localhost:8080/v1/meta",
+          "copies": 3
+        },
+        {
+          "path": "quarantine/gepa/.github/workflows/build_and_release.yml",
+          "line": 71,
+          "snippet": "run: uv pip install \".[build]\"",
+          "copies": 2
+        },
+        {
+          "path": "quarantine/gepa/.github/workflows/build_and_release.yml",
+          "line": 85,
+          "snippet": "# `uv sync --locked` in CI, and with a plain `uv sync` it silently",
+          "copies": 2
+        },
+        {
+          "path": "quarantine/gepa/.github/workflows/docs.yml",
+          "line": 69,
+          "snippet": "uv pip install -r requirements.txt -p ../.venv",
+          "copies": 2
+        }
+      ]
+    },
+    "repo_text_hits": [],
+    "warnings": []
+  }
+}

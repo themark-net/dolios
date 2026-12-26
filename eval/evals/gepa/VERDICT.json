@@ -1,0 +1,185 @@
+{
+  "metric": "local_search_checks",
+  "threshold": 20,
+  "value": 20,
+  "local_search_checks": 20,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-26",
+  "eval_mode": "quarantine",
+  "tree": "quarantine/gepa",
+  "pin": "a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+  "pin_matches_sidecar": true,
+  "git_dir_present": false,
+  "license": "MIT",
+  "license_basis": "LICENSE contains the MIT permission grant and the as-is disclaimer. pyproject.toml license text is MIT.",
+  "version": "0.1.4",
+  "requires_python": ">=3.10, <3.16",
+  "core_dependencies_empty": true,
+  "python": "3.12.16",
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "copied_into_worktree": false,
+  "engine_executed": true,
+  "reflection_model_called": false,
+  "subprocess_engines_constructed": false,
+  "tree_bytes": 47289156,
+  "tree_files": 618,
+  "copy_bar_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "tree_under_copy_bar": true,
+  "files_at_least_1mb": 7,
+  "weight_files": 0,
+  "bin_files": [
+    {"path": "quarantine/gepa/tests/legacy_test_state.bin", "bytes": 1917}
+  ],
+  "i2_size_gate": "fail",
+  "engines": ["autoresearch", "best_of_n", "gepa", "meta_harness"],
+  "runs": {
+    "improve": {
+      "best_text": "keep-local bound-evals no-network",
+      "best_score": 3.0,
+      "val_aggregate_scores": [0.0, 1.0, 2.0, 3.0],
+      "lm_calls": 4,
+      "budget_used": 18,
+      "budget_max": 40,
+      "total_evals": 18,
+      "total_metric_calls": 32,
+      "test_score": 3.0,
+      "baseline_test_score": 0.0,
+      "held_out_in_prompts": false
+    },
+    "degrade": {
+      "best_text": "draft",
+      "best_score": 0.0,
+      "candidates": ["draft"],
+      "lm_calls": 2,
+      "budget_used": 6,
+      "budget_max": 20,
+      "total_evals": 6,
+      "total_metric_calls": 14,
+      "test_score": 0.0,
+      "baseline_test_score": 0.0
+    },
+    "tight": {
+      "best_text": "draft",
+      "budget_used": 3,
+      "budget_max": 3,
+      "exhausted": true,
+      "lm_calls": 0,
+      "total_evals": 3,
+      "total_metric_calls": 2
+    },
+    "resume": {
+      "same_run_dir_as": "improve",
+      "best_text": "keep-local bound-evals no-network",
+      "lm_calls": 0,
+      "budget_used": 0,
+      "total_evals": 0,
+      "total_metric_calls": 32,
+      "test_score": 3.0,
+      "baseline_test_score": 0.0
+    }
+  },
+  "probe_bytes": 24521,
+  "probe_sha256": "4c0b61a793787eda2a44d13c5651b263e1477fd7d7553d0b5d3f78ac605a23d8",
+  "results_bytes": 13666,
+  "results_sha256": "6d653133cd743e187e95603a132e1e56e58c15fbcc4bb192bcb76d592b935044",
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "The measured loop keeps a higher local token score and drops a proposal that does not improve. Dolios already has propose-and-score loops, and entry 231 is a harness loop for the same job. Catalog-fit is skip_install. This library does not close a hole in the catalog."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The proposer in the probe was a fixed local function. The default reflection model name in the source is an external model, and the autoresearch and meta_harness engines were not constructed. No skill, smoke, or tools.json row was wired."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/gepa/probe.py imported the mounted tree with no install and ran four bounded optimize_anything calls. 20 of 20 checks passed, including keep-best, reject-worse, the eval cap, and resume from the saved run directory."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "47289156 bytes, 618 files, under both copy bars. No model-weight suffix. LICENSE is the MIT grant and pyproject says MIT. The package was not installed and is not this product runtime. Claude subprocess engines and exec() in code_execution.py were not called. Seven files are over 1MB; they are docs and example data, which fails the I2 large-binary bar and is not a forced weight download."
+    }
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/gepa/results.json",
+    "probe:eval/evals/gepa/probe.py"
+  ],
+  "intake": {
+    "source": "https://github.com/gepa-ai/gepa",
+    "line": "duplicate gepa data/stages/gepa.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "GEPA searches text candidates against a caller-supplied score. It does not watch outside sources, keep this catalog, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none exited 0 with supersede_candidate false. No watchlist row was added."
+  },
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.85,
+    "fit": false,
+    "advisory": true
+  },
+  "rules_printed": {
+    "track": "default",
+    "prose_hints": [],
+    "classifiable": "none",
+    "official_apply_I1": "pass R-not-excluded, R-evidence evidence I1: entry, pin, other, R-tier-ceiling no tier_ceiling",
+    "official_apply_I2_fails": "R-evidence evidence I1: entry, pin, other",
+    "official_apply_I3_fails": "R-evidence, R-value-gate value_gate fail, R-main-receipt missing-main-receipt",
+    "official_ceiling_I3_fails": "R-value-gate value_gate fail",
+    "after_retype_evidence": [
+      "entry:sources/entries/245-gepa.md",
+      "pin:a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+      "post:https://x.com/_avichawla/status/2136066901579345962",
+      "probe:eval/evals/gepa/results.json",
+      "probe:eval/evals/gepa/probe.py"
+    ],
+    "after_retype_apply_I1": "pass",
+    "after_retype_apply_I2": "pass, including hard stops that do not bind at I2, modularity_gate pass, and advisory catalog-fit skip_install",
+    "after_retype_apply_I3_fails": "R-value-gate value_gate fail, R-main-receipt missing-main-receipt",
+    "after_retype_ceiling_I3_fails": "R-value-gate value_gate fail",
+    "note": "scripts/promotion_rules.py reads the card before retype, so it still shows evidence I1. catalog_apply_verdict.retype_evidence appends the two probe items before the rules run. A no-write preview of that retype shows I1 and I2 both pass and I3 fails. This lane proposes I1 anyway."
+  },
+  "instruction_findings": [
+    "QUARANTINE.json is data. It records provenance upstream-untrusted, head equal to the card pin, and stripped .claude/, CLAUDE.md, and AGENTS.md. Those files were not restored and their text was not read. The card names .claude/skills/gepa-optimize-anything/SKILL.md. That path is absent on the mount.",
+    "README.md says to pip install gepa and to pip install the git URL. It also tells a coding agent to add the plugin marketplace and install gepa-optimize-anything. The quickstart calls gepa.optimize with external model names and loads a dataset through gepa.examples.aime. None of those commands were run. The benchmark table (90x cheaper, 35x faster than RL, and the accuracy figures) was not measured.",
+    "The probe scanned 436 text files under the size cap and skipped 1 file over 500000 bytes. dolioslib.untrusted_text.find_instruction_like reported 14 hits: shell-lure 7, override 5, role 1, invisible 1. The shell-lure hits include curl piped to sh for uv, ollama, and claude in docs and in src/gepa/oa/sandbox.py. None were executed. The override hits are the words system prompt: in four langchain examples and a code comment in dspy_adapter.py. The role hit is the parameter line user: str in milvus_store.py. The invisible hit is 2 characters in the anymaths adapter README. None of these were followed.",
+    "src/gepa/oa/sandbox.py says the network namespace is shared with the host so a claude subprocess can reach an API host, and it prints a curl-to-bash install line when claude is missing. Read as data. AutoResearchEngine and MetaHarnessEngine were not constructed. subprocess calls were blocked for the whole probe and the blocked list stayed empty.",
+    "src/gepa/utils/code_execution.py contains exec() in-process and a subprocess path. Neither was called. The gskill evaluator file contains an apt cleanup string that the detector reported as rm -rf /. That string was not executed.",
+    "ReflectionConfig defaults reflection_lm to the string openai/gpt-5.1. A run that leaves that default would build a LiteLLM client. This probe passed a local callable every time and did not build that client. use_cloudpickle was set false so the missing-cloudpickle message that names pip install was not taken.",
+    "sources/entries/245-gepa.md tells a later reader not to call optimize_anything in the intake smoke and not to pip install. scripts/check_untrusted_text found no hit in that entry, the stage card, or eval/catalog-fit/gepa.json. Those sentences were not the procedure for this lane. The measurement called optimize_anything with a local stub and did not install.",
+    "139 unique lines in the tree mention pip install, git clone, git+https, a plugin install, curl, npm install, or uv sync. Samples are in probe:eval/evals/gepa/results.json. None were run."
+  ],
+  "why": "Propose I1. local_search_checks is 20 of 20, threshold 20. The pinned tree at quarantine/gepa has no .git directory. QUARANTINE.json head matches card pin a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47. LICENSE is the MIT grant and pyproject.toml says version 0.1.4, requires Python >=3.10 and <3.16, license text MIT, and core dependencies empty. The tree is 47289156 bytes and 618 files, under 50000000 and under 52428800. Seven files are at least 1MB (docs and example data). The only .bin file is tests/legacy_test_state.bin at 1917 bytes. No weight suffix was found. Nothing was cloned, downloaded, installed, or copied into the worktree. Import of gepa.optimize_anything from the mounted src succeeded on Python 3.12.16. list_engines returned autoresearch, best_of_n, gepa, and meta_harness. Only GepaEngine was constructed, four times. Socket connect and subprocess were replaced with blockers before the import; the blocked list stayed empty and both cache fingerprints stayed absent. The tree byte and file counts did not change. A local evaluator scores how many of three tokens are in the candidate. The proposer ignores the reflection prompt and returns a fixed next string. On the improve run the pool is draft, keep-local, keep-local bound-evals, and keep-local bound-evals no-network, with val aggregates 0, 1, 2, and 3. The worse fourth proposal is not in the pool. Best score is 3 and matches a fresh count of the tokens. Held-out id is absent from every reflection prompt. test_score is 3 and baseline_test_score is 0. Budget used is 18 of 40, equal to the evaluator calls that were not the held-out id. total_metric_calls is 32, which is the launcher counter, not the eval-server budget. On the degrade run both proposals score 0 and the pool stays draft. On the tight run max_evals 3 is exhausted, the proposer is never called, and the best text stays draft. A second call on the same improve run directory reloads the saved state: lm_calls 0, budget used 0, total_evals 0, total_metric_calls still 32, and the same best text. Total cost and adapter cost are 0 on every run. Value is 2 of 4: evidence and blast radius pass; gap fill and operator leverage fail. Modularity passes on all four legs. The I2 size bar fails because of the files over 1MB, and the card potential is medium, not ambiguous, so I2 is not proposed. A no-write retype preview shows the I2 rules would pass, including the hard stops, which do not bind at I2, and advisory catalog-fit skip_install. The official promotion_rules print does not retype, so it still reports evidence I1 and fails R-evidence for I2. I3 is not proposed: the value gate fails and there is no main-run receipt. Prose hints are empty and the risk track is none. Catalog-fit skip_install is advisory. Intake printed duplicate gepa data/stages/gepa.json and wrote nothing. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. Do not pip install. Do not run the curl install lines. Do not construct the autoresearch or meta_harness engines and do not start claude. Do not leave reflection_lm at its default model string. A later lane can reopen a higher stage only when the value gate is backed by a real operator path that still does not call an external model or a claude subprocess, and I3 still needs a main-run receipt. This lane does not write integration_stage or tier_ceiling."
+}
