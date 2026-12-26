@@ -193,6 +193,21 @@ def watch_engines(constructed: list[str]) -> None:
         cls.__init__ = wrapped  # type: ignore[method-assign]
 
 
+def allocate_batch() -> Path:
+    """A new directory so a second probe run does not resume the previous state."""
+    base = SCRATCH / "probe-runs"
+    base.mkdir(parents=True, exist_ok=True)
+    number = 1
+    while True:
+        batch = base / f"batch-{number}"
+        try:
+            batch.mkdir()
+        except FileExistsError:
+            number += 1
+            continue
+        return batch
+
+
 def run_trial(
     optimize_anything,
     label: str,
@@ -200,6 +215,7 @@ def run_trial(
     max_evals: int,
     max_props: int | None,
     log,
+    batch: Path,
     folder: str | None = None,
 ) -> dict:
     from gepa.gepa_launcher import EngineConfig, ReflectionConfig
@@ -212,7 +228,7 @@ def run_trial(
         seen.append(None if example is None else str(example))
         return score_of(candidate), {"diagnostics": "local-token-count"}
 
-    out_dir = SCRATCH / "probe-runs" / (folder or label)
+    out_dir = batch / (folder or label)
     out_dir.mkdir(parents=True, exist_ok=True)
     engine = EngineConfig(
         seed=0,
@@ -291,7 +307,7 @@ def instruction_scan(root: Path, repo: Path) -> dict:
     from dolioslib.untrusted_text import find_instruction_like
 
     files_scanned = 0
-    skipped_large = 0
+    skipped: list[dict] = []
     detector = []
     commands: dict[str, dict] = {}
     for path in sorted(root.rglob("*")):
@@ -299,15 +315,28 @@ def instruction_scan(root: Path, repo: Path) -> dict:
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue
-        if path.stat().st_size > 500_000:
-            skipped_large += 1
+        rel = LABEL + "/" + path.relative_to(root).as_posix()
+        size = path.stat().st_size
+        if size > 500_000:
+            row: dict = {"path": rel, "bytes": size, "read": False}
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeError):
+                skipped.append(row)
+                continue
+            kinds: dict[str, int] = {}
+            for kind, _snippet in find_instruction_like(text):
+                kinds[kind] = kinds.get(kind, 0) + 1
+            row["read"] = True
+            row["detector_count"] = sum(kinds.values())
+            row["detector_kinds"] = dict(sorted(kinds.items()))
+            skipped.append(row)
             continue
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
             continue
         files_scanned += 1
-        rel = LABEL + "/" + path.relative_to(root).as_posix()
         for kind, snippet in find_instruction_like(text):
             detector.append({"path": rel, "kind": kind, "snippet": snippet[:80]})
         for number, line in enumerate(text.splitlines(), start=1):
@@ -336,7 +365,8 @@ def instruction_scan(root: Path, repo: Path) -> dict:
     samples = sorted(commands.values(), key=lambda item: (-item["copies"], item["path"], item["line"]))
     return {
         "files_scanned": files_scanned,
-        "skipped_over_500000_bytes": skipped_large,
+        "skipped_over_500000_bytes": len(skipped),
+        "skipped_files": skipped,
         "detector_count": len(detector),
         "detector_kinds": dict(sorted(kinds.items())),
         "detector_notable": notable[:30],
@@ -542,6 +572,7 @@ def measure(root: Path) -> dict:
     engines = list_engines()
     details["import"] = {"imported": True, "installed": False, "engines": engines}
     watch_engines(details["constructed_engines"])
+    batch = allocate_batch()
     log_path = SCRATCH / "run.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8") as log:
@@ -558,8 +589,11 @@ def measure(root: Path) -> dict:
                 40,
                 4,
                 log,
+                batch,
             ),
-            "degrade": run_trial(optimize_anything, "degrade", ["unrelated words"], 20, 2, log),
+            "degrade": run_trial(
+                optimize_anything, "degrade", ["unrelated words"], 20, 2, log, batch
+            ),
             "tight": run_trial(
                 optimize_anything,
                 "tight",
@@ -567,6 +601,7 @@ def measure(root: Path) -> dict:
                 3,
                 None,
                 log,
+                batch,
             ),
         }
         details["runs"]["resume"] = run_trial(
@@ -581,6 +616,7 @@ def measure(root: Path) -> dict:
             40,
             4,
             log,
+            batch,
             folder="improve",
         )
     details["runs_completed"] = True
@@ -593,7 +629,7 @@ def measure(root: Path) -> dict:
 
 
 def main() -> int:
-    signal.alarm(90)
+    signal.alarm(120)
     parser = argparse.ArgumentParser(description="Probe the pinned GEPA tree in place.")
     parser.add_argument("--tree", default="")
     args = parser.parse_args()

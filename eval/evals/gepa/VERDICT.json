@@ -84,10 +84,10 @@
       "baseline_test_score": 0.0
     }
   },
-  "probe_bytes": 24521,
-  "probe_sha256": "4c0b61a793787eda2a44d13c5651b263e1477fd7d7553d0b5d3f78ac605a23d8",
-  "results_bytes": 13666,
-  "results_sha256": "6d653133cd743e187e95603a132e1e56e58c15fbcc4bb192bcb76d592b935044",
+  "probe_bytes": 25669,
+  "probe_sha256": "65e84a7cdb62bac939bddf87bb22dd517c11b9699f343aa8e1947f6f39dd336e",
+  "results_bytes": 13918,
+  "results_sha256": "5ca5edb6491bf46d787bab3ccb057123d09c33714713ae94c4e682bc647387d9",
   "value_criteria": {
     "gap_fill": {
       "met": false,
@@ -173,7 +173,7 @@
   "instruction_findings": [
     "QUARANTINE.json is data. It records provenance upstream-untrusted, head equal to the card pin, and stripped .claude/, CLAUDE.md, and AGENTS.md. Those files were not restored and their text was not read. The card names .claude/skills/gepa-optimize-anything/SKILL.md. That path is absent on the mount.",
     "README.md says to pip install gepa and to pip install the git URL. It also tells a coding agent to add the plugin marketplace and install gepa-optimize-anything. The quickstart calls gepa.optimize with external model names and loads a dataset through gepa.examples.aime. None of those commands were run. The benchmark table (90x cheaper, 35x faster than RL, and the accuracy figures) was not measured.",
-    "The probe scanned 436 text files under the size cap and skipped 1 file over 500000 bytes. dolioslib.untrusted_text.find_instruction_like reported 14 hits: shell-lure 7, override 5, role 1, invisible 1. The shell-lure hits include curl piped to sh for uv, ollama, and claude in docs and in src/gepa/oa/sandbox.py. None were executed. The override hits are the words system prompt: in four langchain examples and a code comment in dspy_adapter.py. The role hit is the parameter line user: str in milvus_store.py. The invisible hit is 2 characters in the anymaths adapter README. None of these were followed.",
+    "The probe scanned 436 text files at or under 500000 bytes. dolioslib.untrusted_text.find_instruction_like reported 14 hits there: shell-lure 7, override 5, role 1, invisible 1. The shell-lure hits include curl piped to sh for uv, ollama, and claude in docs and in src/gepa/oa/sandbox.py. None were executed. The override hits are the words system prompt: in four langchain examples and a code comment in dspy_adapter.py. The role hit is the parameter line user: str in milvus_store.py. The invisible hit is 2 characters in the anymaths adapter README. None of these were followed. One text file is larger: quarantine/gepa/tests/test_pareto_frontier_types/llm_cache.json at 554902 bytes. The probe read it for kind counts only and stored no snippets. That count is 0. The file is a cached prompt and reply fixture. Its JSON values include system and user role strings, and text that tells a model to write a new instruction. That text was not followed. Example emails in the fixture contain personal names and a phone number; neither was copied into this verdict or the results file. Seven .ipynb files are outside the text-suffix scan. A separate substring count found no pip install and no curl in those notebooks.",
     "src/gepa/oa/sandbox.py says the network namespace is shared with the host so a claude subprocess can reach an API host, and it prints a curl-to-bash install line when claude is missing. Read as data. AutoResearchEngine and MetaHarnessEngine were not constructed. subprocess calls were blocked for the whole probe and the blocked list stayed empty.",
     "src/gepa/utils/code_execution.py contains exec() in-process and a subprocess path. Neither was called. The gskill evaluator file contains an apt cleanup string that the detector reported as rm -rf /. That string was not executed.",
     "ReflectionConfig defaults reflection_lm to the string openai/gpt-5.1. A run that leaves that default would build a LiteLLM client. This probe passed a local callable every time and did not build that client. use_cloudpickle was set false so the missing-cloudpickle message that names pip install was not taken.",

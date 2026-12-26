@@ -340,6 +340,15 @@
     "instructions": {
       "files_scanned": 436,
       "skipped_over_500000_bytes": 1,
+      "skipped_files": [
+        {
+          "path": "quarantine/gepa/tests/test_pareto_frontier_types/llm_cache.json",
+          "bytes": 554902,
+          "read": true,
+          "detector_count": 0,
+          "detector_kinds": {}
+        }
+      ],
       "detector_count": 14,
       "detector_kinds": {
         "invisible": 1,
