@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The tool is a base language model (BF16 GGUF) with pending inference engine support (llama.cpp/vLLm). It adds no unique functional gap for the local-first catalog mission as it requires external serving infrastructure to operate and lacks immediate integration capability. A safe default exists via existing supported models.",
+  "slug": "dory2-0-4b",
+  "verdict": "skip_install"
+}
