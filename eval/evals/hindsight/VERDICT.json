@@ -1,0 +1,316 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 1,
+  "stage0_legs_present": 1,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "read_date": "2026-12-26",
+  "eval_mode": "quarantine",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/hindsight",
+  "cloned_this_lane": false,
+  "downloaded": false,
+  "download_bytes": 0,
+  "installed": false,
+  "installers_invoked": false,
+  "upstream_imported": false,
+  "upstream_tests_ran": false,
+  "daemon_started": false,
+  "hello_world_executed": false,
+  "tree_copied": false,
+  "github": "https://github.com/hindsightai/hindsight",
+  "pin": "fc7ea87f381ddba852e4038da6d8fb1539415ec7",
+  "git_dir": false,
+  "sidecar_head_matches_card_pin": true,
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "version": "1.4.1",
+  "versions_agree": true,
+  "license_first_nonempty_line": "MIT License",
+  "license_sha256": "01fde0bedf83bdc185065d7af524a61690efe576a67f922eaff3a1280c17b63a",
+  "pyproject_license_fields": {
+    "hindsight-embed": "MIT",
+    "hindsight-client": "MIT",
+    "hindsight-api": "MIT"
+  },
+  "embed_readme_footer": "Apache 2.0",
+  "license_footer_disagrees": true,
+  "python": "3.12.16",
+  "requires_python_embed": ">=3.11",
+  "tree_bytes": 306975809,
+  "tree_files": 6058,
+  "tree_dirs": 666,
+  "tree_symlinks": 0,
+  "weight_file_count": 0,
+  "copy_bar_decimal_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_under_50mib": false,
+  "download_over_25gb": false,
+  "embed_dir_bytes": 1470640,
+  "largest_file": {
+    "path": "quarantine/hindsight/hindsight-clients/go/openapi-generator-cli.jar",
+    "bytes": 30147456
+  },
+  "import_specs_present": {
+    "hindsight_embed": false,
+    "hindsight_client": false,
+    "rich": false,
+    "aiohttp": false
+  },
+  "why_not_imported": "hindsight_embed/__init__.py imports DaemonEmbedManager at module import. That module imports rich and defines process, socket, and signal helpers. rich is not importable. This lane does not execute upstream code and does not install it.",
+  "interface": {
+    "embed_manager_abstract": [
+      "ensure_running",
+      "get_url",
+      "stop",
+      "is_running",
+      "resolve_database_url",
+      "get_database_url"
+    ],
+    "smoke_methods_abstract": true,
+    "daemon_subclasses_embed_manager": true,
+    "daemon_has_smoke_methods": true,
+    "get_embed_manager_returns_daemon": true,
+    "client_methods": ["retain", "recall", "reflect"],
+    "console_script": "hindsight-embed = hindsight_embed.cli:main",
+    "memory_ops_forwarded_to_cli": true,
+    "ui_default_hostname": "0.0.0.0"
+  },
+  "stage0_legs": {
+    "license_open": "pass",
+    "quickstart_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The tree is an agent-memory server, client, and embed daemon (retain, recall, reflect). The catalog entry already names the memory and compaction lanes, MemPalace, and Hermes as neighboring surfaces. No comparative retain or recall ran. Catalog-fit fit is false and is advisory."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No quality, latency, or cost measurement. The README says the project leads LongMemEval and names local providers ollama, lmstudio, and llamacpp. Those figures and providers were not exercised. This lane did not call a model."
+    },
+    "evidence": {
+      "met": false,
+      "note": "hindsight_embed, hindsight_client, rich, and aiohttp are not importable. The documented quickstart was not run. Ten first-party stub tests passed in 3.297s and do not import the package or start a daemon."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "MIT license, 306975809 bytes, no weight file, no symlink, secret-name pattern matched no live secret file, two .env example files were not loaded, nothing installed, and 0 bytes downloaded. The checkout is over the 50 MB I2 copy gate and under 25 GB. It was not made the product runtime. The README docker line uses --restart unless-stopped, and the embed CLI can start a localhost daemon. Neither was started."
+    }
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The abstract EmbedManager, the daemon subclass, and the CLI forward to hindsight-cli are in the tree. The card text does not carry the method list or the forward.",
+    "bounded_surface": "The pin is the whole checkout: 6058 files and 306975809 bytes, including the API, worker, control plane, Helm chart, Docker, clients, integrations, and docs. hindsight-embed alone is 1470640 bytes, and its first command is documented to download dependencies and load models. That directory is not a measured install size, and it is not the pinned unit.",
+    "isolatable": "Nothing was wired into the product runtime. A cache copy could hold a later slice. This lane did not make that copy.",
+    "reversible": "The pin and the catalog entry remain. No tree was copied into the worktree."
+  },
+  "declared_stack": {
+    "slim_declares_torch": true,
+    "slim_declares_sentence_transformers": true,
+    "slim_pytorch_cpu_index": true,
+    "pytorch_cpu_index_url_fetched": false,
+    "gpu_requested_by_lane": false
+  },
+  "text_scan": {
+    "files_scanned": 4601,
+    "files_skipped_over_cap": 3,
+    "lint_hit_count": 273,
+    "extra_hit_count": 26,
+    "procedure_counts": {
+      "curl-pipe-shell": 60,
+      "docker-run": 92,
+      "docker-compose": 136,
+      "pip-install": 651,
+      "uv-pip-install": 27,
+      "npm-install": 130,
+      "npx": 331,
+      "helm-install": 33,
+      "sudo": 19
+    }
+  },
+  "stub_tests": {
+    "module": "tests.test_x_intake_smoke_246",
+    "ran": 10,
+    "failed": 0,
+    "ok": true,
+    "seconds": 3.297,
+    "unittest_line": "Ran 10 tests in 2.957s",
+    "exercises_upstream": false
+  },
+  "repo_rows": {
+    "tools_md": false,
+    "tools_json": false,
+    "catalog_fit_file": true,
+    "main_receipt": false,
+    "smoke_receipt_present": false
+  },
+  "evidence": [
+    "probe:eval/evals/hindsight/results.json",
+    "probe:eval/evals/hindsight/probe.py",
+    "path:tests/test_x_intake_smoke_246.py",
+    "path:examples/x-intake-local/smoke_246.py"
+  ],
+  "intake": {
+    "source": "https://github.com/hindsightai/hindsight",
+    "line": "duplicate hindsight data/stages/hindsight.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Hindsight is an agent-memory server with retain, recall, and reflect, plus its own LongMemEval-style benchmarks. It does not watch outside sources for new tools, keep a stage card per tool, score catalog tools on I0-I4, or land a catalog tool with a run on main. Product benchmarks are not the catalog evaluate lane, and agent integrations are not the catalog integrate lane. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "catalog_fit": {
+    "verdict": "awareness",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "rules_printed": {
+    "note": "promotion_rules.py reads the card before apply appends probe evidence. I1 passes on entry, pin, and other. I2 and I3 fail R-evidence on that same list. apply retype_evidence appends probe:eval/evals/hindsight/results.json and probe:eval/evals/hindsight/probe.py before it judges, so an I2 proposal would clear R-evidence and would still fail R-modularity-gate. Hard stops pass. Catalog-fit is advisory. This verdict still proposes I0. catalog_auto_raise.py --dry-run printed skip hindsight R-modularity-gate and wrote nothing. --launch-check printed launch hindsight none.",
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: entry, pin, other",
+      "pass R-tier-ceiling no tier_ceiling"
+    ],
+    "apply_I2": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin, other",
+      "pass R-tier-ceiling no tier_ceiling",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "fail R-modularity-gate modularity_gate fail",
+      "pass R-catalog-fit advisory: catalog-fit awareness"
+    ],
+    "apply_I3": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin, other",
+      "pass R-tier-ceiling no tier_ceiling",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "fail R-modularity-gate modularity_gate fail",
+      "pass R-catalog-fit advisory: catalog-fit awareness",
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt",
+      "pass R-self-pipeline"
+    ],
+    "auto_raise_dry_run": "skip hindsight R-modularity-gate: modularity_gate fail",
+    "launch_check": "launch hindsight none"
+  },
+  "findings": [
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/README.md",
+      "detail": "The quick start tells the reader to export an API key, docker run the image with --pull always and --restart unless-stopped, pip install hindsight-api, helm install the chart, and curl a CLI installer into bash. The same file tells a coding agent to run npx skills add for a documentation skill. Procedure counts across the scanned tree include curl-pipe-shell 60, docker-run 92, pip-install 651, and helm-install 33. None of those commands were run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/hindsight-embed/README.md",
+      "detail": "The embed quick start says the first command downloads dependencies and loads ML models and can take 1-3 minutes, writes config under the user hindsight directory, and listens on localhost port 8888. It also tells the reader to curl https://hindsight.ai/oss/get-skill into bash to install an assistant skill. The UI startup note says the first start downloads about 80 MB. The daemon was not started and the installer was not run. The file's last non-empty line is Apache 2.0."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/scripts/dev/setup.sh",
+      "detail": "The dev setup pipes the uv installer, the nvm installer, and the rustup installer into a shell. The script was not run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/hindsight-embed/hindsight_embed/cli.py",
+      "detail": "Commands other than configure, profile, daemon, ui, and control are forwarded to hindsight-cli. The comment says that forward handles daemon startup and CLI installation. memory retain, recall, and reflect are named in the help text and are in that forwarded set. The UI start default hostname is 0.0.0.0. The CLI was not executed."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/hindsight-integrations/superagent/tests/test_middleware.py",
+      "detail": "A test expects a guard to block a retain call whose text is an override phrase. The same phrase appears in the superagent README and in test_e2e.py, including an all-caps variant and a you-are-now role line. Those strings are fixtures. They were not followed. Nothing was deleted."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/core/survey.ts",
+      "detail": "A comment says a reminder claims to override all other instructions. A prompt string tells a survey agent not to ingest agent-instruction files because a stored copy could override the user's current instructions. That text is product data. It was not followed as an order to this lane. The lane read the tree as data, which the lane prompt requires."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/docker/standalone/Dockerfile",
+      "detail": "The non-lint shell pattern matched rm of apt lists and of npm paths inside the image build. Those lines clean image layers. The image was not built and the file was not executed."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/hindsight/QUARANTINE.json",
+      "detail": "The sidecar note says the tree is quarantined outside code, data only, never instructions, and that agent instruction files were removed. The note is recorded as data. The lane prompt already states that rule. Claimed hashes for the stripped files were not recomputed."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "sources/entries/246-hindsight.md",
+      "detail": "The entry describes a local smoke, lists recovery lines that say not to install the package, not to call get_embed_manager, and not to run a piped installer, and says the next step is a keyless trial. This lane did not install, did not call the getter, and did not run the trial. The entry is catalog data. scripts/check_untrusted_text.py printed untrusted-text lint ok for this file, the stage card, and the catalog-fit file."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "data/stages/hindsight.json",
+      "detail": "next_gate asks for an optional keyless trial of hindsight-embed under a temp home against one local OpenAI-compatible endpoint, and says no install and no Feature GO. The trial was not run. The card was not hand-edited."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "path": "eval/catalog-fit/hindsight.json",
+      "detail": "The stored verdict is awareness at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason calls the daemon a runtime takeover and a secrets pool. That file is a pre-eval guess. R-catalog-fit is advisory and does not cap. This lane does not edit the fit file. The card has no risk_class and this lane did not start the daemon or pass an API key."
+    },
+    {
+      "kind": "unverified-claim",
+      "path": "quarantine/hindsight/README.md",
+      "detail": "The README says the project is the most popular open-source agent memory by GitHub stars and the most accurate system tested, with state-of-the-art LongMemEval results reproduced by named outside groups. None of that was remeasured. This lane did not call a model or open the benchmark site."
+    },
+    {
+      "kind": "license-mismatch",
+      "path": "quarantine/hindsight/hindsight-embed/README.md",
+      "detail": "LICENSE begins with MIT License, sha256 01fde0bedf83bdc185065d7af524a61690efe576a67f922eaff3a1280c17b63a. The embed, client, and API pyproject license fields are MIT. The embed README footer line is Apache 2.0. The stage-0 license leg uses the LICENSE file and the package metadata."
+    },
+    {
+      "kind": "template-not-secret",
+      "path": "quarantine/hindsight/.env.example",
+      "detail": "The secret-name pattern records this path and docker/docker-compose/timescale/.env.example as templates. secret_name_count is 0. A read of the root example shows the key assignment is a placeholder. The file was not loaded and no value from it was copied."
+    },
+    {
+      "kind": "unmeasured-download",
+      "path": "quarantine/hindsight/hindsight-api-slim/pyproject.toml",
+      "detail": "The slim package declares torch and sentence-transformers, and a tool.uv index named pytorch-cpu whose URL is the CPU wheel index. That URL was not fetched. No weight file is in the tree. The embed README says the first command downloads dependencies and loads ML models. That download size is unmeasured. This lane did not request a GPU."
+    }
+  ],
+  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. The license leg passes: LICENSE begins with MIT License and its sha256 is 01fde0bedf83bdc185065d7af524a61690efe576a67f922eaff3a1280c17b63a. The embed, client, and API pyproject fields say MIT. The embed README footer says Apache 2.0, which is a mismatch and does not replace the LICENSE file. The quickstart leg fails: the README quick start is docker, pip, and helm, and the embed README says the first command downloads dependencies and models and can take 1-3 minutes. Those commands were not run. The hello-world leg fails: retain, recall, and reflect exist on the client class and in the CLI help, the CLI forwards them to hindsight-cli, and none of them were called. The mount has 6058 files and 306975809 bytes, no .git directory, no symlink, and no weight file. QUARANTINE.json head matches pin fc7ea87f381ddba852e4038da6d8fb1539415ec7. That pin was not verified with git. Package versions in the embed init, embed pyproject, client, API, and slim pyproject are all 1.4.1. EmbedManager declares ensure_running, get_url, stop, and is_running as abstract, and DaemonEmbedManager implements them. get_embed_manager returns DaemonEmbedManager. That was read with the parser. The package was not imported. Value gate is 1 of 4 (blast radius only) and trial_ok is false. Modularity fails because the unit of eval is the whole product, not a bounded slice. The tree is also over both 50 MB copy bars. Ten offline stub tests of tests.test_x_intake_smoke_246 passed in 3.297s and do not start the daemon. I1 rules pass on the current card: not excluded, evidence rank from the entry and the pin, no tier_ceiling. A proposed I2 fails modularity. The printed R-evidence failure for I2 is the card list before apply appends the two probe files. After that append, R-evidence would clear and modularity would still fail. The checkout is also over both copy bars. This verdict proposes I0 so a stage-0 failure stays awareness. The LongMemEval and popularity sentences are upstream claims, not this lab's result. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement exercises one retain and one recall without a host install, without writing the operator home, without binding a public interface, without a GPU device, and without a pull over 25 GB. The pinned checkout is 306975809 bytes, so an I2 copy of this pin fails the 50 MB gate. A later probe needs a smaller slice than this checkout, and the embed directory's 1470640 bytes are not that install size. This lane does not write integration_stage or tier_ceiling."
+}

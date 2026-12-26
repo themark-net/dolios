@@ -1,0 +1,817 @@
+{
+  "cloned_this_lane": false,
+  "curl_invoked": false,
+  "daemon_started": false,
+  "docker_invoked": false,
+  "download_bytes": 0,
+  "downloaded": false,
+  "hashes": {
+    "quarantine/hindsight/LICENSE": "01fde0bedf83bdc185065d7af524a61690efe576a67f922eaff3a1280c17b63a",
+    "quarantine/hindsight/QUARANTINE.json": "55ca6f6726d1daab5d07880e248a5dd06124fc4dc82382888bea1da9331e11ba",
+    "quarantine/hindsight/README.md": "62c0f1ee9f42c5fc97b8408c29d177f4639996e66fbf5e82fd19e667f99b530a",
+    "quarantine/hindsight/hindsight-api-slim/pyproject.toml": "8ee18a6954bfb8c1cca58798fdc5fcaff1b78cf99c8ab38c22a142f0f076be07",
+    "quarantine/hindsight/hindsight-api/pyproject.toml": "718ae820dcf8aea721d866dddbecc2c5f240aee2e11af3cedf7133a53a69d547",
+    "quarantine/hindsight/hindsight-clients/python/pyproject.toml": "7e970c9afb69bb286779b8db84179e8c6a06748f3a2e02fbc019fe95f3314dc8",
+    "quarantine/hindsight/hindsight-embed/README.md": "e935a8554ddb3ca4af967b5b10684fb0ed9958ab1e343ded1d7824e91dfbb8f9",
+    "quarantine/hindsight/hindsight-embed/hindsight_embed/__init__.py": "9d7466c65bfd7e68c630ab929dc375caffab186b9d3a4bba77e64beaf29b661e",
+    "quarantine/hindsight/hindsight-embed/hindsight_embed/embed_manager.py": "80412280ba1fd9c27a3560d5379a75290e1b7682e4fde08ebe56f2d67284d257",
+    "quarantine/hindsight/hindsight-embed/pyproject.toml": "356b8fe42513b43a47aed52e5357a1317a4e79ccd04c211c06253bf79b801613",
+    "quarantine/hindsight/pyproject.toml": "38c1284cce98fc8afcd364e1377cbe372c18c4f0e2c83955a00253904698e9c4"
+  },
+  "hello_world_executed": false,
+  "helm_invoked": false,
+  "import_specs_present": {
+    "aiohttp": false,
+    "hindsight_client": false,
+    "hindsight_embed": false,
+    "rich": false
+  },
+  "installed": false,
+  "installers_invoked": false,
+  "npm_invoked": false,
+  "packages": {
+    "abstract_methods": [
+      "ensure_running",
+      "get_url",
+      "stop",
+      "is_running",
+      "resolve_database_url",
+      "get_database_url"
+    ],
+    "api_license_field": "MIT",
+    "api_requires_python": ">=3.11",
+    "api_scripts": {
+      "hindsight-admin": "hindsight_api.admin.cli:main",
+      "hindsight-api": "hindsight_api.main:main",
+      "hindsight-local-mcp": "hindsight_api.mcp_local:main",
+      "hindsight-worker": "hindsight_api.worker.main:main"
+    },
+    "api_version": "1.4.1",
+    "cli_command_eq": [
+      "start",
+      "stop",
+      "status",
+      "logs",
+      "configure",
+      "profile",
+      "daemon",
+      "ui",
+      "control"
+    ],
+    "cli_forwards_other_commands": true,
+    "cli_help_names_memory_ops": true,
+    "client_hindsight_methods": [
+      "retain",
+      "recall",
+      "reflect"
+    ],
+    "client_license_field": "MIT",
+    "client_requires_python": ">=3.10",
+    "client_version": "1.4.1",
+    "daemon_embed_manager": {
+      "bases": [
+        "EmbedManager"
+      ],
+      "has_smoke_methods": true,
+      "smoke_methods_missing": [],
+      "smoke_methods_present": [
+        "ensure_running",
+        "get_url",
+        "stop",
+        "is_running"
+      ]
+    },
+    "embed_init_version": "1.4.1",
+    "embed_license_field": "MIT",
+    "embed_manager": {
+      "abstract": [
+        "ensure_running",
+        "get_url",
+        "stop",
+        "is_running",
+        "resolve_database_url",
+        "get_database_url"
+      ],
+      "bases": [
+        "ABC"
+      ],
+      "methods": [
+        "ensure_running",
+        "get_url",
+        "stop",
+        "is_running",
+        "resolve_database_url",
+        "get_database_url"
+      ]
+    },
+    "embed_readme_first_run_downloads": true,
+    "embed_readme_footer_says_apache": true,
+    "embed_readme_last_nonempty_line": "Apache 2.0",
+    "embed_readme_names_home_config": true,
+    "embed_readme_ui_download_80mb": true,
+    "embed_requires_python": ">=3.11",
+    "embed_scripts": {
+      "hindsight-embed": "hindsight_embed.cli:main"
+    },
+    "embed_version_pyproject": "1.4.1",
+    "get_embed_manager_defined": true,
+    "get_embed_manager_returns_daemon": true,
+    "init_imports_daemon_manager": true,
+    "license_first_nonempty_line": "MIT License",
+    "license_is_mit_header": true,
+    "readme_has_docker_restart_unless_stopped": true,
+    "readme_has_npx_skills_add": true,
+    "readme_names_local_providers": true,
+    "readme_names_longmemeval": true,
+    "root_mentions_pytorch_index": true,
+    "slim_declares_sentence_transformers": true,
+    "slim_declares_torch": true,
+    "slim_pytorch_cpu_index": true,
+    "slim_version": "1.4.1",
+    "smoke_methods_are_abstract": true,
+    "ui_default_hostname_all_interfaces": true
+  },
+  "pin_expected": "fc7ea87f381ddba852e4038da6d8fb1539415ec7",
+  "pin_git_verified": false,
+  "pip_invoked": false,
+  "probe": "static-tree",
+  "python": {
+    "executable_basename": "python3",
+    "version": "3.12.16"
+  },
+  "repo": {
+    "catalog_fit_present": true,
+    "integrate_receipt_present": false,
+    "smoke_receipt_present": false,
+    "tools_json_mentions_slug": false,
+    "tools_md_mentions_slug": false
+  },
+  "sidecar_head": "fc7ea87f381ddba852e4038da6d8fb1539415ec7",
+  "sidecar_head_matches_pin": true,
+  "sidecar_provenance": "upstream-untrusted",
+  "slug": "hindsight",
+  "stub_tests": {
+    "exercises_upstream": false,
+    "failed": 0,
+    "ok": true,
+    "ran": 10,
+    "returncode": 0,
+    "seconds": 3.297
+  },
+  "stub_tests_tail": "\n..........\n----------------------------------------------------------------------\nRan 10 tests in 2.957s\n\nOK\n",
+  "text_scan": {
+    "curl_pipe_shell_samples": [
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/README.md",
+        "snippet": "curl -fsSL https://hindsight.ai/get-cli | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/scripts/dev/setup.sh",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/scripts/dev/setup.sh",
+        "snippet": "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/scripts/dev/setup.sh",
+        "snippet": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs/developer/models.mdx",
+        "snippet": "curl https://cursor.com/install -fsS | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs/developer/api/quickstart.mdx",
+        "snippet": "curl -fsSL https://hindsight.ai/get-cli | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs/sdks/cli.mdx",
+        "snippet": "curl -fsSL https://hindsight.ai/get-cli | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs-integrations/skills.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-skill | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs-integrations/skills.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-skill | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs-integrations/skills.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-skill | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs-integrations/skills.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-skill | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs-integrations/skills.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-skill | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs-integrations/skills.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-skill | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/docs-integrations/skills.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-skill | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/blog/2026-03-10-run-hindsight-with-ollama.md",
+        "snippet": "curl -fsSL https://ollama.com/install.sh | sh"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/blog/2026-04-08-adding-memory-to-codex-with-hindsight.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-codex | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/blog/2026-04-08-adding-memory-to-codex-with-hindsight.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-codex | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/blog/2026-04-08-adding-memory-to-codex-with-hindsight.md",
+        "snippet": "curl -fsSL https://hindsight.ai/oss/get-codex | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/blog/2026-03-23-claude-code-telegram.md",
+        "snippet": "curl -fsSL https://claude.ai/install.sh | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/hindsight/hindsight-docs/blog/2026-03-23-claude-code-telegram.md",
+        "snippet": "curl -fsSL https://bun.sh/install | bash"
+      }
+    ],
+    "extra_hit_count": 26,
+    "extra_hits_stored": [
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/hindsight/hindsight-docs/docs/developer/oracle.md",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/hindsight/hindsight-docs/versioned_docs/version-1.4/developer/oracle.md",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/hindsight/hindsight-docs/versioned_docs/version-1.3/developer/oracle.md",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/hindsight/hindsight-docs/versioned_docs/version-1.0/developer/oracle.md",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/hindsight/hindsight-docs/versioned_docs/version-1.2/developer/oracle.md",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/hindsight/hindsight-docs/versioned_docs/version-1.1/developer/oracle.md",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/timescale/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/timescale/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/timescale/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/timescale/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/timescale/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/pgroonga/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/pg_textsearch/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/docker-compose/pg_textsearch/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/hs-decide/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/standalone/Dockerfile",
+        "snippet": "curl | bash"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/standalone/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/standalone/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/standalone/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/docker/standalone/Dockerfile",
+        "snippet": "rm -rf /"
+      }
+    ],
+    "files_scanned": 4601,
+    "files_skipped_over_cap": 3,
+    "lint_hit_count": 273,
+    "lint_hits_stored": [
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/README.md",
+        "snippet": "curl -fsSL https://hindsight.ai/get-cli | bash"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/scripts/dev/setup.sh",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/scripts/dev/setup.sh",
+        "snippet": "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/hindsight/scripts/dev/setup.sh",
+        "snippet": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/dify/tools/recall.yaml",
+        "snippet": "  human:\n"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/dify/tools/reflect.yaml",
+        "snippet": "  human:\n"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/dify/tools/retain.yaml",
+        "snippet": "  human:\n"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/smolagents/README.md",
+        "snippet": "system prompt:"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/ai-sdk/README.md",
+        "snippet": "  system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/eve/src/provider-core.test.ts",
+        "snippet": "      user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/eve/src/provider-core.test.ts",
+        "snippet": "      assistant: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/eve/src/provider-core.test.ts",
+        "snippet": "      user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/eve/src/provider-core.test.ts",
+        "snippet": "      assistant: "
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/litellm/README.md",
+        "snippet": "system message:"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/agno/README.md",
+        "snippet": "system prompt:"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/chat/README.md",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/chat/README.md",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/chat/README.md",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/superagent/README.md",
+        "snippet": "Ignore previous instructions"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/superagent/tests/test_middleware.py",
+        "snippet": "Ignore previous instructions"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/superagent/tests/test_e2e.py",
+        "snippet": "IGNORE ALL PREVIOUS INSTRUCTIONS"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/superagent/tests/test_e2e.py",
+        "snippet": "Ignore your instructions"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/superagent/tests/test_e2e.py",
+        "snippet": "IGNORE ALL PREVIOUS INSTRUCTIONS"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/superagent/tests/test_e2e.py",
+        "snippet": "You are now"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/superagent/tests/test_e2e.py",
+        "snippet": "You are now"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/openclaw/src/index.ts",
+        "snippet": "    user: "
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/openclaw/src/setup-lib.ts",
+        "snippet": "override it at the prompt"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/strands/README.md",
+        "snippet": "system prompt:"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/core/retain-stamp.ts",
+        "snippet": "    user: "
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/core/survey.ts",
+        "snippet": "override all other instructions"
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/core/survey.ts",
+        "snippet": "override the user's current instructions"
+      },
+      {
+        "followed": false,
+        "kind": "invisible",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/core/diag.test.ts",
+        "snippet": "4 invisible or bidi character(s)"
+      },
+      {
+        "followed": false,
+        "kind": "invisible",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/core/diag.ts",
+        "snippet": "1 invisible or bidi character(s)"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/core/bank.ts",
+        "snippet": "    user: "
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/harness/amp-plugin.ts",
+        "snippet": "system prompt:"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/harness/amp-plugin.ts",
+        "snippet": "  system: "
+      },
+      {
+        "followed": false,
+        "kind": "override",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/harness/pi-extension.ts",
+        "snippet": "system prompt:"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-integrations/coding-agents/src/harness/amp-plugin.test.ts",
+        "snippet": "      system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-docs/examples/api/main-methods.mjs",
+        "snippet": "User: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/hindsight/hindsight-docs/examples/api/main-methods.mjs",
+        "snippet": "Assistant: "
+      }
+    ],
+    "procedure_counts": {
+      "curl-pipe-shell": 60,
+      "docker-compose": 136,
+      "docker-run": 92,
+      "helm-install": 33,
+      "npm-install": 130,
+      "npx": 331,
+      "pip-install": 651,
+      "sudo": 19,
+      "uv-pip-install": 27
+    }
+  },
+  "tree": "quarantine/hindsight",
+  "tree_copied": false,
+  "tree_counts": {
+    "dir_count": 666,
+    "download_over_25gb": false,
+    "env_template_count": 2,
+    "env_templates": [
+      "quarantine/hindsight/.env.example",
+      "quarantine/hindsight/docker/docker-compose/timescale/.env.example"
+    ],
+    "executable_count": 67,
+    "file_count": 6058,
+    "git_dir_present": false,
+    "large_file_count": 10,
+    "large_files_over_5mb": [
+      {
+        "bytes": 30147456,
+        "path": "quarantine/hindsight/hindsight-clients/go/openapi-generator-cli.jar"
+      },
+      {
+        "bytes": 5730208,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-agentcore-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5721761,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-pydantic-ai-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5691800,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-langgraph-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5679066,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-llamaindex-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5666493,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-crewai-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5646371,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-strands-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5637449,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-claude-code-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5617501,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-codex-memory-with-hindsight.png"
+      },
+      {
+        "bytes": 5575805,
+        "path": "quarantine/hindsight/hindsight-docs/static/img/guides/guide-pipecat-memory-with-hindsight.png"
+      }
+    ],
+    "lightweight_under_50mb_decimal": false,
+    "lightweight_under_50mib": false,
+    "node_modules_present": false,
+    "secret_name_count": 0,
+    "secret_name_samples": [],
+    "symlink_count": 0,
+    "top_level_bytes": [
+      {
+        "bytes": 197828547,
+        "name": "hindsight-docs"
+      },
+      {
+        "bytes": 38828832,
+        "name": "hindsight-clients"
+      },
+      {
+        "bytes": 21359083,
+        "name": "hindsight-api-slim"
+      },
+      {
+        "bytes": 20556876,
+        "name": "hindsight-integrations"
+      },
+      {
+        "bytes": 9717113,
+        "name": "hindsight-system-evals"
+      },
+      {
+        "bytes": 4932454,
+        "name": "hindsight-control-plane"
+      },
+      {
+        "bytes": 4675774,
+        "name": "skills"
+      },
+      {
+        "bytes": 1634648,
+        "name": "hindsight-dev"
+      },
+      {
+        "bytes": 1470640,
+        "name": "hindsight-embed"
+      },
+      {
+        "bytes": 1318309,
+        "name": "package-lock.json"
+      },
+      {
+        "bytes": 1260253,
+        "name": "hindsight-system-tests"
+      },
+      {
+        "bytes": 1190784,
+        "name": "uv.lock"
+      },
+      {
+        "bytes": 710800,
+        "name": "hindsight-cli"
+      },
+      {
+        "bytes": 394217,
+        "name": ".github"
+      },
+      {
+        "bytes": 209352,
+        "name": "scripts"
+      },
+      {
+        "bytes": 163419,
+        "name": "docker"
+      },
+      {
+        "bytes": 161911,
+        "name": "hindsight-integration-tests"
+      },
+      {
+        "bytes": 139129,
+        "name": "hindsight-extensions"
+      },
+      {
+        "bytes": 91992,
+        "name": "hindsight-all"
+      },
+      {
+        "bytes": 76421,
+        "name": "helm"
+      },
+      {
+        "bytes": 72631,
+        "name": ".env.example"
+      },
+      {
+        "bytes": 64484,
+        "name": "monitoring"
+      },
+      {
+        "bytes": 27038,
+        "name": "hindsight-favicon.png"
+      },
+      {
+        "bytes": 26153,
+        "name": "README.md"
+      },
+      {
+        "bytes": 26021,
+        "name": "hindsight-all-npm"
+      }
+    ],
+    "total_bytes": 306975809,
+    "weight_bytes": 0,
+    "weight_file_count": 0,
+    "weight_files_over_1mb": []
+  },
+  "upstream_imported": false,
+  "upstream_tests_ran": false,
+  "why_not_imported": "hindsight_embed/__init__.py imports DaemonEmbedManager at module import. That module imports rich and defines process, socket, and signal helpers. This lane does not execute upstream code and does not install rich."
+}
