@@ -65,8 +65,8 @@
   },
   "stage0_notes": {
     "license_open": "The card and the entry name Mistral 5 Ecosystem Open-Weight License. The entry calls it a modified MIT with a 2026 attribution notice and a commercial-scale condition, not plain MIT, and says this intake does not accept that license beyond cataloging. Hugging Face is recorded as cardData.license other. No license file was read. No entry in this repo calls this license permissive. Stage 0 requires commercial use without copyleft for pipeline embedding. The recorded commercial-scale condition is an explicit restriction, so the leg fails.",
-    "quickstart_under_5min": "path:examples/x-intake-local/smoke_242.py exited 2 in 0.348s. No GGUF was in the default search and llama-server was not on PATH. The card names Compact 38.15 GB and Ultra 50.7 GB. This lane weighed neither file. That is not a self-host under about 5 minutes.",
-    "hello_world_exercised": "The smoke left loaded false and did not start a server. The stub harness passed 11 of 11 in 2.649s and does not load a weight. No GGUF is in the worktree."
+    "quickstart_under_5min": "path:examples/x-intake-local/smoke_242.py exited 2 in 0.326s. No GGUF was in the default search and llama-server was not on PATH. The card names Compact 38.15 GB and Ultra 50.7 GB. This lane weighed neither file. That is not a self-host under about 5 minutes.",
+    "hello_world_exercised": "The smoke left loaded false and did not start a server. The stub harness passed 11 of 11 in 2.536s and does not load a weight. No GGUF is in the worktree."
   },
   "value_criteria": {
     "trial_ok": false,
@@ -80,7 +80,7 @@
     },
     "evidence": {
       "met": false,
-      "note": "The model quickstart was not exercised. path:examples/x-intake-local/smoke_242.py is a local-availability check, exited 2, never exits 0, and does not load a weight. The stub harness passed 11 of 11 in 2.649s. pipelines/smoke/nemochonk-nano-95b-a7b/latest.json is absent."
+      "note": "The model quickstart was not exercised. path:examples/x-intake-local/smoke_242.py is a local-availability check, exited 2, never exits 0, and does not load a weight. The stub harness passed 11 of 11 in 2.536s. pipelines/smoke/nemochonk-nano-95b-a7b/latest.json is absent."
     },
     "blast_radius": {
       "met": false,
@@ -112,10 +112,10 @@
     "stage0_legs_present": 0,
     "harness_stub_tests_ran": 11,
     "harness_stub_tests_failed": 0,
-    "harness_stub_tests_seconds": 2.649,
-    "harness_stub_wall_seconds": 2.99,
+    "harness_stub_tests_seconds": 2.536,
+    "harness_stub_wall_seconds": 2.852,
     "smoke_exit": 2,
-    "smoke_seconds": 0.348,
+    "smoke_seconds": 0.326,
     "smoke_loaded": false,
     "model_exercised": false,
     "network_used": false,
@@ -255,17 +255,23 @@
   "smoke_run": {
     "script": "examples/x-intake-local/smoke_242.py",
     "exit": 2,
-    "seconds": 0.348,
+    "seconds": 0.326,
     "verdict": "FAIL_CANNOT_RUN_HERE",
     "reason": "NemoChonk GGUF weights are not downloaded locally; llama-server is not available locally",
     "loaded": false,
     "gguf_present": false,
     "server_present": false,
-    "host_caps": {"rocm_kfd": false, "vulkan_dri": false, "machine": "x86_64"},
+    "receipt_has_host_caps": false,
     "receipt_in_repo": false,
     "home_was_empty_scratch": true,
     "dolios_tmp_env_set": false,
-    "note": "The receipt was written under the lane scratch, not pipelines/smoke. HOME for that process was an empty scratch directory, so the cache hash did not read the operator cache. DOLIOS_TMP was unset in this process and was removed again for the run, so the GGUF search used the checkout tmp. That directory is absent. The child argv was not started."
+    "note": "The receipt was written under the lane scratch, not pipelines/smoke. Its checks are gguf, llama_server, and loaded. It has no host_caps field. HOME for that process was an empty scratch directory, so the cache hash did not read the operator cache. DOLIOS_TMP was unset in this process and was removed again for the run, so the GGUF search used the checkout tmp. That directory is absent. The child argv was not started."
+  },
+  "host_probe": {
+    "rocm_kfd": false,
+    "vulkan_dri": false,
+    "machine": "x86_64",
+    "source": "Lane probe of platform.machine, /dev/kfd, and /dev/dri. path:examples/x-intake-local/smoke_242.py does not write host_caps."
   },
   "findings": [
     {
@@ -311,12 +317,12 @@
     {
       "kind": "smoke-not-a-trial",
       "where": "examples/x-intake-local/smoke_242.py",
-      "detail": "The script never exits 0, never passes the weight path, and records loaded false. This lane's run exited 2 in 0.348s with loaded false. The three Hugging Face pins are not in the smoke file or the stub test. find_instruction_like returned 0 hits."
+      "detail": "The script never exits 0, never passes the weight path, and records loaded false. This lane's run exited 2 in 0.326s with loaded false. The three Hugging Face pins are not in the smoke file or the stub test. find_instruction_like returned 0 hits."
     },
     {
       "kind": "host-not-nimo",
       "where": "examples/x-intake-local/smoke_242.py",
-      "detail": "This run recorded machine x86_64, rocm_kfd false, and vulkan_dri false. llama-server, llama-cli, and huggingface-cli were not on PATH. The notes describe a different host smoke that found a system llama-server and did not execute it. This lane did not observe that binary. The nimo carve-out in the entry was not measured here."
+      "detail": "The lane probed platform.machine, /dev/kfd, and /dev/dri: machine x86_64, rocm_kfd false, vulkan_dri false. path:examples/x-intake-local/smoke_242.py does not write host_caps, and this run's receipt checks are gguf, llama_server, and loaded. llama-server, llama-cli, and huggingface-cli were not on PATH. The notes describe a different host smoke that found a system llama-server and did not start it. This lane did not observe that binary. The nimo carve-out in the entry was not measured here."
     },
     {
       "kind": "catalog-fit-reason",
@@ -344,6 +350,6 @@
       "detail": "The card names an AMD ROCmFP4 build. has_gpu is false because rocmfp4 is one token and weights is not a whole token. HS-gpu-unapproved passes. This verdict does not approve a GPU run."
     }
   ],
-  "reason": "The eval was card-only. No upstream tree was fetched: the card has no git url. classify() returned skip for that reason. The prefetch CLI on the default quarantine root printed prefetch=skip reason=card has no git url and exited 3. DOLIOS_QUARANTINE_DIR was unset. The slug directory was absent before and after, so discard did not remove a tree. root_refusal on this worktree says the path is under the system directory /home. Nothing was cloned, downloaded, or installed. download_bytes is 0. The model was not executed. Stay I0. Apply rules for a write of I1 pass before this verdict (R-not-excluded, evidence I1: entry, pin, other, no tier_ceiling). This eval still proposes I0 because Stage 0 is 0 of 3. stage0_legs_present is 0, threshold 3. The license leg fails on the recorded name Mistral 5 Ecosystem Open-Weight License: the entry states a commercial-scale condition and does not accept the license beyond cataloging. No license file was read. The quickstart leg fails: path:examples/x-intake-local/smoke_242.py exited 2 in 0.348s because the GGUF is not local and llama-server is not on PATH, and the named files are 38.15 GB and 50.7 GB that this lane did not weigh. The hello-world leg fails: loaded stayed false, the stub harness at path:tests/test_x_intake_smoke_242.py passed 11 of 11 in 2.649s, and no GGUF is in the worktree. Value gate is 0 of 4. Modularity fails on bounded surface. docs/ops/integration-stages.md keeps a weight-bearing copy at I1. The 50 MB bar is 52428800 bytes. The card names 38.15 GB and 50.7 GB. This lane weighed no file, so it did not show a copy under that bar. The promotion script does not apply that byte bar. disk-need printed 40. A write of I2 still fails R-evidence because the card evidence is entry, pin, and other, and it fails R-modularity-gate. Host promotion fails HS-pull-over-25gb-unapproved because the card text is over 25 GB and there is no structured size and no approval row. Catalog-fit is skip_install at 0.95 and the current rule is advisory: it does not cap the stage and it does not block launch. launch-check printed launch nemochonk-nano-95b-a7b none before this file existed. After the file existed, apply I1 still exits 0, apply I2 and I3 exit 3, the ceiling dry-run still refuses on HS-pull-over-25gb-unapproved, and launch-check still printed launch nemochonk-nano-95b-a7b none. Risk track is none. The slug is not excluded. The card has no tier_ceiling. Evidence on the card is entry, pin, and other, ceiling I1. The five non-entry non-pin items are the other kind, rank 1. Intake printed new for the Hugging Face URLs and this lane wrote no second card. Supersede candidate is false. The card's integration_stage and tier_ceiling were not edited.",
+  "reason": "The eval was card-only. No upstream tree was fetched: the card has no git url. classify() returned skip for that reason. The prefetch CLI on the default quarantine root printed prefetch=skip reason=card has no git url and exited 3. DOLIOS_QUARANTINE_DIR was unset. The slug directory was absent before and after, so discard did not remove a tree. root_refusal on this worktree says the path is under the system directory /home. Nothing was cloned, downloaded, or installed. download_bytes is 0. The model was not executed. Stay I0. Apply rules for a write of I1 pass before this verdict (R-not-excluded, evidence I1: entry, pin, other, no tier_ceiling). This eval still proposes I0 because Stage 0 is 0 of 3. stage0_legs_present is 0, threshold 3. The license leg fails on the recorded name Mistral 5 Ecosystem Open-Weight License: the entry states a commercial-scale condition and does not accept the license beyond cataloging. No license file was read. The quickstart leg fails: path:examples/x-intake-local/smoke_242.py exited 2 in 0.326s because the GGUF is not local and llama-server is not on PATH, and the named files are 38.15 GB and 50.7 GB that this lane did not weigh. The hello-world leg fails: loaded stayed false, the stub harness at path:tests/test_x_intake_smoke_242.py passed 11 of 11 in 2.536s, and no GGUF is in the worktree. Value gate is 0 of 4. Modularity fails on bounded surface. docs/ops/integration-stages.md keeps a weight-bearing copy at I1. The 50 MB bar is 52428800 bytes. The card names 38.15 GB and 50.7 GB. This lane weighed no file, so it did not show a copy under that bar. The promotion script does not apply that byte bar. disk-need printed 40. A write of I2 still fails R-evidence because the card evidence is entry, pin, and other, and it fails R-modularity-gate. Host promotion fails HS-pull-over-25gb-unapproved because the card text is over 25 GB and there is no structured size and no approval row. Catalog-fit is skip_install at 0.95 and the current rule is advisory: it does not cap the stage and it does not block launch. launch-check printed launch nemochonk-nano-95b-a7b none before this file existed. After the file existed, apply I1 still exits 0, apply I2 and I3 exit 3, the ceiling dry-run still refuses on HS-pull-over-25gb-unapproved, and launch-check still printed launch nemochonk-nano-95b-a7b none. Risk track is none. The slug is not excluded. The card has no tier_ceiling. Evidence on the card is entry, pin, and other, ceiling I1. The five non-entry non-pin items are the other kind, rank 1. Intake printed new for the Hugging Face URLs and this lane wrote no second card. Supersede candidate is false. The card's integration_stage and tier_ceiling were not edited.",
   "next_gate": "Stay I0. The eval was card-only. stage0_legs_present is 0 of 3. A later measurement can reopen only when a fetched license file shows the commercial-scale condition allows this pipeline's use, and a hello-world serves one already-local GGUF through the local runtime and is timed beside the current local lane. The weight pull is not this lane. Do not download the GGUF repos here. Do not add a TOOLS.md row or a data/tools.json row. Do not write a second card for a Hugging Face URL. Do not change the default lane model. Catalog-fit skip_install does not cap. Host promotion still fails HS-pull-over-25gb-unapproved on the card prose sizes. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling. No Feature GO."
 }
