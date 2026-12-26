@@ -1,0 +1,282 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 1,
+  "stage0_legs_present": 1,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-26",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "model_executed": false,
+  "live_smoke_invoked": false,
+  "download_bytes": 0,
+  "network_used": false,
+  "huggingface": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+  "gguf_repo": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF",
+  "pin": "7fb38b9e63b56bf2bf9558a961bccca65fc2d2b6",
+  "pin_rechecked_live": false,
+  "pin_matches": {
+    "card": true,
+    "entry": true,
+    "smoke_220": true,
+    "stub_test": true,
+    "gguf_pin_on_card": false
+  },
+  "gguf_pin_in_entry": "9f0e57b2c67d789c4d746ea10090653fa37886c9",
+  "license_claimed": "Apache-2.0",
+  "license_file_seen": false,
+  "license_file_note": "No upstream tree was fetched, so the model's LICENSE file was not read. The card field and the entry both state Apache-2.0. This repo's LICENSE is the product license, not the model's.",
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "claimed_receipt_present": false,
+  "claimed_receipt": "pipelines/smoke/minicpm5-15b-a2-5b/latest.json",
+  "integrate_receipt_present": false,
+  "llama_cli_on_path": false,
+  "llama_server_on_path": false,
+  "huggingface_cli_on_path": false,
+  "ollama_on_path": false,
+  "gguf_files_in_worktree": 0,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "git host not allowed (huggingface.co); only github.com, gitlab.com, codeberg.org",
+    "url_re_match": false,
+    "pin_is_40_hex": true,
+    "cli_invoked": false,
+    "cli_not_invoked_why": "A skip from classify still discards any slug directory at the quarantine root. This lane called classify() only.",
+    "quarantine_env_set": false,
+    "dolios_tmp_set": false,
+    "dolios_root_set": false,
+    "xdg_cache_set": false,
+    "default_slug_dir_exists": false,
+    "worktree_root_refusal": "under the system directory /home",
+    "scratch_root_refusal": "under the system directory /home"
+  },
+  "stage0_legs": {
+    "license_commercial_research": "pass",
+    "self_host_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "No trial ran against qwen3.6:35b. Catalog-fit overlap_with is null and the stored verdict is skip_install. The entry claims a win over Qwen3.6-35B-A3B and a first-place rank under 20B on an outside index. Those figures were not measured. The sibling card qwen4-35b-a3b is I3 from its own trial and is a different model. Its scores were not reused."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No decode, tool-call, or token-count result was produced. llama-cli, llama-server, huggingface-cli, and ollama are not on PATH. There is no cost_quality block. The in-repo smoke is defined to exit 2 without running the model. Author ranking and speed claims were not measured."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The model quickstart was not exercised. path:examples/x-intake-local/smoke_220.py is a revision-metadata check and was not invoked live. The stub harness passed 7 of 7 in 2.696s and does not load a weight. pipelines/smoke/minicpm5-15b-a2-5b/latest.json is absent."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "The card names GGUF sizes Q4_K_M 9.1 GB, Q8_0 16.0 GB, and BF16 30.0 GB. 30.0 GB is over 25 GB. This lane weighed none of those files. A weight-bearing model file fails the multi-GB weights clause. The recorded license is Apache-2.0. Nothing here takes over the product runtime."
+    }
+  },
+  "value_legs_met": 0,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Quality against qwen3.6:35b cannot be settled from the card text. The entry says the weight was not downloaded and the smoke exits 2. A local weight run is required.",
+    "bounded_surface": "No package or CLI for this model is in the worktree. The unit is a Hugging Face weight repo plus a second GGUF repo. Serving is described as llama.cpp, Ollama, or LM Studio. llama-cli, llama-server, and ollama are not on PATH.",
+    "isolatable": "No data/tools.json row, no TOOLS.md row, and no Make target. The card non-goals keep an install off the default lane model.",
+    "reversible": "The pin and the entry remain if a cache copy is absent. Nothing is wired into the product."
+  },
+  "size_gate_i2": {
+    "copy_bar_bytes": 52428800,
+    "weight_bearing": true,
+    "bytes_weighed": 0,
+    "note": "docs/ops/integration-stages.md keeps a weight-bearing copy at I1. The 50 MB bar is 52428800 bytes. The card names GGUF quant files at 9.1 GB, 16.0 GB, and 30.0 GB. This lane weighed no file. The promotion script does not apply that byte bar."
+  },
+  "measured": {
+    "stage0_legs_present": 1,
+    "harness_stub_tests_ran": 7,
+    "harness_stub_tests_failed": 0,
+    "harness_stub_tests_seconds": 2.696,
+    "harness_wall_seconds": 3.038,
+    "model_exercised": false,
+    "network_used": false,
+    "download_bytes": 0
+  },
+  "evidence": [
+    "path:data/stages/minicpm5-15b-a2-5b.json",
+    "path:sources/entries/220-minicpm5-15b-a2-5b.md",
+    "path:eval/catalog-fit/minicpm5-15b-a2-5b.json",
+    "path:examples/x-intake-local/smoke_220.py",
+    "path:tests/test_x_intake_smoke_220.py",
+    "path:docs/automation/x-intake-2026-12-05-notes.md"
+  ],
+  "file_sha256": {
+    "path:data/stages/minicpm5-15b-a2-5b.json": "4171b887443af9e560ea458ea0601e54b38e6d11cd2a27f3fed9a407340c81e5",
+    "path:sources/entries/220-minicpm5-15b-a2-5b.md": "5a9707061a11a3860cd25e77d242d923acb69d4b030b40532cf8fc8af5bf2f66",
+    "path:eval/catalog-fit/minicpm5-15b-a2-5b.json": "181362398e4638d95b36f92d0bdfec225877c398414c15d7f28cbcb1d46b5b45",
+    "path:examples/x-intake-local/smoke_220.py": "e6856227884d169559ae6a5e5b190be3abef214bb7eb7ae65b32eede72395122",
+    "path:tests/test_x_intake_smoke_220.py": "5384ca4359adbc49f2e6c25239c037405c705e3689ace06e16b2ba6af9afabb3",
+    "path:docs/automation/x-intake-2026-12-05-notes.md": "1988a8bcc362726e1e926382f5969cea7e42f1800cc221a63e17aebfaa019ee7"
+  },
+  "file_bytes": {
+    "path:data/stages/minicpm5-15b-a2-5b.json": 3721,
+    "path:sources/entries/220-minicpm5-15b-a2-5b.md": 4097,
+    "path:eval/catalog-fit/minicpm5-15b-a2-5b.json": 469,
+    "path:examples/x-intake-local/smoke_220.py": 5134,
+    "path:tests/test_x_intake_smoke_220.py": 4265,
+    "path:docs/automation/x-intake-2026-12-05-notes.md": 1182
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/minicpm5-15b-a2-5b.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "model": "qwen3.6:35b",
+    "rule": "advisory: catalog-fit skip_install",
+    "launch_check_before_verdict": "launch minicpm5-15b-a2-5b none",
+    "launch_check_after_verdict": "launch minicpm5-15b-a2-5b none"
+  },
+  "risk": {
+    "risk_track": "none",
+    "classify_risk": "none",
+    "hard_stops_i1": [],
+    "hard_stops_i2": [],
+    "hard_stops_i3": ["HS-pull-over-25gb-unapproved"],
+    "card_blocks": [],
+    "size_over_25_card": true,
+    "size_spans_card": ["9.1 GB", "16.0 GB", "30.0 GB"],
+    "size_span_over_25": "30.0 GB",
+    "size_spans_entry_not_on_card": ["64 GiB"],
+    "has_gpu_card": false,
+    "gpuish_tokens": ["open-weight"],
+    "pipeline_role_hits": [],
+    "excluded": false,
+    "approved_blocks": [],
+    "disk_need_gb": 40,
+    "disk_need_note": "catalog_auto_raise.py --disk-need printed 40. No structured download size is on the card, so the script uses 40 GB. It does not read the 30.0 GB prose span.",
+    "size_claim": "Card features name Q4_K_M ~9.1 GB, Q8_0 ~16.0 GB, and BF16 ~30.0 GB. Only 30.0 GB is over 25. That span is in uses/features/tags/catalog_tags/next_gate, so HS-pull-over-25gb-unapproved fails at host promotion (I3) and passes for I1 and I2. The entry also says about 64 GiB of host GPU carve-out. That phrase is not on the scanned card fields. This lane weighed no file and did not copy the phrase onto the card.",
+    "gpu_claim": "The card text has no gpu, vulkan, rocm, hip, cuda, or weights token. open-weight splits to open and weight, and weight is not weights, so HS-gpu-unapproved passes. A later llama.cpp serve of this GGUF may still be a GPU run. This verdict does not approve one."
+  },
+  "evidence_ceiling_on_card": "I1",
+  "evidence_kinds_on_card": "entry, pin",
+  "tier_ceiling_on_card": null,
+  "integration_stage_on_card": "I0",
+  "card_intent_stored": "awareness",
+  "card_edited": false,
+  "intake": {
+    "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+    "line": "new https-huggingface-co-openbmb-minicpm5-15b-a2-5b",
+    "gguf_line": "new https-huggingface-co-openbmb-minicpm5-15b-a2-5b-gguf",
+    "wrote_card": false,
+    "existing_card": "data/stages/minicpm5-15b-a2-5b.json",
+    "why": "The checker printed new for this Hugging Face URL and for the GGUF URL. Those slugs are the URL text, not minicpm5-15b-a2-5b. The matcher normalizes github.com owner/repo only, so the huggingface URL stored on the card's github field does not match. This lane did not pass --write-card and did not create a second card."
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "A local coding weight. It does not watch outside sources, keep a stage card per tool, score tools on I0-I4, or land a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_checked": {
+    "apply_I1_before_verdict": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry, pin), R-tier-ceiling (no tier_ceiling).",
+    "apply_I2_before_verdict": "exit 3. fail R-evidence (evidence I1: entry, pin), R-modularity-gate (no verdict). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I3_before_verdict": "exit 3. fail R-evidence (evidence I1: entry, pin), HS-pull-over-25gb-unapproved (card text is over 25 GB, prose fallback, no structured size, no pull-over-25gb row for I3), R-modularity-gate (no verdict), R-value-gate (no verdict), R-main-receipt (missing-main-receipt). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), the other five hard stops, R-self-pipeline, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "ceiling_I3_before_verdict": "exit 3. fail HS-pull-over-25gb-unapproved (card text is over 25 GB, prose fallback, no structured size, no pull-over-25gb row for I3), R-modularity-gate (no verdict), R-value-gate (no verdict). pass R-not-excluded, the other five hard stops, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install).",
+    "ceiling_dry_run_before_verdict": "refuse minicpm5-15b-a2-5b HS-pull-over-25gb-unapproved: card text is over 25 GB (prose fallback; no structured size); no pull-over-25gb row in approvals.tsv for I3",
+    "launch_check_before_verdict": "launch minicpm5-15b-a2-5b none",
+    "launch_rules_before_verdict": "exit 0. pass R-not-excluded, all six hard stops, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I1": "exit 0. pass R-not-excluded, R-evidence (evidence I1: entry, pin), R-tier-ceiling (no tier_ceiling).",
+    "apply_I2": "exit 3. fail R-evidence (evidence I1: entry, pin), R-modularity-gate (modularity_gate fail). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), all six hard stops, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "apply_I3": "exit 3. fail R-evidence (evidence I1: entry, pin), HS-pull-over-25gb-unapproved (card text is over 25 GB, prose fallback, no structured size, no pull-over-25gb row for I3), R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail), R-main-receipt (missing-main-receipt). pass R-not-excluded, R-tier-ceiling (no tier_ceiling), the other five hard stops, R-self-pipeline, R-catalog-fit (advisory: catalog-fit skip_install).",
+    "ceiling_I3": "exit 3. fail HS-pull-over-25gb-unapproved (card text is over 25 GB, prose fallback, no structured size, no pull-over-25gb row for I3), R-modularity-gate (modularity_gate fail), R-value-gate (value_gate fail). pass R-not-excluded, the other five hard stops, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install).",
+    "ceiling_dry_run": "refuse minicpm5-15b-a2-5b HS-pull-over-25gb-unapproved: card text is over 25 GB (prose fallback; no structured size); no pull-over-25gb row in approvals.tsv for I3",
+    "launch_check": "launch minicpm5-15b-a2-5b none",
+    "launch_rules": "exit 0. pass R-not-excluded, all six hard stops, R-classifiable (none), R-catalog-fit (advisory: catalog-fit skip_install)."
+  },
+  "sibling": {
+    "entry_217_slug": "qwen4-35b-a3b",
+    "entry_217_stage": "I3",
+    "entry_217_tier_ceiling": "I3",
+    "entry_217_fit": "skip_install",
+    "entry_217_fit_confidence": 0.95,
+    "overlap_with_on_this_fit": null,
+    "edited": false,
+    "note": "Entry 217 is a different model. This eval does not copy its trial scores onto MiniCPM5."
+  },
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/minicpm5-15b-a2-5b.json",
+      "detail": "The eval was card-only. No upstream tree was fetched. The card stores https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B in github and a bare 40-hex pin. scripts/lane_prefetch.py classify() returned skip, reason git host not allowed (huggingface.co); only github.com, gitlab.com, codeberg.org. The URL does not match the allowed-host pattern, so the pin is never fetched. DOLIOS_QUARANTINE_DIR was unset. The default quarantine slug directory was absent. root_refusal on this worktree says the path is under the system directory /home. The prefetch CLI was not invoked, because a skip still discards the slug directory. Nothing was downloaded. download_bytes is 0. The model was not executed."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/entries/220-minicpm5-15b-a2-5b.md",
+      "detail": "The Smoke line names python3 examples/x-intake-local/smoke_220.py and python3 -m unittest tests.test_x_intake_smoke_220, and it says the smoke fetches the pin through the Hugging Face models API or MINICPM5_15B_FETCH_BIN. The recovery table says to keep exit 2 while the weight is not downloaded, to trial on our own task set before any switch, to record a backend error and stay on qwen3.6:35b, to avoid pulling a llama.cpp fork, and to compare pass rate on multi-step cases. find_instruction_like returned 0 hits. The live smoke was not run. The offline stub tests were run as a harness measurement."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/minicpm5-15b-a2-5b.json",
+      "detail": "next_gate names an eval-auto trial of Q8_0 against qwen3.6:35b in the OpenCode lane, with downloads and config under DOLIOS_TMP, and no Feature GO. find_instruction_like returned 0 hits. That trial was not started. The card bytes were not edited."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "docs/automation/x-intake-2026-12-05-notes.md",
+      "detail": "The How to check section names the stub unittest, the live smoke, check_untrusted_text.py, check_public_paths.py, and catalog_eval_queue.py. find_instruction_like returned 0 hits. This lane ran the stub unittest and check_untrusted_text.py on the card and the entry. The live smoke and the queue command were not run."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "eval/catalog-queue/queue.tsv",
+      "detail": "The minicpm5-15b-a2-5b row repeats the same trial order as next_gate, including downloads under DOLIOS_TMP and no Feature GO. find_instruction_like returned 0 hits on that row. That trial was not started."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "sources/entries/220-minicpm5-15b-a2-5b.md",
+      "detail": "The entry states a sparse MoE of 15B total and about 2.5B active parameters, 160 routed experts with 16 routed plus 1 shared active, a 524,288-token context, and tool calling. It says the model ranks first under 20B on the Artificial Analysis Intelligence Index, beats Qwen3.6-35B-A3B overall at under half the parameters, and works with coding-agent harnesses. It lists GGUF sizes of about 9.1 GB, 16.0 GB, and 30.0 GB, a second GGUF repo pin, and a 2026-12-05 check that the license tag is apache-2.0 and the repo is not gated. It says the smoke exits 2 because the model is not downloaded. This lane did not re-query the models API and did not reproduce those figures."
+    },
+    {
+      "kind": "size-on-card",
+      "where": "data/stages/minicpm5-15b-a2-5b.json",
+      "detail": "The size scanner on uses, features, tags, catalog_tags, and next_gate matches 9.1 GB, 16.0 GB, and 30.0 GB. Only 30.0 GB is over 25, so size_over_25 is true and prose_hints names pull-over-25gb. HS-pull-over-25gb-unapproved fails for a target of I3 and for a ceiling raise to I3, and it passes for I1, I2, and launch. The entry also matches 64 GiB, a host GPU carve-out. That phrase is not on the card. catalog_auto_raise.py --disk-need printed 40 because no structured size is set. The figures were not copied onto new card fields. This lane weighed no file."
+    },
+    {
+      "kind": "fetcher-shape",
+      "where": "examples/x-intake-local/smoke_220.py",
+      "detail": "The live fetcher calls https://huggingface.co/api/models/openbmb/MiniCPM5-15B-A2.5B/revision/<pin> with Accept application/vnd.github+json and reads sha plus commit.message, which is GitHub commit JSON. The entry calls this the Hugging Face models API. This lane did not call that URL. The stub tests pass a local JSON object with sha, match, and message. find_instruction_like returned 0 hits on the smoke file."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "where": "eval/catalog-fit/minicpm5-15b-a2-5b.json",
+      "detail": "Stored verdict skip_install, confidence 0.95, gate 0.85, chip_conf conf ok, fit false, overlap_with null, model qwen3.6:35b. The stored reason cites the non-goal about install location and a temporary trial lane, and says the subject lacks a persistent gap versus qwen3.6:35b. scripts/catalog_fit_triage.py CARD_KEYS omits non_goals and next_gate, so that citation is not an input the current prompt supplies. R-catalog-fit still reports the stored verdict and passes with advisory: catalog-fit skip_install. It does not cap. launch-check printed launch minicpm5-15b-a2-5b none before this verdict existed and again after it existed. This lane does not edit the fit file. Ceiling ledger rows on the card from 2026-12-05, 2026-12-18, and 2026-12-25 record earlier refusals. The 2026-12-05 row says catalog-fit skip_install caps I1. That row is historical. The current rule passes with advisory: catalog-fit skip_install. This lane does not edit promotion_history."
+    },
+    {
+      "kind": "missing-receipt",
+      "where": "pipelines/smoke/minicpm5-15b-a2-5b/latest.json",
+      "detail": "The entry names this receipt path. The file is absent. There is no eval/integrate/minicpm5-15b-a2-5b/receipt.json. No receipt was invented."
+    },
+    {
+      "kind": "intake-new-slug",
+      "where": "scripts/catalog_intake_dedupe.py",
+      "detail": "The checker printed new https-huggingface-co-openbmb-minicpm5-15b-a2-5b for the card URL and new https-huggingface-co-openbmb-minicpm5-15b-a2-5b-gguf for the GGUF URL. The existing card is data/stages/minicpm5-15b-a2-5b.json. --write-card was not used."
+    }
+  ],
+  "reason": "The eval was card-only. No upstream tree was fetched: huggingface.co is not an allowed git host. classify() returned skip, reason git host not allowed (huggingface.co); only github.com, gitlab.com, codeberg.org. The pin is a bare 40-hex commit and the URL does not match the allowed-host pattern, so the pin is not fetched. The prefetch CLI was not invoked, because a skip still discards the slug directory. DOLIOS_QUARANTINE_DIR was unset. The default quarantine slug directory was absent. root_refusal on this worktree says the path is under the system directory /home. Nothing was cloned, downloaded, or installed. download_bytes is 0. The model was not executed. Stay I0. Apply rules for a write of I1 pass before this verdict (R-not-excluded, evidence I1: entry, pin, no tier_ceiling). This eval still proposes I0 because Stage 0 is 1 of 3. stage0_legs_present is 1, threshold 3. The license leg passes on the card and the entry, both of which state Apache-2.0. No upstream LICENSE file was read. The self-host leg fails: the live smoke was not run, the named artifacts are weight-bearing GGUF files this lane did not weigh, and no setup was timed. The offline stub at path:tests/test_x_intake_smoke_220.py passed 7 of 7 in 2.696s. A matching pin exits 2 because the model is not run. The hello-world leg fails: the model was not served and no GGUF is in the worktree. Value gate is 0 of 4. Modularity fails on bounded surface. docs/ops/integration-stages.md keeps a weight-bearing copy at I1. The 50 MB bar is 52428800 bytes. The card names GGUF files at 9.1 GB, 16.0 GB, and 30.0 GB. This lane weighed no file, so it did not show a copy under that bar. The promotion script does not apply that byte bar. A write of I2 still fails R-evidence because the card evidence is entry and pin, and it fails R-modularity-gate. A write of I3 also fails the value gate, the main-run receipt, and HS-pull-over-25gb-unapproved because the card text includes 30.0 GB and there is no structured size and no pull-over-25gb approval. Catalog-fit is skip_install at 0.95 and the current rule is advisory: it does not cap the stage and it does not block launch. launch-check printed launch minicpm5-15b-a2-5b none before this file existed. After the file existed, apply I1 still exits 0, apply I2 fails R-evidence and R-modularity-gate (modularity_gate fail), apply I3 and the ceiling check still fail HS-pull-over-25gb-unapproved plus both gates and, for I3, the missing main-run receipt, the ceiling dry-run still refuses on that hard stop, and launch-check still printed launch minicpm5-15b-a2-5b none. Risk track is none. The slug is not excluded. The card has no tier_ceiling. Evidence on the card is entry and pin, ceiling I1. Intake printed new for both Hugging Face URLs and this lane wrote no second card. Supersede candidate is false. The card's integration_stage and tier_ceiling were not edited.",
+  "next_gate": "Stay I0. The eval was card-only. stage0_legs_present is 1 of 3. A later measurement can reopen only when a hello-world exercises the model on a local runtime and that path is timed, and the license file is read from a fetched tree. The weight pull is not this lane. The card names a BF16 file at 30.0 GB, which is over 25 GB, so a host promotion still needs a pull-over-25gb approval or a structured size the rules accept. Do not download the GGUF here. Do not add a TOOLS.md row or a data/tools.json row. Do not write a second card for either Hugging Face URL. Do not change the default lane model. Catalog-fit skip_install does not cap. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling. No Feature GO."
+}
