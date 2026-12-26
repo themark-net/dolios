@@ -32,6 +32,7 @@ COPY_BAR_DECIMAL = 50_000_000
 TEXT_EXT = {
     ".md", ".txt", ".rst", ".sh", ".py", ".json", ".mk", ".1",
     ".yml", ".yaml", ".patch", ".toml",
+    ".c", ".cc", ".cpp", ".h", ".hpp",
 }
 TEXT_NAMES = {"makefile", "readme", "license", "quarantine.json", "contributing.md"}
 SCAN_CAP = 400_000
@@ -79,6 +80,7 @@ SOURCE_HITS = (
     "llamafile/decision.h",
     "llamafile/chatbot_cli.cpp",
     "llamafile/chatbot_api.cpp",
+    "llamafile/chatbot_main.cpp",
     "llamafile/main.cpp",
 )
 GPU_SCRIPTS = (
@@ -311,20 +313,13 @@ def walk(root: Path) -> dict:
                 gguf.append(path)
             if name == "llamafile" and os.access(path, os.X_OK) and size > 1000:
                 llamafile_bins.append({"rel": f"{LABEL}/{rel}", "bytes": size})
-            if "/v1/systemone" in rel:
-                pass
             if looks_text(path) and size <= SCAN_CAP:
                 scan_files += 1
                 try:
                     text = path.read_text(encoding="utf-8", errors="replace")
                 except OSError:
                     continue
-                if "/v1/systemone" in text and (
-                    rel.startswith("llamafile/")
-                    or rel.startswith("docs/")
-                    or rel.startswith("tests/")
-                    or rel.startswith("agentfile/")
-                ):
+                if "/v1/systemone" in text:
                     systemone_files.append(f"{LABEL}/{rel}")
                 for kind, snippet in find_instruction_like(text):
                     hit_counts[kind] = hit_counts.get(kind, 0) + 1

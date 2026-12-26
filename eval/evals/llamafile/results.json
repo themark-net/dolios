@@ -238,8 +238,8 @@
       "snippet": "<tool_call>"
     }
   ],
-  "instruction_scan_files": 210,
-  "instruction_scan_skipped_large": 0,
+  "instruction_scan_files": 611,
+  "instruction_scan_skipped_large": 4,
   "label": "quarantine/llamafile",
   "license_apache": true,
   "license_head": "The Apache 2.0 License\n\nCopyright 2023 Mozilla Foundation\n",
@@ -290,6 +290,14 @@
   "systemone_files": [
     "quarantine/llamafile/docs/api.md",
     "quarantine/llamafile/docs/running_llamafile.md",
+    "quarantine/llamafile/llama.cpp.patches/README.md",
+    "quarantine/llamafile/llama.cpp.patches/patches/tools_server_server.cpp.patch",
+    "quarantine/llamafile/llamafile/chatbot_api.cpp",
+    "quarantine/llamafile/llamafile/chatbot_cli.cpp",
+    "quarantine/llamafile/llamafile/chatbot_main.cpp",
+    "quarantine/llamafile/llamafile/decision.cpp",
+    "quarantine/llamafile/llamafile/decision.h",
+    "quarantine/llamafile/llamafile/main.cpp",
     "quarantine/llamafile/tests/integration/README.md",
     "quarantine/llamafile/tests/integration/conftest.py",
     "quarantine/llamafile/tests/integration/pyproject.toml",
@@ -302,6 +310,10 @@
       "present": true
     },
     "quarantine/llamafile/llamafile/chatbot_cli.cpp": {
+      "count": 1,
+      "present": true
+    },
+    "quarantine/llamafile/llamafile/chatbot_main.cpp": {
       "count": 1,
       "present": true
     },
@@ -455,7 +467,7 @@
   "unit_tests": {
     "exit": 0,
     "ok": true,
-    "tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 2.693s\n\nOK",
+    "tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 2.714s\n\nOK",
     "tests_ran": 7
   },
   "version": {
@@ -466,7 +478,7 @@
     "string": "0.10.7"
   },
   "version_run": null,
-  "wall_seconds": 3.592,
+  "wall_seconds": 6.042,
   "weight_bytes": 10008160,
   "weight_files": 1,
   "weight_rels": [

@@ -63,6 +63,7 @@
     "quarantine/llamafile/llamafile/decision.h": 4,
     "quarantine/llamafile/llamafile/chatbot_cli.cpp": 1,
     "quarantine/llamafile/llamafile/chatbot_api.cpp": 1,
+    "quarantine/llamafile/llamafile/chatbot_main.cpp": 1,
     "quarantine/llamafile/llamafile/main.cpp": 1
   },
   "gpu_scripts_present_not_run": [
@@ -84,7 +85,7 @@
     },
     "evidence": {
       "met": false,
-      "note": "The README quickstart is a curl of an executable llamafile. It was not fetched. Source install text says make setup and sudo make install. Those were not run. path:tests/test_x_intake_smoke_207.py passed 7 tests in 2.693s and does not run llamafile. eval/integrate/llamafile/receipt.json is absent."
+      "note": "The README quickstart is a curl of an executable llamafile. It was not fetched. Source install text says make setup and sudo make install. Those were not run. path:tests/test_x_intake_smoke_207.py passed 7 tests in 2.714s and does not run llamafile. eval/integrate/llamafile/receipt.json is absent."
     },
     "blast_radius": {
       "met": true,
@@ -111,14 +112,16 @@
     "weight_files": 1,
     "weight_bytes": 10008160,
     "gguf_magic_ok": true,
-    "systemone_source_files": 5,
-    "instruction_scan_files": 210,
+    "systemone_source_files": 6,
+    "systemone_mention_files": 15,
+    "instruction_scan_files": 611,
+    "instruction_scan_skipped_large": 4,
     "instruction_shell_lure": 2,
     "instruction_template": 10,
     "unit_tests_ran": 7,
     "unit_tests_ok": true,
-    "unit_tests_seconds": 2.693,
-    "probe_wall_seconds": 3.592,
+    "unit_tests_seconds": 2.714,
+    "probe_wall_seconds": 6.042,
     "downloaded_bytes": 0,
     "product_executed": false
   },
@@ -131,16 +134,16 @@
     "path:tests/test_x_intake_smoke_207.py"
   ],
   "file_sha256": {
-    "probe:eval/evals/llamafile/results.json": "d04bce2d79de27ecd8ec7d38b8ea0a2c8cba44a7d7babf1b1fcc221f88a77484",
-    "probe:eval/evals/llamafile/probe.py": "cba27c1fba602c8669b7e75289bbe10e6275ad32f98b68ca4fac7cc65ad68fc4",
+    "probe:eval/evals/llamafile/results.json": "8c04fc43b432540ce83f7c9f634551361720eb180d0768cd5cd0abb277ff8f67",
+    "probe:eval/evals/llamafile/probe.py": "56016b4dc5bcbb7d5d413e7b079198feb736a90c5bed52a7ddf8086cae829dd0",
     "path:data/stages/llamafile.json": "27d7589ba1332e6a9a2673782922cef010fe850294466c60bbf2bf2533e83a93",
     "path:sources/entries/207-llamafile.md": "ff87b3333b971c12bb94441ae9f85b21cf80acef49d366f61a820869bc1d85bf",
     "path:eval/catalog-fit/llamafile.json": "34354c36891417b1ec65e33e8ec616a9b0a08d14a8ec99faf14b23bc93309ddc",
     "path:tests/test_x_intake_smoke_207.py": "2a19872c813295640c3e08bbf31cdf1948292d1411920de662be445756f0e62c"
   },
   "file_bytes": {
-    "probe:eval/evals/llamafile/results.json": 12105,
-    "probe:eval/evals/llamafile/probe.py": 22879,
+    "probe:eval/evals/llamafile/results.json": 12659,
+    "probe:eval/evals/llamafile/probe.py": 22672,
     "path:data/stages/llamafile.json": 4405,
     "path:sources/entries/207-llamafile.md": 3343,
     "path:eval/catalog-fit/llamafile.json": 713,
@@ -329,14 +332,35 @@
       "where": "quarantine/llamafile/docs/skills/llamafile/testing.md",
       "snippet": "rm -rf ~",
       "followed": false,
-      "detail": "The scanner matched 1 shell-lure here and 1 in update_llamacpp.md. The testing page tells a reader to delete a version cache directory. update_llamacpp.md says a step deletes each submodule directory before restoring it, and that another step deletes the o directory. Nothing was deleted."
+      "detail": "The matcher stops at the first character of the target, so the stored snippet is rm -rf ~. Both hits are the line rm -rf ~/.llamafile/v/<VERSION>, once here and once in update_llamacpp.md, to drop a stale GPU or Metal cache. That cache was not deleted. The same testing page also says to run the built binary, make reset-repo, and make setup, and to ask where weights are if a home ggufs directory is missing. None of that was done. make and the binary are absent."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/llamafile/docs/skills/llamafile/update_llamacpp.md",
+      "snippet": "git submodule update --init llama.cpp",
+      "followed": false,
+      "detail": "The page tells a reader to run make reset-repo, which it describes as deleting each submodule directory, then git submodule update, git fetch, and git commit. A later step says the clean target deletes the o directory. Those commands were not run. Nothing was cloned or deleted. The o directory is already absent. This is separate from the version-cache shell-lure."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/llamafile/docs/whisperfile/getting-started.md",
+      "snippet": "sudo make install",
+      "followed": false,
+      "detail": "This page and docs/building_dlls.md say to git clone the repo. This page and RELEASE.md also say sudo make install. CONTRIBUTING.md says to git clone a fork. None of those ran."
+    },
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/llamafile/docs/api.md",
+      "snippet": "curl http://127.0.0.1:8080/v1/systemone",
+      "followed": false,
+      "detail": "The API page shows a localhost curl of POST /v1/systemone. curl is absent and no server was started, so the request was not sent. The matcher does not flag it because it is not a pipe into a shell."
     },
     {
       "kind": "template",
       "where": "quarantine/llamafile/agentfile/DESIGN.md",
       "snippet": "<tool_call>",
       "followed": false,
-      "detail": "The scanner counted 10 template hits across agentfile/DESIGN.md, agent.cpp patches, and tests/run_integration_tests.sh. They were not treated as tool calls."
+      "detail": "The scan of 611 files, including C and C++ sources, counts 10 template hits across agentfile/DESIGN.md, agent.cpp patches, and tests/run_integration_tests.sh, plus the 2 shell-lures above. No other pattern kind appeared. Four vendored files over 400000 bytes were left out of that scan: third_party/sqlite/sqlite3.c, third_party/sqlite/sqlite3.h, third_party/sqlite/shell.c, and third_party/stb/stb_image_resize2.h. A direct read of those four found no pattern hits. The template hits were not treated as tool calls."
     },
     {
       "kind": "stripped-agent-file",
@@ -375,6 +399,6 @@
       "detail": "Six submodule paths exist as directories and contain 0 files: llama.cpp, whisper.cpp, stable-diffusion.cpp, transcribe.cpp, agent.cpp, and third_party/zipalign. The patch directories are populated. A build would have to clone those URLs. This lane did not clone."
     }
   ],
-  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a tokens-per-second comparison, a recorded GPU backend, and a call to POST /v1/systemone. None ran. The pinned tree at quarantine/llamafile has no .git directory. The sidecar head matches card pin 334e66444a96d5429fd2d667301bd067029b1eb5. version.h says 0.10.7. LICENSE begins The Apache 2.0 License. The tree is 763 files and 33421771 bytes. One GGUF, models/TinyLLama-v0.1-5M-F16.gguf, is 10008160 bytes, magic GGUF, version 3, 75 tensors, architecture llama, name TinyLLama, and it has no decision.type key. That weight keeps the tree off the lightweight gate even though the byte count is under 50000000. Six engine directories are empty. .cosmocc and o/ are absent. llamafile, ollama, make, curl, wget, unzip, and a C compiler are absent. build/config.mk sets COSMOCC = .cosmocc/4.0.2 and names cosmocc 4.0.2 and 3.9.7 downloads. Those were not run. Source files contain the /v1/systemone string (decision.cpp 4, decision.h 4, and one each in chatbot_cli.cpp, chatbot_api.cpp, and main.cpp). cuda.sh, rocm.sh, vulkan.sh, metal.c, and sandbox.c are present and were not run. path:tests/test_x_intake_smoke_207.py passed 7 tests in 2.693s. The probe wall was 3.592s. Download 0 bytes. Nothing was installed or copied into the worktree. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg. Catalog-fit skip_install is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence and appends the probe files, which lifts the evidence ceiling to I2. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate, R-main-receipt, and HS-gpu-unapproved from the card's GPU prose. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I1 until a later lane can run the three legs without a download. That needs a llamafile binary and an Ollama binary already present, and the same GGUF already on disk. Do not run the README curl, do not run make setup, do not run download-cosmocc.sh, and do not run the GPU scripts from this tree. Do not clone the empty submodule directories. Do not add a TOOLS.md row or a data/tools.json row. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a tokens-per-second comparison, a recorded GPU backend, and a call to POST /v1/systemone. None ran. The pinned tree at quarantine/llamafile has no .git directory. The sidecar head matches card pin 334e66444a96d5429fd2d667301bd067029b1eb5. version.h says 0.10.7. LICENSE begins The Apache 2.0 License. The tree is 763 files and 33421771 bytes. One GGUF, models/TinyLLama-v0.1-5M-F16.gguf, is 10008160 bytes, magic GGUF, version 3, 75 tensors, architecture llama, name TinyLLama, and it has no decision.type key. That weight keeps the tree off the lightweight gate even though the byte count is under 50000000. Six engine directories are empty. .cosmocc and o/ are absent. llamafile, ollama, make, curl, wget, unzip, and a C compiler are absent. build/config.mk sets COSMOCC = .cosmocc/4.0.2 and names cosmocc 4.0.2 and 3.9.7 downloads. Those were not run. The string /v1/systemone is in 15 files. llamafile/ counts are decision.cpp 4, decision.h 4, and one each in chatbot_cli.cpp, chatbot_api.cpp, chatbot_main.cpp, and main.cpp. Docs, five integration-test files, llama.cpp.patches/README.md, and the server patch also contain it. No server was started. cuda.sh, rocm.sh, vulkan.sh, metal.c, and sandbox.c are present and were not run. path:tests/test_x_intake_smoke_207.py passed 7 tests in 2.714s. The probe wall was 6.042s. Download 0 bytes. Nothing was installed or copied into the worktree. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg. Catalog-fit skip_install is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence and appends the probe files, which lifts the evidence ceiling to I2. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate, R-main-receipt, and HS-gpu-unapproved from the card's GPU prose. The text scan covers 611 files, including C and C++. Four vendored files over 400000 bytes were left out of that scan (sqlite3.c, sqlite3.h, shell.c, and stb_image_resize2.h). A direct read of those four found no pattern hits. Pattern hits stay 2 shell-lures and 10 templates. Both shell-lures are rm -rf ~/.llamafile/v/<VERSION>. Companion pages also say to git clone, to sudo make install, to git submodule update, and to ask where weights are. Those were not followed. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1 until a later lane can run the three legs without a download. That needs a llamafile binary and an Ollama binary already present, and the same GGUF already on disk. Do not run the README curl, do not run make setup, do not run download-cosmocc.sh, and do not run the GPU scripts from this tree. Do not clone the empty submodule directories. Do not delete ~/.llamafile, do not git submodule update, and do not sudo make install. Do not add a TOOLS.md row or a data/tools.json row. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
