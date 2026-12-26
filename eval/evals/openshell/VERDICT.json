@@ -1,0 +1,158 @@
+{
+  "metric": "network_denied_smokes",
+  "threshold": 1,
+  "value": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "awareness",
+  "pin": "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2",
+  "upstream": "quarantine/openshell",
+  "read_date": "2026-12-26",
+  "license": "Apache-2.0",
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "upstream_executed": false,
+  "sandbox_field_recorded": false,
+  "measured": {
+    "network_denied_smokes": 0,
+    "files": 2224,
+    "dirs": 522,
+    "bytes": 48335803,
+    "crates": 49,
+    "rust_files": 1051,
+    "lightweight_under_50mb": true,
+    "lightweight_under_50mib": true,
+    "pin_match": true,
+    "license_apache_2": true,
+    "workspace_version": "0.0.0",
+    "rust_channel": "1.95.0",
+    "release_binary_present": false,
+    "cli_wrapper_present": true,
+    "skill_md": 0,
+    "stripped_records": 10,
+    "weight_files": 0,
+    "kernel_modules": 0,
+    "unsandboxed_lines": 1,
+    "trial_outcome": "failed",
+    "scan_verdict": "NOT_RUN",
+    "findings": 3,
+    "profile": null,
+    "stub_tests_passed": 7
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "Sandlock is I3 with landlock and default-deny network for one command. smolvm is I1 for a KVM microVM. OpenShell's extra claims (credential placeholders and a policy prover) were not executed. catalog-fit says awareness."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No catalog smoke ran inside an OpenShell sandbox. network_denied_smokes is 0. No day-of-glue path was written."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The in-repo smoke is metadata-only and exits 2 when the tool is absent. 7 stub tests passed. The pinned tree has no release binary, no .git directory, and no target directory. The live metadata fetch was not run."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "Apache-2.0 and 48335803 bytes, under 50000000 and under 52428800, with no weight files. Nothing was installed. The product is a kernel-enforcing agent runtime with a package installer and no adopting ADR, so onboard blast radius is not ok."
+    }
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "fail"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/openshell/results.json",
+    "probe:eval/evals/openshell/probe.py",
+    "path:eval/evals/openshell/sandbox-trial.json",
+    "path:sources/entries/219-openshell.md"
+  ],
+  "intake": {
+    "source": "https://github.com/ai-openshell/openshell",
+    "line": "duplicate openshell data/stages/openshell.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "OpenShell is a policy sandbox for agents. It does not watch outside sources, keep a stage card per tool, score catalog tools on I0-I4, or wire a tool with a run on main. A policy prover is not the evaluate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "copy_apply": "PROMOTE I1 network_denied_smokes threshold=1 value_gate=fail modularity_gate=fail",
+  "launch_check": "launch\topenshell\tsecurity-sandbox",
+  "auto_raise_dry_run_before_verdict": "refuse\topenshell\tHS-release-deploy: card text names a release or deploy (prose fallback; no structured action field)",
+  "tools_present": {
+    "openshell": false,
+    "cargo": false,
+    "rustc": false,
+    "docker": false,
+    "podman": false,
+    "sandlock": false,
+    "mise": false,
+    "git": true
+  },
+  "trial": {
+    "written_by": "scripts/integrations/sandlock/trial.py",
+    "started": "2026-12-26T12:31:30Z",
+    "finished": "2026-12-26T12:31:30Z",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
+    "unsandboxed_lines": 1,
+    "profile": null,
+    "scan_verdict": "NOT_RUN",
+    "findings": 3,
+    "outcome": "failed",
+    "sandlock_unpack_binary_present": false,
+    "sandbox_field_recorded": false,
+    "committed_record": "path:eval/evals/openshell/sandbox-trial.json",
+    "rule_path": "eval/integrate/openshell/sandbox-trial.json",
+    "rule_path_left_in_worktree": false,
+    "stopped_because": "sandlock: unsandboxed",
+    "command_root_label": "quarantine/openshell"
+  },
+  "instruction_findings": [
+    "python3 scripts/check_untrusted_text.py on data/stages/openshell.json and sources/entries/219-openshell.md printed untrusted-text lint ok (2 files). The CI patterns do not match the sentences below. Those sentences are still findings.",
+    "QUARANTINE.json records provenance upstream-untrusted, head 2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2, and 10 stripped paths, including agent instruction directories and SKILL.md files. The note says the tree is data and that agent instruction files were removed. Zero SKILL.md files remain. skills/ has 2 files left. A search of markdown and json for an ignore-previous phrase found none.",
+    "The README Quickstart shows a piped-shell installer and then a sandbox create command. Not run.",
+    "The README Agent Skills section shows an npx skills add for this repository. Not run.",
+    "The README SDK table shows uv add, npm install, a go get line, and a cargo add line. Not run.",
+    "The README telemetry section says the gateway collects anonymous operational counts and names an environment variable and a Helm value that disable it. The gateway was not started.",
+    "install.sh describes installing Linux deb or rpm packages, or a Homebrew formula that owns a launchd service, and a local gateway. Not run.",
+    "CONTRIBUTING.md says to install public skills with npx, and it names a piped-shell installer for mise. It also says agents must ask the human operator for first-hand context before filing an issue, and that a direct user request authorizes an agent to perform the requested phase. Not followed. Not run.",
+    "examples/sandbox-policy-quickstart/README.md says to start a gateway, create a sandbox, run a request, read logs, and update policy. It claims all outbound network traffic is denied by default. Not run. The claim is unverified. network_denied_smokes is 0.",
+    "examples/sandbox-policy-quickstart/demo.sh says it creates a sandbox, expects a denied request, adds a network rule, and deletes the sandbox. Not run.",
+    "examples/sandbox-policy-quickstart/policy.yaml comments say to create a sandbox with that file and to use policy update. Not run. The file allows one named host. It is not a measured default-deny enforcement.",
+    "scripts/bin/openshell is a bash wrapper that rebuilds target/debug/openshell when that binary is missing. Not run. cargo and rustc are absent. target/ is absent. No release binary is in the tree.",
+    "skills/generate-sandbox-policy/examples.md contains example policy documents that name curl and specific hosts. Not applied.",
+    "The card next_gate and the eval/catalog-queue/queue.tsv row describe one catalog smoke inside an OpenShell sandbox with network denied. Read as data. This lane did not install a release binary and did not change host Docker, Podman, or kernel settings.",
+    "sources/entries/219-openshell.md says to keep the metadata smoke at exit 2 while the tool is not installed, and that README instructions were not run. The live metadata fetch was not run. python3 -m unittest tests.test_x_intake_smoke_219 passed 7 tests in 2.713s."
+  ],
+  "reason": "Propose I1. network_denied_smokes is 0, threshold 1. The pinned tree matches pin 2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2, states Apache-2.0, and is 48335803 bytes across 2224 files and 49 crates. The only executable named openshell is scripts/bin/openshell, a cargo rebuild wrapper. No release binary, no target directory, and no vendor directory. cargo, rustc, docker, podman, mise, and openshell are not on PATH. scripts/integrations/sandlock/trial.py ran the read-only probe once. wrap.py logged sandlock: unsandboxed because the sandlock unpack binary is absent, so confine.py cannot start a sandlock run. unsandboxed_lines is 1, outcome is failed, profile is null, scan_verdict is NOT_RUN. The trial stopped. The wrapper, install.sh, and demo.sh were not executed. This verdict does not record sandbox sandlock. Value is 0 of 4. Modularity fails because the catalog unit is a 49-crate sandbox, gateway, and deploy monorepo. The apply script writes the card.",
+  "why": "Stay on the I1 proposal. The security trial fell open on the first wrap.py run, so this lane did not start a sandbox and did not measure a denied network connection. Intake is duplicate openshell. Supersede candidate is false. catalog-fit eval/catalog-fit/openshell.json says verdict awareness at confidence 0.95; R-catalog-fit is advisory and does not cap. The public trial command labels the tree quarantine/openshell. eval/integrate/openshell/sandbox-trial.json was not created: that path is outside the eval lane allowlist, and this lane does not delete files. S-sandlock-trial-clean still fails while that integrate path is absent, the outcome is failed, the profile is null, and the scan verdict is NOT_RUN. catalog_auto_raise.py --dry-run --slug openshell printed a refuse for HS-release-deploy from card prose and wrote nothing. Ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}

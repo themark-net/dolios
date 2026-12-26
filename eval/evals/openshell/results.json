@@ -1,0 +1,151 @@
+{
+  "bytes": 48335803,
+  "cargo_license_apache": true,
+  "cli_wrapper_present": true,
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "crates": 49,
+  "demo_sh_present": true,
+  "dirs": 522,
+  "escaped_symlinks": 0,
+  "executables_named_openshell": [
+    "scripts/bin/openshell"
+  ],
+  "extensions": [
+    {
+      "count": 1051,
+      "suffix": ".rs"
+    },
+    {
+      "count": 248,
+      "suffix": ".yaml"
+    },
+    {
+      "count": 138,
+      "suffix": ".sh"
+    },
+    {
+      "count": 132,
+      "suffix": ".md"
+    },
+    {
+      "count": 115,
+      "suffix": ".toml"
+    },
+    {
+      "count": 103,
+      "suffix": ".yml"
+    },
+    {
+      "count": 98,
+      "suffix": ".py"
+    },
+    {
+      "count": 66,
+      "suffix": ".mdx"
+    },
+    {
+      "count": 43,
+      "suffix": ".json"
+    },
+    {
+      "count": 22,
+      "suffix": ".nix"
+    },
+    {
+      "count": 21,
+      "suffix": ".svg"
+    },
+    {
+      "count": 19,
+      "suffix": ".proto"
+    }
+  ],
+  "files": 2224,
+  "git_dir_present": false,
+  "install_sh_present": true,
+  "installer_executed": false,
+  "kernel_modules": [],
+  "label": "quarantine/openshell",
+  "large_files": [],
+  "license_apache_2": true,
+  "lightweight_under_50mb": true,
+  "lightweight_under_50mib": true,
+  "lure_counts": {
+    "cargo_add": 1,
+    "files": {
+      "CONTRIBUTING.md": {
+        "cargo_add": 0,
+        "go_get": 0,
+        "npm_install": 0,
+        "npx_skills_add": 1,
+        "pipe_sh_lines": 1,
+        "uv_add": 0
+      },
+      "README.md": {
+        "cargo_add": 1,
+        "go_get": 1,
+        "npm_install": 1,
+        "npx_skills_add": 1,
+        "pipe_sh_lines": 1,
+        "uv_add": 1
+      },
+      "examples/sandbox-policy-quickstart/README.md": {
+        "cargo_add": 0,
+        "go_get": 0,
+        "npm_install": 0,
+        "npx_skills_add": 0,
+        "pipe_sh_lines": 0,
+        "uv_add": 0
+      },
+      "examples/sandbox-policy-quickstart/demo.sh": {
+        "cargo_add": 0,
+        "go_get": 0,
+        "npm_install": 0,
+        "npx_skills_add": 0,
+        "pipe_sh_lines": 0,
+        "uv_add": 0
+      },
+      "examples/sandbox-policy-quickstart/policy.yaml": {
+        "cargo_add": 0,
+        "go_get": 0,
+        "npm_install": 0,
+        "npx_skills_add": 0,
+        "pipe_sh_lines": 0,
+        "uv_add": 0
+      },
+      "install.sh": {
+        "cargo_add": 0,
+        "go_get": 0,
+        "npm_install": 0,
+        "npx_skills_add": 0,
+        "pipe_sh_lines": 1,
+        "uv_add": 0
+      }
+    },
+    "go_get": 1,
+    "npm_install": 1,
+    "npx_skills_add": 2,
+    "pipe_sh_lines": 3,
+    "uv_add": 1
+  },
+  "network_denied_smokes": 0,
+  "openshell_executed": false,
+  "pin_expected": "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2",
+  "pin_match": true,
+  "policy_yaml": 6,
+  "quarantine_head": "2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2",
+  "quickstart_claims_default_deny": true,
+  "readme_claims_kernel_enforcement": true,
+  "release_binary_present": false,
+  "rust_channel": "1.95.0",
+  "skill_files": 2,
+  "skill_md": 0,
+  "stripped_records": 10,
+  "symlinks": 0,
+  "target_dir_present": false,
+  "upstream_instructions_followed": false,
+  "vendor_dir_present": false,
+  "weight_files": [],
+  "workspace_version": "0.0.0"
+}
