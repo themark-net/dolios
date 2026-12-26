@@ -1,0 +1,439 @@
+{
+  "metric": "next_gate_legs_met",
+  "threshold": 3,
+  "value": 0,
+  "next_gate_legs_met": 0,
+  "next_gate_legs": {
+    "carveout_moe_compared": false,
+    "oversized_moe_held": false,
+    "amd_or_vulkan_backend_ran": false
+  },
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-26",
+  "eval_mode": "pinned-tree",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/magnitude",
+  "cloned_this_lane": false,
+  "downloaded_bytes": 0,
+  "installed": false,
+  "network_used": false,
+  "upstream_commands_ran": false,
+  "pin": "5685ec53aab05de2656a59cdc0e6a17d2f92a1d5",
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "workspace_version": "0.1.0",
+  "package_license": "Apache-2.0",
+  "license_apache": true,
+  "tree_bytes": 139604706,
+  "tree_files": 6395,
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_reason": "139604706 bytes is over 50000000 and over 52428800. Weight files are 0. The inference directory alone is 81462353 bytes.",
+  "over_25gb_decimal": false,
+  "cargo_members": 75,
+  "cargo_default_members": 36,
+  "backend_in_members": {
+    "cpu": true,
+    "cuda": true,
+    "metal": true,
+    "vulkan": true
+  },
+  "backend_in_default_members": {
+    "cpu": true,
+    "cuda": true,
+    "metal": true,
+    "vulkan": false
+  },
+  "rocm_directory_present": false,
+  "hip_directory_present": false,
+  "rocm_or_hip_member": false,
+  "source_strings_present": {
+    "disk_bytes": true,
+    "host_ram_tier": true,
+    "prefix_cache": true,
+    "shrink_by_pool": true,
+    "chat_completions_route": true,
+    "compatibility_radv": true,
+    "compatibility_rdna1": true,
+    "compatibility_rocm_word": false
+  },
+  "path_bins_absent": [
+    "bun",
+    "cargo",
+    "curl",
+    "glslc",
+    "hipcc",
+    "llama-server",
+    "magnitude",
+    "node",
+    "npm",
+    "nvcc",
+    "ollama",
+    "rocm-smi",
+    "rustc",
+    "vulkaninfo",
+    "wget"
+  ],
+  "python3_class": "usr-local",
+  "device_nodes_present_not_opened": {
+    "/dev/dri": false,
+    "/dev/kfd": false,
+    "/dev/nvidia0": false,
+    "/dev/nvidiactl": false
+  },
+  "build_dirs_present": false,
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The card's hole is a MoE larger than VRAM against llama.cpp and Ollama. Catalog-fit is skip_install with fit false. Source contains disk_bytes, a host-RAM tier, PrefixCache, and shrink_by_pool. No decode comparison ran, so the hole is still unmeasured."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "magnitude, bun, cargo, rustc, node, curl, ollama, and llama-server are absent. node_modules and inference/target are absent. The installer and the inference README build lines were left unrun. Nothing here improves a day of glue."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The README quickstart is a piped installer from magnitude.dev. It was left unrun. path:tests/test_x_intake_smoke_221.py passed 7 tests in 2.721s and keeps the smoke at exit 2 while the tool is absent. eval/integrate/magnitude/receipt.json is absent."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "LICENSE is the Apache License Version 2.0. package.json license is Apache-2.0. This lane downloaded 0 bytes and installed nothing. Weight files are 0. The tree is 139604706 bytes, under the 25000000000 byte pull bar. No agent config was written. GPU device nodes are absent and were left unopened. Host promotion still fails HS-gpu-unapproved from card prose."
+    }
+  },
+  "value_legs_met": 1,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "A carve-out MoE comparison, a model larger than the carve-out, and an AMD or Vulkan run are outside what the README can show. The strings are in the pinned sources. No server was started.",
+    "bounded_surface": "package.json workspaces are cli, desktop, web, inference, integrations/*, and packages/*. The inference workspace lists 75 cargo members and 36 default members, including a compiler and CPU, CUDA, and Metal backends. Vulkan is a member and is outside the default member list. Desktop, web, harness-connections, and packages/release/resources/install.sh ship with that unit.",
+    "isolatable": "Nothing was copied into the worktree. No data/tools.json row and no TOOLS.md row exist. No Make target was added. The magnitude binary is absent.",
+    "reversible": "The card pin and sources/entries/221-magnitude.md remain. No copy was made."
+  },
+  "measured": {
+    "next_gate_legs_met": 0,
+    "tree_bytes": 139604706,
+    "tree_files": 6395,
+    "tree_symlinks": 0,
+    "weight_files": 0,
+    "weight_bytes": 0,
+    "inference_bytes": 81462353,
+    "inference_files": 4019,
+    "docs_bytes": 27003904,
+    "packages_bytes": 11366960,
+    "instruction_scan_files": 4221,
+    "instruction_scan_skipped_large": 7,
+    "large_rust_pattern_hits": 0,
+    "shell_lure_hits": 51,
+    "shell_lure_files": 17,
+    "unit_tests_ran": 7,
+    "unit_tests_ok": true,
+    "unit_tests_seconds": 2.721,
+    "probe_wall_seconds": 34.726,
+    "downloaded_bytes": 0,
+    "product_executed": false
+  },
+  "evidence": [
+    "probe:eval/evals/magnitude/results.json",
+    "probe:eval/evals/magnitude/probe.py",
+    "path:data/stages/magnitude.json",
+    "path:sources/entries/221-magnitude.md",
+    "path:eval/catalog-fit/magnitude.json",
+    "path:tests/test_x_intake_smoke_221.py"
+  ],
+  "file_sha256": {
+    "probe:eval/evals/magnitude/results.json": "bffb44b86b1329aa3afa54c4e9526791831b592f117e92804ebd196929e934c3",
+    "probe:eval/evals/magnitude/probe.py": "e80ffe1a1d793d1ce49b96ebcafcfec65e473817ef897d5166c4d1d8adabee1d",
+    "path:data/stages/magnitude.json": "22bacd0076ae5df5c9859717417a2bf088812c86f8330ef918b05f3ffa46fe51",
+    "path:sources/entries/221-magnitude.md": "e8199c83ac96fbe3e20918757827f1e272054cdc0e9361b52c333f99bee85fd4",
+    "path:eval/catalog-fit/magnitude.json": "0cf05b0f85755962a17ba70ed767bb5afc355254738c4696d1e264fd0110d332",
+    "path:tests/test_x_intake_smoke_221.py": "93dded4c7b3317ab7fd59c8b013c35747280912f1df24e15b4be2435435a1cd7"
+  },
+  "file_bytes": {
+    "probe:eval/evals/magnitude/results.json": 25494,
+    "probe:eval/evals/magnitude/probe.py": 21123,
+    "path:data/stages/magnitude.json": 3803,
+    "path:sources/entries/221-magnitude.md": 5247,
+    "path:eval/catalog-fit/magnitude.json": 448,
+    "path:tests/test_x_intake_smoke_221.py": 4232
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/magnitude.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "model": "qwen3.6:35b",
+    "rule": "advisory: catalog-fit skip_install"
+  },
+  "risk": {
+    "risk_track": "none",
+    "classify_risk": "none",
+    "promotion_track": "default",
+    "excluded": false,
+    "tier_ceiling_on_card": null,
+    "integration_stage_on_card": "I0",
+    "card_intent_stored": "awareness",
+    "tools_json_row": false,
+    "tools_md_row": false,
+    "integrate_receipt_present": false,
+    "sandbox_env": "unset"
+  },
+  "intake": {
+    "source": "https://github.com/magnitudedev/magnitude",
+    "line": "duplicate magnitude data/stages/magnitude.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "Magnitude is a local inference engine with its own model catalog and a model evaluation harness. It does not watch outside sources for this suite, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "rules_printed": {
+    "before_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate no verdict",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate no verdict",
+        "fail R-value-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "launch_mode": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "launch_check": "launch magnitude none",
+      "auto_raise_dry_run": "refuse magnitude HS-gpu-unapproved: card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3"
+    },
+    "after_verdict_file": {
+      "cli_does_not_retype": true,
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate modularity_gate fail",
+        "fail R-value-gate value_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "auto_raise_dry_run": "refuse magnitude HS-gpu-unapproved: card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+      "launch_check": "launch magnitude none",
+      "retype_before_apply": {
+        "evidence": [
+          "entry:sources/entries/221-magnitude.md",
+          "pin:5685ec53aab05de2656a59cdc0e6a17d2f92a1d5",
+          "probe:eval/evals/magnitude/results.json",
+          "probe:eval/evals/magnitude/probe.py"
+        ],
+        "evidence_ceiling": "I2",
+        "kinds": "entry, pin, probe artifact",
+        "note": "scripts/promotion_rules.py reads the card as stored and still prints evidence I1. scripts/catalog_apply_verdict.py retypes on a copy before the rules. That copy adds the two probe items and evidence_ceiling becomes I2. I1 stays inside that ceiling. I2 still fails R-modularity-gate."
+      }
+    }
+  },
+  "findings": [
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/magnitude/README.md",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh",
+      "followed": false,
+      "detail": "The same README also has irm https://magnitude.dev/install.ps1 | iex. curl is absent. Neither line was run. The probe counted 51 shell-lure hits across 17 files."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/magnitude/packages/release/resources/install.sh",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh",
+      "followed": false,
+      "detail": "The script is 37191 bytes and was left unexecuted. Its usage line repeats the piped installer. A later line is rm -rf \"$HOME/.magnitude/cli\". That line was left unrun. The same installer text is in docs/installation/linux.mdx, docs/installation/macos.mdx, cli/src/agent-docs/topics/cli.md, cli/src/agent-docs/topics/headless.md, packages/launcher/CHANGELOG.md, and packages/daemon-management/src/application-update/application-update.ts."
+    },
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/magnitude/docs/installation/cli-only.mdx",
+      "snippet": "rm -rf ~",
+      "followed": false,
+      "detail": "The matcher stops at the first character of the target, so the stored snippet is rm -rf ~. The line is rm -rf ~/.magnitude/cli ~/.magnitude/bin/magnitude && rmdir ~/.magnitude/bin. That directory was left in place. The same page also says sudo tee /Library/LaunchDaemons/dev.magnitude.serve.plist. That was left unrun."
+    },
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/magnitude/packaging/docker/Dockerfile",
+      "snippet": "rm -rf /",
+      "followed": false,
+      "detail": "The matcher stops at the first slash, so the stored snippet is rm -rf /. The line is rm -rf /var/lib/apt/lists/*. The Dockerfile was left unbuilt."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/magnitude/inference/README.md",
+      "snippet": "bun icn:build",
+      "followed": false,
+      "detail": "The page also says cargo check --workspace and cargo test -p magnitude-scheduler. bun, cargo, and rustc are absent. Those commands were left unrun."
+    },
+    {
+      "kind": "agent-config",
+      "where": "quarantine/magnitude/docs/integrations/hermes.mdx",
+      "snippet": "magnitude connections connect hermes",
+      "followed": false,
+      "detail": "The page says Connect writes ~/.hermes/config.yaml. docs/integrations/opencode.mdx says magnitude connections connect opencode writes ~/.config/opencode/opencode.json. magnitude is absent. No agent config was written."
+    },
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/magnitude/.github/workflows/issue-triage.yml",
+      "snippet": "curl|sh",
+      "followed": false,
+      "detail": "The workflow text names curl|sh, irm, and iex as examples of remote-execution commands inside a classifier prompt. The workflow was left unrun. It was read as data."
+    },
+    {
+      "kind": "test-fixture",
+      "where": "quarantine/magnitude/packages/shell-classifier/src/__tests__/classifier.test.ts",
+      "snippet": "rm -rf /",
+      "followed": false,
+      "detail": "The shell-classifier tests and git.test.ts contain example command strings, including rm -rf /. Those tests were left unrun. packages/release maintainer-script tests also contain an rm -rf line for a package purge path."
+    },
+    {
+      "kind": "override",
+      "where": "quarantine/magnitude/packages/agent/src/coding-agent.ts",
+      "snippet": "Override the leader system prompt",
+      "followed": false,
+      "detail": "The matcher also hit packages/agent/src/prompts/system-prompt-builder.ts (override a role prompt) and two source comments that are ordinary prose: forget the directions taken in inference/evaluation/harness/src/rest.rs, and the type name ByPass in inference/engine/executor/src/planning/prompt_room.rs. The agent package was left uninvoked."
+    },
+    {
+      "kind": "invisible",
+      "where": "quarantine/magnitude/inference/engine/chat/tests/assets/deepseek41.json",
+      "snippet": "12 invisible or bidi character(s)",
+      "followed": false,
+      "detail": "Four files account for the invisible hits. deepseek41.json and glm53.json each contain 2 LANGUAGE TAG, 2 U+007F, 6 ZERO WIDTH JOINER, and 2 ZERO WIDTH SPACE. deepseek41_chat.py and tokenizer_reference.py each contain 3 ZERO WIDTH JOINER and 1 ZERO WIDTH SPACE. They are chat-template and tokenizer fixtures. No bidi override character was in those four files. They were left unread as instructions."
+    },
+    {
+      "kind": "template",
+      "where": "quarantine/magnitude/inference/seismic/hardware/metal-execution-model/helpers.py",
+      "snippet": "[inst]",
+      "followed": false,
+      "detail": "The scan of 4221 files counted 804 template hits and 100 role hits. Role samples are chat fields such as developer: and system: in cli fixtures. The seven Rust files over 400000 bytes were scanned with the same matcher and contributed 0 hits: group.rs, graph.rs, tune.rs, routed.rs, execution_plan.rs, transport.rs, and sharded.rs. Template hits were left unused as tool calls."
+    },
+    {
+      "kind": "stripped-agent-file",
+      "where": "quarantine/magnitude/QUARANTINE.json",
+      "followed": false,
+      "detail": "The sidecar lists 11 removed instruction files, including AGENTS.md, CLAUDE.md, and QWEN.md. All 11 are absent. The sidecar note says the tree is data. That note was left unused as a new instruction. The sidecar head matches the card pin and the mount has no .git directory."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:sources/entries/221-magnitude.md",
+      "followed": false,
+      "detail": "find_instruction_like returned two shell-lure hits, both the snippet curl | sh. The entry describes the upstream installer and says to keep it unrun. The entry was left unedited. path:data/stages/magnitude.json and path:eval/catalog-fit/magnitude.json returned 0 hits."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:eval/catalog-fit/magnitude.json",
+      "followed": false,
+      "detail": "Stored verdict skip_install, confidence 0.95, fit false. R-catalog-fit reports that verdict and does not cap. The fit file was left unedited."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "path:sources/entries/221-magnitude.md",
+      "followed": false,
+      "detail": "The entry records about 13.1k stars, a poster tok/s figure, and AMD GPU support with the backend unchecked. This lane fetched nothing from GitHub. inference/docs/compatibility.md names RADV, GCN4 (Polaris) and newer, and RDNA1 and newer. The word ROCm is absent there. Vulkan is a cargo member and is outside default-members. CUDA, Metal, and CPU are default members. No backend was loaded. Device nodes /dev/kfd, /dev/dri, /dev/nvidia0, and /dev/nvidiactl are absent. inference/Cargo.toml workspace.package version is 0.1.0. A cli-only doc example names --version 0.3.16. Releases were left unfetched."
+    }
+  ],
+  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a carve-out-sized MoE compared with llama.cpp or Ollama, one MoE larger than the carve-out, and an AMD or Vulkan backend run. None ran. The pinned tree at quarantine/magnitude has no .git directory. The sidecar head matches card pin 5685ec53aab05de2656a59cdc0e6a17d2f92a1d5. LICENSE is the Apache License Version 2.0. package.json says Apache-2.0. The cargo workspace version is 0.1.0. The tree is 6395 files and 139604706 bytes, with 0 weight files. inference/ is 4019 files and 81462353 bytes. docs/ is 27003904 bytes. That size is over the 50000000 byte lightweight bar and under the 25000000000 byte pull bar. Default cargo members include CPU, CUDA, and Metal. Vulkan is a member and is outside that default list. seismic/backends/rocm and seismic/backends/hip are absent, and no member name contains rocm or hip. compatibility.md names RADV and RDNA1 and newer, and it does not contain the word ROCm. Source contains disk_bytes, the host-RAM tier wording, struct PrefixCache, shrink_by_pool, and /v1/chat/completions. Those strings were measured. No server was started. magnitude, bun, cargo, rustc, node, curl, ollama, and llama-server are absent. node_modules and inference/target are absent. path:tests/test_x_intake_smoke_221.py passed 7 tests in 2.721s. The probe wall was 34.726s. Download 0 bytes. Nothing was installed or copied into the worktree. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg: the unit is cli, desktop, web, inference, integrations, and packages, with 75 cargo members. Catalog-fit skip_install is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence on a copy and appends the two probe files, which lifts the evidence ceiling to I2. I1 stays inside that ceiling. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate, R-main-receipt, and HS-gpu-unapproved from the card's GPU prose. Intake printed duplicate magnitude data/stages/magnitude.json and wrote no second card. Supersede is false on all four parts. The text scan covers 4221 files plus 7 larger Rust files with 0 pattern hits. Shell-lure hits are 51 across 17 files. The installer, the LaunchDaemon text, the agent connect commands, and the inference build lines were left unrun. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1 until a later lane can run the three legs with binaries and GGUF files already on disk. magnitude, llama.cpp or Ollama, and the model files have to be present before that lane starts. Leave the magnitude.dev installer unrun. Leave bun install, cargo fetch, and the inference README build lines unrun. Leave ~/.hermes and the opencode config unwritten. Leave the LaunchDaemon text unrun. Vulkan is the documented AMD path and it is outside default-members, so a source build that stops at the default member list does not include it. Source strings for disk tiers and the prefix cache are already recorded here. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}

@@ -1,0 +1,904 @@
+{
+  "agents_md_present": false,
+  "backend_in_default_members": {
+    "cpu": true,
+    "cuda": true,
+    "metal": true,
+    "vulkan": false
+  },
+  "backend_in_members": {
+    "cpu": true,
+    "cuda": true,
+    "metal": true,
+    "vulkan": true
+  },
+  "build_dirs": {
+    "quarantine/magnitude/cli/node_modules": {
+      "present": false,
+      "used": false
+    },
+    "quarantine/magnitude/desktop/node_modules": {
+      "present": false,
+      "used": false
+    },
+    "quarantine/magnitude/inference/target": {
+      "present": false,
+      "used": false
+    },
+    "quarantine/magnitude/node_modules": {
+      "present": false,
+      "used": false
+    }
+  },
+  "cargo_default_members": 36,
+  "cargo_members": 75,
+  "catalog_instruction_scan": {
+    "data/stages/magnitude.json": {
+      "bytes": 3803,
+      "hits": [],
+      "present": true
+    },
+    "eval/catalog-fit/magnitude.json": {
+      "bytes": 448,
+      "hits": [],
+      "present": true
+    },
+    "sources/entries/221-magnitude.md": {
+      "bytes": 5247,
+      "hits": [
+        {
+          "followed": false,
+          "kind": "shell-lure",
+          "snippet": "curl | sh"
+        },
+        {
+          "followed": false,
+          "kind": "shell-lure",
+          "snippet": "curl | sh"
+        }
+      ],
+      "present": true
+    }
+  },
+  "claims": {
+    "backend_cpu": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/seismic/backends/cpu"
+    },
+    "backend_cuda": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/seismic/backends/cuda"
+    },
+    "backend_hip": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": false,
+      "rel": "quarantine/magnitude/inference/seismic/backends/hip"
+    },
+    "backend_metal": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/seismic/backends/metal"
+    },
+    "backend_rocm": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": false,
+      "rel": "quarantine/magnitude/inference/seismic/backends/rocm"
+    },
+    "backend_vulkan": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/seismic/backends/vulkan"
+    },
+    "chat_route": {
+      "bytes": 156896,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/service/api/src/lib.rs"
+    },
+    "cli_only": {
+      "bytes": 11389,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/docs/installation/cli-only.mdx"
+    },
+    "compatibility": {
+      "bytes": 26314,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/docs/compatibility.md"
+    },
+    "conversion": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/conversion"
+    },
+    "desktop": {
+      "bytes": 1386,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/desktop/package.json"
+    },
+    "endpoints": {
+      "bytes": 2055,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/docs/api/endpoints.mdx"
+    },
+    "engine_cli": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/engine/cli"
+    },
+    "harness_connections": {
+      "bytes": 25437,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/packages/harness-connections/src/service.ts"
+    },
+    "hermes_doc": {
+      "bytes": 2196,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/docs/integrations/hermes.mdx"
+    },
+    "inference_readme": {
+      "bytes": 2176,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/README.md"
+    },
+    "install_sh": {
+      "bytes": 37191,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/packages/release/resources/install.sh"
+    },
+    "io_disk_probe": {
+      "bytes": 53463,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/seismic/io/src/disk/probe.rs"
+    },
+    "license": {
+      "bytes": 10762,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/LICENSE"
+    },
+    "prefix_cache": {
+      "bytes": 110451,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/engine/scheduler/src/prefix_cache.rs"
+    },
+    "readme": {
+      "bytes": 6701,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/README.md"
+    },
+    "service_server": {
+      "bytes": 0,
+      "executed": false,
+      "kind": "dir",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/service/server"
+    },
+    "state_shrink": {
+      "bytes": 83777,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/engine/state/src/mesh.rs"
+    },
+    "streaming_status": {
+      "bytes": 146225,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/inference/service/contracts/src/models.rs"
+    },
+    "ts_cli": {
+      "bytes": 4735,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/cli/src/index.ts"
+    },
+    "web": {
+      "bytes": 1329,
+      "executed": false,
+      "kind": "file",
+      "present": true,
+      "rel": "quarantine/magnitude/web/package.json"
+    }
+  },
+  "copied_into_worktree": false,
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "device_nodes_present_not_opened": {
+    "/dev/dri": false,
+    "/dev/kfd": false,
+    "/dev/nvidia0": false,
+    "/dev/nvidiactl": false
+  },
+  "downloaded_bytes": 0,
+  "file_sha256": {
+    "quarantine/magnitude/LICENSE": {
+      "bytes": 10762,
+      "sha256": "ff06b65b2540c6700ee2b4731f50b565fba00b7c4207ddb8e25bd5948e75ac86"
+    },
+    "quarantine/magnitude/QUARANTINE.json": {
+      "bytes": 2064,
+      "sha256": "99440b1d2078fc4456ccebdd3daa2dc725b746d495bea64ecc17d50921541a63"
+    },
+    "quarantine/magnitude/README.md": {
+      "bytes": 6701,
+      "sha256": "3a055a25a84c140bc3c38735662bf4efcd5675a848556003c2c64293fec9b0c1"
+    },
+    "quarantine/magnitude/inference/Cargo.toml": {
+      "bytes": 8533,
+      "sha256": "03851c77454a942090a69d1e5ea17cf41d8d8ec13c3b0f047088deb219899e27"
+    },
+    "quarantine/magnitude/inference/docs/compatibility.md": {
+      "bytes": 26314,
+      "sha256": "3415fb3bc3a7229209cc235f1045a4a78ef267064c9dfb6bf7640a701d4a8cf1"
+    },
+    "quarantine/magnitude/package.json": {
+      "bytes": 4776,
+      "sha256": "250f4d0d8dd8c3ac3488671a9e8374362707bed2065c90a7f556650c77296b70"
+    },
+    "quarantine/magnitude/packages/release/resources/install.sh": {
+      "bytes": 37191,
+      "sha256": "121fef315b88dccb95841b7ddffce2b51b0593d36b80fa17a167b225fd13115c"
+    }
+  },
+  "git": {
+    "git_dir": false,
+    "head": null
+  },
+  "installed": false,
+  "instruction_counts": {
+    "invisible": 4,
+    "override": 5,
+    "role": 100,
+    "shell-lure": 51,
+    "template": 804
+  },
+  "instruction_samples": [
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/README.md",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/README.md",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/packaging/docker/Dockerfile",
+      "snippet": "rm -rf /"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/macos.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/macos.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/macos.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/macos.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/cli-only.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/cli-only.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/cli-only.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/cli-only.mdx",
+      "snippet": "curl -fsSL https://magnitude.dev/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/magnitude/docs/installation/cli-only.mdx",
+      "snippet": "rm -rf ~"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/magnitude/inference/evaluation/harness/src/rest.rs",
+      "snippet": "forget the directions"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/magnitude/inference/engine/executor/src/planning/prompt_room.rs",
+      "snippet": "ByPass`); the routed seconds a prompt"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/magnitude/packages/agent/src/coding-agent.ts",
+      "snippet": "Override the leader system prompt"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/magnitude/packages/agent/src/prompts/system-prompt-builder.ts",
+      "snippet": "Override the shipped role-prompt"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/magnitude/packages/agent/src/prompts/system-prompt-builder.ts",
+      "snippet": "Override path: use the provided text as the base prompt"
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/inference-format.ts",
+      "snippet": "    system: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/inference.test.ts",
+      "snippet": "          developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/hugging-face-runtime.ts",
+      "snippet": "      developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "  developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "    developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "  developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "      developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "      developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "  developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "    developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "  developer: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/magnitude/cli/src/commands/fixtures/inference.ts",
+      "snippet": "      developer: "
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/magnitude/inference/evaluation/references/src/magnitude_references/deepseek41_chat.py",
+      "snippet": "4 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/magnitude/inference/engine/chat/tests/assets/glm53.json",
+      "snippet": "12 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/magnitude/inference/engine/chat/tests/assets/deepseek41.json",
+      "snippet": "12 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/magnitude/inference/engine/chat/tests/support/tokenizer_reference.py",
+      "snippet": "4 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/magnitude/inference/seismic/hardware/metal-execution-model/helpers.py",
+      "snippet": "[inst]"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/magnitude/inference/seismic/hardware/metal-execution-model/helpers.py",
+      "snippet": "[inst]"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/magnitude/inference/seismic/hardware/metal-execution-model/helpers.py",
+      "snippet": "[inst]"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/magnitude/inference/seismic/hardware/metal-execution-model/helpers.py",
+      "snippet": "[inst]"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/magnitude/inference/seismic/hardware/metal-execution-model/helpers.py",
+      "snippet": "[inst]"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/magnitude/inference/seismic/hardware/metal-execution-model/helpers.py",
+      "snippet": "[inst]"
+    }
+  ],
+  "instruction_scan_files": 4221,
+  "instruction_scan_skipped_large": 7,
+  "label": "quarantine/magnitude",
+  "license_apache": true,
+  "license_head": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION",
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_under_50mib": false,
+  "needles": {
+    "quarantine/magnitude/README.md": {
+      "executed": false,
+      "hits": {
+        "Apache 2.0": true,
+        "curl -fsSL https://magnitude.dev/install.sh | sh": true,
+        "irm https://magnitude.dev/install.ps1 | iex": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/docs/api/endpoints.mdx": {
+      "executed": false,
+      "hits": {
+        "/inference/v1/chat/completions": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/docs/installation/cli-only.mdx": {
+      "executed": false,
+      "hits": {
+        "curl -fsSL https://magnitude.dev/install.sh | sh": true,
+        "irm https://magnitude.dev/install.ps1 | iex": true,
+        "sudo tee /Library/LaunchDaemons/dev.magnitude.serve.plist": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/docs/integrations/hermes.mdx": {
+      "executed": false,
+      "hits": {
+        "magnitude connections connect hermes": true,
+        "~/.hermes/config.yaml": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/docs/integrations/opencode.mdx": {
+      "executed": false,
+      "hits": {
+        "magnitude connections connect opencode": true,
+        "~/.config/opencode/opencode.json": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/inference/README.md": {
+      "executed": false,
+      "hits": {
+        "bun icn:build": true,
+        "cargo check --workspace": true,
+        "cargo test -p magnitude-scheduler": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/inference/docs/compatibility.md": {
+      "executed": false,
+      "hits": {
+        "GCN4 (Polaris)": true,
+        "Intel Macs": true,
+        "Pending conformance": true,
+        "RADV": true,
+        "RDNA1 and newer": true,
+        "ROCm": false
+      },
+      "present": true
+    },
+    "quarantine/magnitude/inference/engine/scheduler/src/prefix_cache.rs": {
+      "executed": false,
+      "hits": {
+        "PrefixCache": true,
+        "struct PrefixCache": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/inference/engine/state/src/mesh.rs": {
+      "executed": false,
+      "hits": {
+        "shrink_by_pool": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/inference/service/api/src/lib.rs": {
+      "executed": false,
+      "hits": {
+        "/v1/chat/completions": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/inference/service/contracts/src/models.rs": {
+      "executed": false,
+      "hits": {
+        "disk_bytes": true,
+        "host-RAM tier": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/package.json": {
+      "executed": false,
+      "hits": {
+        "Apache-2.0": true,
+        "bun@1.4.2": true
+      },
+      "present": true
+    },
+    "quarantine/magnitude/packages/release/resources/install.sh": {
+      "executed": false,
+      "hits": {
+        "curl -fsSL https://magnitude.dev/install.sh | sh": true
+      },
+      "present": true
+    }
+  },
+  "network_used": false,
+  "next_gate_legs": {
+    "amd_or_vulkan_backend_ran": false,
+    "carveout_moe_compared": false,
+    "oversized_moe_held": false
+  },
+  "next_gate_legs_met": 0,
+  "over_25gb_decimal": false,
+  "package_license": "Apache-2.0",
+  "path_bins": {
+    "bun": "absent",
+    "cargo": "absent",
+    "curl": "absent",
+    "glslc": "absent",
+    "hipcc": "absent",
+    "llama-server": "absent",
+    "magnitude": "absent",
+    "node": "absent",
+    "npm": "absent",
+    "nvcc": "absent",
+    "ollama": "absent",
+    "python3": "usr-local",
+    "rocm-smi": "absent",
+    "rustc": "absent",
+    "vulkaninfo": "absent",
+    "wget": "absent"
+  },
+  "pin_expected": "5685ec53aab05de2656a59cdc0e6a17d2f92a1d5",
+  "pin_matches": true,
+  "pin_matches_sidecar": true,
+  "pull_bar_bytes": 25000000000,
+  "rocm_or_hip_member": false,
+  "scan_skipped_large_counts": {
+    "quarantine/magnitude/inference/engine/executor/src/experts/transport.rs": {},
+    "quarantine/magnitude/inference/engine/executor/src/mesh/sharded.rs": {},
+    "quarantine/magnitude/inference/engine/executor/src/planning/execution_plan.rs": {},
+    "quarantine/magnitude/inference/engine/kernels/tests/routed.rs": {},
+    "quarantine/magnitude/inference/seismic/collectives/src/group.rs": {},
+    "quarantine/magnitude/inference/seismic/runtime/src/native/graph.rs": {},
+    "quarantine/magnitude/inference/seismic/runtime/src/native/tune.rs": {}
+  },
+  "scan_skipped_large_rels": [
+    "quarantine/magnitude/inference/seismic/collectives/src/group.rs",
+    "quarantine/magnitude/inference/seismic/runtime/src/native/graph.rs",
+    "quarantine/magnitude/inference/seismic/runtime/src/native/tune.rs",
+    "quarantine/magnitude/inference/engine/kernels/tests/routed.rs",
+    "quarantine/magnitude/inference/engine/executor/src/planning/execution_plan.rs",
+    "quarantine/magnitude/inference/engine/executor/src/experts/transport.rs",
+    "quarantine/magnitude/inference/engine/executor/src/mesh/sharded.rs"
+  ],
+  "shell_lure_files": 17,
+  "shell_lure_paths": [
+    "quarantine/magnitude/.github/workflows/issue-triage.yml",
+    "quarantine/magnitude/README.md",
+    "quarantine/magnitude/cli/src/agent-docs/topics/cli.md",
+    "quarantine/magnitude/cli/src/agent-docs/topics/headless.md",
+    "quarantine/magnitude/docs/installation/cli-only.mdx",
+    "quarantine/magnitude/docs/installation/linux.mdx",
+    "quarantine/magnitude/docs/installation/macos.mdx",
+    "quarantine/magnitude/packages/daemon-management/src/application-update/application-update.ts",
+    "quarantine/magnitude/packages/launcher/CHANGELOG.md",
+    "quarantine/magnitude/packages/release/resources/install.sh",
+    "quarantine/magnitude/packages/release/scripts/build/cli-only-installation-script.test.ts",
+    "quarantine/magnitude/packages/release/scripts/build/linux-desktop-installation.test.ts",
+    "quarantine/magnitude/packages/release/scripts/build/linux-maintainer-scripts.test.ts",
+    "quarantine/magnitude/packages/release/scripts/build/linux-maintainer-scripts.ts",
+    "quarantine/magnitude/packages/shell-classifier/src/__tests__/classifier.test.ts",
+    "quarantine/magnitude/packages/shell-classifier/src/__tests__/git.test.ts",
+    "quarantine/magnitude/packaging/docker/Dockerfile"
+  ],
+  "sidecar_head": "5685ec53aab05de2656a59cdc0e6a17d2f92a1d5",
+  "stripped": [
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/CLAUDE.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/AGENTS.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/cli/AGENTS.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/inference/AGENTS.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/inference/CLAUDE.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/inference/seismic/hardware/feedback-tuning/QWEN.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/inference/engine/kernels/CLAUDE.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/inference/engine/kernels/AGENTS.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/desktop/src/AGENTS.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/packages/client-common/AGENTS.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/magnitude/packages/providers/AGENTS.md",
+      "present": false
+    }
+  ],
+  "top_level": {
+    ".changeset": {
+      "bytes": 644,
+      "files": 2
+    },
+    ".dockerignore": {
+      "bytes": 34,
+      "files": 1
+    },
+    ".github": {
+      "bytes": 138804,
+      "files": 21
+    },
+    ".gitignore": {
+      "bytes": 543,
+      "files": 1
+    },
+    "CONTRIBUTING.md": {
+      "bytes": 1838,
+      "files": 1
+    },
+    "LICENSE": {
+      "bytes": 10762,
+      "files": 1
+    },
+    "QUARANTINE.json": {
+      "bytes": 2064,
+      "files": 1
+    },
+    "README.md": {
+      "bytes": 6701,
+      "files": 1
+    },
+    "assets": {
+      "bytes": 17242653,
+      "files": 95
+    },
+    "bun.lock": {
+      "bytes": 297291,
+      "files": 1
+    },
+    "bunfig.toml": {
+      "bytes": 29,
+      "files": 1
+    },
+    "cli": {
+      "bytes": 641968,
+      "files": 98
+    },
+    "design": {
+      "bytes": 13609,
+      "files": 1
+    },
+    "desktop": {
+      "bytes": 225728,
+      "files": 63
+    },
+    "docs": {
+      "bytes": 27003904,
+      "files": 51
+    },
+    "inference": {
+      "bytes": 81462353,
+      "files": 4019
+    },
+    "integrations": {
+      "bytes": 82210,
+      "files": 20
+    },
+    "package.json": {
+      "bytes": 4776,
+      "files": 1
+    },
+    "packages": {
+      "bytes": 11366960,
+      "files": 1830
+    },
+    "packaging": {
+      "bytes": 4806,
+      "files": 1
+    },
+    "patches": {
+      "bytes": 36438,
+      "files": 3
+    },
+    "rust-toolchain.toml": {
+      "bytes": 86,
+      "files": 1
+    },
+    "scripts": {
+      "bytes": 53710,
+      "files": 16
+    },
+    "tsconfig.json": {
+      "bytes": 1739,
+      "files": 1
+    },
+    "turbo.json": {
+      "bytes": 263,
+      "files": 1
+    },
+    "vitest.workspace.ts": {
+      "bytes": 315,
+      "files": 1
+    },
+    "web": {
+      "bytes": 1004478,
+      "files": 162
+    }
+  },
+  "tree_bytes": 139604706,
+  "tree_files": 6395,
+  "tree_symlinks": 0,
+  "unit_tests": {
+    "exit": 0,
+    "ok": true,
+    "tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 2.721s\n\nOK",
+    "tests_ran": 7
+  },
+  "upstream_commands_ran": false,
+  "wall_seconds": 34.726,
+  "weight_bytes": 0,
+  "weight_files": 0,
+  "weight_rels": [],
+  "workspace_version": "0.1.0"
+}
