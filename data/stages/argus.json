@@ -1,6 +1,6 @@
 {
   "name": "Argus",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/188-argus.md",
   "github": "https://github.com/gy15901580825/Argus",
@@ -27,7 +27,9 @@
   ],
   "evidence": [
     "entry:sources/entries/188-argus.md",
-    "pin:1f052e3c86c380b312c0b59df4795d7125807a84"
+    "pin:1f052e3c86c380b312c0b59df4795d7125807a84",
+    "probe:eval/evals/argus/results.json",
+    "probe:eval/evals/argus/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -165,6 +167,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ]
 }
