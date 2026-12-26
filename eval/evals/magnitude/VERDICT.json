@@ -56,7 +56,14 @@
     "chat_completions_route": true,
     "compatibility_radv": true,
     "compatibility_rdna1": true,
-    "compatibility_rocm_word": false
+    "compatibility_rocm_word": false,
+    "compatibility_vulkan_1_3": true,
+    "hardware_does_not_use_rocm": true,
+    "hardware_vulkan_1_1": true,
+    "hardware_experts_streamed": true,
+    "rdna3_note_is_llama_cpp_hip": true,
+    "package_json_log_cat": true,
+    "package_json_model_store": true
   },
   "path_bins_absent": [
     "bun",
@@ -95,7 +102,7 @@
     },
     "evidence": {
       "met": false,
-      "note": "The README quickstart is a piped installer from magnitude.dev. It was left unrun. path:tests/test_x_intake_smoke_221.py passed 7 tests in 2.721s and keeps the smoke at exit 2 while the tool is absent. eval/integrate/magnitude/receipt.json is absent."
+      "note": "The README quickstart is a piped installer from magnitude.dev. It was left unrun. path:tests/test_x_intake_smoke_221.py passed 7 tests in 2.692s and keeps the smoke at exit 2 while the tool is absent. eval/integrate/magnitude/receipt.json is absent."
     },
     "blast_radius": {
       "met": true,
@@ -133,8 +140,8 @@
     "shell_lure_files": 17,
     "unit_tests_ran": 7,
     "unit_tests_ok": true,
-    "unit_tests_seconds": 2.721,
-    "probe_wall_seconds": 34.726,
+    "unit_tests_seconds": 2.692,
+    "probe_wall_seconds": 33.23,
     "downloaded_bytes": 0,
     "product_executed": false
   },
@@ -147,16 +154,16 @@
     "path:tests/test_x_intake_smoke_221.py"
   ],
   "file_sha256": {
-    "probe:eval/evals/magnitude/results.json": "bffb44b86b1329aa3afa54c4e9526791831b592f117e92804ebd196929e934c3",
-    "probe:eval/evals/magnitude/probe.py": "e80ffe1a1d793d1ce49b96ebcafcfec65e473817ef897d5166c4d1d8adabee1d",
+    "probe:eval/evals/magnitude/results.json": "b5a59e19a60a9f8a61096f70f9d233f69db949b08e0a794f4256e2adcb03364b",
+    "probe:eval/evals/magnitude/probe.py": "5beb9b99dd7c27a02d088b09b6d0eda544bf950b72a9f1eeeeed33c6d08ebfa0",
     "path:data/stages/magnitude.json": "22bacd0076ae5df5c9859717417a2bf088812c86f8330ef918b05f3ffa46fe51",
     "path:sources/entries/221-magnitude.md": "e8199c83ac96fbe3e20918757827f1e272054cdc0e9361b52c333f99bee85fd4",
     "path:eval/catalog-fit/magnitude.json": "0cf05b0f85755962a17ba70ed767bb5afc355254738c4696d1e264fd0110d332",
     "path:tests/test_x_intake_smoke_221.py": "93dded4c7b3317ab7fd59c8b013c35747280912f1df24e15b4be2435435a1cd7"
   },
   "file_bytes": {
-    "probe:eval/evals/magnitude/results.json": 25494,
-    "probe:eval/evals/magnitude/probe.py": 21123,
+    "probe:eval/evals/magnitude/results.json": 26285,
+    "probe:eval/evals/magnitude/probe.py": 22356,
     "path:data/stages/magnitude.json": 3803,
     "path:sources/entries/221-magnitude.md": 5247,
     "path:eval/catalog-fit/magnitude.json": 448,
@@ -431,9 +438,23 @@
       "kind": "unverified-claim",
       "where": "path:sources/entries/221-magnitude.md",
       "followed": false,
-      "detail": "The entry records about 13.1k stars, a poster tok/s figure, and AMD GPU support with the backend unchecked. This lane fetched nothing from GitHub. inference/docs/compatibility.md names RADV, GCN4 (Polaris) and newer, and RDNA1 and newer. The word ROCm is absent there. Vulkan is a cargo member and is outside default-members. CUDA, Metal, and CPU are default members. No backend was loaded. Device nodes /dev/kfd, /dev/dri, /dev/nvidia0, and /dev/nvidiactl are absent. inference/Cargo.toml workspace.package version is 0.1.0. A cli-only doc example names --version 0.3.16. Releases were left unfetched."
+      "detail": "The entry records about 13.1k stars, a poster tok/s figure, and AMD GPU support with the backend unchecked. This lane fetched nothing from GitHub. inference/docs/compatibility.md names RADV, GCN4 (Polaris) and newer, RDNA1 and newer, and Vulkan 1.3. The word ROCm is absent in that file. docs/hardware.mdx says Magnitude does not use ROCm and says Vulkan 1.1 or later. Those two Vulkan floors were not reconciled by running a backend. Vulkan is a cargo member and is outside default-members. CUDA, Metal, and CPU are default members. No backend was loaded. Device nodes /dev/kfd, /dev/dri, /dev/nvidia0, and /dev/nvidiactl are absent. inference/Cargo.toml workspace.package version is 0.1.0. A cli-only doc example names --version 0.3.16. Releases were left unfetched."
+    },
+    {
+      "kind": "doc-claim",
+      "where": "quarantine/magnitude/docs/hardware.mdx",
+      "snippet": "Magnitude does not use ROCm.",
+      "followed": false,
+      "detail": "The same page says Vulkan 1.1 or later for AMD, Intel, and other non-CUDA GPUs, shows nvidia-smi inside a shell fence, and says mixture-of-experts experts can be streamed from RAM or SSD. nvidia-smi was left unrun. Device nodes were left unopened. inference/seismic/hardware/rdna3-vulkan.md says to use a llama.cpp Vulkan release binary and optionally a HIP build for gfx1101 with ROCm libraries on LD_LIBRARY_PATH, and it names bun run kernels:form vulkan. That HIP line is a llama.cpp comparison baseline, not a cargo member. bun is absent. Those lines were left unrun. assets/hardware cites rocm.docs.amd.com as chip-spec URLs. Those pages were left unfetched."
+    },
+    {
+      "kind": "unrun-script",
+      "where": "quarantine/magnitude/package.json",
+      "snippet": "cat ~/.magnitude/logs/events.jsonl",
+      "followed": false,
+      "detail": "The scripts block also has tail -f on that log path, a clipboard copy of the same file, cargo check --workspace, cargo test --workspace, bun run inference/scripts/build-local.ts, and a catalog update whose arguments set --model-store ~/.magnitude/models and --cache-root ~/.magnitude/cache. bun and cargo are absent. None of those scripts were run. No log was read and no model store was created."
     }
   ],
-  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a carve-out-sized MoE compared with llama.cpp or Ollama, one MoE larger than the carve-out, and an AMD or Vulkan backend run. None ran. The pinned tree at quarantine/magnitude has no .git directory. The sidecar head matches card pin 5685ec53aab05de2656a59cdc0e6a17d2f92a1d5. LICENSE is the Apache License Version 2.0. package.json says Apache-2.0. The cargo workspace version is 0.1.0. The tree is 6395 files and 139604706 bytes, with 0 weight files. inference/ is 4019 files and 81462353 bytes. docs/ is 27003904 bytes. That size is over the 50000000 byte lightweight bar and under the 25000000000 byte pull bar. Default cargo members include CPU, CUDA, and Metal. Vulkan is a member and is outside that default list. seismic/backends/rocm and seismic/backends/hip are absent, and no member name contains rocm or hip. compatibility.md names RADV and RDNA1 and newer, and it does not contain the word ROCm. Source contains disk_bytes, the host-RAM tier wording, struct PrefixCache, shrink_by_pool, and /v1/chat/completions. Those strings were measured. No server was started. magnitude, bun, cargo, rustc, node, curl, ollama, and llama-server are absent. node_modules and inference/target are absent. path:tests/test_x_intake_smoke_221.py passed 7 tests in 2.721s. The probe wall was 34.726s. Download 0 bytes. Nothing was installed or copied into the worktree. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg: the unit is cli, desktop, web, inference, integrations, and packages, with 75 cargo members. Catalog-fit skip_install is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence on a copy and appends the two probe files, which lifts the evidence ceiling to I2. I1 stays inside that ceiling. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate, R-main-receipt, and HS-gpu-unapproved from the card's GPU prose. Intake printed duplicate magnitude data/stages/magnitude.json and wrote no second card. Supersede is false on all four parts. The text scan covers 4221 files plus 7 larger Rust files with 0 pattern hits. Shell-lure hits are 51 across 17 files. The installer, the LaunchDaemon text, the agent connect commands, and the inference build lines were left unrun. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I1 until a later lane can run the three legs with binaries and GGUF files already on disk. magnitude, llama.cpp or Ollama, and the model files have to be present before that lane starts. Leave the magnitude.dev installer unrun. Leave bun install, cargo fetch, and the inference README build lines unrun. Leave ~/.hermes and the opencode config unwritten. Leave the LaunchDaemon text unrun. Vulkan is the documented AMD path and it is outside default-members, so a source build that stops at the default member list does not include it. Source strings for disk tiers and the prefix cache are already recorded here. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a carve-out-sized MoE compared with llama.cpp or Ollama, one MoE larger than the carve-out, and an AMD or Vulkan backend run. None ran. The pinned tree at quarantine/magnitude has no .git directory. The sidecar head matches card pin 5685ec53aab05de2656a59cdc0e6a17d2f92a1d5. LICENSE is the Apache License Version 2.0. package.json says Apache-2.0. The cargo workspace version is 0.1.0. The tree is 6395 files and 139604706 bytes, with 0 weight files. inference/ is 4019 files and 81462353 bytes. docs/ is 27003904 bytes. That size is over the 50000000 byte lightweight bar and under the 25000000000 byte pull bar. Default cargo members include CPU, CUDA, and Metal. Vulkan is a member and is outside that default list. seismic/backends/rocm and seismic/backends/hip are absent, and no member name contains rocm or hip. compatibility.md names RADV, RDNA1 and newer, and a Vulkan 1.3 floor, and it does not contain the word ROCm. docs/hardware.mdx says Magnitude does not use ROCm, names Vulkan 1.1 or later for other GPUs, and says experts can be streamed from RAM or SSD. inference/seismic/hardware/rdna3-vulkan.md mentions a HIP build and ROCm libraries only as an optional llama.cpp comparison baseline. Source contains disk_bytes, the host-RAM tier wording, struct PrefixCache, shrink_by_pool, and /v1/chat/completions. Those strings were measured. No server was started. magnitude, bun, cargo, rustc, node, curl, ollama, and llama-server are absent. node_modules and inference/target are absent. path:tests/test_x_intake_smoke_221.py passed 7 tests in 2.692s. The probe wall was 33.23s. Download 0 bytes. Nothing was installed or copied into the worktree. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg: the unit is cli, desktop, web, inference, integrations, and packages, with 75 cargo members. Catalog-fit skip_install is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence on a copy and appends the two probe files, which lifts the evidence ceiling to I2. I1 stays inside that ceiling. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate, R-main-receipt, and HS-gpu-unapproved from the card's GPU prose. Intake printed duplicate magnitude data/stages/magnitude.json and wrote no second card. Supersede is false on all four parts. The text scan covers 4221 files plus 7 larger Rust files with 0 pattern hits. Shell-lure hits are 51 across 17 files. The installer, the LaunchDaemon text, the agent connect commands, and the inference build lines were left unrun. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1 until a later lane can run the three legs with binaries and GGUF files already on disk. magnitude, llama.cpp or Ollama, and the model files have to be present before that lane starts. Leave the magnitude.dev installer unrun. Leave bun install, cargo fetch, and the inference README build lines unrun. Leave the package.json scripts unrun, including cat of ~/.magnitude/logs/events.jsonl and the catalog update that sets a model store under ~/.magnitude. Leave nvidia-smi, bun run kernels:form vulkan, and the llama.cpp HIP comparison unrun. Leave ~/.hermes and the opencode config unwritten. Leave the LaunchDaemon text unrun. docs/hardware.mdx says the AMD path is Vulkan and that Magnitude does not use ROCm. Vulkan is outside default-members, so a source build that stops at the default member list does not include it. compatibility.md states a Vulkan 1.3 floor while hardware.mdx says Vulkan 1.1 or later. No backend was loaded, so that version split is unread as a measured runtime. Source strings for disk tiers and the prefix cache are already recorded here. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }

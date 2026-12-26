@@ -81,7 +81,19 @@ NEEDLES = {
     "inference/service/api/src/lib.rs": ("/v1/chat/completions",),
     "inference/docs/compatibility.md": (
         "RADV", "RDNA1 and newer", "ROCm", "GCN4 (Polaris)", "Intel Macs",
-        "Pending conformance",
+        "Pending conformance", "Vulkan 1.3",
+    ),
+    "docs/hardware.mdx": (
+        "Magnitude does not use ROCm.",
+        "Vulkan 1.1 or later",
+        "nvidia-smi",
+        "Experts streamed from RAM or SSD",
+    ),
+    "inference/seismic/hardware/rdna3-vulkan.md": (
+        "optionally a HIP build",
+        "llama.cpp",
+        "LD_LIBRARY_PATH",
+        "bun run kernels:form vulkan",
     ),
     "README.md": (
         "curl -fsSL https://magnitude.dev/install.sh | sh",
@@ -110,7 +122,13 @@ NEEDLES = {
     "packages/release/resources/install.sh": (
         "curl -fsSL https://magnitude.dev/install.sh | sh",
     ),
-    "package.json": ("bun@1.4.2", "Apache-2.0"),
+    "package.json": (
+        "bun@1.4.2",
+        "Apache-2.0",
+        "cat ~/.magnitude/logs/events.jsonl",
+        "--model-store ~/.magnitude/models",
+        "cargo check --manifest-path inference/Cargo.toml --workspace",
+    ),
 }
 HASH_RELS = (
     "LICENSE",
@@ -174,16 +192,39 @@ def looks_text(path: Path) -> bool:
 
 
 def bracket_list(text: str, key: str) -> list[str]:
-    """Return the quoted strings of a `key = [ ... ]` block. Empty when absent."""
+    """Return the quoted strings of a `key = [ ... ]` block. Empty when absent.
+
+    The key must start a line, so `members` does not match inside
+    `default-members`. A `#` comment that shares a comma-part with the next
+    quoted member is dropped, and the member name is kept.
+    """
     marker = key + " = ["
-    start = text.find(marker)
+    start = -1
+    if text.startswith(marker):
+        start = 0
+    else:
+        found = text.find("\n" + marker)
+        if found >= 0:
+            start = found + 1
     if start < 0:
         return []
     end = text.find("]", start)
     if end < 0:
         return []
     body = text[start + len(marker):end]
-    return [part.strip().strip('"').strip("'") for part in body.split(",") if part.strip()]
+    items = []
+    for part in body.split(","):
+        piece = part.strip()
+        if not piece:
+            continue
+        if piece.startswith("#") and "\n" in piece:
+            piece = piece.split("\n")[-1].strip()
+        elif piece.startswith("#"):
+            continue
+        piece = piece.strip().strip('"').strip("'")
+        if piece and not piece.startswith("#"):
+            items.append(piece)
+    return items
 
 
 def workspace_version(text: str) -> str | None:
