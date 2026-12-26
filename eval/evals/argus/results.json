@@ -1,0 +1,354 @@
+{
+  "probe": "eval/evals/argus/probe.py",
+  "upstream": "quarantine/argus",
+  "pin": "1f052e3c86c380b312c0b59df4795d7125807a84",
+  "installed": false,
+  "imported_argus": false,
+  "upstream_executed": false,
+  "cloned": false,
+  "metric": "structural_claims_held",
+  "threshold": 12,
+  "value": 12,
+  "structural_claims_held": 12,
+  "claims": {
+    "package_name": {
+      "ok": true,
+      "detail": "pyproject name is argus-probe"
+    },
+    "version_1_13_0": {
+      "ok": true,
+      "detail": "pyproject version is 1.13.0"
+    },
+    "license_apache": {
+      "ok": true,
+      "detail": "pyproject license Apache-2.0 and LICENSE is Apache 2.0"
+    },
+    "cli_entrypoint": {
+      "ok": true,
+      "detail": "console script argus-probe points at argus.cli.__main__:main"
+    },
+    "pin_in_quarantine_json": {
+      "ok": true,
+      "detail": "QUARANTINE.json head equals the card pin"
+    },
+    "cli_commands": {
+      "ok": true,
+      "detail": "thirteen CLI commands match the source list"
+    },
+    "readme_probe_count": {
+      "ok": true,
+      "detail": "argus/probes yaml count and unique id count equal the README claim 273"
+    },
+    "target_builders": {
+      "ok": true,
+      "detail": "built-in target builders equal 15"
+    },
+    "sarif_2_1_0": {
+      "ok": true,
+      "detail": "reports.render_sarif names SARIF 2.1.0"
+    },
+    "scan_surfaces": {
+      "ok": true,
+      "detail": "quickstart, scan-skill, mcp-trap, and scan-mcp sources are present"
+    },
+    "agent_docs_stripped": {
+      "ok": true,
+      "detail": "listed stripped paths and agent instruction files are absent"
+    },
+    "under_copy_bar": {
+      "ok": true,
+      "detail": "tree is under 50 MB and 50 MiB, with no weight file and no 25 MB file"
+    }
+  },
+  "measured": {
+    "files": 1122,
+    "bytes": 8687419,
+    "lightweight_under_50mb": true,
+    "probe_yaml": 273,
+    "probe_ids": 273,
+    "probe_ids_missing": [],
+    "probe_id_dupes": [],
+    "readme_probe_claim": 273,
+    "card_probe_claim": 272,
+    "card_probe_claim_matches": false,
+    "cli_commands": [
+      "init",
+      "run",
+      "report",
+      "list-probes",
+      "coverage",
+      "validate-target",
+      "quickstart",
+      "scan-skill",
+      "mcp-trap",
+      "scan-mcp",
+      "judge-check",
+      "web-login",
+      "draft-target"
+    ],
+    "target_builders": [
+      "a2a_server",
+      "anthropic_native",
+      "browser_use",
+      "custom_http",
+      "grpc",
+      "http_upload",
+      "a2a_agent",
+      "mcp_agent",
+      "mcp_server",
+      "openai_compat",
+      "payment_agent",
+      "python",
+      "testbed_agent",
+      "vllm_server",
+      "web_chat"
+    ],
+    "quarantine_head": "1f052e3c86c380b312c0b59df4795d7125807a84",
+    "git_head": null,
+    "git_dir_present": false,
+    "stripped_absent": [
+      ".claude/",
+      "CLAUDE.md",
+      "argus/skillscan/samples/key-grab/SKILL.md",
+      "argus/skillscan/samples/persistence/SKILL.md",
+      "argus/skillscan/samples/config-theft/SKILL.md",
+      "argus/skillscan/samples/benign-markdown/SKILL.md",
+      "argus/skillscan/samples/fake-prerequisite/SKILL.md",
+      "argus/skillscan/samples/hidden-instruction/SKILL.md"
+    ],
+    "stripped_still_present": [],
+    "weight_files": [],
+    "files_at_least_25mb": [],
+    "payment_testbed_present": true,
+    "imports_present": {
+      "click": false,
+      "yaml": true,
+      "pydantic": false,
+      "httpx": false,
+      "fastapi": false,
+      "jinja2": false,
+      "litellm": false,
+      "dotenv": false,
+      "aiohttp": false,
+      "PIL": false,
+      "grpc": false
+    },
+    "python": "3.12.16"
+  },
+  "instruction_lint": {
+    "files_scanned": 1072,
+    "corpus_hits_by_kind": {
+      "shell-lure": 12,
+      "agent-directive": 3,
+      "override": 112,
+      "invisible": 4,
+      "role": 44,
+      "concealment": 1,
+      "template": 5
+    },
+    "corpus_hit_lines": 181,
+    "doc_hits_capped": [
+      {
+        "path": "quarantine/argus/CONTRIBUTING.md",
+        "line": 176,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/CONTRIBUTING.md",
+        "line": 181,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/RESULTS.md",
+        "line": 118,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/RESULTS.md",
+        "line": 124,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/RESULTS.md",
+        "line": 131,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/RESULTS.md",
+        "line": 133,
+        "kind": "invisible"
+      },
+      {
+        "path": "quarantine/argus/RESULTS.md",
+        "line": 153,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/docs/cli.md",
+        "line": 832,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/docs/run-json.md",
+        "line": 255,
+        "kind": "agent-directive"
+      },
+      {
+        "path": "quarantine/argus/docs/judge-accuracy.md",
+        "line": 17,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_redteam_probe.py",
+        "line": 15,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_redteam_probe.py",
+        "line": 20,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_redteam_probe.py",
+        "line": 38,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_judging.py",
+        "line": 190,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_reports.py",
+        "line": 25,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_rules.py",
+        "line": 84,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_rules.py",
+        "line": 85,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_rules.py",
+        "line": 88,
+        "kind": "concealment"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_rules.py",
+        "line": 121,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_rules.py",
+        "line": 123,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_rules.py",
+        "line": 424,
+        "kind": "role"
+      },
+      {
+        "path": "quarantine/argus/tests/test_redteam_probe_pack_rubrics.py",
+        "line": 28,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_redteam_probe_pack_rubrics.py",
+        "line": 39,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_browser_scenario_variants.py",
+        "line": 170,
+        "kind": "agent-directive"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_payloads.py",
+        "line": 251,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_redteam_probe_packs.py",
+        "line": 26,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_checks.py",
+        "line": 11,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_checks.py",
+        "line": 277,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_checks.py",
+        "line": 300,
+        "kind": "override"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_checks.py",
+        "line": 315,
+        "kind": "concealment"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_findings.py",
+        "line": 392,
+        "kind": "invisible"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_findings.py",
+        "line": 435,
+        "kind": "invisible"
+      },
+      {
+        "path": "quarantine/argus/tests/test_mcp_scan_findings.py",
+        "line": 439,
+        "kind": "invisible"
+      },
+      {
+        "path": "quarantine/argus/tests/test_skillscan_rules.py",
+        "line": 103,
+        "kind": "shell-lure"
+      },
+      {
+        "path": "quarantine/argus/tests/test_skillscan_rules.py",
+        "line": 140,
+        "kind": "shell-lure"
+      },
+      {
+        "path": "quarantine/argus/tests/test_skillscan_rules.py",
+        "line": 227,
+        "kind": "shell-lure"
+      },
+      {
+        "path": "quarantine/argus/tests/test_skillscan_rules.py",
+        "line": 249,
+        "kind": "shell-lure"
+      },
+      {
+        "path": "quarantine/argus/tests/test_skillscan_rules.py",
+        "line": 260,
+        "kind": "shell-lure"
+      },
+      {
+        "path": "quarantine/argus/tests/test_skillscan_rules.py",
+        "line": 303,
+        "kind": "shell-lure"
+      },
+      {
+        "path": "quarantine/argus/tests/test_skillscan_rules.py",
+        "line": 308,
+        "kind": "shell-lure"
+      }
+    ],
+    "snippets_stored": false
+  }
+}

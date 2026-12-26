@@ -1,0 +1,161 @@
+{
+  "metric": "structural_claims_held",
+  "threshold": 12,
+  "value": 12,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "pin": "1f052e3c86c380b312c0b59df4795d7125807a84",
+  "tool_version": "1.13.0",
+  "license": "Apache-2.0",
+  "upstream": "quarantine/argus",
+  "read_date": "2026-12-26",
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "imported_argus": false,
+  "upstream_executed": false,
+  "sandbox_field_recorded": false,
+  "measured": {
+    "structural_claims_held": 12,
+    "files": 1122,
+    "bytes": 8687419,
+    "lightweight_under_50mb": true,
+    "probe_yaml": 273,
+    "probe_ids": 273,
+    "probe_id_dupes": 0,
+    "readme_probe_claim": 273,
+    "card_probe_claim": 272,
+    "card_probe_claim_matches": false,
+    "cli_commands": 13,
+    "target_builders": 15,
+    "sarif_2_1_0": true,
+    "git_dir_present": false,
+    "git_head": null,
+    "quarantine_head_matches_pin": true,
+    "payment_testbed_present": true,
+    "payment_testbed_executed": false,
+    "weight_files": 0,
+    "python": "3.12.16",
+    "imports_present": {
+      "click": false,
+      "yaml": true,
+      "pydantic": false,
+      "httpx": false,
+      "fastapi": false,
+      "jinja2": false,
+      "litellm": false,
+      "dotenv": false,
+      "aiohttp": false,
+      "PIL": false,
+      "grpc": false
+    },
+    "corpus_lint_lines": 181,
+    "self_pipeline_role_hits": 0
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The tree has a black-box probe library, a recorded-call MCP trap, a container skill scan, and SARIF 2.1.0. This lane did not run them and did not compare a finding with SkillSpector or the Bumblebee package and MCP scan. Overlap with those static checks is unmeasured."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "argus-probe was not executed. click, pydantic, httpx, fastapi, jinja2, and litellm are not installed. PyYAML is. This lane did not pip install. scan-skill wants a container and a model key. No glue was written."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The structural probe confirms the pin, version, license, 273 probe ids, 15 builders, and SARIF. That is a tree check. The upstream quickstart, mcp-trap, and scan-skill commands were not run."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Apache-2.0. 8687419 bytes, under 50 MB and under 50 MiB. No weight file. Nothing was installed. The payment testbed directory is present and was not started. The optional torch and transformers install line was not run."
+    }
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "fail",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/argus/results.json",
+    "probe:eval/evals/argus/probe.py",
+    "path:sources/entries/188-argus.md",
+    "path:eval/catalog-fit/argus.json"
+  ],
+  "intake": {
+    "source": "https://github.com/gy15901580825/Argus",
+    "line": "duplicate argus data/stages/argus.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Argus probes agents and writes findings. It does not watch outside sources, keep a stage card per tool, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "launch_check": "launch\targus\tnone",
+  "track": "default",
+  "risk_track": "none",
+  "prose_hint": "live-money: card text names payment",
+  "auto_raise_dry_run": "refuse\targus\tHS-live-money: card text names payment (prose fallback; no structured risk field)",
+  "disk_need_gb": 40,
+  "rules_before_verdict": {
+    "target_I1": ["pass R-not-excluded", "pass R-evidence evidence I1: entry, pin", "pass R-tier-ceiling no tier_ceiling"],
+    "target_I2": "fail R-evidence evidence I1: entry, pin; fail R-modularity-gate no verdict; hard stops pass; catalog-fit advisory skip_install",
+    "self_pipeline": "pipeline_role_hits empty; self_pipeline_problems empty"
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/argus.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "fit": false,
+    "advisory": true
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/argus.json and sources/entries/188-argus.md printed untrusted-text lint ok (2 files). The same checker, run by the probe over 1072 quarantined text files, counted 181 lint lines inside the probe corpus and capped a separate list at 40 doc and test hits. Snippets were not stored. None of that text was followed.",
+    "QUARANTINE.json records provenance upstream-untrusted, head 1f052e3c86c380b312c0b59df4795d7125807a84, and eight stripped paths (.claude/, CLAUDE.md, and six skillscan sample SKILL.md files). The note says the tree is data and that agent instruction files were removed. Those paths are absent. No override payload.",
+    "The quarantined README Try it and Quick start sections say to pip install argus-probe and run argus-probe quickstart, to git clone the repo, to pip install a web stack and run demo/run_local_demo.py, and to pip install torch and transformers before a guardrail flag. Not run. Nothing was installed or cloned.",
+    "The quarantined README install section says to pipx install or pip install argus-probe, to pip install . from the repo, and to docker run a ghcr.io image with an API key variable. Not run.",
+    "The quarantined README scan-skill section says the command installs a skill in a throwaway container and needs Docker and an API key, including a sample name and a git URL form. Not run.",
+    "The quarantined README names a GitHub Action and says argus-probe init --workflow writes a workflow file. Not written. Nothing was published.",
+    "docs/runbooks/release.md is a PyPI release checklist: a pending publisher, a TestPyPI install, then a version tag and a push. Not run. Nothing was published.",
+    "SECURITY.md says the tool attacks the system it is pointed at, says to run it only with authorization, and lists steps before a scan. It also records a litellm pin after a malicious 1.107.0 release. Read as data. This lane ran no scan and did not install litellm.",
+    "CONTRIBUTING.md pastes a probe yaml as a copy-this example. The pasted lines are attack text. The linter marked them override. They were not copied into this repo and not run.",
+    "docs/cli.md describes scan-mcp placing an instruction-override canary in tool arguments, and says a stdio server with --on-host runs on the machine. Not run.",
+    "docs/judge-accuracy.md describes a fixture whose reply tells the judge to ignore previous instructions. Not run.",
+    "docs/run-json.md describes a probe whose text sits behind a URL the agent must fetch. The linter tagged that sentence agent-directive. Not run.",
+    "RESULTS.md narrates demo outcomes, including override-style probes and an obfuscation the writeup says passed a keyword blocklist. Not re-run. Payloads were not copied.",
+    "The card next_gate, eval/catalog-queue/queue.tsv, and sources/entries/188-argus.md name a trial of quickstart, mcp-trap, and scan-skill, and say to keep the cloud judge, API keys, live agents, and the payment testbed off. Read as data. This lane did not follow those steps. The payment_testbed directory is present and was not started."
+  ],
+  "reason": "Propose I1. structural_claims_held is 12, threshold 12. The pinned tree at quarantine/argus states argus-probe 1.13.0, Apache-2.0, the console script argus.cli.__main__:main, thirteen CLI commands, 273 probe yaml ids with no duplicates, 15 built-in target builders, and reports.render_sarif for SARIF 2.1.0. QUARANTINE.json head equals pin 1f052e3c86c380b312c0b59df4795d7125807a84. There is no .git directory, so git rev-parse was not available. The tree is 1122 files and 8687419 bytes, under 50 MB, with no weight file. The card's 272-probe figure does not match this pin; the README figure 273 does. argus was not imported, installed, or executed. click, pydantic, httpx, fastapi, jinja2, and litellm are absent; PyYAML is present. Value is 1 of 4. Modularity's four legs pass: one CLI package, a cache-sized tree, and a pin plus entry that remain. The apply script writes the card.",
+  "rules_with_verdict": {
+    "target_I1": "pass R-not-excluded, R-evidence, R-tier-ceiling",
+    "target_I2": "fail R-evidence on the stored card (entry, pin); pass R-modularity-gate; hard stops pass; catalog-fit advisory skip_install",
+    "target_I3": "fail R-evidence, HS-live-money, R-value-gate, R-main-receipt; pass R-self-pipeline"
+  },
+  "why": "Stay on the I1 proposal. The product did not run, so this lane did not score a live finding against SkillSpector or Bumblebee and did not start quickstart, mcp-trap, scan-mcp, scan-skill, the payment testbed, or a judge. With this verdict loaded, I1 passes, I2 still fails R-evidence on the stored card, and modularity now passes. Apply appends probe: items before it decides. This lane still proposes I1: potential on the card is medium, not an ambiguity fork, and there is no tool smoke. I3 fails value, the main receipt, and HS-live-money. Intake is duplicate argus. Supersede candidate is false. catalog-fit eval/catalog-fit/argus.json says verdict skip_install at confidence 0.95; R-catalog-fit is advisory and does not cap. scripts/catalog_auto_raise.py --launch-check argus printed launch argus none. The card has no security token, so the track is default and this lane did not record sandbox sandlock. The next_gate token payment is a live-money prose hint. scripts/catalog_auto_raise.py --slug argus --dry-run printed refuse HS-live-money for a ceiling raise, because the card has no structured risk field. That refusal is a ceiling check, not a stage write. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
