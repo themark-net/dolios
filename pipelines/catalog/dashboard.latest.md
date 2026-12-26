@@ -10,8 +10,8 @@ Cards: 206. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 100 |
-| I1 | 79 |
+| I0 | 98 |
+| I1 | 81 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -220,7 +220,7 @@ Cards: 206. I2+: 27.
 | OpenKB | I0 | awareness |
 | OpenLore | I1 | staged_evaluation |
 | OpenQodex | I1 | staged_eval |
-| OpenShell | I0 | awareness |
+| OpenShell | I1 | awareness |
 | Orca | I0 | awareness |
 | Overtime | I0 | awareness |
 | Pi-Harness | I0 | awareness |
@@ -260,7 +260,7 @@ Cards: 206. I2+: 27.
 | TeaQL Agent Kit | I0 | awareness |
 | Tencent Hy4.1-Flash | I0 | awareness |
 | Ternary Bonsai 2.5 27B | I0 | awareness |
-| Thermite | I0 | awareness |
+| Thermite | I1 | awareness |
 | Tracekit | I0 | awareness |
 | trailofbits-skills | I1 | awareness |
 | Tree-sitter Analyzer | I1 | staged_evaluation |
