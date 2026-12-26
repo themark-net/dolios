@@ -1,6 +1,6 @@
 {
   "name": "GEPA",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/245-gepa.md",
   "github": "https://github.com/gepa-ai/gepa",
@@ -30,7 +30,27 @@
   "evidence": [
     "entry:sources/entries/245-gepa.md",
     "pin:a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
-    "post:https://x.com/_avichawla/status/2136066901579345962"
+    "post:https://x.com/_avichawla/status/2136066901579345962",
+    "probe:eval/evals/gepa/results.json",
+    "probe:eval/evals/gepa/probe.py"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
+    }
+  ]
 }
