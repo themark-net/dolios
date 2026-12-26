@@ -1,0 +1,45 @@
+{
+  "name": "Dory2.0-4B",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/248-dory2-0-4b.md",
+  "huggingface": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
+  "pin": "a08b6fd522cfca5b2a5d63cb075073da944125c9",
+  "license": "OpenMDW-1.1",
+  "uses": "4B looped hybrid (Gated DeltaProduct plus attention) with Elastic Latent Recurrence. The BF16 GGUF is 7.68 GiB and fits the nimo carve-out. llama.cpp support is pending. Catalog-only at I0.",
+  "features": [
+    "shared 24-layer recurrent block, K=1..4 loops per request (default K=2), intake text up to 256K context",
+    "GGUF rev a08b6fd522cfca5b2a5d63cb075073da944125c9, cardData.license other, license_name openmdw-1.1, not gated, file NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf 8243634912 bytes",
+    "base BF16 repo rev d6a003a0790b0bf3b9b03a3b3f9e452b4b50d5be, not gated",
+    "llama.cpp support pending in ggml-org/llama.cpp#32766 (shan18/llama.cpp nemotron-academia, intake pin c7a2009584dce855eb7dece379010e89f1ceb521); serving support also pending in vllm-project/vllm#69214",
+    "intake text, not a Dolios measurement: SWE-bench Verified 47.1 to 65.5, IFBench 67.0 to 76.0, AA-LCR 57.0 to 73.0, AIME25 74.8 to 94.6, Terminal-Bench 2.1 14.5 to 30.8 at K=3, about 34-44% fewer output tokens at K=2..4 versus K=1"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of one already-local GGUF beside qwen3.6:35b on one small task, after llama.cpp in that tree recognizes the dory2 architecture (ggml-org/llama.cpp#32766). No file download in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "HF token",
+    "paid API key",
+    "weight download",
+    "model load",
+    "llama.cpp build in this intake",
+    "vllm serve",
+    "change the local lane default"
+  ],
+  "evidence": [
+    "entry:sources/entries/248-dory2-0-4b.md",
+    "pin:a08b6fd522cfca5b2a5d63cb075073da944125c9",
+    "lfs:9cbc59e3100d768affe4372fb0cc5cbc2ed28c3e19529171aadd254f344ccd17",
+    "base:d6a003a0790b0bf3b9b03a3b3f9e452b4b50d5be",
+    "post:https://x.com/alex_verem/status/2136507532940361983",
+    "post:https://x.com/alex_verem/status/2136507545422582259",
+    "paper:https://arxiv.org/abs/2610.12582",
+    "blog:https://research.nvidia.com/labs/nemotron/dory2.0/",
+    "pr:https://github.com/ggml-org/llama.cpp/pull/32766",
+    "fork-pin:c7a2009584dce855eb7dece379010e89f1ceb521"
+  ],
+  "handoff_by": "llm"
+}

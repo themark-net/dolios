@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 205 tools registered.
+Coverage: 206 tools registered.
 
-Cards: 205. I2+: 27.
+Cards: 206. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 107 |
+| I0 | 108 |
 | I1 | 71 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 205. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 97 |
+| awareness | 98 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 205. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 66 |
+| tier_ceiling | 67 |
 
 ## Tools
 
@@ -124,6 +124,7 @@ Cards: 205. I2+: 27.
 | DeepSeek-V4.1-Flash-1017 GGUF | I0 | awareness_fit_gate_failed |
 | destructive_command_guard | I3 | adhoc_probe |
 | Domyn Agents | I0 | awareness |
+| Dory2.0-4B | I0 | awareness |
 | drawio-skill | I0 | awareness |
 | dsh-superagent | I0 | design_reference |
 | DSPy | I1 | catalog_default |
