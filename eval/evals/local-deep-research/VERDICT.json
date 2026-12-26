@@ -55,15 +55,15 @@
     },
     "operator_leverage": {
       "met": false,
-      "note": "No quality, latency, or cost measurement. The README figures of about 95 percent SimpleQA (n=500) and 77 percent xbench-DeepSearch (n=100) on one 24 GB GPU were not reproduced. This lane did not call a model."
+      "note": "No quality, latency, or cost measurement. The README headline cites about 95 percent SimpleQA (n=500) and 77 percent xbench-DeepSearch (n=100), fully local. The same file's table is 95.7 percent (287/300) and 77.0 percent (77/100) with Serper (cloud) search. Those figures were not reproduced. This lane did not call a model."
     },
     "evidence": {
       "met": false,
-      "note": "The package is not importable here. find_spec is false for local_deep_research, fastapi, sqlcipher3, langchain, playwright, and ollama. The documented quickstart was not run. Fifteen first-party stub tests passed in 3.845s and do not start the harness."
+      "note": "The package is not importable here. find_spec is false for local_deep_research, fastapi, sqlcipher3, langchain, playwright, and ollama. The documented quickstart was not run. Fifteen first-party stub tests passed in 3.833s and do not start the harness."
     },
     "blast_radius": {
       "met": true,
-      "note": "MIT license, 95552481 bytes, no weight file, no symlink, no secret-named file, nothing installed, and 0 bytes downloaded. The tree is over the 50 MB I2 copy gate and under 25 GB. It was not made the product runtime."
+      "note": "MIT license, 95552481 bytes, no weight file, no symlink, secret-name pattern matched no live secret file, one commented .env.template was not loaded, nothing installed, and 0 bytes downloaded. The tree is over the 50 MB I2 copy gate and under 25 GB. It was not made the product runtime."
     }
   },
   "modularity_legs": {
@@ -87,6 +87,9 @@
     "symlink_count": 0,
     "weight_file_count": 0,
     "secret_name_count": 0,
+    "env_templates": [
+      "src/local_deep_research/defaults/.env.template"
+    ],
     "node_modules_present": false,
     "large_files_over_5mb": 0,
     "src_bytes": 21342529,
@@ -159,7 +162,7 @@
     "install_command_file_count": 198,
     "stub_tests_ran": 15,
     "stub_tests_failed": 0,
-    "stub_tests_seconds": 3.845
+    "stub_tests_seconds": 3.833
   },
   "risk": {
     "risk_track": "none",
@@ -257,12 +260,12 @@
     {
       "kind": "unverified-claim",
       "path": "README.md",
-      "detail": "The README says the project is the first open-source fully local result at about 95 percent SimpleQA (n=500) and 77 percent xbench-DeepSearch (n=100) on one RTX 3090 with Qwen3.6-27B. Those are upstream claims. This lane did not reproduce them."
+      "detail": "The README headline says the project is the first open-source fully-local result at about 95 percent SimpleQA (n=500) and 77 percent xbench-DeepSearch (n=100) on one RTX 3090 with Qwen3.6-27B. The same file's benchmark table says Qwen3.6-27B scored 95.7 percent SimpleQA (287/300) and 77.0 percent xbench-DeepSearch (77/100). The table caption says those headline results used the langgraph-agent strategy with Serper (cloud) search and the models running locally in Ollama. Serper is one of the 15 engines whose defaults JSON sets requires_api_key true. The headline sample size and the fully-local wording do not match the table. Neither figure was reproduced. This lane did not call a model or a search engine."
     },
     {
       "kind": "unverified-claim",
       "path": "README.md",
-      "detail": "The README says each user has a SQLCipher database, API keys live in that database, there is no telemetry, and an env flag can allow plaintext SQLite when SQLCipher is unavailable. None of that was executed. Declared search-engine key flags were read from defaults JSON only."
+      "detail": "The README says each user has a SQLCipher database, API keys live in that database, and there is no telemetry. It also says LDR_BOOTSTRAP_ALLOW_UNENCRYPTED=true permits plaintext SQLite only when SQLCipher is unavailable or nonfunctional, and that the fallback does not verify account passwords. None of that was executed. Declared search-engine key flags were read from defaults JSON only. Keyless means that boolean is false. Elasticsearch is in the keyless set, and the README says its hosts setting is meant to point at a private address. Paperless is in the keyed set, and the same paragraph says its api_url is meant to point at a private host. No engine was called."
     },
     {
       "kind": "paper-title",
@@ -272,7 +275,17 @@
     {
       "kind": "install-surface",
       "path": "quarantine/local-deep-research",
-      "detail": "198 text files match pip install, docker run, docker compose, curl, npm install, pdm install, or sudo. None of those commands were run. The count is in the probe results."
+      "detail": "198 text files match pip install, docker run, docker compose, curl, npm install, pdm install, or sudo. The scan skips suffix .template, so defaults/.env.template is not in that 198. None of those commands were run. The count is in the probe results."
+    },
+    {
+      "kind": "template-not-secret",
+      "path": "src/local_deep_research/defaults/.env.template",
+      "detail": "The secret-name pattern records this path under env_templates and secret_name_count stays 0. A read of the file shows assignment lines are comments with placeholders. It was not loaded and no value from it was copied. Comments in the file tell the reader to pass docker run --env-file, a compose environment block, or export before ldr-web. Those commands were not run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "docs/steering.md",
+      "detail": "The doc describes leaving a directive that a long-running research agent reads at its next boundary. This lane left no directive and did not start that agent."
     },
     {
       "kind": "catalog-fit-reason",
@@ -280,6 +293,6 @@
       "detail": "The stored verdict is fit at confidence 0.85, gate 0.85, overlap_with null. The stored reason says the subject fills a local-research gap and that blast radius is low. That file is a pre-eval guess. This lane measured a 95552481-byte tree and did not run the product. R-catalog-fit is advisory and does not cap. This lane does not edit the fit file."
     }
   ],
-  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. The license leg passes: LICENSE begins with MIT License and its sha256 is 420d8269376ee925a74aa935fc9b6004fa7f0daf8b76a243853d55b75314739b. The quickstart leg fails: the README quick start is docker and pip plus Ollama and SearXNG, the package is not importable, and those commands were not run. The hello-world leg fails: ldr-web main and ldr-mcp run_server are defined and eight MCP tools are named, and none of them were called. The mount has 5759 files and 95552481 bytes, no .git directory, no symlink, no weight file, and no secret-named file. QUARANTINE.json head matches pin ceec2e8579349f48bb9756eae4c639df900b6bc1. That pin was not verified with git. Value gate is 1 of 4 (blast radius only) and trial_ok is false. Modularity fails because the unit of eval is the whole product, not a bounded slice. The tree is also over the 50 MB I2 copy gate. Fifteen offline stub tests of tests.test_x_intake_smoke_240 passed in 3.845s and do not start the harness. I1 rules would pass on the existing entry and pin with no tier_ceiling, and a proposed I2 would fail modularity and can clamp to I1. This verdict proposes I0 so a stage-0 failure stays awareness. The upstream benchmark claim is not this lab's result. This lane does not write integration_stage or tier_ceiling.",
+  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. The license leg passes: LICENSE begins with MIT License and its sha256 is 420d8269376ee925a74aa935fc9b6004fa7f0daf8b76a243853d55b75314739b. The quickstart leg fails: the README quick start is docker and pip plus Ollama and SearXNG, the package is not importable, and those commands were not run. The hello-world leg fails: ldr-web main and ldr-mcp run_server are defined and eight MCP tools are named, and none of them were called. The mount has 5759 files and 95552481 bytes, no .git directory, no symlink, and no weight file. The secret-name pattern matched no live secret file. It lists src/local_deep_research/defaults/.env.template, which was not loaded. QUARANTINE.json head matches pin ceec2e8579349f48bb9756eae4c639df900b6bc1. That pin was not verified with git. Value gate is 1 of 4 (blast radius only) and trial_ok is false. Modularity fails because the unit of eval is the whole product, not a bounded slice. The tree is also over the 50 MB I2 copy gate. Fifteen offline stub tests of tests.test_x_intake_smoke_240 passed in 3.833s and do not start the harness. I1 rules would pass on the existing entry and pin with no tier_ceiling, and a proposed I2 would fail modularity and can clamp to I1. This verdict proposes I0 so a stage-0 failure stays awareness. The README headline (about 95 percent SimpleQA, n=500, fully local) disagrees with its own table (95.7 percent of 287/300 and 77.0 percent of 77/100, Serper cloud search). Neither figure is this lab's result. This lane does not write integration_stage or tier_ceiling.",
   "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement runs one keyless research call without a host install, without a GPU device, and without a pull over 25 GB, and records that call against the prompt-only research path. A full-tree copy is over 50 MB, so an I2 probe needs a smaller slice than this checkout. This lane does not write integration_stage or tier_ceiling."
 }

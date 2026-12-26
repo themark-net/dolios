@@ -33,7 +33,7 @@
   "injection_hit_count": 4,
   "stub_tests_ran": 15,
   "stub_tests_failed": 0,
-  "stub_tests_seconds": 3.845,
+  "stub_tests_seconds": 3.833,
   "stub_tests_exercise_upstream": false,
   "exit_code": 0,
   "verdict": "STAY",

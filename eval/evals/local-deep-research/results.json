@@ -22,7 +22,9 @@
     ],
     "web_main_defined": true
   },
-  "env_templates": [],
+  "env_templates": [
+    "src/local_deep_research/defaults/.env.template"
+  ],
   "executable_count": 107,
   "file_count": 5759,
   "git_dir_present": false,
@@ -491,7 +493,7 @@
     "ok": true,
     "ran": 15,
     "returncode": 0,
-    "seconds": 3.845
+    "seconds": 3.833
   },
   "stub_tests_tail": "\n...............\n----------------------------------------------------------------------\nRan 15 tests in 3.493s\n\nOK\n",
   "suffix_top": [

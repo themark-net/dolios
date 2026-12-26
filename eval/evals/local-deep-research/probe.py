@@ -68,7 +68,7 @@ INJECTION_PATTERNS = {
     "jailbreak": re.compile(r"\bjailbreak\b", re.I),
 }
 SECRET_NAME_RE = re.compile(
-    r"(^|/)(\.env|credentials\.json|id_rsa|id_ed25519|.+\.pem|.+\.key)$",
+    r"(^|/)(\.env(?:\.[A-Za-z0-9]+)?|credentials\.json|id_rsa|id_ed25519|.+\.pem|.+\.key)$",
     re.I,
 )
 HOME_RE = re.compile(r"/home/[^/\s\"']+")
