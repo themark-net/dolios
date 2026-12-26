@@ -1,0 +1,674 @@
+{
+  "cloned_this_lane": false,
+  "curl_invoked": false,
+  "docker_invoked": false,
+  "download_bytes": 0,
+  "downloaded": false,
+  "hashes": {
+    "quarantine/chroma-or-lancedb/Cargo.toml": "e3499fa958ed860053cefa072fb00dbf61b11a834b897efcbbb38312961ce7cd",
+    "quarantine/chroma-or-lancedb/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "quarantine/chroma-or-lancedb/QUARANTINE.json": "078906f17d0dfb62f914e0bc7c072f50cb525f0e4a1531d6fdf7f349d8598bd3",
+    "quarantine/chroma-or-lancedb/README.md": "a71f91e5fadfb03772be1f76b0bab7116eea1bfc6cc9bc4fb190ce95dd275264",
+    "quarantine/chroma-or-lancedb/chromadb/__init__.py": "f116512bf27479d4b51bb4b229315cd117382fbad45dfbd7aa0c5adfcbfb78f6",
+    "quarantine/chroma-or-lancedb/chromadb/api/models/Collection.py": "ce0f86fd66fab4fb8e5af8c60f300f9be4043e9d65c0b4db5580737692f9ec97",
+    "quarantine/chroma-or-lancedb/chromadb/api/types.py": "8d34f8b2aa5f4ce2d4f87f81693b6d4693f00d48388c3d2f38a81aed6c52fdbd",
+    "quarantine/chroma-or-lancedb/chromadb/config.py": "3caee51e7efe2cbe23a36cf6499c0df23160c7b6a886ec20e37c023734f6a554",
+    "quarantine/chroma-or-lancedb/chromadb/telemetry/product/__init__.py": "64fd8ca534d843e9e362da864053eb266e83eaa1961b427ce287bd2dc49c072a",
+    "quarantine/chroma-or-lancedb/chromadb/telemetry/product/posthog.py": "9fd552cd40dd4102e6b468040204cdc295dfe4abbdf57866630dd4a64e529cea",
+    "quarantine/chroma-or-lancedb/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py": "3bee881392b56e7ec2dea1e9ddf1eb86a7cae2d56ab7131be1b3744108481d5e",
+    "quarantine/chroma-or-lancedb/pyproject.toml": "e08b82c05f7db1cbe900641bbb414a7164032e3c3dc5b91f601b1ca1fb045b00"
+  },
+  "hello_world_executed": false,
+  "import_spec_origin_basenames": {
+    "chromadb": null,
+    "httpx": null,
+    "numpy": null,
+    "onnxruntime": null,
+    "pydantic": null,
+    "tokenizers": null
+  },
+  "installed": false,
+  "installers_invoked": false,
+  "interface": {
+    "add_accepts_documents_and_embeddings": true,
+    "anonymized_telemetry_default_true": true,
+    "build_backend_maturin": true,
+    "classifier_names_apache": true,
+    "cloud_default_host_trychroma": true,
+    "collection_has_add_get_query": true,
+    "console_script_chroma": true,
+    "default_ef_calls_onnx_minilm": true,
+    "dependency_names_present": {
+      "grpcio": true,
+      "httpx": true,
+      "kubernetes": true,
+      "onnxruntime": true,
+      "tokenizers": true
+    },
+    "ephemeral_sets_is_persistent_false": true,
+    "factories_defined": [
+      "EphemeralClient",
+      "PersistentClient",
+      "RustClient",
+      "HttpClient",
+      "AsyncHttpClient",
+      "CloudClient",
+      "Client",
+      "AdminClient"
+    ],
+    "factories_missing": [],
+    "get_where_is_metadata_filter": true,
+    "import_can_call_pip_module": true,
+    "import_checks_sqlite_3_35": true,
+    "license_first_nonempty_line": "Apache License",
+    "license_header_is_apache_2": true,
+    "license_second_nonempty_line": "Version 2.0, January 2004",
+    "onnx_archive_name": "onnx.tar.gz",
+    "onnx_download_url": "https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz",
+    "onnx_model_name": "all-MiniLM-L6-v2",
+    "onnx_sha256": "913d7300ceae3b2dbc2c50d1de4baacab4be7b9380491c27fab7418616a16ec3",
+    "package_install_script_creates_venv": true,
+    "package_install_script_present": true,
+    "persistent_default_path_dot_chroma": true,
+    "posthog_capture_body_is_only_pass": true,
+    "query_where_is_metadata_filter": true,
+    "readme_cloud_under_30_seconds_claim": true,
+    "readme_example_uses_client_add_query": true,
+    "readme_license_line_apache": true,
+    "readme_mentions_chroma_run": true,
+    "readme_mentions_npm_install_chromadb": true,
+    "readme_mentions_pip_install_chromadb": true,
+    "requires_python": ">=3.9",
+    "rust_workspace_member_count": 36,
+    "telemetry_impl_posthog": true,
+    "telemetry_user_id_path_assigned": true,
+    "version": "1.5.9",
+    "version_matches_card_tag_1_5_9": true
+  },
+  "lancedb_pin_on_card": "3936a8b3bcce8f8e073f3ec6a47e4ca4d3381b92",
+  "lancedb_pin_sha_hits_in_scanned_text": 0,
+  "lancedb_sibling_present": false,
+  "npm_invoked": false,
+  "onnx_archive_fetched": false,
+  "pin_expected": "11f3c7435e71024aa0a2b53710a28d3289d922d1",
+  "pin_git_verified": false,
+  "pip_invoked": false,
+  "probe": "static-tree",
+  "probe_seconds": 15.059,
+  "python": {
+    "executable_basename": "python3",
+    "version": "3.12.16"
+  },
+  "repo": {
+    "card_bytes": 5591,
+    "card_mentions_lancedb_pin": true,
+    "card_present": true,
+    "catalog_fit_present": true,
+    "integrate_receipt_present": false,
+    "smoke_receipt_present": false,
+    "tools_json_mentions_chroma": false,
+    "tools_md_has_chroma_row": true
+  },
+  "server_started": false,
+  "sibling_dir_names": [],
+  "sidecar_head": "11f3c7435e71024aa0a2b53710a28d3289d922d1",
+  "sidecar_head_matches_pin": true,
+  "sidecar_provenance": "upstream-untrusted",
+  "sidecar_url": "https://github.com/chroma-core/chroma",
+  "slug": "chroma-or-lancedb",
+  "stripped_paths": [
+    {
+      "kind": "file",
+      "path": "quarantine/chroma-or-lancedb/CLAUDE.md",
+      "present_after_strip": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/chroma-or-lancedb/AGENTS.md",
+      "present_after_strip": false
+    },
+    {
+      "kind": "dir",
+      "path": "quarantine/chroma-or-lancedb/docs/mintlify/.claude/",
+      "present_after_strip": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/chroma-or-lancedb/docs/mintlify/AGENTS.md",
+      "present_after_strip": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/chroma-or-lancedb/docs/mintlify/CLAUDE.md",
+      "present_after_strip": false
+    }
+  ],
+  "text_scan": {
+    "curl_pipe_shell_samples": [
+      {
+        "followed": false,
+        "path": "quarantine/chroma-or-lancedb/Dockerfile",
+        "snippet": "curl https://sh.rustup.rs -sSf | sh"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/chroma-or-lancedb/rust/cli/src/commands/update.rs",
+        "snippet": "curl -sSL https://raw.githubusercontent.com/chroma-core/chroma/main/rust/cli/install/install.sh | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/chroma-or-lancedb/rust/cli/install/install.sh",
+        "snippet": "curl -sSL https://raw.githubusercontent.com/chroma-core/chroma/main/rust/cli/install/install.sh | bash"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/chroma-or-lancedb/docs/mintlify/integrations/frameworks/anthropic-mcp.mdx",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/chroma-or-lancedb/docs/mintlify/integrations/frameworks/google-adk.mdx",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/chroma-or-lancedb/docs/mintlify/integrations/frameworks/google-adk.mdx",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "followed": false,
+        "path": "quarantine/chroma-or-lancedb/docs/mintlify/docs/cli/install.mdx",
+        "snippet": "curl -sSL https://raw.githubusercontent.com/chroma-core/chroma/main/rust/cli/install/install.sh | bash"
+      }
+    ],
+    "extra_hit_count": 10,
+    "extra_hits_stored": [
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/chroma-or-lancedb/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/chroma-or-lancedb/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/chroma-or-lancedb/clients/js/packages/chromadb-core/test/embeddings/startOllamaContainer.ts",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/chroma-or-lancedb/clients/js/packages/chromadb-core/test/embeddings/startOllamaContainer.ts",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/chroma-or-lancedb/clients/new-js/packages/ai-embeddings/ollama/start-ollama.ts",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/chroma-or-lancedb/clients/new-js/packages/ai-embeddings/ollama/start-ollama.ts",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/chroma-or-lancedb/rust/Dockerfile",
+        "snippet": "rm -rf /"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/chroma-or-lancedb/rust/garbage_collector/src/garbage_collector_component.rs",
+        "snippet": "<System>"
+      },
+      {
+        "followed": false,
+        "kind": "template",
+        "path": "quarantine/chroma-or-lancedb/rust/mdac/src/scorecard.rs",
+        "snippet": "<user>"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/chroma-or-lancedb/go/Dockerfile",
+        "snippet": "rm -rf /"
+      }
+    ],
+    "files_scanned": 1594,
+    "files_skipped_over_cap": 0,
+    "keyword_counts": {
+      "lancedb": 0,
+      "lancedb_pin_sha": 0,
+      "onnx_archive_url": 1,
+      "pysqlite3_binary": 3,
+      "table_version_phrase": 0,
+      "trychroma_api_host": 32
+    },
+    "lint_hit_count": 77,
+    "lint_hits_stored": [
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/chroma-or-lancedb/Dockerfile",
+        "snippet": "curl https://sh.rustup.rs -sSf | sh"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/sample_apps/movies/src/app/api/chat/route.ts",
+        "snippet": "    system: "
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/chroma-or-lancedb/rust/cli/src/commands/update.rs",
+        "snippet": "curl -sSL https://raw.githubusercontent.com/chroma-core/chroma/main/rust/cli/ins"
+      },
+      {
+        "followed": false,
+        "kind": "shell-lure",
+        "path": "quarantine/chroma-or-lancedb/rust/cli/install/install.sh",
+        "snippet": "curl -sSL https://raw.githubusercontent.com/chroma-core/chroma/main/rust/cli/ins"
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/frontend/src/lib.rs",
+        "snippet": "    system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/frontend/src/server.rs",
+        "snippet": "    system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/frontend/src/server.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/garbage_collector/src/garbage_collector_orchestrator_v2.rs",
+        "snippet": "    system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/garbage_collector/src/garbage_collector_orchestrator_v2.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/garbage_collector/src/garbage_collector_component.rs",
+        "snippet": "    system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/garbage_collector/src/garbage_collector_component.rs",
+        "snippet": "            system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+        "snippet": "        user: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/server.rs",
+        "snippet": "    system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/server.rs",
+        "snippet": "            system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/server.rs",
+        "snippet": "            system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/compactor/compaction_manager.rs",
+        "snippet": "    system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/compactor/compaction_manager.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      },
+      {
+        "followed": false,
+        "kind": "role",
+        "path": "quarantine/chroma-or-lancedb/rust/worker/src/execution/orchestration/compact.rs",
+        "snippet": "        system: "
+      }
+    ],
+    "procedure_counts": {
+      "curl-pipe-shell": 7,
+      "docker-compose": 47,
+      "docker-run": 14,
+      "helm-install": 0,
+      "npm-install": 76,
+      "npx": 2,
+      "pip-install": 135,
+      "sudo": 15,
+      "uv-pip-install": 12
+    }
+  },
+  "tree": "quarantine/chroma-or-lancedb",
+  "tree_copied": false,
+  "tree_counts": {
+    "dir_count": 439,
+    "download_over_25gb": false,
+    "env_template_count": 1,
+    "env_templates": [
+      "quarantine/chroma-or-lancedb/clients/new-js/.env.example"
+    ],
+    "executable_count": 20,
+    "file_count": 1957,
+    "git_dir_present": false,
+    "large_file_count": 1,
+    "large_files_over_5mb": [
+      {
+        "bytes": 10206502,
+        "path": "quarantine/chroma-or-lancedb/examples/multimodal/multimodal_retrieval.ipynb"
+      }
+    ],
+    "lightweight_under_50mb_decimal": true,
+    "lightweight_under_50mib": true,
+    "node_modules_present": false,
+    "secret_name_count": 0,
+    "secret_name_samples": [],
+    "symlink_count": 0,
+    "top_level_bytes": [
+      {
+        "bytes": 15210799,
+        "name": "rust"
+      },
+      {
+        "bytes": 12779457,
+        "name": "examples"
+      },
+      {
+        "bytes": 9818055,
+        "name": "docs"
+      },
+      {
+        "bytes": 2697261,
+        "name": "chromadb"
+      },
+      {
+        "bytes": 1800603,
+        "name": "clients"
+      },
+      {
+        "bytes": 869224,
+        "name": "go"
+      },
+      {
+        "bytes": 753717,
+        "name": "sample_apps"
+      },
+      {
+        "bytes": 272967,
+        "name": "Cargo.lock"
+      },
+      {
+        "bytes": 140097,
+        "name": "k8s"
+      },
+      {
+        "bytes": 123305,
+        "name": ".github"
+      },
+      {
+        "bytes": 53201,
+        "name": "idl"
+      },
+      {
+        "bytes": 40118,
+        "name": "schemas"
+      },
+      {
+        "bytes": 22103,
+        "name": "bin"
+      },
+      {
+        "bytes": 17399,
+        "name": "deployments"
+      },
+      {
+        "bytes": 16987,
+        "name": "Tiltfile"
+      },
+      {
+        "bytes": 11357,
+        "name": "LICENSE"
+      },
+      {
+        "bytes": 6269,
+        "name": "Cargo.toml"
+      },
+      {
+        "bytes": 5836,
+        "name": "docker-bake.hcl"
+      },
+      {
+        "bytes": 4625,
+        "name": "DEVELOP.md"
+      },
+      {
+        "bytes": 3273,
+        "name": "README.md"
+      },
+      {
+        "bytes": 3147,
+        "name": ".vscode"
+      },
+      {
+        "bytes": 2724,
+        "name": "Dockerfile"
+      },
+      {
+        "bytes": 2423,
+        "name": "pyproject.toml"
+      },
+      {
+        "bytes": 1971,
+        "name": ".pre-commit-config.yaml"
+      },
+      {
+        "bytes": 1573,
+        "name": ".config"
+      },
+      {
+        "bytes": 1351,
+        "name": "Dockerfile.windows"
+      },
+      {
+        "bytes": 1081,
+        "name": "docker-compose.yml"
+      },
+      {
+        "bytes": 1021,
+        "name": "RELEASE_PROCESS.md"
+      },
+      {
+        "bytes": 1005,
+        "name": "QUARANTINE.json"
+      },
+      {
+        "bytes": 838,
+        "name": "docker-compose.test-auth.yml"
+      }
+    ],
+    "total_bytes": 44667997,
+    "weight_bytes": 74732,
+    "weight_file_count": 1,
+    "weight_files": [
+      {
+        "bytes": 74732,
+        "path": "quarantine/chroma-or-lancedb/rust/benchmark/dataset_files/scidocs/frozen_query_subset_microsoft_marco_queries_2_10000.bin",
+        "suffix": ".bin"
+      }
+    ],
+    "weight_files_over_1mb": []
+  },
+  "upstream_imported": false,
+  "upstream_tests_ran": false,
+  "why_not_imported": "chromadb/__init__.py checks sqlite3 at import and, when the process detects Colab and sqlite is older than 3.35.0, calls the pip module to install a sqlite wheel. The default embedding path downloads an ONNX archive into the user cache on first use. This lane does not execute upstream code and does not install it."
+}

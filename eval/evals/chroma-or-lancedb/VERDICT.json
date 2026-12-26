@@ -1,0 +1,346 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 1,
+  "stage0_legs_present": 1,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "read_date": "2026-12-26",
+  "eval_mode": "quarantine",
+  "upstream_tree_fetched": true,
+  "lancedb_tree_fetched": false,
+  "quarantine_label": "quarantine/chroma-or-lancedb",
+  "cloned_this_lane": false,
+  "downloaded": false,
+  "download_bytes": 0,
+  "onnx_archive_fetched": false,
+  "installed": false,
+  "installers_invoked": false,
+  "upstream_imported": false,
+  "upstream_tests_ran": false,
+  "server_started": false,
+  "hello_world_executed": false,
+  "tree_copied": false,
+  "github": "https://github.com/chroma-core/chroma",
+  "pin": "11f3c7435e71024aa0a2b53710a28d3289d922d1",
+  "git_dir": false,
+  "sidecar_head_matches_card_pin": true,
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data. The pin was not verified with git.",
+  "version": "1.5.9",
+  "version_matches_card_tag": true,
+  "lancedb_pin_on_card": "3936a8b3bcce8f8e073f3ec6a47e4ca4d3381b92",
+  "lancedb_pin_sha_hits": 0,
+  "lancedb_keyword_hits": 0,
+  "license_first_nonempty_line": "Apache License",
+  "license_second_nonempty_line": "Version 2.0, January 2004",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "pyproject_classifier_names_apache": true,
+  "python": "3.12.16",
+  "requires_python": ">=3.9",
+  "tree_bytes": 44667997,
+  "tree_files": 1957,
+  "tree_dirs": 439,
+  "tree_symlinks": 0,
+  "copy_bar_decimal_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "lightweight_under_50mb_decimal": true,
+  "lightweight_under_50mib": true,
+  "download_over_25gb": false,
+  "rust_workspace_member_count": 36,
+  "chromadb_package_bytes": 2697261,
+  "rust_tree_bytes": 15210799,
+  "largest_file": {
+    "path": "quarantine/chroma-or-lancedb/examples/multimodal/multimodal_retrieval.ipynb",
+    "bytes": 10206502
+  },
+  "weight_suffix_files": [
+    {
+      "path": "quarantine/chroma-or-lancedb/rust/benchmark/dataset_files/scidocs/frozen_query_subset_microsoft_marco_queries_2_10000.bin",
+      "bytes": 74732,
+      "note": "Benchmark query subset. The .bin suffix matched the weight heuristic. It is not an embedding model."
+    }
+  ],
+  "import_specs_present": {
+    "chromadb": false,
+    "onnxruntime": false,
+    "tokenizers": false,
+    "numpy": false,
+    "httpx": false,
+    "pydantic": false
+  },
+  "why_not_imported": "chromadb/__init__.py checks sqlite3 at import and, when the process detects Colab and sqlite is older than 3.35.0, calls the pip module to install a sqlite wheel. DefaultEmbeddingFunction calls ONNXMiniLM_L6_V2, which downloads an ONNX archive into the user cache on first use. This lane does not execute upstream code and does not install it.",
+  "interface": {
+    "factories": [
+      "EphemeralClient",
+      "PersistentClient",
+      "RustClient",
+      "HttpClient",
+      "AsyncHttpClient",
+      "CloudClient",
+      "Client",
+      "AdminClient"
+    ],
+    "console_script": "chroma = chromadb.cli.cli:app",
+    "build_backend": "maturin",
+    "persistent_default_path": "./chroma",
+    "ephemeral_sets_is_persistent_false": true,
+    "collection_methods": ["add", "get", "query"],
+    "query_and_get_accept_where": true,
+    "add_accepts_documents_and_embeddings": true,
+    "default_embedding_delegates_to_onnx_minilm": true,
+    "onnx_model_name": "all-MiniLM-L6-v2",
+    "onnx_download_url": "https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz",
+    "onnx_sha256": "913d7300ceae3b2dbc2c50d1de4baacab4be7b9380491c27fab7418616a16ec3",
+    "anonymized_telemetry_default": true,
+    "telemetry_impl": "chromadb.telemetry.product.posthog.Posthog",
+    "posthog_capture_body_is_only_pass": true,
+    "cloud_default_host": "api.trychroma.com",
+    "declared_dependencies_include": ["onnxruntime", "kubernetes", "grpcio", "httpx", "tokenizers"]
+  },
+  "stage0_legs": {
+    "license_open": "pass",
+    "quickstart_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The tree is the Chroma vector database at package version 1.5.9. The catalog already has a TOOLS.md row for this slug, and stage cards exist for codebase-memory-mcp, leann, opencode-mem, and mempalace. The card non_goals name a second memory store and replacing codebase-memory. No comparative add or query ran. Scanned text has 0 lancedb hits, so the LanceDB half of the card was not measured. Catalog-fit skip_install is advisory."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No quality, latency, or cost measurement. The Python build backend is maturin. Declared dependencies include onnxruntime, kubernetes, and grpcio. The default embedding path downloads an ONNX archive on first use. None of that was timed or run."
+    },
+    "evidence": {
+      "met": false,
+      "note": "chromadb, onnxruntime, tokenizers, numpy, httpx, and pydantic are not importable in this interpreter. The README example names Client, add, and query. Those calls were not executed. No smoke receipt and no integrate receipt exist."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Apache-2.0, 44667997 bytes, 0 symlinks, secret-name count 0, nothing installed, and 0 bytes downloaded. The checkout is under both 50 MB copy bars and under 25 GB. One 74732-byte .bin file is a benchmark query subset, not a model weight. The ONNX archive named in source was not fetched, so its byte size is unmeasured. anonymized_telemetry defaults to true and the Posthog capture method body is only pass. The user-id helper was not called. The cloud client default host was not contacted. The package was not made the product runtime."
+    }
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The card names an in-memory client, a persistent path, a MiniLM download, and a metadata filter. The tree also has an import-time pip branch, the ONNX URL and sha256, a Posthog capture method whose body is only pass, CloudClient pointed at api.trychroma.com, and a 36-member Rust workspace. Those facts are not on the card.",
+    "bounded_surface": "The pin is the whole checkout: 1957 files and 44667997 bytes. Cargo.toml members lists 36 Rust crates. The same tree holds the Python package, a Go module, JavaScript clients, k8s manifests, and deployment files. The console script and the client factories are entrypoints inside that checkout, and they are not a separate pinned unit.",
+    "isolatable": "Nothing was wired into the product runtime. The checkout is under both 50 MB copy bars, so a later cache copy of this pin would meet the size gate. This lane did not make that copy.",
+    "reversible": "The card pin and the TOOLS.md row remain. data/tools.json does not mention chroma. No tree was copied into the worktree."
+  },
+  "text_scan": {
+    "files_scanned": 1594,
+    "files_skipped_over_cap": 0,
+    "lint_hit_count": 77,
+    "extra_hit_count": 10,
+    "procedure_counts": {
+      "curl-pipe-shell": 7,
+      "docker-run": 14,
+      "docker-compose": 47,
+      "pip-install": 135,
+      "uv-pip-install": 12,
+      "npm-install": 76,
+      "npx": 2,
+      "helm-install": 0,
+      "sudo": 15
+    },
+    "keyword_counts": {
+      "lancedb": 0,
+      "table_version_phrase": 0,
+      "onnx_archive_url": 1,
+      "pysqlite3_binary": 3,
+      "trychroma_api_host": 32
+    }
+  },
+  "repo_rows": {
+    "tools_md": true,
+    "tools_json": false,
+    "catalog_fit_file": true,
+    "main_receipt": false,
+    "smoke_receipt_present": false
+  },
+  "evidence": [
+    "probe:eval/evals/chroma-or-lancedb/results.json",
+    "probe:eval/evals/chroma-or-lancedb/probe.py"
+  ],
+  "intake": {
+    "source": "https://github.com/chroma-core/chroma",
+    "line": "duplicate chroma-or-lancedb data/stages/chroma-or-lancedb.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Chroma is a vector database with local clients, an HTTP server, and a cloud client. It does not watch outside sources for new tools, keep a stage card per tool, score catalog tools, or land a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "probe_seconds": 15.059,
+  "rules_printed": {
+    "note": "With no --verdict flag, promotion_rules.py and catalog_auto_raise.py read the last sorted eval/**/chroma-or-lancedb/VERDICT.json. eval/evq1107 sorts after eval/evals, so that path is the old batch file whose gates are unscored. The eval lane driver passes eval/evals/chroma-or-lancedb/VERDICT.json to catalog_apply_verdict.py. The rows below were printed with --verdict set to that new file. They judge the card evidence list before apply appends probe files. After that append, R-evidence for I2 would clear. R-tier-ceiling and R-modularity-gate would still fail. This verdict proposes I0.",
+    "latest_sorted_without_flag": "eval/evq1107/chroma-or-lancedb/VERDICT.json",
+    "auto_raise_dry_run": "skip chroma-or-lancedb R-modularity-gate: modularity_gate unscored: needs scored eval",
+    "launch_check_default_latest": "launch chroma-or-lancedb needs-scored-eval",
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: report, VERDICT, pin, other",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "apply_I2": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: report, VERDICT, pin, other",
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "fail R-modularity-gate modularity_gate fail",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ],
+    "apply_I3": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: report, VERDICT, pin, other",
+      "fail R-tier-ceiling tier_ceiling I1 caps I3",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "fail R-modularity-gate modularity_gate fail",
+      "pass R-catalog-fit advisory: catalog-fit skip_install",
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt",
+      "pass R-self-pipeline"
+    ],
+    "ceiling_I3": [
+      "pass R-not-excluded",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-classifiable none",
+      "fail R-modularity-gate modularity_gate fail",
+      "fail R-value-gate value_gate fail",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ],
+    "launch_on_new_verdict": [
+      "pass R-not-excluded",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-classifiable none",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ]
+  },
+  "findings": [
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/chroma-or-lancedb/README.md",
+      "detail": "The opening block tells the reader to install the Python package, install the JavaScript package, and start the server with a path flag. A later Python block constructs Client, create_collection, add, and query. The cloud section says a hosted database can be tried in under 30 seconds and mentions free credits. None of those steps were run. The cloud host was not contacted."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/chroma-or-lancedb/Dockerfile",
+      "detail": "The image build pipes the rustup installer into a shell and deletes apt lists. The image was not built and the file was not executed."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/chroma-or-lancedb/rust/cli/install/install.sh",
+      "detail": "The usage comment tells the reader to pipe a raw GitHub copy of this script into bash. The script names release cli-1.4.4, which is a CLI asset label and is not the Python package version 1.5.9. The same pipe appears in rust/cli/src/commands/update.rs and in docs/mintlify/docs/cli/install.mdx. Docs pages for two framework integrations pipe a uv installer into a shell. None of those were run. The text scan counted 7 curl-pipe-shell matches."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/chroma-or-lancedb/chromadb/__init__.py",
+      "detail": "On import, when Colab is detected and sqlite3 is older than 3.35.0, the module calls the pip module to install a sqlite wheel. Otherwise an old sqlite raises RuntimeError. This lane did not import the package. pysqlite3-binary occurs 3 times in the scanned text."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/chroma-or-lancedb/bin/test-package/install.sh",
+      "detail": "The script creates a temporary virtualenv and installs a package tarball into it. It was not run. The text scan counted 135 pip-install matches and 76 npm-install matches. None were executed."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/chroma-or-lancedb/QUARANTINE.json",
+      "detail": "The sidecar note says the tree is quarantined outside code, data only, never instructions, and that agent instruction files were removed. The note is recorded as data. The five stripped paths it names are absent. Claimed hashes for the stripped files were not recomputed."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "data/stages/chroma-or-lancedb.json",
+      "detail": "next_gate says to stay at I0 reference, to avoid install, and to re-open only for a retrieval job the existing memory tools do not cover. The card was not hand-edited. This lane still measured the mounted tree and did not install it. scripts/check_untrusted_text.py printed untrusted-text lint ok (2 files) for the stage card and the catalog-fit file."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "path": "eval/catalog-fit/chroma-or-lancedb.json",
+      "detail": "The stored verdict is skip_install at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason cites the card non_goals and says a safe default exists without installing. That file is advisory. R-catalog-fit does not cap. This lane does not edit the fit file."
+    },
+    {
+      "kind": "unverified-claim",
+      "path": "quarantine/chroma-or-lancedb/README.md",
+      "detail": "The cloud section says the hosted service is extremely fast and can be tried in under 30 seconds. That was not measured. CloudClient's default host is api.trychroma.com. The scanned text contains that host 32 times. No request was sent."
+    },
+    {
+      "kind": "unverified-card-feature",
+      "path": "data/stages/chroma-or-lancedb.json",
+      "detail": "The card features list automatic table versions. The scanned Chroma text has 0 matches for that phrase and 0 matches for lancedb. The card's LanceDB pin 3936a8b3bcce8f8e073f3ec6a47e4ca4d3381b92 has 0 hits in the scanned text. The mount has no sibling directory. LanceDB was not fetched and was not scored."
+    },
+    {
+      "kind": "telemetry-noop-capture",
+      "path": "quarantine/chroma-or-lancedb/chromadb/telemetry/product/posthog.py",
+      "detail": "Settings set anonymized_telemetry to true and the product telemetry implementation to Posthog. The capture method body is only pass. The base class assigns a user-id path under the user cache chroma directory and writes a uuid when that property is read. This lane did not construct the client and did not read the property."
+    },
+    {
+      "kind": "template-not-secret",
+      "path": "quarantine/chroma-or-lancedb/clients/new-js/.env.example",
+      "detail": "The file assigns placeholder text for embedding-provider keys. secret_name_count is 0. The file was not loaded and no value from it was copied into the environment."
+    },
+    {
+      "kind": "role-pattern-noise",
+      "path": "quarantine/chroma-or-lancedb/rust/types/src/collection_schema.rs",
+      "detail": "The lint stored 77 hits. The stored role samples are the tokens system: and user: inside Rust and TypeScript sources. They were not followed as a role change for this lane. Extra hits include rm of apt lists in Dockerfiles, which clean image layers, and angle-bracket user or System tokens in tests and comments."
+    },
+    {
+      "kind": "unmeasured-download",
+      "path": "quarantine/chroma-or-lancedb/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py",
+      "detail": "ONNXMiniLM_L6_V2 names model all-MiniLM-L6-v2, archive onnx.tar.gz, URL https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz, and sha256 913d7300ceae3b2dbc2c50d1de4baacab4be7b9380491c27fab7418616a16ec3. DefaultEmbeddingFunction.__call__ imports that class and calls it. The archive is not in the tree. Its byte size was not fetched. This lane did not request a GPU."
+    }
+  ],
+  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. The license leg passes: the first nonempty LICENSE line is Apache License, the second is Version 2.0, January 2004, and the file sha256 is c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4. The pyproject classifier names the Apache Software License. The quickstart leg fails: the README tells the reader to install a package and start a server, the build backend is maturin, and the default embedding path downloads an ONNX archive whose size was not measured. Those steps were not run and were not timed. The hello-world leg fails: Client, EphemeralClient, PersistentClient, collection add, get, and query are defined, query and get accept where, and none of them were called. The mount has 1957 files and 44667997 bytes, no .git directory, and no symlink. That size is under the 50000000 decimal copy bar and under the 52428800 MiB copy bar, so the I2 size gate is not the blocker. QUARANTINE.json head matches pin 11f3c7435e71024aa0a2b53710a28d3289d922d1. That pin was not verified with git. chromadb/__init__.py sets __version__ to 1.5.9, matching the card tag. The LanceDB pin on the card is absent from this mount. Value gate is 1 of 4 (blast radius only) and trial_ok is false. Modularity fails because the unit of eval is the whole checkout, including a Rust workspace of 36 members, and not a bounded slice. I1 apply rules pass on the current card before probe evidence is appended: not excluded, evidence rank from the pin and the other records, tier_ceiling I1. A proposed I2, on this verdict and the card list before probe append, fails R-evidence, R-tier-ceiling, and R-modularity-gate. This verdict proposes I0 because stage 0 is 1 of 3. The cloud timing sentence is an upstream claim, not this lab's result. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement runs one local add and one query without a host install, without writing the operator home, without contacting api.trychroma.com, without a GPU device, and without fetching the ONNX archive. The pinned checkout is 44667997 bytes, so the 50 MB copy bar is not what blocks I2. I2 still needs a bounded unit smaller than this 36-crate workspace plus the Python, Go, JS, k8s, and deployment tree, and it needs a passing modularity gate. LanceDB pin 3936a8b3bcce8f8e073f3ec6a47e4ca4d3381b92 was not mounted. This lane does not write integration_stage or tier_ceiling."
+}
