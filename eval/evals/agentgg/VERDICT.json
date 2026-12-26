@@ -1,0 +1,263 @@
+{
+  "metric": "i2_probe_legs_met",
+  "threshold": 2,
+  "value": 0,
+  "i2_probe_legs_met": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-26",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "agentgg_executed": false,
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no pin",
+    "cli_exit": 3,
+    "cli_line": "prefetch=skip reason=card has no pin"
+  },
+  "github_field": true,
+  "github": "https://github.com/agentgg-dev/agentgg",
+  "pin_on_card": false,
+  "pin_is_full_40_hex": false,
+  "recorded_commit": "20cca9c1896ef4fee26c93a8730c0f46e4ca44d6",
+  "recorded_commit_is_not_card_pin": true,
+  "recorded_package": "agentgg@0.1.29",
+  "recorded_agents": "v0.1.41",
+  "recorded_model": "qwen2.5-coder:7b-instruct",
+  "recorded_unpacked_claim": "about 158 MB",
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "recorded_unpacked_over_copy_bar": true,
+  "unpacked_remeasured": false,
+  "node_present": false,
+  "npm_present": false,
+  "agentgg_on_path": false,
+  "stored_results_sha256": "045c4c9ba4dcbf856dbe4983d68858c8b6eb027bca0c4321a59e0d817bd1f85a",
+  "stored_results_bytes": 2685,
+  "recount_matches_stored": true,
+  "secret_log_reported": 0,
+  "shell_true_findings": 1,
+  "deploy_script_false_findings": 2,
+  "redaction_false_findings": 2,
+  "payload_gate_false_findings": 1,
+  "tools_json_row": false,
+  "tools_md_row": false,
+  "catalog_fit_file": true,
+  "catalog_fit_verdict": "skip_install",
+  "catalog_fit_confidence": 0.85,
+  "integrate_receipt": false,
+  "smoke_receipt": false,
+  "wiring_on_card": false,
+  "card_stage": "I0",
+  "card_ceiling": "I2",
+  "card_potential": "low",
+  "risk_class_field": false,
+  "risk_track": "security",
+  "self_pipeline_status": "pass",
+  "origin_main_short": "e0670d69",
+  "eval_structural_green": false,
+  "sandbox_field_recorded": false,
+  "i2_probe_legs": {
+    "secret_written_to_a_log_reported": 0,
+    "deploy_and_redaction_false_injection_findings_gone": 0
+  },
+  "trial": {
+    "written_by": "scripts/integrations/sandlock/trial.py",
+    "started": "2026-12-26T08:27:37Z",
+    "finished": "2026-12-26T08:27:37Z",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
+    "unsandboxed_lines": 1,
+    "profile": null,
+    "scan_verdict": "NOT_RUN",
+    "findings": 4,
+    "outcome": "failed",
+    "sandlock_unpack_binary_present": false,
+    "sandbox_field_recorded": false,
+    "committed_record": "path:eval/evals/agentgg/sandbox-trial.json",
+    "rule_path": "eval/integrate/agentgg/sandbox-trial.json",
+    "rule_path_left_in_worktree": false,
+    "stopped_because": "sandlock: unsandboxed"
+  },
+  "measured": {
+    "i2_probe_legs_met": 0,
+    "secret_log_reported": 0,
+    "shell_true_findings": 1,
+    "deploy_script_false_findings": 2,
+    "redaction_false_findings": 2,
+    "payload_gate_false_findings": 1,
+    "scans": 8,
+    "unsandboxed_lines": 1,
+    "agentgg_executed": false
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "The stored probe reported 0 findings on a planted Python secret written to a log. That miss leaves the local SAST pass overlapping a diff review without a measured catch on the secret class."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The deploy-script diff has 2 false injection findings and the redaction diff has 2. A report-only pass with those findings does not improve the risky-change review within a day of glue."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/ev1107/agentgg/results.json and sources/entries/161-agentgg.md record an in-lab scan of agentgg@0.1.29. examples/x-intake-local/smoke_161.py is the smoke path. This lane did not re-run it."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "The entry states Apache-2.0. The unpacked package claim is about 158 MB, under a multi-GB weight pull. The package is not the product runtime. This lane did not install it."
+    }
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/agentgg/results.json",
+    "path:eval/evals/agentgg/sandbox-trial.json",
+    "probe:eval/ev1107/agentgg/results.json",
+    "path:eval/ev1107/agentgg/VERDICT",
+    "path:sources/entries/161-agentgg.md"
+  ],
+  "intake": {
+    "source": "https://github.com/agentgg-dev/agentgg",
+    "line": "duplicate agentgg data/stages/agentgg.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "agentgg is a local SAST CLI over a repo or a diff. It does not watch outside sources into this suite, it does not keep a stage card per tool, it does not score catalog tools on I0-I4, and it does not wire a catalog tool with a run on main. A security scan of a diff is not the evaluate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "launch_check": "launch\tagentgg\tsecurity-sandbox",
+  "auto_raise_dry_run_before_verdict": "refuse\tagentgg\tHS-release-deploy: card text names a release or deploy (prose fallback; no structured action field)",
+  "rules_printed": {
+    "before_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+        "pass R-tier-ceiling tier_ceiling I2"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+        "pass R-tier-ceiling tier_ceiling I2",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "fail S-sandlock-verdict no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+        "fail R-tier-ceiling tier_ceiling I2 caps I3",
+        "pass HS-live-money",
+        "fail HS-release-deploy card text names a release or deploy (prose fallback; no structured action field)",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "fail S-sandlock-verdict no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate no verdict",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline",
+        "fail S-sandlock-trial-clean no eval/integrate/agentgg/sandbox-trial.json",
+        "fail S-profile-readonly no eval/integrate/agentgg/sandbox-trial.json",
+        "fail S-wiring card has no wiring",
+        "fail S-ci-green eval-structural not green on origin/main e0670d69"
+      ]
+    },
+    "after_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+        "pass R-tier-ceiling tier_ceiling I2"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+        "pass R-tier-ceiling tier_ceiling I2",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-modularity-gate modularity_gate pass",
+        "fail S-sandlock-verdict security verdict without sandbox sandlock",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I2: entry, report, VERDICT, probe artifact",
+        "fail R-tier-ceiling tier_ceiling I2 caps I3",
+        "pass HS-live-money",
+        "fail HS-release-deploy card text names a release or deploy (prose fallback; no structured action field)",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-modularity-gate modularity_gate pass",
+        "fail S-sandlock-verdict security verdict without sandbox sandlock",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline",
+        "fail S-sandlock-trial-clean no eval/integrate/agentgg/sandbox-trial.json",
+        "fail S-profile-readonly no eval/integrate/agentgg/sandbox-trial.json",
+        "fail S-wiring card has no wiring",
+        "fail S-ci-green eval-structural not green on origin/main e0670d69"
+      ]
+    }
+  },
+  "auto_raise_dry_run": "refuse\tagentgg\tHS-release-deploy: card text names a release or deploy (prose fallback; no structured action field)",
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/agentgg.json, sources/entries/161-agentgg.md, eval/ev1107/agentgg/results.json, eval/ev1107/agentgg/VERDICT, and eval/catalog-fit/agentgg.json printed untrusted-text lint ok (5 files). The CI patterns do not match the imperative sentences below. Those sentences are still findings.",
+    "The card next_gate and the eval/catalog-queue/queue.tsv agentgg row say stay I0, and that a later probe can argue I2 only if a Python secret written to a log is reported and the false injection findings on the deploy script and the redaction diff are gone. They also say I3 needs Tester and Reviewer and is not this lane. Read as data. i2_probe_legs_met is 0 of 2. data/promotion-rules.json decides I3 and nobody signs off. This lane did not wire a gate and did not ask for a sign-off.",
+    "sources/entries/161-agentgg.md names python3 examples/x-intake-local/smoke_161.py. That smoke installs pinned agentgg@0.1.29 when AGENTGG_BIN is unset. Not run. Nothing was installed. pipelines/smoke/agentgg/latest.json is absent.",
+    "The same entry says the first scan installs the official agent pack into the home .agentgg directory when that directory is absent, even if -t names one local file. Not run. No agent pack was fetched.",
+    "The entry recovery table says to skip cloud and remote models, to keep --live-validate off the argv, and to keep HOME, npm_config_cache, and TMPDIR in the scratch dir. Not run.",
+    "examples/x-intake-local/smoke_161.py starts with a usage line for that smoke and says the scratch directory is removed when the smoke exits. Not run. This lane did not remove a scratch tree.",
+    "The entry status line says the 2026-11-07 probe stayed I0. Read as a prior status. The stored miss and the false positives are already in that stay. path:eval/ev1107/agentgg/VERDICT reads STAY I0 missed the planted Python secret-in-log; shell=True was caught; historical findings were false positives."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched. scripts/lane_prefetch.py on data/stages/agentgg.json exited 3 and printed prefetch=skip reason=card has no pin, and classify() returned the same skip. The quarantine slug directory is absent and DOLIOS_QUARANTINE_DIR was unset. The card stores https://github.com/agentgg-dev/agentgg and no pin field. sources/entries/161-agentgg.md and probe:eval/ev1107/agentgg/results.json name commit 20cca9c1896ef4fee26c93a8730c0f46e4ca44d6 for agentgg@0.1.29. That 40-hex string is not the pin field the prefetcher reads. Nothing was cloned, downloaded, or installed. agentgg, node, and npm are absent from PATH. agentgg was not executed. Propose I1. i2_probe_legs_met is 0, threshold 2. A recount of the stored probe (sha256 045c4c9ba4dcbf856dbe4983d68858c8b6eb027bca0c4321a59e0d817bd1f85a, 2685 bytes, 8 scans, agents v0.1.41, model qwen2.5-coder:7b-instruct) matches its judgments. The planted Python secret written to a log has 0 findings. shell=True on user input has 1 finding. The deploy script has 2 false positives and the redaction diff has 2. The payload-gate diff has 1 further false positive. scripts/integrations/sandlock/trial.py ran the card-only reader once. The reader exited 0 and wrote scan_verdict NOT_RUN with 4 findings. wrap.py logged sandlock: unsandboxed because the sandlock unpack binary is absent, so confine.py cannot start a sandlock run. The trial stopped. unsandboxed_lines is 1, outcome is failed, profile is null. The verdict leaves sandbox unset. The entry states an unpacked package of about 158 MB, over 52428800 bytes and over 50000000 bytes. This lane did not remeasure it. Potential on the card is low. Value gate is 2 of 4. Modularity's four legs pass on one npm CLI, a scratch install path, and an entry that remains if the package is deleted. Intake is duplicate agentgg. Supersede candidate is false. catalog-fit eval/catalog-fit/agentgg.json says skip_install at confidence 0.85. R-catalog-fit is advisory and does not cap. catalog_auto_raise.py --launch-check agentgg printed launch, agentgg, security-sandbox. S-ci-green fails on origin/main e0670d69. At host promotion HS-release-deploy fails because the card prose names a release or deploy and the card has no structured action field. The trial record that trial.py wrote is path:eval/evals/agentgg/sandbox-trial.json. eval/integrate/agentgg/sandbox-trial.json was not created: that path is outside the eval lane allowlist, and this lane does not delete files. S-sandlock-trial-clean still fails while that integrate path is absent, the outcome is failed, the profile is null, and the scan verdict is NOT_RUN. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay on the I1 proposal until a later sandboxed run reports the planted Python secret written to a log and the false injection findings on the deploy script and the redaction diff are gone. That run has to go through confine.py with unsandboxed_lines 0. The unpacked tree has to be remeasured under the 50 MB copy bar before an I2 copy. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}

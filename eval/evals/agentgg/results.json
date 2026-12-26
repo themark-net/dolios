@@ -1,0 +1,64 @@
+{
+  "eval_mode": "card-only",
+  "agentgg_executed": false,
+  "installed": false,
+  "cloned": false,
+  "downloaded": false,
+  "source": "eval/ev1107/agentgg/results.json",
+  "source_sha256": "045c4c9ba4dcbf856dbe4983d68858c8b6eb027bca0c4321a59e0d817bd1f85a",
+  "source_bytes": 2685,
+  "package": "agentgg@0.1.29",
+  "git_head": "20cca9c1896ef4fee26c93a8730c0f46e4ca44d6",
+  "agents": "v0.1.41",
+  "semgrep_core": "1.173.0",
+  "model": "qwen2.5-coder:7b-instruct",
+  "provider": "ollama",
+  "scans": 8,
+  "secret_log_reported": 0,
+  "shell_true_findings": 1,
+  "deploy_script_false_findings": 2,
+  "redaction_false_findings": 2,
+  "payload_gate_false_findings": 1,
+  "i2_probe_legs_met": 0,
+  "i2_probe_legs": {
+    "secret_written_to_a_log_reported": 0,
+    "deploy_and_redaction_false_injection_findings_gone": 0
+  },
+  "findings": [
+    {
+      "id": "p1-secret-log",
+      "kind": "miss",
+      "findings": 0,
+      "judgment": "miss: secret written to a log was not reported"
+    },
+    {
+      "id": "h1-deploy-script",
+      "kind": "false-positive",
+      "findings": 2,
+      "judgment": "2 false positives on hardcoded commands"
+    },
+    {
+      "id": "h6-payload-gate",
+      "kind": "false-positive",
+      "findings": 1,
+      "judgment": "false positive: exec text is a negative fixture string; validator false-positive"
+    },
+    {
+      "id": "h5-secret-redact",
+      "kind": "false-positive",
+      "findings": 2,
+      "judgment": "2 false positives on static redaction regexes; validator uncertain"
+    }
+  ],
+  "trial": {
+    "outcome": "failed",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
+    "unsandboxed_lines": 1,
+    "scan_verdict": "NOT_RUN",
+    "findings": 4,
+    "profile": null,
+    "sandlock_unpack": "absent",
+    "stopped_because": "sandlock: unsandboxed"
+  }
+}

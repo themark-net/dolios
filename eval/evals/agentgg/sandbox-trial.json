@@ -1,0 +1,21 @@
+{
+  "slug": "agentgg",
+  "run_kind": "sandbox-trial",
+  "sandbox": "sandlock",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "started": "2026-12-26T08:27:37Z",
+  "finished": "2026-12-26T08:27:37Z",
+  "command": [
+    "/usr/local/bin/python3",
+    "./tmp/ops/eval/evals/agentgg/not_run.py",
+    "./tmp/sandlock-trial/agentgg/stage/scan.json"
+  ],
+  "exit_code": 0,
+  "unsandboxed_lines": 1,
+  "profile": null,
+  "tool_version": "not-executed",
+  "did": "card-only reader; agentgg was not executed",
+  "scan_verdict": "NOT_RUN",
+  "findings": 4,
+  "outcome": "failed"
+}
