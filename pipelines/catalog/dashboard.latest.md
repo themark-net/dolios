@@ -10,8 +10,8 @@ Cards: 206. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 101 |
-| I1 | 78 |
+| I0 | 100 |
+| I1 | 79 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -227,7 +227,7 @@ Cards: 206. I2+: 27.
 | Pipecat | I0 | awareness |
 | ponytail (skills pack) | I1 | catalog_default |
 | project-process bootstrap | I3 | first_party |
-| QWED | I0 | awareness |
+| QWED | I1 | awareness |
 | Qwen3.8-27B OpenCode LoRA | I0 | awareness |
 | Qwen3.8-27B pi and Hermes LoRA | I0 | awareness |
 | Qwen4-35B-A3B | I3 | awareness |
