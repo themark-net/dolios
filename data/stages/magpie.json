@@ -17,7 +17,9 @@
     "pin:a6d84e13a9eeb7cdc07cc97fd2aa777d7690f0ad",
     "eval/integrate/magpie/sandbox-trial.json",
     "eval/integrate/magpie/VERDICT.json",
-    "ops:eval/magpie-1111/REPORT.md"
+    "ops:eval/magpie-1111/REPORT.md",
+    "probe:eval/evals/magpie/results.json",
+    "probe:eval/evals/magpie/probe.py"
   ],
   "handoff_by": "llm",
   "risk_class": "runtime-takeover",
