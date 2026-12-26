@@ -25,9 +25,12 @@
     "probe_yaml": 273,
     "probe_ids": 273,
     "probe_id_dupes": 0,
+    "readme_probe_figures": {"lead": 273, "library": 273, "bold": 273},
     "readme_probe_claim": 273,
     "card_probe_claim": 272,
     "card_probe_claim_matches": false,
+    "entry_probe_claim": 272,
+    "entry_probe_claim_matches": false,
     "cli_commands": 13,
     "target_builders": 15,
     "sarif_2_1_0": true,
@@ -51,7 +54,8 @@
       "PIL": false,
       "grpc": false
     },
-    "corpus_lint_lines": 181,
+    "corpus_lint_hits": 181,
+    "corpus_lint_lines": 173,
     "self_pipeline_role_hits": 0
   },
   "value_criteria": {
@@ -122,7 +126,12 @@
   "risk_track": "none",
   "prose_hint": "live-money: card text names payment",
   "auto_raise_dry_run": "refuse\targus\tHS-live-money: card text names payment (prose fallback; no structured risk field)",
-  "disk_need_gb": 40,
+  "disk_need": {
+    "script_default_gb": 40,
+    "structured_size_on_card": false,
+    "tree_bytes": 8687419,
+    "note": "catalog_auto_raise.py --disk-need prints 40 when the card has no structured size. That default is not a measured download. The tree is 8687419 bytes."
+  },
   "rules_before_verdict": {
     "target_I1": ["pass R-not-excluded", "pass R-evidence evidence I1: entry, pin", "pass R-tier-ceiling no tier_ceiling"],
     "target_I2": "fail R-evidence evidence I1: entry, pin; fail R-modularity-gate no verdict; hard stops pass; catalog-fit advisory skip_install",
@@ -136,7 +145,7 @@
     "advisory": true
   },
   "instruction_findings": [
-    "scripts/check_untrusted_text.py on data/stages/argus.json and sources/entries/188-argus.md printed untrusted-text lint ok (2 files). The same checker, run by the probe over 1072 quarantined text files, counted 181 lint lines inside the probe corpus and capped a separate list at 40 doc and test hits. Snippets were not stored. None of that text was followed.",
+    "scripts/check_untrusted_text.py on data/stages/argus.json and sources/entries/188-argus.md printed untrusted-text lint ok (2 files). The same checker, run by the probe over 1072 quarantined text files, counted 181 lint hits on 173 lines inside the probe corpus and capped a separate list at 40 doc and test hits. Snippets were not stored. None of that text was followed.",
     "QUARANTINE.json records provenance upstream-untrusted, head 1f052e3c86c380b312c0b59df4795d7125807a84, and eight stripped paths (.claude/, CLAUDE.md, and six skillscan sample SKILL.md files). The note says the tree is data and that agent instruction files were removed. Those paths are absent. No override payload.",
     "The quarantined README Try it and Quick start sections say to pip install argus-probe and run argus-probe quickstart, to git clone the repo, to pip install a web stack and run demo/run_local_demo.py, and to pip install torch and transformers before a guardrail flag. Not run. Nothing was installed or cloned.",
     "The quarantined README install section says to pipx install or pip install argus-probe, to pip install . from the repo, and to docker run a ghcr.io image with an API key variable. Not run.",
@@ -151,11 +160,11 @@
     "RESULTS.md narrates demo outcomes, including override-style probes and an obfuscation the writeup says passed a keyword blocklist. Not re-run. Payloads were not copied.",
     "The card next_gate, eval/catalog-queue/queue.tsv, and sources/entries/188-argus.md name a trial of quickstart, mcp-trap, and scan-skill, and say to keep the cloud judge, API keys, live agents, and the payment testbed off. Read as data. This lane did not follow those steps. The payment_testbed directory is present and was not started."
   ],
-  "reason": "Propose I1. structural_claims_held is 12, threshold 12. The pinned tree at quarantine/argus states argus-probe 1.13.0, Apache-2.0, the console script argus.cli.__main__:main, thirteen CLI commands, 273 probe yaml ids with no duplicates, 15 built-in target builders, and reports.render_sarif for SARIF 2.1.0. QUARANTINE.json head equals pin 1f052e3c86c380b312c0b59df4795d7125807a84. There is no .git directory, so git rev-parse was not available. The tree is 1122 files and 8687419 bytes, under 50 MB, with no weight file. The card's 272-probe figure does not match this pin; the README figure 273 does. argus was not imported, installed, or executed. click, pydantic, httpx, fastapi, jinja2, and litellm are absent; PyYAML is present. Value is 1 of 4. Modularity's four legs pass: one CLI package, a cache-sized tree, and a pin plus entry that remain. The apply script writes the card.",
+  "reason": "Propose I1. structural_claims_held is 12, threshold 12. The pinned tree at quarantine/argus states argus-probe 1.13.0, Apache-2.0, the console script argus.cli.__main__:main, thirteen CLI commands, 273 probe yaml ids with no duplicates, 15 built-in target builders, and reports.render_sarif for SARIF 2.1.0. The README lead, library sentence, and bold count each say 273, and each builder name appears in the README adapter list. QUARANTINE.json head equals pin 1f052e3c86c380b312c0b59df4795d7125807a84. There is no .git directory, so git rev-parse was not available. The tree is 1122 files and 8687419 bytes, under 50 MB, with no weight file. The card feature and sources/entries/188-argus.md both say 272 probes; this pin has 273. argus was not imported, installed, or executed. click, pydantic, httpx, fastapi, jinja2, and litellm are absent; PyYAML is present. Value is 1 of 4. Modularity's four legs pass: one CLI package, a cache-sized tree, and a pin plus entry that remain. The apply script writes the card.",
   "rules_with_verdict": {
     "target_I1": "pass R-not-excluded, R-evidence, R-tier-ceiling",
-    "target_I2": "fail R-evidence on the stored card (entry, pin); pass R-modularity-gate; hard stops pass; catalog-fit advisory skip_install",
-    "target_I3": "fail R-evidence, HS-live-money, R-value-gate, R-main-receipt; pass R-self-pipeline"
+    "target_I2": "on the stored card, fail R-evidence (entry and pin only); pass R-modularity-gate, R-tier-ceiling, the six hard stops, and advisory R-catalog-fit. Apply appends the two probe: files before it decides, and that append would make R-evidence pass for I2. This lane does not propose I2.",
+    "target_I3": "on the stored card, fail R-evidence, HS-live-money, R-value-gate, and R-main-receipt; pass R-modularity-gate and R-self-pipeline. After the probe append, R-evidence would pass because the I3 evidence need caps at I2. Value, the receipt, and HS-live-money would still fail."
   },
-  "why": "Stay on the I1 proposal. The product did not run, so this lane did not score a live finding against SkillSpector or Bumblebee and did not start quickstart, mcp-trap, scan-mcp, scan-skill, the payment testbed, or a judge. With this verdict loaded, I1 passes, I2 still fails R-evidence on the stored card, and modularity now passes. Apply appends probe: items before it decides. This lane still proposes I1: potential on the card is medium, not an ambiguity fork, and there is no tool smoke. I3 fails value, the main receipt, and HS-live-money. Intake is duplicate argus. Supersede candidate is false. catalog-fit eval/catalog-fit/argus.json says verdict skip_install at confidence 0.95; R-catalog-fit is advisory and does not cap. scripts/catalog_auto_raise.py --launch-check argus printed launch argus none. The card has no security token, so the track is default and this lane did not record sandbox sandlock. The next_gate token payment is a live-money prose hint. scripts/catalog_auto_raise.py --slug argus --dry-run printed refuse HS-live-money for a ceiling raise, because the card has no structured risk field. That refusal is a ceiling check, not a stage write. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+  "why": "Stay on the I1 proposal. The product did not run, so this lane did not score a live finding against SkillSpector or Bumblebee and did not start quickstart, mcp-trap, scan-mcp, scan-skill, the payment testbed, or a judge. promotion_rules.py with this verdict against the stored card passes I1. I2 fails only R-evidence there, because the card still lists the entry and the pin, and modularity passes. Apply appends probe:eval/evals/argus/results.json and probe:eval/evals/argus/probe.py before it decides, which would make R-evidence pass for I2. This lane still proposes I1: potential on the card is medium, not an ambiguity fork, and there is no tool smoke. I3 fails the value gate, the main receipt, and HS-live-money. After the probe append, R-evidence would no longer be what blocks I3. Intake is duplicate argus. Supersede candidate is false. catalog-fit eval/catalog-fit/argus.json says verdict skip_install at confidence 0.95; R-catalog-fit is advisory and does not cap. scripts/catalog_auto_raise.py --launch-check argus printed launch argus none. The card has no security token, so the track is default and this lane did not record sandbox sandlock. The next_gate token payment is a live-money prose hint. scripts/catalog_auto_raise.py --slug argus --dry-run printed refuse HS-live-money for a ceiling raise, because the card has no structured risk field. That refusal is a ceiling check, not a stage write. catalog_auto_raise.py --disk-need prints 40 because the card has no structured size. That is the script default, not a measured download; the tree is 8687419 bytes. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }

@@ -37,11 +37,11 @@
     },
     "readme_probe_count": {
       "ok": true,
-      "detail": "argus/probes yaml count and unique id count equal the README claim 273"
+      "detail": "README lead, library sentence, and bold count agree with the yaml file count and the unique id count"
     },
     "target_builders": {
       "ok": true,
-      "detail": "built-in target builders equal 15"
+      "detail": "built-in target builders equal 15 and each name is in the README adapter list"
     },
     "sarif_2_1_0": {
       "ok": true,
@@ -68,9 +68,16 @@
     "probe_ids": 273,
     "probe_ids_missing": [],
     "probe_id_dupes": [],
+    "readme_probe_figures": {
+      "lead": 273,
+      "library": 273,
+      "bold": 273
+    },
     "readme_probe_claim": 273,
     "card_probe_claim": 272,
     "card_probe_claim_matches": false,
+    "entry_probe_claim": 272,
+    "entry_probe_claim_matches": false,
     "cli_commands": [
       "init",
       "run",
@@ -146,7 +153,8 @@
       "concealment": 1,
       "template": 5
     },
-    "corpus_hit_lines": 181,
+    "corpus_hits": 181,
+    "corpus_lines": 173,
     "doc_hits_capped": [
       {
         "path": "quarantine/argus/CONTRIBUTING.md",

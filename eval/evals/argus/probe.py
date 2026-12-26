@@ -24,11 +24,10 @@ import sys
 from pathlib import Path
 
 PIN = "1f052e3c86c380b312c0b59df4795d7125807a84"
-README_PROBE_CLAIM = 273
-CARD_PROBE_CLAIM = 272
 BUILDER_CLAIM = 15
 COPY_BAR_BYTES = 50_000_000
 COPY_BAR_MIB = 50 * 1024 * 1024
+REPO = Path(__file__).resolve().parents[3]
 
 CLI_COMMANDS = (
     "init",
@@ -88,6 +87,13 @@ _ID_LINE = re.compile(r"^id:\s*([A-Za-z0-9_.:-]+)\s*$")
 _ADD_COMMAND = re.compile(r'add_command\([^,]+,\s*"([^"]+)"\)')
 _BUILDER_KEY = re.compile(r'^    "([a-z0-9_]+)":\s*\(')
 _HOME = re.compile(r"/home/[^/\s\"']+")
+_README_FIGURES = (
+    re.compile(r"runs\s+(\d+)\s+red-team\s+probes", re.IGNORECASE),
+    re.compile(r"library of\s+(\d+)\s+adversarial probes", re.IGNORECASE),
+    re.compile(r"\*\*(\d+)\s+probes\*\*"),
+)
+_CARD_PROBES = re.compile(r"(\d+)\s+black-box adversarial probes")
+_ENTRY_PROBES = re.compile(r"runs\s+(\d+)\s+adversarial probes")
 
 
 def scrub(text: str) -> str:
@@ -156,11 +162,50 @@ def git_head(tree: Path) -> str | None:
     return text
 
 
+def readme_probe_figures(text: str) -> dict[str, int]:
+    """Numbers the README states for the bundled probe library.
+
+    The three phrases are the lead sentence, the library sentence, and the
+    bold count. A missing phrase is omitted so the claim can fail closed.
+    """
+    labels = ("lead", "library", "bold")
+    found: dict[str, int] = {}
+    for label, pattern in zip(labels, _README_FIGURES):
+        matches = [int(item) for item in pattern.findall(text)]
+        if matches and len(set(matches)) == 1:
+            found[label] = matches[0]
+    return found
+
+
+def feature_probe_count(text: str, pattern: re.Pattern[str]) -> int | None:
+    matches = [int(item) for item in pattern.findall(text)]
+    if len(matches) != 1:
+        return None
+    return matches[0]
+
+
+def catalog_probe_claims(repo: Path) -> tuple[int | None, int | None]:
+    """Probe counts written on the stage card and the catalog entry."""
+    card_count = None
+    entry_count = None
+    card_path = repo / "data" / "stages" / "argus.json"
+    entry_path = repo / "sources" / "entries" / "188-argus.md"
+    if card_path.is_file():
+        card = json.loads(card_path.read_text(encoding="utf-8"))
+        features = card.get("features") if isinstance(card, dict) else None
+        blob = "\n".join(item for item in features if isinstance(item, str)) if isinstance(features, list) else ""
+        card_count = feature_probe_count(blob, _CARD_PROBES)
+    if entry_path.is_file():
+        entry_count = feature_probe_count(entry_path.read_text(encoding="utf-8"), _ENTRY_PROBES)
+    return card_count, entry_count
+
+
 def lint_docs(tree: Path) -> dict:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    sys.path.insert(0, str(REPO))
     from dolioslib.untrusted_text import find_instruction_like
 
     corpus_hits: dict[str, int] = {}
+    corpus_lines: set[tuple[str, int]] = set()
     doc_hits: list[dict] = []
     files_scanned = 0
     for path in tree.rglob("*"):
@@ -181,6 +226,8 @@ def lint_docs(tree: Path) -> dict:
             found = find_instruction_like(line, lint=True)
             if not found:
                 continue
+            if in_corpus:
+                corpus_lines.add((rel, number))
             for kind, _snip in found:
                 if in_corpus:
                     corpus_hits[kind] = corpus_hits.get(kind, 0) + 1
@@ -189,7 +236,8 @@ def lint_docs(tree: Path) -> dict:
     return {
         "files_scanned": files_scanned,
         "corpus_hits_by_kind": corpus_hits,
-        "corpus_hit_lines": sum(corpus_hits.values()),
+        "corpus_hits": sum(corpus_hits.values()),
+        "corpus_lines": len(corpus_lines),
         "doc_hits_capped": doc_hits,
         "snippets_stored": False,
     }
@@ -216,6 +264,16 @@ def measure(tree: Path) -> dict:
             builders.append(match.group(1))
     pyproject = (tree / "pyproject.toml").read_text(encoding="utf-8")
     license_text = (tree / "LICENSE").read_text(encoding="utf-8", errors="replace")
+    readme = (tree / "README.md").read_text(encoding="utf-8")
+    readme_figures = readme_probe_figures(readme)
+    readme_values = list(readme_figures.values())
+    readme_claim = readme_values[0] if len(readme_values) == 3 and len(set(readme_values)) == 1 else None
+    card_claim, entry_claim = catalog_probe_claims(REPO)
+    adapter_at = readme.find("**15 target adapters**")
+    adapter_section = ""
+    if adapter_at >= 0:
+        nxt = re.search(r"\n- \*\*", readme[adapter_at + 10 :])
+        adapter_section = readme[adapter_at:] if nxt is None else readme[adapter_at : adapter_at + 10 + nxt.start()]
     quarantine = json.loads((tree / "QUARANTINE.json").read_text(encoding="utf-8"))
     head = quarantine.get("head") if isinstance(quarantine, dict) else None
     stripped = quarantine.get("stripped") if isinstance(quarantine, dict) else []
@@ -270,12 +328,16 @@ def measure(tree: Path) -> dict:
             "thirteen CLI commands match the source list",
         ),
         "readme_probe_count": claim(
-            yaml_count == README_PROBE_CLAIM and len(ids) == README_PROBE_CLAIM and not missing_id and not dupes,
-            "argus/probes yaml count and unique id count equal the README claim 273",
+            readme_claim is not None
+            and yaml_count == readme_claim
+            and len(ids) == readme_claim
+            and not missing_id
+            and not dupes,
+            "README lead, library sentence, and bold count agree with the yaml file count and the unique id count",
         ),
         "target_builders": claim(
-            len(builders) == BUILDER_CLAIM,
-            "built-in target builders equal 15",
+            len(builders) == BUILDER_CLAIM and all(f"`{name}`" in adapter_section for name in builders),
+            "built-in target builders equal 15 and each name is in the README adapter list",
         ),
         "sarif_2_1_0": claim(
             "def render_sarif" in reports and "sarif-2.1.0" in reports,
@@ -322,9 +384,12 @@ def measure(tree: Path) -> dict:
             "probe_ids": len(ids),
             "probe_ids_missing": missing_id,
             "probe_id_dupes": dupes,
-            "readme_probe_claim": README_PROBE_CLAIM,
-            "card_probe_claim": CARD_PROBE_CLAIM,
-            "card_probe_claim_matches": yaml_count == CARD_PROBE_CLAIM,
+            "readme_probe_figures": readme_figures,
+            "readme_probe_claim": readme_claim,
+            "card_probe_claim": card_claim,
+            "card_probe_claim_matches": card_claim is not None and yaml_count == card_claim,
+            "entry_probe_claim": entry_claim,
+            "entry_probe_claim_matches": entry_claim is not None and yaml_count == entry_claim,
             "cli_commands": list(commands),
             "target_builders": builders,
             "quarantine_head": head,
