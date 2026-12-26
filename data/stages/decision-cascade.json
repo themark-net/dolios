@@ -1,6 +1,6 @@
 {
   "name": "decision-cascade",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/197-decision-cascade.md",
   "github": "https://github.com/slavabars/decision-cascade",
@@ -26,7 +26,9 @@
   ],
   "evidence": [
     "entry:sources/entries/197-decision-cascade.md",
-    "pin:3a48f955745ed5dbb136eebd36b46db6fdf749a4"
+    "pin:3a48f955745ed5dbb136eebd36b46db6fdf749a4",
+    "probe:eval/evals/decision-cascade/results.json",
+    "probe:eval/evals/decision-cascade/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -164,6 +166,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ]
 }
