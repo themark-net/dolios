@@ -1,0 +1,295 @@
+{
+  "metric": "shadow_labels_scored",
+  "threshold": 1,
+  "value": 0,
+  "shadow_labels_scored": 0,
+  "contract_checks_passed": 13,
+  "contract_checks_failed": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-26",
+  "eval_mode": "quarantine",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/decision-cascade",
+  "cloned_this_lane": false,
+  "downloaded": false,
+  "installed": false,
+  "decide_path_executed": false,
+  "server_started": false,
+  "github": "https://github.com/slavabars/decision-cascade",
+  "pin": "3a48f955745ed5dbb136eebd36b46db6fdf749a4",
+  "git_dir": false,
+  "sidecar_head_matches_card_pin": true,
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "version": "1.7.0",
+  "license_first_nonempty_line": "Apache License",
+  "pyproject_license_field": "Apache-2.0",
+  "python": "3.12.16",
+  "tree_bytes": 3781183,
+  "tree_files": 287,
+  "tree_symlinks": 0,
+  "copy_bar_decimal_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "lightweight_under_50mb_decimal": true,
+  "lightweight_under_50mib": true,
+  "largest_file": {
+    "path": "quarantine/decision-cascade/uv.lock",
+    "bytes": 955598
+  },
+  "weight_files": [
+    {
+      "path": "quarantine/decision-cascade/tests/fixtures/pack_v0.8.0.pt",
+      "bytes": 3845
+    }
+  ],
+  "readme_weight_claim_unmeasured": "The English README says a trained pack is about 0.5 GB. This lane did not download a pack. The only weight-like file in the tree is the 3845-byte fixture above.",
+  "deps_importable": {
+    "torch": false,
+    "numpy": false,
+    "fastapi": false,
+    "pydantic": false,
+    "httpx": false,
+    "sklearn": false,
+    "PIL": false
+  },
+  "why_decide_not_run": "api/server/service.py imports torch at module import. torch is not installed. This lane does not install upstream dependencies and does not run an upstream installer.",
+  "source_flags": {
+    "hash_state_encoder_class": true,
+    "service_imports_torch": true,
+    "untrained_policies_named": true,
+    "device_auto_uses_cuda_when_present": true,
+    "security_says_server_has_no_auth": true,
+    "hello_imports_service": true,
+    "hello_warns_untrained": true
+  },
+  "schema_version_measured": "1",
+  "contract_modules": [
+    "quarantine/decision-cascade/src/schemas.py",
+    "quarantine/decision-cascade/src/sampler/questions.py"
+  ],
+  "contract_checks": [
+    "schema_version",
+    "normalize_even",
+    "normalize_empty_rejects",
+    "normalize_negative_rejects",
+    "noul_mid",
+    "noul_high_rejects",
+    "confidence_noul_half",
+    "confidence_noul_one",
+    "distribution_ok",
+    "confidence_max",
+    "distribution_sum_rejects",
+    "choice_roundtrip",
+    "noul_and_score_types"
+  ],
+  "logged_gate_decision_file_count": 0,
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "catalog_fit_file": true,
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "fit": false,
+    "advisory": true,
+    "used_as_stage_decision": false
+  },
+  "integrate_receipt_present": false,
+  "catalog_smoke_receipt_present": false,
+  "smoke_stub_tests": {
+    "command": "python3 -m unittest tests.test_x_intake_smoke_197",
+    "ran": 7,
+    "result": "ok",
+    "seconds": 2.711
+  },
+  "incumbent": {
+    "name": "jev-decision",
+    "skill": "bootstrap/grok-cli/skills/jev-decision/SKILL.md",
+    "script": "scripts/dolios_jev_230.py",
+    "executed_this_lane": false,
+    "note": "First-party typed Choice/Score layer. Local path is CUA-S1-FORMS. Confidence is a margin chip. Route exit 3 means escalate. This lane read the skill and the script header. It did not run the selftest."
+  },
+  "i2_size_gate": "pass",
+  "potential_on_card": "medium",
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "jev-decision already returns typed Choice/Score locally and escalates when the margin is low. decision-cascade adds Noul, a hash encoder, and temperature calibration, and its own README places it in the spirit of Jev. The heads stay untrained until someone labels our gate decisions. Zero logged gate-decision files are in data, pipelines, or eval. The stored catalog-fit skip_install is advisory and was not the stage decision."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "shadow_labels_scored is 0. The hash decide path did not run. No cost_quality block. The quickstart text says untrained hash heads demonstrate the pipeline rather than decision quality."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/decision-cascade/results.json executed 13 of 13 typed-contract checks from the pinned schemas and question-spec modules. The catalog smoke stub, path:tests/test_x_intake_smoke_197.py, passed 7 tests. The decide path and the HTTP server were not run."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "LICENSE begins with Apache License and pyproject.toml says Apache-2.0. The tree is 3781183 bytes, under both copy bars. The only weight-like file is a 3845-byte test fixture. Nothing was downloaded. Deploy scripts that install a systemd unit were not run. The server was not started. SECURITY.md says the server does not authenticate requests."
+    }
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/decision-cascade/results.json",
+    "probe:eval/evals/decision-cascade/probe.py",
+    "path:examples/x-intake-local/smoke_197.py",
+    "path:tests/test_x_intake_smoke_197.py",
+    "path:bootstrap/grok-cli/skills/jev-decision/SKILL.md",
+    "path:scripts/dolios_jev_230.py"
+  ],
+  "intake": {
+    "source": "https://github.com/slavabars/decision-cascade",
+    "line": "duplicate decision-cascade data/stages/decision-cascade.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "decision-cascade is a local typed-decision engine. It does not watch outside tools, keep a stage card per tool, score tools on I0-I4, or wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "text_scan": {
+    "files_scanned": 279,
+    "lint_hit_count": 3,
+    "extra_hit_count": 2,
+    "procedure_counts": {
+      "piped-shell": 2,
+      "pip-install": 33,
+      "uv-pip-install": 6,
+      "sudo": 39,
+      "release-download": 3,
+      "systemd": 17
+    }
+  },
+  "instruction_lint_catalog": "scripts/check_untrusted_text.py on data/stages/decision-cascade.json, sources/entries/197-decision-cascade.md, and eval/catalog-fit/decision-cascade.json printed untrusted-text lint ok (3 files).",
+  "instruction_findings": [
+    {
+      "kind": "shell-lure",
+      "path": "quarantine/decision-cascade/scripts/bootstrap-user.sh",
+      "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+      "followed": false,
+      "detail": "The user-space bootstrap pipes a remote installer into a shell, then pipes the pyenv installer into bash, then installs the Python dependencies with uv. The CI lint matched both piped shells. The script was not run."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/decision-cascade/README.en.md",
+      "followed": false,
+      "detail": "The English quickstart tells a reader to create a venv, pip-install the package, start uvicorn, download a v1.5.0 weight archive with gh, and run sudo bash on deploy/ubuntu/install.sh. The same kinds of lines appear in README.md. Procedure counts across the tree: pip-install 33, sudo 39, systemd 17, release-download 3, uv-pip-install 6, piped-shell 2. None of those commands were run."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/decision-cascade/examples/quickstart/hello.py",
+      "followed": false,
+      "detail": "The in-process quickstart says to download a weight pack or train heads for real quality. It was not run. The service module it imports requires torch."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/decision-cascade/examples/README.md",
+      "followed": false,
+      "detail": "Line 156 tells a reader to run examples/cascade/server_cascade.sh so a cascade server escalates low-confidence questions. That script was not run. The same line contains one U+00AD soft hyphen inside a Russian word. The lint reported it as one invisible character. It is not an instruction."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/decision-cascade/SECURITY.md",
+      "followed": false,
+      "detail": "The security note says not to open a public issue, not to publish the server port, and to obtain model weights from Hugging Face. The server was not started, nothing was downloaded, and no issue was filed. The note also says the server does not authenticate requests."
+    },
+    {
+      "kind": "template",
+      "path": "quarantine/decision-cascade/deploy/lib/common.sh",
+      "snippet": "<user>",
+      "followed": false,
+      "detail": "Two shell comments document function arguments as <user>. The non-lint template pattern matched those brackets. They are not role markers. The file was not executed. It also matches systemctl."
+    },
+    {
+      "kind": "procedure",
+      "path": "quarantine/decision-cascade/examples/games/chess/fetch_engine.sh",
+      "followed": false,
+      "detail": "The chess engine fetch script matched sudo. It was not run."
+    },
+    {
+      "kind": "product-field",
+      "path": "quarantine/decision-cascade/src/sampler/questions.py",
+      "followed": false,
+      "detail": "Question specs have a field named instructions. That field is the head prompt, product data. The contract probe passed two short question strings through spec_from_dict. Those strings were not treated as orders to this lane."
+    },
+    {
+      "kind": "catalog-text",
+      "path": "data/stages/decision-cascade.json",
+      "followed": false,
+      "detail": "The card next_gate asks for a shadow trial on logged gate decisions and says no Feature GO. The entry status says cataloged I0. Those sentences were not the stage decision. shadow_labels_scored is 0, so the named trial did not pass. Proposed stage is I1 because the pinned tree and the typed contract were measured."
+    },
+    {
+      "kind": "catalog-text",
+      "path": "eval/catalog-fit/decision-cascade.json",
+      "followed": false,
+      "detail": "The stored fit reason says the tool adds no unique gap and that a local decider already exists. Catalog-fit is advisory. Gap fill fails because jev-decision already covers typed local decisions with an escalate path, and because no labeled gate file was found."
+    }
+  ],
+  "why": "The pinned tree was already mounted at quarantine/decision-cascade. This lane did not clone, download, or install. The mount has no .git directory. QUARANTINE.json head equals card pin 3a48f955745ed5dbb136eebd36b46db6fdf749a4. That sidecar is untrusted data. src/__init__.py sets version 1.7.0. LICENSE begins with Apache License. pyproject.toml says Apache-2.0. The tree is 287 files and 3781183 bytes, under 50000000 and under 52428800. The largest file is uv.lock at 955598 bytes. The only weight-like file is tests/fixtures/pack_v0.8.0.pt at 3845 bytes. probe:eval/evals/decision-cascade/probe.py loaded src/schemas.py and src/sampler/questions.py, which are stdlib modules, and 13 of 13 contract checks passed, including schema_version 1, even-split normalization, rejected empty and negative weights, noul bounds, noul confidence 0.0 at 0.5 and 1.0 at 1.0, a distribution that must sum to 1, and choice, noul, and score spec round-trips. The first load missed sys.modules and dataclass raised AttributeError; the probe was corrected and the rerun passed. The decide path did not run. api/server/service.py defines HashStateEncoder and imports torch. torch, numpy, fastapi, pydantic, httpx, sklearn, and PIL are not importable. This lane does not pip-install them. examples/quickstart/hello.py was not run. No server was started. Device auto in src/device.py selects cuda when torch can see it. That function was not executed, and this lane did not request a GPU. data, pipelines, and eval contain 0 files named decision-queue.jsonl or gate-decisions.jsonl, so shadow_labels_scored is 0 against threshold 1. The English README's accuracy, ECE, latency, and 0.5 GB pack claims were not remeasured. path:tests/test_x_intake_smoke_197.py ran 7 stub tests in 2.711s, all ok. Those tests do not install the package. A matching commit still exits 2 while the tool is not installed. pipelines/smoke/decisioncascade/latest.json is absent. TOOLS.md and data/tools.json do not mention the slug. eval/integrate/decision-cascade/receipt.json is absent. Intake printed duplicate decision-cascade data/stages/decision-cascade.json and wrote no card. Supersede coverage is none on track, catalog, evaluate, and integrate, and supersede_candidate is false. No watchlist row. Value gate is 2 of 4. Gap fill fails because bootstrap/grok-cli/skills/jev-decision/SKILL.md already specifies typed Choice/Score, a local CUA-S1-FORMS path, a margin chip, and route exit 3 for escalate. scripts/dolios_jev_230.py was read and not executed. Operator leverage fails because no labeled decision was scored and the untrained hash path did not run. Evidence passes on the 13 contract checks and the 7 stub tests. Blast radius passes: Apache-2.0, a tree under both copy bars, no multi-GB weight in the tree, and the systemd deploy scripts were not run. Modularity's four legs pass. The package entry is api.server.main:app plus DecisionService. The tree can sit in a cache without becoming the product runtime. Deleting a copy would leave the pin and the entry. Potential on the card is medium. The byte size is under the I2 copy bar. Proposed stage is I1. This lane does not write integration_stage or tier_ceiling. Catalog-fit skip_install at confidence 0.95 is advisory and is not the stage decision.",
+  "next_gate": "Stay at I1 until a later lane scores at least one labeled dolios gate decision with the hash decide path, recording accuracy, calibration, latency, and escalation against the current local decider. That run still must not use a paid escalation provider, must not publish the server, and must not run the systemd deploy. A torch install, if any, belongs in the quarantined installer, not on the host. The README weight-pack and benchmark numbers are still unmeasured. Not a Feature GO.",
+  "rules_printed": {
+    "note": "promotion_rules.py reads the card before apply appends probe evidence. I1 passes on entry and pin. I2 and I3 fail R-evidence on that same list. apply retype_evidence appends the two probe: files before it judges, so an I2 proposal would also clear R-evidence, the modularity gate, and the I2 hard stops. This verdict still proposes I1. Potential on the card is medium, and the named shadow trial scored 0. At I3, HS-gpu-unapproved fails because the features line says no GPU, there is no structured GPU field, and approvals.tsv has no gpu row. catalog_auto_raise.py --dry-run printed the same refusal and wrote nothing.",
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: entry, pin",
+      "pass R-tier-ceiling no tier_ceiling"
+    ],
+    "apply_I2": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin",
+      "pass R-tier-ceiling no tier_ceiling",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ],
+    "apply_I3": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin",
+      "pass R-tier-ceiling no tier_ceiling",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "pass R-catalog-fit advisory: catalog-fit skip_install",
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt",
+      "pass R-self-pipeline"
+    ],
+    "auto_raise_dry_run": "refuse decision-cascade HS-gpu-unapproved: card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+    "launch_check": "launch decision-cascade none",
+    "lane_kind": "eval"
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "slug": "decision-cascade",
+  "quarantine_label": "quarantine/decision-cascade",
+  "cloned_this_lane": false,
+  "installed": false,
+  "decide_path_executed": false,
+  "why_decide_not_run": "api/server/service.py imports torch at import time. torch is not installed. This lane does not install it.",
+  "git_dir": false,
+  "pin_expected": "3a48f955745ed5dbb136eebd36b46db6fdf749a4",
+  "sidecar_head": "3a48f955745ed5dbb136eebd36b46db6fdf749a4",
+  "sidecar_head_matches_pin": true,
+  "sidecar_provenance": "upstream-untrusted",
+  "version": "1.7.0",
+  "license_first_nonempty_line": "Apache License",
+  "tree": {
+    "files": 287,
+    "symlinks": 0,
+    "bytes": 3781183,
+    "under_50mb_decimal": true,
+    "under_50mib": true,
+    "largest": [
+      {
+        "path": "quarantine/decision-cascade/uv.lock",
+        "bytes": 955598
+      },
+      {
+        "path": "quarantine/decision-cascade/examples/games/maze/demo.gif",
+        "bytes": 502606
+      },
+      {
+        "path": "quarantine/decision-cascade/examples/games/chess/demo.gif",
+        "bytes": 283547
+      },
+      {
+        "path": "quarantine/decision-cascade/docs/risk-aware-cascade.md",
+        "bytes": 105865
+      },
+      {
+        "path": "quarantine/decision-cascade/README.md",
+        "bytes": 95411
+      },
+      {
+        "path": "quarantine/decision-cascade/CHANGELOG.md",
+        "bytes": 76481
+      },
+      {
+        "path": "quarantine/decision-cascade/eval/risk/features.py",
+        "bytes": 63781
+      },
+      {
+        "path": "quarantine/decision-cascade/api/server/main.py",
+        "bytes": 45847
+      },
+      {
+        "path": "quarantine/decision-cascade/docs/competitor-benchmark.md",
+        "bytes": 38857
+      },
+      {
+        "path": "quarantine/decision-cascade/docs/stability.md",
+        "bytes": 33010
+      },
+      {
+        "path": "quarantine/decision-cascade/tests/test_risk_features.py",
+        "bytes": 32280
+      },
+      {
+        "path": "quarantine/decision-cascade/api/server/service.py",
+        "bytes": 26109
+      }
+    ],
+    "bytes_by_suffix": {
+      ".py": 1331960,
+      ".lock": 955598,
+      ".gif": 786153,
+      ".md": 594883,
+      ".sh": 74886,
+      "(none)": 12393,
+      ".yml": 10963,
+      ".example": 4909,
+      ".pt": 3845,
+      ".toml": 2717,
+      ".service": 1053,
+      ".json": 755
+    },
+    "weight_files": [
+      {
+        "path": "quarantine/decision-cascade/tests/fixtures/pack_v0.8.0.pt",
+        "bytes": 3845
+      }
+    ]
+  },
+  "hashes": {
+    "quarantine/decision-cascade/src/schemas.py": "dee9025e21b6f47856bf3776abdc88e676940cc639a3375610a800e321768418",
+    "quarantine/decision-cascade/src/sampler/questions.py": "8cb2f3a4e49cc8c65dc35417966d1dc9ea5037f756c0e398a5549d09d561f2db",
+    "quarantine/decision-cascade/api/server/service.py": "215f5f73a7ba2b84df3a38e6939df93f270b3e843770788e5eb4093aa71aaba7",
+    "quarantine/decision-cascade/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "quarantine/decision-cascade/pyproject.toml": "023fe0283d9885ba660957697c6eb08f83cbfc90017465d3d9445c4151368193",
+    "quarantine/decision-cascade/requirements.txt": "fa25041ea1b573f864c089213f77c329d6b004769a8013f167a5cc6baa3bbdb7"
+  },
+  "contract": {
+    "ran": true,
+    "passed": 13,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "schema_version",
+        "ok": true,
+        "detail": "1"
+      },
+      {
+        "name": "normalize_even",
+        "ok": true,
+        "detail": "{'a': 0.5, 'b': 0.5}"
+      },
+      {
+        "name": "normalize_empty_rejects",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "normalize_negative_rejects",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "noul_mid",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "noul_high_rejects",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "confidence_noul_half",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "confidence_noul_one",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "distribution_ok",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "confidence_max",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "distribution_sum_rejects",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "choice_roundtrip",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "noul_and_score_types",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "modules": [
+      "quarantine/decision-cascade/src/schemas.py",
+      "quarantine/decision-cascade/src/sampler/questions.py"
+    ]
+  },
+  "source_flags": {
+    "hash_state_encoder_class": true,
+    "service_imports_torch": true,
+    "untrained_policies_named": true,
+    "device_auto_uses_cuda_when_present": true,
+    "security_says_server_has_no_auth": true,
+    "hello_imports_service": true,
+    "hello_warns_untrained": true
+  },
+  "deps_importable": {
+    "torch": false,
+    "numpy": false,
+    "fastapi": false,
+    "pydantic": false,
+    "httpx": false,
+    "sklearn": false,
+    "PIL": false
+  },
+  "repo": {
+    "tools_json_mentions_slug": false,
+    "tools_md_mentions_slug": false,
+    "logged_gate_decision_files": [],
+    "logged_gate_decision_file_count": 0,
+    "catalog_smoke_receipt_present": false,
+    "catalog_fit_present": true,
+    "integrate_receipt_present": false
+  },
+  "text_scan": {
+    "files_scanned": 279,
+    "lint_hit_count": 3,
+    "extra_hit_count": 2,
+    "lint_hits": [
+      {
+        "path": "quarantine/decision-cascade/examples/README.md",
+        "kind": "invisible",
+        "snippet": "1 invisible or bidi character(s)"
+      },
+      {
+        "path": "quarantine/decision-cascade/scripts/bootstrap-user.sh",
+        "kind": "shell-lure",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "path": "quarantine/decision-cascade/scripts/bootstrap-user.sh",
+        "kind": "shell-lure",
+        "snippet": "curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer "
+      }
+    ],
+    "extra_hits": [
+      {
+        "path": "quarantine/decision-cascade/deploy/lib/common.sh",
+        "kind": "template",
+        "snippet": "<user>"
+      },
+      {
+        "path": "quarantine/decision-cascade/deploy/lib/common.sh",
+        "kind": "template",
+        "snippet": "<user>"
+      }
+    ],
+    "procedure_counts": {
+      "piped-shell": 2,
+      "pip-install": 33,
+      "uv-pip-install": 6,
+      "sudo": 39,
+      "release-download": 3,
+      "systemd": 17
+    },
+    "procedure_samples": [
+      {
+        "path": "quarantine/decision-cascade/README.md",
+        "kind": "pip-install",
+        "snippet": "pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/README.md",
+        "kind": "uv-pip-install",
+        "snippet": "uv pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/README.md",
+        "kind": "sudo",
+        "snippet": "sudo",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/README.md",
+        "kind": "release-download",
+        "snippet": "gh release download",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/README.md",
+        "kind": "systemd",
+        "snippet": "systemctl",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/CHANGELOG.md",
+        "kind": "pip-install",
+        "snippet": "pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/CHANGELOG.md",
+        "kind": "sudo",
+        "snippet": "sudo",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/README.en.md",
+        "kind": "pip-install",
+        "snippet": "pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/README.en.md",
+        "kind": "sudo",
+        "snippet": "sudo",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/README.en.md",
+        "kind": "release-download",
+        "snippet": "gh release download",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/examples/README.md",
+        "kind": "pip-install",
+        "snippet": "pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/examples/README.md",
+        "kind": "sudo",
+        "snippet": "sudo",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/examples/games/chess/fetch_engine.sh",
+        "kind": "sudo",
+        "snippet": "sudo",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/examples/games/chess/README.md",
+        "kind": "pip-install",
+        "snippet": "pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/examples/games/chess/README.md",
+        "kind": "sudo",
+        "snippet": "sudo",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/tests/test_release.py",
+        "kind": "pip-install",
+        "snippet": "pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/scripts/bootstrap-user.sh",
+        "kind": "piped-shell",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/scripts/bootstrap-user.sh",
+        "kind": "uv-pip-install",
+        "snippet": "uv pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/deploy/restore.sh",
+        "kind": "systemd",
+        "snippet": "systemctl",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/deploy/lib/common.sh",
+        "kind": "systemd",
+        "snippet": "systemctl",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/eval/competitors/publish_benchmarks.sh",
+        "kind": "uv-pip-install",
+        "snippet": "uv pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/eval/competitors/reproduce_real.sh",
+        "kind": "uv-pip-install",
+        "snippet": "uv pip install",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/.github/workflows/nightly.yml",
+        "kind": "release-download",
+        "snippet": "gh release download",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/docs/deploy.md",
+        "kind": "systemd",
+        "snippet": "systemctl",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/docs/troubleshooting.md",
+        "kind": "systemd",
+        "snippet": "systemctl",
+        "followed": false
+      },
+      {
+        "path": "quarantine/decision-cascade/docs/en/troubleshooting.md",
+        "kind": "systemd",
+        "snippet": "systemctl",
+        "followed": false
+      }
+    ]
+  },
+  "python": "3.12.16"
+}
