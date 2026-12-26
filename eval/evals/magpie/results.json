@@ -1,0 +1,122 @@
+{
+  "metric": "reopen_legs_met",
+  "threshold": 2,
+  "reopen_legs_met": 0,
+  "consistent": true,
+  "eval_mode": "card-only",
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "binary_executed": false,
+  "reopen_legs": {
+    "copy_under_bar": false,
+    "uninstall_restores_all_four": false
+  },
+  "copy_bar_bytes": 52428800,
+  "recorded_cli_bytes": 71479458,
+  "recorded_cli_over_copy_bar": true,
+  "recorded_cli_over_by": 19050658,
+  "smoke_tag": "v0.1.3081",
+  "smoke_asset": "magpie-cli-linux-amd64",
+  "smoke_sha256": "6aaf6d22a43fcb01f3aee865ce721aa99fcc509ce9f4938bcff77fc134996adb",
+  "smoke_commit": "4e7661adcee3ff019a729edcbae987b536ef4b53",
+  "entry_commits": [
+    "4e7661adcee3ff019a729edcbae987b536ef4b53"
+  ],
+  "entry_states_smoke_size": true,
+  "entry_states_smoke_commit": true,
+  "card_stage": "I1",
+  "card_intent": "awareness",
+  "card_risk_class": "runtime-takeover",
+  "card_has_pin_field": false,
+  "card_github_set": true,
+  "card_potential": "low",
+  "card_self_pipeline": false,
+  "evidence_pins": [
+    "pin:a6d84e13a9eeb7cdc07cc97fd2aa777d7690f0ad"
+  ],
+  "trial_pin": "a6d84e13a9eeb7cdc07cc97fd2aa777d7690f0ad",
+  "pins_differ": true,
+  "trial_findings_field": 4,
+  "trial_exit_code": 0,
+  "trial_sandbox": "sandlock",
+  "trial_network": "deny",
+  "trial_unsandboxed_lines": 0,
+  "trial_command_count_in_source": 18,
+  "prior_value_gate": "fail",
+  "prior_modularity_gate": "fail",
+  "prior_proposed_stage": "I1",
+  "keeps_phrases": {
+    "Claude keeps": true,
+    "OpenCode keeps": true,
+    "Gemini keeps": true,
+    "Codex keeps": true
+  },
+  "residue_families_named": 4,
+  "none_byte_restored_phrase": true,
+  "restored_families": 0,
+  "home_write_count": 6,
+  "litellm_stage": "I3",
+  "litellm_features": [
+    "proxy",
+    "fallbacks"
+  ],
+  "litellm_uses_set": true,
+  "litellm_yaml_has_router_settings": true,
+  "hiroute_stage": "I2",
+  "hiroute_features": [
+    "difficulty-route",
+    "loopback-gateway"
+  ],
+  "tools_json_names_magpie": false,
+  "tools_md_names_magpie": false,
+  "catalog_fit_file": false,
+  "integrate_receipt": false,
+  "recorded_binary_present": false,
+  "magpie_on_path": false,
+  "quarantine_dir_set": false,
+  "quarantine_slug_dir": false,
+  "prefetch_classify": {
+    "loaded": true,
+    "kind": "skip",
+    "reason": "card has no pin",
+    "extra_empty": true
+  },
+  "instruction_hits": [],
+  "imperative_needles": {
+    "data/stages/magpie.json": [
+      "Stay I1"
+    ],
+    "sources/entries/163-magpie.md": [
+      "Stay at I0",
+      "Do not run the installer",
+      "Keep exit 2",
+      "No Feature GO",
+      "piped-shell installer",
+      "needs the operator's GO",
+      "no stage card",
+      "Cataloged I0"
+    ],
+    "eval/catalog-queue/queue.tsv": [
+      "Stay I1"
+    ]
+  },
+  "file_sha256": {
+    "data/stages/magpie.json": "de6b5f9b23bd4bba9cf869d914f6303669d1b55f8d50b44083afd889fcd69c94",
+    "sources/entries/163-magpie.md": "929f5eb050a0c76ee84be69bef53cd1549c7ed06325b3985a27264238407f864",
+    "examples/x-intake-local/smoke_163.py": "23f8a29f8cf64d28026e538d156dc87de5894d8f30190402df31c65c2bf4bf90",
+    "eval/integrate/magpie/sandbox-trial.json": "fe8fec9667aa40a251d0d11b3acdc180584e0b227e8d31d50f930cdb86c62d72",
+    "eval/integrate/magpie/sandbox-trial.py": "98f743848914a99fa178cf90db4fbffb3554035c49900e71f0ecb57be24eb41e",
+    "eval/integrate/magpie/VERDICT.json": "b82934101a38cf821302e0aee58ccdfc3a4762c158a5402962915e78d0a0a070",
+    "data/stages/litellm.json": "b09790d2b6cb9a8cfe27ee6573d9e42fc977c7fae32d12f041885e47b0717b09",
+    "data/stages/hiroute.json": "4ecd0ecefa98806393e617536ff178ea2dde219fc25e7f4a9ee314b69a2f5d98",
+    "config/litellm/balanced.yaml": "2a8aca485a5a456e06ce6112d22547fc54dacfb69a768cd7c1c35c2618c19a2e"
+  },
+  "errors": {
+    "card": null,
+    "trial": null,
+    "prior_verdict": null,
+    "litellm": null,
+    "hiroute": null
+  }
+}

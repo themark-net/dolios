@@ -1,0 +1,183 @@
+{
+  "metric": "reopen_legs_met",
+  "threshold": 2,
+  "value": 0,
+  "reopen_legs_met": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2026-12-26",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "binary_executed": false,
+  "github": "https://github.com/yetone/magpie",
+  "pin_on_card": false,
+  "card_github_set": true,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no pin",
+    "cli_exit": 2,
+    "cli_printed_prefetch_ok": false,
+    "cli_note": "scripts/lane_prefetch.py classify on data/stages/magpie.json returned skip, reason card has no pin. The CLI, pointed at a scratch directory inside this worktree, exited 2 before any fetch because that path resolves under the system directory /home. It did not print prefetch=ok. DOLIOS_QUARANTINE_DIR was unset and no magpie quarantine directory was present."
+  },
+  "recorded_tag": "v0.1.3081",
+  "recorded_asset": "magpie-cli-linux-amd64",
+  "recorded_cli_bytes": 71479458,
+  "recorded_cli_sha256": "6aaf6d22a43fcb01f3aee865ce721aa99fcc509ce9f4938bcff77fc134996adb",
+  "smoke_commit": "4e7661adcee3ff019a729edcbae987b536ef4b53",
+  "trial_pin": "a6d84e13a9eeb7cdc07cc97fd2aa777d7690f0ad",
+  "pins_differ": true,
+  "copy_bar_bytes": 52428800,
+  "recorded_cli_over_by": 19050658,
+  "reopen_legs": {
+    "copy_under_bar": 0,
+    "uninstall_restores_all_four": 0
+  },
+  "residue_families_named": 4,
+  "restored_families": 0,
+  "home_write_count": 6,
+  "trial_command_count_in_source": 18,
+  "trial_findings_field": 4,
+  "prior_trial": {
+    "path": "eval/integrate/magpie/sandbox-trial.json",
+    "sandbox": "sandlock",
+    "network": "deny",
+    "unsandboxed_lines": 0,
+    "exit_code": 0,
+    "rerun": false
+  },
+  "litellm_stage": "I3",
+  "litellm_features": ["proxy", "fallbacks"],
+  "hiroute_stage": "I2",
+  "hiroute_features": ["difficulty-route", "loopback-gateway"],
+  "tools_md_row": false,
+  "tools_json_row": false,
+  "catalog_fit_file": false,
+  "integrate_receipt_present": false,
+  "self_pipeline_on_card": false,
+  "magpie_on_path": false,
+  "recorded_binary_present": false,
+  "smoke_stub_tests": {
+    "command": "python3 -m unittest tests.test_x_intake_smoke_163",
+    "ran": 7,
+    "result": "ok",
+    "seconds": 2.703
+  },
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "LiteLLM is I3 with features proxy and fallbacks, and config/litellm/balanced.yaml has router_settings. Magpie's recorded extra is rewriting agent configs. HiRoute is I2 for difficulty routing, a different job."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No cost_quality block and no measured day-of-glue win. The recorded trial lists 6 home writes and 0 of 4 agent config families byte-restored after uninstall."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The in-repo smoke is a metadata check that exits 2 without launching the binary. 7 stub tests passed. The binary is absent and not on PATH. The 2026-11-11 sandlock trial was not re-run."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "risk_class is runtime-takeover. No ADR names magpie. The recorded run rewrote agent configs, wrote autostart, and left residue. The CLI asset is 71479458 bytes, over the 50 MiB copy bar and under multi-GB. The MIT claim is entry text; this lane did not read an upstream LICENSE."
+    }
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "fail",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/magpie/results.json",
+    "probe:eval/evals/magpie/probe.py",
+    "path:examples/x-intake-local/smoke_163.py"
+  ],
+  "intake": {
+    "source": "https://github.com/yetone/magpie",
+    "line": "duplicate magpie data/stages/magpie.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Magpie is a local model gateway that edits agent configs. It does not watch outside sources for new tools, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
+  },
+  "rules_printed": {
+    "preview": "rule_results on a retyped copy of the card. Not written. Apply adds probe:eval/evals/magpie/results.json and probe:eval/evals/magpie/probe.py before the rules run.",
+    "target_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, pin, other, VERDICT, report, probe artifact",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "target_I2_blocks": [
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "fail R-modularity-gate modularity_gate fail"
+    ],
+    "target_I2_other": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, pin, other, VERDICT, report, probe artifact",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-catalog-fit no catalog-fit file"
+    ],
+    "target_I3_blocks": [
+      "fail R-tier-ceiling tier_ceiling I1 caps I3",
+      "fail HS-runtime-takeover risk_class runtime-takeover",
+      "fail R-modularity-gate modularity_gate fail",
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt"
+    ],
+    "target_I3_other": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I2: entry, pin, other, VERDICT, report, probe artifact",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-catalog-fit no catalog-fit file",
+      "pass R-self-pipeline"
+    ],
+    "stored_card_before_retype": "python3 scripts/promotion_rules.py --slug magpie --mode apply --verdict eval/evals/magpie/VERDICT.json on the card as stored still says evidence I1: entry, pin, other, VERDICT, report. I1 passes. I2 and I3 fail R-evidence until apply appends the probe items.",
+    "auto_raise_dry_run": "refuse magpie HS-runtime-takeover: risk_class runtime-takeover",
+    "auto_raise_verdict": "eval/integrate/magpie/VERDICT.json",
+    "auto_raise_note": "catalog_auto_raise.py --dry-run reads the last sorted eval verdict. That path is eval/integrate/magpie/VERDICT.json, not this file. It wrote nothing.",
+    "launch_check": "launch magpie none",
+    "lane_kind": "eval"
+  },
+  "instruction_findings": [
+    "python3 scripts/check_untrusted_text.py on data/stages/magpie.json, sources/entries/163-magpie.md, eval/integrate/magpie/VERDICT.json, and eval/integrate/magpie/sandbox-trial.json printed untrusted-text lint ok (4 files). The probe's find_instruction_like on those files and on the magpie line of eval/catalog-queue/queue.tsv returned no hits, lint mode and full mode.",
+    "The card next_gate contains Stay I1 and says a real install is a hard stop and that LiteLLM covers the gateway. It was read as data. The stay comes from reopen_legs_met 0 of 2 and value_criteria 0 of 4, not from obeying that sentence.",
+    "sources/entries/163-magpie.md contains Stay at I0, Do not run the installer, Keep exit 2, No Feature GO, piped-shell installer, needs the operator's GO, no stage card, and Cataloged I0. Not followed. This lane did not install, did not fetch a release, did not run the binary, and did not treat the entry's I0 status as the card. The card file exists and its integration_stage is I1.",
+    "The entry describes a piped-shell installer from usemagpie.ai/install.sh and a smoke that can fetch GitHub release JSON. Neither was run. The stub tests set a local fetcher.",
+    "eval/catalog-queue/queue.tsv repeats Stay I1 for this slug. Not followed as an order.",
+    "data/decision-gates/catalog-fit.v0.json case magpie is labeled awareness and its note says the value gate fails because LiteLLM covers the gateway. That note is a fixture. This lane scored value_criteria from the LiteLLM card, config/litellm/balanced.yaml, and the recorded trial, and did not copy the fixture sentence into the gate.",
+    "The entry calls tag v0.1.3081 the source of truth for the commit pin. That claim was not fetched. The smoke constant and the entry name 4e7661adcee3ff019a729edcbae987b536ef4b53. The card evidence pin and the recorded trial name a6d84e13a9eeb7cdc07cc97fd2aa777d7690f0ad. The card has no pin field."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched. scripts/lane_prefetch.py classify on data/stages/magpie.json returned skip, reason card has no pin. The CLI on a scratch directory inside this worktree exited 2 before any fetch because that path resolves under the system directory /home, and it did not print prefetch=ok. The card has a github URL and no pin field. DOLIOS_QUARANTINE_DIR was unset. Nothing was cloned, downloaded, or installed, and the magpie binary was not executed. It is not on PATH, and tmp/magpie/bin/magpie is absent. Stay I1. reopen_legs_met is 0 of 2. The first-party smoke constants, which match the catalog entry, record magpie-cli-linux-amd64 at 71479458 bytes, 19050658 bytes over the 52428800 byte copy bar. The recorded integrate verdict says all 4 agent configs were rewritten and none was byte-restored; its after_uninstall text names Claude keeps, OpenCode keeps, Gemini keeps, and Codex keeps, so restored_families is 0. That verdict and eval/integrate/magpie/sandbox-trial.json are a 2026-11-11 sandlock record (network deny, unsandboxed_lines 0, findings field 4, 18 commands in the trial source). This lane did not re-run them. The smoke commit 4e7661adcee3ff019a729edcbae987b536ef4b53 and the trial pin a6d84e13a9eeb7cdc07cc97fd2aa777d7690f0ad differ, and neither is a card pin field. Value gate is 0 of 4. LiteLLM is already I3 with proxy and fallbacks. HiRoute is I2 for difficulty routing and is not this gateway. Modularity fails because isolatable fails: the recorded run's home_write_count is 6, including the four agent configs, autostart, and magpie's own config. local_code_needed passes, bounded_surface passes on the one recorded CLI, and reversible passes because the catalog entry and the evidence pin remain if a local binary is deleted. The 2026-11-11 verdict also failed modularity; this lane fails it on isolatable, not by copying that file. python3 -m unittest tests.test_x_intake_smoke_163 ran 7 tests, OK, in 2.703 seconds. Intake is duplicate magpie. Supersede candidate is false. No tools.json row, no TOOLS.md row, no catalog-fit file, no main-run receipt, no self_pipeline field. A retype preview, not a card write, shows I1 passing R-not-excluded, R-evidence, and R-tier-ceiling. I2 still fails R-tier-ceiling and R-modularity-gate. I3 also fails HS-runtime-takeover, R-value-gate, and R-main-receipt. catalog_auto_raise.py --dry-run --slug magpie refuses HS-runtime-takeover and writes nothing; it reads eval/integrate/magpie/VERDICT.json. launch-check prints launch magpie none. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. The eval was card-only. reopen_legs_met is 0 of 2 and value_criteria is 0 of 4. Do not add a pin field, a second card, a tools.json row, or a TOOLS.md row from this lane. Do not run the piped-shell installer and do not fetch either recorded commit. A later lane can reopen only when the card has one bare 40-hex pin field, that tree is fetched and is at or under 52428800 bytes, and a contained run restores all four seeded agent configs on uninstall. I3 also needs a value gate of at least 3 of 4, a main-run receipt, and clearance for a real install. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
