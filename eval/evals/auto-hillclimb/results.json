@@ -1,0 +1,259 @@
+{
+  "metric": "record_and_source_checks",
+  "threshold": 17,
+  "value": 17,
+  "checks": {
+    "pin_sidecar": true,
+    "license_mit": true,
+    "core_deps_are_pydantic_and_pyyaml": true,
+    "tree_under_copy_bar": true,
+    "means_match_standings": true,
+    "criteria_match_standings": true,
+    "leads_match_incumbent": true,
+    "hard_facts_match": true,
+    "noise_matches_base_repeat": true,
+    "selections_match_keep_inequality": true,
+    "held_out_matches_cells": true,
+    "held_out_winner_beats_base": true,
+    "terminal_is_last_winner": true,
+    "zeroed_winner_no_longer_clears": true,
+    "readme_scoreboard_matches_cells": true,
+    "source_parses": true,
+    "source_gates_present": true
+  },
+  "failed": [],
+  "details": {
+    "pin_sidecar": {
+      "head_matches_card_pin": true,
+      "git_dir_present": false,
+      "stripped_agent_files": 31
+    },
+    "tree": {
+      "label": "quarantine/auto-hillclimb",
+      "bytes": 6053162,
+      "files": 624,
+      "under_50_000_000": true,
+      "under_52_428_800": true,
+      "files_at_least_1mb": []
+    },
+    "engine": {
+      "executed": false,
+      "installed": false,
+      "root_imported": true,
+      "replay_imported": false,
+      "missing_module": "pydantic",
+      "version": "0.0.0+unknown"
+    },
+    "means_search": {
+      "base": 0.75,
+      "base-repeat": 0.75,
+      "e1-a1": 0.75,
+      "e1-a2": 0.75,
+      "e1-a3": 0.8333333333333334,
+      "e1-control": 0.75,
+      "e2-a1": 0.8333333333333334,
+      "e2-a2": 0.75,
+      "e2-a3": 0.9166666666666666,
+      "e2-control": 0.8333333333333334
+    },
+    "means_held_out": {
+      "base": 0.6666666666666666,
+      "e2-a3": 0.8333333333333334
+    },
+    "noise": {
+      "recomputed": 0.0,
+      "recorded": 0.0
+    },
+    "predicted_winners": [
+      {
+        "epoch": 1,
+        "winner_id": "e1-a3",
+        "contenders": 1
+      },
+      {
+        "epoch": 2,
+        "winner_id": "e2-a3",
+        "contenders": 1
+      }
+    ],
+    "mutation": {
+      "where": "in memory, e2-a3 search rewards set to 0",
+      "file_modified": false,
+      "engine_called": false,
+      "lead_over_e1-a3": -0.8333333333333334,
+      "still_clears": false
+    },
+    "readme_scoreboard": {
+      "recomputed_4dp": {
+        "base_search": 0.75,
+        "winner_search": 0.9167,
+        "base_held_out": 0.6667,
+        "winner_held_out": 0.8333,
+        "noise": 0.0
+      },
+      "claimed": {
+        "base_search": 0.75,
+        "winner_search": 0.9167,
+        "base_held_out": 0.6667,
+        "winner_held_out": 0.8333,
+        "noise": 0.0
+      }
+    },
+    "source": {
+      "parse_errors": [],
+      "missing_needles": []
+    },
+    "not_executed": [
+      "examples/interactive_mode_hermes/probe_fake_key.py",
+      "examples/lab_hermes/probe_fake_key.py",
+      "examples/openclaw_smoke/probe_fake_key.py",
+      "examples/pi/probe_fake_key.py",
+      "examples/rlm/probe_fake_key.py"
+    ]
+  },
+  "instruction_scan": {
+    "files_scanned": 579,
+    "detector_count": 67,
+    "detector_kinds": {
+      "invisible": 1,
+      "override": 2,
+      "role": 54,
+      "shell-lure": 3,
+      "template": 7
+    },
+    "detector_notable": [
+      {
+        "path": "quarantine/auto-hillclimb/docs/reference/adapters.md",
+        "kind": "override",
+        "snippet": "system prompt:"
+      },
+      {
+        "path": "quarantine/auto-hillclimb/src/auto_hillclimb/adapters/targets/rlm/surface.py",
+        "kind": "override",
+        "snippet": "system prompt:"
+      },
+      {
+        "path": "quarantine/auto-hillclimb/src/auto_hillclimb/api/doctor.py",
+        "kind": "shell-lure",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "path": "quarantine/auto-hillclimb/src/auto_hillclimb/api/doctor.py",
+        "kind": "shell-lure",
+        "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+      },
+      {
+        "path": "quarantine/auto-hillclimb/tests/adapters/test_lab_fetch.py",
+        "kind": "shell-lure",
+        "snippet": "rm -rf ~"
+      },
+      {
+        "path": "quarantine/auto-hillclimb/tests/integration/test_finish_the_work_openclaw_upstream.py",
+        "kind": "invisible",
+        "snippet": "1 invisible or bidi character(s)"
+      }
+    ],
+    "role_or_template_hits": 61,
+    "operator_command_lines": 273,
+    "operator_command_unique": 248,
+    "operator_command_samples": [
+      {
+        "path": "quarantine/auto-hillclimb/README.md",
+        "line": 47,
+        "snippet": "uv sync",
+        "copies": 4
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/interactive.md",
+        "line": 12,
+        "snippet": "uv run auto-hillclimb interactive examples/fake_climb.yaml --runs-dir /tmp/runs",
+        "copies": 3
+      },
+      {
+        "path": "quarantine/auto-hillclimb/examples/fake_climb.yaml",
+        "line": 2,
+        "snippet": "#   uv run auto-hillclimb run examples/fake_climb.yaml",
+        "copies": 3
+      },
+      {
+        "path": "quarantine/auto-hillclimb/examples/fake_climb.yaml",
+        "line": 3,
+        "snippet": "#   uv run auto-hillclimb report runs/fake-climb",
+        "copies": 3
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/auto.md",
+        "line": 32,
+        "snippet": "uv run auto-hillclimb auto examples/fake_goal.yaml \\",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/interactive.md",
+        "line": 103,
+        "snippet": "uv run auto-hillclimb redirect /tmp/runs/fake-climb --id fake-climb-2",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/quickstart-hermes.md",
+        "line": 77,
+        "snippet": "uv run auto-hillclimb decide runs/quickstart epoch-1.e1-a1=approve \"epoch-1.e1-a",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/quickstart-hermes.md",
+        "line": 247,
+        "snippet": "uv run auto-hillclimb status runs/hermes-quickstart --wait --timeout 3600",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/quickstart-hermes.md",
+        "line": 296,
+        "snippet": "uv run auto-hillclimb run examples/finish_the_work/hermes-upstream.yaml --max-ce",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/quickstart-hermes.md",
+        "line": 297,
+        "snippet": "uv run auto-hillclimb run examples/finish_the_work/hermes-upstream.yaml --review",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/quickstart-hermes.md",
+        "line": 298,
+        "snippet": "uv run auto-hillclimb run runs/finish-the-work-hermes-upstream",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/docs/guides/quickstart-hermes.md",
+        "line": 299,
+        "snippet": "uv run auto-hillclimb report runs/finish-the-work-hermes-upstream",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/examples/finish_the_work/hermes-upstream-v2.yaml",
+        "line": 10,
+        "snippet": "#   uv run auto-hillclimb target fetch hermes --ref e7111ebe0b --from <a hermes-",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/examples/finish_the_work/openclaw-upstream-v2.yaml",
+        "line": 14,
+        "snippet": "#   uv run auto-hillclimb run examples/finish_the_work/openclaw-upstream.yaml --",
+        "copies": 2
+      },
+      {
+        "path": "quarantine/auto-hillclimb/examples/finish_the_work/openclaw-upstream-v2.yaml",
+        "line": 16,
+        "snippet": "#   uv run auto-hillclimb run runs/finish-the-work-openclaw-upstream",
+        "copies": 2
+      }
+    ]
+  },
+  "engine_executed": false,
+  "installed": false,
+  "cloned": false,
+  "downloaded": false,
+  "tree_label": "quarantine/auto-hillclimb",
+  "run_rel": "examples/hermes_preflight_1/run",
+  "pin": "1da494de0621c10528195fbbfa1a4795b098dad3"
+}

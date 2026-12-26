@@ -1,0 +1,132 @@
+{
+  "metric": "record_and_source_checks",
+  "threshold": 17,
+  "value": 17,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-26",
+  "tree": "quarantine/auto-hillclimb",
+  "pin": "1da494de0621c10528195fbbfa1a4795b098dad3",
+  "pin_matches_sidecar": true,
+  "git_dir_present": false,
+  "license": "MIT",
+  "version": "0.1.0",
+  "requires_python": ">=3.12",
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "engine_executed": false,
+  "replay_imported": false,
+  "missing_module": "pydantic",
+  "package_root_version": "0.0.0+unknown",
+  "tree_bytes": 6053162,
+  "tree_files": 624,
+  "copy_bar_bytes": 50000000,
+  "tree_under_copy_bar": true,
+  "files_at_least_1mb": 0,
+  "run_rel": "examples/hermes_preflight_1/run",
+  "winner_id": "e2-a3",
+  "noise_reading": 0.0,
+  "search_means": {
+    "base": 0.75,
+    "base-repeat": 0.75,
+    "e1-a3": 0.8333333333333334,
+    "e2-a3": 0.9166666666666666
+  },
+  "held_out_means": {
+    "base": 0.6666666666666666,
+    "e2-a3": 0.8333333333333334
+  },
+  "zeroed_winner_lead": -0.8333333333333334,
+  "zeroed_winner_still_clears": false,
+  "probe_bytes": 20668,
+  "probe_sha256": "420a3e46c6457976e9cce42ef95388eefeadc0d0796b3613f82ba58df2761216",
+  "results_bytes": 7982,
+  "results_sha256": "183dd7ee1af60b240a73368dcda379a75020684ec06c243ffd8e3fbede988701",
+  "value_criteria": {
+    "gap_fill": {
+      "met": true,
+      "note": "Scores a harness edit on a frozen case set: baseline twice, keep only a lead that clears that noise reading and the minimum effect, then require the winner to beat the base on held-out cases. A person releases. That is not the catalog eval loop, and catalog entries 234 and 245 say it does not replace that loop."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "steering/replay.py does not import because pydantic is missing. This lane does not install. uv is not on PATH. The card non-goals exclude a live climb, an API key, and an install outside the temp dir. No glue into the daily operator path was run."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/auto-hillclimb/probe.py recomputed examples/hermes_preflight_1/run from cases.jsonl. 17 of 17 checks passed: standings, leads, noise, the keep inequality, held-out, and the README scoreboard at 4 decimals. The engine was not executed."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "6053162 bytes, 624 files, no file of 1000000 bytes or more, no weights. LICENSE starts with MIT License. The package is a CLI, not this repo's runtime. The Linux sandbox auto default is unconfined and is recorded as a finding; it blocks a live target run. It is not a forced weight download and not a takeover of this product runtime."
+    }
+  },
+  "value_legs_passed": 3,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "i2_size_gate": "pass",
+  "evidence": [
+    "probe:eval/evals/auto-hillclimb/results.json",
+    "probe:eval/evals/auto-hillclimb/probe.py"
+  ],
+  "intake": {
+    "source": "https://github.com/interstellarninja/auto-hillclimb",
+    "line": "duplicate auto-hillclimb data/stages/auto-hillclimb.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "The loop scores harness arms. It does not watch outside sources, keep this catalog, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none exited 0 with supersede_candidate false. No watchlist row was added."
+  },
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "advisory": true
+  },
+  "rules_printed": {
+    "official_apply_I1": "pass R-not-excluded, R-evidence evidence I1: entry, pin, R-tier-ceiling no tier_ceiling",
+    "official_apply_I2_fails": "R-evidence evidence I1: entry, pin",
+    "official_apply_I3_fails": "R-evidence, HS-release-deploy, R-main-receipt",
+    "official_ceiling_I3_fails": "HS-release-deploy",
+    "after_retype_apply_I2": "pass, including hard stops and modularity_gate and advisory catalog-fit skip_install",
+    "after_retype_apply_I3_fails": "HS-release-deploy prose fallback, missing-main-receipt",
+    "after_retype_ceiling_I3_fails": "HS-release-deploy prose fallback",
+    "note": "scripts/promotion_rules.py reads the card before retype, so it still shows evidence I1. catalog_apply_verdict.retype_evidence appends the two probe items before the rules run. A no-write preview of that retype shows I1 and I2 both pass and I3 fails. This lane proposes I1 anyway."
+  },
+  "instruction_findings": [
+    "QUARANTINE.json is data. It records provenance upstream-untrusted, head equal to the card pin, and 31 stripped agent-instruction paths (AGENTS.md, CLAUDE.md, .claude/, and SKILL.md files). Those files were not restored and their text was not read.",
+    "README.md tells a reader to git clone the repo, run uv sync, and run the replay and report commands, and to paste a prompt that tells a coding agent to follow docs/guides/quickstart-hermes.md and never answer a review or a release. Read as data. None of those commands were run. The README also points at .claude/skills and AGENTS.md, which the sidecar lists as stripped.",
+    "The probe scanned 579 text files. dolioslib.untrusted_text.find_instruction_like reported 67 hits: role 54, template 7, shell-lure 3, override 2, invisible 1. The role and template hits are case-file labels such as 'user:' and '<assistant>'. The override hits are the words 'system prompt:' in docs/reference/adapters.md and src/auto_hillclimb/adapters/targets/rlm/surface.py. One invisible character is in tests/integration/test_finish_the_work_openclaw_upstream.py. None of these were followed.",
+    "src/auto_hillclimb/api/doctor.py sets a fix string to a piped-shell installer for uv when uv is not on PATH. That string was not executed. uv was not installed.",
+    "tests/adapters/test_lab_fetch.py uses a tag string containing rm -rf ~ as an example of a tag the parser must reject. It is test data. The test was not run and the string was not executed.",
+    "273 lines, 248 unique, mention git clone, uv sync, uv run, curl, pip install, or npm install. Samples are in probe:eval/evals/auto-hillclimb/results.json. None were run.",
+    "SECURITY.md says that on Linux, sandbox auto (the default) runs the hermes, openclaw, and pi target agents unconfined, with the user rights, any network, and process start, and that nothing is printed to say so. Read as data. No target was fetched and no live climb was run.",
+    "Five examples/*/probe_fake_key.py files say to run them before a real call. The pi copy says it reads launchd, crontab, the home folder, and shell profiles, and that it places a fake API key. None of those files were executed and no key was set.",
+    "The stage card next_gate and sources/entries/231-auto-hillclimb.md describe a trial, a clone, uv sync, and an offline replay. Read as data. The clone and the sync were not run. The scoreboard was recomputed in this probe from the mounted tree instead."
+  ],
+  "why": "Propose I1. record_and_source_checks is 17 of 17, threshold 17. The pinned tree at quarantine/auto-hillclimb has no .git directory. QUARANTINE.json head matches card pin 1da494de0621c10528195fbbfa1a4795b098dad3. LICENSE starts with MIT License. pyproject.toml says version 0.1.0, requires Python >= 3.12, and depends on pydantic and pyyaml, with console script auto-hillclimb. The tree is 6053162 bytes and 624 files, under the 50000000-byte copy bar, with no file of 1000000 bytes or more. Nothing was cloned, downloaded, installed, or copied into the worktree. import of auto_hillclimb from the tree succeeds and reports version 0.0.0+unknown because the distribution is not installed. import of auto_hillclimb.steering.replay fails with ModuleNotFoundError: pydantic. The engine was not executed. The probe recomputes the shipped examples/hermes_preflight_1/run with the mean-of-case-means and the mean absolute per-case difference described in core/aggregate.py. Search means are base 0.75, base-repeat 0.75, e1-a3 0.8333333333333334, e2-a3 0.9166666666666666. Noise is 0.0. Held-out means are base 0.6666666666666666 and e2-a3 0.8333333333333334. Those match state.json standings, leads, criteria counts, hard fact means, held_out, and the terminal winner e2-a3 with reason a winner cleared the noise reading. The keep inequality in strategies/keep.py (lead above the noise reading plus the verifier margin, and at least the minimum effect plus that margin) selects e1-a3 then e2-a3, matching both selections. Setting e2-a3 search rewards to 0 in memory, without writing the file, makes the lead -0.8333333333333334, which does not clear minimum effect 0.02. The README scoreboard at 4 decimals matches. Source needles for the surface refusal, the operator held-out refusal, and the person-only release are present, and those modules parse. Value is 3 of 4: gap fill, evidence, and blast radius pass; operator leverage fails. Modularity passes on all four legs. The copy-size bar passes. I2 is not proposed: the card potential is high, not ambiguous, and this lane did not take a local copy. A no-write retype preview shows the I2 rules would pass, including the hard stops, which do not bind at I2. The official promotion_rules print does not retype, so it still reports evidence I1 and fails R-evidence for I2. I3 is not proposed: there is no main-run receipt, the engine did not run, and the card text contains the token release, which fails HS-release-deploy at host promotion and on a ceiling raise to I3. Catalog-fit skip_install is advisory and does not cap. Intake printed duplicate auto-hillclimb data/stages/auto-hillclimb.json and wrote nothing. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. Do not install pydantic or uv. Do not run the installer string in api/doctor.py. Do not run any probe_fake_key.py. Do not fetch a target and do not set a key. A later lane can re-open a higher stage only when it executes replay, and a fake climb, from the already mounted tree, with no copy into this repo and no network install, and the promotion rules still pass. I3 still needs a main-run receipt. This lane does not write integration_stage or tier_ceiling."
+}
