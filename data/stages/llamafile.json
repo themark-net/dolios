@@ -1,6 +1,6 @@
 {
   "name": "llamafile",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/207-llamafile.md",
   "github": "https://github.com/mozilla-ai/llamafile",
@@ -24,7 +24,9 @@
   ],
   "evidence": [
     "entry:sources/entries/207-llamafile.md",
-    "pin:334e66444a96d5429fd2d667301bd067029b1eb5"
+    "pin:334e66444a96d5429fd2d667301bd067029b1eb5",
+    "probe:eval/evals/llamafile/results.json",
+    "probe:eval/evals/llamafile/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -162,6 +164,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ]
 }
