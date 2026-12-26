@@ -33,7 +33,9 @@
     "pin:ff5f83e37063a38ec55ab7dd2b0fcdc435f4a72c",
     "version:0.2.6",
     "ops:eval/evq1107/agentplay/REPORT.md",
-    "eval/evq1107/agentplay/VERDICT"
+    "eval/evq1107/agentplay/VERDICT",
+    "probe:eval/evals/agentplay/results.json",
+    "probe:eval/evals/agentplay/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
