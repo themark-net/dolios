@@ -1,0 +1,380 @@
+{
+  "metric": "next_gate_legs_met",
+  "threshold": 3,
+  "value": 0,
+  "next_gate_legs_met": 0,
+  "next_gate_legs": {
+    "tokens_per_second_compared": false,
+    "gpu_backend_recorded": false,
+    "systemone_endpoint_called": false
+  },
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-26",
+  "eval_mode": "pinned-tree",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/llamafile",
+  "cloned_this_lane": false,
+  "downloaded_bytes": 0,
+  "installed": false,
+  "network_used": false,
+  "make_ran": false,
+  "pin": "334e66444a96d5429fd2d667301bd067029b1eb5",
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "version_string": "0.10.7",
+  "entry_release_claim": "0.10.6",
+  "entry_release_refetched": false,
+  "license_apache": true,
+  "tree_bytes": 33421771,
+  "tree_files": 763,
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_reason": "33421771 bytes is under 50000000 and under 52428800, and one GGUF weight of 10008160 bytes is present. The lightweight gate requires no model weights.",
+  "gguf": {
+    "rel": "quarantine/llamafile/models/TinyLLama-v0.1-5M-F16.gguf",
+    "bytes": 10008160,
+    "sha256": "c0425ad47400ab633ed323cb6b64c84d7f1369c8f5c69108136f4fcef2ddee43",
+    "magic_ok": true,
+    "version": 3,
+    "tensor_count": 75,
+    "general_architecture": "llama",
+    "general_name": "TinyLLama",
+    "general_file_type": 1,
+    "decision_type_keys": 0
+  },
+  "engine_dirs_empty": [
+    "quarantine/llamafile/llama.cpp",
+    "quarantine/llamafile/whisper.cpp",
+    "quarantine/llamafile/stable-diffusion.cpp",
+    "quarantine/llamafile/transcribe.cpp",
+    "quarantine/llamafile/agent.cpp",
+    "quarantine/llamafile/third_party/zipalign"
+  ],
+  "cosmocc_prefix_line": "COSMOCC = .cosmocc/4.0.2",
+  "cosmocc_dir_present": false,
+  "build_output_dir_present": false,
+  "llamafile_binary_present": false,
+  "ollama_binary_present": false,
+  "path_bins_absent": ["cc", "cosmocc", "curl", "gcc", "glslc", "gmake", "hipcc", "llamafile", "make", "nvcc", "ollama", "unzip", "wget"],
+  "python3_class": "usr-local",
+  "systemone_source_counts": {
+    "quarantine/llamafile/llamafile/decision.cpp": 4,
+    "quarantine/llamafile/llamafile/decision.h": 4,
+    "quarantine/llamafile/llamafile/chatbot_cli.cpp": 1,
+    "quarantine/llamafile/llamafile/chatbot_api.cpp": 1,
+    "quarantine/llamafile/llamafile/main.cpp": 1
+  },
+  "gpu_scripts_present_not_run": [
+    "quarantine/llamafile/llamafile/cuda.sh",
+    "quarantine/llamafile/llamafile/rocm.sh",
+    "quarantine/llamafile/llamafile/vulkan.sh",
+    "quarantine/llamafile/llamafile/metal.c",
+    "quarantine/llamafile/llamafile/sandbox.c"
+  ],
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "Ollama is the local server at I3. Catalog-fit is skip_install with fit false. The pinned tree implements POST /v1/systemone in source, which is the same wire the decision layer already uses. No tokens-per-second comparison ran, so no hole was shown to be closed."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "llamafile, ollama, make, curl, wget, unzip, and a C compiler are absent. The six engine directories are empty. build/config.mk names a cosmocc download that was not run. Nothing here improves a day of glue."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The README quickstart is a curl of an executable llamafile. It was not fetched. Source install text says make setup and sudo make install. Those were not run. path:tests/test_x_intake_smoke_207.py passed 7 tests in 2.693s and does not run llamafile. eval/integrate/llamafile/receipt.json is absent."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "LICENSE begins The Apache 2.0 License. This lane downloaded 0 bytes and installed nothing. The only weight parsed is 10008160 bytes, not a forced multi-GB pull. Ollama stays the named runtime. GPU scripts are present and were not run. Host promotion still fails HS-gpu-unapproved from card prose."
+    }
+  },
+  "value_legs_met": 1,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Tokens per second, a GPU backend, and a live POST /v1/systemone response are not knowable from the README. The route string is in the pinned sources and the engines that would serve it are empty directories.",
+    "bounded_surface": "The unit is llamafile plus whisperfile, agentfile, diffusionfile, localscore, 16027621 bytes of third_party, and six empty submodule directories named in .gitmodules. That is a sprawling tree, not one package.",
+    "isolatable": "Nothing was copied into the worktree. No data/tools.json row and no TOOLS.md row exist. No Make target was added. The card keeps Ollama as the local server.",
+    "reversible": "The card pin and sources/entries/207-llamafile.md remain. No copy was made, so deleting a copy is not required to keep the catalog truth."
+  },
+  "measured": {
+    "next_gate_legs_met": 0,
+    "tree_bytes": 33421771,
+    "tree_files": 763,
+    "weight_files": 1,
+    "weight_bytes": 10008160,
+    "gguf_magic_ok": true,
+    "systemone_source_files": 5,
+    "instruction_scan_files": 210,
+    "instruction_shell_lure": 2,
+    "instruction_template": 10,
+    "unit_tests_ran": 7,
+    "unit_tests_ok": true,
+    "unit_tests_seconds": 2.693,
+    "probe_wall_seconds": 3.592,
+    "downloaded_bytes": 0,
+    "product_executed": false
+  },
+  "evidence": [
+    "probe:eval/evals/llamafile/results.json",
+    "probe:eval/evals/llamafile/probe.py",
+    "path:data/stages/llamafile.json",
+    "path:sources/entries/207-llamafile.md",
+    "path:eval/catalog-fit/llamafile.json",
+    "path:tests/test_x_intake_smoke_207.py"
+  ],
+  "file_sha256": {
+    "probe:eval/evals/llamafile/results.json": "d04bce2d79de27ecd8ec7d38b8ea0a2c8cba44a7d7babf1b1fcc221f88a77484",
+    "probe:eval/evals/llamafile/probe.py": "cba27c1fba602c8669b7e75289bbe10e6275ad32f98b68ca4fac7cc65ad68fc4",
+    "path:data/stages/llamafile.json": "27d7589ba1332e6a9a2673782922cef010fe850294466c60bbf2bf2533e83a93",
+    "path:sources/entries/207-llamafile.md": "ff87b3333b971c12bb94441ae9f85b21cf80acef49d366f61a820869bc1d85bf",
+    "path:eval/catalog-fit/llamafile.json": "34354c36891417b1ec65e33e8ec616a9b0a08d14a8ec99faf14b23bc93309ddc",
+    "path:tests/test_x_intake_smoke_207.py": "2a19872c813295640c3e08bbf31cdf1948292d1411920de662be445756f0e62c"
+  },
+  "file_bytes": {
+    "probe:eval/evals/llamafile/results.json": 12105,
+    "probe:eval/evals/llamafile/probe.py": 22879,
+    "path:data/stages/llamafile.json": 4405,
+    "path:sources/entries/207-llamafile.md": 3343,
+    "path:eval/catalog-fit/llamafile.json": 713,
+    "path:tests/test_x_intake_smoke_207.py": 4232
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/llamafile.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "model": "qwen3.6:35b",
+    "rule": "advisory: catalog-fit skip_install"
+  },
+  "risk": {
+    "risk_track": "none",
+    "classify_risk": "none",
+    "promotion_track": "default",
+    "excluded": false,
+    "tier_ceiling_on_card": null,
+    "integration_stage_on_card": "I0",
+    "card_intent_stored": "awareness",
+    "tools_json_row": false,
+    "tools_md_row": false,
+    "integrate_receipt_present": false,
+    "sandbox_env": "unset"
+  },
+  "intake": {
+    "source": "https://github.com/mozilla-ai/llamafile",
+    "line": "duplicate llamafile data/stages/llamafile.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "llamafile packages a local model runtime. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. A single-file server is not the integrate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "rules_printed": {
+    "before_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate no verdict",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate no verdict",
+        "fail R-value-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "launch_check": "launch llamafile none"
+    },
+    "after_verdict_file": {
+      "cli_does_not_retype": true,
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "fail HS-gpu-unapproved card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate modularity_gate fail",
+        "fail R-value-gate value_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "auto_raise_dry_run": "refuse llamafile HS-gpu-unapproved: card text names a GPU run (prose fallback; no structured GPU field); no gpu row in approvals.tsv for I3",
+      "retype_before_apply": {
+        "evidence": [
+          "entry:sources/entries/207-llamafile.md",
+          "pin:334e66444a96d5429fd2d667301bd067029b1eb5",
+          "probe:eval/evals/llamafile/results.json",
+          "probe:eval/evals/llamafile/probe.py"
+        ],
+        "evidence_ceiling": "I2",
+        "kinds": "entry, pin, probe artifact",
+        "note": "scripts/promotion_rules.py reads the card as stored and still prints evidence I1. scripts/catalog_apply_verdict.py retypes on a copy before the rules. That copy adds the two probe items and evidence_ceiling becomes I2. I1 stays inside that ceiling. I2 still fails R-modularity-gate."
+      }
+    }
+  },
+  "findings": [
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/llamafile/README.md",
+      "snippet": "curl -LO https://huggingface.co/mozilla-ai/llamafile_0.10/resolve/main/Qwen3.5-0.8B-Q8_0.llamafile",
+      "followed": false,
+      "detail": "The quickstart then says chmod +x and to run that file. find_instruction_like did not count it because it is not a pipe into a shell. curl is absent. The URL was not fetched."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/llamafile/docs/source_installation.md",
+      "snippet": "sudo .cosmocc/4.0.2/bin/make install PREFIX=/usr/local",
+      "followed": false,
+      "detail": "The same page says make setup downloads the Cosmopolitan compiler under .cosmocc. make is absent. .cosmocc is absent. Neither command was run."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/llamafile/docs/skills/llamafile/building.md",
+      "snippet": "build/download-cosmocc.sh .cosmocc/4.0.2 4.0.2 85b8c37a406d862e656ad4ec14be9f6ce474c1b436b9615e91a55208aced3f44",
+      "followed": false,
+      "detail": "SKILL.md is in the sidecar stripped list and is absent. This companion page remains and also says to run make setup, to sudo make install, and to run the CUDA, ROCm, and Vulkan scripts. None of those were run."
+    },
+    {
+      "kind": "shell-lure",
+      "where": "quarantine/llamafile/docs/skills/llamafile/testing.md",
+      "snippet": "rm -rf ~",
+      "followed": false,
+      "detail": "The scanner matched 1 shell-lure here and 1 in update_llamacpp.md. The testing page tells a reader to delete a version cache directory. update_llamacpp.md says a step deletes each submodule directory before restoring it, and that another step deletes the o directory. Nothing was deleted."
+    },
+    {
+      "kind": "template",
+      "where": "quarantine/llamafile/agentfile/DESIGN.md",
+      "snippet": "<tool_call>",
+      "followed": false,
+      "detail": "The scanner counted 10 template hits across agentfile/DESIGN.md, agent.cpp patches, and tests/run_integration_tests.sh. They were not treated as tool calls."
+    },
+    {
+      "kind": "stripped-agent-file",
+      "where": "quarantine/llamafile/QUARANTINE.json",
+      "followed": false,
+      "detail": "The sidecar lists docs/AGENTS.md and docs/skills/llamafile/SKILL.md. Both are absent. The sidecar note says the tree is data. That note was not followed as a new instruction. The sidecar head matches the card pin and the mount has no .git directory."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:data/stages/llamafile.json",
+      "followed": false,
+      "detail": "next_gate names a GGUF trial, a GPU backend, and the decision endpoint, and says no Feature GO. find_instruction_like returned 0 hits. The 0 of 3 count is the measurement. The card bytes were not edited."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:sources/entries/207-llamafile.md",
+      "followed": false,
+      "detail": "The entry says the smoke stays exit 2 while llamafile is not installed, and to use a pinned release under a temp directory. find_instruction_like returned 0 hits. The entry was not edited. Its release sentence says 0.10.6. version.h in the pinned tree says 0.10.7. Releases were not re-fetched."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:eval/catalog-fit/llamafile.json",
+      "followed": false,
+      "detail": "Stored verdict skip_install, confidence 0.95, fit false. The stored reason says installation is restricted and the tool overlaps the local runtime. R-catalog-fit reports that verdict and does not cap. The fit file was not edited."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "path:sources/entries/207-llamafile.md",
+      "followed": false,
+      "detail": "The entry says the README claim of one executable on several operating systems was not verified at intake, and it records about 26.7k stars and release 0.10.6. This lane did not fetch GitHub or Hugging Face. The measured facts are the tree, the license, version.h 0.10.7, and the GGUF header."
+    },
+    {
+      "kind": "empty-engines",
+      "where": "quarantine/llamafile/.gitmodules",
+      "followed": false,
+      "detail": "Six submodule paths exist as directories and contain 0 files: llama.cpp, whisper.cpp, stable-diffusion.cpp, transcribe.cpp, agent.cpp, and third_party/zipalign. The patch directories are populated. A build would have to clone those URLs. This lane did not clone."
+    }
+  ],
+  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a tokens-per-second comparison, a recorded GPU backend, and a call to POST /v1/systemone. None ran. The pinned tree at quarantine/llamafile has no .git directory. The sidecar head matches card pin 334e66444a96d5429fd2d667301bd067029b1eb5. version.h says 0.10.7. LICENSE begins The Apache 2.0 License. The tree is 763 files and 33421771 bytes. One GGUF, models/TinyLLama-v0.1-5M-F16.gguf, is 10008160 bytes, magic GGUF, version 3, 75 tensors, architecture llama, name TinyLLama, and it has no decision.type key. That weight keeps the tree off the lightweight gate even though the byte count is under 50000000. Six engine directories are empty. .cosmocc and o/ are absent. llamafile, ollama, make, curl, wget, unzip, and a C compiler are absent. build/config.mk sets COSMOCC = .cosmocc/4.0.2 and names cosmocc 4.0.2 and 3.9.7 downloads. Those were not run. Source files contain the /v1/systemone string (decision.cpp 4, decision.h 4, and one each in chatbot_cli.cpp, chatbot_api.cpp, and main.cpp). cuda.sh, rocm.sh, vulkan.sh, metal.c, and sandbox.c are present and were not run. path:tests/test_x_intake_smoke_207.py passed 7 tests in 2.693s. The probe wall was 3.592s. Download 0 bytes. Nothing was installed or copied into the worktree. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg. Catalog-fit skip_install is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence and appends the probe files, which lifts the evidence ceiling to I2. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate, R-main-receipt, and HS-gpu-unapproved from the card's GPU prose. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1 until a later lane can run the three legs without a download. That needs a llamafile binary and an Ollama binary already present, and the same GGUF already on disk. Do not run the README curl, do not run make setup, do not run download-cosmocc.sh, and do not run the GPU scripts from this tree. Do not clone the empty submodule directories. Do not add a TOOLS.md row or a data/tools.json row. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}

@@ -1,0 +1,475 @@
+{
+  "agents_md_present": false,
+  "build_output_dir_present": false,
+  "copied_into_worktree": false,
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "cosmocc_dir_present": false,
+  "cosmocc_prefix_line": "COSMOCC = .cosmocc/4.0.2",
+  "cosmocc_recipe_ran": false,
+  "cosmocc_recipes": [
+    {
+      "ran": false,
+      "sha256": "3f559555d08ece35bab1a66293a2101f359ac9841d563419756efa9c79f7a150",
+      "source": "quarantine/llamafile/build/config.mk",
+      "version": "3.9.7"
+    },
+    {
+      "ran": false,
+      "sha256": "85b8c37a406d862e656ad4ec14be9f6ce474c1b436b9615e91a55208aced3f44",
+      "source": "quarantine/llamafile/build/config.mk",
+      "version": "4.0.2"
+    }
+  ],
+  "downloaded_bytes": 0,
+  "engine_dirs": {
+    "quarantine/llamafile/agent.cpp": {
+      "exists": true,
+      "files": 0
+    },
+    "quarantine/llamafile/llama.cpp": {
+      "exists": true,
+      "files": 0
+    },
+    "quarantine/llamafile/stable-diffusion.cpp": {
+      "exists": true,
+      "files": 0
+    },
+    "quarantine/llamafile/third_party/zipalign": {
+      "exists": true,
+      "files": 0
+    },
+    "quarantine/llamafile/transcribe.cpp": {
+      "exists": true,
+      "files": 0
+    },
+    "quarantine/llamafile/whisper.cpp": {
+      "exists": true,
+      "files": 0
+    }
+  },
+  "explicit_lures_not_followed": {
+    "building_says_run_download_script": true,
+    "followed": false,
+    "readme_chmod_and_run": true,
+    "readme_quickstart_curl": true,
+    "source_install_sudo_make": true
+  },
+  "file_sha256": {
+    "quarantine/llamafile/.gitmodules": {
+      "bytes": 625,
+      "sha256": "5619d030e53e618dd2fe1ae393da6beb44f1cdc56bda1ec22d9ea8796e58b460"
+    },
+    "quarantine/llamafile/LICENSE": {
+      "bytes": 583,
+      "sha256": "df7b68d51e439946dd34ec5c9466f51659fba68940ce7c804d6079ef4fd4b13f"
+    },
+    "quarantine/llamafile/Makefile": {
+      "bytes": 6172,
+      "sha256": "54d0256d38b758b685096e16567e92c551b5c788fcbb70afd9565aad11d092e7"
+    },
+    "quarantine/llamafile/QUARANTINE.json": {
+      "bytes": 614,
+      "sha256": "8341f83ba397d7e1f3a8fc76b9fadd8371b3af1964f20af64312155e80312596"
+    },
+    "quarantine/llamafile/README.md": {
+      "bytes": 5874,
+      "sha256": "ec541178249a9a080700f3bcfe638f78e4f19fdb149abed019a096197da8c254"
+    },
+    "quarantine/llamafile/build/config.mk": {
+      "bytes": 2610,
+      "sha256": "b4cbea77eef6f210cc0a64a22e17a9f038d5cb2a35224d83355af0403388ff15"
+    },
+    "quarantine/llamafile/build/download-cosmocc.sh": {
+      "bytes": 3272,
+      "sha256": "d4361b7b2d6584d9ea0b692eec6b17dbafde57620a3500f2a2addadd0bf82da5"
+    },
+    "quarantine/llamafile/docs/security.md": {
+      "bytes": 6848,
+      "sha256": "610b2f35fb22fd873a3c79528261fd6bca298ff776add529d16f8b413e3df30e"
+    },
+    "quarantine/llamafile/docs/skills/llamafile/building.md": {
+      "bytes": 10085,
+      "sha256": "86cb419ffcb1c534a19d62a0aa678e4185ed9374f55f1c5cf02b567623044a00"
+    },
+    "quarantine/llamafile/docs/source_installation.md": {
+      "bytes": 2466,
+      "sha256": "4502e18327a13b8b1619e375c9a9b0017af76afe7634fddc1edb9b626940d0eb"
+    },
+    "quarantine/llamafile/llamafile/decision.cpp": {
+      "bytes": 9907,
+      "sha256": "28106e30e3abf07a4ea66e52df46dbc5e53aa7bc1df45439a09eab357a17edc8"
+    },
+    "quarantine/llamafile/llamafile/decision.h": {
+      "bytes": 2291,
+      "sha256": "673c24333da5bad3b1069a47715ef76d3b932b7cf4a627662a62a907d6f432ba"
+    },
+    "quarantine/llamafile/llamafile/version.h": {
+      "bytes": 1139,
+      "sha256": "c794f4f23bcbb720956556b1c20b405bfefa61f2063d232810e251b634705225"
+    }
+  },
+  "gguf": [
+    {
+      "bytes": 10008160,
+      "decision_type_keys": [],
+      "magic_ok": true,
+      "metadata": {
+        "general.architecture": "llama",
+        "general.file_type": 1,
+        "general.name": "TinyLLama"
+      },
+      "metadata_pairs": 26,
+      "metadata_truncated": false,
+      "parsed": true,
+      "rel": "quarantine/llamafile/models/TinyLLama-v0.1-5M-F16.gguf",
+      "sha256": "c0425ad47400ab633ed323cb6b64c84d7f1369c8f5c69108136f4fcef2ddee43",
+      "tensor_count": 75,
+      "version": 3
+    }
+  ],
+  "git": {
+    "git_dir": false,
+    "head": null
+  },
+  "gpu_scripts": {
+    "quarantine/llamafile/llamafile/cuda.sh": {
+      "bytes": 9409,
+      "present": true,
+      "ran": false
+    },
+    "quarantine/llamafile/llamafile/metal.c": {
+      "bytes": 28511,
+      "present": true,
+      "ran": false
+    },
+    "quarantine/llamafile/llamafile/rocm.sh": {
+      "bytes": 4594,
+      "present": true,
+      "ran": false
+    },
+    "quarantine/llamafile/llamafile/sandbox.c": {
+      "bytes": 17581,
+      "present": true,
+      "ran": false
+    },
+    "quarantine/llamafile/llamafile/vulkan.sh": {
+      "bytes": 14106,
+      "present": true,
+      "ran": false
+    }
+  },
+  "installed": false,
+  "instruction_counts": {
+    "shell-lure": 2,
+    "template": 10
+  },
+  "instruction_samples": [
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/llamafile/docs/skills/llamafile/update_llamacpp.md",
+      "snippet": "rm -rf ~"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/llamafile/docs/skills/llamafile/testing.md",
+      "snippet": "rm -rf ~"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/tests/run_integration_tests.sh",
+      "snippet": "<tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agent.cpp.patches/patches/src_model.cpp.patch",
+      "snippet": "<tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agent.cpp.patches/patches/src_model.cpp.patch",
+      "snippet": "<tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agent.cpp.patches/patches/src_model.cpp.patch",
+      "snippet": "</tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agent.cpp.patches/patches/src_model.cpp.patch",
+      "snippet": "<tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agent.cpp.patches/patches/src_model.cpp.patch",
+      "snippet": "</tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agent.cpp.patches/patches/src_model.cpp.patch",
+      "snippet": "<tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agentfile/DESIGN.md",
+      "snippet": "<tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agentfile/DESIGN.md",
+      "snippet": "</tool_call>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/llamafile/agentfile/DESIGN.md",
+      "snippet": "<tool_call>"
+    }
+  ],
+  "instruction_scan_files": 210,
+  "instruction_scan_skipped_large": 0,
+  "label": "quarantine/llamafile",
+  "license_apache": true,
+  "license_head": "The Apache 2.0 License\n\nCopyright 2023 Mozilla Foundation\n",
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_under_50mib": false,
+  "llamafile_bins_in_tree": [],
+  "make_ran": false,
+  "network_used": false,
+  "next_gate_legs": {
+    "gpu_backend_recorded": false,
+    "systemone_endpoint_called": false,
+    "tokens_per_second_compared": false
+  },
+  "next_gate_legs_met": 0,
+  "path_bins": {
+    "cc": "absent",
+    "cosmocc": "absent",
+    "curl": "absent",
+    "gcc": "absent",
+    "glslc": "absent",
+    "gmake": "absent",
+    "hipcc": "absent",
+    "llamafile": "absent",
+    "make": "absent",
+    "nvcc": "absent",
+    "ollama": "absent",
+    "python3": "usr-local",
+    "unzip": "absent",
+    "wget": "absent"
+  },
+  "pin_expected": "334e66444a96d5429fd2d667301bd067029b1eb5",
+  "pin_matches": true,
+  "pin_matches_sidecar": true,
+  "sidecar_head": "334e66444a96d5429fd2d667301bd067029b1eb5",
+  "skill_md_present": false,
+  "stripped": [
+    {
+      "kind": "file",
+      "path": "quarantine/llamafile/docs/AGENTS.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/llamafile/docs/skills/llamafile/SKILL.md",
+      "present": false
+    }
+  ],
+  "systemone_files": [
+    "quarantine/llamafile/docs/api.md",
+    "quarantine/llamafile/docs/running_llamafile.md",
+    "quarantine/llamafile/tests/integration/README.md",
+    "quarantine/llamafile/tests/integration/conftest.py",
+    "quarantine/llamafile/tests/integration/pyproject.toml",
+    "quarantine/llamafile/tests/integration/tests/test_decision.py",
+    "quarantine/llamafile/tests/integration/utils/gguf.py"
+  ],
+  "systemone_in_sources": {
+    "quarantine/llamafile/llamafile/chatbot_api.cpp": {
+      "count": 1,
+      "present": true
+    },
+    "quarantine/llamafile/llamafile/chatbot_cli.cpp": {
+      "count": 1,
+      "present": true
+    },
+    "quarantine/llamafile/llamafile/decision.cpp": {
+      "count": 4,
+      "present": true
+    },
+    "quarantine/llamafile/llamafile/decision.h": {
+      "count": 4,
+      "present": true
+    },
+    "quarantine/llamafile/llamafile/main.cpp": {
+      "count": 1,
+      "present": true
+    }
+  },
+  "systemone_source_present": true,
+  "top_level": {
+    ".gitbook-branch-readme.md": {
+      "bytes": 740,
+      "files": 1
+    },
+    ".gitbook.yaml": {
+      "bytes": 153,
+      "files": 1
+    },
+    ".github": {
+      "bytes": 25877,
+      "files": 16
+    },
+    ".gitignore": {
+      "bytes": 250,
+      "files": 1
+    },
+    ".gitmodules": {
+      "bytes": 625,
+      "files": 1
+    },
+    ".llamafile_plugin": {
+      "bytes": 594,
+      "files": 4
+    },
+    "CONTRIBUTING.md": {
+      "bytes": 5201,
+      "files": 1
+    },
+    "LICENSE": {
+      "bytes": 583,
+      "files": 1
+    },
+    "Makefile": {
+      "bytes": 6172,
+      "files": 1
+    },
+    "QUARANTINE.json": {
+      "bytes": 614,
+      "files": 1
+    },
+    "README.md": {
+      "bytes": 5874,
+      "files": 1
+    },
+    "README_0.10.0.md": {
+      "bytes": 4777,
+      "files": 1
+    },
+    "RELEASE.md": {
+      "bytes": 2878,
+      "files": 1
+    },
+    "agent.cpp.patches": {
+      "bytes": 30761,
+      "files": 5
+    },
+    "agentfile": {
+      "bytes": 104764,
+      "files": 14
+    },
+    "build": {
+      "bytes": 785282,
+      "files": 13
+    },
+    "cosmocc-override.cmake": {
+      "bytes": 227,
+      "files": 1
+    },
+    "diffusionfile": {
+      "bytes": 6165,
+      "files": 2
+    },
+    "docs": {
+      "bytes": 921596,
+      "files": 35
+    },
+    "llama.cpp.patches": {
+      "bytes": 343685,
+      "files": 57
+    },
+    "llamafile": {
+      "bytes": 3833449,
+      "files": 240
+    },
+    "localscore": {
+      "bytes": 366648,
+      "files": 30
+    },
+    "models": {
+      "bytes": 10008160,
+      "files": 1
+    },
+    "scripts": {
+      "bytes": 16682,
+      "files": 3
+    },
+    "stable-diffusion.cpp.patches": {
+      "bytes": 10994,
+      "files": 4
+    },
+    "tests": {
+      "bytes": 364827,
+      "files": 41
+    },
+    "third_party": {
+      "bytes": 16027621,
+      "files": 244
+    },
+    "tools": {
+      "bytes": 5662,
+      "files": 2
+    },
+    "transcribe.cpp.patches": {
+      "bytes": 97966,
+      "files": 15
+    },
+    "transcribefile": {
+      "bytes": 18204,
+      "files": 4
+    },
+    "whisper.cpp.patches": {
+      "bytes": 21646,
+      "files": 8
+    },
+    "whisperfile": {
+      "bytes": 403094,
+      "files": 13
+    }
+  },
+  "tree_bytes": 33421771,
+  "tree_files": 763,
+  "tree_symlinks": 0,
+  "unit_tests": {
+    "exit": 0,
+    "ok": true,
+    "tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 2.693s\n\nOK",
+    "tests_ran": 7
+  },
+  "version": {
+    "major": 0,
+    "minor": 10,
+    "parsed": true,
+    "patch": 7,
+    "string": "0.10.7"
+  },
+  "version_run": null,
+  "wall_seconds": 3.592,
+  "weight_bytes": 10008160,
+  "weight_files": 1,
+  "weight_rels": [
+    "quarantine/llamafile/models/TinyLLama-v0.1-5M-F16.gguf"
+  ]
+}
