@@ -1,6 +1,6 @@
 {
   "name": "OpenShell",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/219-openshell.md",
   "github": "https://github.com/ai-openshell/openshell",
@@ -24,7 +24,9 @@
   ],
   "evidence": [
     "entry:sources/entries/219-openshell.md",
-    "pin:2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2"
+    "pin:2b03ec2d43c574ebe8df85426ddb7ceb98fc50c2",
+    "probe:eval/evals/openshell/results.json",
+    "probe:eval/evals/openshell/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -171,6 +173,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ],
   "tier_ceiling": "I2",
