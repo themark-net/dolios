@@ -26,7 +26,9 @@
     "pin:11f3c7435e71024aa0a2b53710a28d3289d922d1",
     "tag:1.5.9",
     "lancedb_pin:3936a8b3bcce8f8e073f3ec6a47e4ca4d3381b92",
-    "lancedb_tag:v0.41.0"
+    "lancedb_tag:v0.41.0",
+    "probe:eval/evals/chroma-or-lancedb/results.json",
+    "probe:eval/evals/chroma-or-lancedb/probe.py"
   ],
   "tier_ceiling": "I1",
   "uses": "Vector store. Code memory is already chosen. Reference read of Chroma 1.5.9 and LanceDB 0.41.0. Does not score gap H1.",
