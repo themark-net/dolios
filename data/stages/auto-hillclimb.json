@@ -1,6 +1,6 @@
 {
   "name": "auto-hillclimb",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/231-auto-hillclimb.md",
   "github": "https://github.com/interstellarninja/auto-hillclimb",
@@ -27,7 +27,9 @@
   ],
   "evidence": [
     "entry:sources/entries/231-auto-hillclimb.md",
-    "pin:1da494de0621c10528195fbbfa1a4795b098dad3"
+    "pin:1da494de0621c10528195fbbfa1a4795b098dad3",
+    "probe:eval/evals/auto-hillclimb/results.json",
+    "probe:eval/evals/auto-hillclimb/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -132,6 +134,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ]
 }
