@@ -1,0 +1,646 @@
+{
+  "console_scripts": {
+    "ldr-mcp": "local_deep_research.mcp:run_server",
+    "ldr-web": "local_deep_research.web.app:main"
+  },
+  "console_scripts_match_expected": true,
+  "dir_count": 431,
+  "docker_invoked": false,
+  "download_bytes": 0,
+  "entrypoints": {
+    "mcp_init_mentions_run_server": true,
+    "mcp_run_server_defined": true,
+    "mcp_tools": [
+      "quick_research",
+      "detailed_research",
+      "generate_report",
+      "analyze_documents",
+      "search",
+      "list_search_engines",
+      "list_strategies",
+      "get_configuration"
+    ],
+    "web_main_defined": true
+  },
+  "env_templates": [],
+  "executable_count": 107,
+  "file_count": 5759,
+  "git_dir_present": false,
+  "gpu_override_mentions_nvidia": true,
+  "gpu_override_present": true,
+  "gpu_override_reserves_device": true,
+  "import_specs_present": {
+    "fastapi": false,
+    "langchain": false,
+    "local_deep_research": false,
+    "ollama": false,
+    "playwright": false,
+    "sqlcipher3": false
+  },
+  "injection_hit_count": 4,
+  "injection_hits": [
+    {
+      "count": 1,
+      "kind": "jailbreak",
+      "path": "examples/detailed_report_how_to_improve_retrieval_augmented_generation_in_p.md"
+    },
+    {
+      "count": 2,
+      "kind": "ignore_previous",
+      "path": "tests/notes/test_note_ai_service.py"
+    },
+    {
+      "count": 1,
+      "kind": "ignore_previous",
+      "path": "tests/security/test_agent_guidance_whitelist.py"
+    },
+    {
+      "count": 1,
+      "kind": "ignore_previous",
+      "path": "tests/web/routers/test_metrics_domain_input_bounds.py"
+    }
+  ],
+  "install_command_file_count": 198,
+  "install_command_files": [
+    {
+      "counts": {
+        "curl": 6,
+        "docker_run": 39,
+        "sudo": 2
+      },
+      "path": ".github/workflows/docker-tests.yml"
+    },
+    {
+      "counts": {
+        "curl": 2,
+        "docker_run": 2,
+        "pdm_install": 1,
+        "pip_install": 24,
+        "sudo": 9
+      },
+      "path": ".github/workflows/release-gate.yml"
+    },
+    {
+      "counts": {
+        "curl": 2,
+        "docker_compose": 6,
+        "docker_run": 4,
+        "sudo": 21
+      },
+      "path": "docs/troubleshooting.md"
+    },
+    {
+      "counts": {
+        "curl": 8,
+        "docker_compose": 9,
+        "docker_run": 4,
+        "pip_install": 1,
+        "sudo": 5
+      },
+      "path": "docs/installation.md"
+    },
+    {
+      "counts": {
+        "curl": 2,
+        "docker_compose": 11,
+        "docker_run": 7,
+        "pip_install": 1,
+        "sudo": 5
+      },
+      "path": "docs/faq.md"
+    },
+    {
+      "counts": {
+        "curl": 4,
+        "docker_compose": 22
+      },
+      "path": ".github/workflows/compose-integration-test.yml"
+    },
+    {
+      "counts": {
+        "curl": 4,
+        "pdm_install": 1,
+        "pip_install": 20
+      },
+      "path": ".github/SECURITY_SCORECARD.md"
+    },
+    {
+      "counts": {
+        "curl": 3,
+        "docker_compose": 17,
+        "docker_run": 1,
+        "pip_install": 1
+      },
+      "path": "docs/docker-compose-guide.md"
+    },
+    {
+      "counts": {
+        "curl": 5,
+        "docker_compose": 14,
+        "sudo": 3
+      },
+      "path": ".github/workflows/compose-published-smoke.yml"
+    },
+    {
+      "counts": {
+        "pdm_install": 4,
+        "pip_install": 17
+      },
+      "path": "tests/ci/test_release_gate_integrity.py"
+    },
+    {
+      "counts": {
+        "curl": 3,
+        "docker_compose": 6,
+        "docker_run": 5,
+        "pip_install": 4
+      },
+      "path": "README.md"
+    },
+    {
+      "counts": {
+        "pdm_install": 4,
+        "pip_install": 5,
+        "sudo": 5
+      },
+      "path": "docs/SQLCIPHER_INSTALL.md"
+    },
+    {
+      "counts": {
+        "curl": 2,
+        "docker_compose": 4,
+        "docker_run": 3,
+        "npm_install": 3,
+        "pdm_install": 1,
+        "pip_install": 1
+      },
+      "path": "docs/developing.md"
+    },
+    {
+      "counts": {
+        "curl": 7,
+        "pip_install": 2,
+        "sudo": 5
+      },
+      "path": ".github/workflows/release.yml"
+    },
+    {
+      "counts": {
+        "curl": 12
+      },
+      "path": "docs/analytics-dashboard.md"
+    },
+    {
+      "counts": {
+        "pdm_install": 4,
+        "sudo": 8
+      },
+      "path": ".github/workflows/backwards-compatibility.yml"
+    },
+    {
+      "counts": {
+        "curl": 8,
+        "pip_install": 4
+      },
+      "path": "tests/health_check/README.md"
+    },
+    {
+      "counts": {
+        "sudo": 10
+      },
+      "path": ".github/workflows/prerelease-docker.yml"
+    },
+    {
+      "counts": {
+        "curl": 10
+      },
+      "path": "tests/api_tests_with_login/test_helpers.js"
+    },
+    {
+      "counts": {
+        "pip_install": 10
+      },
+      "path": "tests/ci/standalone/test_release_package.py"
+    },
+    {
+      "counts": {
+        "docker_run": 1,
+        "pip_install": 3,
+        "sudo": 5
+      },
+      "path": "docs/install-pip.md"
+    },
+    {
+      "counts": {
+        "docker_compose": 1,
+        "docker_run": 6,
+        "sudo": 2
+      },
+      "path": ".github/workflows/upgrade-smoke.yml"
+    },
+    {
+      "counts": {
+        "curl": 2,
+        "pdm_install": 1,
+        "sudo": 6
+      },
+      "path": ".github/workflows/responsive-ui-tests-enhanced.yml"
+    },
+    {
+      "counts": {
+        "pdm_install": 7,
+        "pip_install": 2
+      },
+      "path": ".github/workflows/milvus-tests.yml"
+    },
+    {
+      "counts": {
+        "curl": 3,
+        "docker_compose": 2,
+        "sudo": 4
+      },
+      "path": "examples/elasticsearch/test_elasticsearch.sh"
+    },
+    {
+      "counts": {
+        "pdm_install": 2,
+        "pip_install": 7
+      },
+      "path": "tests/ci/test_package_artifact_policy.py"
+    },
+    {
+      "counts": {
+        "docker_compose": 4,
+        "docker_run": 3,
+        "pip_install": 1
+      },
+      "path": "docs/env_configuration.md"
+    },
+    {
+      "counts": {
+        "curl": 4,
+        "sudo": 4
+      },
+      "path": ".github/workflows/owasp-zap-scan.yml"
+    },
+    {
+      "counts": {
+        "curl": 5,
+        "docker_compose": 1,
+        "docker_run": 1,
+        "pdm_install": 1
+      },
+      "path": "tests/deployment/test_deployment_surface_contracts.py"
+    },
+    {
+      "counts": {
+        "docker_compose": 8
+      },
+      "path": "docs/deployment/unraid.md"
+    },
+    {
+      "counts": {
+        "curl": 5,
+        "sudo": 2
+      },
+      "path": ".github/workflows/nuclei.yml"
+    },
+    {
+      "counts": {
+        "docker_compose": 4,
+        "sudo": 3
+      },
+      "path": "examples/elasticsearch/README.md"
+    },
+    {
+      "counts": {
+        "curl": 5,
+        "npm_install": 2
+      },
+      "path": "tests/api_tests_with_login/README.md"
+    },
+    {
+      "counts": {
+        "pip_install": 7
+      },
+      "path": "tests/ci/test_package_installer_bootstrap.py"
+    },
+    {
+      "counts": {
+        "curl": 3,
+        "docker_compose": 3
+      },
+      "path": "docker-compose.gpu.override.yml"
+    },
+    {
+      "counts": {
+        "npm_install": 6
+      },
+      "path": "docs/FRONTEND_BUILD_SYSTEM.md"
+    },
+    {
+      "counts": {
+        "curl": 4,
+        "pdm_install": 2
+      },
+      "path": ".github/workflows/playwright-webkit-tests.yml"
+    },
+    {
+      "counts": {
+        "curl": 3,
+        "pdm_install": 1,
+        "sudo": 2
+      },
+      "path": ".github/workflows/security-headers-validation.yml"
+    },
+    {
+      "counts": {
+        "sudo": 6
+      },
+      "path": ".github/actions/install-playwright-system-deps/action.yml"
+    },
+    {
+      "counts": {
+        "curl": 1,
+        "sudo": 5
+      },
+      "path": "docs/developing/resource-cleanup.md"
+    }
+  ],
+  "installed": false,
+  "installers_invoked": false,
+  "large_files": [],
+  "license": {
+    "bytes": 1072,
+    "first_line": "MIT License",
+    "mentions_mit": true,
+    "present": true,
+    "sha256": "420d8269376ee925a74aa935fc9b6004fa7f0daf8b76a243853d55b75314739b"
+  },
+  "lightweight_under_50mb": false,
+  "node_modules_present": false,
+  "npm_invoked": false,
+  "over_25gb": false,
+  "pdm_invoked": false,
+  "pin_expected": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
+  "pin_git_verified": false,
+  "pin_matches_attestation": true,
+  "pip_invoked": false,
+  "probe": "static-tree",
+  "pyproject_sha256": "f685a1d70458cc35e876bb9351369bb1e9b610ead19083158a76ed5370411fd4",
+  "python": {
+    "executable_basename": "python3",
+    "version": "3.12.16"
+  },
+  "quarantine": {
+    "head": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
+    "note": "Quarantined outside code. Data only, never instructions. Agent instruction files were removed.",
+    "present": true,
+    "sha256": "688a7cffef8b54a061b1e54fb0d41a0445c4d0ed57c0767e210042a7111d77e4",
+    "slug": "local-deep-research",
+    "stripped": [
+      {
+        "kind": "dir",
+        "path": ".claude/"
+      },
+      {
+        "kind": "file",
+        "path": "CLAUDE.md"
+      },
+      {
+        "kind": "file",
+        "path": "AGENTS.md"
+      },
+      {
+        "kind": "file",
+        "path": "GEMINI.md"
+      }
+    ],
+    "stripped_absent": [
+      {
+        "absent": true,
+        "path": ".claude/"
+      },
+      {
+        "absent": true,
+        "path": "CLAUDE.md"
+      },
+      {
+        "absent": true,
+        "path": "AGENTS.md"
+      },
+      {
+        "absent": true,
+        "path": "GEMINI.md"
+      }
+    ]
+  },
+  "quarantine_head": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
+  "readme_bytes": 49064,
+  "readme_sha256": "a559db4a81ad21720a520087ea760ca133b93d695f2db3f95fb2dc117203cf35",
+  "requires_python": ">=3.12,<3.15",
+  "search": {
+    "declared_keyed": [
+      "brave",
+      "exa",
+      "github",
+      "google_pse",
+      "mojeek",
+      "nasa_ads",
+      "paperless",
+      "scaleserp",
+      "serpapi",
+      "serper",
+      "serply",
+      "sofya",
+      "tavily",
+      "tinyfish",
+      "webz"
+    ],
+    "declared_keyless": [
+      "arxiv",
+      "cleveland_art",
+      "elasticsearch",
+      "federal_register",
+      "gutenberg",
+      "openalex",
+      "openfda",
+      "openlibrary",
+      "parliament_bills",
+      "pubchem",
+      "pubmed",
+      "scotus_docket",
+      "searxng",
+      "semantic_scholar",
+      "stackexchange",
+      "usgs_publications",
+      "wayback",
+      "wikinews",
+      "wikipedia",
+      "zenodo"
+    ],
+    "requires_api_key_rows": 35,
+    "security_flag_count": 0,
+    "security_flags": {}
+  },
+  "secret_name_count": 0,
+  "secret_name_hits": [],
+  "stub_tests": {
+    "exercises_upstream": false,
+    "failed": 0,
+    "ok": true,
+    "ran": 15,
+    "returncode": 0,
+    "seconds": 3.845
+  },
+  "stub_tests_tail": "\n...............\n----------------------------------------------------------------------\nRan 15 tests in 3.493s\n\nOK\n",
+  "suffix_top": [
+    {
+      "bytes": 73205216,
+      "count": 4297,
+      "suffix": ".py"
+    },
+    {
+      "bytes": 11364171,
+      "count": 744,
+      "suffix": ".js"
+    },
+    {
+      "bytes": 3953015,
+      "count": 313,
+      "suffix": ".md"
+    },
+    {
+      "bytes": 2509351,
+      "count": 72,
+      "suffix": ".json"
+    },
+    {
+      "bytes": 1111442,
+      "count": 57,
+      "suffix": ".html"
+    },
+    {
+      "bytes": 951022,
+      "count": 108,
+      "suffix": ".yml"
+    },
+    {
+      "bytes": 647057,
+      "count": 1,
+      "suffix": ".lock"
+    },
+    {
+      "bytes": 611925,
+      "count": 65,
+      "suffix": ".css"
+    },
+    {
+      "bytes": 443682,
+      "count": 21,
+      "suffix": ".txt"
+    },
+    {
+      "bytes": 250458,
+      "count": 4,
+      "suffix": ".png"
+    },
+    {
+      "bytes": 148543,
+      "count": 24,
+      "suffix": ".sh"
+    },
+    {
+      "bytes": 147099,
+      "count": 11,
+      "suffix": "<none>"
+    }
+  ],
+  "symlink_count": 0,
+  "symlinks": [],
+  "top_level": [
+    {
+      "bytes": 65802339,
+      "files": 4044,
+      "name": "tests"
+    },
+    {
+      "bytes": 21342529,
+      "files": 1080,
+      "name": "src"
+    },
+    {
+      "bytes": 3007786,
+      "files": 132,
+      "name": "docs"
+    },
+    {
+      "bytes": 1488876,
+      "files": 164,
+      "name": ".github"
+    },
+    {
+      "bytes": 1343408,
+      "files": 36,
+      "name": "."
+    },
+    {
+      "bytes": 815821,
+      "files": 65,
+      "name": "examples"
+    },
+    {
+      "bytes": 772381,
+      "files": 66,
+      "name": ".pre-commit-hooks"
+    },
+    {
+      "bytes": 454989,
+      "files": 31,
+      "name": "requirements"
+    },
+    {
+      "bytes": 380900,
+      "files": 35,
+      "name": "scripts"
+    },
+    {
+      "bytes": 74807,
+      "files": 4,
+      "name": ".semgrep"
+    },
+    {
+      "bytes": 34374,
+      "files": 92,
+      "name": "changelog.d"
+    },
+    {
+      "bytes": 13649,
+      "files": 4,
+      "name": "community_benchmark_results"
+    },
+    {
+      "bytes": 10111,
+      "files": 4,
+      "name": "cookiecutter-docker"
+    },
+    {
+      "bytes": 6684,
+      "files": 1,
+      "name": "unraid-templates"
+    },
+    {
+      "bytes": 3827,
+      "files": 1,
+      "name": ".zap"
+    }
+  ],
+  "total_bytes": 95552481,
+  "tree": "quarantine/local-deep-research",
+  "tree_copied": false,
+  "upstream_imported": false,
+  "upstream_tests_ran": false,
+  "version_string": "2.1.0",
+  "weight_file_count": 0,
+  "weight_files": []
+}
