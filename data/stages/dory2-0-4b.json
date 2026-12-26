@@ -41,5 +41,38 @@
     "pr:https://github.com/ggml-org/llama.cpp/pull/32766",
     "fork-pin:c7a2009584dce855eb7dece379010e89f1ceb521"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "R-modularity-gate",
+          "detail": "modularity_gate fail"
+        },
+        {
+          "rule": "R-value-gate",
+          "detail": "value_gate fail"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "eval/evals/dory2-0-4b/VERDICT.json"
+    }
+  ]
 }

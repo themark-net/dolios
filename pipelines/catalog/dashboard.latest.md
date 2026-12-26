@@ -10,8 +10,8 @@ Cards: 206. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 108 |
-| I1 | 71 |
+| I0 | 105 |
+| I1 | 74 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -76,7 +76,7 @@ Cards: 206. I2+: 27.
 | agent-cage (PNNL) | I3 | primary_harness |
 | agent-custody | I0 | awareness |
 | agent-manager | I1 | (missing) |
-| agentgg | I0 | awareness |
+| agentgg | I1 | awareness |
 | AgentLint | I1 | awareness |
 | agentplay | I0 | design_reference |
 | AI Session Search | I0 | awareness |
@@ -85,13 +85,13 @@ Cards: 206. I2+: 27.
 | Alook | I0 | awareness |
 | anti-slop | I0 | awareness |
 | Antigravity-Manager | I1 | skip_install |
-| Argus | I0 | awareness |
+| Argus | I1 | awareness |
 | Arize Phoenix | I3 | (missing) |
 | asm (agent-skill-manager) | I1 | evq1107_probe |
 | assay | I1 | staged_evaluation |
 | Atomic Task Graph (ATG) | I2 | submodule_later |
 | Auto-Company | I1 | catalog_default |
-| auto-hillclimb | I0 | awareness |
+| auto-hillclimb | I1 | awareness |
 | awesome-hermes-skills | I1 | catalog_default |
 | Axon | I1 | staged_evaluation |
 | book-to-skill | I0 | awareness |
