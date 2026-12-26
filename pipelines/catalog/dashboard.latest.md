@@ -10,8 +10,8 @@ Cards: 206. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 105 |
-| I1 | 74 |
+| I0 | 102 |
+| I1 | 77 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -119,7 +119,7 @@ Cards: 206. I2+: 27.
 | CompozyOS | I0 | awareness |
 | Continue.dev | I1 | catalog_default |
 | Council of High Intelligence | I0 | awareness |
-| decision-cascade | I0 | awareness |
+| decision-cascade | I1 | awareness |
 | Deep Research skill | I0 | awareness |
 | DeepSeek-V4.1-Flash-1017 GGUF | I0 | awareness_fit_gate_failed |
 | destructive_command_guard | I3 | adhoc_probe |
@@ -137,7 +137,7 @@ Cards: 206. I2+: 27.
 | Finn Loop / eval-loop / 8-exits patterns | I1 | catalog_default |
 | Foremerge | I1 | staged_eval |
 | freeapp | I0 | ref_only |
-| GEPA | I0 | awareness |
+| GEPA | I1 | awareness |
 | git-bolt | I0 | awareness |
 | gitai | I1 | staged_eval |
 | GOAT | I0 | awareness |
@@ -179,7 +179,7 @@ Cards: 206. I2+: 27.
 | LiveKit | I0 | awareness |
 | llama.cpp (server mode) | I1 | catalog_default |
 | llama.cpp ngram-mod | I3 | speed_probe |
-| llamafile | I0 | awareness |
+| llamafile | I1 | awareness |
 | llm-router | I0 | awareness |
 | Local Deep Research | I0 | awareness |
 | LocalHarness | I1 | staged_evaluation |
