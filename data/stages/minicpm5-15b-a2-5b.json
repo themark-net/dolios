@@ -129,6 +129,40 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "refuse",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "R-classifiable",
+        "R-catalog-fit"
+      ],
+      "failed": [
+        {
+          "rule": "HS-pull-over-25gb-unapproved",
+          "detail": "card text is over 25 GB (prose fallback; no structured size); no pull-over-25gb row in approvals.tsv for I3"
+        },
+        {
+          "rule": "R-modularity-gate",
+          "detail": "modularity_gate fail"
+        },
+        {
+          "rule": "R-value-gate",
+          "detail": "value_gate fail"
+        }
+      ],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "eval/evals/minicpm5-15b-a2-5b/VERDICT.json"
     }
   ]
 }

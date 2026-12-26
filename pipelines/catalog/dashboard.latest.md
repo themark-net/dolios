@@ -10,8 +10,8 @@ Cards: 206. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 102 |
-| I1 | 77 |
+| I0 | 101 |
+| I1 | 78 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -184,7 +184,7 @@ Cards: 206. I2+: 27.
 | Local Deep Research | I0 | awareness |
 | LocalHarness | I1 | staged_evaluation |
 | LoopForge | I0 | awareness |
-| Magnitude | I0 | awareness |
+| Magnitude | I1 | awareness |
 | magpie | I1 | awareness |
 | marketing-skills (marketing-council) | I1 | catalog_default |
 | mattpocock/skills | I1 | catalog_default |
