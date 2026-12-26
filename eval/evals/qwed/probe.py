@@ -16,6 +16,7 @@ import importlib.util
 import inspect
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -195,6 +196,49 @@ def quarantine_meta(quarantine: Path) -> dict:
     }
 
 
+def env_assignments(path: Path) -> dict:
+    """Count template assignments. Store key classes, never values."""
+    secret_key = re.compile(
+        r"(?:^|_)(?:SECRET|PASSWORD|TOKEN|API_KEY|SIGNING_KEY)(?:_|$)",
+        re.IGNORECASE,
+    )
+    if not path.is_file():
+        return {"present": False, "empty": 0, "filled_secret": 0, "filled_other": []}
+    empty = 0
+    filled_secret = 0
+    filled_other = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        key, _, value = stripped.partition("=")
+        key = key.strip()
+        if not key:
+            continue
+        if value.strip() == "":
+            empty += 1
+            continue
+        if secret_key.search(key):
+            filled_secret += 1
+            continue
+        text = value.strip()
+        if "://" in text and "@" not in text:
+            kind = "url-no-userinfo"
+        elif "://" in text:
+            kind = "url-userinfo"
+        elif re.fullmatch(r"[A-Za-z0-9._+-]+", text):
+            kind = "token"
+        else:
+            kind = "other"
+        filled_other.append(key + ":" + kind)
+    return {
+        "present": True,
+        "empty": empty,
+        "filled_secret": filled_secret,
+        "filled_other": filled_other,
+    }
+
+
 def flags(quarantine: Path) -> dict:
     def has(rel: str, needle: str) -> bool:
         path = quarantine / rel
@@ -223,6 +267,9 @@ def flags(quarantine: Path) -> dict:
         "llms_names_qwed_finance": has("llms.txt", "qwed-finance"),
         "llms_names_qwed_tax": has("llms.txt", "qwed-tax"),
         "llms_names_qwed_ucp": has("llms.txt", "qwed-ucp"),
+        "readme_mentions_owner_password": has("README.md", "QWED_OWNER_PASSWORD"),
+        "env_example": env_assignments(quarantine / ".env.example"),
+        "deploy_env_example": env_assignments(quarantine / "deploy" / ".env.example"),
     }
 
 

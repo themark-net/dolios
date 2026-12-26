@@ -8,7 +8,7 @@
   "server": false,
   "copied_tree": false,
   "commands_executed": false,
-  "elapsed_s": 0.522,
+  "elapsed_s": 0.32,
   "tree": {
     "files": 645,
     "bytes": 6796743,
@@ -63,7 +63,33 @@
     "secret_yaml_nonempty_values": 0,
     "llms_names_qwed_finance": true,
     "llms_names_qwed_tax": true,
-    "llms_names_qwed_ucp": true
+    "llms_names_qwed_ucp": true,
+    "readme_mentions_owner_password": true,
+    "env_example": {
+      "present": true,
+      "empty": 9,
+      "filled_secret": 0,
+      "filled_other": [
+        "ACTIVE_PROVIDER:token",
+        "OPENAI_MODEL:token",
+        "ANTHROPIC_MODEL:token",
+        "OLLAMA_BASE_URL:url-no-userinfo",
+        "OLLAMA_MODEL:token",
+        "DATABASE_URL:url-no-userinfo",
+        "QWED_CORS_ORIGINS:url-no-userinfo"
+      ]
+    },
+    "deploy_env_example": {
+      "present": true,
+      "empty": 8,
+      "filled_secret": 0,
+      "filled_other": [
+        "QWED_CORS_ORIGINS:url-no-userinfo",
+        "POSTGRES_USER:token",
+        "POSTGRES_DB:token",
+        "GF_SECURITY_ADMIN_USER:token"
+      ]
+    }
   },
   "guard_notes": {
     "blocked_commands": [
