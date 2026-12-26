@@ -27,7 +27,9 @@
     "entry:sources/entries/240-local-deep-research.md",
     "pin:ceec2e8579349f48bb9756eae4c639df900b6bc1",
     "post:https://x.com/alex_verem/status/2133833666195513451",
-    "post:https://x.com/alex_verem/status/2133833653432307877"
+    "post:https://x.com/alex_verem/status/2133833653432307877",
+    "probe:eval/evals/local-deep-research/results.json",
+    "probe:eval/evals/local-deep-research/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
