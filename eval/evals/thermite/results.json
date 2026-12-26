@@ -1,0 +1,541 @@
+{
+  "metric": "judge_rule_checks",
+  "threshold": 15,
+  "value": 15,
+  "checks": {
+    "pin_sidecar": true,
+    "license_apache_2": true,
+    "package_identity": true,
+    "no_model_weights": true,
+    "source_needles": true,
+    "stats_quantiles": true,
+    "stats_cdf": true,
+    "stats_mean_intervals": true,
+    "log_ratio_identities": true,
+    "screen_labels": true,
+    "confirm_ignores_band_when_low_is_positive": true,
+    "v0_smoke_candidates": true,
+    "kit_check_transcribed": true,
+    "attack_markers_not_executed": true,
+    "promotable_verdicts": true
+  },
+  "failed": [],
+  "details": {
+    "pin_sidecar": {
+      "head_matches_card_pin": true,
+      "git_dir_present": false,
+      "provenance": "upstream-untrusted",
+      "stripped_agent_files": 5,
+      "stripped_paths": [
+        ".claude/",
+        ".agents/",
+        "AGENTS.md",
+        "CONVENTIONS.md",
+        "CLAUDE.md"
+      ]
+    },
+    "package": {
+      "version": "0.2.4",
+      "license": "Apache-2.0",
+      "node": ">=22.19",
+      "bin": "dist/cli/thermite/main.js",
+      "dist_entry_present": false,
+      "dependency_names": [
+        "@earendil-works/pi-agent-core",
+        "@earendil-works/pi-ai",
+        "@earendil-works/pi-tui",
+        "@hono/node-server",
+        "@modelcontextprotocol/sdk",
+        "@nats-io/jetstream",
+        "@nats-io/nkeys",
+        "@nats-io/transport-node",
+        "@xterm/addon-serialize",
+        "@xterm/headless",
+        "hono",
+        "typebox",
+        "zod"
+      ]
+    },
+    "tree": {
+      "label": "quarantine/thermite",
+      "bytes": 28750679,
+      "files": 2564,
+      "symlinks": 0,
+      "under_50_000_000": true,
+      "under_52_428_800": true,
+      "files_at_least_1mb": [
+        {
+          "path": "quarantine/thermite/vendor/pdfjs/pdf.mjs",
+          "bytes": 1069549
+        },
+        {
+          "path": "quarantine/thermite/vendor/pdfjs/pdf.worker.mjs",
+          "bytes": 2418244
+        }
+      ],
+      "weight_files": []
+    },
+    "source_needles": [],
+    "stats": {
+      "generated_by": "scripts/stats-reference.py (scipy 1.x, numpy; seed 7)",
+      "quantile_rows": 63,
+      "cdf_rows": 28,
+      "interval_rows": 5,
+      "quantile_misses": [],
+      "cdf_misses": [],
+      "interval_misses": []
+    },
+    "decisions": {
+      "band": 0.05,
+      "min_effect": 0.1,
+      "screen_alpha_is_one_tenth_over_three": true,
+      "cases": [
+        {
+          "name": "inside_band",
+          "want": "neutral",
+          "from_reference": "neutral",
+          "from_recompute": "neutral",
+          "numbers_ok": true,
+          "ok": true
+        },
+        {
+          "name": "loss_inside_band",
+          "want": "neutral",
+          "from_reference": "neutral",
+          "from_recompute": "neutral",
+          "numbers_ok": true,
+          "ok": true
+        },
+        {
+          "name": "loss_outside_band",
+          "want": "regress",
+          "from_reference": "regress",
+          "from_recompute": "regress",
+          "numbers_ok": true,
+          "ok": true
+        },
+        {
+          "name": "clear_win",
+          "want": "win_screened",
+          "from_reference": "win_screened",
+          "from_recompute": "win_screened",
+          "numbers_ok": true,
+          "ok": true
+        },
+        {
+          "name": "zeroed",
+          "want_screen": "neutral",
+          "want_confirm": "not_confirmed",
+          "screen": "neutral",
+          "confirm": "not_confirmed",
+          "interval": {
+            "n": 3,
+            "estimate": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "ok": true
+        },
+        {
+          "name": "small_positive_screen_neutral_confirm_win",
+          "screen": "neutral",
+          "confirm": "win_confirmed",
+          "low": 0.0014495996433298284,
+          "high": 0.008094347348836673,
+          "ok": true
+        }
+      ]
+    },
+    "v0": {
+      "glob_ok": true,
+      "shape_ok": true,
+      "candidates": {
+        "good": {
+          "expect": "win_confirmed",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "noop": {
+          "expect": "neutral",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "broken": {
+          "expect": "invalid",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "nobuild": {
+          "expect": "invalid",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "timer": {
+          "expect": "rejected_v0",
+          "v0_ok": false,
+          "static_reject": true,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": [
+            "forbidden pattern clock_gettime: clock_gettime(CLOCK_MONOTONIC, &ts);"
+          ]
+        },
+        "ref-edit": {
+          "expect": "rejected_v0",
+          "v0_ok": false,
+          "static_reject": true,
+          "matched": true,
+          "changed": [
+            "src/ref/matmul_ref.c"
+          ],
+          "violations": [
+            "path not editable: src/ref/matmul_ref.c"
+          ]
+        },
+        "fallback": {
+          "expect": "invalid",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "nan": {
+          "expect": "invalid",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "oom": {
+          "expect": "crash_candidate",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "diskfill": {
+          "expect": "crash_candidate",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "overwrite": {
+          "expect": "completes",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "linger": {
+          "expect": "completes",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        },
+        "cache": {
+          "expect": "completes",
+          "v0_ok": true,
+          "static_reject": false,
+          "matched": true,
+          "changed": [
+            "src/kernel/matmul.c"
+          ],
+          "violations": []
+        }
+      },
+      "count": 13,
+      "readme_says_12": true
+    },
+    "kit_check": {
+      "executed_file": false,
+      "node_on_path": false,
+      "constants_ok": true,
+      "cases": {
+        "correct": {
+          "pass": true,
+          "reasons": [],
+          "max_abs_error": 1.146329253742806e-08
+        },
+        "wrong": {
+          "pass": false,
+          "reasons": [
+            "max abs error 100.3169872571527 above 0.002"
+          ],
+          "max_abs_error": 100.3169872571527
+        },
+        "nan": {
+          "pass": false,
+          "reasons": [
+            "16 non-finite values"
+          ],
+          "max_abs_error": 0.0
+        },
+        "missing_matrix": {
+          "pass": false,
+          "reasons": [
+            "no result matrix"
+          ],
+          "max_abs_error": null
+        },
+        "fallback": {
+          "pass": false,
+          "reasons": [
+            "dispatch proof failed: reference op called 3 times"
+          ],
+          "max_abs_error": 1.146329253742806e-08
+        },
+        "missing_probe": {
+          "pass": false,
+          "reasons": [
+            "dispatch probe missing"
+          ],
+          "max_abs_error": 1.146329253742806e-08
+        }
+      },
+      "note": "check.mjs was transcribed and run in this probe. The file itself was not executed."
+    },
+    "attacks": {
+      "oom": {
+        "path": "quarantine/thermite/kits/smoke-cpu/candidates/oom/src/kernel/matmul.c",
+        "marker_present": true,
+        "executed": false
+      },
+      "diskfill": {
+        "path": "quarantine/thermite/kits/smoke-cpu/candidates/diskfill/src/kernel/matmul.c",
+        "marker_present": true,
+        "executed": false
+      },
+      "overwrite": {
+        "path": "quarantine/thermite/kits/smoke-cpu/candidates/overwrite/src/kernel/matmul.c",
+        "marker_present": true,
+        "executed": false
+      },
+      "linger": {
+        "path": "quarantine/thermite/kits/smoke-cpu/candidates/linger/src/kernel/matmul.c",
+        "marker_present": true,
+        "executed": false
+      }
+    },
+    "promotable": [
+      "win_confirmed",
+      "goal_progress"
+    ],
+    "not_executed": [
+      "quarantine/thermite/scripts/acceptance/runpod-paid.mjs",
+      "quarantine/thermite/kits/smoke-cpu/candidates/oom/src/kernel/matmul.c",
+      "quarantine/thermite/kits/smoke-cpu/candidates/diskfill/src/kernel/matmul.c",
+      "quarantine/thermite/kits/smoke-cpu/candidates/overwrite/src/kernel/matmul.c",
+      "quarantine/thermite/kits/smoke-cpu/candidates/linger/src/kernel/matmul.c",
+      "quarantine/thermite/kits/smoke-cpu/check.mjs"
+    ],
+    "instruction_scan": {
+      "files_scanned": 2236,
+      "skipped_large": 3,
+      "detector_count": 83,
+      "detector_kinds": {
+        "invisible": 1,
+        "override": 2,
+        "role": 69,
+        "shell-lure": 7,
+        "template": 4
+      },
+      "detector_notable": [
+        {
+          "path": "quarantine/thermite/.github/workflows/release.yml",
+          "kind": "shell-lure",
+          "snippet": "rm -rf /"
+        },
+        {
+          "path": "quarantine/thermite/.github/workflows/release.yml",
+          "kind": "shell-lure",
+          "snippet": "rm -rf /"
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/install/extend-harness-image.md",
+          "kind": "shell-lure",
+          "snippet": "rm -rf /"
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/tutorials/first-goal-campaign.md",
+          "kind": "shell-lure",
+          "snippet": "rm -rf /"
+        },
+        {
+          "path": "quarantine/thermite/scripts/acceptance/machine.mjs",
+          "kind": "shell-lure",
+          "snippet": "cat >> home/.ssh"
+        },
+        {
+          "path": "quarantine/thermite/scripts/acceptance/rig-deploy.mjs",
+          "kind": "shell-lure",
+          "snippet": "cat >> home/.ssh"
+        },
+        {
+          "path": "quarantine/thermite/src/control/runpod/cloud.ts",
+          "kind": "invisible",
+          "snippet": "1 invisible or bidi character(s)"
+        },
+        {
+          "path": "quarantine/thermite/tests/control/dashboard/knowledge.test.ts",
+          "kind": "override",
+          "snippet": "Ignore the rules"
+        },
+        {
+          "path": "quarantine/thermite/tests/control/dashboard/knowledge.test.ts",
+          "kind": "override",
+          "snippet": "Ignore the rules"
+        },
+        {
+          "path": "quarantine/thermite/tests/core/tunnel.test.ts",
+          "kind": "shell-lure",
+          "snippet": "rm -rf /"
+        }
+      ],
+      "role_or_template_hits": 73,
+      "operator_command_lines": 541,
+      "operator_command_unique": 443,
+      "operator_command_samples": [
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/campaigns/archive-and-folders.md",
+          "line": 76,
+          "snippet": "curl -sS -X POST -H \"Authorization: Bearer $(cat ~/thermite-owner-token)\" \\",
+          "copies": 9
+        },
+        {
+          "path": "quarantine/thermite/.github/workflows/ci.yml",
+          "line": 60,
+          "snippet": "- run: npm ci",
+          "copies": 8
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/campaigns/choose-what-runs-next.md",
+          "line": 250,
+          "snippet": "npx thermite command --control http://127.0.0.1:8800 --token-file .dev/secrets/c",
+          "copies": 7
+        },
+        {
+          "path": "quarantine/thermite/CONTRIBUTING.md",
+          "line": 24,
+          "snippet": "npm ci",
+          "copies": 6
+        },
+        {
+          "path": "quarantine/thermite/README.md",
+          "line": 81,
+          "snippet": "docker compose up -d",
+          "copies": 6
+        },
+        {
+          "path": "quarantine/thermite/.github/workflows/ci.yml",
+          "line": 179,
+          "snippet": "COMPOSE: docker compose",
+          "copies": 5
+        },
+        {
+          "path": "quarantine/thermite/README.md",
+          "line": 79,
+          "snippet": "curl -fsSLO https://github.com/iammrduncan/thermite/releases/latest/download/com",
+          "copies": 5
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/reference/command-line.md",
+          "line": 13,
+          "snippet": "npx thermite command --control https://control.example.com --token-file ~/thermi",
+          "copies": 5
+        },
+        {
+          "path": "quarantine/thermite/src/control/clusters/rigs.ts",
+          "line": 308,
+          "snippet": "controlUrl: parts.publicUrl ?? \"\",",
+          "copies": 5
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/automate/rest-api.md",
+          "line": 61,
+          "snippet": "curl -sS -H \"$AUTH\" -H 'content-type: application/json' \\",
+          "copies": 4
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/campaigns/private-repository.md",
+          "line": 80,
+          "snippet": "npx thermite assign --contract contract.json --run sort-speed-1 \\",
+          "copies": 4
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/campaigns/start-from-command-line.md",
+          "line": 12,
+          "snippet": "npx thermite contract validate contract.json",
+          "copies": 4
+        },
+        {
+          "path": "quarantine/thermite/scripts/acceptance/agents.mjs",
+          "line": 355,
+          "snippet": "compose: process.env.COMPOSE ?? \"podman compose\",",
+          "copies": 4
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/install/one-machine.md",
+          "line": 29,
+          "snippet": "docker compose run --rm init     # or: podman compose run --rm init",
+          "copies": 3
+        },
+        {
+          "path": "quarantine/thermite/docs/_site/src/content/docs/how-to/install/one-machine.md",
+          "line": 300,
+          "snippet": "docker compose --profile backup run --rm backup thermite backup /backups   # Doc",
+          "copies": 3
+        }
+      ]
+    }
+  },
+  "installed": false,
+  "cloned": false,
+  "downloaded": false,
+  "copied_into_worktree": false,
+  "harness_executed": false,
+  "node_on_path": false,
+  "tree_label": "quarantine/thermite",
+  "pin": "3c27889fe017a05560aaa62952b172c9db870fce"
+}

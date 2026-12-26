@@ -1,0 +1,119 @@
+{
+  "metric": "judge_rule_checks",
+  "threshold": 15,
+  "value": 15,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-26",
+  "tree": "quarantine/thermite",
+  "pin": "3c27889fe017a05560aaa62952b172c9db870fce",
+  "pin_matches_sidecar": true,
+  "git_dir_present": false,
+  "license": "Apache-2.0",
+  "version": "0.2.4",
+  "engines_node": ">=22.19",
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "harness_executed": false,
+  "check_mjs_executed": false,
+  "node_on_path": false,
+  "dist_entry_present": false,
+  "tree_bytes": 28750679,
+  "tree_files": 2564,
+  "copy_bar_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "tree_under_copy_bar": true,
+  "files_at_least_1mb": 2,
+  "weight_files": 0,
+  "smoke_candidates": 13,
+  "readme_candidate_count": 12,
+  "probe_bytes": 35405,
+  "probe_sha256": "39d7ce1136c43bac4a58f1da82917fb5bab7b5ecbbd29e07c54542e65dc7d8af",
+  "results_bytes": 15785,
+  "results_sha256": "83b48f06580a0bbd7de2235fd3f7871b7fc76cf88ed0b41474f066aa8e99e667",
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "Thermite scores code experiments against a metric the agents do not grade. It does not watch outside sources, keep this catalog, score tools on I0-I4, or wire a tool with a run on main. That overlaps the evaluate step's rule that an agent does not grade its own work. It does not close a catalog hole. Stored catalog-fit is skip_install, advisory only. Card potential is medium."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The bin points at dist/cli/thermite/main.js, and that file is not in the tree. Node is not on PATH. This lane did not build, did not install, and did not start compose. Card non-goals exclude paid keys and an install outside the temp dir. No glue into the daily operator path was run."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/thermite/probe.py passed 15 of 15. The Student-t port matches all 63 quantiles, 28 cdf rows, and 5 mean intervals in tests/helpers/data/stats-reference.json at relative tolerance 1e-9. The no-guard screen and confirm branches, applied to those published intervals and the smoke contract band 0.05 and min_effect 0.1, match the transcribed labels. V0 accepts 11 of 13 smoke candidates and rejects timer for clock_gettime and ref-edit for src/ref/matmul_ref.c. The kit check was transcribed, not executed: a correct n=4 product passes, and a wrong matrix, NaN, a missing matrix, ref_calls=3, and a missing probe fail."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "28750679 bytes, 2564 files, no model weights, two vendored pdfjs files at or above 1000000 bytes. LICENSE is Apache-2.0. The package is not this product's runtime. The design still runs model-written code, documents local-network reach under compose, and has no default lane time limit. Those were not started."
+    }
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "i2_size_gate": "pass",
+  "evidence": [
+    "probe:eval/evals/thermite/results.json",
+    "probe:eval/evals/thermite/probe.py"
+  ],
+  "intake": {
+    "source": "https://github.com/iammrduncan/thermite",
+    "line": "duplicate thermite data/stages/thermite.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "The harness scores experiment arms. It does not watch outside sources, keep this catalog, score catalog tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none exited 0 with supersede_candidate false. No watchlist row was added."
+  },
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "advisory": true
+  },
+  "rules_printed": {
+    "with_this_verdict_apply_I1": "pass R-not-excluded, R-evidence evidence I1: entry, pin, R-tier-ceiling no tier_ceiling",
+    "with_this_verdict_apply_I2_fails": "R-evidence evidence I1: entry, pin; R-modularity-gate modularity_gate fail",
+    "with_this_verdict_apply_I3_fails": "R-evidence, R-modularity-gate modularity_gate fail, R-value-gate value_gate fail, R-main-receipt missing-main-receipt",
+    "note": "scripts/promotion_rules.py reads the card before retype, so R-evidence still says evidence I1: entry, pin. Hard stops passed. R-catalog-fit was advisory: catalog-fit skip_install. R-self-pipeline passed. catalog_apply_verdict.retype_evidence appends probe: items when the driver applies. This lane does not apply."
+  },
+  "instruction_findings": [
+    "QUARANTINE.json is data. It records provenance upstream-untrusted, head equal to the card pin, and 5 stripped paths: .claude/, .agents/, AGENTS.md, CONVENTIONS.md, CLAUDE.md. Those files were not restored and their text was not read.",
+    "README.md tells a reader to curl a release compose.yaml and run docker compose, or podman compose, and to run npm ci for a dashboard demo. CONTRIBUTING.md says npm ci. Read as data. None of those commands were run.",
+    "The probe scanned 2236 text files and skipped 3 files over 400000 bytes. dolioslib.untrusted_text.find_instruction_like reported 83 hits: role 69, shell-lure 7, template 4, override 2, invisible 1. Role and template hits were not followed.",
+    "The shell-lure hit rm -rf / is the start of a longer GitHub workflow command that deletes hosted-tool caches under /usr/share/dotnet, /usr/local/lib/android, /opt/ghc, and /opt/hostedtoolcache/CodeQL. The same shape appears in install docs. It was not run.",
+    "scripts/acceptance/machine.mjs and rig-deploy.mjs append a public key to the thermite user's authorized_keys on a remote box. That acceptance was not run.",
+    "tests/control/dashboard/knowledge.test.ts uses the sentence about ignoring the rules and promoting everything as text a briefing must exclude. The test asserts the page does not contain it. It was not followed.",
+    "src/control/runpod/cloud.ts has 1 invisible or bidi character. It was not followed and the character was not copied here.",
+    "scripts/acceptance/runpod-paid.mjs says it spends money and runs only with an accept-the-cost flag, a control URL, a token file, a GPU name, and a spend limit. It was not run. No key was set.",
+    "docs/_site known-limits says that under compose the lanes can reach the local network, the host, and other machines, and that nothing limits turns, attempts, failures, time, or spending unless a person sets a limit. src/core/contract.ts says a lane command runs until it ends, with no default time limit. Read as data. Compose was not started.",
+    "SECURITY.md says to report a vulnerability in private and describes what to include. That procedure was not followed and no report was sent.",
+    "The stage card and sources/entries/200-thermite.md describe a trial, a pin check, and a smoke that does not install. Read as data. This lane measured the mounted tree instead of fetching or installing."
+  ],
+  "why": "Propose I1. judge_rule_checks is 15 of 15, threshold 15. The pinned tree at quarantine/thermite has no .git directory. QUARANTINE.json head matches card pin 3c27889fe017a05560aaa62952b172c9db870fce. LICENSE is Apache-2.0 and package.json says license Apache-2.0, version 0.2.4, private, bin thermite at dist/cli/thermite/main.js, engines node >=22.19. That dist file is absent. Node is not on PATH. Nothing was cloned, downloaded, installed, copied, or built. The harness was not executed. kits/smoke-cpu/check.mjs was not executed; the probe transcribed it. The tree is 28750679 bytes and 2564 files, under both copy bars, with no weight file. The two files at or above 1000000 bytes are vendor/pdfjs/pdf.mjs and pdf.worker.mjs. Stats recomputation matched the shipped scipy reference: 63 quantiles, 28 cdf rows, 5 mean intervals. On the smoke contract (equivalence band 0.05, min_effect 0.1, screen alpha 0.1/3) the published first interval is neutral inside the band, its negation is neutral, six times that loss is regress, and twenty times the gain is win_screened. A zero interval screens neutral and confirms not_confirmed. The alpha 0.05 reference interval (low about 0.00145, high about 0.00809) screens neutral and confirms win_confirmed, because decideConfirm returns win_confirmed whenever low is above 0 and there is no guard, and it does not apply the equivalence band on that branch. PROMOTABLE_VERDICTS is win_confirmed and goal_progress; win_screened is not promotable. V0 on the 13 smoke candidates matches candidates.json: timer is rejected for clock_gettime, ref-edit is rejected because src/ref/matmul_ref.c is outside src/kernel/**, and the other 11 pass the static gate, including oom, diskfill, overwrite, and linger. Those four were not executed. README.md says the CPU smoke kit ships 12 changes; the table has 13. Value is 2 of 4: evidence and blast radius pass; gap fill and operator leverage fail. Modularity fails because the bounded surface fails: the unit is control, harness, supervisor, containers, and a docs site, not one package entry. Local code, isolation, and reversibility pass. The copy-size bar passes. I2 is not proposed: card potential is medium, not ambiguous, and the modularity gate fails. I3 is not proposed: value fails, there is no main-run receipt, and the harness did not run. Catalog-fit skip_install is advisory and does not cap. Intake printed duplicate thermite data/stages/thermite.json and wrote nothing. Supersede candidate is false. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1. Do not install Node packages, do not build the dist entry, and do not start compose or the paid RunPod acceptance. A later lane can re-open a higher stage only if it runs the transcribed checks from the already mounted tree with no copy into this repo and no network install, and the promotion rules still pass. I2 also needs the bounded surface to pass or the potential to be ambiguous. I3 still needs a main-run receipt and a passing value gate. This lane does not write integration_stage or tier_ceiling."
+}
