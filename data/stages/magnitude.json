@@ -1,6 +1,6 @@
 {
   "name": "Magnitude",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/221-magnitude.md",
   "github": "https://github.com/magnitudedev/magnitude",
@@ -25,7 +25,9 @@
   ],
   "evidence": [
     "entry:sources/entries/221-magnitude.md",
-    "pin:5685ec53aab05de2656a59cdc0e6a17d2f92a1d5"
+    "pin:5685ec53aab05de2656a59cdc0e6a17d2f92a1d5",
+    "probe:eval/evals/magnitude/results.json",
+    "probe:eval/evals/magnitude/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -130,6 +132,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-25"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ]
 }
