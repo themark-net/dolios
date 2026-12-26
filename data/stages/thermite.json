@@ -1,6 +1,6 @@
 {
   "name": "Thermite",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/200-thermite.md",
   "github": "https://github.com/iammrduncan/thermite",
@@ -25,7 +25,9 @@
   ],
   "evidence": [
     "entry:sources/entries/200-thermite.md",
-    "pin:3c27889fe017a05560aaa62952b172c9db870fce"
+    "pin:3c27889fe017a05560aaa62952b172c9db870fce",
+    "probe:eval/evals/thermite/results.json",
+    "probe:eval/evals/thermite/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -61,6 +63,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-05"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-26",
+      "verdict": "VERDICT.json"
     }
   ]
 }
