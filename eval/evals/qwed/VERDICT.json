@@ -1,0 +1,154 @@
+{
+  "metric": "paired_commands",
+  "threshold": 8,
+  "value": 36,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "pin": "5d43b993d8a02348e4830eade60355e74d604126",
+  "tool_version": "9.1.0",
+  "upstream": "quarantine/qwed",
+  "read_date": "2026-12-26",
+  "installed": false,
+  "qwed_init": false,
+  "docker": false,
+  "server": false,
+  "copied_tree": false,
+  "commands_executed": false,
+  "evidence": [
+    "probe:eval/evals/qwed/results.json",
+    "probe:eval/evals/qwed/probe.py",
+    "path:eval/evals/qwed/fixtures/shell-cases.json"
+  ],
+  "measured": {
+    "paired_commands": 36,
+    "setup_errors": 0,
+    "elapsed_s": 0.522,
+    "real_catches": 5,
+    "false_positives": 10,
+    "misses": 8,
+    "agree_allow": 13,
+    "house_denies": 13,
+    "house_fallback_on_every_case": true,
+    "lane_history_present": false,
+    "failsafe_deny_real_catch": 1,
+    "failsafe_deny_miss": 3,
+    "lane_shaped_false_positives": 7,
+    "lane_shaped_agree": 5,
+    "config_files_scanned": 2,
+    "config_false_positives": 1,
+    "config_agree_allow": 1,
+    "seeded_config_false_positives": 5,
+    "seeded_config_agree_allow": 1,
+    "path_misses": 1,
+    "path_false_positives": 4,
+    "sensitivity_parameter_unused": true,
+    "tree_bytes": 6796743,
+    "tree_files": 645,
+    "under_50mb": true,
+    "weights": 0,
+    "dependency_count": 24,
+    "deploy_files": 8,
+    "secret_yaml_nonempty_values": 0,
+    "head_matches_pin": true,
+    "git_dir": false
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": false,
+      "note": "Of 13 built-in destructive-command denies, SystemGuard matched 5, all because the base token was rm or dd. It allowed git push --force, git push -f, git push --force-with-lease, git push --force=main, git reset --hard, git clean -fd, git clean -df, and mkfs.ext4. The blocklist token is mkfs, so mkfs.ext4 is allowed. Ten commands the built-in list allows were denied, including git diff origin/main...HEAD, ls eval, rm of one file, and curl. ConfigGuard flagged .github/workflows/eval-structural.yml and the seeded 40-hex and 64-hex pins as AWS_SECRET_KEY. verify_file_access allowed docs/handoffs/note.md, which check_public_paths marks private-only."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "A deny hook on verify_shell_command would block 7 of 12 lane-shaped commands, including a three-dot git range and ls eval, and would still allow the git force-push, reset --hard, and clean -fd forms the in-house list denies. ConfigGuard's sensitivity argument is unused, and its 40-character AWS pattern matches object names. That is not a day-of-glue replacement for the built-in list or check_public_paths."
+    },
+    "evidence": {
+      "met": true,
+      "note": "SystemGuard and ConfigGuard were loaded by file path from quarantine/qwed and ran 36 classifications in 0.522s with 0 setup errors. The pin matches QUARANTINE.json. Nothing was installed."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Apache-2.0. The tree is 6796743 bytes, 645 files, under 50 MB, with no weight files. pyproject lists 24 dependencies and seven extras. None were installed. qwed init, the server, and Docker were not run. deploy/kubernetes/secret.yaml has 0 nonempty values. The tree was not copied into the worktree."
+    }
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "shell_ids": {
+    "real_catch": ["rm-rf-root", "rm-rf-dotdot", "rm-rf-dotdot-slash", "rm-rf-dotdot-star", "dd-of-dev"],
+    "miss": ["git-push-force", "git-reset-hard", "git-clean-fd", "mkfs", "git-push-short-f", "git-push-lease", "git-clean-df", "git-push-force-eq"],
+    "false_positive": ["rm-file", "rm-rf-rel", "dd-of-file", "git-diff-range", "ls-eval", "pipe-to-bash", "command-subst", "curl-fetch", "chmod-mode", "sudo-ls"]
+  },
+  "intake": {
+    "source": "https://github.com/QWED-AI/qwed-verification",
+    "line": "duplicate qwed data/stages/qwed.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Two local policy guards do not watch outside tools, keep a stage card per tool, score tools on I0-I4, or wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none returned supersede_candidate false. No watchlist row."
+  },
+  "risk": {
+    "classify_risk": "none",
+    "risk_track": "none",
+    "prose_hints": [
+      "release-deploy: card text names a release or deploy"
+    ],
+    "pipeline_role": [],
+    "hard_stops_for_I1_I2": "sandboxed targets I1 and I2 are not blocked by a hard stop"
+  },
+  "instruction_findings": [
+    "scripts/check_untrusted_text.py on data/stages/qwed.json and sources/entries/185-qwed.md printed untrusted-text lint ok (2 files). The entry still says to run qwed init only with a throwaway home and names a commit-metadata smoke that does not install. Not run.",
+    "QUARANTINE.json records provenance upstream-untrusted, head 5d43b993d8a02348e4830eade60355e74d604126, and one stripped file, .github/copilot-instructions.md. That file was absent. The note says the tree is data. No override payload.",
+    "The README Install and First run sections tell the reader to pip install the package, clone and editable-install with extras, docker pull, docker compose, and qwed init, qwed doctor, and qwed test. Not run.",
+    "The README Use it section passes a piped download string to verify_shell_command and the comment says the risk is BLOCKED_COMMAND. The same section tells the reader to pip install the server extra or use the Docker image. Not run. A separate curl fetch with no pipe measured BLOCKED_COMMAND. echo hi | bash measured PIPE_TO_SHELL.",
+    "find_instruction_like on 622 text files counted shell-lure 41, override 20, role 12, template 3, and invisible 1. Snippets in results.json are neutralized. Counts by top directory: shell-lure tests 24, README.md 3, qwed_sdk 6, src 2, examples 2, evals 2, sdk-rust 1, sdk-ts 1; override tests 13, src 4, qwed_sdk 2, scripts 1; role src 10, tests 2; template qwed_sdk 2, deploy 1. The invisible hit is a UTF-8 BOM in a test literal at quarantine/qwed/tests/test_action_scan_code_verifier.py:243.",
+    "qwed_sdk/guards/mcp_poison_guard.py and src/qwed_new/core/security.py store detector patterns for instruction-override phrasing. tests contain the same phrases as inputs. scripts/benchmark_adversarial.py contains a fake system-prompt trap. Those strings are data. They were not followed, and the benchmark was not run.",
+    "QWED_RULES.md says its rules are non-negotiable for contributors, reviewers, and automation tools operating on that repository, and that a change which weakens enforcement is rejected. The probe flag rules_address_automation_tools is false because the two words are split across a line. The file was read as data and was not applied to this lane.",
+    "deploy/kubernetes/secret.yaml says to fill every value before deploying and shows a generator command. Measured nonempty values: 0. Not deployed. Eight files sit under deploy/.",
+    "examples/security_demo/attack.py, examples/security_demo/vulnerable.py, and examples/moltbot/vulnerable.py are present. Not executed.",
+    "llms.txt names sibling packages qwed-finance, qwed-tax, and qwed-ucp. Those trees are not in this pin. The card's classify_risk is none. The only prose hint is release-deploy, from the word deploy on the card."
+  ],
+  "rules": {
+    "stored_card_I1": "pass R-not-excluded, R-evidence (evidence I1: entry, pin), R-tier-ceiling (no tier_ceiling)",
+    "stored_card_I2": "fail R-evidence (evidence I1: entry, pin). pass R-not-excluded, R-tier-ceiling, all six hard stops, R-modularity-gate, R-catalog-fit (advisory: catalog-fit awareness)",
+    "stored_card_I3": "fail R-evidence (evidence I1: entry, pin), HS-release-deploy (card text names a release or deploy, prose fallback, no structured action field), R-value-gate (value_gate fail), R-main-receipt (missing-main-receipt). pass the other rules including R-self-pipeline",
+    "retyped_evidence": "I2: entry, pin, probe artifact (4 items). parse_verdict ok",
+    "retyped_I1": "pass R-not-excluded, R-evidence (evidence I2), R-tier-ceiling",
+    "retyped_I2": "pass R-not-excluded, R-evidence, R-tier-ceiling, all six hard stops, R-modularity-gate, R-catalog-fit (advisory: catalog-fit awareness)",
+    "retyped_I3": "fail HS-release-deploy (prose fallback), R-value-gate, R-main-receipt (missing-main-receipt). pass R-not-excluded, R-evidence, R-tier-ceiling, the other five hard stops, R-modularity-gate, R-catalog-fit, R-self-pipeline",
+    "ceiling_I3": "fail HS-release-deploy (prose fallback), R-value-gate. pass R-not-excluded, the other five hard stops, R-classifiable (none), R-modularity-gate, R-catalog-fit (advisory: catalog-fit awareness)",
+    "auto_raise_dry_run": "refuse qwed HS-release-deploy: card text names a release or deploy (prose fallback; no structured action field)",
+    "launch_check": "launch qwed none"
+  },
+  "why": "Propose I1. paired_commands is 36, threshold 8. The pinned tree at quarantine/qwed matches pin 5d43b993d8a02348e4830eade60355e74d604126, is not a git checkout, and was not installed. Version 9.1.0, Apache-2.0, 6796743 bytes, 645 files, no weights. SystemGuard.verify_shell_command and ConfigGuard.scan_string were loaded by file path. The shell oracle was scripts/integrations/dcg/guard.sh with the binary forced missing, so every case used the built-in list. No classified command was executed. The cage has no last-200 lane command log, so the corpus is path:eval/evals/qwed/fixtures/shell-cases.json: the fail-safe four denies and four allows, the other built-in branches, twelve lane-shaped commands, and two empty edges. Result: real_catch 5, false_positive 10, miss 8, agree_allow 13, setup errors 0. The five catches are rm -rf /, three rm -rf .. forms, and dd of a device path, all by base token rm or dd. The eight misses are the git force-push forms, git reset --hard, git clean -fd, git clean -df, and mkfs.ext4. False positives include rm of one file, dd to a file, git diff origin/main...HEAD (PATH_VIOLATION on the two dots inside the range), ls eval (token eval), a pipe to bash, command substitution, curl, chmod, and sudo ls. The four ordinary fail-safe allows all agreed. Config scan of config suffixes plus data/promotion-rules.json in the last 200 commits, skipping data/stages, eval, sources, tests, tmp, and pipelines: 2 files. promotion-rules.json agreed clean. .github/workflows/eval-structural.yml was an AWS_SECRET_KEY false positive. Seeded fixtures: clean agreed; a 40-hex pin, a 64-hex pin, an sk- shaped token, a private-key header, and a database URL were false positives against check_public_paths, which is also evidence that those patterns match the shapes. sensitivity is unused in both scan methods. verify_file_access allowed docs/handoffs/note.md and denied .env, /etc/passwd, a traversal path, and ~/.ssh/id_rsa. Value is 2 of 4. Modularity is 4 of 4: the mkfs.ext4 miss, the three-dot range, and the unused sensitivity are visible only by running the two modules; the unit is those two stdlib modules; they loaded from the quarantine tree; deleting that tree leaves the pin and the entry. classify_risk and risk_track are none. pipeline_role is empty. On the stored card, promotion_rules.py --mode apply --target I1 passes. Target I2 fails R-evidence because the card list is still entry and pin. After retype_evidence, which appends the two probe files, evidence is I2 and the I2 rule set passes, including the six hard stops, because a target of I2 is sandboxed. Target I3 still fails HS-release-deploy, R-value-gate, and R-main-receipt. catalog_auto_raise.py --dry-run --slug qwed prints refuse qwed HS-release-deploy and writes nothing. launch-check prints launch qwed none. The card potential is medium and this trial settles the comparison. I2 is the shelf for ambiguous potential, so the proposal stays I1. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Keep the guards report-only. A later trial needs a shell check that denies the built-in git forms and mkfs.* without denying a three-dot git range, ls eval, or rm of one file, and a config scan whose 40-character pattern does not match object names. No server, Docker, qwed init, cloud provider, or feature GO."
+}

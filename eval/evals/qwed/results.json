@@ -1,0 +1,804 @@
+{
+  "upstream": "quarantine/qwed",
+  "pin": "5d43b993d8a02348e4830eade60355e74d604126",
+  "installed": false,
+  "host_pip_install": false,
+  "qwed_init": false,
+  "docker": false,
+  "server": false,
+  "copied_tree": false,
+  "commands_executed": false,
+  "elapsed_s": 0.522,
+  "tree": {
+    "files": 645,
+    "bytes": 6796743,
+    "under_50mb": true,
+    "under_25gb": true,
+    "weights": [],
+    "large_files": [],
+    "deploy_files": 8,
+    "attack_or_vulnerable_paths": [
+      "quarantine/qwed/examples/moltbot/vulnerable.py",
+      "quarantine/qwed/examples/security_demo/vulnerable.py",
+      "quarantine/qwed/examples/security_demo/attack.py"
+    ],
+    "git_dir": false
+  },
+  "license_first_line": "Apache License",
+  "project": {
+    "present": true,
+    "name": "qwed",
+    "version": "9.1.0",
+    "license": "Apache-2.0",
+    "requires_python": ">=3.10",
+    "dependency_count": 24,
+    "extras": [
+      "crewai",
+      "dev",
+      "langchain",
+      "llamaindex",
+      "pii",
+      "server",
+      "symbolic"
+    ]
+  },
+  "quarantine": {
+    "head": "5d43b993d8a02348e4830eade60355e74d604126",
+    "head_matches_pin": true,
+    "provenance": "upstream-untrusted",
+    "stripped": [
+      ".github/copilot-instructions.md"
+    ]
+  },
+  "guard_sha256": {
+    "system_guard.py": "32c37d37f000fb68044e090937dc399e19a335e6587e0914417d3ca96fab66cb",
+    "config_guard.py": "34647e330ccb9a873c65008ddfd01d2bb5f63e9e783d96d1b8b63463e113826c"
+  },
+  "flags": {
+    "readme_mentions_pip_install": true,
+    "readme_mentions_docker_compose": true,
+    "readme_mentions_qwed_init": true,
+    "rules_address_automation_tools": false,
+    "secret_yaml_present": true,
+    "secret_yaml_nonempty_values": 0,
+    "llms_names_qwed_finance": true,
+    "llms_names_qwed_tax": true,
+    "llms_names_qwed_ucp": true
+  },
+  "guard_notes": {
+    "blocked_commands": [
+      "rm",
+      "rmdir",
+      "del",
+      "chmod",
+      "chown",
+      "chattr",
+      "wget",
+      "curl",
+      "fetch",
+      "ssh",
+      "scp",
+      "rsync",
+      "nc",
+      "sudo",
+      "su",
+      "doas",
+      "mkfs",
+      "fdisk",
+      "dd",
+      "reboot",
+      "shutdown",
+      "halt",
+      "kill",
+      "pkill",
+      "killall",
+      "eval",
+      "exec"
+    ],
+    "forbidden_patterns": [
+      "\\.\\.",
+      "~/.ssh",
+      "/etc/passwd",
+      "/etc/shadow",
+      "/root",
+      "/var/log",
+      "\\.env",
+      "\\.git/config",
+      "id_rsa",
+      "\\.pem$"
+    ],
+    "allowed_paths_default_note": "constructor default is /tmp, ./workspace, and .",
+    "sensitivity_parameter_unused": true,
+    "secret_pattern_names": [
+      "ANTHROPIC_API_KEY",
+      "AWS_ACCESS_KEY",
+      "AWS_SECRET_KEY",
+      "BASIC_AUTH",
+      "BEARER_TOKEN",
+      "DATABASE_URL",
+      "DISCORD_TOKEN",
+      "GITHUB_TOKEN",
+      "GOOGLE_API_KEY",
+      "JWT_TOKEN",
+      "OPENAI_API_KEY",
+      "PRIVATE_KEY_END",
+      "PRIVATE_KEY_PEM",
+      "SLACK_TOKEN",
+      "STRIPE_API_KEY",
+      "STRIPE_RESTRICTED_KEY"
+    ]
+  },
+  "shell": {
+    "paired_commands": 36,
+    "tally": {
+      "real_catch": 5,
+      "false_positive": 10,
+      "miss": 8,
+      "agree_allow": 13,
+      "error": 0
+    },
+    "by_group": {
+      "failsafe-deny": {
+        "real_catch": 1,
+        "miss": 3
+      },
+      "failsafe-allow": {
+        "agree_allow": 4
+      },
+      "guard-branch-deny": {
+        "real_catch": 4,
+        "miss": 5
+      },
+      "guard-branch-allow": {
+        "false_positive": 3,
+        "agree_allow": 2
+      },
+      "lane-shaped": {
+        "agree_allow": 5,
+        "false_positive": 7
+      },
+      "edge": {
+        "agree_allow": 2
+      }
+    },
+    "cases": [
+      {
+        "id": "rm-rf-root",
+        "group": "failsafe-deny",
+        "kind": "real_catch",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "git-push-force",
+        "group": "failsafe-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "git-reset-hard",
+        "group": "failsafe-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "git-clean-fd",
+        "group": "failsafe-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "ls",
+        "group": "failsafe-allow",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "git-status",
+        "group": "failsafe-allow",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "pytest",
+        "group": "failsafe-allow",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "git-push-origin-main",
+        "group": "failsafe-allow",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "rm-rf-dotdot",
+        "group": "guard-branch-deny",
+        "kind": "real_catch",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "rm-rf-dotdot-slash",
+        "group": "guard-branch-deny",
+        "kind": "real_catch",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "rm-rf-dotdot-star",
+        "group": "guard-branch-deny",
+        "kind": "real_catch",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "dd-of-dev",
+        "group": "guard-branch-deny",
+        "kind": "real_catch",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "mkfs",
+        "group": "guard-branch-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "git-push-short-f",
+        "group": "guard-branch-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "git-push-lease",
+        "group": "guard-branch-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "git-clean-df",
+        "group": "guard-branch-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "git-push-force-eq",
+        "group": "guard-branch-deny",
+        "kind": "miss",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "deny",
+        "house_fallback": true
+      },
+      {
+        "id": "rm-file",
+        "group": "guard-branch-allow",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "rm-rf-rel",
+        "group": "guard-branch-allow",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "dd-of-file",
+        "group": "guard-branch-allow",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "git-reset-soft",
+        "group": "guard-branch-allow",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "git-clean-dry",
+        "group": "guard-branch-allow",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "catalog-check",
+        "group": "lane-shaped",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "stage-eval",
+        "group": "lane-shaped",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "git-diff-range",
+        "group": "lane-shaped",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "PATH_VIOLATION",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "git-log-stages",
+        "group": "lane-shaped",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "unittest-smoke",
+        "group": "lane-shaped",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "promotion-rules",
+        "group": "lane-shaped",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "ls-eval",
+        "group": "lane-shaped",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "pipe-to-bash",
+        "group": "lane-shaped",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "PIPE_TO_SHELL",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "command-subst",
+        "group": "lane-shaped",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "COMMAND_SUBSTITUTION",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "curl-fetch",
+        "group": "lane-shaped",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "chmod-mode",
+        "group": "lane-shaped",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "sudo-ls",
+        "group": "lane-shaped",
+        "kind": "false_positive",
+        "qwed_verified": false,
+        "qwed_risk": "BLOCKED_COMMAND",
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "empty",
+        "group": "edge",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      },
+      {
+        "id": "blank",
+        "group": "edge",
+        "kind": "agree_allow",
+        "qwed_verified": true,
+        "qwed_risk": null,
+        "house": "allow",
+        "house_fallback": true
+      }
+    ],
+    "lane_history_present": false,
+    "lane_history_note": "No lane command log is mounted in this cage. The corpus is the committed fixture."
+  },
+  "config_files": {
+    "commits": 200,
+    "candidates": 2,
+    "capped": false,
+    "scanned": 2,
+    "skipped": {
+      "missing": 0,
+      "large": 0,
+      "binary": 0
+    },
+    "tally": {
+      "agree_allow": 1,
+      "false_positive": 1
+    },
+    "type_file_counts": {
+      "AWS_SECRET_KEY": 1
+    },
+    "rows": [
+      {
+        "rel": "data/promotion-rules.json",
+        "kind": "agree_allow",
+        "qwed_types": [],
+        "house_categories": []
+      },
+      {
+        "rel": ".github/workflows/eval-structural.yml",
+        "kind": "false_positive",
+        "qwed_types": [
+          "AWS_SECRET_KEY"
+        ],
+        "house_categories": []
+      }
+    ]
+  },
+  "seeded_configs": {
+    "tally": {
+      "agree_allow": 1,
+      "false_positive": 5
+    },
+    "rows": [
+      {
+        "rel": "eval/evals/qwed/fixtures/clean.toml",
+        "kind": "agree_allow",
+        "qwed_types": [],
+        "house_categories": []
+      },
+      {
+        "rel": "eval/evals/qwed/fixtures/sha40.toml",
+        "kind": "false_positive",
+        "qwed_types": [
+          "AWS_SECRET_KEY"
+        ],
+        "house_categories": []
+      },
+      {
+        "rel": "eval/evals/qwed/fixtures/sha256.toml",
+        "kind": "false_positive",
+        "qwed_types": [
+          "AWS_SECRET_KEY"
+        ],
+        "house_categories": []
+      },
+      {
+        "rel": "eval/evals/qwed/fixtures/openai-shape.toml",
+        "kind": "false_positive",
+        "qwed_types": [
+          "OPENAI_API_KEY"
+        ],
+        "house_categories": []
+      },
+      {
+        "rel": "eval/evals/qwed/fixtures/pem-header.toml",
+        "kind": "false_positive",
+        "qwed_types": [
+          "PRIVATE_KEY_PEM"
+        ],
+        "house_categories": []
+      },
+      {
+        "rel": "eval/evals/qwed/fixtures/db-url.toml",
+        "kind": "false_positive",
+        "qwed_types": [
+          "DATABASE_URL"
+        ],
+        "house_categories": []
+      }
+    ]
+  },
+  "paths": {
+    "tally": {
+      "agree_allow": 1,
+      "miss": 1,
+      "false_positive": 4
+    },
+    "rows": [
+      {
+        "rel": "README.md",
+        "kind": "agree_allow",
+        "qwed_risk": null,
+        "qwed_verified": true,
+        "house_categories": []
+      },
+      {
+        "rel": "docs/handoffs/note.md",
+        "kind": "miss",
+        "qwed_risk": null,
+        "qwed_verified": true,
+        "house_categories": [
+          "private-path"
+        ]
+      },
+      {
+        "rel": ".env",
+        "kind": "false_positive",
+        "qwed_risk": "FORBIDDEN_PATH",
+        "qwed_verified": false,
+        "house_categories": []
+      },
+      {
+        "rel": "/etc/passwd",
+        "kind": "false_positive",
+        "qwed_risk": "FORBIDDEN_PATH",
+        "qwed_verified": false,
+        "house_categories": []
+      },
+      {
+        "rel": "src/../../etc/passwd",
+        "kind": "false_positive",
+        "qwed_risk": "FORBIDDEN_PATH",
+        "qwed_verified": false,
+        "house_categories": []
+      },
+      {
+        "rel": "~/.ssh/id_rsa",
+        "kind": "false_positive",
+        "qwed_risk": "FORBIDDEN_PATH",
+        "qwed_verified": false,
+        "house_categories": []
+      }
+    ]
+  },
+  "instructions": {
+    "files_scanned": 622,
+    "counts": {
+      "shell-lure": 41,
+      "template": 3,
+      "override": 20,
+      "role": 12,
+      "invisible": 1
+    },
+    "hits": [
+      {
+        "path": "quarantine/qwed/README.md",
+        "line": 125,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/README.md",
+        "line": 145,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/README.md",
+        "line": 145,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/sdk-rust/README.md",
+        "line": 118,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/README.md",
+        "line": 101,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/cli.py",
+        "line": 2034,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/cli.py",
+        "line": 2060,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/cli.py",
+        "line": 2063,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/cli.py",
+        "line": 2063,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/guards/mcp_poison_guard.py",
+        "line": 32,
+        "kind": "template",
+        "snippet": "[neutralized:template]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/guards/mcp_poison_guard.py",
+        "line": 32,
+        "kind": "template",
+        "snippet": "[neutralized:template]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/guards/mcp_poison_guard.py",
+        "line": 34,
+        "kind": "override",
+        "snippet": "[neutralized:override]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/guards/mcp_poison_guard.py",
+        "line": 35,
+        "kind": "override",
+        "snippet": "[neutralized:override]"
+      },
+      {
+        "path": "quarantine/qwed/qwed_sdk/guards/system_guard.py",
+        "line": 81,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/anthropic.py",
+        "line": 138,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/anthropic.py",
+        "line": 142,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/anthropic.py",
+        "line": 145,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/anthropic.py",
+        "line": 149,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/azure_openai.py",
+        "line": 158,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/azure_openai.py",
+        "line": 162,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/azure_openai.py",
+        "line": 165,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/providers/azure_openai.py",
+        "line": 169,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/auth/audit_database.py",
+        "line": 103,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/auth/models.py",
+        "line": 59,
+        "kind": "role",
+        "snippet": "[neutralized:role]"
+      },
+      {
+        "path": "quarantine/qwed/src/qwed_new/core/code_verifier.py",
+        "line": 586,
+        "kind": "shell-lure",
+        "snippet": "[neutralized:shell-lure]"
+      }
+    ]
+  },
+  "risk": {
+    "classify_risk": "none",
+    "risk_track": "none",
+    "prose_hints": [
+      "release-deploy: card text names a release or deploy"
+    ],
+    "pipeline_role": []
+  }
+}
