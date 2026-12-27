@@ -587,3 +587,135 @@ class DogfoodFixTest(FreeTierTest):
             "--stages", str(self.root / "data/stages"), "--web-search", "widget"])
         self.assertEqual(code, 0, err)
         self.assertEqual(self.calls[0][1]["query"], "widget github.com/example/widget documentation")
+
+
+class ReviewFollowupTest(FreeTierTest):
+    """Review follow-up: URL credentials never reach hosted search; retry polish."""
+
+    CRED = "https://user:secretpw@example.com/tool"
+    GH_CRED = "https://user:secretpw@github.com/org/repo"
+
+    def assert_clean(self, text):
+        self.assertNotIn("secretpw", text)
+        self.assertNotIn("user:", text)
+        self.assertNotIn("user%3A", text)
+
+    def tavily_queries(self):
+        return [c[1]["query"] for c in self.calls if c[0] == free.ENDPOINTS["tavily"]]
+
+    def test_strip_url_userinfo(self):
+        self.assertEqual(free.strip_url_userinfo(self.CRED), "https://example.com/tool")
+        self.assertEqual(free.strip_url_userinfo("http://token@github.com/org/repo"),
+                         "http://github.com/org/repo")
+        self.assertEqual(free.strip_url_userinfo("see " + self.CRED + " and https://ok.example/x"),
+                         "see https://example.com/tool and https://ok.example/x")
+        self.assertEqual(free.strip_url_userinfo("plain name"), "plain name")
+        self.assertEqual(free.strip_url_userinfo(None), "")
+
+    def test_intake_credentialed_url_search_never_leaks(self):
+        for source in ("https://user:secretpw@example.com/some/path", self.GH_CRED,
+                       "http://token-secretpw@github.com/org/repo"):
+            with self.subTest(source=source):
+                self.calls.clear()
+                code, out, err = self.run_cli(intake.main, [
+                    source, "--root", str(self.root), "--web-search", "--rerank"])
+                self.assertEqual(code, 0, err)
+                queries = self.tavily_queries()
+                self.assertEqual(len(queries), 1)
+                self.assertNotIn("secretpw", queries[0])
+                self.assertNotIn("token", queries[0])
+                # stderr carries the search JSON; stdout is the local dedupe line.
+                self.assert_clean(err)
+                self.assert_clean(json.dumps([c[1] for c in self.calls]))
+        self.assertIn("example.com", free.anchored_search_query(
+            "", "https://user:secretpw@example.com/some/path"))
+
+    def test_triage_and_eval_queue_credentialed_cards_never_leak(self):
+        cards = {
+            "credtool": {"name": self.CRED, "source": self.CRED},
+            "credname": {"name": self.GH_CRED, "uses": "x"},
+            "credsource": {"name": "Cred Source", "source": self.GH_CRED},
+        }
+        for slug, extra in cards.items():
+            (self.root / "data/stages" / (slug + ".json")).write_text(
+                json.dumps({"integration_stage": "I0", **extra}))
+            with self.subTest(slug=slug, cmd="triage"), self.triage_patches():
+                self.calls.clear()
+                code, out, err = self.run_cli(fit.main, [
+                    "--root", str(self.root), "triage", slug, "--web-context",
+                    "--second-opinion", "cohere"])
+                self.assertIn(code, (0, 3), err)
+                queries = self.tavily_queries()
+                self.assertEqual(len(queries), 1)
+                self.assert_clean(queries[0])
+                self.assert_clean(out + err)
+                tavily_bodies = [c[1] for c in self.calls if c[0] == free.ENDPOINTS["tavily"]]
+                self.assert_clean(json.dumps(tavily_bodies))
+            with self.subTest(slug=slug, cmd="queue"):
+                self.calls.clear()
+                code, out, err = self.run_cli(queue.main, [
+                    "--stages", str(self.root / "data/stages"), "--web-search", slug])
+                self.assertEqual(code, 0, err)
+                queries = self.tavily_queries()
+                self.assertEqual(len(queries), 1)
+                self.assert_clean(queries[0])
+                self.assert_clean(out + err)
+                self.assert_clean(json.dumps([c[1] for c in self.calls]))
+
+    def test_long_name_keeps_anchor(self):
+        query = free.anchored_search_query("n" * 600, "https://www.conifer.build")
+        self.assertLessEqual(len(query), 400)
+        self.assertTrue(query.endswith("conifer.build documentation"), query)
+
+    def test_provider_error_with_status_is_retried_once(self):
+        self.assertTrue(free._openrouter_retryable("openrouter: provider returned an error (HTTP 200)"))
+
+    def test_choice_level_auth_errors_are_not_retried(self):
+        for code in (401, 402, 403, 429):
+            with self.subTest(code=code):
+                self.calls.clear()
+                self.overrides[free.ENDPOINTS["openrouter"]] = {
+                    "choices": [{"error": {"code": code, "message": "no"}}]}
+                with self.assertRaisesRegex(free.ProviderError, f"HTTP {code}"):
+                    free.openrouter_chat("hello")
+                self.assertEqual(self.urls().count(free.ENDPOINTS["openrouter"]), 1)
+        self.calls.clear()
+        self.overrides[free.ENDPOINTS["openrouter"]] = {
+            "choices": [{"error": {"code": 502, "message": "upstream"}}]}
+        with self.assertRaises(free.ProviderError):
+            free.openrouter_chat("hello")
+        self.assertEqual(self.urls().count(free.ENDPOINTS["openrouter"]), 2)
+
+    def test_rerank_model_is_recorded(self):
+        code, _, err = self.run_cli(intake.main, [
+            "https://www.conifer.build", "--root", str(self.root), "--web-search", "--rerank"])
+        self.assertEqual(code, 0, err)
+        research = json.loads(err)["research"]
+        self.assertEqual(research["reranked_by"], "cohere")
+        self.assertEqual(research["rerank_model"], free.COHERE_RERANK_MODEL)
+
+    def loop_log(self, **env):
+        text = (ROOT / "scripts" / "catalog_loop.sh").read_text()
+        start = text.index("catalog_fit_pending() {")
+        end = text.index("\n}\n", start) + 3
+        fn = text[start:end]
+        stub = self.tmp / "stub-bin"
+        stub.mkdir(exist_ok=True)
+        base = {"PATH": str(stub) + ":" + os.environ.get("PATH", "/usr/bin:/bin"),
+                "HOME": str(self.home)}
+        proc = __import__("subprocess").run(
+            ["bash", "-c", fn + "\ncatalog_fit_pending"],
+            env={**base, **env}, capture_output=True, text=True, timeout=30, cwd=self.tmp)
+        lines = [l for l in proc.stderr.splitlines() if "free_tier_fallback=" in l]
+        return lines
+
+    def test_loop_logs_free_tier_fallback_state(self):
+        self.assertEqual(self.loop_log(), ["catalog-fit: free_tier_fallback=off"])
+        self.assertEqual(self.loop_log(DOLIOS_FREE_TIER_FALLBACK="1"),
+                         ["catalog-fit: free_tier_fallback=on"])
+        self.assertEqual(self.loop_log(DOLIOS_FREE_TIER_FALLBACK=" 1 "),
+                         ["catalog-fit: free_tier_fallback=on"])
+        self.assertEqual(self.loop_log(DOLIOS_FREE_TIER_FALLBACK="1 0"),
+                         ["catalog-fit: free_tier_fallback=off"])
+        self.assertEqual(self.loop_log(DOLIOS_FREE_TIER_FALLBACK="1", DEPLOY_PROFILE="local-only"),
+                         ["catalog-fit: free_tier_fallback=off (local-only)"])

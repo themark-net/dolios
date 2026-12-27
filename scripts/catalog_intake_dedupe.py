@@ -488,6 +488,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--rerank requires --web-search")
     root = Path(args.root).expanduser().resolve()
     facts = intake_facts(args.source, root)
+    # A URL carrying credentials must not put them in the printed or written slug.
+    from dolioslib.free_tier_providers import strip_url_userinfo
+
+    safe_input = strip_url_userinfo(args.source)
+    if safe_input != args.source and facts["slug"]:
+        safe_facts = intake_facts(safe_input, root)
+        if safe_facts["slug"]:
+            facts = {**facts, "slug": safe_facts["slug"]}
     if not facts["slug"]:
         sys.stderr.write("empty slug\n")
         return 1
@@ -497,11 +505,19 @@ def main(argv: list[str] | None = None) -> int:
 
         # Never send a local filesystem path to a hosted search provider.
         # A URL input is searched by its host or GitHub repo, not its mangled slug.
-        if free.normalize_http_url(args.source):
-            query = free.anchored_search_query("", args.source)
+        # URL credentials are removed before any query or fallback slug is built.
+        safe_source = free.strip_url_userinfo(args.source).strip()
+        if free.normalize_http_url(safe_source):
+            query = free.anchored_search_query("", safe_source)
+        elif safe_source != args.source.strip():
+            safe_slug = slug_for(safe_source) if "://" in safe_source else (facts["github"] or "")
+            query = free.anchored_search_query(facts["github"] or safe_slug)
         else:
             query = free.anchored_search_query(facts["github"] or facts["slug"])
-        query = (query or facts["slug"])[:400]
+        query = query[:400]
+        if not query:
+            sys.stderr.write("no safe web-search query\n")
+            return 1
         try:
             research = free.tavily_search(query)
             research["query"] = query

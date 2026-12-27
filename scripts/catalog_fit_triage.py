@@ -641,7 +641,9 @@ def triage(
 
         query = free.anchored_search_query(
             subject.get("name") or slug, _card_source(root, slug, subject),
-        ) or (str(subject.get("github") or subject.get("name") or slug)[:350] + " documentation")
+        ) or free.anchored_search_query(
+            free.strip_url_userinfo(str(subject.get("github") or slug)))
+        query = free.strip_url_userinfo(query)
         try:
             found = free.tavily_search(query[:400])
         except free.ProviderError as exc:

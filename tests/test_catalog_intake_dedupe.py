@@ -468,3 +468,38 @@ class HostedUrlDedupeTest(unittest.TestCase):
         self.assertEqual(out.stdout.strip(), "duplicate conifer data/stages/conifer.json")
         after = sorted(p.name for p in (self.root / "data" / "stages").glob("*.json"))
         self.assertEqual(before, after)
+
+
+class UrlFieldDedupeTest(unittest.TestCase):
+    """Query strings and non-source URL fields take part in hosted URL dedupe."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="dolios-intake-fields-")
+        self.addCleanup(self._tmp.cleanup)
+        self.root = catalog_root(self._tmp.name)
+        cards = {
+            "home-tool": {"homepage": "https://www.home-tool.example/"},
+            "url-tool": {"url": "http://url-tool.example"},
+            "evidence-tool": {"evidence": ["site:https://evidence-tool.example/docs"]},
+            "query-tool": {"source": "https://query-tool.example/view?id=1"},
+        }
+        for slug, card in cards.items():
+            card_path(self.root, slug).write_text(
+                json.dumps({"name": slug, "integration_stage": "I0", **card}), encoding="utf-8")
+
+    def line(self, source):
+        out = run(self.root, source)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return out.stdout.strip()
+
+    def test_non_source_url_fields_match(self):
+        self.assertEqual(self.line("http://home-tool.example"), "duplicate home-tool data/stages/home-tool.json")
+        self.assertEqual(self.line("https://www.url-tool.example/"), "duplicate url-tool data/stages/url-tool.json")
+        self.assertEqual(self.line("https://evidence-tool.example/docs/"),
+                         "duplicate evidence-tool data/stages/evidence-tool.json")
+
+    def test_query_strings_must_match(self):
+        self.assertEqual(self.line("http://www.query-tool.example/view?id=1"),
+                         "duplicate query-tool data/stages/query-tool.json")
+        self.assertTrue(self.line("https://query-tool.example/view?id=2").startswith("new "))
+        self.assertTrue(self.line("https://query-tool.example/view").startswith("new "))

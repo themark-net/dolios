@@ -401,7 +401,16 @@ env_off() {
 catalog_fit_pending() {
   local limit="${DOLIOS_CATFIT_PER_TICK:-4}"
   # Secret-free: reports only whether the opt-in hosted fallback is on.
-  if [ "$(printf '%s' "${DOLIOS_FREE_TIER_FALLBACK-}" | tr -d '[:space:]')" = "1" ]; then
+  # Trim only leading and trailing whitespace, matching Python str.strip().
+  fallback_flag="${DOLIOS_FREE_TIER_FALLBACK-}"
+  fallback_flag="${fallback_flag#"${fallback_flag%%[![:space:]]*}"}"
+  fallback_flag="${fallback_flag%"${fallback_flag##*[![:space:]]}"}"
+  deploy_profile="${DEPLOY_PROFILE-}"
+  deploy_profile="${deploy_profile#"${deploy_profile%%[![:space:]]*}"}"
+  deploy_profile="${deploy_profile%"${deploy_profile##*[![:space:]]}"}"
+  if [ "$(printf '%s' "$deploy_profile" | tr '[:upper:]' '[:lower:]')" = "local-only" ]; then
+    printf '%s\n' "catalog-fit: free_tier_fallback=off (local-only)" >&2
+  elif [ "$fallback_flag" = "1" ]; then
     printf '%s\n' "catalog-fit: free_tier_fallback=on" >&2
   else
     printf '%s\n' "catalog-fit: free_tier_fallback=off" >&2

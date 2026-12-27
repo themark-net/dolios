@@ -288,7 +288,6 @@ OPENROUTER_REASONING = {"effort": "none", "exclude": True}
 _RETRYABLE_OPENROUTER = (
     "openrouter: response has no text",
     "openrouter: network error or timeout",
-    "openrouter: provider returned an error",
     "openrouter: response too large",
     "openrouter: response is not a JSON object",
     "openrouter: invalid request or response",
@@ -297,7 +296,7 @@ _RETRYABLE_OPENROUTER = (
 
 def _openrouter_retryable(problem: str) -> bool:
     """Retry only transient or empty free-route answers, never auth, quota, or policy errors."""
-    if problem in _RETRYABLE_OPENROUTER:
+    if problem in _RETRYABLE_OPENROUTER or problem.startswith("openrouter: provider returned an error"):
         return True
     match = re.fullmatch(r"openrouter: HTTP (\d{3})(?: \(rate limited\))?", problem)
     return bool(match) and 500 <= int(match.group(1)) <= 599
@@ -314,9 +313,19 @@ def _openrouter_once(prompt: str, chosen: str, max_tokens: int) -> dict:
     })
     data = response["data"]
     text = None
+    choice_problem = ""
     try:
         choice = data["choices"][0]
-        if choice.get("error"):
+        choice_error = choice.get("error")
+        if choice_error:
+            code = choice_error.get("code") if isinstance(choice_error, dict) else None
+            try:
+                code = int(code)
+            except (TypeError, ValueError):
+                code = None
+            if code in (400, 401, 402, 403, 404, 429):
+                # Auth, payment, policy, and rate-limit failures are not transient.
+                choice_problem = f"openrouter: HTTP {code}"
             raise ValueError("choice error")
         text = choice["message"]["content"]
         if isinstance(text, list):
@@ -327,6 +336,8 @@ def _openrouter_once(prompt: str, chosen: str, max_tokens: int) -> dict:
             )
     except (KeyError, IndexError, TypeError, AttributeError, ValueError):
         text = None
+    if choice_problem:
+        raise ProviderError(choice_problem)
     if not isinstance(text, str) or not text.strip():
         raise ProviderError("openrouter: response has no text")
     routed = data.get("model")
@@ -607,6 +618,36 @@ def status() -> dict:
     return out
 
 
+_URL_IN_TEXT = re.compile(r"(?i)\bhttps?://[^\s<>\"'\x60]+")
+
+
+def strip_url_userinfo(text: object) -> str:
+    """Remove username[:password]@ from every http(s) URL embedded in text.
+
+    Hosted search queries and their echoed output must never carry URL
+    credentials. Non-string input returns "".
+    """
+    if not isinstance(text, str):
+        return ""
+    if "@" not in text:
+        return text
+
+    def clean(match: re.Match) -> str:
+        url = match.group(0)
+        scheme, _, rest = url.partition("://")
+        authority_end = len(rest)
+        for sep in "/?#":
+            index = rest.find(sep)
+            if index != -1:
+                authority_end = min(authority_end, index)
+        authority, tail = rest[:authority_end], rest[authority_end:]
+        if "@" in authority:
+            authority = authority.rsplit("@", 1)[1]
+        return scheme + "://" + authority + tail
+
+    return _URL_IN_TEXT.sub(clean, text)
+
+
 def normalize_http_url(value: object) -> str:
     """Canonical key for an http(s) URL, or "" when the value is not one.
 
@@ -641,7 +682,13 @@ def normalize_http_url(value: object) -> str:
 
 
 def source_anchor(source: object) -> str:
-    """Search anchor for a source URL: host, plus owner/repo for GitHub."""
+    """Search anchor for a source URL: host, plus owner/repo for GitHub.
+
+    URL credentials are stripped first, so a credentialed URL still anchors
+    on its host without exposing the credentials.
+    """
+    if isinstance(source, str):
+        source = strip_url_userinfo(source).strip()
     key = normalize_http_url(source)
     if not key:
         return ""
@@ -655,15 +702,27 @@ def source_anchor(source: object) -> str:
     return host
 
 
+def _redact_url_credentials(text: str) -> str:
+    """Strip URL userinfo, and drop any leftover credential-like user@host token."""
+    text = strip_url_userinfo(text)
+    # A slug or bare token such as "user:pw@example.com" is not a URL but still
+    # carries credentials; drop such tokens rather than send them.
+    return " ".join(tok for tok in text.split() if not re.search(r"[^\s/@]+@[^\s/@]+", tok)
+                    and not re.search(r"(?i)https?-[^\s]*-[^\s]*@", tok))
+
+
 def anchored_search_query(name: object = "", source: object = None, *,
                           suffix: str = "documentation") -> str:
     """Build a web-search query anchored on the source host or GitHub repo.
 
     A bare name is used only when no usable source URL exists. When the name
-    itself is a URL, its anchor is used instead of a mangled slug.
+    itself is a URL, its anchor is used instead of a mangled slug. URL
+    credentials in name or source are removed before anything is built, and
+    the anchor is kept even when the name is very long.
     """
+    source = strip_url_userinfo(source) if isinstance(source, str) else source
     anchor = source_anchor(source)
-    label = " ".join(str(name or "").split()) if isinstance(name, str) else ""
+    label = " ".join(strip_url_userinfo(name).split()) if isinstance(name, str) else ""
     if not anchor and label:
         anchor = source_anchor(label)
         if anchor:
@@ -671,9 +730,16 @@ def anchored_search_query(name: object = "", source: object = None, *,
     if anchor and label and (label.lower() == anchor.lower()
                              or normalize_http_url(label)):
         label = ""
-    bits = [b for b in (label, anchor) if b]
-    if not bits:
+    label = _redact_url_credentials(label)
+    anchor = _redact_url_credentials(anchor)
+    if not label and not anchor:
         return ""
-    if suffix:
-        bits.append(suffix)
-    return " ".join(bits)[:400]
+    tail = " ".join(b for b in (anchor, suffix if (label or anchor) else "") if b)
+    if not label:
+        return tail[:400]
+    if not tail:
+        return label[:400]
+    room = 400 - len(tail) - 1
+    if room <= 0:
+        return tail[:400]
+    return (label[:room].rstrip() + " " + tail).strip()

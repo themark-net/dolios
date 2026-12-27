@@ -113,6 +113,16 @@ options print results without changing the deterministic queue file.
   github.com/owner/repo, for example "Conifer conifer.build documentation".
   Intake --web-search with a URL input searches that URL's host or repo instead
   of the mangled slug. The query is echoed as "query" in the search output.
+- URL credentials (username[:password]@) are stripped from every http(s) URL in
+  a name, source, or intake argument before a Tavily query, fallback slug, or
+  intake slug is built. A credentialed URL still anchors on its host, for
+  example "example.com documentation". A long name is shortened so the anchor
+  stays within the 400-character query limit.
+- Choice-level OpenRouter errors with code 400, 401, 402, 403, 404, or 429 are
+  not retried.
+- The loop logs "catalog-fit: free_tier_fallback=off (local-only)" when
+  DEPLOY_PROFILE=local-only, and trims only surrounding whitespace from
+  DOLIOS_FREE_TIER_FALLBACK, matching the Python check.
 - Intake --web-search --rerank keeps "provider": "tavily" and adds
   "reranked_by": "cohere" plus "rerank_model" when Cohere reranks the results.
 - scripts/catalog_loop.sh logs "catalog-fit: free_tier_fallback=on|off" before

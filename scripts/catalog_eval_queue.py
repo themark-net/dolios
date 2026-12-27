@@ -349,10 +349,11 @@ def _advisory(args, parser) -> int:
                 raise QueueError(f"{slug}: card is not an object")
             name = card.get("name") or slug
             source = card.get("source") or card.get("github") or ""
-            query = free.anchored_search_query(name, source) or (
-                str(card.get("github") or name)[:350] + " documentation")
-            result = free.tavily_search(query[:400])
-            result["query"] = query[:400]
+            query = free.anchored_search_query(name, source) or free.anchored_search_query(
+                free.strip_url_userinfo(str(card.get("github") or slug)))
+            query = free.strip_url_userinfo(query)[:400]
+            result = free.tavily_search(query)
+            result["query"] = query
         else:
             if not 1 <= args.limit <= 100:
                 parser.error("--limit must be between 1 and 100")
