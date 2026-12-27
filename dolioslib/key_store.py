@@ -90,17 +90,33 @@ def display_path(path: Path) -> str:
         return str(path)
 
 
+OUTSIDE_REPO_FIX = "choose a directory outside any git checkout, e.g. --key-dir ~/.config/dolios/keys"
+HARDLINK_FIX = "remove the extra hard links to this key file, then run: python3 scripts/free_tier.py keys doctor"
+
+
 def inside_git_repo(path: Path) -> bool:
-    """True when path or any ancestor contains a .git file or directory."""
-    current = _abs(path)
-    for candidate in (current, *current.parents):
-        try:
-            os.lstat(candidate / ".git")
-            return True
-        except FileNotFoundError:
-            continue
-        except OSError:
-            return True
+    """True when the lexical or resolved path, or any ancestor, is inside a git checkout.
+
+    Resolving symlinks catches parent directories that lead into a checkout.
+    Nonexistent leaves are fine: their existing ancestors are still checked.
+    """
+    lexical = _abs(path)
+    try:
+        resolved = Path(os.path.realpath(lexical))
+    except (OSError, RuntimeError, ValueError):
+        return True
+    paths = [lexical]
+    if resolved != lexical:
+        paths.append(resolved)
+    for current in paths:
+        for candidate in (current, *current.parents):
+            try:
+                os.lstat(candidate / ".git")
+                return True
+            except FileNotFoundError:
+                continue
+            except OSError:
+                return True
     return False
 
 
@@ -113,12 +129,20 @@ def _lstat(path: Path):
 
 def check_dir(path: Path, *, label: str = "key directory") -> dict:
     """Inspect a key directory without following symlinks. Never raises for findings."""
+    info = _check_dir(path, label=label)
+    if inside_git_repo(path):
+        info["fixable"] = False
+        info["fix"] = OUTSIDE_REPO_FIX
+    return info
+
+
+def _check_dir(path: Path, *, label: str = "key directory") -> dict:
     info: dict = {"path": display_path(path), "exists": False, "ok": False, "problems": [], "fixable": False}
     in_repo = inside_git_repo(path)
     st = _lstat(path)
     if in_repo:
         info["problems"].append(f"{label} is inside a git checkout; keys must not be stored in a repository")
-        info["fix"] = "choose a directory outside any git checkout, e.g. --key-dir ~/.config/dolios/keys"
+        info["fix"] = OUTSIDE_REPO_FIX
     if st is None:
         info["missing"] = True
         if not info["problems"]:
@@ -138,7 +162,7 @@ def check_dir(path: Path, *, label: str = "key directory") -> dict:
         return info
     mode = stat.S_IMODE(st.st_mode)
     info["mode"] = format(mode, "04o")
-    if mode & 0o077:
+    if mode != DIR_MODE:
         info["problems"].append(f"{label} mode is {mode:04o}; it must be 0700")
         info["fixable"] = not in_repo
         info["fix"] = f"chmod 700 {display_path(path)}  (or: python3 scripts/free_tier.py keys doctor --fix)"
@@ -171,7 +195,9 @@ def read_key_file(path: Path, provider: str, *, check_parent_dir: bool = True) -
     problems = check_file_stat(st, f"{provider}: key file")
     if problems:
         fix = None
-        if not any("symlink" in p or "owned" in p or "regular" in p for p in problems):
+        if any("hard links" in p for p in problems):
+            fix = HARDLINK_FIX
+        elif not any("symlink" in p or "owned" in p or "regular" in p for p in problems):
             fix = "python3 scripts/free_tier.py keys doctor --fix"
         raise KeyStoreError("; ".join(problems), fix=fix)
     try:
@@ -206,10 +232,12 @@ def check_file_stat(st, label: str) -> list[str]:
     problems = []
     if not stat.S_ISREG(st.st_mode):
         problems.append(f"{label} is not a regular file")
+    elif st.st_nlink > 1:
+        problems.append(f"{label} has multiple hard links; refusing to use it")
     if st.st_uid != os.getuid():
         problems.append(f"{label} is not owned by the current user")
     mode = stat.S_IMODE(st.st_mode)
-    if mode & 0o177:
+    if mode != FILE_MODE:
         problems.append(f"{label} mode is {mode:04o}; it must be 0600 (chmod 600)")
     return problems
 
@@ -295,7 +323,7 @@ def ensure_dir(key_dir: str | os.PathLike | None = None, *, fix_perms: bool = Tr
     directory, _, _ = resolve_key_dir(key_dir)
     if inside_git_repo(directory):
         raise KeyStoreError("key directory is inside a git checkout; keys must not be stored in a repository",
-                            fix="choose a directory outside any git checkout, e.g. --key-dir ~/.config/dolios/keys")
+                            fix=OUTSIDE_REPO_FIX)
     st = _lstat(directory)
     if st is None:
         missing = []
@@ -325,14 +353,64 @@ def ensure_dir(key_dir: str | os.PathLike | None = None, *, fix_perms: bool = Tr
         raise KeyStoreError("key directory path is not a directory")
     if st.st_uid != os.getuid():
         raise KeyStoreError("key directory is not owned by the current user")
-    if stat.S_IMODE(st.st_mode) & 0o077:
+    if stat.S_IMODE(st.st_mode) != DIR_MODE:
         if not fix_perms:
             raise KeyStoreError(
                 f"key directory mode is {stat.S_IMODE(st.st_mode):04o}; it must be 0700",
                 fix="python3 scripts/free_tier.py keys init --fix-perms")
-        os.chmod(directory, DIR_MODE, follow_symlinks=False)
+        try:
+            repaired = _repair_mode(directory, directory=True)
+        except OSError:
+            repaired = False
+        if not repaired:
+            raise KeyStoreError(
+                f"key directory mode is {stat.S_IMODE(st.st_mode):04o}; it must be 0700",
+                fix="python3 scripts/free_tier.py keys init --fix-perms")
     _require_dir_ok(directory)
     return directory
+
+
+def _repair_mode(path: Path, *, directory: bool) -> bool:
+    """Set exact private permissions on an owned, non-symlink path outside git.
+
+    Hardlinked files are never changed. Returns False when repair is unsafe.
+    """
+    if inside_git_repo(path if directory else path.parent):
+        return False
+    st = _lstat(path)
+    if st is None or st.st_uid != os.getuid():
+        return False
+
+    def safe(info) -> bool:
+        if info.st_uid != os.getuid():
+            return False
+        if directory:
+            return stat.S_ISDIR(info.st_mode)
+        return stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+
+    if not safe(st):
+        return False
+    mode = DIR_MODE if directory else FILE_MODE
+    flags = os.O_RDONLY | _NOFOLLOW | _NONBLOCK
+    if directory:
+        flags |= getattr(os, "O_DIRECTORY", 0)
+    try:
+        fd = os.open(path, flags)
+    except PermissionError:
+        # An owned path without read permission cannot be opened. Recheck it
+        # immediately before using the platform's non-following chmod.
+        again = _lstat(path)
+        if again is None or not safe(again) or (again.st_dev, again.st_ino) != (st.st_dev, st.st_ino):
+            return False
+        os.chmod(path, mode, follow_symlinks=False)
+        return True
+    try:
+        if not safe(os.fstat(fd)):
+            return False
+        os.fchmod(fd, mode)
+        return True
+    finally:
+        os.close(fd)
 
 
 def set_key(provider: str, value: str | bytes, key_dir: str | os.PathLike | None = None) -> Path:
@@ -348,6 +426,9 @@ def set_key(provider: str, value: str | bytes, key_dir: str | os.PathLike | None
         raise KeyStoreError(f"{provider}: existing key path is not a regular file")
     if st is not None and st.st_uid != os.getuid():
         raise KeyStoreError(f"{provider}: existing key file is not owned by the current user")
+    if st is not None and st.st_nlink > 1:
+        raise KeyStoreError(f"{provider}: existing key file has multiple hard links; refusing to replace it",
+                            fix=HARDLINK_FIX)
     dir_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | _NOFOLLOW)
     tmp_name = f".{provider}.{secrets.token_hex(8)}.tmp"
     try:
@@ -386,6 +467,9 @@ def unset_key(provider: str, key_dir: str | os.PathLike | None = None) -> bool:
     st = _lstat(target)
     if st is None:
         return False
+    if stat.S_ISLNK(st.st_mode):
+        raise KeyStoreError(f"{provider}: key file is a symlink; refusing to remove it",
+                            fix="inspect the symlink and remove it manually if it is no longer needed")
     if stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode):
         raise KeyStoreError(f"{provider}: key path is a directory; refusing to remove it")
     try:
@@ -463,14 +547,24 @@ def doctor(providers, key_dir=None, *, fix: bool = False) -> dict:
                              "owner_ok": st.st_uid == os.getuid()}
                 problems = check_file_stat(st, f"{provider}: key file")
                 if problems:
+                    in_repo = inside_git_repo(folder)
+                    if in_repo:
+                        problems = [p.replace(" (chmod 600)", "") for p in problems]
                     row["ok"] = False
                     row["problems"] = problems
+                    hardlinked = stat.S_ISREG(st.st_mode) and st.st_nlink > 1
                     fixable = (bool(finfo["ok"] or finfo.get("fixable")) and st.st_uid == os.getuid()
-                               and stat.S_ISREG(st.st_mode) and not inside_git_repo(folder))
+                               and stat.S_ISREG(st.st_mode) and not hardlinked and not in_repo)
+                    if in_repo:
+                        file_fix = OUTSIDE_REPO_FIX
+                    elif hardlinked:
+                        file_fix = HARDLINK_FIX
+                    elif fixable:
+                        file_fix = f"chmod 600 {display_path(path)}  (or: python3 scripts/free_tier.py keys doctor --fix)"
+                    else:
+                        file_fix = "replace it with an owner-only regular file (not a symlink)"
                     issues.append({"where": "file:" + str(path), "problem": "; ".join(problems),
-                                   "fixable": fixable,
-                                   "fix": (f"chmod 600 {display_path(path)}  (or: python3 scripts/free_tier.py keys doctor --fix)"
-                                           if fixable else "replace it with an owner-only regular file (not a symlink)")})
+                                   "fixable": fixable, "fix": file_fix})
                 files.append(row)
         env = {}
         for provider in providers:
@@ -496,17 +590,16 @@ def doctor(providers, key_dir=None, *, fix: bool = False) -> dict:
             where = issue["where"]
             try:
                 if where == "key directory":
-                    os.chmod(directory, DIR_MODE, follow_symlinks=False)
-                    fixed.append(f"set {display_path(directory)} to 0700")
+                    if _repair_mode(directory, directory=True):
+                        fixed.append(f"set {display_path(directory)} to 0700")
                 elif where.startswith("legacy:"):
                     folder = Path(where[len("legacy:"):])
-                    os.chmod(folder, DIR_MODE, follow_symlinks=False)
-                    fixed.append(f"set {display_path(folder)} to 0700")
+                    if _repair_mode(folder, directory=True):
+                        fixed.append(f"set {display_path(folder)} to 0700")
                 elif where.startswith("file:"):
                     path = Path(where[len("file:"):])
-                    st = _lstat(path)
-                    if st is not None and stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid():
-                        os.chmod(path, FILE_MODE, follow_symlinks=False)
+                    parent = check_dir(path.parent)
+                    if parent["ok"] and _repair_mode(path, directory=False):
                         fixed.append(f"set {display_path(path)} to 0600")
             except OSError:
                 pass

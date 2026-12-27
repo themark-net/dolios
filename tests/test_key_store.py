@@ -347,5 +347,238 @@ class KeyStoreTest(unittest.TestCase):
         self.assertNotIn(SENTINEL, json.dumps(report) + repr(report))
 
 
+    # --- review regressions ---
+
+    def _repo_with_keys(self):
+        repo = self.tmp / "repo"
+        (repo / ".git").mkdir(parents=True)
+        keys = repo / "keys"
+        keys.mkdir(mode=0o700)
+        keys.chmod(0o700)
+        return repo, keys
+
+    def _write_key(self, path: Path, mode: int = 0o600):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(SENTINEL + "\n")
+        path.chmod(mode)
+        return path
+
+    def test_symlinked_parent_into_git_checkout_is_refused(self):
+        repo, keys = self._repo_with_keys()
+        outside = self.tmp / "outside"
+        outside.mkdir(mode=0o700)
+        for kind in ("absolute", "relative"):
+            with self.subTest(kind=kind):
+                link = outside / f"link-{kind}"
+                link.symlink_to(keys if kind == "absolute" else Path(os.path.relpath(keys, outside)))
+                store = link / f"store-{kind}"
+                actual = keys / f"store-{kind}"
+
+                self.assertTrue(ks.inside_git_repo(store))
+                with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+                    ks.ensure_dir(store)
+                with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+                    ks.set_key("cohere", SENTINEL, store)
+                self.assertFalse(actual.exists())
+
+                actual.mkdir(mode=0o700)
+                actual.chmod(0o700)
+                path = self._write_key(actual / "cohere.key")
+                with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+                    ks.load_key("cohere", store)
+                with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+                    ks.read_key_file(store / "cohere.key", "cohere", check_parent_dir=False)
+                with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+                    ks.set_key("cohere", "replacement-key", store)
+
+                actual.chmod(0o755)
+                path.chmod(0o644)
+                code, out, err = self.run_cli(["keys", "doctor", "--key-dir", str(store)])
+                self.assertEqual(code, 1, out + err)
+                self.assertIn("git checkout", out)
+                report = ks.doctor(["cohere"], store, fix=True)
+                self.assertFalse(report["ok"])
+                self.assertEqual(report["fixed"], [])
+                self.assertEqual(self.mode(actual), 0o755)
+                self.assertEqual(self.mode(path), 0o644)
+                self.assertEqual(path.read_text().strip(), SENTINEL)
+
+                path.chmod(0o600)
+                with mock.patch.dict(os.environ, {"COHERE_API_KEY_FILE": str(store / "cohere.key")}):
+                    with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+                        ks.load_key("cohere", self.store)
+                    code, js, err = self.run_cli(["keys", "doctor", "--json", *self.kd()])
+                    self.assertEqual(code, 1, js + err)
+                    self.assertIn("git checkout", js)
+                    self.assertNotIn(SENTINEL, js + err)
+
+    def test_default_config_symlinked_into_git_checkout_is_refused(self):
+        repo, keys = self._repo_with_keys()
+        (self.home / ".config").symlink_to(keys)
+        with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+            ks.set_key("cohere", SENTINEL)
+        self.assertFalse((keys / "dolios").exists())
+        code, out, err = self.run_cli(["keys", "doctor"])
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("git checkout", out)
+
+        store = keys / "dolios" / "keys"
+        store.mkdir(parents=True, mode=0o700)
+        store.chmod(0o700)
+        self._write_key(store / "cohere.key")
+        with self.assertRaisesRegex(ks.KeyStoreError, "git checkout"):
+            ks.load_key("cohere")
+
+    def test_symlinked_parent_outside_git_checkout_still_works(self):
+        real = self.tmp / "real-parent"
+        real.mkdir(mode=0o700)
+        link = self.tmp / "parent-link"
+        link.symlink_to(real)
+        ks.set_key("cohere", SENTINEL, link / "store")
+        self.assertEqual(ks.load_key("cohere", link / "store"), SENTINEL)
+        self.assertTrue(ks.doctor(["cohere"], link / "store")["ok"])
+
+    def test_hardlinked_key_file_is_refused_and_not_autofixed(self):
+        path = ks.set_key("cohere", SENTINEL, self.store)
+        other = self.tmp / "other-link.key"
+        os.link(path, other)
+        for mode in (0o600, 0o644):
+            with self.subTest(mode=oct(mode)):
+                path.chmod(mode)
+                with self.assertRaisesRegex(ks.KeyStoreError, "hard links"):
+                    ks.load_key("cohere", self.store)
+                with self.assertRaisesRegex(ks.KeyStoreError, "hard links"):
+                    ks.read_key_file(path, "cohere", check_parent_dir=False)
+                with self.assertRaisesRegex(ks.KeyStoreError, "hard links"):
+                    ks.set_key("cohere", "replacement-key", self.store)
+                report = ks.doctor(["cohere"], self.store)
+                self.assertFalse(report["ok"])
+                findings = [f for f in report["findings"] if "hard links" in f["problem"]]
+                self.assertTrue(findings)
+                self.assertTrue(all(not f["fixable"] for f in findings))
+                fixed = ks.doctor(["cohere"], self.store, fix=True)
+                self.assertFalse(fixed["ok"])
+                self.assertEqual(fixed["fixed"], [])
+                self.assertEqual(self.mode(path), mode)
+                self.assertEqual(os.lstat(path).st_nlink, 2)
+                with mock.patch.dict(os.environ, {"COHERE_API_KEY_FILE": str(path)}):
+                    with self.assertRaisesRegex(ks.KeyStoreError, "hard links"):
+                        ks.load_key("cohere", self.store)
+
+        other.unlink()
+        path.chmod(0o600)
+        self.assertEqual(ks.load_key("cohere", self.store), SENTINEL)
+        self.assertTrue(ks.doctor(["cohere"], self.store)["ok"])
+
+    def test_special_permission_bits_are_refused_and_fixed(self):
+        path = ks.set_key("cohere", SENTINEL, self.store)
+        for mode in (0o2700, 0o1700, 0o4700):
+            with self.subTest(directory=oct(mode)):
+                os.chmod(self.store, mode)
+                self.assertEqual(self.mode(self.store), mode)
+                with self.assertRaisesRegex(ks.KeyStoreError, "0700"):
+                    ks.load_key("cohere", self.store)
+                with self.assertRaisesRegex(ks.KeyStoreError, "0700"):
+                    ks.ensure_dir(self.store, fix_perms=False)
+                report = ks.doctor(["cohere"], self.store)
+                self.assertFalse(report["ok"])
+                self.assertTrue(report["directory"]["fixable"])
+                code, out, err = self.run_cli(["keys", "doctor", "--fix", *self.kd()])
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(self.mode(self.store), 0o700)
+                self.assertEqual(ks.load_key("cohere", self.store), SENTINEL)
+
+                os.chmod(self.store, mode)
+                code, out, err = self.run_cli(["keys", "init", "--fix-perms", *self.kd()])
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(self.mode(self.store), 0o700)
+
+        for mode in (0o2600, 0o1600, 0o4600):
+            with self.subTest(file=oct(mode)):
+                os.chmod(path, mode)
+                self.assertEqual(self.mode(path), mode)
+                with self.assertRaisesRegex(ks.KeyStoreError, "0600"):
+                    ks.load_key("cohere", self.store)
+                with mock.patch.dict(os.environ, {"COHERE_API_KEY_FILE": str(path)}):
+                    with self.assertRaisesRegex(ks.KeyStoreError, "0600"):
+                        ks.load_key("cohere", self.store)
+                self.assertFalse(ks.doctor(["cohere"], self.store)["ok"])
+                report = ks.doctor(["cohere"], self.store, fix=True)
+                self.assertTrue(report["ok"], report)
+                self.assertEqual(self.mode(path), 0o600)
+
+    def test_doctor_in_repo_directory_only_suggests_moving_outside(self):
+        repo, keys = self._repo_with_keys()
+        self._write_key(keys / "cohere.key", mode=0o644)
+        link = self.tmp / "repo-link"
+        link.symlink_to(repo)
+        for directory in (keys, link / "keys"):
+            for mode in (0o755, 0o2700, 0o700):
+                with self.subTest(directory=str(directory), mode=oct(mode)):
+                    os.chmod(keys, mode)
+                    for extra in ([], ["--json"], ["--fix"]):
+                        code, out, err = self.run_cli(["keys", "doctor", "--key-dir", str(directory), *extra])
+                        text = out + err
+                        self.assertEqual(code, 1, text)
+                        self.assertIn("choose a directory outside any git checkout", text)
+                        self.assertNotIn("chmod 700", text)
+                        self.assertNotIn("chmod 600", text)
+                        self.assertNotIn("doctor --fix", text)
+                    self.assertEqual(self.mode(keys), mode)
+                    self.assertEqual(self.mode(keys / "cohere.key"), 0o644)
+
+    def test_doctor_text_and_json_never_print_secrets(self):
+        path = ks.set_key("cohere", SENTINEL, self.store)
+
+        def check(expected_code):
+            for extra in ([], ["--json"], ["--fix"], ["--fix", "--json"]):
+                with self.subTest(extra=extra):
+                    code, out, err = self.run_cli(["keys", "doctor", *self.kd(), *extra])
+                    self.assertEqual(code, expected_code, out + err)
+                    self.assertNotIn(SENTINEL, out)
+                    self.assertNotIn(SENTINEL, err)
+                    if "--json" in extra:
+                        self.assertEqual(json.loads(out)["ok"], expected_code == 0)
+
+        check(0)
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": SENTINEL}):
+            check(0)
+        with mock.patch.dict(os.environ, {"TAVILY_API_KEY_FILE": str(path)}):
+            check(0)
+        other = self.tmp / "hardlink.key"
+        os.link(path, other)
+        check(1)
+        other.unlink()
+        path.write_text(SENTINEL + " invalid\n")
+        check(1)
+        path.write_text(SENTINEL + "\n")
+        path.chmod(0o644)
+        for extra in ([], ["--json"]):
+            code, out, err = self.run_cli(["keys", "doctor", *self.kd(), *extra])
+            self.assertEqual(code, 1, out + err)
+            self.assertNotIn(SENTINEL, out + err)
+        code, out, err = self.run_cli(["keys", "doctor", "--fix", "--json", *self.kd()])
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn(SENTINEL, out + err)
+
+    def test_unset_refuses_symlinked_key_file(self):
+        target = ks.set_key("cohere", SENTINEL, self.tmp / "real")
+        self.store.mkdir(mode=0o700)
+        link = self.store / "cohere.key"
+        for destination in (target, self.tmp / "missing-target"):
+            with self.subTest(destination=str(destination)):
+                if link.is_symlink():
+                    link.unlink()
+                link.symlink_to(destination)
+                with self.assertRaisesRegex(ks.KeyStoreError, "symlink"):
+                    ks.unset_key("cohere", self.store)
+                code, out, err = self.run_cli(["keys", "unset", "cohere", *self.kd()])
+                self.assertEqual(code, 1, out + err)
+                self.assertIn("symlink", err)
+                self.assertNotIn(SENTINEL, out + err)
+                self.assertTrue(link.is_symlink())
+                self.assertEqual(target.read_text().strip(), SENTINEL)
+
+
 if __name__ == "__main__":
     unittest.main()

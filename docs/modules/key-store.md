@@ -35,9 +35,12 @@ without repeating them.
 `keys status` says, for each provider, whether a key is set and where it is
 loaded from. `keys doctor` checks permissions and ownership, exits non-zero
 on any security problem, and prints the exact fix command. `keys doctor --fix`
-tightens an owned directory to 0700 and owned regular key files to 0600. It
-never follows or repairs symlinks, never changes files owned by someone else,
-and never touches a store inside a git checkout.
+sets an owned directory to exactly 0700 and owned regular key files to exactly
+0600, clearing any setuid, setgid, or sticky bits. `keys init --fix-perms` does
+the same for the key directory. These repairs never follow or repair symlinks,
+never change hardlinked files or files owned by someone else, and never touch a
+store inside a git checkout. For a store inside a git checkout, `keys doctor`
+tells you to choose a directory outside any git checkout.
 
 Every `keys` command accepts `--key-dir DIR`.
 
@@ -75,9 +78,9 @@ Reads and writes fail closed when:
 
 - the provider name is invalid or contains a path separator;
 - the key directory or a key file is a symlink (files are opened with `O_NOFOLLOW`);
-- the key directory or key file is inside a git checkout (any ancestor holds a `.git` file or directory);
-- the key directory is not owned by the current user, or grants any group or other permission (it must be 0700);
-- a key file is not a regular file, is not owned by the current user, or has any permission besides owner read/write (it must be 0600);
+- the key directory or key file is inside a git checkout (any ancestor holds a `.git` file or directory). Both the given path and the path with symlinks resolved are checked, including when the final directory does not exist yet, so a symlinked parent directory cannot lead into a checkout;
+- the key directory is not owned by the current user, or its mode is not exactly 0700 (including setuid, setgid, and sticky bits);
+- a key file is not a regular file, has more than one hard link, is not owned by the current user, or its mode is not exactly 0600 (including setuid, setgid, and sticky bits);
 - the key is empty, whitespace only, too large, or contains whitespace, NUL, or other control characters. A trailing newline is removed.
 
 The same file checks apply to files named by `*_API_KEY_FILE`. Their parent
@@ -89,6 +92,9 @@ with `O_CREAT | O_EXCL | O_NOFOLLOW` and mode 0600, `fsync` it, then rename it
 over the target, so a key is never world-readable even briefly. `setup` and
 `set` create the directory automatically and tighten an owned directory with
 loose permissions.
+
+`keys unset` refuses to remove a symlinked key file and leaves both the symlink
+and its target unchanged.
 
 ## Library API
 
