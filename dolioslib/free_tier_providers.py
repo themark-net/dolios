@@ -11,7 +11,6 @@ import ipaddress
 import json
 import math
 import os
-import stat
 import time
 import urllib.error
 import urllib.parse
@@ -19,6 +18,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from dolioslib import key_store
 from dolioslib.untrusted_text import PREAMBLE, fence, neutralize
 
 PROVIDERS = ("openrouter", "cohere", "tavily")
@@ -51,66 +51,33 @@ def _env_name(provider: str) -> str:
     return provider.upper() + "_API_KEY"
 
 
-def _read_key_file(path: Path, provider: str) -> str:
-    value = None
-    problem = None
-    try:
-        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
-        with os.fdopen(fd, "rb") as handle:
-            info = os.fstat(handle.fileno())
-            if not stat.S_ISREG(info.st_mode):
-                problem = f"{provider}: key file is not a regular file"
-            elif info.st_mode & 0o077:
-                problem = f"{provider}: key file must not be accessible to group or others (use chmod 600)"
-            else:
-                raw = handle.read(8193)
-                if len(raw) > 8192:
-                    problem = f"{provider}: key file is too large"
-                else:
-                    value = raw.decode("utf-8").strip()
-    except FileNotFoundError:
-        problem = f"{provider}: API key is missing"
-    except (OSError, UnicodeError, ValueError):
-        problem = f"{provider}: cannot read API key file"
-    if problem:
-        raise ProviderError(problem)
-    return _validate_key(value or "", provider)
-
-
 def _validate_key(value: str, provider: str) -> str:
-    if not value:
-        raise ProviderError(f"{provider}: API key is missing")
-    if any(ord(c) < 33 or ord(c) > 126 for c in value):
-        raise ProviderError(f"{provider}: API key has an invalid format")
-    return value
+    try:
+        return key_store.normalize_key(value, provider)
+    except key_store.KeyStoreError as exc:
+        raise ProviderError(str(exc)) from None
+
+
+def _read_key_file(path: Path, provider: str) -> str:
+    """Read an explicit key file through the secure key store checks."""
+    _env_name(provider)
+    try:
+        return key_store.read_key_file(Path(path), provider, check_parent_dir=False)
+    except key_store.KeyStoreError as exc:
+        raise ProviderError(str(exc)) from None
 
 
 def load_key(provider: str) -> str:
-    """Load from env, explicit file, configured directory, then XDG/home defaults.
+    """Load from env, explicit file, the key store, then legacy locations.
 
     An explicit but broken source fails closed instead of selecting another key.
+    See dolioslib/key_store.py for precedence and security checks.
     """
-    name = _env_name(provider)
-    if name in os.environ and os.environ[name].strip():
-        return _validate_key(os.environ[name].strip(), provider)
-    explicit = os.environ.get(name + "_FILE", "").strip()
-    if explicit:
-        return _read_key_file(Path(explicit).expanduser(), provider)
-    directory = os.environ.get("DOLIOS_FREE_TIER_KEYS_DIR", "").strip()
-    if directory:
-        return _read_key_file(Path(directory).expanduser() / f"{provider}.key", provider)
-    home_dir = Path.home() / ".config" / "free-tier-keys"
-    xdg = os.environ.get("XDG_CONFIG_HOME", "").strip()
-    candidates = []
-    if xdg and Path(xdg).is_absolute():
-        candidates.append(Path(xdg) / "free-tier-keys" / f"{provider}.key")
-    default = home_dir / f"{provider}.key"
-    if default not in candidates:
-        candidates.append(default)
-    for path in candidates:
-        if path.exists() or path.is_symlink():
-            return _read_key_file(path, provider)
-    raise ProviderError(f"{provider}: API key is missing")
+    _env_name(provider)
+    try:
+        return key_store.load_key(provider)
+    except key_store.KeyStoreError as exc:
+        raise ProviderError(str(exc)) from None
 
 
 def _known_keys(extra: tuple[str, ...] = ()) -> list[str]:

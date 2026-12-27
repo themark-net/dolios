@@ -15,23 +15,39 @@ submitted content. Use Cohere trial keys only for non-commercial evaluation.
 
 ## Credentials
 
+The easiest setup is one guided command, which creates a private key
+directory and asks for each key at a hidden prompt:
+
+```bash
+python3 scripts/free_tier.py keys setup
+```
+
+See [key-store.md](key-store.md) for every `keys` command and the security
+checks.
+
 For each provider, Dolios checks these sources in order:
 
 1. OPENROUTER_API_KEY, COHERE_API_KEY, or TAVILY_API_KEY
 2. The file named by the corresponding *_API_KEY_FILE
-3. $DOLIOS_FREE_TIER_KEYS_DIR/<provider>.key
-4. $XDG_CONFIG_HOME/free-tier-keys/<provider>.key
-5. ~/.config/free-tier-keys/<provider>.key
+3. The key store directory: DOLIOS_KEY_DIR, then DOLIOS_FREE_TIER_KEYS_DIR,
+   then $XDG_CONFIG_HOME/dolios/keys or ~/.config/dolios/keys, using
+   <directory>/<provider>.key
+4. Only when no key directory was set explicitly: the older locations
+   $XDG_CONFIG_HOME/free-tier-keys/<provider>.key and
+   ~/.config/free-tier-keys/<provider>.key
 
 The provider names are openrouter, cohere, and tavily. Key files must be
-accessible only to their owner (chmod 600). A missing or invalid explicit
-source is an error; Dolios does not silently switch to another credential.
-Never commit keys.
+regular files owned by you with mode 0600, and the key directory must be
+owned by you with mode 0700. Symlinks and keys stored inside a git checkout
+are refused. A missing or invalid explicit source is an error; Dolios does
+not silently switch to another credential. Never commit keys.
 
 ## Usage
 
 ```bash
 python3 scripts/free_tier.py status
+python3 scripts/free_tier.py keys setup
+python3 scripts/free_tier.py keys status
 python3 scripts/free_tier.py health --provider all
 
 python3 scripts/free_tier.py ask "What is a local-first agent?" --free-tier-fallback
@@ -85,7 +101,7 @@ options print results without changing the deterministic queue file.
 
 ## Verification and handoff
 
-Run python3 -m unittest tests.test_free_tier_providers for offline tests.
+Run python3 -m unittest tests.test_free_tier_providers tests.test_key_store for offline tests.
 The implementation is in dolioslib/free_tier_providers.py, with the CLI in
 scripts/free_tier.py. Each machine that runs these commands needs its own
 credential configuration. This change requires Tester and Reviewer approval

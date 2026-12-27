@@ -9,6 +9,7 @@ Short structural maps for first-party packages in this repo. Deep design stays i
 | Lane spend | `dolioslib/lane_spend.py` | [lane-spend.md](lane-spend.md) |
 | Cloud cost gate | `dolioslib/cloud_cost_gate.py` | [cloud-cost-gate.md](cloud-cost-gate.md) |
 | Free-tier providers | `dolioslib/free_tier_providers.py` | [free-tier-providers.md](free-tier-providers.md) |
+| Secure key store | `dolioslib/key_store.py` | [key-store.md](key-store.md) |
 | `./dolios build` daily cloud | `scripts/dolios_build_cloud.py` | [dolios-build.md](dolios-build.md) |
 | `./dolios build` flake gate (local default, cloud opt-in) and size caps | `dolioslib/build_flake.py`, `dolioslib/build_size.py` | [dolios-build-flake-size.md](dolios-build-flake-size.md) |
 | Toolset × harness handoff + hedge | `dolioslib/` + `data/toolsets.json` | [dolioslib.md](dolioslib.md). ADR-0017 is cited and the file is not in `docs/adr/` yet ([dolios-launcher.md](../design/dolios-launcher.md)) |
