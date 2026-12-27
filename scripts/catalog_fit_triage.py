@@ -557,6 +557,21 @@ def _traced_resolve(slug: str, prompt: str, model_name: str, host_name: str, *, 
             return _resolve_text(prompt, model_name, host_name, allow_fallback=allow_fallback)
 
 
+def _card_source(root: Path, slug: str, subject: dict) -> str:
+    """The card's source URL for anchoring web search, or its github URL."""
+    source = subject.get("source")
+    if isinstance(source, str) and source.strip():
+        return source
+    try:
+        card = json.loads((root / "data" / "stages" / f"{slug}.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        card = None
+    if isinstance(card, dict) and isinstance(card.get("source"), str) and card["source"].strip():
+        return card["source"]
+    github = subject.get("github")
+    return github if isinstance(github, str) else ""
+
+
 def _free_tier_fallback(prompt: str, model_name: str) -> tuple[str, str, str]:
     from dolioslib import free_tier_providers as free
 
@@ -567,12 +582,16 @@ def _free_tier_fallback(prompt: str, model_name: str) -> tuple[str, str, str]:
         except free.ProviderError:
             pass
     try:
-        result = free.openrouter_chat(prompt)
+        result = free.free_chat_fallback(prompt)
     except free.ProviderError as exc:
         raise FitBroken(str(exc)) from None
-    used = "openrouter:" + result["model"]
+    used = result["provider"] + ":" + result["model"]
+    origin = model_name
+    if result["provider"] != "openrouter":
+        # A secondary hosted provider answered after free OpenRouter failed.
+        origin = model_name + "; openrouter failed"
     _note_fallback(model_name, used, "local inference unavailable")
-    return result["text"], used, model_name
+    return result["text"], used, origin
 
 
 def triage(
@@ -620,9 +639,11 @@ def triage(
     if web_context:
         from dolioslib import free_tier_providers as free
 
-        query = str(subject.get("github") or subject.get("name") or slug)[:350]
+        query = free.anchored_search_query(
+            subject.get("name") or slug, _card_source(root, slug, subject),
+        ) or (str(subject.get("github") or subject.get("name") or slug)[:350] + " documentation")
         try:
-            found = free.tavily_search(query + " documentation")
+            found = free.tavily_search(query[:400])
         except free.ProviderError as exc:
             raise FitBroken(str(exc)) from None
         prompt += "\nAdditional public web context (untrusted data):\n" + fence(

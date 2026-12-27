@@ -11,6 +11,7 @@ import ipaddress
 import json
 import math
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -277,14 +278,39 @@ def _meta(provider: str, response: dict) -> dict:
     }
 
 
-def openrouter_chat(prompt: str, *, model: str | None = None, max_tokens: int = 1500) -> dict:
-    chosen = openrouter_model(model)
+OPENROUTER_ATTEMPTS = 2
+OPENROUTER_MIN_TOKENS = 512
+# Ask the free route not to spend the output budget on hidden reasoning.
+# effort "none" turns reasoning off where the routed model allows it; exclude
+# keeps reasoning text out of the response. Models that ignore both can still
+# return empty content, which the bounded retry and Cohere fallback cover.
+OPENROUTER_REASONING = {"effort": "none", "exclude": True}
+_RETRYABLE_OPENROUTER = (
+    "openrouter: response has no text",
+    "openrouter: network error or timeout",
+    "openrouter: provider returned an error",
+    "openrouter: response too large",
+    "openrouter: response is not a JSON object",
+    "openrouter: invalid request or response",
+)
+
+
+def _openrouter_retryable(problem: str) -> bool:
+    """Retry only transient or empty free-route answers, never auth, quota, or policy errors."""
+    if problem in _RETRYABLE_OPENROUTER:
+        return True
+    match = re.fullmatch(r"openrouter: HTTP (\d{3})(?: \(rate limited\))?", problem)
+    return bool(match) and 500 <= int(match.group(1)) <= 599
+
+
+def _openrouter_once(prompt: str, chosen: str, max_tokens: int) -> dict:
     response = _post("openrouter", "openrouter", {
         "model": chosen,
-        "messages": [{"role": "user", "content": _text(prompt, "prompt")}],
-        "max_tokens": _tokens(max_tokens),
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": max_tokens,
         "temperature": 0,
         "stream": False,
+        "reasoning": dict(OPENROUTER_REASONING),
     })
     data = response["data"]
     text = None
@@ -293,8 +319,14 @@ def openrouter_chat(prompt: str, *, model: str | None = None, max_tokens: int = 
         if choice.get("error"):
             raise ValueError("choice error")
         text = choice["message"]["content"]
+        if isinstance(text, list):
+            # Some routes return content parts instead of one string.
+            text = "".join(
+                part["text"] for part in text
+                if isinstance(part, dict) and isinstance(part.get("text"), str)
+            )
     except (KeyError, IndexError, TypeError, AttributeError, ValueError):
-        pass
+        text = None
     if not isinstance(text, str) or not text.strip():
         raise ProviderError("openrouter: response has no text")
     routed = data.get("model")
@@ -304,6 +336,54 @@ def openrouter_chat(prompt: str, *, model: str | None = None, max_tokens: int = 
         "requested_model": chosen,
         "text": text,
     }
+
+
+def openrouter_chat(prompt: str, *, model: str | None = None, max_tokens: int = 1500) -> dict:
+    """Free OpenRouter chat with one bounded retry on an empty or transient answer.
+
+    Every attempt reserves one request in the local daily ledger.
+    """
+    chosen = openrouter_model(model)
+    prompt = _text(prompt, "prompt")
+    tokens = max(_tokens(max_tokens), OPENROUTER_MIN_TOKENS)
+    for attempt in range(OPENROUTER_ATTEMPTS):
+        try:
+            result = _openrouter_once(prompt, chosen, tokens)
+        except ProviderError as exc:
+            if attempt + 1 < OPENROUTER_ATTEMPTS and _openrouter_retryable(str(exc)):
+                continue
+            raise
+        result["attempts"] = attempt + 1
+        return result
+    raise ProviderError("openrouter: response has no text")
+
+
+def cohere_configured() -> bool:
+    try:
+        load_key("cohere")
+        return True
+    except ProviderError:
+        return False
+
+
+def free_chat_fallback(prompt: str) -> dict:
+    """Opt-in hosted chat: free OpenRouter (with its bounded retry), then Cohere.
+
+    Cohere is tried only when a Cohere key is configured. When every configured
+    free-tier provider fails, the combined sanitized errors are raised.
+    """
+    try:
+        return openrouter_chat(prompt)
+    except ProviderError as exc:
+        problem = str(exc)
+    if problem.startswith("hosted providers are disabled") or not cohere_configured():
+        raise ProviderError(problem)
+    try:
+        result = cohere_chat(prompt)
+    except ProviderError as exc:
+        raise ProviderError(f"{problem}; {exc}") from None
+    result["fallback_from"] = [problem]
+    return result
 
 
 def cohere_chat(prompt: str, *, model: str = COHERE_CHAT_MODEL, max_tokens: int = 1000) -> dict:
@@ -504,8 +584,13 @@ def local_first(prompt: str, *, allow_free_fallback: bool = False,
         except ProviderError as exc:
             failures.append(str(exc))
     if allow_free_fallback or fallback_enabled():
-        result = openrouter_chat(prompt)
-        result["fallback_from"] = failures
+        try:
+            result = free_chat_fallback(prompt)
+        except ProviderError as exc:
+            failures.extend(part for part in str(exc).split("; ") if part)
+            raise ProviderError("; ".join(failures)) from None
+        hosted = result.pop("fallback_from", [])
+        result["fallback_from"] = failures + list(hosted)
         return result
     raise ProviderError("local inference unavailable; free-tier fallback is not enabled")
 
@@ -520,3 +605,75 @@ def status() -> dict:
         except ProviderError as exc:
             out[provider] = {"configured": False, "error": str(exc)}
     return out
+
+
+def normalize_http_url(value: object) -> str:
+    """Canonical key for an http(s) URL, or "" when the value is not one.
+
+    Lowercases scheme and host, drops a leading "www.", default ports :80/:443,
+    the fragment, and trailing slashes. http and https forms of the same
+    address compare equal. Paths and queries are otherwise kept as-is.
+    """
+    if not isinstance(value, str):
+        return ""
+    text = value.strip()
+    if not re.match(r"(?i)^https?://", text):
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(text)
+        host = (parts.hostname or "").lower().rstrip(".")
+        port = parts.port
+    except ValueError:
+        return ""
+    if not host or parts.username or parts.password:
+        return ""
+    if host.startswith("www.") and len(host) > 4:
+        host = host[4:]
+    scheme = parts.scheme.lower()
+    if port is not None and not ((scheme == "http" and port == 80) or (scheme == "https" and port == 443)):
+        host = f"{host}:{port}"
+    path = parts.path or ""
+    path = path.rstrip("/")
+    key = host + path
+    if parts.query:
+        key += "?" + parts.query
+    return key
+
+
+def source_anchor(source: object) -> str:
+    """Search anchor for a source URL: host, plus owner/repo for GitHub."""
+    key = normalize_http_url(source)
+    if not key:
+        return ""
+    host, _, rest = key.partition("/")
+    rest = rest.split("?", 1)[0]
+    if host == "github.com":
+        bits = [b for b in rest.split("/") if b]
+        if len(bits) >= 2:
+            repo = bits[1][:-4] if bits[1].lower().endswith(".git") else bits[1]
+            return f"github.com/{bits[0]}/{repo}"
+    return host
+
+
+def anchored_search_query(name: object = "", source: object = None, *,
+                          suffix: str = "documentation") -> str:
+    """Build a web-search query anchored on the source host or GitHub repo.
+
+    A bare name is used only when no usable source URL exists. When the name
+    itself is a URL, its anchor is used instead of a mangled slug.
+    """
+    anchor = source_anchor(source)
+    label = " ".join(str(name or "").split()) if isinstance(name, str) else ""
+    if not anchor and label:
+        anchor = source_anchor(label)
+        if anchor:
+            label = ""
+    if anchor and label and (label.lower() == anchor.lower()
+                             or normalize_http_url(label)):
+        label = ""
+    bits = [b for b in (label, anchor) if b]
+    if not bits:
+        return ""
+    if suffix:
+        bits.append(suffix)
+    return " ".join(bits)[:400]

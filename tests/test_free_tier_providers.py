@@ -406,3 +406,184 @@ class FreeTierTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _SeqResponse(Response):
+    pass
+
+
+class DogfoodFixTest(FreeTierTest):
+    """Dogfood fixes: OpenRouter empty answers, Cohere fallback, anchored search."""
+
+    EMPTY = {"model": "reasoning/model:free",
+             "choices": [{"finish_reason": "length", "message": {"content": None, "reasoning": "thinking"}}]}
+
+    def sequence(self, url, responses):
+        queue_ = list(responses)
+        original = self.open
+
+        def fake(req, timeout=None):
+            if req.full_url == url and queue_:
+                body = json.loads(req.data.decode())
+                self.calls.append((url, body, dict(req.header_items()), timeout))
+                value = queue_.pop(0)
+                if isinstance(value, Exception):
+                    raise value
+                return Response(value)
+            return original(req, timeout)
+
+        self.stack.enter_context(mock.patch.object(self, "open", side_effect=fake))
+
+    def count(self, endpoint):
+        return self.urls().count(free.ENDPOINTS[endpoint])
+
+    def test_openrouter_sends_reasoning_controls_and_floor_tokens(self):
+        free.openrouter_chat("hello", max_tokens=100)
+        body = self.calls[-1][1]
+        self.assertEqual(body["reasoning"], {"effort": "none", "exclude": True})
+        self.assertGreaterEqual(body["max_tokens"], 512)
+        self.assertEqual(body["model"], "openrouter/free")
+
+    def test_openrouter_empty_content_retries_once_and_counts_quota(self):
+        self.sequence(free.ENDPOINTS["openrouter"], [self.EMPTY])
+        result = free.openrouter_chat("hello")
+        self.assertEqual(result["text"], answer())
+        self.assertEqual(result["attempts"], 2)
+        self.assertEqual(self.count("openrouter"), 2)
+        ledger = json.loads(free.usage_path().read_text())
+        self.assertEqual(ledger["openrouter"]["count"], 2)
+
+    def test_openrouter_content_parts_are_joined(self):
+        self.overrides[free.ENDPOINTS["openrouter"]] = {
+            "choices": [{"message": {"content": [{"type": "text", "text": "par"}, {"type": "text", "text": "ts"}]}}]}
+        self.assertEqual(free.openrouter_chat("hello")["text"], "parts")
+        self.assertEqual(self.count("openrouter"), 1)
+
+    def test_openrouter_retry_is_bounded(self):
+        self.overrides[free.ENDPOINTS["openrouter"]] = self.EMPTY
+        with self.assertRaisesRegex(free.ProviderError, "no text"):
+            free.openrouter_chat("hello")
+        self.assertEqual(self.count("openrouter"), 2)
+
+    def test_openrouter_never_retries_auth_or_rate_errors(self):
+        for code in (401, 402, 403, 429):
+            with self.subTest(code=code):
+                self.calls.clear()
+                self.overrides[free.ENDPOINTS["openrouter"]] = urllib.error.HTTPError(
+                    free.ENDPOINTS["openrouter"], code, "no", {}, None)
+                with self.assertRaisesRegex(free.ProviderError, f"HTTP {code}"):
+                    free.openrouter_chat("hello")
+                self.assertEqual(self.count("openrouter"), 1)
+
+    def test_openrouter_paid_model_is_rejected_without_retry(self):
+        with self.assertRaises(free.ProviderError):
+            free.openrouter_chat("hello", model="vendor/paid")
+        self.assertEqual(self.calls, [])
+
+    def test_local_first_falls_back_to_cohere_after_bounded_openrouter_retry(self):
+        self.local_down = True
+        self.overrides[free.ENDPOINTS["openrouter"]] = self.EMPTY
+        result = free.local_first("hello", allow_free_fallback=True)
+        self.assertEqual(result["provider"], "cohere")
+        self.assertEqual(result["model"], free.COHERE_CHAT_MODEL)
+        self.assertEqual(self.count("openrouter"), 2)
+        self.assertEqual(self.count("cohere-chat"), 1)
+        self.assertIn("openrouter: response has no text", result["fallback_from"])
+
+    def test_local_first_fails_closed_when_cohere_unconfigured(self):
+        self.local_down = True
+        (self.keys_dir / "cohere.key").unlink()
+        self.overrides[free.ENDPOINTS["openrouter"]] = self.EMPTY
+        with self.assertRaisesRegex(free.ProviderError, "openrouter: response has no text"):
+            free.local_first("hello", allow_free_fallback=True)
+        self.assertEqual(self.count("openrouter"), 2)
+        self.assertEqual(self.count("cohere-chat"), 0)
+
+    def test_local_first_fails_closed_when_cohere_also_fails(self):
+        self.local_down = True
+        self.overrides[free.ENDPOINTS["openrouter"]] = self.EMPTY
+        self.overrides[free.ENDPOINTS["cohere-chat"]] = {"message": {"content": []}}
+        with self.assertRaisesRegex(free.ProviderError, "openrouter: response has no text; cohere"):
+            free.local_first("hello", allow_free_fallback=True)
+
+    def test_no_hosted_call_without_opt_in_even_when_cohere_configured(self):
+        self.local_down = True
+        with self.assertRaisesRegex(free.ProviderError, "not enabled"):
+            free.local_first("hello")
+        self.assertEqual(self.count("openrouter"), 0)
+        self.assertEqual(self.count("cohere-chat"), 0)
+
+    def test_local_only_profile_does_not_reach_cohere_fallback(self):
+        self.local_down = True
+        os.environ["DEPLOY_PROFILE"] = "local-only"
+        with self.assertRaisesRegex(free.ProviderError, "local-only"):
+            free.local_first("hello", allow_free_fallback=True)
+        self.assertEqual(self.count("cohere-chat"), 0)
+
+    def test_triage_fallback_records_cohere_answer(self):
+        self.overrides[free.ENDPOINTS["openrouter"]] = self.EMPTY
+        with self.triage_patches(), \
+             mock.patch.object(fit, "call_model", side_effect=fit.FitBroken("ollama unreachable")):
+            code, rec = fit.triage("widget", root=self.root, free_tier_fallback=True)
+        self.assertIn(code, (0, 3))
+        self.assertEqual(rec["model"], "cohere:" + free.COHERE_CHAT_MODEL)
+        self.assertEqual(rec["fallback_from"], "local-model; openrouter failed")
+
+    def test_triage_fallback_fails_closed_without_cohere(self):
+        (self.keys_dir / "cohere.key").unlink()
+        self.overrides[free.ENDPOINTS["openrouter"]] = self.EMPTY
+        with self.triage_patches(), \
+             mock.patch.object(fit, "call_model", side_effect=fit.FitBroken("ollama unreachable")):
+            with self.assertRaisesRegex(fit.FitBroken, "no text"):
+                fit.triage("widget", root=self.root, free_tier_fallback=True)
+
+    def test_anchored_search_queries(self):
+        self.assertEqual(free.anchored_search_query("Conifer", "https://www.conifer.build"),
+                         "Conifer conifer.build documentation")
+        self.assertEqual(free.anchored_search_query("", "https://www.conifer.build"),
+                         "conifer.build documentation")
+        self.assertEqual(free.anchored_search_query("Widget", "https://github.com/Example/Widget.git"),
+                         "Widget github.com/Example/Widget documentation")
+        self.assertEqual(free.anchored_search_query("https://github.com/example/widget"),
+                         "github.com/example/widget documentation")
+        self.assertEqual(free.anchored_search_query("conifer"), "conifer documentation")
+        self.assertEqual(free.anchored_search_query("conifer", "not a url"), "conifer documentation")
+
+    def test_intake_url_search_uses_host_not_slug(self):
+        code, _, err = self.run_cli(intake.main, [
+            "https://www.conifer.build", "--root", str(self.root), "--web-search", "--rerank",
+        ])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.calls[0][1]["query"], "conifer.build documentation")
+        research = json.loads(err)["research"]
+        self.assertEqual(research["provider"], "tavily")
+        self.assertEqual(research["reranked_by"], "cohere")
+        self.assertEqual(research["query"], "conifer.build documentation")
+
+    def test_intake_without_rerank_has_no_rerank_marker(self):
+        code, _, err = self.run_cli(intake.main, ["widget", "--root", str(self.root), "--web-search"])
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("reranked_by", json.loads(err)["research"])
+
+    def test_triage_and_eval_queue_anchor_on_card_source(self):
+        card = {"name": "Conifer", "integration_stage": "I0", "uses": "hosted gateway",
+                "source": "https://www.conifer.build"}
+        (self.root / "data/stages/conifer.json").write_text(json.dumps(card))
+        with self.triage_patches():
+            code, out, err = self.run_cli(fit.main, [
+                "--root", str(self.root), "triage", "conifer", "--web-context", "--second-opinion", "cohere",
+            ])
+        self.assertIn(code, (0, 3), err)
+        tavily = [c for c in self.calls if c[0] == free.ENDPOINTS["tavily"]]
+        self.assertEqual(tavily[0][1]["query"], "Conifer conifer.build documentation")
+        self.calls.clear()
+        code, out, err = self.run_cli(queue.main, [
+            "--stages", str(self.root / "data/stages"), "--web-search", "conifer"])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.calls[0][1]["query"], "Conifer conifer.build documentation")
+        self.assertEqual(json.loads(out)["query"], "Conifer conifer.build documentation")
+        self.calls.clear()
+        code, out, err = self.run_cli(queue.main, [
+            "--stages", str(self.root / "data/stages"), "--web-search", "widget"])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.calls[0][1]["query"], "widget github.com/example/widget documentation")

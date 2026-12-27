@@ -334,6 +334,49 @@ def parse_source(source: str, root: Path | None = None) -> tuple[str, str]:
     return facts["slug"], facts["repo"]
 
 
+_URL_FIELDS = ("source", "github", "catalog_github", "homepage", "url", "huggingface")
+_EVIDENCE_URL = re.compile(r"^(?:[a-z_]+:)?(https?://\S+)$", re.IGNORECASE)
+
+
+def _card_urls(data: dict) -> set[str]:
+    from dolioslib.free_tier_providers import normalize_http_url
+
+    found = set()
+    for key in _URL_FIELDS:
+        found.add(normalize_http_url(data.get(key)))
+    evidence = data.get("evidence")
+    if isinstance(evidence, list):
+        for item in evidence:
+            if isinstance(item, str):
+                match = _EVIDENCE_URL.match(item.strip())
+                if match:
+                    found.add(normalize_http_url(match.group(1)))
+    found.discard("")
+    return found
+
+
+def find_url_duplicate(root: Path, source: str) -> tuple[str, str] | None:
+    """Match an incoming http(s) URL against URL fields recorded on stage cards."""
+    from dolioslib.free_tier_providers import normalize_http_url
+
+    key = normalize_http_url(source)
+    if not key:
+        return None
+    stages = root / "data" / "stages"
+    if not stages.is_dir():
+        return None
+    for path in sorted(stages.glob("*.json")):
+        if path.name.startswith("_"):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            continue
+        if isinstance(data, dict) and key in _card_urls(data):
+            return path.stem, path.relative_to(root).as_posix()
+    return None
+
+
 def find_duplicate(root: Path, source: str, facts: dict | None = None) -> tuple[str, str] | None:
     facts = intake_facts(source, root) if facts is None else facts
     slug, repo = facts["slug"], facts["repo"]
@@ -343,6 +386,9 @@ def find_duplicate(root: Path, source: str, facts: dict | None = None) -> tuple[
     card = stages / f"{slug}.json"
     if card.is_file():
         return slug, card.relative_to(root).as_posix()
+    by_url = find_url_duplicate(root, source)
+    if by_url:
+        return by_url
     if stages.is_dir() and repo:
         for path in sorted(stages.glob("*.json")):
             if path.name.startswith("_"):
@@ -450,9 +496,15 @@ def main(argv: list[str] | None = None) -> int:
         from dolioslib import free_tier_providers as free
 
         # Never send a local filesystem path to a hosted search provider.
-        query = (facts["github"] or facts["slug"])[:400]
+        # A URL input is searched by its host or GitHub repo, not its mangled slug.
+        if free.normalize_http_url(args.source):
+            query = free.anchored_search_query("", args.source)
+        else:
+            query = free.anchored_search_query(facts["github"] or facts["slug"])
+        query = (query or facts["slug"])[:400]
         try:
             research = free.tavily_search(query)
+            research["query"] = query
             if args.rerank and research["results"]:
                 docs = [(r["title"] + "\n" + r["content"]).strip() or r["url"]
                         for r in research["results"]]
@@ -461,6 +513,8 @@ def main(argv: list[str] | None = None) -> int:
                     {**research["results"][r["index"]], "relevance_score": r["relevance_score"]}
                     for r in ranked["results"]
                 ]
+                research["reranked_by"] = "cohere"
+                research["rerank_model"] = ranked.get("model", free.COHERE_RERANK_MODEL)
         except free.ProviderError as exc:
             sys.stderr.write(str(exc) + "\n")
             return 1

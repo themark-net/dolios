@@ -93,7 +93,30 @@ options print results without changing the deterministic queue file.
   UTC day, 1,000 Cohere requests per UTC month, and 1,000 Tavily searches per
   UTC month. It also enforces per-minute limits. Provider-side account limits
   still apply across machines.
-- Requests have timeouts and do not follow redirects or retry automatically.
+- Requests have timeouts and do not follow redirects. The one exception is free
+  OpenRouter chat: it sends reasoning {"effort": "none", "exclude": true} and a
+  max_tokens of at least 512, and retries once when the free route returns no
+  text, a network error, or HTTP 5xx. Auth, payment, rate-limit, quota, and
+  paid-model errors are never retried. Each attempt reserves one request in the
+  daily ledger.
+- When free OpenRouter still fails in the opt-in fallback (ask --free-tier-fallback
+  or triage --free-tier-fallback / DOLIOS_FREE_TIER_FALLBACK=1) and a Cohere key is
+  configured, Cohere chat answers as the secondary fallback. The result records
+  provider and model; triage records fallback_from as "<local model>; openrouter
+  failed". If Cohere is not configured or also fails, the call fails closed.
+  Nothing hosted is called unless fallback is opted in.
+- Intake dedupe treats an http(s) URL as a duplicate when a stage card records the
+  same address in source, github, catalog_github, homepage, url, huggingface, or a
+  URL evidence item. Scheme, leading www., default ports, fragments, and trailing
+  slashes are ignored; different paths or hosts are not duplicates.
+- Tavily queries are anchored on the card source (or github) host, or
+  github.com/owner/repo, for example "Conifer conifer.build documentation".
+  Intake --web-search with a URL input searches that URL's host or repo instead
+  of the mangled slug. The query is echoed as "query" in the search output.
+- Intake --web-search --rerank keeps "provider": "tavily" and adds
+  "reranked_by": "cohere" plus "rerank_model" when Cohere reranks the results.
+- scripts/catalog_loop.sh logs "catalog-fit: free_tier_fallback=on|off" before
+  the triage step of each tick.
   Missing credentials, rate limits, and malformed responses fail closed.
   Known credentials are removed from outgoing payloads and returned results;
   provider error bodies are not reported.

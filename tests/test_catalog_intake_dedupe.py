@@ -405,3 +405,66 @@ class IntakeDedupeTest(unittest.TestCase):
             out = run(root, "acme/odd", write=True)
             self.assertEqual(out.stdout.strip(), "duplicate odd sources/entries/202-odd.md")
             self.assertEqual(list((root / "data" / "stages").glob("*.json")), [])
+
+
+class HostedUrlDedupeTest(unittest.TestCase):
+    """Hosted-site URLs recorded in a card's source must be found as duplicates."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="dolios-intake-url-")
+        self.addCleanup(self._tmp.cleanup)
+        self.root = catalog_root(self._tmp.name)
+        card_path(self.root, "conifer").write_text(json.dumps({
+            "name": "Conifer", "integration_stage": "I0",
+            "source": "https://www.conifer.build",
+            "evidence": ["site:https://www.conifer.build"],
+        }), encoding="utf-8")
+        card_path(self.root, "docs-tool").write_text(json.dumps({
+            "name": "Docs Tool", "integration_stage": "I0",
+            "source": "https://example.org/docs/tool/",
+        }), encoding="utf-8")
+
+    def line(self, source):
+        out = run(self.root, source)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return out.stdout.strip()
+
+    def test_exact_hosted_url_is_a_duplicate(self):
+        self.assertEqual(self.line("https://www.conifer.build"), "duplicate conifer data/stages/conifer.json")
+
+    def test_www_scheme_slash_port_and_fragment_are_normalized(self):
+        for source in (
+            "https://conifer.build",
+            "https://conifer.build/",
+            "http://conifer.build",
+            "http://www.conifer.build/",
+            "HTTPS://WWW.CONIFER.BUILD",
+            "https://www.conifer.build:443/#pricing",
+            "  https://conifer.build  ",
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(self.line(source), "duplicate conifer data/stages/conifer.json")
+
+    def test_trailing_slash_on_a_stored_path_matches(self):
+        self.assertEqual(self.line("http://www.example.org/docs/tool"),
+                         "duplicate docs-tool data/stages/docs-tool.json")
+
+    def test_different_paths_and_domains_are_not_duplicates(self):
+        for source in (
+            "https://conifer.build/pricing",
+            "https://docs.conifer.build",
+            "https://notconifer.build",
+            "https://conifer.build.example.com",
+            "https://example.org/docs/other",
+            "https://example.org/docs",
+            "https://example.org/Docs/tool",
+        ):
+            with self.subTest(source=source):
+                self.assertTrue(self.line(source).startswith("new "), source)
+
+    def test_url_duplicate_does_not_write_a_card(self):
+        before = sorted(p.name for p in (self.root / "data" / "stages").glob("*.json"))
+        out = run(self.root, "http://conifer.build/", write=True)
+        self.assertEqual(out.stdout.strip(), "duplicate conifer data/stages/conifer.json")
+        after = sorted(p.name for p in (self.root / "data" / "stages").glob("*.json"))
+        self.assertEqual(before, after)

@@ -400,6 +400,12 @@ env_off() {
 # the same lock the lanes use.
 catalog_fit_pending() {
   local limit="${DOLIOS_CATFIT_PER_TICK:-4}"
+  # Secret-free: reports only whether the opt-in hosted fallback is on.
+  if [ "$(printf '%s' "${DOLIOS_FREE_TIER_FALLBACK-}" | tr -d '[:space:]')" = "1" ]; then
+    printf '%s\n' "catalog-fit: free_tier_fallback=on" >&2
+  else
+    printf '%s\n' "catalog-fit: free_tier_fallback=off" >&2
+  fi
   if [ -n "${DOLIOS_MODEL_LOCK:-}" ]; then
     bash "$SCRIPT_DIR/model_lock.sh" \
       python3 scripts/catalog_fit_triage.py pending --limit "$limit" --write \

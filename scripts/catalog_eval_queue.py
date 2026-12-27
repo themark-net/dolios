@@ -347,8 +347,12 @@ def _advisory(args, parser) -> int:
                 raise QueueError(f"{slug}: card unreadable") from None
             if not isinstance(card, dict):
                 raise QueueError(f"{slug}: card is not an object")
-            name = card.get("github") or card.get("name") or slug
-            result = free.tavily_search(str(name)[:350] + " documentation")
+            name = card.get("name") or slug
+            source = card.get("source") or card.get("github") or ""
+            query = free.anchored_search_query(name, source) or (
+                str(card.get("github") or name)[:350] + " documentation")
+            result = free.tavily_search(query[:400])
+            result["query"] = query[:400]
         else:
             if not 1 <= args.limit <= 100:
                 parser.error("--limit must be between 1 and 100")
