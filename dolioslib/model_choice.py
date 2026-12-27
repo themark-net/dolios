@@ -744,7 +744,7 @@ def _gate_unapproved_cloud(
     except (UnknownModelPrice, PriceCoverageError) as exc:
         raise ModelCallError("%s. No model was called." % exc) from exc
     stale_days = price_age_days(priced["fetched"])
-    stale = stale_days > int(priced["stale_after_days"])
+    stale = price_is_stale(stale_days, priced["stale_after_days"])
     print(
         "cost estimate: $%s for %s prompt tokens + %s completion-token allowance (%s) "
         "on %s (%s $%.2f/$%.2f per 1M, %s, fetched %s). "
@@ -1002,7 +1002,9 @@ def _pinned_price_today() -> date | None:
     the caller uses the real clock. A malformed value can therefore never make a
     stale price look fresh, and never raises.
     """
-    raw = (os.environ.get("DOLIOS_PRICE_TODAY") or "").strip()
+    # No strip: surrounding whitespace or a trailing newline is not exactly
+    # YYYY-MM-DD, so it falls back to the real clock.
+    raw = os.environ.get("DOLIOS_PRICE_TODAY") or ""
     if len(raw) != 10 or raw[4] != "-" or raw[7] != "-":
         return None
     digits = raw[0:4] + raw[5:7] + raw[8:10]
@@ -1012,6 +1014,15 @@ def _pinned_price_today() -> date | None:
         return date(int(raw[0:4]), int(raw[5:7]), int(raw[8:10]))
     except ValueError:
         return None
+
+
+def price_is_stale(age_days: int, stale_after_days: int) -> bool:
+    """Stale when older than the limit, or when the age is negative.
+
+    A negative age means the clock is before the fetch date, so the row's
+    freshness cannot be trusted; fail closed.
+    """
+    return age_days < 0 or age_days > int(stale_after_days)
 
 
 def price_age_days(fetched: str, today: date | None = None) -> int:
@@ -1335,7 +1346,7 @@ def estimate_task(
         method = _fold_method(method, c_method)
     priced = quote(against, prompt_tokens, completion_tokens, root=root_path)
     stale_days = price_age_days(priced["fetched"], today)
-    stale = stale_days > int(priced["stale_after_days"])
+    stale = price_is_stale(stale_days, priced["stale_after_days"])
     est = {
         "task": task,
         "model": against,

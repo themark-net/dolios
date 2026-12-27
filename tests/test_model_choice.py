@@ -1034,7 +1034,7 @@ class PriceClockPinTests(Isolated):
             age = mc.price_age_days(self.FETCHED)
             self.assertEqual(age, self._real_age())
             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
-            self.assertEqual(est["stale"], age > 45)
+            self.assertEqual(est["stale"], mc.price_is_stale(age, 45))
 
     def test_pin_46_days_after_fetched_still_blocks_as_stale(self) -> None:
         with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_46.isoformat()}):
@@ -1063,7 +1063,7 @@ class PriceClockPinTests(Isolated):
                 age = mc.price_age_days(self.FETCHED)
                 self.assertEqual(age, self._real_age())
                 est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
-                self.assertEqual(est["stale"], age > 45)
+                self.assertEqual(est["stale"], mc.price_is_stale(age, 45))
 
 
 if __name__ == "__main__":
@@ -1098,3 +1098,47 @@ class RealBatchReplayTests(unittest.TestCase):
         self.assertEqual(by[slug]["origin"], "run")
         self.assertIn(slug, by[slug]["prompt"])
         self.assertEqual(by["magpie"]["golden"], "awareness")
+
+
+class PriceClockHardeningTests(Isolated):
+    """Strict DOLIOS_PRICE_TODAY parsing and negative price age.
+
+    Fail: a pin with surrounding whitespace or a trailing newline is accepted,
+    or a clock before the fetch date (negative age) counts as fresh.
+    """
+
+    def test_pin_with_surrounding_whitespace_falls_back_to_the_real_clock(self) -> None:
+        real = datetime.now(timezone.utc).date()
+        for value in (" " + FETCHED + " ", FETCHED + "\n", "\t" + FETCHED, FETCHED + "\r\n"):
+            with self.subTest(value=repr(value)), mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": value}):
+                self.assertIsNone(mc._pinned_price_today())
+                self.assertEqual(mc.price_age_days(FETCHED), (real - FETCHED_DAY).days)
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": FETCHED}):
+            self.assertEqual(mc._pinned_price_today(), FETCHED_DAY)
+
+    def test_negative_price_age_is_stale(self) -> None:
+        self.assertEqual(mc.price_age_days(FETCHED, date(2020, 1, 1)) < 0, True)
+        self.assertTrue(mc.price_is_stale(-1, 45))
+        self.assertTrue(mc.price_is_stale(mc.price_age_days(FETCHED, date(2020, 1, 1)), 45))
+        self.assertFalse(mc.price_is_stale(0, 45))
+        self.assertFalse(mc.price_is_stale(45, 45))
+        self.assertTrue(mc.price_is_stale(46, 45))
+        est = mc.estimate_catalog_fit(
+            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2020, 1, 1)
+        )
+        self.assertLess(est["age_days"], 0)
+        self.assertTrue(est["stale"])
+        before = mc.estimate_catalog_fit(
+            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False,
+            today=FETCHED_DAY - timedelta(days=1),
+        )
+        self.assertTrue(before["stale"])
+        same_day = mc.estimate_catalog_fit(
+            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=FETCHED_DAY,
+        )
+        self.assertFalse(same_day["stale"])
+
+    def test_negative_age_pin_blocks_compare_as_stale(self) -> None:
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2020-01-01"}):
+            est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+            self.assertTrue(est["stale"])

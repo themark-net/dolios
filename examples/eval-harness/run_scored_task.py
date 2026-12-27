@@ -150,6 +150,7 @@ def _public_quote(model_name: str, prompt: str, max_tokens: int) -> dict:
             UnknownModelPrice,
             count_tokens,
             price_age_days,
+            price_is_stale,
             quote,
         )
     except ImportError:
@@ -176,7 +177,7 @@ def _public_quote(model_name: str, prompt: str, max_tokens: int) -> dict:
         "prompt_tokens": prompt_tokens,
         "completion": completion,
         "method": method,
-        "stale": stale_days > int(priced["stale_after_days"]),
+        "stale": price_is_stale(stale_days, priced["stale_after_days"]),
     }
 
 

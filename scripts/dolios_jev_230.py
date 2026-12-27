@@ -771,6 +771,7 @@ def _typesafe_cloud_block(state, questions, *, root, yes, max_usd, paid_ok, isat
         _confirm,
         count_tokens,
         price_age_days,
+        price_is_stale,
         quote,
         sys_isatty,
     )
@@ -794,7 +795,7 @@ def _typesafe_cloud_block(state, questions, *, root, yes, max_usd, paid_ok, isat
     if str(priced.get("provider") or "").strip().lower() != "typesafe":
         return "no TypeSafe price for %r. No model was called. %s" % (model, choice)
     stale_days = price_age_days(priced["fetched"])
-    stale = stale_days > int(priced["stale_after_days"])
+    stale = price_is_stale(stale_days, priced["stale_after_days"])
     line = (
         "cost estimate: $%s for %s prompt tokens + %s completion-token allowance (%s) "
         "on %s (%s $%.2f/$%.2f per 1M, %s, fetched %s). "

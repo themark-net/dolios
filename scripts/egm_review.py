@@ -362,6 +362,7 @@ def _paid_block(ticket: str, cited: str, personas: list[str], *, yes: bool, max_
         _confirm,
         count_tokens,
         price_age_days,
+        price_is_stale,
         quote,
         sys_isatty,
     )
@@ -374,7 +375,7 @@ def _paid_block(ticket: str, cited: str, personas: list[str], *, yes: bool, max_
     except (UnknownModelPrice, PriceCoverageError) as exc:
         return "%s. No model was called." % exc
     stale_days = price_age_days(priced["fetched"])
-    stale = stale_days > int(priced["stale_after_days"])
+    stale = price_is_stale(stale_days, priced["stale_after_days"])
     print(
         "model choice: cloud grok-4.7",
         file=sys.stderr,
