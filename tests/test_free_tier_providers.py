@@ -77,11 +77,13 @@ class FreeTierTest(unittest.TestCase):
         (self.root / "data/stages/widget.json").write_text(json.dumps(self.card))
         self.keys_dir = self.home / ".config" / "free-tier-keys"
         self.keys_dir.mkdir(parents=True)
+        self.keys_dir.chmod(0o700)
         for provider, key in KEYS.items():
             self.write_key(self.keys_dir / f"{provider}.key", key)
 
     def write_key(self, path, value, mode=0o600):
         path.parent.mkdir(parents=True, exist_ok=True)
+        path.parent.chmod(0o700)
         path.write_text(value + "\n")
         path.chmod(mode)
 
