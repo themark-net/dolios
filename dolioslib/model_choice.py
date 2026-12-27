@@ -995,8 +995,32 @@ def quote(model: str, prompt_tokens: int, completion_tokens: int, *, root: Path 
     }
 
 
+def _pinned_price_today() -> date | None:
+    """DOLIOS_PRICE_TODAY as a date, only when it is exactly YYYY-MM-DD.
+
+    Anything else (wrong shape, impossible date, Unicode digits) returns None so
+    the caller uses the real clock. A malformed value can therefore never make a
+    stale price look fresh, and never raises.
+    """
+    raw = (os.environ.get("DOLIOS_PRICE_TODAY") or "").strip()
+    if len(raw) != 10 or raw[4] != "-" or raw[7] != "-":
+        return None
+    digits = raw[0:4] + raw[5:7] + raw[8:10]
+    if not (digits.isascii() and digits.isdigit()):
+        return None
+    try:
+        return date(int(raw[0:4]), int(raw[5:7]), int(raw[8:10]))
+    except ValueError:
+        return None
+
+
 def price_age_days(fetched: str, today: date | None = None) -> int:
     stamp = date.fromisoformat(fetched)
+    if today is None:
+        # Test clock. The suite pins this to the committed price-table date so
+        # fresh-price paths do not depend on the wall clock. An explicit today=
+        # still wins, so staleness-boundary tests keep using the real rule.
+        today = _pinned_price_today()
     day = today or datetime.now(timezone.utc).date()
     return (day - stamp).days
 

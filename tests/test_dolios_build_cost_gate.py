@@ -28,6 +28,18 @@ DOLIOS = ROOT / "dolios"
 SCRATCH = ROOT / "tmp" / "cost-gate-tests"
 
 
+def _pin_price_clock(env: dict) -> dict:
+    """Forward the suite price clock (tests/__init__.py) into a minimal child env.
+
+    These children start with a hand-built environment, so without this they
+    read the wall clock and treat the committed 2026-11-11 prices as stale.
+    """
+    pinned = os.environ.get("DOLIOS_PRICE_TODAY")
+    if pinned:
+        env["DOLIOS_PRICE_TODAY"] = pinned
+    return env
+
+
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["git", "-C", str(repo), *args],
@@ -142,6 +154,7 @@ class CostGateCloud(unittest.TestCase):
             "DOLIOS_COMPARE_STATE_PATH": str(self.side / "compare-state.json"),
             "GIT_TERMINAL_PROMPT": "0",
         }
+        _pin_price_clock(env)
         return env
 
     def _argv(self, *extra: str) -> list[str]:
@@ -311,6 +324,7 @@ class CostGateLocal(unittest.TestCase):
             "DOLIOS_MODEL_NO_PAID": "1",
             "GIT_TERMINAL_PROMPT": "0",
         }
+        _pin_price_clock(env)
         (self.side / "home").mkdir()
         proc = subprocess.run(
             [
@@ -372,7 +386,7 @@ class CostGateCompare(unittest.TestCase):
         shutil.rmtree(self.side, ignore_errors=True)
 
     def _env(self) -> dict:
-        return {
+        return _pin_price_clock({
             "PATH": os.environ.get("PATH", ""),
             "HOME": str(self.side / "home"),
             "TMPDIR": str(SCRATCH),
@@ -384,7 +398,7 @@ class CostGateCompare(unittest.TestCase):
             "XDG_STATE_HOME": str(self.side / "state"),
             "DOLIOS_MODEL_CHOICE_PATH": str(self.side / "model-choice.json"),
             "DOLIOS_COMPARE_STATE_PATH": str(self.side / "compare-state.json"),
-        }
+        })
 
     def _run(self, *extra: str) -> subprocess.CompletedProcess:
         (self.side / "home").mkdir(exist_ok=True)

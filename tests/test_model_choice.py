@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -987,6 +988,73 @@ class TokenTests(Isolated):
 def time_old() -> float:
     import time
     return time.time() - 7200
+
+
+class PriceClockPinTests(Isolated):
+    """DOLIOS_PRICE_TODAY pins the price clock for the suite.
+
+    Fail: an explicit today= loses to the env pin, an unset or later pin stops
+    enforcing the 45-day staleness block, or a malformed pin crashes or makes a
+    stale price look fresh.
+    """
+
+    FETCHED = "2026-11-11"
+
+    def _real_age(self) -> int:
+        real = datetime.now(timezone.utc).date()
+        return (real - date.fromisoformat(self.FETCHED)).days
+
+    def test_explicit_today_overrides_the_env_pin(self) -> None:
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-11-11"}):
+            self.assertEqual(mc.price_age_days(self.FETCHED), 0)
+            self.assertEqual(mc.price_age_days(self.FETCHED, date(2026, 12, 27)), 46)
+            stale = mc.estimate_catalog_fit(
+                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 27)
+            )
+            self.assertTrue(stale["stale"])
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-27"}):
+            self.assertEqual(mc.price_age_days(self.FETCHED, date(2026, 11, 11)), 0)
+            fresh = mc.estimate_catalog_fit(
+                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 26)
+            )
+            self.assertFalse(fresh["stale"])
+
+    def test_unset_pin_uses_the_real_clock_and_keeps_the_45_day_block(self) -> None:
+        with mock.patch.dict(os.environ):
+            os.environ.pop("DOLIOS_PRICE_TODAY", None)
+            age = mc.price_age_days(self.FETCHED)
+            self.assertEqual(age, self._real_age())
+            est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+            self.assertEqual(est["stale"], age > 45)
+
+    def test_pin_46_days_after_fetched_still_blocks_as_stale(self) -> None:
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-27"}):
+            self.assertEqual(mc.price_age_days(self.FETCHED), 46)
+            est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+            self.assertTrue(est["stale"])
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-26"}):
+            self.assertEqual(mc.price_age_days(self.FETCHED), 45)
+            est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+            self.assertFalse(est["stale"])
+
+    def test_malformed_pin_falls_back_to_the_real_clock(self) -> None:
+        bad = (
+            "yesterday",
+            "20261111",
+            "2026-11-11T00:00:00",
+            "2026-W46-3",
+            "2026-13-01",
+            "2026-02-30",
+            "11-11-2026",
+            "2026/11/11",
+            "٢٠٢٦-١١-١١",
+        )
+        for value in bad:
+            with self.subTest(value=value), mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": value}):
+                age = mc.price_age_days(self.FETCHED)
+                self.assertEqual(age, self._real_age())
+                est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+                self.assertEqual(est["stale"], age > 45)
 
 
 if __name__ == "__main__":
