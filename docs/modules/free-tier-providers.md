@@ -1,0 +1,92 @@
+# Free-tier providers
+
+Dolios can optionally use OpenRouter, Cohere, and Tavily for public catalog data.
+Local inference remains the primary path. Hosted providers are opt-in, and
+DEPLOY_PROFILE=local-only disables all of them.
+
+| Provider | Use in Dolios |
+|---|---|
+| OpenRouter | Free chat fallback after local inference fails, or an explicit second opinion |
+| Cohere | Evidence and evaluation-queue reranking, or an explicit second opinion |
+| Tavily | One-credit basic web searches for catalog intake and evaluation discovery |
+
+Send only public data to these services. Free providers may retain or use
+submitted content. Use Cohere trial keys only for non-commercial evaluation.
+
+## Credentials
+
+For each provider, Dolios checks these sources in order:
+
+1. OPENROUTER_API_KEY, COHERE_API_KEY, or TAVILY_API_KEY
+2. The file named by the corresponding *_API_KEY_FILE
+3. $DOLIOS_FREE_TIER_KEYS_DIR/<provider>.key
+4. $XDG_CONFIG_HOME/free-tier-keys/<provider>.key
+5. ~/.config/free-tier-keys/<provider>.key
+
+The provider names are openrouter, cohere, and tavily. Key files must be
+accessible only to their owner (chmod 600). A missing or invalid explicit
+source is an error; Dolios does not silently switch to another credential.
+Never commit keys.
+
+## Usage
+
+```bash
+python3 scripts/free_tier.py status
+python3 scripts/free_tier.py health --provider all
+
+python3 scripts/free_tier.py ask "What is a local-first agent?" --free-tier-fallback
+python3 scripts/free_tier.py second-opinion "Describe Ollama." --provider cohere
+python3 scripts/free_tier.py search "Ollama documentation" --rerank
+
+python3 scripts/catalog_fit_triage.py triage SLUG --free-tier-fallback
+python3 scripts/catalog_fit_triage.py pending --free-tier-fallback
+python3 scripts/catalog_fit_triage.py triage SLUG --second-opinion cohere
+python3 scripts/catalog_fit_triage.py triage SLUG --web-context
+
+python3 scripts/catalog_intake_dedupe.py owner/repo --web-search --rerank
+python3 scripts/catalog_eval_queue.py --rerank "local agent tools" --limit 20
+python3 scripts/catalog_eval_queue.py --web-search SLUG
+```
+
+status is offline. health makes one live request to each selected provider
+and consumes free quota.
+
+The standalone ask command tries Ollama, then Strata when both
+DOLIOS_STRATA_URL and DOLIOS_STRATA_MODEL name a local OpenAI-compatible
+endpoint and model, and finally free OpenRouter if enabled. Catalog triage
+keeps its existing Ollama attempts, then tries configured Strata and free
+OpenRouter when fallback is enabled.
+
+Set DOLIOS_FREE_TIER_FALLBACK=1 to enable fallback for default triage and
+ask without passing the flag. An explicitly selected triage model still
+requires the flag. Replay does not use this environment opt-in.
+
+Second opinions are advisory and are not stored. Intake prints search results
+as JSON on stderr and preserves its normal stdout; search results do not become
+catalog evidence or change a tier ceiling. The evaluation queue's advisory
+options print results without changing the deterministic queue file.
+
+## Limits and failures
+
+- OpenRouter defaults to openrouter/free. DOLIOS_OPENROUTER_MODEL may select
+  another model ending in :free. Paid models are rejected.
+- Tavily always uses basic search, with generated answers and automatic
+  parameter selection disabled.
+- A local usage ledger under $XDG_STATE_HOME/dolios/ (default
+  ~/.local/state/dolios/) limits each machine to 50 OpenRouter requests per
+  UTC day, 1,000 Cohere requests per UTC month, and 1,000 Tavily searches per
+  UTC month. It also enforces per-minute limits. Provider-side account limits
+  still apply across machines.
+- Requests have timeouts and do not follow redirects or retry automatically.
+  Missing credentials, rate limits, and malformed responses fail closed.
+  Known credentials are removed from outgoing payloads and returned results;
+  provider error bodies are not reported.
+- Web results are untrusted data and are neutralized before being returned.
+
+## Verification and handoff
+
+Run python3 -m unittest tests.test_free_tier_providers for offline tests.
+The implementation is in dolioslib/free_tier_providers.py, with the CLI in
+scripts/free_tier.py. Each machine that runs these commands needs its own
+credential configuration. This change requires Tester and Reviewer approval
+before landing because it adds hosted provider and credential-loading code.

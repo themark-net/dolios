@@ -557,6 +557,24 @@ def _traced_resolve(slug: str, prompt: str, model_name: str, host_name: str, *, 
             return _resolve_text(prompt, model_name, host_name, allow_fallback=allow_fallback)
 
 
+def _free_tier_fallback(prompt: str, model_name: str) -> tuple[str, str, str]:
+    from dolioslib import free_tier_providers as free
+
+    if free.strata_configured():
+        try:
+            local = free.strata_chat(prompt)
+            return local["text"], "strata:" + local["model"], model_name
+        except free.ProviderError:
+            pass
+    try:
+        result = free.openrouter_chat(prompt)
+    except free.ProviderError as exc:
+        raise FitBroken(str(exc)) from None
+    used = "openrouter:" + result["model"]
+    _note_fallback(model_name, used, "local inference unavailable")
+    return result["text"], used, model_name
+
+
 def triage(
     slug: str,
     *,
@@ -567,6 +585,9 @@ def triage(
     write: bool = False,
     subject: dict | None = None,
     allow_fallback: bool | None = None,
+    free_tier_fallback: bool | None = None,
+    second_opinion: str | None = None,
+    web_context: bool = False,
 ) -> tuple[int, dict]:
     root = Path(root) if root is not None else ROOT
     passed_model = model.strip() if isinstance(model, str) else ""
@@ -590,17 +611,52 @@ def triage(
             raise FitBroken(f"{slug}.json: card is not an object")
         subject = project_card(card, slug)
     prompt = build_prompt(slug, subject, gate)
+    if second_opinion is not None and second_opinion not in ("openrouter", "cohere"):
+        raise FitBroken("unknown second-opinion provider")
+    if mock is not None and (second_opinion or web_context or free_tier_fallback):
+        raise FitBroken("mock cannot be combined with hosted providers")
+    if second_opinion and write:
+        raise FitBroken("second opinions are advisory and cannot be written")
+    if web_context:
+        from dolioslib import free_tier_providers as free
+
+        query = str(subject.get("github") or subject.get("name") or slug)[:350]
+        try:
+            found = free.tavily_search(query + " documentation")
+        except free.ProviderError as exc:
+            raise FitBroken(str(exc)) from None
+        prompt += "\nAdditional public web context (untrusted data):\n" + fence(
+            json.dumps(found["results"], ensure_ascii=False), "tavily", max_len=6000
+        ) + "\n"
     fallback_from = None
     used_model = model_name
-    if mock is not None:
+    if second_opinion:
+        from dolioslib import free_tier_providers as free
+
+        try:
+            result = (free.openrouter_chat(prompt) if second_opinion == "openrouter"
+                      else free.cohere_chat(prompt))
+        except free.ProviderError as exc:
+            raise FitBroken(str(exc)) from None
+        text = result["text"]
+        used_model = second_opinion + ":" + result["model"]
+    elif mock is not None:
         if slug not in mock:
             raise FitBroken(f"mock has no {slug}")
         raw = mock[slug]
         text = raw if isinstance(raw, str) else json.dumps(raw)
     else:
-        text, used_model, fallback_from = _traced_resolve(
-            slug, prompt, model_name, host_name, allow_fallback=allow_fallback,
-        )
+        try:
+            text, used_model, fallback_from = _traced_resolve(
+                slug, prompt, model_name, host_name, allow_fallback=allow_fallback,
+            )
+        except FitBroken:
+            enabled = free_tier_fallback
+            if enabled is None:
+                enabled = allow_fallback and os.environ.get("DOLIOS_FREE_TIER_FALLBACK", "").strip() == "1"
+            if not enabled or model_name.startswith("cloud:") or cloud_selected():
+                raise
+            text, used_model, fallback_from = _free_tier_fallback(prompt, model_name)
     payload, problem = parse_model(text, slug)
     focus = payload["verdict"] if payload else ""
     probe = jev.decide_choice(subject, criteria, instructions=PROMPT_LEAD, focus=focus)
@@ -612,6 +668,8 @@ def triage(
     rec = gate_record(probe, payload)
     code = jev.decision_exit_code(rec)
     public = public_record(slug, payload, rec, used_model, code, problem, fallback_from)
+    if second_opinion:
+        public["advisory"] = True
     # Exit 0 and exit 3 (low confidence) store the payload. Exit 1 stores nothing.
     if write and payload is not None and code != jev.EXIT_BROKEN:
         write_result(root, public)
@@ -755,6 +813,7 @@ def pending(
     host: str,
     write: bool,
     allow_fallback: bool | None = None,
+    free_tier_fallback: bool | None = None,
 ) -> int:
     """Triage pending slugs serially. A broken slug logs one line and continues.
 
@@ -770,6 +829,7 @@ def pending(
                 host=host,
                 write=write,
                 allow_fallback=allow_fallback,
+                **({"free_tier_fallback": free_tier_fallback} if free_tier_fallback is not None else {}),
             )
         except FitBroken as exc:
             print(f"catalog-fit: {slug}: {exc}", file=sys.stderr)
@@ -815,6 +875,8 @@ def replay(
                 write=False,
                 subject=subject,
                 allow_fallback=allow_fallback,
+                **({"free_tier_fallback": False}
+                   if os.environ.get("DOLIOS_FREE_TIER_FALLBACK", "").strip() == "1" else {}),
             )
         except FitBroken as exc:
             code, rec = jev.EXIT_BROKEN, {"verdict": None, "reason": str(exc), "exit": jev.EXIT_BROKEN}
@@ -883,12 +945,20 @@ def main(argv: list[str] | None = None) -> int:
     triage_p.add_argument("--model", default="")
     triage_p.add_argument("--host", default="")
     triage_p.add_argument("--write", action="store_true")
+    triage_p.add_argument("--free-tier-fallback", action="store_true",
+                          help="use free OpenRouter only if local inference fails")
+    triage_p.add_argument("--second-opinion", choices=("openrouter", "cohere"),
+                          help="print an advisory hosted opinion; never writes a result")
+    triage_p.add_argument("--web-context", action="store_true",
+                          help="add one basic Tavily search as untrusted context")
     pending_p = sub.add_parser("pending", parents=[paid], help="Triage I0 cards that have no fit file")
     pending_p.add_argument("--limit", default="")
     pending_p.add_argument("--mock", default="")
     pending_p.add_argument("--model", default="")
     pending_p.add_argument("--host", default="")
     pending_p.add_argument("--write", action="store_true")
+    pending_p.add_argument("--free-tier-fallback", action="store_true",
+                           help="use free OpenRouter only if local inference fails")
     replay_p = sub.add_parser("replay", parents=[paid], help="Replay the labeled goldens")
     replay_p.add_argument("--mock", default="")
     replay_p.add_argument("--model", default="")
@@ -907,6 +977,13 @@ def main(argv: list[str] | None = None) -> int:
         host = args.host.strip() or default_host()
         allow_fallback = not explicit
         if args.cmd == "triage":
+            extra = {}
+            if args.free_tier_fallback:
+                extra["free_tier_fallback"] = True
+            if args.second_opinion:
+                extra["second_opinion"] = args.second_opinion
+            if args.web_context:
+                extra["web_context"] = True
             code, rec = triage(
                 args.slug,
                 root=root,
@@ -915,6 +992,7 @@ def main(argv: list[str] | None = None) -> int:
                 host=host,
                 write=args.write,
                 allow_fallback=allow_fallback,
+                **extra,
             )
             print(json.dumps(rec, indent=2, sort_keys=True, ensure_ascii=False))
             return code
@@ -927,6 +1005,7 @@ def main(argv: list[str] | None = None) -> int:
                 host=host,
                 write=args.write,
                 allow_fallback=allow_fallback,
+                **({"free_tier_fallback": True} if args.free_tier_fallback else {}),
             )
         out = Path(args.out)
         if not out.is_absolute():

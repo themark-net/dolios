@@ -332,6 +332,47 @@ def build(stages: Path, exclusions: Path, catalog_fit: Path | None = None) -> tu
     return render(rows, ranks), len(rows), len(loaded) - len(rows)
 
 
+def _advisory(args, parser) -> int:
+    from dolioslib import free_tier_providers as free
+
+    try:
+        if args.web_search is not None:
+            slug = args.web_search
+            if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", slug or ""):
+                raise QueueError("bad slug")
+            path = args.stages / f"{slug}.json"
+            try:
+                card = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                raise QueueError(f"{slug}: card unreadable") from None
+            if not isinstance(card, dict):
+                raise QueueError(f"{slug}: card is not an object")
+            name = card.get("github") or card.get("name") or slug
+            result = free.tavily_search(str(name)[:350] + " documentation")
+        else:
+            if not 1 <= args.limit <= 100:
+                parser.error("--limit must be between 1 and 100")
+            payload, _, _ = build(args.stages, args.exclusions, args.catalog_fit)
+            lines = payload.decode("utf-8").splitlines()[1:args.limit + 1]
+            rows = [dict(zip(HEADER, line.split("\t"))) for line in lines]
+            if not rows:
+                result = {"provider": "cohere", "results": []}
+            else:
+                docs = [f"{r['slug']}: {r['why']} ({r['mode']})"[:8000] for r in rows]
+                result = free.cohere_rerank(args.rerank, docs)
+                result["results"] = [
+                    {"slug": rows[r["index"]]["slug"], "mode": rows[r["index"]]["mode"],
+                     "relevance_score": r["relevance_score"]}
+                    for r in result["results"]
+                ]
+        result["advisory"] = True
+        print(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True))
+        return 0
+    except (QueueError, free.ProviderError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Build the catalog eval queue from stage cards."
@@ -340,7 +381,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--exclusions", type=Path, default=DEFAULT_EXCLUSIONS)
     parser.add_argument("--catalog-fit", type=Path, default=DEFAULT_CATFIT)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    advisory = parser.add_mutually_exclusive_group()
+    advisory.add_argument("--rerank", metavar="QUERY",
+                          help="print Cohere-ranked queue candidates without writing (non-commercial evaluation)")
+    advisory.add_argument("--web-search", metavar="SLUG",
+                          help="print Tavily discovery context for one catalog card without writing")
+    parser.add_argument("--limit", type=int, default=20,
+                        help="number of leading queue candidates to rerank (1-100, default 20)")
     args = parser.parse_args(argv)
+    if args.rerank is not None or args.web_search is not None:
+        return _advisory(args, parser)
     try:
         payload, count, omitted = build(args.stages, args.exclusions, args.catalog_fit)
         changed = publish(args.out, payload)
