@@ -31,10 +31,19 @@ from dolioslib import toolsets  # noqa: E402
 from scripts import catalog_fit_triage as fit  # noqa: E402
 from tests._model_choice_isolation import begin as iso_begin, end as iso_end  # noqa: E402
 
+# Fetch date of the committed grok-4.7 price row. Tests that need a fresh or
+# stale price pick days relative to it, so a price refresh does not break them.
+from datetime import timedelta  # noqa: E402
+
+FETCHED = json.loads((ROOT / "data" / "model-prices.json").read_text(encoding="utf-8"))["models"]["grok-4.7"]["fetched"]
+FETCHED_DAY = date.fromisoformat(FETCHED)
+DAY_45 = FETCHED_DAY + timedelta(days=45)
+DAY_46 = FETCHED_DAY + timedelta(days=46)
+
 LINE_RE = re.compile(
     r"Compare catalog-fit \(8 cases\) on grok-4\.7: ~[\d,]+ input \+ ~[\d,]+ output tokens "
     r"\((?:approx|litellm|tiktoken o200k_base)\) = \$\d+\.\d{4} \(xAI price \$2\.00/\$6\.00 per 1M, "
-    r"docs\.x\.ai/docs/models, fetched 2026-11-11\)\. Run it\? \[y/N\]"
+    r"docs\.x\.ai/docs/models, fetched " + re.escape(FETCHED) + r"\)\. Run it\? \[y/N\]"
 )
 
 
@@ -119,7 +128,7 @@ class Isolated(unittest.TestCase):
             isatty=False,
             out=str(self.out),
             root=ROOT,
-            today=date(2026, 11, 11),
+            today=FETCHED_DAY,
         )
         args.update(kwargs)
         with redirect_stdout(buf):
@@ -577,8 +586,8 @@ class PriceTests(Isolated):
     def test_stale_boundary_is_45_days(self) -> None:
         self.assertEqual(mc.price_age_days("2026-11-11", date(2026, 12, 26)), 45)
         self.assertEqual(mc.price_age_days("2026-11-11", date(2026, 12, 27)), 46)
-        fresh = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 26))
-        stale = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 27))
+        fresh = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_45)
+        stale = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_46)
         self.assertFalse(fresh["stale"])
         self.assertTrue(stale["stale"])
 
@@ -609,7 +618,7 @@ class CompareTests(Isolated):
         self.assertIn("exceeds", over["stdout"])
         self.assertEqual(self.calls, [])
 
-        stale = self._compare(yes=True, max_usd=50, today=date(2026, 12, 27))
+        stale = self._compare(yes=True, max_usd=50, today=DAY_46)
         self.assertIn("older than 45 days", stale["stdout"])
         self.assertIn("--accept-stale-price", stale["line"])
         self.assertEqual(stale["blocked"], "stale price")
@@ -803,14 +812,14 @@ class DecisionCompareTests(Isolated):
         self.assertIn("decision-route (48 cases)", closed["line"])
         self.assertIn("(approx)", closed["line"])
         self.assertIn("docs.x.ai/docs/models", closed["line"])
-        self.assertIn("fetched 2026-11-11", closed["line"])
+        self.assertIn("fetched " + FETCHED, closed["line"])
         self.assertEqual(self.calls, [])
 
         with self.assertRaises(mc.UnknownModelPrice):
             self._decision(against="no-such-model")
         self.assertEqual(self.calls, [])
 
-        stale = self._decision(yes=True, max_usd=50, today=date(2026, 12, 27))
+        stale = self._decision(yes=True, max_usd=50, today=DAY_46)
         self.assertEqual(stale["blocked"], "stale price")
         self.assertIn("--accept-stale-price", stale["line"])
         self.assertEqual(self.calls, [])
@@ -834,7 +843,7 @@ class DecisionCompareTests(Isolated):
             root=ROOT,
             run=str(self.tmp / "no-such-run"),
             last=False,
-            today=date(2026, 11, 11),
+            today=FETCHED_DAY,
         )
         self.assertEqual(est["cases"], 48)
 
@@ -890,7 +899,7 @@ class DecisionCompareTests(Isolated):
             isatty=False,
             out=str(self.tmp / "compare-decision-route.json"),
             root=ROOT,
-            today=date(2026, 11, 11),
+            today=FETCHED_DAY,
         )
         args.update(kwargs)
         self.out = Path(args["out"])
@@ -910,7 +919,7 @@ class TokenTests(Isolated):
                 root=ROOT,
                 run=str(self.run_dir),
                 last=False,
-                today=date(2026, 11, 11),
+                today=FETCHED_DAY,
             )
             self.assertEqual(est["token_method"], label)
             self.assertIn("(%s)" % label, est["line"])
@@ -918,7 +927,7 @@ class TokenTests(Isolated):
 
         mc._COUNTERS = lambda text: (1, "approx") if "slug must be" in text else (1, "litellm")
         mixed = mc.estimate_catalog_fit(
-            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 11, 11),
+            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=FETCHED_DAY,
         )
         self.assertEqual(mixed["token_method"], "approx")
 
@@ -998,24 +1007,24 @@ class PriceClockPinTests(Isolated):
     stale price look fresh.
     """
 
-    FETCHED = "2026-11-11"
+    FETCHED = FETCHED
 
     def _real_age(self) -> int:
         real = datetime.now(timezone.utc).date()
         return (real - date.fromisoformat(self.FETCHED)).days
 
     def test_explicit_today_overrides_the_env_pin(self) -> None:
-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-11-11"}):
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": FETCHED}):
             self.assertEqual(mc.price_age_days(self.FETCHED), 0)
-            self.assertEqual(mc.price_age_days(self.FETCHED, date(2026, 12, 27)), 46)
+            self.assertEqual(mc.price_age_days(self.FETCHED, DAY_46), 46)
             stale = mc.estimate_catalog_fit(
-                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 27)
+                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_46
             )
             self.assertTrue(stale["stale"])
-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-27"}):
-            self.assertEqual(mc.price_age_days(self.FETCHED, date(2026, 11, 11)), 0)
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_46.isoformat()}):
+            self.assertEqual(mc.price_age_days(self.FETCHED, FETCHED_DAY), 0)
             fresh = mc.estimate_catalog_fit(
-                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 26)
+                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_45
             )
             self.assertFalse(fresh["stale"])
 
@@ -1028,11 +1037,11 @@ class PriceClockPinTests(Isolated):
             self.assertEqual(est["stale"], age > 45)
 
     def test_pin_46_days_after_fetched_still_blocks_as_stale(self) -> None:
-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-27"}):
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_46.isoformat()}):
             self.assertEqual(mc.price_age_days(self.FETCHED), 46)
             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
             self.assertTrue(est["stale"])
-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-26"}):
+        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_45.isoformat()}):
             self.assertEqual(mc.price_age_days(self.FETCHED), 45)
             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
             self.assertFalse(est["stale"])

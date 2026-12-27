@@ -9,14 +9,14 @@ import os as _os
 if _os.environ.get("DOLIOS_TEST_OTEL") != "1":
     _os.environ["DOLIOS_OTEL"] = "0"
 
-# data/model-prices.json rows are dated 2026-11-11 and count as stale after 45
+# data/model-prices.json rows are dated 2026-12-27 and count as stale after 45
 # days, so on and after 2026-12-27 every fresh-price path (cost gates, lane
 # drivers, compares) stopped before the behavior under test. Pin the price clock
 # to the fixture date for the test process and its children. Staleness tests pass
 # today= explicitly and are unaffected. DOLIOS_TEST_REAL_PRICE_CLOCK=1 leaves the
 # wall clock alone.
 if _os.environ.get("DOLIOS_TEST_REAL_PRICE_CLOCK") != "1":
-    _os.environ.setdefault("DOLIOS_PRICE_TODAY", "2026-11-11")
+    _os.environ.setdefault("DOLIOS_PRICE_TODAY", "2026-12-27")
 
 # Lane tests drive the real lane scripts, which start agents through
 # scripts/lane_cage.py (rootless podman). The container runtime is replaced by

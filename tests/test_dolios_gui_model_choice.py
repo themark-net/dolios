@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import json  # noqa: E402
+
+# Fetch date of the committed grok-4.7 price row (moves with each price refresh).
+FETCHED = json.loads((ROOT / "data" / "model-prices.json").read_text(encoding="utf-8"))["models"]["grok-4.7"]["fetched"]
+
 from dolioslib import model_choice as mc  # noqa: E402
 from tests._model_choice_isolation import begin as iso_begin, end as iso_end  # noqa: E402
 
@@ -83,7 +88,7 @@ class GuiModelChoiceTests(unittest.TestCase):
         self.assertFalse(result.get("ran"))
         self.assertIn("grok-4.7", result.get("line") or "")
         self.assertIn("docs.x.ai/docs/models", result["line"])
-        self.assertIn("fetched 2026-11-11", result["line"])
+        self.assertIn("fetched " + FETCHED, result["line"])
         self.assertIn("Run it? [y/N]", result["line"])
         self.assertEqual(self.calls, [])
         if "older than 45 days" in result["line"]:
@@ -215,7 +220,7 @@ class GuiModelChoiceTests(unittest.TestCase):
         self.assertIn("gpt-6.1-sol", line)
         self.assertIn("OpenAI", line)
         self.assertIn("developers.openai.com", line)
-        self.assertIn("fetched 2026-11-11", line)
+        self.assertIn("fetched " + FETCHED, line)
         self.assertEqual(self.calls, [])
         self.assertTrue(preview.get("needs_confirm"), preview)
         blocked = mc.gui_compare(
