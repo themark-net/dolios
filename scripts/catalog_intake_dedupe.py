@@ -424,6 +424,34 @@ def find_duplicate(root: Path, source: str, facts: dict | None = None) -> tuple[
     return None
 
 
+def _hosted_source(source: str) -> str:
+    """Sanitized incoming http(s) URL for a new card's source, or "" if not one.
+
+    URL userinfo is removed first. If credentials still remain in the
+    authority (an unusual form the stripper does not recognize), nothing is
+    returned, so credentials are never written to a card.
+    """
+    from urllib.parse import urlsplit
+
+    from dolioslib.free_tier_providers import strip_url_userinfo
+
+    text = strip_url_userinfo(source).strip() if isinstance(source, str) else ""
+    if not re.match(r"(?i)^https?://", text):
+        return ""
+    try:
+        parts = urlsplit(text)
+        if not parts.hostname or parts.username is not None or parts.password is not None:
+            return ""
+    except ValueError:
+        return ""
+    authority = text.split("://", 1)[1]
+    for sep in "/?#":
+        authority = authority.split(sep, 1)[0]
+    if "@" in authority:
+        return ""
+    return text
+
+
 def _i0_card(facts: dict) -> dict:
     evidence = list(facts["evidence"])
     card = {
@@ -546,7 +574,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"duplicate {found[0]} {found[1]}")
         return 0
     if args.write_card:
-        write_tool(root, facts["slug"], _i0_card(facts))
+        card = _i0_card(facts)
+        hosted = _hosted_source(args.source)
+        if hosted:
+            # Record the sanitized URL so the same hosted URL is a duplicate next time.
+            card["source"] = hosted
+        write_tool(root, facts["slug"], card)
     print(f"new {facts['slug']}")
     return 0
 

@@ -755,3 +755,49 @@ class EmbeddedErrorRetryTest(DogfoodFixTest):
         with self.assertRaisesRegex(free.ProviderError, "code 502"):
             free.openrouter_chat("hello")
         self.assertEqual(self.openrouter_calls(), 2)
+
+
+class GateHardeningTest(unittest.TestCase):
+    """Embedded error codes and URL credential stripping edge cases.
+
+    Fail: a Unicode digit or a very long digit string in an embedded error code
+    raises ValueError, or credentials in a word-glued or scheme-relative URL
+    survive strip_url_userinfo.
+    """
+
+    def test_embedded_error_code_unicode_and_huge_digit_strings_return_none(self):
+        for code in ("\u00b2", "\u2460", "\u0664\u0662\u0669", "4\u00b29", "9" * 5000, "1" * 7):
+            with self.subTest(code=code[:12]):
+                self.assertIsNone(free._embedded_error_code({"code": code}))
+                self.assertIsNone(free._embedded_error_code(code))
+
+    def test_embedded_error_code_keeps_ascii_codes(self):
+        self.assertEqual(free._embedded_error_code({"code": "429"}), 429)
+        self.assertEqual(free._embedded_error_code({"code": " 502 "}), 502)
+        self.assertEqual(free._embedded_error_code(429), 429)
+        self.assertIsNone(free._embedded_error_code({"code": True}))
+
+    def test_strip_url_userinfo_word_glued_and_scheme_relative(self):
+        cases = {
+            "Toolhttps://user:pw@example.com/x": "Toolhttps://example.com/x",
+            "see ToolHTTP://user:pw@example.com/x": "see ToolHTTP://example.com/x",
+            "//user:pw@example.com/x": "//example.com/x",
+            "see //user:pw@example.com/x now": "see //example.com/x now",
+            "(//token@example.com/x)": "(//example.com/x)",
+            "https://user:pw@example.com/x": "https://example.com/x",
+        }
+        for text, want in cases.items():
+            with self.subTest(text=text):
+                got = free.strip_url_userinfo(text)
+                self.assertEqual(got, want)
+                self.assertNotIn("pw@", got)
+
+    def test_strip_url_userinfo_leaves_plain_emails_and_prose(self):
+        for text in (
+            "alice@example.com",
+            "mail alice@example.com or bob@example.org",
+            "https://example.com/path@not-userinfo",
+            "a//b@example.com",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(free.strip_url_userinfo(text), text)

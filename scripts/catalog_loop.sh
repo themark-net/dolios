@@ -400,6 +400,7 @@ env_off() {
 # the same lock the lanes use.
 catalog_fit_pending() {
   local limit="${DOLIOS_CATFIT_PER_TICK:-4}"
+  local fallback_flag deploy_profile
   # Secret-free: reports only whether the opt-in hosted fallback is on.
   # Trim only leading and trailing whitespace, matching Python str.strip().
   fallback_flag="${DOLIOS_FREE_TIER_FALLBACK-}"

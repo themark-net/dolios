@@ -503,3 +503,67 @@ class UrlFieldDedupeTest(unittest.TestCase):
                          "duplicate query-tool data/stages/query-tool.json")
         self.assertTrue(self.line("https://query-tool.example/view?id=2").startswith("new "))
         self.assertTrue(self.line("https://query-tool.example/view").startswith("new "))
+
+
+class WriteCardHostedSourceTest(unittest.TestCase):
+    """--write-card records the sanitized incoming hosted URL as the card source.
+
+    Fail: a new card from a hosted URL has no source, so the same URL a second
+    time is reported new and a second card is written; or URL credentials are
+    saved on the card.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="dolios-intake-source-")
+        self.addCleanup(self._tmp.cleanup)
+        self.root = catalog_root(self._tmp.name)
+        self.stages = self.root / "data" / "stages"
+
+    def cards(self):
+        return sorted(p.name for p in self.stages.glob("*.json"))
+
+    def test_write_card_persists_hosted_url_and_second_call_is_duplicate(self):
+        first = run(self.root, "https://www.example.com/tool", write=True)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(first.stdout.strip(), "new https-www-example-com-tool")
+        self.assertEqual(self.cards(), ["https-www-example-com-tool.json"])
+        card = load_card(self.root, "https-www-example-com-tool")
+        self.assertEqual(card["source"], "https://www.example.com/tool")
+
+        second = run(self.root, "https://example.com/tool/", write=True)
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(
+            second.stdout.strip(),
+            "duplicate https-www-example-com-tool data/stages/https-www-example-com-tool.json",
+        )
+        self.assertEqual(self.cards(), ["https-www-example-com-tool.json"])
+
+    def test_write_card_strips_url_credentials_before_saving_source(self):
+        for source in (
+            "https://user:secretpw@example.org/tool",
+            "https://user:secretpw@www.example.net/tool",
+            "Toolhttps://user:secretpw@example.com/tool",
+        ):
+            with self.subTest(source=source):
+                out = run(self.root, source, write=True)
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assertNotIn("secretpw", out.stdout + out.stderr)
+        written = list(self.stages.glob("*.json"))
+        self.assertTrue(written)
+        for path in written:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("secretpw", text, path.name)
+            self.assertNotIn("user:", text, path.name)
+            self.assertNotIn("user@", text, path.name)
+        card = load_card(self.root, "https-example-org-tool")
+        self.assertEqual(card["source"], "https://example.org/tool")
+        again = run(self.root, "https://example.org/tool/")
+        self.assertEqual(
+            again.stdout.strip(),
+            "duplicate https-example-org-tool data/stages/https-example-org-tool.json",
+        )
+
+    def test_write_card_from_a_name_records_no_source(self):
+        out = run(self.root, "plain-name-tool", write=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertNotIn("source", load_card(self.root, "plain-name-tool"))

@@ -308,9 +308,16 @@ def _embedded_error_code(error: object) -> int | None:
         return None
     if isinstance(code, int):
         return code if 100 <= code <= 599 else None
-    if isinstance(code, str) and code.strip().isdigit():
-        value = int(code.strip())
-        return value if 100 <= value <= 599 else None
+    if isinstance(code, str):
+        raw = code.strip()
+        # isdigit() is also true for Unicode digits such as "²" or "①",
+        # which int() rejects, and int() refuses strings over 4300 digits.
+        if 0 < len(raw) <= 6 and raw.isascii() and raw.isdigit():
+            try:
+                value = int(raw)
+            except ValueError:
+                return None
+            return value if 100 <= value <= 599 else None
     return None
 
 
@@ -642,14 +649,32 @@ def status() -> dict:
     return out
 
 
-_URL_IN_TEXT = re.compile(r"(?i)\bhttps?://[^\s<>\"'\x60]+")
+# No leading \b: a URL glued to a word ("Toolhttps://...") is still a URL.
+_URL_IN_TEXT = re.compile(r"(?i)https?://[^\s<>\"'\x60]+")
+# Scheme-relative "//user:pass@host". Not the "//" inside "scheme://", and not
+# a "//" that follows a word character, ":", "/", "." or "-".
+_SCHEME_RELATIVE_URL = re.compile(r"(?<![\w:/.-])//[^\s<>\"'\x60]+")
+
+
+def _strip_authority_userinfo(rest: str) -> str:
+    authority_end = len(rest)
+    for sep in "/?#":
+        index = rest.find(sep)
+        if index != -1:
+            authority_end = min(authority_end, index)
+    authority, tail = rest[:authority_end], rest[authority_end:]
+    if "@" in authority:
+        authority = authority.rsplit("@", 1)[1]
+    return authority + tail
 
 
 def strip_url_userinfo(text: object) -> str:
     """Remove username[:password]@ from every http(s) URL embedded in text.
 
     Hosted search queries and their echoed output must never carry URL
-    credentials. Non-string input returns "".
+    credentials. Also handles URLs glued to a preceding word and
+    scheme-relative "//user:pass@host" URLs. Plain emails and prose are
+    left alone. Non-string input returns "".
     """
     if not isinstance(text, str):
         return ""
@@ -659,17 +684,13 @@ def strip_url_userinfo(text: object) -> str:
     def clean(match: re.Match) -> str:
         url = match.group(0)
         scheme, _, rest = url.partition("://")
-        authority_end = len(rest)
-        for sep in "/?#":
-            index = rest.find(sep)
-            if index != -1:
-                authority_end = min(authority_end, index)
-        authority, tail = rest[:authority_end], rest[authority_end:]
-        if "@" in authority:
-            authority = authority.rsplit("@", 1)[1]
-        return scheme + "://" + authority + tail
+        return scheme + "://" + _strip_authority_userinfo(rest)
 
-    return _URL_IN_TEXT.sub(clean, text)
+    def clean_relative(match: re.Match) -> str:
+        return "//" + _strip_authority_userinfo(match.group(0)[2:])
+
+    text = _URL_IN_TEXT.sub(clean, text)
+    return _SCHEME_RELATIVE_URL.sub(clean_relative, text)
 
 
 def normalize_http_url(value: object) -> str:
