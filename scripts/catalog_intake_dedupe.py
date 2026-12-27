@@ -433,13 +433,38 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("source", help="GitHub URL, owner/repo, name, or local directory.")
     parser.add_argument("--root", default=str(ROOT))
     parser.add_argument("--write-card", action="store_true", help="Create an I0 card when the source is new.")
+    parser.add_argument("--web-search", action="store_true",
+                        help="Print one basic Tavily search as untrusted discovery context on stderr.")
+    parser.add_argument("--rerank", action="store_true",
+                        help="Rerank --web-search results with Cohere (non-commercial evaluation only).")
     args = parser.parse_args(argv)
+    if args.rerank and not args.web_search:
+        parser.error("--rerank requires --web-search")
     root = Path(args.root).expanduser().resolve()
     facts = intake_facts(args.source, root)
     if not facts["slug"]:
         sys.stderr.write("empty slug\n")
         return 1
     found = find_duplicate(root, args.source, facts)
+    if args.web_search:
+        from dolioslib import free_tier_providers as free
+
+        # Never send a local filesystem path to a hosted search provider.
+        query = (facts["github"] or facts["slug"])[:400]
+        try:
+            research = free.tavily_search(query)
+            if args.rerank and research["results"]:
+                docs = [(r["title"] + "\n" + r["content"]).strip() or r["url"]
+                        for r in research["results"]]
+                ranked = free.cohere_rerank(query, docs)
+                research["results"] = [
+                    {**research["results"][r["index"]], "relevance_score": r["relevance_score"]}
+                    for r in ranked["results"]
+                ]
+        except free.ProviderError as exc:
+            sys.stderr.write(str(exc) + "\n")
+            return 1
+        sys.stderr.write(json.dumps({"research": research}, ensure_ascii=False, sort_keys=True) + "\n")
     if found:
         if args.write_card and found[1].startswith("sources/entries/"):
             built = entry_card(root, found[1], facts)
