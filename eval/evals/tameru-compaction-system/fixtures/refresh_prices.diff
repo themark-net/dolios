@@ -1,0 +1,717 @@
+diff --git a/data/model-prices.json b/data/model-prices.json
+index 18833821..72cfa7bf 100644
+--- a/data/model-prices.json
++++ b/data/model-prices.json
+@@ -6,7 +6,7 @@
+     "grok-4.7": {
+       "provider": "xAI",
+       "source": "https://docs.x.ai/docs/models",
+-      "fetched": "2026-11-11",
++      "fetched": "2026-12-27",
+       "in": 2.0,
+       "out": 6.0,
+       "cached_in": 0.5,
+@@ -19,42 +19,35 @@
+     "grok-4.3": {
+       "provider": "xAI",
+       "source": "https://docs.x.ai/docs/models",
+-      "fetched": "2026-11-11",
++      "fetched": "2026-12-27",
+       "in": 1.25,
+       "out": 2.5
+     },
+-    "grok-build-0.1": {
+-      "provider": "xAI",
+-      "source": "https://docs.x.ai/docs/models",
+-      "fetched": "2026-11-11",
+-      "in": 1.0,
+-      "out": 2.0
+-    },
+     "gpt-6.1-sol": {
+       "provider": "OpenAI",
+       "source": "https://developers.openai.com/api/docs/pricing",
+-      "fetched": "2026-11-11",
++      "fetched": "2026-12-27",
+       "in": 2.0,
+       "out": 10.0
+     },
+     "gpt-6.1-terra": {
+       "provider": "OpenAI",
+       "source": "https://developers.openai.com/api/docs/pricing",
+-      "fetched": "2026-11-11",
++      "fetched": "2026-12-27",
+       "in": 1.0,
+       "out": 5.0
+     },
+     "gpt-6-luna": {
+       "provider": "OpenAI",
+       "source": "https://developers.openai.com/api/docs/pricing",
+-      "fetched": "2026-11-11",
++      "fetched": "2026-12-27",
+       "in": 0.1,
+       "out": 0.5
+     },
+     "gpt-5.4-mini": {
+       "provider": "OpenAI",
+       "source": "https://developers.openai.com/api/docs/pricing",
+-      "fetched": "2026-11-11",
++      "fetched": "2026-12-27",
+       "in": 0.75,
+       "out": 4.5,
+       "short_context_max_input_tokens": 272000
+diff --git a/dolioslib/free_tier_providers.py b/dolioslib/free_tier_providers.py
+index dbfccbd7..0760c8b3 100644
+--- a/dolioslib/free_tier_providers.py
++++ b/dolioslib/free_tier_providers.py
+@@ -308,9 +308,16 @@ def _embedded_error_code(error: object) -> int | None:
+         return None
+     if isinstance(code, int):
+         return code if 100 <= code <= 599 else None
+-    if isinstance(code, str) and code.strip().isdigit():
+-        value = int(code.strip())
+-        return value if 100 <= value <= 599 else None
++    if isinstance(code, str):
++        raw = code.strip()
++        # isdigit() is also true for Unicode digits such as "²" or "①",
++        # which int() rejects, and int() refuses strings over 4300 digits.
++        if 0 < len(raw) <= 6 and raw.isascii() and raw.isdigit():
++            try:
++                value = int(raw)
++            except ValueError:
++                return None
++            return value if 100 <= value <= 599 else None
+     return None
+ 
+ 
+@@ -642,14 +649,32 @@ def status() -> dict:
+     return out
+ 
+ 
+-_URL_IN_TEXT = re.compile(r"(?i)\bhttps?://[^\s<>\"'\x60]+")
++# No leading \b: a URL glued to a word ("Toolhttps://...") is still a URL.
++_URL_IN_TEXT = re.compile(r"(?i)https?://[^\s<>\"'\x60]+")
++# Scheme-relative "//user:pass@host". Not the "//" inside "scheme://", and not
++# a "//" that follows a word character, ":", "/", "." or "-".
++_SCHEME_RELATIVE_URL = re.compile(r"(?<![\w:/.-])//[^\s<>\"'\x60]+")
++
++
++def _strip_authority_userinfo(rest: str) -> str:
++    authority_end = len(rest)
++    for sep in "/?#":
++        index = rest.find(sep)
++        if index != -1:
++            authority_end = min(authority_end, index)
++    authority, tail = rest[:authority_end], rest[authority_end:]
++    if "@" in authority:
++        authority = authority.rsplit("@", 1)[1]
++    return authority + tail
+ 
+ 
+ def strip_url_userinfo(text: object) -> str:
+     """Remove username[:password]@ from every http(s) URL embedded in text.
+ 
+     Hosted search queries and their echoed output must never carry URL
+-    credentials. Non-string input returns "".
++    credentials. Also handles URLs glued to a preceding word and
++    scheme-relative "//user:pass@host" URLs. Plain emails and prose are
++    left alone. Non-string input returns "".
+     """
+     if not isinstance(text, str):
+         return ""
+@@ -659,17 +684,13 @@ def strip_url_userinfo(text: object) -> str:
+     def clean(match: re.Match) -> str:
+         url = match.group(0)
+         scheme, _, rest = url.partition("://")
+-        authority_end = len(rest)
+-        for sep in "/?#":
+-            index = rest.find(sep)
+-            if index != -1:
+-                authority_end = min(authority_end, index)
+-        authority, tail = rest[:authority_end], rest[authority_end:]
+-        if "@" in authority:
+-            authority = authority.rsplit("@", 1)[1]
+-        return scheme + "://" + authority + tail
+-
+-    return _URL_IN_TEXT.sub(clean, text)
++        return scheme + "://" + _strip_authority_userinfo(rest)
++
++    def clean_relative(match: re.Match) -> str:
++        return "//" + _strip_authority_userinfo(match.group(0)[2:])
++
++    text = _URL_IN_TEXT.sub(clean, text)
++    return _SCHEME_RELATIVE_URL.sub(clean_relative, text)
+ 
+ 
+ def normalize_http_url(value: object) -> str:
+diff --git a/dolioslib/model_choice.py b/dolioslib/model_choice.py
+index a3aaa562..715b5ef6 100644
+--- a/dolioslib/model_choice.py
++++ b/dolioslib/model_choice.py
+@@ -744,7 +744,7 @@ def _gate_unapproved_cloud(
+     except (UnknownModelPrice, PriceCoverageError) as exc:
+         raise ModelCallError("%s. No model was called." % exc) from exc
+     stale_days = price_age_days(priced["fetched"])
+-    stale = stale_days > int(priced["stale_after_days"])
++    stale = price_is_stale(stale_days, priced["stale_after_days"])
+     print(
+         "cost estimate: $%s for %s prompt tokens + %s completion-token allowance (%s) "
+         "on %s (%s $%.2f/$%.2f per 1M, %s, fetched %s). "
+@@ -1002,7 +1002,9 @@ def _pinned_price_today() -> date | None:
+     the caller uses the real clock. A malformed value can therefore never make a
+     stale price look fresh, and never raises.
+     """
+-    raw = (os.environ.get("DOLIOS_PRICE_TODAY") or "").strip()
++    # No strip: surrounding whitespace or a trailing newline is not exactly
++    # YYYY-MM-DD, so it falls back to the real clock.
++    raw = os.environ.get("DOLIOS_PRICE_TODAY") or ""
+     if len(raw) != 10 or raw[4] != "-" or raw[7] != "-":
+         return None
+     digits = raw[0:4] + raw[5:7] + raw[8:10]
+@@ -1014,6 +1016,15 @@ def _pinned_price_today() -> date | None:
+         return None
+ 
+ 
++def price_is_stale(age_days: int, stale_after_days: int) -> bool:
++    """Stale when older than the limit, or when the age is negative.
++
++    A negative age means the clock is before the fetch date, so the row's
++    freshness cannot be trusted; fail closed.
++    """
++    return age_days < 0 or age_days > int(stale_after_days)
++
++
+ def price_age_days(fetched: str, today: date | None = None) -> int:
+     stamp = date.fromisoformat(fetched)
+     if today is None:
+@@ -1335,7 +1346,7 @@ def estimate_task(
+         method = _fold_method(method, c_method)
+     priced = quote(against, prompt_tokens, completion_tokens, root=root_path)
+     stale_days = price_age_days(priced["fetched"], today)
+-    stale = stale_days > int(priced["stale_after_days"])
++    stale = price_is_stale(stale_days, priced["stale_after_days"])
+     est = {
+         "task": task,
+         "model": against,
+diff --git a/examples/eval-harness/run_scored_task.py b/examples/eval-harness/run_scored_task.py
+index 2f592b9c..eda6fbaf 100755
+--- a/examples/eval-harness/run_scored_task.py
++++ b/examples/eval-harness/run_scored_task.py
+@@ -150,6 +150,7 @@ def _public_quote(model_name: str, prompt: str, max_tokens: int) -> dict:
+             UnknownModelPrice,
+             count_tokens,
+             price_age_days,
++            price_is_stale,
+             quote,
+         )
+     except ImportError:
+@@ -176,7 +177,7 @@ def _public_quote(model_name: str, prompt: str, max_tokens: int) -> dict:
+         "prompt_tokens": prompt_tokens,
+         "completion": completion,
+         "method": method,
+-        "stale": stale_days > int(priced["stale_after_days"]),
++        "stale": price_is_stale(stale_days, priced["stale_after_days"]),
+     }
+ 
+ 
+diff --git a/scripts/catalog_intake_dedupe.py b/scripts/catalog_intake_dedupe.py
+index 3b6a42eb..c5f88302 100644
+--- a/scripts/catalog_intake_dedupe.py
++++ b/scripts/catalog_intake_dedupe.py
+@@ -424,6 +424,34 @@ def find_duplicate(root: Path, source: str, facts: dict | None = None) -> tuple[
+     return None
+ 
+ 
++def _hosted_source(source: str) -> str:
++    """Sanitized incoming http(s) URL for a new card's source, or "" if not one.
++
++    URL userinfo is removed first. If credentials still remain in the
++    authority (an unusual form the stripper does not recognize), nothing is
++    returned, so credentials are never written to a card.
++    """
++    from urllib.parse import urlsplit
++
++    from dolioslib.free_tier_providers import strip_url_userinfo
++
++    text = strip_url_userinfo(source).strip() if isinstance(source, str) else ""
++    if not re.match(r"(?i)^https?://", text):
++        return ""
++    try:
++        parts = urlsplit(text)
++        if not parts.hostname or parts.username is not None or parts.password is not None:
++            return ""
++    except ValueError:
++        return ""
++    authority = text.split("://", 1)[1]
++    for sep in "/?#":
++        authority = authority.split(sep, 1)[0]
++    if "@" in authority:
++        return ""
++    return text
++
++
+ def _i0_card(facts: dict) -> dict:
+     evidence = list(facts["evidence"])
+     card = {
+@@ -546,7 +574,12 @@ def main(argv: list[str] | None = None) -> int:
+         print(f"duplicate {found[0]} {found[1]}")
+         return 0
+     if args.write_card:
+-        write_tool(root, facts["slug"], _i0_card(facts))
++        card = _i0_card(facts)
++        hosted = _hosted_source(args.source)
++        if hosted:
++            # Record the sanitized URL so the same hosted URL is a duplicate next time.
++            card["source"] = hosted
++        write_tool(root, facts["slug"], card)
+     print(f"new {facts['slug']}")
+     return 0
+ 
+diff --git a/scripts/catalog_loop.sh b/scripts/catalog_loop.sh
+index d16d73e7..b1e39c72 100755
+--- a/scripts/catalog_loop.sh
++++ b/scripts/catalog_loop.sh
+@@ -400,6 +400,7 @@ env_off() {
+ # the same lock the lanes use.
+ catalog_fit_pending() {
+   local limit="${DOLIOS_CATFIT_PER_TICK:-4}"
++  local fallback_flag deploy_profile
+   # Secret-free: reports only whether the opt-in hosted fallback is on.
+   # Trim only leading and trailing whitespace, matching Python str.strip().
+   fallback_flag="${DOLIOS_FREE_TIER_FALLBACK-}"
+diff --git a/scripts/dolios_jev_230.py b/scripts/dolios_jev_230.py
+index 0a662857..d103f334 100644
+--- a/scripts/dolios_jev_230.py
++++ b/scripts/dolios_jev_230.py
+@@ -771,6 +771,7 @@ def _typesafe_cloud_block(state, questions, *, root, yes, max_usd, paid_ok, isat
+         _confirm,
+         count_tokens,
+         price_age_days,
++        price_is_stale,
+         quote,
+         sys_isatty,
+     )
+@@ -794,7 +795,7 @@ def _typesafe_cloud_block(state, questions, *, root, yes, max_usd, paid_ok, isat
+     if str(priced.get("provider") or "").strip().lower() != "typesafe":
+         return "no TypeSafe price for %r. No model was called. %s" % (model, choice)
+     stale_days = price_age_days(priced["fetched"])
+-    stale = stale_days > int(priced["stale_after_days"])
++    stale = price_is_stale(stale_days, priced["stale_after_days"])
+     line = (
+         "cost estimate: $%s for %s prompt tokens + %s completion-token allowance (%s) "
+         "on %s (%s $%.2f/$%.2f per 1M, %s, fetched %s). "
+diff --git a/scripts/egm_review.py b/scripts/egm_review.py
+index 37e23e3a..914e88b9 100644
+--- a/scripts/egm_review.py
++++ b/scripts/egm_review.py
+@@ -362,6 +362,7 @@ def _paid_block(ticket: str, cited: str, personas: list[str], *, yes: bool, max_
+         _confirm,
+         count_tokens,
+         price_age_days,
++        price_is_stale,
+         quote,
+         sys_isatty,
+     )
+@@ -374,7 +375,7 @@ def _paid_block(ticket: str, cited: str, personas: list[str], *, yes: bool, max_
+     except (UnknownModelPrice, PriceCoverageError) as exc:
+         return "%s. No model was called." % exc
+     stale_days = price_age_days(priced["fetched"])
+-    stale = stale_days > int(priced["stale_after_days"])
++    stale = price_is_stale(stale_days, priced["stale_after_days"])
+     print(
+         "model choice: cloud grok-4.7",
+         file=sys.stderr,
+diff --git a/tests/__init__.py b/tests/__init__.py
+index 7ec5def8..b7e35563 100644
+--- a/tests/__init__.py
++++ b/tests/__init__.py
+@@ -9,14 +9,14 @@ import os as _os
+ if _os.environ.get("DOLIOS_TEST_OTEL") != "1":
+     _os.environ["DOLIOS_OTEL"] = "0"
+ 
+-# data/model-prices.json rows are dated 2026-11-11 and count as stale after 45
++# data/model-prices.json rows are dated 2026-12-27 and count as stale after 45
+ # days, so on and after 2026-12-27 every fresh-price path (cost gates, lane
+ # drivers, compares) stopped before the behavior under test. Pin the price clock
+ # to the fixture date for the test process and its children. Staleness tests pass
+ # today= explicitly and are unaffected. DOLIOS_TEST_REAL_PRICE_CLOCK=1 leaves the
+ # wall clock alone.
+ if _os.environ.get("DOLIOS_TEST_REAL_PRICE_CLOCK") != "1":
+-    _os.environ.setdefault("DOLIOS_PRICE_TODAY", "2026-11-11")
++    _os.environ.setdefault("DOLIOS_PRICE_TODAY", "2026-12-27")
+ 
+ # Lane tests drive the real lane scripts, which start agents through
+ # scripts/lane_cage.py (rootless podman). The container runtime is replaced by
+diff --git a/tests/test_catalog_intake_dedupe.py b/tests/test_catalog_intake_dedupe.py
+index 91b9b105..aa6d7381 100644
+--- a/tests/test_catalog_intake_dedupe.py
++++ b/tests/test_catalog_intake_dedupe.py
+@@ -503,3 +503,67 @@ class UrlFieldDedupeTest(unittest.TestCase):
+                          "duplicate query-tool data/stages/query-tool.json")
+         self.assertTrue(self.line("https://query-tool.example/view?id=2").startswith("new "))
+         self.assertTrue(self.line("https://query-tool.example/view").startswith("new "))
++
++
++class WriteCardHostedSourceTest(unittest.TestCase):
++    """--write-card records the sanitized incoming hosted URL as the card source.
++
++    Fail: a new card from a hosted URL has no source, so the same URL a second
++    time is reported new and a second card is written; or URL credentials are
++    saved on the card.
++    """
++
++    def setUp(self):
++        self._tmp = tempfile.TemporaryDirectory(prefix="dolios-intake-source-")
++        self.addCleanup(self._tmp.cleanup)
++        self.root = catalog_root(self._tmp.name)
++        self.stages = self.root / "data" / "stages"
++
++    def cards(self):
++        return sorted(p.name for p in self.stages.glob("*.json"))
++
++    def test_write_card_persists_hosted_url_and_second_call_is_duplicate(self):
++        first = run(self.root, "https://www.example.com/tool", write=True)
++        self.assertEqual(first.returncode, 0, first.stderr)
++        self.assertEqual(first.stdout.strip(), "new https-www-example-com-tool")
++        self.assertEqual(self.cards(), ["https-www-example-com-tool.json"])
++        card = load_card(self.root, "https-www-example-com-tool")
++        self.assertEqual(card["source"], "https://www.example.com/tool")
++
++        second = run(self.root, "https://example.com/tool/", write=True)
++        self.assertEqual(second.returncode, 0, second.stderr)
++        self.assertEqual(
++            second.stdout.strip(),
++            "duplicate https-www-example-com-tool data/stages/https-www-example-com-tool.json",
++        )
++        self.assertEqual(self.cards(), ["https-www-example-com-tool.json"])
++
++    def test_write_card_strips_url_credentials_before_saving_source(self):
++        for source in (
++            "https://user:secretpw@example.org/tool",
++            "https://user:secretpw@www.example.net/tool",
++            "Toolhttps://user:secretpw@example.com/tool",
++        ):
++            with self.subTest(source=source):
++                out = run(self.root, source, write=True)
++                self.assertEqual(out.returncode, 0, out.stderr)
++                self.assertNotIn("secretpw", out.stdout + out.stderr)
++        written = list(self.stages.glob("*.json"))
++        self.assertTrue(written)
++        for path in written:
++            text = path.read_text(encoding="utf-8")
++            self.assertNotIn("secretpw", text, path.name)
++            self.assertNotIn("user:", text, path.name)
++            self.assertNotIn("user@", text, path.name)
++        card = load_card(self.root, "https-example-org-tool")
++        self.assertEqual(card["source"], "https://example.org/tool")
++        again = run(self.root, "https://example.org/tool/")
++        self.assertEqual(
++            again.stdout.strip(),
++            "duplicate https-example-org-tool data/stages/https-example-org-tool.json",
++        )
++
++    def test_write_card_from_a_name_records_no_source(self):
++        out = run(self.root, "plain-name-tool", write=True)
++        self.assertEqual(out.returncode, 0, out.stderr)
++        self.assertNotIn("source", load_card(self.root, "plain-name-tool"))
+diff --git a/tests/test_dolios_gui_model_choice.py b/tests/test_dolios_gui_model_choice.py
+index d1aa9173..1feab376 100644
+--- a/tests/test_dolios_gui_model_choice.py
++++ b/tests/test_dolios_gui_model_choice.py
+@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
+ if str(ROOT) not in sys.path:
+     sys.path.insert(0, str(ROOT))
+ 
++import json  # noqa: E402
++
++# Fetch date of the committed grok-4.7 price row (moves with each price refresh).
++FETCHED = json.loads((ROOT / "data" / "model-prices.json").read_text(encoding="utf-8"))["models"]["grok-4.7"]["fetched"]
++
+ from dolioslib import model_choice as mc  # noqa: E402
+ from tests._model_choice_isolation import begin as iso_begin, end as iso_end  # noqa: E402
+ 
+@@ -83,7 +88,7 @@ class GuiModelChoiceTests(unittest.TestCase):
+         self.assertFalse(result.get("ran"))
+         self.assertIn("grok-4.7", result.get("line") or "")
+         self.assertIn("docs.x.ai/docs/models", result["line"])
+-        self.assertIn("fetched 2026-11-11", result["line"])
++        self.assertIn("fetched " + FETCHED, result["line"])
+         self.assertIn("Run it? [y/N]", result["line"])
+         self.assertEqual(self.calls, [])
+         if "older than 45 days" in result["line"]:
+@@ -215,7 +220,7 @@ class GuiModelChoiceTests(unittest.TestCase):
+         self.assertIn("gpt-6.1-sol", line)
+         self.assertIn("OpenAI", line)
+         self.assertIn("developers.openai.com", line)
+-        self.assertIn("fetched 2026-11-11", line)
++        self.assertIn("fetched " + FETCHED, line)
+         self.assertEqual(self.calls, [])
+         self.assertTrue(preview.get("needs_confirm"), preview)
+         blocked = mc.gui_compare(
+diff --git a/tests/test_free_tier_providers.py b/tests/test_free_tier_providers.py
+index dfa5e79f..8f7a5045 100644
+--- a/tests/test_free_tier_providers.py
++++ b/tests/test_free_tier_providers.py
+@@ -755,3 +755,49 @@ class EmbeddedErrorRetryTest(DogfoodFixTest):
+         with self.assertRaisesRegex(free.ProviderError, "code 502"):
+             free.openrouter_chat("hello")
+         self.assertEqual(self.openrouter_calls(), 2)
++
++
++class GateHardeningTest(unittest.TestCase):
++    """Embedded error codes and URL credential stripping edge cases.
++
++    Fail: a Unicode digit or a very long digit string in an embedded error code
++    raises ValueError, or credentials in a word-glued or scheme-relative URL
++    survive strip_url_userinfo.
++    """
++
++    def test_embedded_error_code_unicode_and_huge_digit_strings_return_none(self):
++        for code in ("\u00b2", "\u2460", "\u0664\u0662\u0669", "4\u00b29", "9" * 5000, "1" * 7):
++            with self.subTest(code=code[:12]):
++                self.assertIsNone(free._embedded_error_code({"code": code}))
++                self.assertIsNone(free._embedded_error_code(code))
++
++    def test_embedded_error_code_keeps_ascii_codes(self):
++        self.assertEqual(free._embedded_error_code({"code": "429"}), 429)
++        self.assertEqual(free._embedded_error_code({"code": " 502 "}), 502)
++        self.assertEqual(free._embedded_error_code(429), 429)
++        self.assertIsNone(free._embedded_error_code({"code": True}))
++
++    def test_strip_url_userinfo_word_glued_and_scheme_relative(self):
++        cases = {
++            "Toolhttps://user:pw@example.com/x": "Toolhttps://example.com/x",
++            "see ToolHTTP://user:pw@example.com/x": "see ToolHTTP://example.com/x",
++            "//user:pw@example.com/x": "//example.com/x",
++            "see //user:pw@example.com/x now": "see //example.com/x now",
++            "(//token@example.com/x)": "(//example.com/x)",
++            "https://user:pw@example.com/x": "https://example.com/x",
++        }
++        for text, want in cases.items():
++            with self.subTest(text=text):
++                got = free.strip_url_userinfo(text)
++                self.assertEqual(got, want)
++                self.assertNotIn("pw@", got)
++
++    def test_strip_url_userinfo_leaves_plain_emails_and_prose(self):
++        for text in (
++            "alice@example.com",
++            "mail alice@example.com or bob@example.org",
++            "https://example.com/path@not-userinfo",
++            "a//b@example.com",
++        ):
++            with self.subTest(text=text):
++                self.assertEqual(free.strip_url_userinfo(text), text)
+diff --git a/tests/test_model_choice.py b/tests/test_model_choice.py
+index fff32621..1ea5a174 100644
+--- a/tests/test_model_choice.py
++++ b/tests/test_model_choice.py
+@@ -31,10 +31,19 @@ from dolioslib import toolsets  # noqa: E402
+ from scripts import catalog_fit_triage as fit  # noqa: E402
+ from tests._model_choice_isolation import begin as iso_begin, end as iso_end  # noqa: E402
+ 
++# Fetch date of the committed grok-4.7 price row. Tests that need a fresh or
++# stale price pick days relative to it, so a price refresh does not break them.
++from datetime import timedelta  # noqa: E402
++
++FETCHED = json.loads((ROOT / "data" / "model-prices.json").read_text(encoding="utf-8"))["models"]["grok-4.7"]["fetched"]
++FETCHED_DAY = date.fromisoformat(FETCHED)
++DAY_45 = FETCHED_DAY + timedelta(days=45)
++DAY_46 = FETCHED_DAY + timedelta(days=46)
++
+ LINE_RE = re.compile(
+     r"Compare catalog-fit \(8 cases\) on grok-4\.7: ~[\d,]+ input \+ ~[\d,]+ output tokens "
+     r"\((?:approx|litellm|tiktoken o200k_base)\) = \$\d+\.\d{4} \(xAI price \$2\.00/\$6\.00 per 1M, "
+-    r"docs\.x\.ai/docs/models, fetched 2026-11-11\)\. Run it\? \[y/N\]"
++    r"docs\.x\.ai/docs/models, fetched " + re.escape(FETCHED) + r"\)\. Run it\? \[y/N\]"
+ )
+ 
+ 
+@@ -119,7 +128,7 @@ class Isolated(unittest.TestCase):
+             isatty=False,
+             out=str(self.out),
+             root=ROOT,
+-            today=date(2026, 11, 11),
++            today=FETCHED_DAY,
+         )
+         args.update(kwargs)
+         with redirect_stdout(buf):
+@@ -577,8 +586,8 @@ class PriceTests(Isolated):
+     def test_stale_boundary_is_45_days(self) -> None:
+         self.assertEqual(mc.price_age_days("2026-11-11", date(2026, 12, 26)), 45)
+         self.assertEqual(mc.price_age_days("2026-11-11", date(2026, 12, 27)), 46)
+-        fresh = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 26))
+-        stale = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 27))
++        fresh = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_45)
++        stale = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_46)
+         self.assertFalse(fresh["stale"])
+         self.assertTrue(stale["stale"])
+ 
+@@ -609,7 +618,7 @@ class CompareTests(Isolated):
+         self.assertIn("exceeds", over["stdout"])
+         self.assertEqual(self.calls, [])
+ 
+-        stale = self._compare(yes=True, max_usd=50, today=date(2026, 12, 27))
++        stale = self._compare(yes=True, max_usd=50, today=DAY_46)
+         self.assertIn("older than 45 days", stale["stdout"])
+         self.assertIn("--accept-stale-price", stale["line"])
+         self.assertEqual(stale["blocked"], "stale price")
+@@ -803,14 +812,14 @@ class DecisionCompareTests(Isolated):
+         self.assertIn("decision-route (48 cases)", closed["line"])
+         self.assertIn("(approx)", closed["line"])
+         self.assertIn("docs.x.ai/docs/models", closed["line"])
+-        self.assertIn("fetched 2026-11-11", closed["line"])
++        self.assertIn("fetched " + FETCHED, closed["line"])
+         self.assertEqual(self.calls, [])
+ 
+         with self.assertRaises(mc.UnknownModelPrice):
+             self._decision(against="no-such-model")
+         self.assertEqual(self.calls, [])
+ 
+-        stale = self._decision(yes=True, max_usd=50, today=date(2026, 12, 27))
++        stale = self._decision(yes=True, max_usd=50, today=DAY_46)
+         self.assertEqual(stale["blocked"], "stale price")
+         self.assertIn("--accept-stale-price", stale["line"])
+         self.assertEqual(self.calls, [])
+@@ -834,7 +843,7 @@ class DecisionCompareTests(Isolated):
+             root=ROOT,
+             run=str(self.tmp / "no-such-run"),
+             last=False,
+-            today=date(2026, 11, 11),
++            today=FETCHED_DAY,
+         )
+         self.assertEqual(est["cases"], 48)
+ 
+@@ -890,7 +899,7 @@ class DecisionCompareTests(Isolated):
+             isatty=False,
+             out=str(self.tmp / "compare-decision-route.json"),
+             root=ROOT,
+-            today=date(2026, 11, 11),
++            today=FETCHED_DAY,
+         )
+         args.update(kwargs)
+         self.out = Path(args["out"])
+@@ -910,7 +919,7 @@ class TokenTests(Isolated):
+                 root=ROOT,
+                 run=str(self.run_dir),
+                 last=False,
+-                today=date(2026, 11, 11),
++                today=FETCHED_DAY,
+             )
+             self.assertEqual(est["token_method"], label)
+             self.assertIn("(%s)" % label, est["line"])
+@@ -918,7 +927,7 @@ class TokenTests(Isolated):
+ 
+         mc._COUNTERS = lambda text: (1, "approx") if "slug must be" in text else (1, "litellm")
+         mixed = mc.estimate_catalog_fit(
+-            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 11, 11),
++            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=FETCHED_DAY,
+         )
+         self.assertEqual(mixed["token_method"], "approx")
+ 
+@@ -998,24 +1007,24 @@ class PriceClockPinTests(Isolated):
+     stale price look fresh.
+     """
+ 
+-    FETCHED = "2026-11-11"
++    FETCHED = FETCHED
+ 
+     def _real_age(self) -> int:
+         real = datetime.now(timezone.utc).date()
+         return (real - date.fromisoformat(self.FETCHED)).days
+ 
+     def test_explicit_today_overrides_the_env_pin(self) -> None:
+-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-11-11"}):
++        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": FETCHED}):
+             self.assertEqual(mc.price_age_days(self.FETCHED), 0)
+-            self.assertEqual(mc.price_age_days(self.FETCHED, date(2026, 12, 27)), 46)
++            self.assertEqual(mc.price_age_days(self.FETCHED, DAY_46), 46)
+             stale = mc.estimate_catalog_fit(
+-                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 27)
++                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_46
+             )
+             self.assertTrue(stale["stale"])
+-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-27"}):
+-            self.assertEqual(mc.price_age_days(self.FETCHED, date(2026, 11, 11)), 0)
++        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_46.isoformat()}):
++            self.assertEqual(mc.price_age_days(self.FETCHED, FETCHED_DAY), 0)
+             fresh = mc.estimate_catalog_fit(
+-                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2026, 12, 26)
++                against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=DAY_45
+             )
+             self.assertFalse(fresh["stale"])
+ 
+@@ -1025,14 +1034,14 @@ class PriceClockPinTests(Isolated):
+             age = mc.price_age_days(self.FETCHED)
+             self.assertEqual(age, self._real_age())
+             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+-            self.assertEqual(est["stale"], age > 45)
++            self.assertEqual(est["stale"], mc.price_is_stale(age, 45))
+ 
+     def test_pin_46_days_after_fetched_still_blocks_as_stale(self) -> None:
+-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-27"}):
++        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_46.isoformat()}):
+             self.assertEqual(mc.price_age_days(self.FETCHED), 46)
+             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+             self.assertTrue(est["stale"])
+-        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2026-12-26"}):
++        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_45.isoformat()}):
+             self.assertEqual(mc.price_age_days(self.FETCHED), 45)
+             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+             self.assertFalse(est["stale"])
+@@ -1054,7 +1063,7 @@ class PriceClockPinTests(Isolated):
+                 age = mc.price_age_days(self.FETCHED)
+                 self.assertEqual(age, self._real_age())
+                 est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
+-                self.assertEqual(est["stale"], age > 45)
++                self.assertEqual(est["stale"], mc.price_is_stale(age, 45))
+ 
+ 
+ if __name__ == "__main__":
+@@ -1089,3 +1098,47 @@ class RealBatchReplayTests(unittest.TestCase):
+         self.assertEqual(by[slug]["origin"], "run")
+         self.assertIn(slug, by[slug]["prompt"])
+         self.assertEqual(by["magpie"]["golden"], "awareness")
++
++
++class PriceClockHardeningTests(Isolated):
++    """Strict DOLIOS_PRICE_TODAY parsing and negative price age.
++
++    Fail: a pin with surrounding whitespace or a trailing newline is accepted,
++    or a clock before the fetch date (negative age) counts as fresh.
++    """
++
++    def test_pin_with_surrounding_whitespace_falls_back_to_the_real_clock(self) -> None:
++        real = datetime.now(timezone.utc).date()
++        for value in (" " + FETCHED + " ", FETCHED + "\n", "\t" + FETCHED, FETCHED + "\r\n"):
++            with self.subTest(value=repr(value)), mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": value}):
++                self.assertIsNone(mc._pinned_price_today())
++                self.assertEqual(mc.price_age_days(FETCHED), (real - FETCHED_DAY).days)
++        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": FETCHED}):
++            self.assertEqual(mc._pinned_price_today(), FETCHED_DAY)
++
++    def test_negative_price_age_is_stale(self) -> None:
++        self.assertEqual(mc.price_age_days(FETCHED, date(2020, 1, 1)) < 0, True)
++        self.assertTrue(mc.price_is_stale(-1, 45))
++        self.assertTrue(mc.price_is_stale(mc.price_age_days(FETCHED, date(2020, 1, 1)), 45))
++        self.assertFalse(mc.price_is_stale(0, 45))
++        self.assertFalse(mc.price_is_stale(45, 45))
++        self.assertTrue(mc.price_is_stale(46, 45))
++        est = mc.estimate_catalog_fit(
++            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=date(2020, 1, 1)
++        )
++        self.assertLess(est["age_days"], 0)
++        self.assertTrue(est["stale"])
++        before = mc.estimate_catalog_fit(
++            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False,
++            today=FETCHED_DAY - timedelta(days=1),
++        )
++        self.assertTrue(before["stale"])
++        same_day = mc.estimate_catalog_fit(
++            against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False, today=FETCHED_DAY,
++        )
++        self.assertFalse(same_day["stale"])
++
++    def test_negative_age_pin_blocks_compare_as_stale(self) -> None:
++        with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2020-01-01"}):
++            est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
++            self.assertTrue(est["stale"])

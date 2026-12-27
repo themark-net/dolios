@@ -1,0 +1,336 @@
+{
+  "metric": "extract_trial_checks",
+  "threshold": 11,
+  "value": 11,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-27",
+  "pin": "ae1a20820d14cdd7bef044172297d91ad36492f0",
+  "upstream_head": "ae1a20820d14cdd7bef044172297d91ad36492f0",
+  "license": "Apache-2.0",
+  "package_version": "1.10.0",
+  "python": "3.14.4",
+  "dependencies_empty": true,
+  "installed": false,
+  "call": {
+    "strategy": "extract",
+    "ccr": false,
+    "citations": false,
+    "summary_endpoint": null
+  },
+  "summary_endpoint_set": false,
+  "semantic_extra_installed": false,
+  "measured": {
+    "cases": [
+      {
+        "name": "run_tests_log",
+        "input": {
+          "chars": 116992,
+          "lines": 1881,
+          "est_tokens": 20154
+        },
+        "output": {
+          "chars": 102115,
+          "lines": 1576,
+          "est_tokens": 17450
+        },
+        "char_ratio": 0.8728,
+        "char_reduction_pct": 12.72,
+        "tokens_saved_pct": 13.42,
+        "fail_open": false,
+        "latency_ms_first": 758.098,
+        "latency_ms_second": 360.052,
+        "deterministic_repeat": true,
+        "evidence_kept": 78,
+        "evidence_total": 78,
+        "query_miss": {
+          "query": "kubernetes helm chart ingress",
+          "output": {
+            "chars": 18567,
+            "lines": 226,
+            "est_tokens": 3150
+          },
+          "char_ratio": 0.1587,
+          "tokens_saved_pct": 84.37,
+          "fail_open": false,
+          "latency_ms": 294.282,
+          "evidence_kept": 13,
+          "evidence_total": 78
+        }
+      },
+      {
+        "name": "stage_cards_listing",
+        "input": {
+          "chars": 864566,
+          "lines": 32888,
+          "est_tokens": 103556
+        },
+        "output": {
+          "chars": 142588,
+          "lines": 4029,
+          "est_tokens": 19951
+        },
+        "char_ratio": 0.1649,
+        "char_reduction_pct": 83.51,
+        "tokens_saved_pct": 80.73,
+        "fail_open": false,
+        "latency_ms_first": 7069.219,
+        "latency_ms_second": 3835.563,
+        "deterministic_repeat": true,
+        "evidence_kept": 2,
+        "evidence_total": 2,
+        "query_miss": {
+          "query": "kubernetes helm chart ingress",
+          "output": {
+            "chars": 318757,
+            "lines": 10620,
+            "est_tokens": 41569
+          },
+          "char_ratio": 0.3687,
+          "tokens_saved_pct": 59.86,
+          "fail_open": false,
+          "latency_ms": 4889.988,
+          "evidence_kept": 2,
+          "evidence_total": 2
+        }
+      },
+      {
+        "name": "refresh_prices_diff",
+        "input": {
+          "chars": 32555,
+          "lines": 717,
+          "est_tokens": 3929
+        },
+        "output": {
+          "chars": 15523,
+          "lines": 315,
+          "est_tokens": 1938
+        },
+        "char_ratio": 0.4768,
+        "char_reduction_pct": 52.32,
+        "tokens_saved_pct": 50.67,
+        "fail_open": false,
+        "latency_ms_first": 174.34,
+        "latency_ms_second": 61.509,
+        "deterministic_repeat": true,
+        "evidence_kept": 3,
+        "evidence_total": 3,
+        "query_miss": {
+          "query": "kubernetes helm chart ingress",
+          "output": {
+            "chars": 23807,
+            "lines": 537,
+            "est_tokens": 2988
+          },
+          "char_ratio": 0.7313,
+          "tokens_saved_pct": 23.95,
+          "fail_open": false,
+          "latency_ms": 144.27,
+          "evidence_kept": 3,
+          "evidence_total": 3
+        }
+      }
+    ],
+    "edge_cases": [
+      {
+        "name": "empty",
+        "input_repr": "''",
+        "output_repr": "''",
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "fail_open": false,
+        "reasons": [],
+        "latency_ms": 0.596
+      },
+      {
+        "name": "whitespace_only",
+        "input_repr": "'   \\n\\n'",
+        "output_repr": "''",
+        "output_equals_input": false,
+        "output_not_longer": true,
+        "fail_open": false,
+        "reasons": [],
+        "latency_ms": 0.371
+      },
+      {
+        "name": "tiny",
+        "input_repr": "'ok\\n'",
+        "output_repr": "'ok\\n'",
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "fail_open": true,
+        "reasons": [
+          "context"
+        ],
+        "latency_ms": 0.838
+      },
+      {
+        "name": "malformed_json",
+        "input_repr": "'{\"a\": [1, 2,,, \"b\": '",
+        "output_repr": "'{\"a\": [1, 2,,, \"b\": '",
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "fail_open": true,
+        "reasons": [
+          "unsafe JSON syntax; original preserved"
+        ],
+        "latency_ms": 0.5
+      },
+      {
+        "name": "none_input",
+        "input_repr": "None",
+        "output_repr": "''",
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "fail_open": false,
+        "reasons": [],
+        "latency_ms": 0.174
+      }
+    ],
+    "pin_patterns_cases": [
+      {
+        "name": "cards_pin_slug",
+        "pin_patterns": [
+          "\"tameru-compaction-system\""
+        ],
+        "query": "kubernetes helm chart ingress",
+        "input_chars": 864566,
+        "output_chars": 318796,
+        "output_head": "{\n \"_registry\": {\n  \"coverage\": \"207 tools registered\",\n  \"default_stage\": \"I1\",",
+        "fail_open": false,
+        "reasons": [
+          "bridge entity",
+          "critical lines"
+        ],
+        "pinned_text_kept": true,
+        "latency_ms": 4527.458
+      },
+      {
+        "name": "cards_pin_integration_stage_key",
+        "pin_patterns": [
+          "\"integration_stage\""
+        ],
+        "query": "kubernetes helm chart ingress",
+        "input_chars": 864566,
+        "output_chars": 28,
+        "output_head": "[§] (flagged block withheld)",
+        "fail_open": true,
+        "reasons": [
+          "bridge entity",
+          "critical lines",
+          "original pinned blocks could not be preserved"
+        ],
+        "pinned_text_kept": false,
+        "latency_ms": 4294.391
+      },
+      {
+        "name": "log_pin_model_choice_fail",
+        "pin_patterns": [
+          "^FAIL tests\\.test_model_choice"
+        ],
+        "query": "kubernetes helm chart ingress",
+        "input_chars": 116992,
+        "output_chars": 18567,
+        "output_head": "[×11] PASS tests.test_adapter_symlink_file_ops 0.09s skips=0\nPASS tests.test_atg",
+        "fail_open": false,
+        "reasons": [
+          "bridge entity",
+          "critical lines",
+          "stale error",
+          "value_contradiction"
+        ],
+        "pinned_text_kept": false,
+        "latency_ms": 237.169
+      }
+    ],
+    "filesystem": {
+      "watched": [
+        "$HOME/.tameru",
+        "$HOME/.cache/tameru",
+        "$HOME/.local/share/tameru",
+        "$HOME",
+        "repo",
+        "repo"
+      ],
+      "changed": []
+    },
+    "upstream_unit_tests": {
+      "passed": 4326,
+      "failed": 5,
+      "skipped": 6,
+      "xfailed": 1,
+      "subtests_passed": 148,
+      "seconds": 349.95,
+      "python": "3.14.4"
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": true,
+      "note": "Standard-library, query-aware extract with no model call. headson is a byte-budget JSON/YAML preview and headroom is a separate I0 compressor with third-party dependencies. Stored catalog-fit is fit at confidence 0.85."
+    },
+    "operator_leverage": {
+      "met": true,
+      "note": "With the query that names the failure, every evidence needle survived on all three real inputs. run_tests_log: 116992 chars / 1881 lines / 20154 est tokens -> 102115 chars / 1576 lines / 17450 est tokens, char ratio 0.8728, 13.42 percent tokens saved, evidence 78/78 kept, fail_open false, 758.098 ms then 360.052 ms; query miss kept 13/78 at char ratio 0.1587. stage_cards_listing: 864566 chars / 32888 lines / 103556 est tokens -> 142588 chars / 4029 lines / 19951 est tokens, char ratio 0.1649, 80.73 percent tokens saved, evidence 2/2 kept, fail_open false, 7069.219 ms then 3835.563 ms; query miss kept 2/2 at char ratio 0.3687. refresh_prices_diff: 32555 chars / 717 lines / 3929 est tokens -> 15523 chars / 315 lines / 1938 est tokens, char ratio 0.4768, 50.67 percent tokens saved, evidence 3/3 kept, fail_open false, 174.340 ms then 61.509 ms; query miss kept 3/3 at char ratio 0.7313. Limits: the failing run_tests log shrank only 12.72 percent by chars on the matched query, and with a query that does not name the failure the log kept only 13/78 evidence needles (the FAIL module lines were folded away). pin_patterns did not keep the pinned FAIL line on the log, and pinning the \"integration_stage\" key on the card listing returned the 28-character placeholder '[flagged block withheld]' with fail_open true."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/tameru-compaction-system/probe.py ran the pinned checkout ae1a20820d14cdd7bef044172297d91ad36492f0 (git rev-parse HEAD matched) and wrote probe:eval/evals/tameru-compaction-system/results.json: extract_trial_checks 11 of 11."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Apache-2.0, dependencies empty, nothing installed, imported from the checkout under $DOLIOS_TMP. With ccr=False the watched isolated HOME, its .tameru dirs, the repo, and cwd were unchanged. The upstream unit suite, run separately with default settings, wrote recovery records under the isolated $HOME/.tameru, which confirms recovery storage must be turned off explicitly. No summary endpoint, no semantic extra, no network."
+    }
+  },
+  "value_legs_passed": 4,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/tameru-compaction-system/results.json",
+    "probe:eval/evals/tameru-compaction-system/probe.py",
+    "entry:sources/entries/243-tameru-compaction-system.md",
+    "pin:ae1a20820d14cdd7bef044172297d91ad36492f0"
+  ],
+  "catalog_fit": {
+    "verdict": "fit",
+    "confidence": 0.85,
+    "gate": 0.85,
+    "fit": true
+  },
+  "findings": [
+    {
+      "kind": "query-miss-evidence-loss",
+      "where": "eval/evals/tameru-compaction-system/results.json cases[run_tests_log].query_miss",
+      "detail": "With the unrelated query 'kubernetes helm chart ingress', the run_tests log was cut to char ratio 0.1587 but kept only 13 of 78 evidence needles. A caller that does not name the failing module can lose the FAIL lines."
+    },
+    {
+      "kind": "pin-patterns-not-preserved",
+      "where": "eval/evals/tameru-compaction-system/results.json pin_patterns_cases",
+      "detail": "pin_patterns ['^FAIL tests\\.test_model_choice'] on the log with the unrelated query did not keep that FAIL line (pinned_text_kept false, fail_open false). pin_patterns ['\"integration_stage\"'] on the card listing returned '[§] (flagged block withheld)' with fail_open true and reasons bridge entity, critical lines, original pinned blocks could not be preserved, so the pinned content was not preserved and the original was not returned. pin_patterns ['\"tameru-compaction-system\"'] did keep the slug."
+    },
+    {
+      "kind": "edge-inputs",
+      "where": "eval/evals/tameru-compaction-system/results.json edge_cases",
+      "detail": "Empty input returned empty. Whitespace-only input '   \\n\\n' returned empty (not the original, fail_open false). Tiny 'ok\\n' and malformed JSON were returned unchanged with fail_open true; malformed JSON gave the reason 'unsafe JSON syntax; original preserved'. None returned empty. No edge output was longer than its input."
+    },
+    {
+      "kind": "upstream-tests-python-3.14",
+      "where": "upstream tests at ae1a20820d14cdd7bef044172297d91ad36492f0",
+      "detail": "Offline upstream suite on Python 3.14.4: 4326 passed, 5 failed, 6 skipped, 1 xfailed, 148 subtests passed in 349.95 s. All 5 failures are deeply nested JSON anchor tests (10,000 levels) in test_structured_anchor_depth, test_structured_anchor_depth_noop, and test_structured_anchor_public_depth."
+    },
+    {
+      "kind": "default-recovery-store",
+      "where": "src/tameru/compress_context.py DEFAULT_CCR_DIR",
+      "detail": "ccr defaults to True and the default directory is $HOME/.tameru/cache/context-compress-ccr. The upstream suite wrote records there under the isolated HOME. Every probe call passed ccr=False and citations=False, and the snapshot of the isolated HOME showed no change."
+    }
+  ],
+  "next_gate": "I1 staged evaluation recorded. Any later probe keeps strategy extract, ccr=False, citations=False, no summary endpoint, and the semantic extra uninstalled, and should check evidence retention when the query does not name the failure and when pin_patterns are used. No Feature GO.",
+  "why": "Propose I1. extract_trial_checks is 11, threshold 11. The upstream checkout HEAD equals the card pin ae1a20820d14cdd7bef044172297d91ad36492f0, package version 1.10.0, dependencies empty, Apache-2.0. Three real Dolios inputs were compacted with strategy extract, ccr=False, citations=False. run_tests_log: 116992 chars / 1881 lines / 20154 est tokens -> 102115 chars / 1576 lines / 17450 est tokens, char ratio 0.8728, 13.42 percent tokens saved, evidence 78/78 kept, fail_open false, 758.098 ms then 360.052 ms; query miss kept 13/78 at char ratio 0.1587. stage_cards_listing: 864566 chars / 32888 lines / 103556 est tokens -> 142588 chars / 4029 lines / 19951 est tokens, char ratio 0.1649, 80.73 percent tokens saved, evidence 2/2 kept, fail_open false, 7069.219 ms then 3835.563 ms; query miss kept 2/2 at char ratio 0.3687. refresh_prices_diff: 32555 chars / 717 lines / 3929 est tokens -> 15523 chars / 315 lines / 1938 est tokens, char ratio 0.4768, 50.67 percent tokens saved, evidence 3/3 kept, fail_open false, 174.340 ms then 61.509 ms; query miss kept 3/3 at char ratio 0.7313. Repeated calls returned identical text. Edge inputs never grew. The isolated HOME and repo snapshots were unchanged. Value is 4 of 4 and modularity is 4 of 4, with the query-miss and pin_patterns limits recorded in findings. I1 needs only R-not-excluded, R-evidence, and R-tier-ceiling; catalog_apply_verdict.py decides."
+}

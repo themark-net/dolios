@@ -1,0 +1,313 @@
+{
+  "slug": "tameru-compaction-system",
+  "pin": "ae1a20820d14cdd7bef044172297d91ad36492f0",
+  "upstream_head": "ae1a20820d14cdd7bef044172297d91ad36492f0",
+  "python": "3.14.4",
+  "package_version": "1.10.0",
+  "call": {
+    "strategy": "extract",
+    "ccr": false,
+    "citations": false,
+    "summary_endpoint": null
+  },
+  "installed": false,
+  "cases": [
+    {
+      "name": "run_tests_log",
+      "fixture": "eval/evals/tameru-compaction-system/fixtures/run_tests_b1c15f32.txt",
+      "fixture_sha256": "88ed34b22df1bf6f782b69c499830638bed236af737824a2b2a1bcabf11ffe37",
+      "query": "why did test_model_choice fail with stale price",
+      "input": {
+        "chars": 116992,
+        "lines": 1881,
+        "est_tokens": 20154
+      },
+      "output": {
+        "chars": 102115,
+        "lines": 1576,
+        "est_tokens": 17450
+      },
+      "char_ratio": 0.8728,
+      "char_reduction_pct": 12.72,
+      "tokens_saved_pct": 13.42,
+      "fail_open": false,
+      "reasons": [
+        "query term",
+        "stale error",
+        "value_contradiction"
+      ],
+      "stable_key": "ef191248ec959a95",
+      "latency_ms_first": 758.098,
+      "latency_ms_second": 360.052,
+      "deterministic_repeat": true,
+      "evidence_kept": 78,
+      "evidence_total": 78,
+      "evidence_missing": [],
+      "query_miss": {
+        "query": "kubernetes helm chart ingress",
+        "output": {
+          "chars": 18567,
+          "lines": 226,
+          "est_tokens": 3150
+        },
+        "char_ratio": 0.1587,
+        "tokens_saved_pct": 84.37,
+        "fail_open": false,
+        "latency_ms": 294.282,
+        "evidence_kept": 13,
+        "evidence_total": 78
+      }
+    },
+    {
+      "name": "stage_cards_listing",
+      "fixture": "eval/evals/tameru-compaction-system/fixtures/stage_cards_listing.json",
+      "fixture_sha256": "b18fa8fd6b361d694d73da0f6c950280012fbd03d06a7d79b4b261fa995eaf56",
+      "query": "what is the integration_stage and pin of tameru-compaction-system",
+      "input": {
+        "chars": 864566,
+        "lines": 32888,
+        "est_tokens": 103556
+      },
+      "output": {
+        "chars": 142588,
+        "lines": 4029,
+        "est_tokens": 19951
+      },
+      "char_ratio": 0.1649,
+      "char_reduction_pct": 83.51,
+      "tokens_saved_pct": 80.73,
+      "fail_open": false,
+      "reasons": [
+        "bridge entity",
+        "critical lines",
+        "query term"
+      ],
+      "stable_key": "03089cd7073339a8",
+      "latency_ms_first": 7069.219,
+      "latency_ms_second": 3835.563,
+      "deterministic_repeat": true,
+      "evidence_kept": 2,
+      "evidence_total": 2,
+      "evidence_missing": [],
+      "query_miss": {
+        "query": "kubernetes helm chart ingress",
+        "output": {
+          "chars": 318757,
+          "lines": 10620,
+          "est_tokens": 41569
+        },
+        "char_ratio": 0.3687,
+        "tokens_saved_pct": 59.86,
+        "fail_open": false,
+        "latency_ms": 4889.988,
+        "evidence_kept": 2,
+        "evidence_total": 2
+      }
+    },
+    {
+      "name": "refresh_prices_diff",
+      "fixture": "eval/evals/tameru-compaction-system/fixtures/refresh_prices.diff",
+      "fixture_sha256": "b3fbd86eeda024d5e014dcb3dee120b21e20f9a1a8163b45fc115112715b03ca",
+      "query": "price_is_stale negative age DOLIOS_PRICE_TODAY",
+      "input": {
+        "chars": 32555,
+        "lines": 717,
+        "est_tokens": 3929
+      },
+      "output": {
+        "chars": 15523,
+        "lines": 315,
+        "est_tokens": 1938
+      },
+      "char_ratio": 0.4768,
+      "char_reduction_pct": 52.32,
+      "tokens_saved_pct": 50.67,
+      "fail_open": false,
+      "reasons": [
+        "bridge entity",
+        "context",
+        "critical lines",
+        "query term",
+        "format adapter: diff",
+        "value_contradiction"
+      ],
+      "stable_key": "f3179b11567fb3df",
+      "latency_ms_first": 174.34,
+      "latency_ms_second": 61.509,
+      "deterministic_repeat": true,
+      "evidence_kept": 3,
+      "evidence_total": 3,
+      "evidence_missing": [],
+      "query_miss": {
+        "query": "kubernetes helm chart ingress",
+        "output": {
+          "chars": 23807,
+          "lines": 537,
+          "est_tokens": 2988
+        },
+        "char_ratio": 0.7313,
+        "tokens_saved_pct": 23.95,
+        "fail_open": false,
+        "latency_ms": 144.27,
+        "evidence_kept": 3,
+        "evidence_total": 3
+      }
+    }
+  ],
+  "edge_cases": [
+    {
+      "name": "empty",
+      "input_repr": "''",
+      "output_repr": "''",
+      "output_equals_input": true,
+      "output_not_longer": true,
+      "fail_open": false,
+      "reasons": [],
+      "latency_ms": 0.596
+    },
+    {
+      "name": "whitespace_only",
+      "input_repr": "'   \\n\\n'",
+      "output_repr": "''",
+      "output_equals_input": false,
+      "output_not_longer": true,
+      "fail_open": false,
+      "reasons": [],
+      "latency_ms": 0.371
+    },
+    {
+      "name": "tiny",
+      "input_repr": "'ok\\n'",
+      "output_repr": "'ok\\n'",
+      "output_equals_input": true,
+      "output_not_longer": true,
+      "fail_open": true,
+      "reasons": [
+        "context"
+      ],
+      "latency_ms": 0.838
+    },
+    {
+      "name": "malformed_json",
+      "input_repr": "'{\"a\": [1, 2,,, \"b\": '",
+      "output_repr": "'{\"a\": [1, 2,,, \"b\": '",
+      "output_equals_input": true,
+      "output_not_longer": true,
+      "fail_open": true,
+      "reasons": [
+        "unsafe JSON syntax; original preserved"
+      ],
+      "latency_ms": 0.5
+    },
+    {
+      "name": "none_input",
+      "input_repr": "None",
+      "output_repr": "''",
+      "output_equals_input": true,
+      "output_not_longer": true,
+      "fail_open": false,
+      "reasons": [],
+      "latency_ms": 0.174
+    }
+  ],
+  "pin_patterns_cases": [
+    {
+      "name": "cards_pin_slug",
+      "pin_patterns": [
+        "\"tameru-compaction-system\""
+      ],
+      "query": "kubernetes helm chart ingress",
+      "input_chars": 864566,
+      "output_chars": 318796,
+      "output_head": "{\n \"_registry\": {\n  \"coverage\": \"207 tools registered\",\n  \"default_stage\": \"I1\",",
+      "fail_open": false,
+      "reasons": [
+        "bridge entity",
+        "critical lines"
+      ],
+      "pinned_text_kept": true,
+      "latency_ms": 4527.458
+    },
+    {
+      "name": "cards_pin_integration_stage_key",
+      "pin_patterns": [
+        "\"integration_stage\""
+      ],
+      "query": "kubernetes helm chart ingress",
+      "input_chars": 864566,
+      "output_chars": 28,
+      "output_head": "[\u00a7] (flagged block withheld)",
+      "fail_open": true,
+      "reasons": [
+        "bridge entity",
+        "critical lines",
+        "original pinned blocks could not be preserved"
+      ],
+      "pinned_text_kept": false,
+      "latency_ms": 4294.391
+    },
+    {
+      "name": "log_pin_model_choice_fail",
+      "pin_patterns": [
+        "^FAIL tests\\.test_model_choice"
+      ],
+      "query": "kubernetes helm chart ingress",
+      "input_chars": 116992,
+      "output_chars": 18567,
+      "output_head": "[\u00d711] PASS tests.test_adapter_symlink_file_ops 0.09s skips=0\nPASS tests.test_atg",
+      "fail_open": false,
+      "reasons": [
+        "bridge entity",
+        "critical lines",
+        "stale error",
+        "value_contradiction"
+      ],
+      "pinned_text_kept": false,
+      "latency_ms": 237.169
+    }
+  ],
+  "filesystem": {
+    "watched": [
+      "$HOME/.tameru",
+      "$HOME/.cache/tameru",
+      "$HOME/.local/share/tameru",
+      "$HOME",
+      "repo",
+      "repo"
+    ],
+    "changed": []
+  },
+  "checks": {
+    "pin_matches": true,
+    "upstream_tracked_files_clean": true,
+    "dependencies_empty": true,
+    "license_apache_2": true,
+    "all_cases_deterministic": true,
+    "all_cases_not_longer": true,
+    "matched_query_evidence_all_kept": true,
+    "edges_not_longer": true,
+    "malformed_json_preserved": true,
+    "ccr_off_no_home_writes": true,
+    "ccr_off_no_watched_writes": true
+  },
+  "checks_passed": 11,
+  "checks_total": 11,
+  "upstream_unit_tests": {
+    "command": "unshare -rn python -m pytest -q -p no:cacheprovider (pytest 9.2.0 in a venv under $DOLIOS_TMP, HOME isolated under $DOLIOS_TMP, network namespace off)",
+    "python": "3.14.4",
+    "passed": 4326,
+    "failed": 5,
+    "skipped": 6,
+    "xfailed": 1,
+    "subtests_passed": 148,
+    "seconds": 349.95,
+    "failed_tests": [
+      "tests/test_structured_anchor_depth.py::test_overnested_structured_anchor_keeps_the_original_line",
+      "tests/test_structured_anchor_depth_noop.py::test_structured_anchor_depth_failure_is_verbatim_noop[WARN]",
+      "tests/test_structured_anchor_depth_noop.py::test_structured_anchor_depth_failure_is_verbatim_noop[ERROR]",
+      "tests/test_structured_anchor_public_depth.py::test_overnested_warn_anchor_fails_open",
+      "tests/test_structured_anchor_public_depth.py::test_overnested_anchor_preserves_java_line_number"
+    ],
+    "note": "Separate run before the probe. The upstream suite wrote recovery records under the isolated $HOME/.tameru/cache/context-compress-ccr because library defaults leave ccr on. Those files were removed before the probe run."
+  }
+}

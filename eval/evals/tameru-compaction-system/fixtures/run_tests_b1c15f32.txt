@@ -1,0 +1,1881 @@
+PASS tests.test_adapter_symlink_file_ops 0.09s skips=0
+PASS tests.test_adapter_tree_hash_symlink 0.09s skips=0
+PASS tests.test_adapter_install_symlink 0.12s skips=0
+PASS tests.test_agentdescent_snap 0.15s skips=0
+PASS tests.test_anti_slop_probe 0.34s skips=0
+PASS tests.test_apply_ledger 0.38s skips=0
+PASS tests.test_atg_compile_bench 0.42s skips=2
+PASS tests.test_atg_modular_ci 0.10s skips=0
+PASS tests.test_assay_probe 0.71s skips=0
+PASS tests.test_atg_offline_before_model 0.36s skips=0
+PASS tests.test_aider_probe 1.35s skips=0
+PASS tests.test_atg_receipt_fail_closed 0.50s skips=0
+PASS tests.test_asm_agent_skill_manager_probe 1.56s skips=0
+PASS tests.test_autoloop_trial_lanes 0.24s skips=0
+PASS tests.test_agentdescent_trial_harness 2.21s skips=0
+PASS tests.test_agent_substrate_probe 2.33s skips=0
+PASS tests.test_axon_probe 0.65s skips=0
+PASS tests.test_agentlint_build_guard 2.38s skips=2
+PASS tests.test_build_preflight 0.06s skips=0
+PASS tests.test_bumblebee_fixture_scope 0.04s skips=0
+PASS tests.test_bumblebee_lane_lock 0.04s skips=0
+PASS tests.test_bumblebee_run_on_main 0.04s skips=2
+PASS tests.test_bumblebee_verdict 0.04s skips=0
+PASS tests.test_bumblebee_eval_probe 0.31s skips=0
+PASS tests.test_attach 1.38s skips=0
+PASS tests.test_catalog_agent_cage_url_blank 0.19s skips=0
+PASS tests.test_catalog_apply_receipt_link 0.32s skips=0
+PASS tests.test_catalog_apply_verdict_receipt 0.27s skips=0
+PASS tests.test_catalog_browse_origin_label 0.11s skips=0
+PASS tests.test_catalog_browse_stage 0.11s skips=0
+PASS tests.test_bwrap_probe_timeout 1.56s skips=0
+PASS tests.test_catalog_counts_fail_recover 0.10s skips=0
+PASS tests.test_catalog_counts_from_cards 0.08s skips=0
+PASS tests.test_catalog_counts_author 0.53s skips=0
+PASS tests.test_cass_memory_probe 1.64s skips=0
+PASS tests.test_catalog_counts_idempotent 0.11s skips=0
+PASS tests.test_catalog_counts_no_prompt 0.54s skips=0
+PASS tests.test_catalog_counts_no_push 0.59s skips=0
+PASS tests.test_catalog_counts_publish_failure 0.52s skips=0
+PASS tests.test_catalog_counts_unit_bootstrap 0.04s skips=0
+PASS tests.test_catalog_counts_unit_kept 0.04s skips=0
+PASS tests.test_catalog_counts_push_rebase 0.58s skips=0
+PASS tests.test_catalog_dashboard_uses_cards 0.11s skips=0
+PASS tests.test_catalog_eval_queue_determinism 0.16s skips=0
+PASS tests.test_catalog_eval_queue_exclusions 0.13s skips=0
+PASS tests.test_catalog_entry_numbers 0.38s skips=0
+PASS tests.test_catalog_eval_queue_order 0.10s skips=0
+PASS tests.test_catalog_eval_queue_fail_recover 0.16s skips=0
+PASS tests.test_catalog_evq_verdicts 0.21s skips=0
+PASS tests.test_catalog_exclusion_hold 0.47s skips=0
+PASS tests.test_atg_run_on_main_single_flight 5.15s skips=0
+PASS tests.test_catalog_counts_publish_behavior 2.19s skips=0
+PASS tests.test_catalog_fake_tool_e2e 0.59s skips=0
+PASS tests.test_catalog_gpu_approvals 0.99s skips=0
+PASS tests.test_catalog_fit_triage 1.46s skips=0
+PASS tests.test_catalog_intake_dedupe 3.17s skips=0
+PASS tests.test_catalog_loop_park_retry 2.49s skips=0
+PASS tests.test_brigade_claim_probe 8.32s skips=0
+PASS tests.test_catalog_loop_supersede_error 0.49s skips=0
+PASS tests.test_catalog_loop_supersede_offline 0.27s skips=0
+PASS tests.test_catalog_loop_supersede_once 0.54s skips=0
+PASS tests.test_catalog_loop_supersede_stop 0.30s skips=0
+PASS tests.test_ai_memory_probe 12.05s skips=0
+PASS tests.test_catalog_loop_units 0.04s skips=0
+PASS tests.test_catalog_needs_mark_scope 0.08s skips=0
+PASS tests.test_catalog_park_retry 0.94s skips=0
+PASS tests.test_bot_interface 11.69s skips=0
+PASS tests.test_catalog_raise_policy 0.83s skips=0
+PASS tests.test_catalog_score_consistency 0.08s skips=0
+PASS tests.test_catalog_self_pipeline 0.04s skips=0
+PASS tests.test_catalog_security_rule 0.67s skips=0
+PASS tests.test_catalog_stage_notes_doc 0.06s skips=0
+PASS tests.test_catalog_stage_pin_score 0.06s skips=0
+PASS tests.test_catalog_validate_secrets 0.17s skips=0
+PASS tests.test_catalog_verdict_ceiling_refuse 0.15s skips=0
+PASS tests.test_bare_dolios_no_daemon 13.31s skips=0
+PASS tests.test_catalog_verdict_idempotent 0.19s skips=0
+PASS tests.test_catalog_verdict_fail_recover 0.45s skips=0
+PASS tests.test_catalog_verdict_intent_enum 0.15s skips=0
+PASS tests.test_catalog_stage_eval 1.55s skips=0
+PASS tests.test_catalog_verdict_oneline 0.12s skips=0
+PASS tests.test_cbm_double_run_lock 0.07s skips=0
+PASS tests.test_cbm_receipt_ancestor_guard 0.04s skips=0
+PASS tests.test_cbm_receipt_run_kind 0.04s skips=0
+PASS tests.test_cbm_verdict_i3 0.04s skips=0
+PASS tests.test_catalog_verdict_mismatch 0.72s skips=0
+PASS tests.test_check_adr_refs 0.39s skips=0
+PASS tests.test_check_legacy_names 0.23s skips=0
+PASS tests.test_cbm_shadow 2.14s skips=0
+PASS tests.test_ci_discover_cover 0.09s skips=0
+PASS tests.test_claude_install 0.07s skips=0
+PASS tests.test_check_public_paths 1.58s skips=0
+PASS tests.test_cli 0.50s skips=0
+PASS tests.test_cloud_lane_gate_rewrite 0.38s skips=0
+PASS tests.test_cloud_lane_isolated_gitdir 0.16s skips=0
+PASS tests.test_cloud_lane_lsfiles_fail 0.29s skips=0
+PASS tests.test_cloud_lane_manifest 2.05s skips=1
+PASS tests.test_cloud_lane_mode 0.59s skips=0
+PASS tests.test_charlotte_probe 6.64s skips=0
+PASS tests.test_catalog_loop_running_count 12.57s skips=0
+PASS tests.test_cloud_lane_recovery 0.08s skips=0
+PASS tests.test_cloud_lane_nofcntl 0.76s skips=0
+PASS tests.test_cloud_lane_pid 0.42s skips=0
+PASS tests.test_cloud_scratch_skip_cleanup 0.11s skips=0
+PASS tests.test_codeguard_probe 0.07s skips=0
+PASS tests.test_codex_install 0.07s skips=0
+PASS tests.test_cost_quality_pareto 0.05s skips=0
+PASS tests.test_dcg_fail_safe 0.06s skips=0
+FAIL tests.test_cloud_worktree_sweep 0.39s skips=0
+FAIL tests.test_cloud_worktree_sweep output tail:
+======================================================================
+FAIL: test_fresh_interpreter_removes_the_kept_worktree (tests.test_cloud_worktree_sweep.CloudWorktreeSweepTests.test_fresh_interpreter_removes_the_kept_worktree)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_cloud_worktree_sweep.py", line 223, in test_fresh_interpreter_removes_the_kept_worktree
+    worktree = self._kept_worktree()
+  File "<repo>/tests/test_cloud_worktree_sweep.py", line 211, in _kept_worktree
+    self.assertIn(os.path.realpath(worktree.parent), scanned, worktree)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '<home>/.cache' not found in {'<tmp>/logs/dolios-tests-e0_dyii3/tests_test_cloud_worktree_sweep/tmp', '<tmp>/home/.cache', '<repo>/tmp'} : <home>/.cache/doliosb-20261227T231928315535Z-1248203
+
+======================================================================
+FAIL: test_keep_flag_leaves_the_worktree_until_the_test_removes_it (tests.test_cloud_worktree_sweep.CloudWorktreeSweepTests.test_keep_flag_leaves_the_worktree_until_the_test_removes_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_cloud_worktree_sweep.py", line 234, in test_keep_flag_leaves_the_worktree_until_the_test_removes_it
+    worktree = self._kept_worktree()
+  File "<repo>/tests/test_cloud_worktree_sweep.py", line 211, in _kept_worktree
+    self.assertIn(os.path.realpath(worktree.parent), scanned, worktree)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '<home>/.cache' not found in {'<tmp>/logs/dolios-tests-e0_dyii3/tests_test_cloud_worktree_sweep/tmp', '<tmp>/home/.cache', '<repo>/tmp'} : <home>/.cache/doliosb-20261227T231928459957Z-1248346
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.327s
+
+FAILED (failures=2)
+PASS tests.test_dcg_modular_ci 0.04s skips=0
+PASS tests.test_dcg_no_double_work 0.06s skips=0
+PASS tests.test_dcg_opt_out 0.06s skips=0
+PASS tests.test_dcg_receipt_fixture 0.08s skips=0
+PASS tests.test_catalog_loop_supersede_stale 12.50s skips=0
+FAIL tests.test_dcg_lane_hook 0.38s skips=0
+FAIL tests.test_dcg_lane_hook output tail:
+ 7 files changed, 13 insertions(+)
+ create mode 100644 README
+ create mode 100644 data/stages/dcghook.json
+ create mode 100644 scripts/catalog_check.py
+ create mode 100644 scripts/check_no_encoded_payloads.py
+ create mode 100644 scripts/grill_ticket.py
+ create mode 100644 scripts/run_tests.py
+ create mode 100644 scripts/test_select.py
+Initialized empty Git repository in <tmp>/logs/dolios-tests-e0_dyii3/tests_test_dcg_lane_hook/tmp/tmpg7dtz1hr/origin.git/
+branch 'main' set up to track 'origin/main'.
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+To <tmp>/logs/dolios-tests-e0_dyii3/tests_test_dcg_lane_hook/tmp/tmpg7dtz1hr/origin.git
+ * [new branch]      main -> main
+Cloning into '<tmp>/logs/dolios-tests-e0_dyii3/tests_test_dcg_lane_hook/tmp/tmpg7dtz1hr/clone'...
+done.
+======================================================================
+FAIL: test_denied_push_does_not_move_origin_main (tests.test_dcg_lane_hook.LaneHookTest.test_denied_push_does_not_move_origin_main)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dcg_lane_hook.py", line 150, in test_denied_push_does_not_move_origin_main
+    self.assertIn("land failed", parked)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'land failed' not found in 'cloud cost gate skipped ($0 spend)\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.342s
+
+FAILED (failures=1)
+PASS tests.test_docs_hygiene 0.06s skips=0
+PASS tests.test_dogfood2_1031_report 0.04s skips=1
+PASS tests.test_dolios_build_chunk_pack_order 0.05s skips=0
+FAIL tests.test_cloud_lane_utf8 0.96s skips=0
+FAIL tests.test_cloud_lane_utf8 output tail:
+======================================================================
+FAIL: test_non_utf8_filename (tests.test_cloud_lane_utf8.NonUtf8Changes.test_non_utf8_filename)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_cloud_lane_utf8.py", line 49, in test_non_utf8_filename
+    self.assert_binary(self.build("open(os.fsencode('n') + b'\\xff.txt', 'w').write('plain\\n')\n", "print('ok')\n"))
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/test_cloud_lane_utf8.py", line 24, in assert_binary
+    self.assertEqual((r.get("status"), r.get("reason"), r.get("commit")), ("FAIL", "review-binary-change", None), r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('FAIL', 'no-change', None) != ('FAIL', 'review-binary-change', None)
+
+First differing element 1:
+'no-change'
+'review-binary-change'
+
+- ('FAIL', 'no-change', None)
+?            ^
+
++ ('FAIL', 'review-binary-change', None)
+?           +++++++++ ^^^
+ : {'schema': 'dolios-cloud-build/1', 'status': 'FAIL', 'reason': 'no-change', 'exit_code': 1, 'branch': None, 'commit': None, 'base': 'HEAD', 'review': {'verdict': None, 'reasons': [], 'truncated': False, 'files': []}, 'attempts': [{'n': 1, 'status': 'FAIL', 'reason': 'no-change', 'output_tail': '\nTraceback (most recent call last):\n  File "<repo>/tmp/cloud-build-tests/tests_test_cloud_lane_utf8_NonUtf8Changes_test_non_utf8_filename-side/grok.py", line 8, in <module>\n    open(os.fsencode(\'n\') + b\'\\xff.txt\', \'w\').write(\'plain\\n\')\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 84] Invalid or incomplete multibyte or wide character: b\'n\\xff.txt\'\n'}], 'gate': {'cmd': '/usr/bin/python3 <repo>/tmp/cloud-build-tests/tests_test_cloud_lane_utf8_NonUtf8Changes_test_non_utf8_filename-side/gate.py', 'before': {'cmd': '/usr/bin/python3 <repo>/tmp/cloud-build-tests/tests_test_cloud_lane_utf8_NonUtf8Changes_test_non_utf8_filename-side/gate.py', 'exit': 0, 'tail': 'ok\n', 'started': True}, 'after': {'cmd': '/usr/bin/python3 <repo>/tmp/cloud-build-tests/tests_test_cloud_lane_utf8_NonUtf8Changes_test_non_utf8_filename-side/gate.py', 'exit': 0, 'tail': 'ok\n', 'started': True}}, 'recovery': "Grok made no committable change. Restate the task so it edits a file, then rerun ./dolios build 'change things'.", 'pushed': False, 'worktree_removed': True, 'task': 'change things', 'phases': {'preflight': 0.004, 'worktree': 0.004, 'agent': 0.065, 'gate': 0.046, 'review': 0.0, 'commit': 0.0}, 'wall_seconds': 0.126, 'finished_at': '2026-12-27T23:19:28Z', 'excluded_generated': {'count': 0, 'paths': []}, 'fixed_ports': [], 'usage': {'usd': 0.0, 'input_tokens': 0, 'output_tokens': 0, 'sessions': []}, 'choice': {'route': 'cloud', 'model': 'grok-4.7', 'why': 'dolios build defaults to cloud Grok; pass --local for Ollama qwen3.6:35b at $0'}, 'estimate': {'route': 'cloud', 'model': 'grok-4.7', 'usd': 0.275, 'low': 0.1375, 'high': 0.55, 'basis': 'no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7', 'wall_low_s': 600, 'wall_high_s': 1200, 'wall_basis': 'static floor cloud 1 call(s) at 10-20 min', 'review_prompts': 1, 'flake_runs': 0, 'alternative': {'route': 'local', 'model': 'qwen3.6:35b', 'usd': 0.0, 'low': 0.0, 'high': 0.0, 'basis': 'local $0 (qwen3.6:35b via Ollama)', 'wall_low_s': 1200, 'wall_high_s': 3900, 'wall_basis': 'static floor local 20-65 min', 'review_prompts': 1, 'flake_runs': 0}}, 'actual': {'usd': 0.0, 'source': 'not-run'}, '_out': "FAIL no-change branch=none receipt=<repo>/tmp/cloud-build-tests/tests_test_cloud_lane_utf8_NonUtf8Changes_test_non_utf8_filename-side/r/receipt.json\nmodel choice: cloud grok-4.7\nwhy: dolios build defaults to cloud Grok; pass --local for Ollama qwen3.6:35b at $0\ncost estimate: ~$0.275 (range $0.1375-$0.55) for 1 attempt(s) + 1 packed review prompt(s); basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7\ncloud wall: 10 min-20 min (static floor cloud 1 call(s) at 10-20 min)\nalternative local qwen3.6:35b: $0 (range $0-$0), about 20 min-65 min; basis: local $0 (qwen3.6:35b via Ollama)\nFAIL: no-change\nGrok made no committable change. Restate the task so it edits a file, then rerun ./dolios build 'change things'.\n", '_rc': 1}
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.896s
+
+FAILED (failures=1)
+PASS tests.test_dolios_build_cloud_quote 0.63s skips=0
+PASS tests.test_dolios_build_cloud_flake 0.90s skips=0
+PASS tests.test_dolios_build_docs 0.04s skips=0
+PASS tests.test_dolios_build_estimate_basis 0.05s skips=0
+PASS tests.test_dolios_build_first_day 0.32s skips=0
+PASS tests.test_cloud_lane_busy 6.57s skips=0
+PASS tests.test_dcg_timeout 2.07s skips=0
+PASS tests.test_dolios_build_cloud_review_files 2.09s skips=0
+FAIL tests.test_dolios_build_cost_gate 2.17s skips=0
+FAIL tests.test_dolios_build_cost_gate output tail:
+======================================================================
+FAIL: test_max_cost_below_the_compare_estimate_does_not_call (tests.test_dolios_build_cost_gate.CostGateCompare.test_max_cost_below_the_compare_estimate_does_not_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_cost_gate.py", line 416, in test_max_cost_below_the_compare_estimate_does_not_call
+    self.assertIn("exceeds", text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'exceeds' not found in 'model choice: cloud grok-4.7\nwhy: paid compare; the recorded local run stays $0 and is not called again\nalternative local: $0 (range $0-$0); basis: recorded local run, no new spend\ncloud wall: 9-55 min (static floor 5-30s per case, no compare duration history)\nCompare catalog-fit (110 cases) on grok-4.7: ~94,096 input + ~14,867 output tokens (approx) = $0.2774 (xAI price $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). Run it? [y/N]\nPrice for grok-4.7 was fetched 2026-11-11 (older than 45 days). Pass --accept-stale-price to continue.\nstale price\n'
+
+======================================================================
+FAIL: test_paid_compare_does_not_auto_run_off_a_tty (tests.test_dolios_build_cost_gate.CostGateCompare.test_paid_compare_does_not_auto_run_off_a_tty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_cost_gate.py", line 406, in test_paid_compare_does_not_auto_run_off_a_tty
+    self.assertIn("no TTY", text)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'no TTY' not found in 'model choice: cloud grok-4.7\nwhy: paid compare; the recorded local run stays $0 and is not called again\nalternative local: $0 (range $0-$0); basis: recorded local run, no new spend\ncloud wall: 9-55 min (static floor 5-30s per case, no compare duration history)\nCompare catalog-fit (110 cases) on grok-4.7: ~94,096 input + ~14,867 output tokens (approx) = $0.2774 (xAI price $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). Run it? [y/N]\nPrice for grok-4.7 was fetched 2026-11-11 (older than 45 days). Pass --accept-stale-price to continue.\nstale price\n'
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.113s
+
+FAILED (failures=2)
+PASS tests.test_dolios_build_p 0.79s skips=1
+PASS tests.test_dolios_build_review_budget 0.05s skips=0
+PASS tests.test_dolios_build_run_lock 0.09s skips=0
+PASS tests.test_dolios_build_verdict_cache_scope 0.05s skips=0
+FAIL tests.test_dolios_build_flake_size 3.55s skips=0
+FAIL tests.test_dolios_build_flake_size output tail:
+  File "<repo>/tests/test_dolios_build_flake_size.py", line 135, in test_pass_once_state_file_is_flaky_and_a_stable_gate_passes
+    self.assertEqual(data["status"], "FLAKY", text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'FLAKY'
+- crash
++ FLAKY
+ : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-cbtr26yl/repo/tmp/receipts/plan-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 1 ($0 on local)
+alternative cloud grok-4.7: $0.275 (range $0.1375-$0.55), about 10 min-20 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+======================================================================
+FAIL: test_size_product_allows_the_20_file_diff_the_default_refuses (tests.test_dolios_build_flake_size.FlakeAndSizeTests.test_size_product_allows_the_20_file_diff_the_default_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_flake_size.py", line 242, in test_size_product_allows_the_20_file_diff_the_default_refuses
+    self._assert_refused(proc, receipt)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<repo>/tests/test_dolios_build_flake_size.py", line 216, in _assert_refused
+    self.assertEqual(data["status"], "PASS-REJECTED", text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'PASS-REJECTED'
+- crash
++ PASS-REJECTED
+ : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-raoj10e6/repo/tmp/receipts/plan-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 20 min-65 min; basis: local $0 (fixture:small via Ollama)
+packed review prompts: 1 ($0 on local)
+alternative cloud grok-4.7: $0.275 (range $0.1375-$0.55), about 10 min-20 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.449s
+
+FAILED (failures=4)
+PASS tests.test_dolios_gui_loop 0.10s skips=0
+FAIL tests.test_dolios_gui_model_choice 0.20s skips=0
+FAIL tests.test_dolios_gui_model_choice output tail:
+cloud wall: 9-55 min (static floor 5-30s per case, no compare duration history)
+Compare catalog-fit (110 cases) on grok-4.7: ~94,096 input + ~14,867 output tokens (approx) = $0.2774 (xAI price $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). Run it? [y/N]
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days). Pass --accept-stale-price to continue.
+stale price
+model choice: cloud gpt-6.1-sol
+why: paid compare; the recorded local run stays $0 and is not called again
+alternative local: $0 (range $0-$0); basis: recorded local run, no new spend
+cloud wall: 4-24 min (static floor 5-30s per case, no compare duration history)
+Compare decision-route (48 cases) on gpt-6.1-sol: ~18,891 input + ~725 output tokens (approx) = $0.0450 (OpenAI price $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). Run it? [y/N]
+Price for gpt-6.1-sol was fetched 2026-11-11 (older than 45 days). Pass --accept-stale-price to continue.
+stale price
+model choice: cloud grok-4.7
+why: paid compare; the recorded local run stays $0 and is not called again
+alternative local: $0 (range $0-$0); basis: recorded local run, no new spend
+cloud wall: 9-55 min (static floor 5-30s per case, no compare duration history)
+Compare catalog-fit (110 cases) on grok-4.7: ~94,096 input + ~14,867 output tokens (approx) = $0.2774 (xAI price $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). Run it? [y/N]
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days). Pass --accept-stale-price to continue.
+stale price
+======================================================================
+FAIL: test_confirm_path_quotes_gpt_on_decision_route_and_does_not_call (tests.test_dolios_gui_model_choice.GuiModelChoiceTests.test_confirm_path_quotes_gpt_on_decision_route_and_does_not_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_gui_model_choice.py", line 220, in test_confirm_path_quotes_gpt_on_decision_route_and_does_not_call
+    self.assertTrue(preview.get("needs_confirm"), preview)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'ok': False, 'ran': False, 'blocked': 'stale price', 'needs_confirm': False, 'line': 'Compare decision-route (48 cases) on gpt-6.1-sol: ~18,891 input + ~725 output tokens (approx) = $0.0450 (OpenAI price $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). Run it? [y/N] Price for gpt-6.1-sol was fetched 2026-11-11 (older than 45 days). Pass --accept-stale-price to continue.', 'cost_usd': 0.045, 'estimate': {'task': 'decision-route', 'model': 'gpt-6.1-sol', 'cases': 48, 'prompt_tokens': 18891, 'completion_tokens': 725, 'token_method': 'approx', 'provider': 'OpenAI', 'price_in': 2.0, 'price_out': 10.0, 'source': 'https://developers.openai.com/api/docs/pricing', 'source_short': 'developers.openai.com/api/docs/pricing', 'fetched': '2026-11-11', 'cost_usd': 0.045, 'cost_text': '0.0450', 'stale': True, 'age_days': 46, 'line': 'Compare decision-route (48 cases) on gpt-6.1-sol: ~18,891 input + ~725 output tokens (approx) = $0.0450 (OpenAI price $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). Run it? [y/N]', 'wall_low_s': 240, 'wall_high_s': 1440, 'wall_basis': 'static floor 5-30s per case, no compare duration history'}, 'task': 'decision-route', 'against': 'gpt-6.1-sol'}
+
+======================================================================
+FAIL: test_set_is_explicit_and_run_it_still_obeys_the_cap (tests.test_dolios_gui_model_choice.GuiModelChoiceTests.test_set_is_explicit_and_run_it_still_obeys_the_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_gui_model_choice.py", line 131, in test_set_is_explicit_and_run_it_still_obeys_the_cap
+    self.assertTrue(preview.get("needs_confirm"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.130s
+
+FAILED (failures=2)
+PASS tests.test_dolios_install_1106 0.98s skips=0
+PASS tests.test_dolios_install_ref 0.40s skips=0
+PASS tests.test_dolios_launcher_live_exec 6.12s skips=0
+PASS tests.test_catalog_loop_exclusive 30.04s skips=0
+PASS tests.test_dolios_launcher_ollama_launch_argv 4.02s skips=0
+PASS tests.test_dolios_launcher_p1 3.77s skips=0
+PASS tests.test_dolios_launcher_p3_cursor_setup 0.95s skips=0
+FAIL tests.test_dolios_build_wrapfix 16.23s skips=0
+FAIL tests.test_dolios_build_wrapfix output tail:
+
+
+======================================================================
+FAIL: test_t1_product_sized_diff_is_reviewed_in_chunks (tests.test_dolios_build_wrapfix.LocalWrapfixTests.test_t1_product_sized_diff_is_reviewed_in_chunks)
+Five files, one over the local prompt cap, still review every line and pass.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_wrapfix.py", line 123, in test_t1_product_sized_diff_is_reviewed_in_chunks
+    self.assertEqual(proc.returncode, 0, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-ztx59x5_/repo/tmp/receipts/plan-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 1 ($0 on local)
+alternative cloud grok-4.7: $0.275 (range $0.1375-$0.55), about 10 min-20 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+======================================================================
+FAIL: test_t8_local_project_and_ignore_edits_that_do_not_touch_the_gate (tests.test_dolios_build_wrapfix.LocalWrapfixTests.test_t8_local_project_and_ignore_edits_that_do_not_touch_the_gate)
+Adding [project] and a build/ ignore is committed. A pytest table or tests/ ignore is not.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_wrapfix.py", line 180, in test_t8_local_project_and_ignore_edits_that_do_not_touch_the_gate
+    self.assertEqual(proc.returncode, 0, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-hfmrkg2_/repo/tmp/receipts/plan-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 1 ($0 on local)
+alternative cloud grok-4.7: $0.275 (range $0.1375-$0.55), about 10 min-20 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+----------------------------------------------------------------------
+Ran 18 tests in 16.109s
+
+FAILED (failures=4)
+PASS tests.test_catalog_loop_tick 32.23s skips=0
+PASS tests.test_dolios_mcp_scan 0.88s skips=0
+FAIL tests.test_dolios_paths 0.09s skips=0
+FAIL tests.test_dolios_paths output tail:
+======================================================================
+FAIL: test_default_is_repo_tmp_even_when_xdg_cache_is_under_tmp (tests.test_dolios_paths.DoliosTmpDefaultTests.test_default_is_repo_tmp_even_when_xdg_cache_is_under_tmp)
+CI tmp-cleanup plants XDG_CACHE_HOME under /tmp; mkdir there is a leak.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_paths.py", line 46, in test_default_is_repo_tmp_even_when_xdg_cache_is_under_tmp
+    self.assertFalse(in_tmp, f"default {got} must not sit under host /tmp")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : default <repo>/tmp must not sit under host /tmp
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.036s
+
+FAILED (failures=1)
+FAIL tests.test_catalog_i1_path 38.46s skips=0
+FAIL tests.test_catalog_i1_path output tail:
+FAIL: test_expected_artifacts_are_committed_and_unexpected_dirt_is_not_retried (tests.test_catalog_i1_path.DirtyAfterGrokTest.test_expected_artifacts_are_committed_and_unexpected_dirt_is_not_retried)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_catalog_i1_path.py", line 392, in test_expected_artifacts_are_committed_and_unexpected_dirt_is_not_retried
+    self.assertEqual(proc.returncode, 0, proc.stderr[-4000:] + proc.stdout[-1500:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/eval-widget-1205')
+branch 'bot/eval-widget-1205' set up to track 'origin/main'.
+HEAD is now at c8a325e seed
+cost estimate: $0.0038 for 358 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+======================================================================
+FAIL: test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3 (tests.test_catalog_i1_path.TickLivePathTest.test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_catalog_i1_path.py", line 1823, in test_tick_reapplies_a_refused_arize_verdict_and_the_lane_reaches_i3
+    self.assertEqual(run.returncode, 0, run.stderr[-4000:] + run.stdout[-2000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1205')
+branch 'bot/integrate-arize-shape-1205' set up to track 'origin/main'.
+HEAD is now at 606e7d3 catalog: regenerate loop outputs
+cost estimate: $0.0039 for 409 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 28 tests in 38.384s
+
+FAILED (failures=3)
+PASS tests.test_dolios_skill_scan 0.76s skips=0
+PASS tests.test_dolios_version_update 0.67s skips=0
+PASS tests.test_dolios_launcher_p2 6.94s skips=0
+PASS tests.test_dspy_decision_probe 1.65s skips=0
+PASS tests.test_egm_local_choice 0.61s skips=0
+PASS tests.test_enterable_not_ok 0.06s skips=0
+PASS tests.test_entry_149_count 0.04s skips=0
+FAIL tests.test_egm_review 0.42s skips=0
+FAIL tests.test_egm_review output tail:
+FAIL: test_one_goldfish_failure_keeps_the_other_and_exits_1 (tests.test_egm_review.EgmReviewTest.test_one_goldfish_failure_keeps_the_other_and_exits_1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_egm_review.py", line 306, in test_one_goldfish_failure_keeps_the_other_and_exits_1
+    self.assertEqual(proc.returncode, 1, proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : 
+
+======================================================================
+FAIL: test_stub_review_is_isolated_and_records_findings (tests.test_egm_review.EgmReviewTest.test_stub_review_is_isolated_and_records_findings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_egm_review.py", line 270, in test_stub_review_is_isolated_and_records_findings
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : model choice: cloud grok-4.7
+why: advisory Elephant-Goldfish review. Local alternative: --local (Ollama qwen3.6:35b, $0, no grok process).
+cost estimate: $0.0102 for 172 prompt tokens x 3 calls + 1,536 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+next step: stale price. No model was called.
+
+
+======================================================================
+FAIL: test_tty_y_starts_fake_grok_and_other_lines_do_not (tests.test_egm_review.EgmReviewTest.test_tty_y_starts_fake_grok_and_other_lines_do_not)
+Fail: a terminal that answers y still declines and never starts grok.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_egm_review.py", line 252, in test_tty_y_starts_fake_grok_and_other_lines_do_not
+    self.assertEqual(code, 0, text)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : y
+model choice: cloud grok-4.7
+why: advisory Elephant-Goldfish review. Local alternative: --local (Ollama qwen3.6:35b, $0, no grok process).
+cost estimate: $0.0102 for 172 prompt tokens x 3 calls + 1,536 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+next step: stale price. No model was called.
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.385s
+
+FAILED (failures=4)
+PASS tests.test_eval_auto_candidates 0.03s skips=0
+FAIL tests.test_eval_suite_cost_gate 0.09s skips=0
+FAIL tests.test_eval_suite_cost_gate output tail:
+eval suite: tasks=['tiny', 'other'] models=['gpt-6.1-sol'] gate=gpt-6.1-sol base=https://api.openai.com/v1
+GATE: FAIL (gpt-6.1-sol) spend blocked
+eval suite: tasks=['tiny', 'other'] models=['gpt-6.1-sol'] gate=gpt-6.1-sol base=https://api.openai.com/v1
+GATE: FAIL (gpt-6.1-sol) spend blocked
+eval suite: tasks=['tiny', 'other'] models=['gpt-6.1-sol'] gate=gpt-6.1-sol base=https://api.openai.com/v1
+GATE: FAIL (gpt-6.1-sol) spend blocked
+======================================================================
+FAIL: test_public_suite_stays_closed_until_the_sum_is_covered (tests.test_eval_suite_cost_gate.SuiteCostGateTests.test_public_suite_stays_closed_until_the_sum_is_covered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_eval_suite_cost_gate.py", line 161, in test_public_suite_stays_closed_until_the_sum_is_covered
+    self.assertIn("--yes requires --max-usd", err)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '--yes requires --max-usd' not found in 'model choice: host https://api.openai.com/v1 is not local. Local alternative is http://host.docker.internal:11435/v1 at $0 (unset OPENAI_BASE_URL).\nsuite cost estimate: $0.0102 for 2 cells on gpt-6.1-sol (OpenAI $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). No call is sent until you say yes.\nPrice for gpt-6.1-sol was fetched 2026-11-11 (older than 45 days).\nstale price. No model was called. suite cost estimate: $0.0102 for 2 cells on gpt-6.1-sol (OpenAI $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). No call is sent until you say yes. model choice: host https://api.openai.com/v1 is not local. Local alternative is http://host.docker.internal:11435/v1 at $0 (unset OPENAI_BASE_URL).\n'
+
+======================================================================
+FAIL: test_tty_answer_and_unpriced_tag_and_local_host (tests.test_eval_suite_cost_gate.SuiteCostGateTests.test_tty_answer_and_unpriced_tag_and_local_host)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_eval_suite_cost_gate.py", line 188, in test_tty_answer_and_unpriced_tag_and_local_host
+    self.assertEqual(asked.call_count, 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.028s
+
+FAILED (failures=2)
+PASS tests.test_exo_install 0.06s skips=0
+PASS tests.test_extract_python 0.04s skips=0
+FAIL tests.test_eval_lane 0.63s skips=0
+FAIL tests.test_eval_lane output tail:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+To <tmp>/logs/dolios-tests-e0_dyii3/tests_test_eval_lane/tmp/tmppwb2g6wn/origin.git
+ * [new branch]      main -> main
+Cloning into '<tmp>/logs/dolios-tests-e0_dyii3/tests_test_eval_lane/tmp/tmppwb2g6wn/clone'...
+done.
+======================================================================
+FAIL: test_guard_keeps_another_lanes_card_after_rebase (tests.test_eval_lane.EvalLaneTest.test_guard_keeps_another_lanes_card_after_rebase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_eval_lane.py", line 410, in test_guard_keeps_another_lanes_card_after_rebase
+    self.assertIn("card guard ok", progress)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'card guard ok' not found in '2026-12-27T23:19:53Z widget start\n2026-12-27T23:19:53Z widget worktree bot/eval-widget-1108\n2026-12-27T23:19:53Z skill=catalog-intake-dedupe sha=missing\n2026-12-27T23:19:53Z skill=catalog-eval-lane sha=missing\n2026-12-27T23:19:53Z skill=catalog-integrate-lane sha=missing\n2026-12-27T23:19:53Z skill=catalog-apply-and-ceiling sha=missing\n2026-12-27T23:19:53Z skill=catalog-loop-operator sha=missing\n2026-12-27T23:19:53Z widget catalog_check ok\n2026-12-27T23:19:53Z widget grill ok\n2026-12-27T23:19:53Z widget prefetch skipped: card has no git url\n2026-12-27T23:19:53Z widget grok implement skipped ($0 spend)\n2026-12-27T23:19:53Z widget parked: cloud cost gate skipped ($0 spend)\n'
+
+======================================================================
+FAIL: test_refusal_lands_only_the_rule_ledger (tests.test_eval_lane.EvalLaneTest.test_refusal_lands_only_the_rule_ledger)
+A rule refusal changes no stage: only promotion_history names the failed rules.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_eval_lane.py", line 319, in test_refusal_lands_only_the_rule_ledger
+    self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/eval-widget-1108')
+branch 'bot/eval-widget-1108' set up to track 'origin/main'.
+HEAD is now at 80d3008 seed
+cost estimate: $0.0038 for 358 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.594s
+
+FAILED (failures=2)
+PASS tests.test_followup_legacy_1208 0.66s skips=0
+PASS tests.test_fs_nav 0.05s skips=0
+PASS tests.test_gemini_install 0.05s skips=0
+PASS tests.test_free_tier_providers 0.65s skips=0
+PASS tests.test_github_release_workflow 0.13s skips=0
+PASS tests.test_gom_dogfood_1031_report 0.04s skips=1
+PASS tests.test_gitai_probe 1.17s skips=0
+PASS tests.test_dolios_launcher_p3_hermes_gemini 8.37s skips=0
+FAIL tests.test_grill_ticket 0.71s skips=0
+FAIL tests.test_grill_ticket output tail:
+======================================================================
+FAIL: test_makefile_test_target_triggers_and_help_target_does_not (tests.test_grill_ticket.GrillTicketTest.test_makefile_test_target_triggers_and_help_target_does_not)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_grill_ticket.py", line 242, in test_makefile_test_target_triggers_and_help_target_does_not
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : cost estimate: $0.0047 for 832 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+
+
+======================================================================
+FAIL: test_no_behavior_change_writes_no_exit_section (tests.test_grill_ticket.GrillTicketTest.test_no_behavior_change_writes_no_exit_section)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_grill_ticket.py", line 227, in test_no_behavior_change_writes_no_exit_section
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : cost estimate: $0.0047 for 833 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+
+
+======================================================================
+FAIL: test_tools_off_flags_and_turn_split (tests.test_grill_ticket.GrillTicketTest.test_tools_off_flags_and_turn_split)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_grill_ticket.py", line 160, in test_tools_off_flags_and_turn_split
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : cost estimate: $0.0047 for 830 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.668s
+
+FAILED (failures=7)
+PASS tests.test_grok_trace_export_redact 0.07s skips=0
+PASS tests.test_handoff_headless_1105 0.04s skips=1
+PASS tests.test_harness2_local_cases 0.09s skips=0
+PASS tests.test_grok_trace_export 0.29s skips=0
+PASS tests.test_harness2_local_drive 1.09s skips=5
+PASS tests.test_gpu_lane_driver 2.73s skips=0
+PASS tests.test_harness2_local_surface 0.42s skips=0
+PASS tests.test_harness2_surface_symlink 0.10s skips=0
+PASS tests.test_harnessrouter_probe 0.10s skips=0
+PASS tests.test_headson_fail_closed 0.04s skips=1
+PASS tests.test_headson_modular_ci 0.04s skips=0
+PASS tests.test_harness2_local_propose 1.76s skips=0
+PASS tests.test_headson_one_preview 0.04s skips=0
+PASS tests.test_headson_receipt_fields 0.04s skips=0
+PASS tests.test_headson_single_flight 0.07s skips=0
+PASS tests.test_headson_verdict_card_frozen 0.04s skips=0
+PASS tests.test_hedge 0.10s skips=0
+PASS tests.test_hedge_ledger_symlink 0.04s skips=0
+PASS tests.test_headson_probe 0.43s skips=0
+PASS tests.test_hermes_feedback_probe 0.04s skips=0
+PASS tests.test_hermes_install 0.06s skips=0
+PASS tests.test_hermes_landed_status 0.04s skips=1
+PASS tests.test_hiroute_modular_ci 0.03s skips=0
+PASS tests.test_hiroute_offline_fail_closed 0.15s skips=0
+PASS tests.test_hiroute_receipt_on_main 0.04s skips=1
+PASS tests.test_hiroute_single_flight 0.04s skips=0
+PASS tests.test_hiroute_verdict 0.04s skips=0
+PASS tests.test_home_sig_148 0.04s skips=0
+PASS tests.test_home_sig_doc 0.07s skips=0
+PASS tests.test_harness2_local_stage 1.98s skips=0
+PASS tests.test_hr_sigterm_exact 0.10s skips=0
+PASS tests.test_host_caps 0.75s skips=0
+PASS tests.test_install_units 1.24s skips=0
+PASS tests.test_hermes_bakeoff 2.99s skips=1
+PASS tests.test_integrate_intake 0.18s skips=0
+PASS tests.test_integrate_intake_fail 0.10s skips=0
+FAIL tests.test_integrate_land_card_conflict 3.85s skips=0
+FAIL tests.test_integrate_land_card_conflict output tail:
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_land_card_conflict.py", line 336, in test_missing_main_check_is_flagged_and_never_faked
+    self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at 0278b06 arize-shape to I2
+cost estimate: $0.0039 for 409 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+======================================================================
+FAIL: test_a_later_day_retry_removes_a_clean_old_worktree_and_lands (tests.test_integrate_land_card_conflict.StaleWorktreeTest.test_a_later_day_retry_removes_a_clean_old_worktree_and_lands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_land_card_conflict.py", line 450, in test_a_later_day_retry_removes_a_clean_old_worktree_and_lands
+    self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at caa79bc arize-shape to I2
+cost estimate: $0.0039 for 409 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.768s
+
+FAILED (failures=5, errors=1)
+PASS tests.test_integrate_lane_dispatched 0.44s skips=0
+FAIL tests.test_integrate_lane_land 0.89s skips=0
+FAIL tests.test_integrate_lane_land output tail:
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_lane_land.py", line 201, in test_grok_failure_parks_then_a_later_slug_lands_on_the_bare_remote
+    self.assertIn("grok", parked)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'grok' not found in 'cloud cost gate skipped ($0 spend)\n'
+
+======================================================================
+FAIL: test_lane_that_touches_a_protected_path_is_parked_and_never_lands (tests.test_integrate_lane_land.LaneLandTest.test_lane_that_touches_a_protected_path_is_parked_and_never_lands)
+Fix 2: an agent steered into editing scripts/ must not reach main.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_lane_land.py", line 166, in test_lane_that_touches_a_protected_path_is_parked_and_never_lands
+    self.assertIn("path allowlist", parked)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'path allowlist' not found in 'cloud cost gate skipped ($0 spend)\n'
+
+======================================================================
+FAIL: test_stop_during_review_parks_before_push (tests.test_integrate_lane_land.LaneLandTest.test_stop_during_review_parks_before_push)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_lane_land.py", line 338, in test_stop_during_review_parks_before_push
+    self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-fallback: binary missing: <tmp>/home/.cache/dolios/tools/destructive-command-guard/unpack/dcg
+dcg-fallback: binary missing: <tmp>/home/.cache/dolios/tools/destructive-command-guard/unpack/dcg
+dcg-fallback: binary missing: <tmp>/home/.cache/dolios/tools/destructive-command-guard/unpack/dcg
+Preparing worktree (new branch 'bot/integrate-reviewstop-1108')
+branch 'bot/integrate-reviewstop-1108' set up to track 'origin/main'.
+HEAD is now at a56c16e seed
+cost estimate: $0.0039 for 407 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.855s
+
+FAILED (failures=3)
+FAIL tests.test_integrate_main_check_export 4.30s skips=0
+FAIL tests.test_integrate_main_check_export output tail:
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_main_check_export.py", line 228, in test_planted_pyc_next_to_run_on_main_cannot_forge_i3
+    self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at 6cb2add run-on-main imports a sibling
+cost estimate: $0.0039 for 409 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+======================================================================
+FAIL: test_run_on_main_passes_from_the_throwaway_worktree_and_leaves_nothing (tests.test_integrate_main_check_export.RunOnMainExportTest.test_run_on_main_passes_from_the_throwaway_worktree_and_leaves_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_main_check_export.py", line 244, in test_run_on_main_passes_from_the_throwaway_worktree_and_leaves_nothing
+    self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at 3e88aac run-on-main imports a sibling
+cost estimate: $0.0039 for 409 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.206s
+
+FAILED (failures=7, errors=1)
+FAIL tests.test_integrate_hardening2 11.56s skips=0
+FAIL tests.test_integrate_hardening2 output tail:
+======================================================================
+ERROR: test_a_sigkilled_real_lane_is_cleared_and_relaunches (tests.test_integrate_hardening2.DeadLaneSweepTest.test_a_sigkilled_real_lane_is_cleared_and_relaunches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_hardening2.py", line 286, in test_a_sigkilled_real_lane_is_cleared_and_relaunches
+    self.assertIsNone(proc.poll(), "the lane ended before its check")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 is not None : the lane ended before its check
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_hardening2.py", line 290, in test_a_sigkilled_real_lane_is_cleared_and_relaunches
+    os.killpg(proc.pid, signal.SIGKILL)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+ProcessLookupError: [Errno 3] No such process
+
+======================================================================
+FAIL: test_a_lane_helper_edit_that_lands_at_i2_cannot_pass_the_tick_recheck (tests.test_integrate_hardening2.RecheckNotSteerableTest.test_a_lane_helper_edit_that_lands_at_i2_cannot_pass_the_tick_recheck)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_hardening2.py", line 56, in test_a_lane_helper_edit_that_lands_at_i2_cannot_pass_the_tick_recheck
+    self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at 8eafa6b arize-shaped check imports shapelib from its root
+cost estimate: $0.0039 for 407 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 34 tests in 11.459s
+
+FAILED (failures=1, errors=1)
+FAIL tests.test_integrate_main_check_fu 5.85s skips=3
+FAIL tests.test_integrate_main_check_fu output tail:
+FAIL: test_s2_unchanged_dir_still_reaches_i3_with_a_bound_receipt (tests.test_integrate_main_check_fu.RunOnMainPreLaneCopyTest.test_s2_unchanged_dir_still_reaches_i3_with_a_bound_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_main_check_fu.py", line 294, in test_s2_unchanged_dir_still_reaches_i3_with_a_bound_receipt
+    self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at c896dfa run-on-main on main
+cost estimate: $0.0039 for 408 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+======================================================================
+FAIL: test_t1_a_lane_edit_outside_the_slug_dir_cannot_steer_run_on_main (tests.test_integrate_main_check_fu.RunOnMainPreLaneCopyTest.test_t1_a_lane_edit_outside_the_slug_dir_cannot_steer_run_on_main)
+Tester T1: a smoke_<slug>.py edit (allowed by the guard) must not be
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_main_check_fu.py", line 280, in test_t1_a_lane_edit_outside_the_slug_dir_cannot_steer_run_on_main
+    self.assertEqual(run.returncode, 0, (paths.read_text() if paths.exists() else "") + "\n".join(
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        l for l in run.stderr.splitlines() if "dcg-disabled" not in l)[-2500:])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at e1f3976 run-on-main on main
+cost estimate: $0.0039 for 408 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+----------------------------------------------------------------------
+Ran 27 tests in 5.746s
+
+FAILED (failures=6, skipped=3)
+PASS tests.test_integrate_sandlock_confine 0.20s skips=0
+PASS tests.test_integrate_sandlock_fallback 0.23s skips=0
+PASS tests.test_integrate_sandlock_flag 0.25s skips=0
+PASS tests.test_integrate_sandlock_idempotency 0.18s skips=0
+FAIL tests.test_integrate_sandlock_lane_hook 0.32s skips=0
+FAIL tests.test_integrate_sandlock_lane_hook output tail:
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+To <tmp>/logs/dolios-tests-e0_dyii3/tests_test_integrate_sandlock_lane_hook/tmp/tmpeb0hbub3/origin.git
+ * [new branch]      main -> main
+Cloning into '<tmp>/logs/dolios-tests-e0_dyii3/tests_test_integrate_sandlock_lane_hook/tmp/tmpeb0hbub3/clone'...
+done.
+To <tmp>/logs/dolios-tests-e0_dyii3/tests_test_integrate_sandlock_lane_hook/tmp/tmpeb0hbub3/origin.git
+   49010c5..2c6412d  main -> main
+======================================================================
+FAIL: test_receipt_stays_in_worktree_and_apply_refusal_still_lands (tests.test_integrate_sandlock_lane_hook.SandlockLaneHookTest.test_receipt_stays_in_worktree_and_apply_refusal_still_lands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_sandlock_lane_hook.py", line 101, in test_receipt_stays_in_worktree_and_apply_refusal_still_lands
+    self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-hookslug-1108')
+branch 'bot/integrate-hookslug-1108' set up to track 'origin/main'.
+HEAD is now at 2c6412d hook seed
+cost estimate: $0.0039 for 408 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.278s
+
+FAILED (failures=1)
+PASS tests.test_integrate_sandlock_modular_ci 0.75s skips=0
+PASS tests.test_integrate_sandlock_run_on_main 0.37s skips=0
+PASS tests.test_jev_decision_skill 0.04s skips=0
+FAIL tests.test_integrate_main_check_trust 6.98s skips=0
+FAIL tests.test_integrate_main_check_trust output tail:
+cost estimate: $0.0039 for 408 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+======================================================================
+FAIL: test_t1_lane_self_promotes_its_card_with_main_unmoved (tests.test_integrate_main_check_trust.LaneCannotForgeI3Test.test_t1_lane_self_promotes_its_card_with_main_unmoved)
+T-B1: a plain fast-forward used to land the lane's card text.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_main_check_trust.py", line 148, in test_t1_lane_self_promotes_its_card_with_main_unmoved
+    self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at 0c42a5b arize-shape to I2
+cost estimate: $0.0039 for 408 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+======================================================================
+FAIL: test_t2_lane_added_run_on_main_does_not_run (tests.test_integrate_main_check_trust.LaneCannotForgeI3Test.test_t2_lane_added_run_on_main_does_not_run)
+T-B2: a lane-added eval/integrate/<slug>/run-on-main.sh must not run.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_main_check_trust.py", line 169, in test_t2_lane_added_run_on_main_does_not_run
+    self.assertIn("run-on-main.sh is trusted", run.stderr + run.stdout)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'run-on-main.sh is trusted' not found in "dcg-disabled\ndcg-disabled\ndcg-disabled\nPreparing worktree (new branch 'bot/integrate-arize-shape-1206')\nbranch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.\nHEAD is now at 0c42a5b arize-shape to I2\ncost estimate: $0.0039 for 408 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.\nPrice for grok-4.7 was fetched 2026-11-11 (older than 45 days).\nskipping: stale price. $0 spend. No model was called\nparked: cloud cost gate skipped ($0 spend)\n"
+
+----------------------------------------------------------------------
+Ran 24 tests in 6.883s
+
+FAILED (failures=4)
+PASS tests.test_key_store 0.23s skips=0
+PASS tests.test_kenfold_probe 0.49s skips=0
+PASS tests.test_kolibri1_gpu_busy_bound 0.06s skips=0
+PASS tests.test_kolibri1_lane_single_flight 0.04s skips=0
+PASS tests.test_lab_stage 0.04s skips=0
+PASS tests.test_kolibri_receipt_absolute 0.05s skips=0
+PASS tests.test_laguna_smoke_note 0.04s skips=0
+FAIL tests.test_dolios_local_build_eval 31.55s skips=1
+FAIL tests.test_dolios_local_build_eval output tail:
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'FAIL'
+- crash
++ FAIL
+ : t03-rename-symbol
+
+======================================================================
+FAIL: test_recover_when_the_stub_comes_back (tests.test_dolios_local_build_eval.EvalRunnerTests.test_recover_when_the_stub_comes_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_local_build_eval.py", line 423, in test_recover_when_the_stub_comes_back
+    self.assertEqual(up.returncode, 0, up.stdout + up.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : pass 0/1 rate=0.0 summary=<repo>/tmp/local-build-eval-tests/eval-8vc_0guw/pipelines/dogfood/build-local-eval/20261227T232013594363Z/summary.json
+
+
+======================================================================
+FAIL: test_scratch_stays_in_this_worktree_when_cwd_and_tmpdir_point_elsewhere (tests.test_dolios_local_build_eval.EvalRunnerTests.test_scratch_stays_in_this_worktree_when_cwd_and_tmpdir_point_elsewhere)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_local_build_eval.py", line 492, in test_scratch_stays_in_this_worktree_when_cwd_and_tmpdir_point_elsewhere
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : pass 0/1 rate=0.0 summary=<repo>/pipelines/dogfood/build-local-eval/20261227T232015049061Z/summary.json
+
+
+======================================================================
+FAIL: test_solve_mode_passes_all_eight (tests.test_dolios_local_build_eval.EvalRunnerTests.test_solve_mode_passes_all_eight)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_local_build_eval.py", line 304, in test_solve_mode_passes_all_eight
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : pass 0/8 rate=0.0 summary=<repo>/tmp/local-build-eval-tests/eval-q82vxx1j/pipelines/dogfood/build-local-eval/20261227T232016001715Z/summary.json
+
+
+----------------------------------------------------------------------
+Ran 19 tests in 31.482s
+
+FAILED (failures=8, skipped=1)
+FAIL tests.test_lane_cost_gate 0.67s skips=0
+FAIL tests.test_lane_cost_gate output tail:
+======================================================================
+FAIL: test_symlink_auth_fails_closed (tests.test_lane_cost_gate.GrokCliSessionGateTests.test_symlink_auth_fails_closed)
+Fail: a symlink to a user-owned 0600 file counts as a login.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_cost_gate.py", line 634, in test_symlink_auth_fails_closed
+    self._assert_fail_closed(verdict, "auth.json is a symlink")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/test_lane_cost_gate.py", line 529, in _assert_fail_closed
+    self.assertIn(needle, verdict["reason"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'auth.json is a symlink' not found in 'skipping: stale price. $0 spend. No model was called'
+
+======================================================================
+FAIL: test_too_open_auth_fails_closed (tests.test_lane_cost_gate.GrokCliSessionGateTests.test_too_open_auth_fails_closed)
+Fail: a group/world-readable auth.json is treated as a login.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_cost_gate.py", line 435, in test_too_open_auth_fails_closed
+    self.assertIn("0600 or 0400 exactly", verdict["reason"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '0600 or 0400 exactly' not found in 'skipping: stale price. $0 spend. No model was called'
+
+======================================================================
+FAIL: test_unset_home_fails_closed (tests.test_lane_cost_gate.GrokCliSessionGateTests.test_unset_home_fails_closed)
+Fail: an unset HOME falls back to the operator's real home.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_cost_gate.py", line 716, in test_unset_home_fails_closed
+    self._assert_fail_closed(verdict, "HOME is unset")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/tests/test_lane_cost_gate.py", line 529, in _assert_fail_closed
+    self.assertIn(needle, verdict["reason"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'HOME is unset' not found in 'skipping: stale price. $0 spend. No model was called'
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.583s
+
+FAILED (failures=32, errors=1)
+PASS tests.test_lane_cwd 0.33s skips=0
+FAIL tests.test_lane_git_env 2.13s skips=0
+FAIL tests.test_lane_git_env output tail:
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+To <tmp>/logs/dolios-tests-e0_dyii3/tests_test_lane_git_env/tmp/tmpd5uzruug/origin.git
+ * [new branch]      main -> main
+Cloning into '<tmp>/logs/dolios-tests-e0_dyii3/tests_test_lane_git_env/tmp/tmpd5uzruug/clone'...
+done.
+======================================================================
+FAIL: test_missing_git_parks_lane_drivers_as_copy_back_refused (tests.test_lane_git_env.LaneGitEnvTest.test_missing_git_parks_lane_drivers_as_copy_back_refused)
+Drivers must park a vanished git at finalize as copy-back refused.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_git_env.py", line 909, in test_missing_git_parks_lane_drivers_as_copy_back_refused
+    self.assertIn("copy-back refused", reason, proc.stderr[-4000:] + proc.stdout[-2000:])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'copy-back refused' not found in 'cloud cost gate skipped ($0 spend)\n' : dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/eval-widget-1108')
+branch 'bot/eval-widget-1108' set up to track 'origin/main'.
+HEAD is now at d72cc83 seed
+cost estimate: $0.0038 for 358 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.059s
+
+FAILED (failures=1)
+PASS tests.test_lane_graph_legacy_attrs 0.06s skips=0
+PASS tests.test_lane_graph 2.59s skips=0
+PASS tests.test_lane_ops_sync 0.30s skips=0
+FAIL tests.test_dolios_build_local 56.01s skips=0
+FAIL tests.test_dolios_build_local output tail:
+    self.assertEqual(data["reason"], "no-change")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'no-change'
+- crash
++ no-change
+
+
+======================================================================
+FAIL: test_timeout_unloads_when_this_run_loaded_the_model (tests.test_dolios_build_local.LocalBuildTests.test_timeout_unloads_when_this_run_loaded_the_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_local.py", line 1214, in test_timeout_unloads_when_this_run_loaded_the_model
+    self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 3 : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-qojg2v4a/repo/tmp/receipts/hang-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 3 ($0 on local)
+alternative cloud grok-4.7: $0.825 (range $0.4125-$1.65), about 30 min-60 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+scope check skipped: no allow list. Name paths with files: in the task or with --allow-path.
+
+
+======================================================================
+FAIL: test_worse_tests_do_not_commit (tests.test_dolios_build_local.LocalBuildTests.test_worse_tests_do_not_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_local.py", line 950, in test_worse_tests_do_not_commit
+    self.assertEqual(data["reason"], "tests-failed")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'tests-failed'
+- crash
++ tests-failed
+
+
+----------------------------------------------------------------------
+Ran 70 tests in 55.907s
+
+FAILED (failures=38)
+FAIL tests.test_lane_confinement 7.47s skips=6
+FAIL tests.test_lane_confinement output tail:
+ create mode 100644 data/stages/widget.json
+ create mode 100644 scripts/catalog_check.py
+ create mode 100644 scripts/check_no_encoded_payloads.py
+ create mode 100644 scripts/grill_ticket.py
+ create mode 100644 scripts/run_tests.py
+ create mode 100644 scripts/test_select.py
+Initialized empty Git repository in <tmp>/logs/dolios-tests-e0_dyii3/tests_test_lane_confinement/tmp/tmp2d_aja_a/origin.git/
+branch 'main' set up to track 'origin/main'.
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+To <tmp>/logs/dolios-tests-e0_dyii3/tests_test_lane_confinement/tmp/tmp2d_aja_a/origin.git
+ * [new branch]      main -> main
+Cloning into '<tmp>/logs/dolios-tests-e0_dyii3/tests_test_lane_confinement/tmp/tmp2d_aja_a/clone'...
+done.
+lane-cage: copy-back refused: cannot resolve git dirs for the worktree
+======================================================================
+FAIL: test_lane_scripts_park_copy_back_apart_from_unavailable (tests.test_lane_confinement.GitStoreIsolationTest.test_lane_scripts_park_copy_back_apart_from_unavailable)
+Real lane scripts must map a copy-back refusal to parked 6.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_confinement.py", line 2333, in test_lane_scripts_park_copy_back_apart_from_unavailable
+    self.assertIn("copy-back refused", parked.read_text(encoding="utf-8"))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'copy-back refused' not found in 'cloud cost gate skipped ($0 spend)\n'
+
+----------------------------------------------------------------------
+Ran 89 tests in 7.342s
+
+FAILED (failures=1, skipped=6)
+PASS tests.test_langfuse_verdict 0.16s skips=0
+FAIL tests.test_lane_host_prefetch 6.17s skips=0
+FAIL tests.test_lane_host_prefetch output tail:
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_host_prefetch.py", line 755, in test_failed_fetch_parks_and_never_starts_the_cage_and_a_good_one_runs_first
+    cage_at = next(i for i, c in enumerate(log) if is_run(c))
+StopIteration
+
+======================================================================
+FAIL: test_a_disallowed_url_fetches_nothing_and_runs_card_only (tests.test_lane_host_prefetch.EvalDriverTest.test_a_disallowed_url_fetches_nothing_and_runs_card_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_host_prefetch.py", line 697, in test_a_disallowed_url_fetches_nothing_and_runs_card_only
+    self.assertTrue(any(c.startswith("GROK") for c in log), log)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : []
+
+======================================================================
+FAIL: test_a_refused_command_shows_in_the_park_reason (tests.test_lane_host_prefetch.EvalDriverTest.test_a_refused_command_shows_in_the_park_reason)
+S5/F8: the park says 'permission required', not just 'missing verdict'.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_host_prefetch.py", line 711, in test_a_refused_command_shows_in_the_park_reason
+    self.assertTrue(reason.startswith("missing verdict: permission required: Execute"), reason)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : cloud cost gate skipped ($0 spend)
+
+======================================================================
+FAIL: test_without_a_refusal_the_park_reason_is_unchanged (tests.test_lane_host_prefetch.EvalDriverTest.test_without_a_refusal_the_park_reason_is_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_lane_host_prefetch.py", line 718, in test_without_a_refusal_the_park_reason_is_unchanged
+    self.assertEqual((state / "widget.parked").read_text(encoding="utf-8").strip(), "missing verdict")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'cloud cost gate skipped ($0 spend)' != 'missing verdict'
+- cloud cost gate skipped ($0 spend)
++ missing verdict
+
+
+----------------------------------------------------------------------
+Ran 40 tests in 6.087s
+
+FAILED (failures=3, errors=2)
+PASS tests.test_lane_spend 2.82s skips=0
+PASS tests.test_i3_recheck_guards 31.31s skips=0
+PASS tests.test_laya_shadow 0.08s skips=0
+PASS tests.test_laya_trial_086 0.08s skips=2
+PASS tests.test_leann_gpu_lane_single_flight 0.04s skips=0
+PASS tests.test_leann_gpu_once 0.04s skips=0
+PASS tests.test_leann_probe 0.18s skips=0
+PASS tests.test_legacy_guard_fail_closed 0.28s skips=0
+PASS tests.test_legacy_probe_dash_fail_closed 0.13s skips=0
+PASS tests.test_launch_defaults_e2e 5.26s skips=0
+PASS tests.test_litellm_fail_closed 0.19s skips=0
+PASS tests.test_litellm_gpu_busy_wait 0.05s skips=0
+PASS tests.test_litellm_main_ancestor 0.04s skips=0
+PASS tests.test_litellm_readonly_probe 0.04s skips=0
+PASS tests.test_litellm_single_flight 0.06s skips=0
+PASS tests.test_litellm_verdict_evidence 0.04s skips=0
+PASS tests.test_litellm_verdict_omits_ceiling 0.04s skips=0
+PASS tests.test_llama_cpp_ngram_mod_probe 0.58s skips=0
+PASS tests.test_llama_ngram_default_off 0.08s skips=0
+PASS tests.test_llama_ngram_fail_recover 0.13s skips=0
+PASS tests.test_llama_ngram_hook 0.11s skips=0
+FAIL tests.test_line_cap_retry 2.65s skips=0
+FAIL tests.test_line_cap_retry output tail:
+- crash
++ PASS-REJECTED
+
+
+======================================================================
+FAIL: test_over_line_cap_retries_with_file_cap_shaped_feedback (tests.test_line_cap_retry.LineCapRetryTests.test_over_line_cap_retries_with_file_cap_shaped_feedback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_line_cap_retry.py", line 78, in test_over_line_cap_retries_with_file_cap_shaped_feedback
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-tmy_kqar/repo/tmp/receipts/plan-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 2 ($0 on local)
+alternative cloud grok-4.7: $0.55 (range $0.275-$1.1), about 20 min-40 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+======================================================================
+FAIL: test_under_line_cap_does_not_retry (tests.test_line_cap_retry.LineCapRetryTests.test_under_line_cap_does_not_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_line_cap_retry.py", line 121, in test_under_line_cap_does_not_retry
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-_te3deu8/repo/tmp/receipts/plan-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 3 ($0 on local)
+alternative cloud grok-4.7: $0.825 (range $0.4125-$1.65), about 30 min-60 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.554s
+
+FAILED (failures=3)
+PASS tests.test_llama_ngram_model_guard 0.08s skips=0
+PASS tests.test_llama_ngram_single_flight 0.08s skips=0
+PASS tests.test_llama_ngram_mismatch_fallback 0.33s skips=0
+PASS tests.test_llamacpp_nommap_lane 0.57s skips=0
+PASS tests.test_local_lab_budget 0.05s skips=0
+PASS tests.test_loop_latest_gitignored 0.03s skips=0
+PASS tests.test_loop_paint 0.10s skips=0
+PASS tests.test_loop_runtime_paths 0.05s skips=0
+PASS tests.test_local_bench 1.29s skips=0
+PASS tests.test_loop_worktree_behavior 0.70s skips=0
+PASS tests.test_loop_worktree_mkdir 0.09s skips=0
+PASS tests.test_loop_worktree_lock 0.36s skips=0
+PASS tests.test_loop_worktree_pin 0.27s skips=0
+PASS tests.test_mempalace_probe 1.17s skips=0
+FAIL tests.test_model_choice 0.45s skips=0
+FAIL tests.test_model_choice output tail:
+Traceback (most recent call last):
+  File "<repo>/tests/test_model_choice.py", line 228, in test_cloud_call_prints_the_estimate_and_does_not_send_without_yes
+    self.assertIn("no TTY", str(caught.exception))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'no TTY' not found in 'stale price. No model was called.'
+
+======================================================================
+FAIL: test_cloud_call_without_a_key_fails_closed_after_the_estimate (tests.test_model_choice.ResolveTests.test_cloud_call_without_a_key_fails_closed_after_the_estimate)
+Fail: a covering yes still posts when the provider key is unset.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_model_choice.py", line 359, in test_cloud_call_without_a_key_fails_closed_after_the_estimate
+    self.assertIn("no cloud key", text.lower())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'no cloud key' not found in 'stale price. no model was called.'
+
+======================================================================
+FAIL: test_compare_cli_without_a_key_exits_nonzero (tests.test_model_choice.ResolveTests.test_compare_cli_without_a_key_exits_nonzero)
+Fail: compare --yes --max-usd still starts when the key is unset.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_model_choice.py", line 409, in test_compare_cli_without_a_key_exits_nonzero
+    self.assertIn("no cloud key", blob.lower())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'no cloud key' not found in 'model choice: cloud grok-4.7\nwhy: paid compare; the recorded local run stays $0 and is not called again\nalternative local: $0 (range $0-$0); basis: recorded local run, no new spend\ncloud wall: 1-4 min (static floor 5-30s per case, no compare duration history)\ncompare catalog-fit (8 cases) on grok-4.7: ~6,568 input + ~257 output tokens (approx) = $0.0147 (xai price $2.00/$6.00 per 1m, docs.x.ai/docs/models, fetched 2026-11-11). run it? [y/n]\nprice for grok-4.7 was fetched 2026-11-11 (older than 45 days). pass --accept-stale-price to continue.\nstale price\n'
+
+======================================================================
+FAIL: test_paid_cloud_socket_is_blocked_when_no_transport_is_injected (tests.test_model_choice.ResolveTests.test_paid_cloud_socket_is_blocked_when_no_transport_is_injected)
+Off a TTY the estimate gate stops first. A covering yes still cannot
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_model_choice.py", line 319, in test_paid_cloud_socket_is_blocked_when_no_transport_is_injected
+    self.assertIn("no TTY", str(caught.exception))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'no TTY' not found in 'stale price. No model was called.'
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.331s
+
+FAILED (failures=6)
+PASS tests.test_model_choice_runners 0.21s skips=0
+PASS tests.test_model_lock 0.53s skips=0
+PASS tests.test_model_prices_refresh 0.10s skips=0
+PASS tests.test_moira_probe 0.15s skips=0
+PASS tests.test_dolios_build_local_review_ci 68.06s skips=0
+PASS tests.test_mut_cloud2_harness 0.03s skips=1
+PASS tests.test_launch_headless_e2e 10.17s skips=0
+PASS tests.test_mut_cloud_harness 0.04s skips=1
+PASS tests.test_mut_cloud_survivors 0.29s skips=0
+PASS tests.test_mut_preflight_harness 0.04s skips=1
+PASS tests.test_mut_preflight_survivors 0.34s skips=0
+PASS tests.test_mut_review_harness 0.04s skips=1
+PASS tests.test_lane_prefetch_hostile 16.75s skips=0
+PASS tests.test_multiagents_trial 2.41s skips=0
+PASS tests.test_mvp2_t3_daemon_stop 2.00s skips=0
+FAIL tests.test_mut_review_size_cap 2.68s skips=0
+FAIL tests.test_mut_review_size_cap output tail:
+ * [new branch]      main -> main
+======================================================================
+ERROR: test_two_hundred_fifty_one_lines_are_rejected_and_two_hundred_fifty_pass (tests.test_mut_review_size_cap.SizeCapTests.test_two_hundred_fifty_one_lines_are_rejected_and_two_hundred_fifty_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_mut_review_size_cap.py", line 137, in test_two_hundred_fifty_one_lines_are_rejected_and_two_hundred_fifty_pass
+    size = self._size(over_receipt)
+  File "<repo>/tests/test_mut_review_size_cap.py", line 57, in _size
+    return data["checks"]["size"]
+           ~~~~~~~~~~~~~~^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+FAIL: test_four_files_are_rejected_and_three_files_pass (tests.test_mut_review_size_cap.SizeCapTests.test_four_files_are_rejected_and_three_files_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_mut_review_size_cap.py", line 86, in test_four_files_are_rejected_and_three_files_pass
+    self.assertEqual(data["status"], "PASS-REJECTED")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'PASS-REJECTED'
+- crash
++ PASS-REJECTED
+
+
+======================================================================
+FAIL: test_over_the_line_cap_retries_then_hard_stops (tests.test_mut_review_size_cap.SizeCapTests.test_over_the_line_cap_retries_then_hard_stops)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_mut_review_size_cap.py", line 174, in test_over_the_line_cap_retries_then_hard_stops
+    self.assertEqual(data["status"], "PASS-REJECTED")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'PASS-REJECTED'
+- crash
++ PASS-REJECTED
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.583s
+
+FAILED (failures=2, errors=1)
+PASS tests.test_mvp_1031_dogfood_reports 0.04s skips=1
+PASS tests.test_mvp2_t5_receipts 0.24s skips=0
+PASS tests.test_mvp_1031_realfail2_receipts 0.04s skips=1
+PASS tests.test_mvp_1031_realfail3_receipts 0.04s skips=1
+PASS tests.test_mvp_1031_realfail_receipts 0.04s skips=1
+PASS tests.test_mvp_1031_sixtask_int_report 0.04s skips=1
+PASS tests.test_mvp_1031_sixtask_report 0.04s skips=1
+PASS tests.test_neatroots_ancestor_guard 0.04s skips=0
+PASS tests.test_neatroots_double_run 0.04s skips=0
+PASS tests.test_neatroots_fail_closed 0.03s skips=0
+PASS tests.test_neatroots_fixture 0.03s skips=0
+PASS tests.test_mvp_1031_receipt 0.36s skips=1
+PASS tests.test_neatroots_run_kind 0.04s skips=0
+PASS tests.test_neatroots_verdict 0.03s skips=0
+PASS tests.test_neuronto_ard_probe 0.07s skips=0
+PASS tests.test_neatroots_receipt_behavior 0.33s skips=1
+PASS tests.test_ollama_run_on_main_ancestor 0.03s skips=0
+PASS tests.test_ollama_adapter 0.10s skips=0
+PASS tests.test_mut_cloud2_survivors 4.21s skips=0
+PASS tests.test_ollama_run_on_main_lock 0.04s skips=0
+PASS tests.test_ollama_run_on_main_probe 0.04s skips=0
+PASS tests.test_ollama_verdict_shape 0.04s skips=0
+PASS tests.test_open_steps_probe 0.06s skips=0
+PASS tests.test_opencode_compat_completion 0.05s skips=0
+PASS tests.test_opencode_mem_fail_closed 0.05s skips=2
+PASS tests.test_opencode_mem_receipt_gate 0.06s skips=1
+PASS tests.test_opencode_mem_single_flight 0.09s skips=0
+PASS tests.test_mvp2_t4_timeout_step 2.36s skips=0
+PASS tests.test_operator_filemode 0.05s skips=0
+PASS tests.test_osc_frontmatter_probe 0.09s skips=0
+FAIL tests.test_dolioslib_tmp_cleanup 52.87s skips=0
+FAIL tests.test_dolioslib_tmp_cleanup output tail:
+======================================================================
+FAIL: test_module_run_stays_clean_when_separate_process_creates_dolios_hr_dir (tests.test_dolioslib_tmp_cleanup.DolioslibTmpCleanupTests.test_module_run_stays_clean_when_separate_process_creates_dolios_hr_dir)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolioslib_tmp_cleanup.py", line 217, in test_module_run_stays_clean_when_separate_process_creates_dolios_hr_dir
+    _assert_child_clean(
+    ~~~~~~~~~~~~~~~~~~~^
+        [sys.executable, "-m", "unittest", *MODULES],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        foreign=sibling,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<repo>/tests/test_dolioslib_tmp_cleanup.py", line 192, in _assert_child_clean
+    raise AssertionError("leaked: " + "; ".join(problems))
+AssertionError: leaked: host /tmp paths still present: <repo>/pipelines/smoke/repoharness, <repo>/pipelines/smoke/sponsio, <repo>/pipelines/smoke/opensteps, <repo>/pipelines/smoke/graphjin, <repo>/pipelines/smoke/bugpatrol, <repo>/pipelines/smoke/antislop, <repo>/pipelines/smoke/rulora, <repo>/pipelines/smoke/har, <repo>/pipelines/smoke/cassmemory, <repo>/pipelines/smoke/smolvm, <repo>/pipelines/smoke/brigade, <repo>/pipelines/smoke/runx
+
+----------------------------------------------------------------------
+Ran 4 tests in 52.832s
+
+FAILED (failures=1)
+PASS tests.test_otel 0.48s skips=3
+PASS tests.test_pipeline_retro 0.06s skips=0
+PASS tests.test_opencode_mem_probe 0.91s skips=0
+PASS tests.test_ponytail_skills_pack_probe 0.15s skips=0
+PASS tests.test_opencontext_probe 0.83s skips=0
+PASS tests.test_pregate_gate_hash 0.23s skips=0
+PASS tests.test_launch_session_e2e 15.78s skips=0
+PASS tests.test_pregate_orphans 0.04s skips=0
+PASS tests.test_phoenix_service 1.20s skips=0
+PASS tests.test_pregate_long_tmpdir 1.96s skips=0
+PASS tests.test_promotion_rules 0.27s skips=0
+PASS tests.test_pull_gate 0.44s skips=0
+PASS tests.test_proc_reap 2.75s skips=0
+PASS tests.test_registry 0.04s skips=0
+PASS tests.test_release_notes 0.04s skips=0
+PASS tests.test_remaining_home_sigs 0.06s skips=0
+PASS tests.test_quickstart_commands 0.98s skips=0
+PASS tests.test_repowise_double_run 0.10s skips=0
+PASS tests.test_repowise_modular_ci 0.04s skips=0
+PASS tests.test_repository_harness_probe 0.54s skips=0
+PASS tests.test_repowise_receipt_gate 0.15s skips=0
+PASS tests.test_repowise_run_kind 0.04s skips=0
+PASS tests.test_repowise_verdict_ceiling 0.04s skips=0
+PASS tests.test_repowise_verdict_metric 0.04s skips=0
+PASS tests.test_restore_operator_launcher 0.35s skips=0
+PASS tests.test_retry_previous_diff 0.10s skips=0
+PASS tests.test_review_quality_replay 0.04s skips=1
+PASS tests.test_robrain_probe 0.78s skips=0
+PASS tests.test_pregate_apport 6.15s skips=0
+PASS tests.test_sandlock_trial_profile 0.36s skips=0
+FAIL tests.test_scored_task_fallback 0.08s skips=0
+FAIL tests.test_scored_task_fallback output tail:
+======================================================================
+FAIL: test_explicit_tag_timeout_and_public_host_do_not_retry (tests.test_scored_task_fallback.ScoredTaskFallbackTests.test_explicit_tag_timeout_and_public_host_do_not_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_scored_task_fallback.py", line 139, in test_explicit_tag_timeout_and_public_host_do_not_retry
+    self.assertEqual(self.calls, ["gpt-6.1-sol"], err)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['gpt-6.1-sol']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'gpt-6.1-sol'
+
+- []
++ ['gpt-6.1-sol'] : model choice: host https://api.openai.com/v1 is not local. Local alternative is http://host.docker.internal:11435/v1 at $0 (unset OPENAI_BASE_URL).
+cost estimate: $0.0051 for 6 prompt tokens + 512 completion-token allowance (approx) on gpt-6.1-sol (OpenAI $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). No call is sent until you say yes.
+Price for gpt-6.1-sol was fetched 2026-11-11 (older than 45 days).
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+FAILED (failures=1)
+FAIL tests.test_scored_task_paid_host 0.08s skips=0
+FAIL tests.test_scored_task_paid_host output tail:
+======================================================================
+FAIL: test_public_host_does_not_send_until_the_estimate_is_accepted (tests.test_scored_task_paid_host.ScoredTaskPaidHostTest.test_public_host_does_not_send_until_the_estimate_is_accepted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_scored_task_paid_host.py", line 91, in test_public_host_does_not_send_until_the_estimate_is_accepted
+    self.assertIn("no TTY", blob)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'no TTY' not found in 'stale price. No model was called. cost estimate: $0.0051 for 6 prompt tokens + 512 completion-token allowance (approx) on gpt-6.1-sol (OpenAI $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). No call is sent until you say yes. model choice: host https://api.openai.com/v1 is not local. Local alternative is http://host.docker.internal:11435/v1 at $0 (unset OPENAI_BASE_URL).\nmodel choice: host https://api.openai.com/v1 is not local. Local alternative is http://host.docker.internal:11435/v1 at $0 (unset OPENAI_BASE_URL).\ncost estimate: $0.0051 for 6 prompt tokens + 512 completion-token allowance (approx) on gpt-6.1-sol (OpenAI $2.00/$10.00 per 1M, developers.openai.com/api/docs/pricing, fetched 2026-11-11). No call is sent until you say yes.\nPrice for gpt-6.1-sol was fetched 2026-11-11 (older than 45 days).\n'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+FAILED (failures=1)
+PASS tests.test_scoring_rollup 0.03s skips=0
+PASS tests.test_selfhost_1031_log 0.11s skips=1
+PASS tests.test_shimmy_ensure 0.05s skips=0
+PASS tests.test_run_tests 1.29s skips=0
+PASS tests.test_sloptrim_probe 0.29s skips=0
+PASS tests.test_smoke_098_bad_timeout 0.39s skips=0
+PASS tests.test_ollama_run_on_main_fail 8.87s skips=0
+PASS tests.test_smoke_103_bad_timeout 0.41s skips=0
+PASS tests.test_smoke_106_bad_timeout 0.39s skips=0
+PASS tests.test_smoke_128_bad_timeout 0.41s skips=0
+PASS tests.test_smoke_137_tree_hash_symlink 0.06s skips=0
+PASS tests.test_smoke_140_tree_hash_symlink 0.07s skips=0
+PASS tests.test_smoke_148_receipt_absolute 0.04s skips=0
+PASS tests.test_smoke_149_receipt_absolute 0.04s skips=0
+PASS tests.test_smoke_131_bad_timeout 0.42s skips=0
+PASS tests.test_smoke_receipt_absolute 0.06s skips=0
+PASS tests.test_resource_approval_gates 4.47s skips=0
+PASS tests.test_sponsio_double_run 0.03s skips=0
+PASS tests.test_sponsio_fail_closed 0.04s skips=0
+PASS tests.test_smolvm_probe 0.23s skips=0
+PASS tests.test_sponsio_modular_ci 0.04s skips=0
+PASS tests.test_sponsio_run_kind 0.04s skips=0
+PASS tests.test_sponsio_verdict 0.05s skips=0
+PASS tests.test_sponsio_probe 0.19s skips=0
+PASS tests.test_stage_registry 0.17s skips=0
+PASS tests.test_stale_launchers 0.07s skips=0
+PASS tests.test_stale_wt_archive_flags 0.23s skips=0
+PASS tests.test_state_snapshot_109 0.06s skips=0
+PASS tests.test_squadra_probe 0.75s skips=0
+PASS tests.test_strata_receipt_ancestry 0.05s skips=0
+PASS tests.test_strata_single_flight 0.10s skips=0
+FAIL tests.test_dolios_build_local_review 83.82s skips=0
+FAIL tests.test_dolios_build_local_review output tail:
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 3 ($0 on local)
+alternative cloud grok-4.7: $0.825 (range $0.4125-$1.65), about 30 min-60 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+======================================================================
+FAIL: test_unparseable_review_is_a_reject_and_the_reason_is_fed_back (tests.test_dolios_build_local_review.ReviewLoopTests.test_unparseable_review_is_a_reject_and_the_reason_is_fed_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_local_review.py", line 419, in test_unparseable_review_is_a_reject_and_the_reason_is_fed_back
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : crash crash branch=none receipt=<repo>/tmp/local-build-tests/case-fg4_zalk/repo/tmp/receipts/plan-1/receipt.json
+model choice: local fixture:small
+why: flag --model fixture:small
+local: $0 (range $0-$0), about 21 min-71 min; basis: local $0 (fixture:small via Ollama)
+flake-gate re-runs: 2 (tests, $0)
+packed review prompts: 2 ($0 on local)
+alternative cloud grok-4.7: $0.55 (range $0.275-$1.1), about 20 min-40 min; basis: no-history implement 100000 in + 8000 out, review 12000 in + 500 out, model grok-4.7
+
+
+======================================================================
+FAIL: test_wiring_retries_spent_do_not_commit (tests.test_dolios_build_local_review.ReviewLoopTests.test_wiring_retries_spent_do_not_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_local_review.py", line 766, in test_wiring_retries_spent_do_not_commit
+    self.assertEqual(data["status"], "PASS-REJECTED")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'crash' != 'PASS-REJECTED'
+- crash
++ PASS-REJECTED
+
+
+----------------------------------------------------------------------
+Ran 52 tests in 83.712s
+
+FAILED (failures=49)
+PASS tests.test_split_route 1.73s skips=0
+PASS tests.test_structural_deleted_md 0.15s skips=0
+PASS tests.test_supersede_prefetch 0.07s skips=0
+PASS tests.test_supersede_check 0.57s skips=0
+FAIL tests.test_pregate_pasta 10.40s skips=0
+FAIL tests.test_pregate_pasta output tail:
+AssertionError: 1 != 0 : dcg-disabled
+dcg-disabled
+dcg-disabled
+Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at 8a31a19 run-on-main on main
+cost estimate: $0.0039 for 405 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+
+======================================================================
+FAIL: test_t1_a_lane_edit_outside_the_slug_dir_cannot_steer_run_on_main (tests.test_integrate_main_check_fu.RunOnMainPreLaneCopyTest.test_t1_a_lane_edit_outside_the_slug_dir_cannot_steer_run_on_main)
+Tester T1: a smoke_<slug>.py edit (allowed by the guard) must not be
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_integrate_main_check_fu.py", line 280, in test_t1_a_lane_edit_outside_the_slug_dir_cannot_steer_run_on_main
+    self.assertEqual(run.returncode, 0, (paths.read_text() if paths.exists() else "") + "\n".join(
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        l for l in run.stderr.splitlines() if "dcg-disabled" not in l)[-2500:])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Preparing worktree (new branch 'bot/integrate-arize-shape-1206')
+branch 'bot/integrate-arize-shape-1206' set up to track 'origin/main'.
+HEAD is now at 7373240 run-on-main on main
+cost estimate: $0.0039 for 405 prompt tokens + 512 completion-token allowance (approx) on grok-4.7 (xAI $2.00/$6.00 per 1M, docs.x.ai/docs/models, fetched 2026-11-11). No call is sent until you say yes.
+Price for grok-4.7 was fetched 2026-11-11 (older than 45 days).
+skipping: stale price. $0 spend. No model was called
+parked: cloud cost gate skipped ($0 spend)
+
+----------------------------------------------------------------------
+Ran 27 tests in 9.842s
+
+FAILED (failures=6)
+
+
+----------------------------------------------------------------------
+Ran 12 tests in 10.360s
+
+FAILED (failures=1)
+PASS tests.test_taste_skill_fixture 0.04s skips=0
+PASS tests.test_taste_skill_duplicate_run 0.25s skips=0
+PASS tests.test_taste_skill_receipt_gate 0.04s skips=1
+PASS tests.test_strata_bench_exit 1.67s skips=0
+PASS tests.test_taste_skill_run_kind 0.04s skips=0
+PASS tests.test_taste_skill_verdict 0.04s skips=0
+FAIL tests.test_supersede_recheck_lane 1.24s skips=1
+FAIL tests.test_supersede_recheck_lane output tail:
+    parked = (state / "supersede" / "recheck.parked").read_text(encoding="utf-8")
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/logs/dolios-tests-e0_dyii3/tests_test_supersede_recheck_lane/tmp/tmpzha6l13h/state/supersede/recheck.parked'
+
+======================================================================
+ERROR: test_timeout_parks_and_leaves_no_container (tests.test_supersede_recheck_lane.SupersedeRecheckLaneTest.test_timeout_parks_and_leaves_no_container)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_supersede_recheck_lane.py", line 405, in test_timeout_parks_and_leaves_no_container
+    parked = (state / "supersede" / "recheck.parked").read_text(encoding="utf-8")
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<tmp>/logs/dolios-tests-e0_dyii3/tests_test_supersede_recheck_lane/tmp/tmpzvpemn4u/state/supersede/recheck.parked'
+
+======================================================================
+FAIL: test_updates_only_the_watchlist_on_the_bare_remote (tests.test_supersede_recheck_lane.SupersedeRecheckLaneTest.test_updates_only_the_watchlist_on_the_bare_remote)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_supersede_recheck_lane.py", line 198, in test_updates_only_the_watchlist_on_the_bare_remote
+    self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : dcg-fallback: guard.sh missing; built-in denylist not applied; command unchanged
+dcg-fallback: guard.sh missing; built-in denylist not applied; command unchanged
+Preparing worktree (detached HEAD ea79d7a)
+HEAD is now at ea79d7a seed
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.196s
+
+FAILED (failures=1, errors=5, skipped=1)
+PASS tests.test_tmpdir_scripts 0.06s skips=0
+PASS tests.test_tool_cache 0.05s skips=0
+PASS tests.test_toolsets 0.14s skips=0
+PASS tests.test_main_check_nested_proc 20.30s skips=0
+PASS tests.test_test_cache 0.84s skips=0
+PASS tests.test_tree_sig_112 0.06s skips=0
+PASS tests.test_tracekit_probe 0.16s skips=0
+PASS tests.test_tree_sig_115 0.06s skips=0
+PASS tests.test_tree_sig_117 0.06s skips=0
+PASS tests.test_tree_sig_119 0.06s skips=0
+PASS tests.test_tree_sig_mode 0.06s skips=0
+PASS tests.test_tree_sig_copies 0.07s skips=0
+PASS tests.test_typed_decisions_receipt_absolute 0.04s skips=0
+PASS tests.test_tree_sig_root_link 0.06s skips=0
+PASS tests.test_tree_sig_symlink 0.06s skips=0
+PASS tests.test_taste_skill_probe 1.22s skips=0
+PASS tests.test_typesafe_cost_gate 0.08s skips=0
+PASS tests.test_voice_agent_always_approve 0.09s skips=0
+PASS tests.test_voice_stage0_ref 0.05s skips=0
+PASS tests.test_voice_tts_status 0.08s skips=0
+PASS tests.test_walk_onerror_signature 0.10s skips=0
+PASS tests.test_test_select 1.31s skips=0
+PASS tests.test_unscored_value_gate 0.53s skips=0
+PASS tests.test_untrusted_text_guards 0.68s skips=0
+PASS tests.test_x_intake_smoke_103_111_receipts 0.51s skips=0
+PASS tests.test_strata_status_probe 3.85s skips=0
+PASS tests.test_x_intake_smoke_106_108 1.00s skips=0
+PASS tests.test_x_intake_smoke_098_100 1.57s skips=0
+PASS tests.test_x_intake_smoke_115_116 1.79s skips=0
+PASS tests.test_x_intake_smoke_117_118 1.40s skips=0
+PASS tests.test_skillup_engine 8.49s skips=1
+PASS tests.test_x_intake_smoke_119_121 8.26s skips=0
+PASS tests.test_x_intake_smoke_112_114 9.79s skips=0
+PASS tests.test_pregate_concurrent 22.89s skips=0
+PASS tests.test_x_intake_smoke_128_130 8.71s skips=0
+PASS tests.test_x_intake_smoke_148 1.28s skips=0
+PASS tests.test_x_intake_smoke_137_139 10.44s skips=0
+PASS tests.test_x_intake_smoke_154 1.27s skips=0
+PASS tests.test_x_intake_smoke_149 3.14s skips=0
+PASS tests.test_x_intake_smoke_155 1.11s skips=0
+PASS tests.test_x_intake_smoke_131_133 15.21s skips=0
+PASS tests.test_x_intake_smoke_157 2.57s skips=0
+PASS tests.test_x_intake_smoke_122_124 18.05s skips=0
+PASS tests.test_x_intake_smoke_156 4.38s skips=0
+PASS tests.test_x_intake_smoke_158 2.38s skips=0
+PASS tests.test_x_intake_smoke_159 2.51s skips=0
+PASS tests.test_x_intake_smoke_160 2.63s skips=0
+PASS tests.test_x_intake_smoke_162 2.38s skips=0
+PASS tests.test_x_intake_smoke_163 2.37s skips=0
+PASS tests.test_x_intake_smoke_161 3.21s skips=0
+PASS tests.test_x_intake_smoke_164 2.37s skips=0
+PASS tests.test_x_intake_smoke_165 2.43s skips=0
+PASS tests.test_x_intake_smoke_167 2.42s skips=0
+PASS tests.test_x_intake_smoke_166 2.42s skips=0
+PASS tests.test_x_intake_smoke_143_145 15.49s skips=1
+PASS tests.test_x_intake_smoke_168 2.42s skips=0
+PASS tests.test_x_intake_smoke_169 2.42s skips=0
+PASS tests.test_x_intake_smoke_171 2.42s skips=0
+PASS tests.test_x_intake_smoke_170 2.43s skips=0
+PASS tests.test_x_intake_smoke_172 2.42s skips=0
+PASS tests.test_x_intake_smoke_173 2.43s skips=0
+PASS tests.test_x_intake_smoke_174 2.43s skips=0
+PASS tests.test_x_intake_smoke_175 2.43s skips=0
+PASS tests.test_x_intake_smoke_176 2.43s skips=0
+PASS tests.test_x_intake_smoke_182 0.10s skips=0
+PASS tests.test_x_intake_smoke_177 2.43s skips=0
+PASS tests.test_x_intake_smoke_178 2.42s skips=0
+PASS tests.test_x_intake_smoke_179 2.43s skips=0
+PASS tests.test_x_intake_smoke_183 2.44s skips=0
+PASS tests.test_x_intake_smoke_184 2.43s skips=0
+PASS tests.test_x_intake_smoke_185 2.42s skips=0
+PASS tests.test_x_intake_smoke_186 2.43s skips=0
+PASS tests.test_x_intake_smoke_187 2.43s skips=0
+PASS tests.test_x_intake_smoke_188 2.43s skips=0
+PASS tests.test_x_intake_smoke_189 2.43s skips=0
+PASS tests.test_x_intake_smoke_190 2.42s skips=0
+PASS tests.test_x_intake_smoke_191 2.43s skips=0
+PASS tests.test_x_intake_smoke_192 2.42s skips=0
+PASS tests.test_x_intake_smoke_193 2.42s skips=0
+PASS tests.test_x_intake_smoke_194 2.42s skips=0
+PASS tests.test_x_intake_smoke_195 2.43s skips=0
+PASS tests.test_x_intake_smoke_196 2.41s skips=0
+PASS tests.test_workflow_image_pin 39.50s skips=0
+PASS tests.test_x_intake_smoke_197 2.41s skips=0
+PASS tests.test_x_intake_smoke_198 2.42s skips=0
+PASS tests.test_x_intake_smoke_199 2.42s skips=0
+PASS tests.test_x_intake_smoke_200 2.42s skips=0
+PASS tests.test_x_intake_smoke_201 2.42s skips=0
+PASS tests.test_x_intake_smoke_202 2.41s skips=0
+PASS tests.test_x_intake_smoke_203 2.42s skips=0
+PASS tests.test_x_intake_smoke_204 2.41s skips=0
+PASS tests.test_x_intake_smoke_205 2.41s skips=0
+PASS tests.test_x_intake_smoke_206 2.42s skips=0
+PASS tests.test_x_intake_smoke_207 2.41s skips=0
+PASS tests.test_x_intake_smoke_208 2.41s skips=0
+PASS tests.test_x_intake_smoke_209 2.42s skips=0
+PASS tests.test_x_intake_smoke_210 2.42s skips=0
+PASS tests.test_x_intake_smoke_211 2.42s skips=0
+PASS tests.test_x_intake_smoke_212 2.42s skips=0
+PASS tests.test_x_intake_smoke_213 2.41s skips=0
+PASS tests.test_x_intake_smoke_214 2.43s skips=0
+PASS tests.test_x_intake_smoke_215 2.43s skips=0
+PASS tests.test_x_intake_smoke_216 2.43s skips=0
+PASS tests.test_x_intake_smoke_217 2.43s skips=0
+PASS tests.test_x_intake_smoke_218 2.43s skips=0
+PASS tests.test_x_intake_smoke_219 2.43s skips=0
+PASS tests.test_x_intake_smoke_220 2.43s skips=0
+PASS tests.test_x_intake_smoke_221 2.42s skips=0
+PASS tests.test_x_intake_smoke_222 2.42s skips=0
+PASS tests.test_x_intake_smoke_229 2.62s skips=0
+PASS tests.test_x_intake_smoke_230 2.61s skips=0
+PASS tests.test_x_intake_smoke_232 2.61s skips=0
+PASS tests.test_x_intake_smoke_233 2.68s skips=0
+PASS tests.test_x_intake_smoke_234 2.82s skips=0
+PASS tests.test_x_intake_smoke_235 2.74s skips=0
+PASS tests.test_x_intake_smoke_236 2.81s skips=0
+PASS tests.test_x_intake_smoke_237 2.81s skips=0
+PASS tests.test_x_intake_smoke_238 2.87s skips=0
+PASS tests.test_x_intake_smoke_242 2.54s skips=0
+PASS tests.test_x_intake_smoke_240 2.87s skips=0
+PASS tests.test_x_intake_smoke_243 2.57s skips=0
+PASS tests.test_x_intake_smoke_231 6.85s skips=0
+PASS tests.test_x_intake_walk_no_follow 0.07s skips=0
+PASS tests.test_x_intake_smoke_247 0.33s skips=0
+PASS tests.test_x_intake_smoke_146_147 45.35s skips=0
+PASS tests.test_x_intake_smoke_244 2.50s skips=0
+PASS tests.test_x_intake_smoke_245 2.49s skips=0
+PASS tests.test_x_intake_smoke_246 2.56s skips=0
+PASS tests.test_x_intake_smoke_248 4.83s skips=0
+PASS tests.test_x_intake_smoke_140_142 59.73s skips=0
+PASS tests.test_dolios_build_cloud 20.16s skips=0
+FAIL tests.test_dolios_build_cloud_slice2 162.53s skips=0
+FAIL tests.test_dolios_build_cloud_slice2 output tail:
+======================================================================
+FAIL: test_short_worktree_path_never_uses_var_and_honors_a_good_tmpdir (tests.test_dolios_build_cloud_slice2.ShortRootSelectionTests.test_short_worktree_path_never_uses_var_and_honors_a_good_tmpdir)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_dolios_build_cloud_slice2.py", line 571, in test_short_worktree_path_never_uses_var_and_honors_a_good_tmpdir
+    self.assertEqual(chosen.parent.resolve(), good.resolve(), str(chosen))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: PosixPath('<home>/.cache') != PosixPath('<repo>/tmp/darsrkiqpe') : <home>/.cache/doliosb-good-1384840
+
+----------------------------------------------------------------------
+Ran 14 tests in 162.469s
+
+FAILED (failures=1)
+PASS tests.test_dolios_build_phase_clock 14.02s skips=0
+FAIL tests.test_harness2_local_sandbox 47.91s skips=5
+FAIL tests.test_harness2_local_sandbox output tail:
+FAIL: test_unshare_pid_hides_the_host_pid (tests.test_harness2_local_sandbox.SandboxTests.test_unshare_pid_hides_the_host_pid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_harness2_local_sandbox.py", line 1475, in test_unshare_pid_hides_the_host_pid
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : BLOCKED: checkout under /tmp
+
+
+======================================================================
+FAIL: test_workspace_must_sit_directly_under_runs_tmp (tests.test_harness2_local_sandbox.SandboxTests.test_workspace_must_sit_directly_under_runs_tmp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_harness2_local_sandbox.py", line 1446, in test_workspace_must_sit_directly_under_runs_tmp
+    self.assertIn(
+    ~~~~~~~~~~~~~^
+        "workspace is not directly under RUNS/tmp",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        proc.stderr,
+        ^^^^^^^^^^^^
+        f"{label} rc={proc.returncode}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 'workspace is not directly under RUNS/tmp' not found in 'BLOCKED: checkout under /tmp\n' : outside rc=2
+
+======================================================================
+FAIL: test_writes_outside_workspace_are_erofs (tests.test_harness2_local_sandbox.SandboxTests.test_writes_outside_workspace_are_erofs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_harness2_local_sandbox.py", line 659, in test_writes_outside_workspace_are_erofs
+    self.assertEqual(proc.returncode, 0, proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : BLOCKED: checkout under /tmp
+
+
+----------------------------------------------------------------------
+Ran 48 tests in 47.752s
+
+FAILED (failures=39, skipped=5)
+PASS tests.test_x_intake_smoke_103_105 2.31s skips=0
+PASS tests.test_x_intake_smoke_109_111 4.65s skips=0
+PASS tests.test_x_intake_smoke_112_115_receipts 12.49s skips=0
+modules=535 failed=37 skips=61 seconds=444.91 jobs=8
+receipt: <tmp>/logs/dolios-tests-e0_dyii3/receipt.json
