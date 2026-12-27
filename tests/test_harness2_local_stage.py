@@ -154,7 +154,15 @@ class HomeWatch(unittest.TestCase):
         self.assertEqual(changed, [])
 
 
-class CheckTests(HomeWatch):
+class CheckTests(unittest.TestCase):
+    """check.py runs with a private HOME, and that HOME is what gets watched.
+
+    HomeWatch hashes the operator's ~/.local/share/opencode and friends, which
+    the running opencode service on nimo changes while a test runs. Give the
+    child its own HOME under the test's temp dir (XDG overrides dropped so the
+    XDG paths resolve under it) and compare snapshots of that HOME.
+    """
+
     def _stage(self, root: Path, version: str, solver: str | None = "llamacpp/qwen3.6-35b") -> None:
         oc = root / "dependencies" / "opencode"
         pkg_dir = oc / "packages" / "opencode"
@@ -219,6 +227,11 @@ class CheckTests(HomeWatch):
         )
         mods = stage.parent / "modules.txt"
         env = os.environ.copy()
+        home = stage.parent / "home"
+        home.mkdir(exist_ok=True)
+        env["HOME"] = str(home)
+        for key in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"):
+            env.pop(key, None)
         env["PATH"] = f"{bindir}:/usr/bin:/bin"
         env["STUB_PKG"] = str(pkg)
         env["CHECK"] = str(CHECK)
@@ -227,13 +240,18 @@ class CheckTests(HomeWatch):
         env["H2CHECK_MARKER"] = str(marker)
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["HARNESS2_CHECK_NO_VENV"] = "1"
-        return subprocess.run(
+        home_before = common.home_snapshot(home)
+        proc = subprocess.run(
             [sys.executable, "-c", CHECK_CHILD],
             cwd=ROOT,
             env=env,
             capture_output=True,
             text=True,
         )
+        changed = common.snapshot_diff(home_before, common.home_snapshot(home))
+        if changed:
+            raise AssertionError(f"check.py changed its private HOME: {changed}")
+        return proc
 
     def test_stub_stage_exits_0_without_preflight_module_or_harness2_check(self):
         with tempfile.TemporaryDirectory(dir=_scratch()) as tmp:
@@ -294,7 +312,16 @@ class CheckTests(HomeWatch):
             self.assertIn("Vertex is not allowed", proc.stderr)
 
 
-class StageScriptTests(HomeWatch):
+class StageScriptTests(unittest.TestCase):
+    """Stage runs use the stub private HOME, so watch that HOME, not the live one.
+
+    HomeWatch hashes the operator's ~/.local/share/opencode and friends. On nimo
+    the running opencode service writes those files (WAL/SHM) while a test runs,
+    so tearDown failed although stage.sh only ever saw the private HOME set by
+    _stub_env. Same remedy as DryRunTests: snapshot the private HOME around the
+    stage.sh call, inside the TemporaryDirectory block.
+    """
+
     def _stub_env(self, work: Path) -> dict[str, str]:
         bindir = work / "bin"
         bindir.mkdir(parents=True)
@@ -338,6 +365,7 @@ class StageScriptTests(HomeWatch):
             env.pop("HARNESS2_PY312")
             other = Path(env["HOME"]) / ".local/share/uv/python/cpython-3.12.9-linux-x86_64-gnu/bin/python3.12"
             self.assertTrue(other.is_file())
+            home_before = common.home_snapshot(Path(env["HOME"]))
             proc = subprocess.run(
                 ["bash", str(STAGE), "--dry-run"],
                 cwd=ROOT,
@@ -350,11 +378,14 @@ class StageScriptTests(HomeWatch):
             self.assertEqual(len(step), 1, proc.stdout)
             self.assertIn(f"realpath {other}", step[0])
             self.assertNotIn("cpython-3.12.12", step[0])
+            changed = common.snapshot_diff(home_before, common.home_snapshot(Path(env["HOME"])))
+            self.assertEqual(changed, [])
 
     def test_stub_tools_see_state_caches_and_home_stays(self):
         with tempfile.TemporaryDirectory(dir=_scratch()) as tmp:
             work = Path(tmp)
             env = self._stub_env(work)
+            home_before = common.home_snapshot(Path(env["HOME"]))
             proc = subprocess.run(
                 ["bash", str(STAGE)],
                 cwd=ROOT,
@@ -377,6 +408,8 @@ class StageScriptTests(HomeWatch):
                         isinstance(value, str) and value.startswith(state),
                         f"{rec['name']} {key}={value!r}",
                     )
+            changed = common.snapshot_diff(home_before, common.home_snapshot(Path(env["HOME"])))
+            self.assertEqual(changed, [])
 
     def test_existing_env_file_is_kept_byte_identical(self):
         with tempfile.TemporaryDirectory(dir=_scratch()) as tmp:
@@ -419,6 +452,7 @@ class StageScriptTests(HomeWatch):
             )
             env["PYTHONPATH"] = str(fake)
             env["HARNESS2_STUB_OC"] = str(oc)
+            home_before = common.home_snapshot(Path(env["HOME"]))
             proc = subprocess.run(
                 ["bash", str(STAGE)],
                 cwd=ROOT,
@@ -431,6 +465,8 @@ class StageScriptTests(HomeWatch):
             self.assertNotIn("BLOCKED: home-write", proc.stderr)
             self.assertEqual((h2 / ".env").read_bytes(), payload)
             self.assertNotIn("env: written from env.local.example", proc.stdout)
+            changed = common.snapshot_diff(home_before, common.home_snapshot(Path(env["HOME"])))
+            self.assertEqual(changed, [])
 
     def test_wrong_existing_pin_is_refused(self):
         with tempfile.TemporaryDirectory(dir=_scratch()) as tmp:
@@ -440,6 +476,7 @@ class StageScriptTests(HomeWatch):
             h2 = Path(env["HARNESS2_W"]) / "tmp" / "harness2"
             h2.mkdir(parents=True)
             (h2 / ".git").mkdir()
+            home_before = common.home_snapshot(Path(env["HOME"]))
             proc = subprocess.run(
                 ["bash", str(STAGE)],
                 cwd=ROOT,
@@ -450,6 +487,8 @@ class StageScriptTests(HomeWatch):
             self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
             self.assertIn("refusing existing checkout", proc.stderr)
             self.assertNotIn("BLOCKED: home-write", proc.stderr)
+            changed = common.snapshot_diff(home_before, common.home_snapshot(Path(env["HOME"])))
+            self.assertEqual(changed, [])
 
 
 class DryRunTests(unittest.TestCase):
