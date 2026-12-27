@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is a hosted multi-provider LLM gateway and router. This constitutes high blast radius due to runtime takeover and potential secrets/account pool management (API keys for multiple providers). It conflicts with the local-first catalog mission by introducing external dependency routing rather than filling a local tool gap.",
+  "slug": "conifer",
+  "verdict": "awareness"
+}
