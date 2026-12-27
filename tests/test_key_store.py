@@ -11,7 +11,6 @@ import io
 import json
 import os
 import stat
-import tempfile
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -20,15 +19,16 @@ from unittest import mock
 from dolioslib import free_tier_providers as free
 from dolioslib import key_store as ks
 from scripts import free_tier as cli
+from tests._outside_repo_tmp import _make_outside_repo_tempdir
 
 SENTINEL = "sentinel-secret-value-9f8e7d6c"
 
 
 class KeyStoreTest(unittest.TestCase):
     def setUp(self):
+        self.tmp = _make_outside_repo_tempdir(self, prefix="dolios-key-store-")
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
-        self.tmp = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
         self.home = self.tmp / "home"
         self.home.mkdir(mode=0o700)
         self.stack.enter_context(mock.patch.dict(os.environ, {"HOME": str(self.home)}, clear=True))

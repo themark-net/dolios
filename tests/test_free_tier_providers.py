@@ -11,7 +11,6 @@ import json
 import os
 import shutil
 import socket
-import tempfile
 import traceback
 import unittest
 import urllib.error
@@ -24,6 +23,7 @@ from scripts import catalog_eval_queue as queue
 from scripts import catalog_fit_triage as fit
 from scripts import catalog_intake_dedupe as intake
 from scripts import free_tier as cli
+from tests._outside_repo_tmp import _make_outside_repo_tempdir
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS = {
@@ -48,9 +48,9 @@ def answer(slug="widget"):
 
 class FreeTierTest(unittest.TestCase):
     def setUp(self):
+        self.tmp = _make_outside_repo_tempdir(self, prefix="dolios-free-tier-")
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
-        self.tmp = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
         self.home = self.tmp / "home"
         self.home.mkdir()
         self.stack.enter_context(mock.patch.dict(os.environ, {
