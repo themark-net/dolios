@@ -1,0 +1,33 @@
+{
+  "name": "Conifer",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/249-conifer.md",
+  "source": "https://www.conifer.build",
+  "post": "https://x.com/coniferbuild/status/2135218743315701870",
+  "license": "unknown; hosted service, no public code pin recorded",
+  "uses": "Competitor and evaluation candidate (YC S26): hosted multi-provider LLM gateway and task-versus-cost model router, plus review of recorded coding-agent sessions. Catalog-only at I0.",
+  "features": [
+    "Conifer Gateway + Router: multi-provider LLM gateway and a router that chooses a model per request by task and cost",
+    "Vendor claim: faster median TTFT than OpenRouter on 6 of 8 models in a December 2026 study (not verified by Dolios)",
+    "Parallax: review tool for recorded coding-agent sessions",
+    "$100K Migration Fund in inference credits through 2027-01-01"
+  ],
+  "potential": "medium",
+  "next_gate": "Design read comparing Conifer Gateway + Router with LiteLLM and HiRoute, and Parallax with AI Session Search. A later trial uses only synthetic prompts and sessions. No account sign-up in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "account sign-up",
+    "paid API key",
+    "migration credit application",
+    "sending private prompts or sessions",
+    "install"
+  ],
+  "evidence": [
+    "entry:sources/entries/249-conifer.md",
+    "site:https://www.conifer.build",
+    "post:https://x.com/coniferbuild/status/2135218743315701870"
+  ],
+  "handoff_by": "llm"
+}

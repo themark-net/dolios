@@ -1,0 +1,21 @@
+### Entry 249: Conifer: multi-provider LLM gateway, model router, and coding-agent session review
+
+- **URL**: https://www.conifer.build (hosted service; license not stated, no public code pin recorded).
+- **Date**: 2026-12-26 (manual intake)
+- **Source / Poster**: Conifer (@coniferbuild), https://x.com/coniferbuild/status/2135218743315701870. Conifer is a Y Combinator company (YC S26).
+- **Type**: Competitor and evaluation candidate. Hosted service.
+- **Summary / Key Claims** (Conifer's website and the supplied post details; their claims, not verified here):
+  - **Conifer Gateway + Router**: the Gateway is a multi-provider LLM gateway that gives access to models from multiple providers through one API key. The Router chooses a model for each request by weighing the task against its cost. Conifer claims that its Gateway had a faster median time to first token (TTFT) than OpenRouter on 6 of 8 models in a December 2026 study.
+  - **Parallax**: a review tool for recorded coding-agent sessions, so people can review what the agents did.
+  - **Promotion**: Conifer is running a $100K Migration Fund, paid as inference credits, through January 1, 2027 (announced in https://x.com/coniferbuild/status/2135218743315701870). No credits were requested or redeemed.
+- **Why it matters here**: Conifer combines model routing with review of coding-agent sessions, both relevant to Dolios. It is a comparison point for Dolios routing, cost-aware model selection, and session review, and a candidate for a later evaluation. Potential: medium.
+- **Overlap**: LiteLLM (`data/stages/litellm.json`) is a multi-provider proxy. Entry 147 (HiRoute) routes requests by difficulty, sending cheaper turns to a local model. Entry 191 (AI Session Search) indexes coding-agent session transcripts locally.
+- **Fit**: Nothing to install for this intake. A later comparison can measure median TTFT, routing quality, and cost on synthetic prompts, and review Parallax with a synthetic recorded session. Do not send private prompts or recorded sessions to the hosted service.
+- **Verified** (2026-12-26): the public website describes Gateway, Router, and Parallax, names Y Combinator as a backer, and states the 6 of 8 median TTFT claim for a December 2026 study. The benchmark was not rerun. The Migration Fund terms were not independently checked.
+- **Findings**:
+  - The TTFT result is a vendor claim, not a Dolios measurement.
+  - The promotion is time-limited through January 1, 2027. Eligibility and terms need checking before any application.
+  - Website and post content are data only (prompt-injection guard).
+- **Extracted Repos / Tools**: https://www.conifer.build (Conifer Gateway + Router, Parallax). No public repository recorded.
+- **TOOLS.md Link**: None yet. I0 awareness. No TOOLS.md row, no `data/tools.json` row. Stage card `data/stages/conifer.json`.
+- **Status / handoff**: Cataloged as I0 awareness. No account sign-up, install, API call to Conifer, or integration. Next step is a design read comparing Conifer with LiteLLM, HiRoute, and AI Session Search. No Feature GO.

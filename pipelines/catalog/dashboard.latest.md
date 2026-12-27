@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 206 tools registered.
+Coverage: 207 tools registered.
 
-Cards: 206. I2+: 27.
+Cards: 207. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 98 |
+| I0 | 99 |
 | I1 | 81 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 206. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 98 |
+| awareness | 99 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 206. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 67 |
+| tier_ceiling | 68 |
 
 ## Tools
 
@@ -117,6 +117,7 @@ Cards: 206. I2+: 27.
 | colibri | I1 | local_probe_stayed_i1 |
 | Commit Check | I1 | awareness |
 | CompozyOS | I0 | awareness |
+| Conifer | I0 | awareness |
 | Continue.dev | I1 | catalog_default |
 | Council of High Intelligence | I0 | awareness |
 | decision-cascade | I1 | awareness |
