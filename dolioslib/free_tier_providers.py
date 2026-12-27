@@ -252,6 +252,10 @@ def _post(provider: str, endpoint: str, body: dict, timeout: float = TIMEOUT) ->
     status, data = _transport(req, timeout, provider)
     latency = round((time.monotonic() - start) * 1000)
     if data.get("error"):
+        code = _embedded_error_code(data.get("error"))
+        if code is not None:
+            # Only the numeric code is kept; upstream error text is never echoed.
+            raise ProviderError(f"{provider}: provider returned an error (code {code}, HTTP {status})")
         raise ProviderError(f"{provider}: provider returned an error (HTTP {status})")
     return {"http_status": status, "latency_ms": latency, "data": scrub(data, keys)}
 
@@ -294,10 +298,30 @@ _RETRYABLE_OPENROUTER = (
 )
 
 
+_NON_RETRYABLE_CODES = (400, 401, 402, 403, 404, 429)
+
+
+def _embedded_error_code(error: object) -> int | None:
+    """Numeric code from a top-level error object or string, else None."""
+    code = error.get("code") if isinstance(error, dict) else error
+    if isinstance(code, bool):
+        return None
+    if isinstance(code, int):
+        return code if 100 <= code <= 599 else None
+    if isinstance(code, str) and code.strip().isdigit():
+        value = int(code.strip())
+        return value if 100 <= value <= 599 else None
+    return None
+
+
 def _openrouter_retryable(problem: str) -> bool:
     """Retry only transient or empty free-route answers, never auth, quota, or policy errors."""
-    if problem in _RETRYABLE_OPENROUTER or problem.startswith("openrouter: provider returned an error"):
+    if problem in _RETRYABLE_OPENROUTER:
         return True
+    embedded = re.fullmatch(
+        r"openrouter: provider returned an error \((?:code (\d+), )?HTTP \d{3}\)", problem)
+    if embedded:
+        return embedded.group(1) is None or int(embedded.group(1)) not in _NON_RETRYABLE_CODES
     match = re.fullmatch(r"openrouter: HTTP (\d{3})(?: \(rate limited\))?", problem)
     return bool(match) and 500 <= int(match.group(1)) <= 599
 

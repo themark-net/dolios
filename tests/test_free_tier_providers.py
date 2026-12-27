@@ -719,3 +719,39 @@ class ReviewFollowupTest(FreeTierTest):
                          ["catalog-fit: free_tier_fallback=off"])
         self.assertEqual(self.loop_log(DOLIOS_FREE_TIER_FALLBACK="1", DEPLOY_PROFILE="local-only"),
                          ["catalog-fit: free_tier_fallback=off (local-only)"])
+
+
+class EmbeddedErrorRetryTest(DogfoodFixTest):
+    """Top-level OpenRouter errors inside HTTP 200 keep their code for retry decisions."""
+
+    def openrouter_calls(self):
+        return self.urls().count(free.ENDPOINTS["openrouter"])
+
+    def test_embedded_auth_payment_and_rate_codes_are_not_retried(self):
+        cases = [{"code": c, "message": "secret-echo"} for c in (400, 401, 402, 403, 404, 429)]
+        cases += [{"code": str(c), "message": "secret-echo"} for c in (400, 401, 402, 403, 404, 429)]
+        cases += ["429"]
+        for error in cases:
+            with self.subTest(error=error):
+                self.calls.clear()
+                self.overrides[free.ENDPOINTS["openrouter"]] = {"error": error}
+                with self.assertRaises(free.ProviderError) as caught:
+                    free.openrouter_chat("hello")
+                self.assertNotIn("secret-echo", str(caught.exception))
+                self.assertEqual(self.openrouter_calls(), 1)
+
+    def test_embedded_transient_errors_retry_once_then_succeed(self):
+        for error in ({"code": 502, "message": "upstream"}, {"code": "503"},
+                      {"message": "temporary upstream failure"}, "temporary upstream failure"):
+            with self.subTest(error=error):
+                self.calls.clear()
+                self.sequence(free.ENDPOINTS["openrouter"], [{"error": error}])
+                result = free.openrouter_chat("hello")
+                self.assertEqual(result["text"], answer())
+                self.assertEqual(self.openrouter_calls(), 2)
+
+    def test_embedded_transient_error_retry_is_bounded(self):
+        self.overrides[free.ENDPOINTS["openrouter"]] = {"error": {"code": 502}}
+        with self.assertRaisesRegex(free.ProviderError, "code 502"):
+            free.openrouter_chat("hello")
+        self.assertEqual(self.openrouter_calls(), 2)
