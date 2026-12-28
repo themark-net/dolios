@@ -1,6 +1,6 @@
 {
   "card_count": 208,
-  "cards_sha256": "eb0b0837f599c6b3c96b0eb950c648cbaf7e0a5b53ced327e6d94a156d217ec7",
+  "cards_sha256": "5fae4694047ab75b7c9bfabd15310554e34bf7550f13f52cbdb81c77442750dc",
   "coverage": "208 tools registered",
   "i2_plus": 27,
   "missing_fields": {
@@ -9,7 +9,7 @@
     "next_gate": 2,
     "non_goals": 0,
     "potential": 2,
-    "tier_ceiling": 67,
+    "tier_ceiling": 66,
     "uses": 2
   },
   "per_intent": {
@@ -45,8 +45,8 @@
     "watch": 3
   },
   "per_stage": {
-    "I0": 96,
-    "I1": 85,
+    "I0": 95,
+    "I1": 86,
     "I2": 3,
     "I3": 24
   }

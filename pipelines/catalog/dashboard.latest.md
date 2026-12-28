@@ -10,8 +10,8 @@ Cards: 208. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 96 |
-| I1 | 85 |
+| I0 | 95 |
+| I1 | 86 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -60,7 +60,7 @@ Cards: 208. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 67 |
+| tier_ceiling | 66 |
 
 ## Tools
 
@@ -70,7 +70,7 @@ Cards: 208. I2+: 27.
 | AgenC | I0 | staged_evaluation |
 | Agent Autoloop | I1 | awareness |
 | Agent Beacon | I0 | awareness |
-| Agent Cockpit | I0 | awareness |
+| Agent Cockpit | I1 | awareness |
 | Agent of Empires | I0 | awareness |
 | Agent Substrate | I0 | awareness |
 | agent-cage (PNNL) | I3 | primary_harness |
