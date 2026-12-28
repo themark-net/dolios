@@ -283,9 +283,16 @@ def stop_group(proc: subprocess.Popen) -> None:
     A leader that forks a child and exits early leaves that child in the group,
     so the group is signalled unconditionally instead of only while the leader lives.
     """
+    # start_new_session makes the leader's pid its pgid. Never signal our own group.
+    pgid = proc.pid
+    own_group = pgid == os.getpgrp()
     for sig in (signal.SIGTERM, signal.SIGKILL):
         try:
-            os.killpg(proc.pid, sig)
+            if own_group:
+                if proc.poll() is None:
+                    proc.send_signal(sig)
+            else:
+                os.killpg(pgid, sig)
         except (ProcessLookupError, PermissionError):
             pass
         try:
@@ -302,6 +309,13 @@ def stop_group(proc: subprocess.Popen) -> None:
 
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def upstream_suite_passed(exit_code, suite: dict) -> bool:
+    """The upstream suite passes only when it ran at least one test and every test passed."""
+    tests, passed, failed = suite.get("tests"), suite.get("pass"), suite.get("fail")
+    return (exit_code == 0 and tests is not None and tests > 0 and passed == tests
+            and (failed is None or failed == 0))
 
 
 def parse_test_counts(text: str) -> dict:
@@ -527,8 +541,7 @@ def main() -> int:
             t = {"exit_code": None, "stdout": "", "stderr": "npm missing"}
         tout = t["stdout"] + t["stderr"]
         suite = dict(parse_test_counts(tout), exit_code=t["exit_code"])
-        checks["upstream_suite_all_pass"] = (t["exit_code"] == 0 and suite["tests"] is not None
-                                             and suite["pass"] == suite["tests"])
+        checks["upstream_suite_all_pass"] = upstream_suite_passed(t["exit_code"], suite)
 
         after = snapshot([home, cwd], skip=[td])
         changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))

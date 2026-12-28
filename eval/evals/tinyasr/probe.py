@@ -283,7 +283,7 @@ def main() -> int:
         pcm = td / "clip.f32"
         try:
             clip_info = wav_to_f32(clip, pcm)
-        except (wave.Error, EOFError, OSError) as exc:
+        except (wave.Error, EOFError, OSError, ValueError) as exc:
             print("bad-format wav clip: %s" % exc, file=sys.stderr)
             return 2
         silence = td / "silence.f32"

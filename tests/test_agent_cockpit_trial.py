@@ -195,6 +195,20 @@ class AgentCockpitTrialArtifacts(unittest.TestCase):
         self.assertEqual(mod.parse_test_counts(colored)["pass"], 5)
         self.assertEqual(mod.parse_test_counts("no summary here"), {"tests": None, "pass": None, "fail": None})
 
+    def test_zero_test_upstream_suite_does_not_pass(self):
+        # Fail: a summary reporting 0 tests with 0 passes counts as all-pass (0 == 0).
+        # Recover: the suite passes only when it ran at least one test and all of them passed.
+        mod = load_probe()
+        zero_tap = mod.parse_test_counts("# tests 0\n# pass 0\n# fail 0\n")
+        self.assertEqual(zero_tap, {"tests": 0, "pass": 0, "fail": 0})
+        self.assertFalse(mod.upstream_suite_passed(0, zero_tap))
+        zero_spec = mod.parse_test_counts("\u2139 tests 0\n\u2139 pass 0\n\u2139 fail 0\n")
+        self.assertFalse(mod.upstream_suite_passed(0, zero_spec))
+        self.assertTrue(mod.upstream_suite_passed(0, {"tests": 34, "pass": 34, "fail": 0}))
+        self.assertFalse(mod.upstream_suite_passed(1, {"tests": 34, "pass": 34, "fail": 0}))
+        self.assertFalse(mod.upstream_suite_passed(0, {"tests": 34, "pass": 33, "fail": 1}))
+        self.assertFalse(mod.upstream_suite_passed(0, {"tests": None, "pass": None, "fail": None}))
+
     def test_no_private_paths_hosts_secrets_or_binary_files(self):
         paths = sorted(EVAL.rglob("*")) + [CARD]
         scanned = 0

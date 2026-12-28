@@ -449,5 +449,65 @@ class TinyasrProbeExits(unittest.TestCase):
             self.assertEqual(proc.stdout, "")
 
 
+    def test_valid_riff_wrong_format_wav_exits_2_without_output(self):
+        # Fail: a well-formed RIFF WAV that is stereo, 8000 Hz, or 8-bit raises ValueError,
+        # exits 1 with a traceback, or overwrites the output file.
+        # Recover: exit 2, "bad-format wav clip" on stderr, no traceback, output untouched.
+        with tempfile.TemporaryDirectory(prefix="ta-") as tmp:
+            root = Path(tmp)
+            up, lib, env = self.stub_setup(root)
+            cases = (("stereo.wav", 2, 2, 16000), ("rate8k.wav", 1, 2, 8000), ("8bit.wav", 1, 1, 16000))
+            for name, channels, width, rate in cases:
+                with self.subTest(clip=name):
+                    bad = root / name
+                    with wave.open(str(bad), "wb") as w:
+                        w.setnchannels(channels)
+                        w.setsampwidth(width)
+                        w.setframerate(rate)
+                        w.writeframes(b"\x80" * width * channels * 800)
+                    sha = hashlib.sha256(bad.read_bytes()).hexdigest()
+                    (root / "out.json").write_text("sentinel\n", encoding="utf-8")
+                    proc = self.run_probe(root, "--upstream", str(up), "--lib", str(lib), "--wav", str(bad),
+                                          "--expected-wav-sha256", sha, env_extra=env)
+                    self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                    self.assertIn("bad-format wav clip", proc.stderr)
+                    self.assertNotIn("Traceback", proc.stderr)
+                    self.assertEqual((root / "out.json").read_text(encoding="utf-8"), "sentinel\n")
+
+    def test_harness_null_lang_guard(self):
+        # Fail: print_langs passes a NULL tinyasr_lang to printf, which prints "(null)".
+        # Recover: a stub library whose second language is NULL yields "langs 2: en" and exit 0.
+        with tempfile.TemporaryDirectory(prefix="ta-") as tmp:
+            root = Path(tmp)
+            up, _lib, _env = self.stub_setup(root)
+            null_stub = STUB_LIB.replace(
+                'const char *tinyasr_lang(void *m, uint32_t i) { const char *l[] = {"en", "es", "it", "pt"}; return l[i % 4]; }',
+                'const char *tinyasr_lang(void *m, uint32_t i) { return i == 0 ? "en" : NULL; }',
+            ).replace("uint32_t tinyasr_lang_count(void *m) { return 4; }",
+                      "uint32_t tinyasr_lang_count(void *m) { return 2; }")
+            self.assertNotEqual(null_stub, STUB_LIB)
+            (root / "null_stub.c").write_text(null_stub, encoding="utf-8")
+            subprocess.run(["gcc", "-c", str(root / "null_stub.c"), "-o", str(root / "null_stub.o")], check=True)
+            subprocess.run(["ar", "rcs", str(root / "libnull.a"), str(root / "null_stub.o")], check=True)
+            exe = root / "harness"
+            cc = subprocess.run(["gcc", "-O2", "-I", str(up / "include"), str(EVAL / "harness.c"),
+                                 str(root / "libnull.a"), "-o", str(exe), "-lpthread", "-ldl", "-lm"],
+                                capture_output=True, text=True)
+            self.assertEqual(cc.returncode, 0, cc.stderr)
+            pcm = root / "clip.f32"
+            pcm.write_bytes(bytes(1600 * 4))
+            # The stub loader wants an uncompressed TZF7 model of at least 2000 bytes.
+            asr = root / "stub-model.tzf"
+            asr.write_bytes(gzip.decompress((up / "models" / "en-es-it-pt.tzf.gz").read_bytes()))
+            vad = root / "stub-vad.onnx"
+            vad.write_bytes(gzip.decompress((up / "models" / "silero_vad.onnx.gz").read_bytes()))
+            proc = subprocess.run([str(exe), "file", str(asr), str(vad), str(pcm), "en", "4"],
+                                  capture_output=True, text=True, timeout=30)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            langs = [line.rstrip() for line in proc.stdout.splitlines() if line.startswith("langs ")]
+            self.assertEqual(langs, ["langs 2: en"], proc.stdout)
+            self.assertNotIn("(null)", proc.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
