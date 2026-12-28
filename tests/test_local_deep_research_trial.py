@@ -67,7 +67,8 @@ class LocalDeepResearchTrialArtifacts(unittest.TestCase):
         for key in schema["required"]:
             self.assertIn(key, self.verdict)
         self.assertIn(self.verdict["value_gate"], ("pass", "fail"))
-        self.assertIn(self.verdict["modularity_gate"], ("pass", "fail"))
+        self.assertEqual(self.verdict["modularity_gate"], "fail")
+        self.assertEqual(self.verdict["modularity_legs"]["bounded_surface"], "fail")
         self.assertEqual(self.verdict["proposed_stage"], "I1")
         self.assertEqual(self.verdict["metric"], "research_trial_checks")
         self.assertEqual(self.verdict["value"], self.results["checks_passed"])

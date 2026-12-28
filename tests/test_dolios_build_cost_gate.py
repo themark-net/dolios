@@ -118,11 +118,11 @@ raise SystemExit(0)
 
 class CostGateCloud(unittest.TestCase):
     def setUp(self) -> None:
-        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cg-")
         self.addCleanup(scratch_dir.cleanup)
         self.scratch = Path(scratch_dir.name)
-        self.repo = _init_repo(self.scratch / self.id().replace(".", "_"))
-        self.side = self.scratch / (self.id().replace(".", "_") + "-side")
+        self.repo = _init_repo(self.scratch / "cwd")
+        self.side = self.scratch / "side"
         self.side.mkdir()
         self.home = self.side / "home"
         self.grok_home = self.side / "grok-home"
@@ -283,11 +283,11 @@ class _Tags(BaseHTTPRequestHandler):
 
 class CostGateLocal(unittest.TestCase):
     def setUp(self) -> None:
-        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cg-")
         self.addCleanup(scratch_dir.cleanup)
         self.scratch = Path(scratch_dir.name)
-        self.repo = _init_repo(self.scratch / self.id().replace(".", "_"))
-        self.side = self.scratch / (self.id().replace(".", "_") + "-side")
+        self.repo = _init_repo(self.scratch / "cwd")
+        self.side = self.scratch / "side"
         self.side.mkdir()
         self.stub = _write_exe(self.side / "opencode", "#!/bin/sh\necho stub-opencode\n")
         self.mem = self.side / "meminfo"
@@ -382,10 +382,10 @@ class CostGateLocal(unittest.TestCase):
 
 class CostGateCompare(unittest.TestCase):
     def setUp(self) -> None:
-        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cg-")
         self.addCleanup(scratch_dir.cleanup)
         self.scratch = Path(scratch_dir.name)
-        self.side = self.scratch / self.id().replace(".", "_")
+        self.side = self.scratch / "side"
         self.side.mkdir(parents=True)
 
     def tearDown(self) -> None:
@@ -459,10 +459,10 @@ class CostGatePrompt(unittest.TestCase):
     """dolios build -p is a paid grok -p. Same gate, before that binary runs."""
 
     def setUp(self) -> None:
-        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cg-")
         self.addCleanup(scratch_dir.cleanup)
         self.scratch = Path(scratch_dir.name)
-        self.side = self.scratch / self.id().replace(".", "_")
+        self.side = self.scratch / "side"
         if self.side.exists():
             shutil.rmtree(self.side)
         self.side.mkdir(parents=True)

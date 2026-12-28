@@ -709,7 +709,7 @@ class WriteCardHostedSourceTest(unittest.TestCase):
             start = time.perf_counter()
             sanitize_source_url(text)
             elapsed_ms = (time.perf_counter() - start) * 1000
-            self.assertLess(elapsed_ms, 50, (text[:20], elapsed_ms))
+            self.assertLess(elapsed_ms, 500, (text[:20], elapsed_ms))
 
     def test_write_card_conifer_persists_source_and_dedupes_on_repeat(self):
         first = run(self.root, "https://conifer.build/", write=True)

@@ -38,6 +38,7 @@ import importlib.metadata
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -154,6 +155,23 @@ def install_footprint(venv: Path | None, direct: list[str]) -> dict | None:
         "venv_to_i2_copy_bar_ratio": round((venv_bytes or 0) / I2_COPY_BAR_BYTES, 1),
     }
     return fp
+
+
+def run_console_script(exe: Path, env: dict, td: str) -> subprocess.CompletedProcess:
+    """Run a console script in its own session and stop the whole group on failure."""
+    cmd = [str(exe), "--help"]
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                          env=env, cwd=td, start_new_session=True) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=25)
+        except BaseException:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            raise
+        return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
 
 
 def main() -> int:
@@ -359,8 +377,11 @@ def main() -> int:
             env.pop("LDR_DATA_DIR", None)
             t = time.perf_counter()
             try:
-                proc = subprocess.run([str(exe), "--help"], capture_output=True, text=True, env=env,
-                                      timeout=25, cwd=td)
+                if name == "ldr-web":
+                    proc = run_console_script(exe, env, td)
+                else:
+                    proc = subprocess.run([str(exe), "--help"], capture_output=True, text=True, env=env,
+                                          timeout=25, cwd=td)
                 code, text = proc.returncode, proc.stdout + proc.stderr
                 timed_out = False
             except subprocess.TimeoutExpired as exc:
