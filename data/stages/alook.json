@@ -1,12 +1,12 @@
 {
   "name": "Alook",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/230-alook.md",
   "github": "https://github.com/alookai/alook",
   "pin": "6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af",
   "license": "Apache-2.0",
-  "uses": "Self-hostable shared rooms where people and local coding agents get persistent identities (handle, inbox, memberships); a local daemon runs the agents and a wake worker delivers unread messages.",
+  "uses": "Self-hostable shared rooms where people and local coding agents get persistent identities (handle, inbox, memberships); a local daemon runs the agents and a wake worker delivers unread messages. I1 staged evaluation: an offline keyless trial of the local stack, account, machine pairing, server, bot identity, and room message is recorded in eval/evals/alook/.",
   "features": [
     "persistent agent identity: handle, inbox, room memberships",
     "local daemon (`alook-daemon`) manages agent processes over WebSocket",
@@ -15,7 +15,7 @@
     "supports Claude Code, Codex, Cursor, OpenCode, Pi, Grok, Antigravity"
   ],
   "potential": "medium",
-  "next_gate": "Ref-lane design read of the identity/inbox/wake model, then optional eval-auto trial on nimo at commit 6b0f50f with HOME and npm cache under $DOLIOS_TMP: local account, one sandboxed test agent, rooms working with no alook.ai traffic. No Feature GO.",
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP and compares alook rooms, inboxes, and wake delivery with the current Dolios multi-bot coordination, using one sandboxed test agent runtime and checking that unread messages wake it. Keep every service on localhost, use a throwaway HOME, and never pair real agent homes. The daemon probes installed agent CLIs (it wrote .grok and .codex helper files inside the isolated HOME). The 141546598 byte runtime (src/app/dist 4190906 + src/app/bundled 137355692) is above the 50 MB I2 copy bar. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
@@ -27,7 +27,9 @@
   ],
   "evidence": [
     "entry:sources/entries/230-alook.md",
-    "pin:6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af"
+    "pin:6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af",
+    "probe:eval/evals/alook/results.json",
+    "probe:eval/evals/alook/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -63,6 +65,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-12"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-27",
+      "verdict": "eval/evals/alook/VERDICT.json"
     }
   ]
 }

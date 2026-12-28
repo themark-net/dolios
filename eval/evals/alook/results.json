@@ -1,0 +1,228 @@
+{
+  "tool": "alook",
+  "entry": "sources/entries/230-alook.md",
+  "source_url": "https://github.com/alookai/alook",
+  "pin": "6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af",
+  "upstream_head": "6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af",
+  "package": "@alook/app",
+  "package_version": "0.1.92",
+  "license": "Apache-2.0",
+  "license_sha256": "a7dd6dbc9804c7af32bc7e608c836920621d38bf730017aa267fe8b169043cf7",
+  "package_json_sha256": "ca1d5df327d857462f9646b54e8ccb660e9b5c03f66fb46e6b46bcfa65759e07",
+  "root_package_json_sha256": "0047d1610677e7129958f7167833a2e0ed60ef5259b8e039da03cd51216e4f63",
+  "pnpm_lock_sha256": "f0c868b0bf3e18ca63ea2087a528d345f4f3cc8188d687cbe37d7b6c3537efd1",
+  "direct_dependencies": [
+    "@jitl/quickjs-wasmfile-release-sync",
+    "@jsquash/jpeg",
+    "@jsquash/png",
+    "@jsquash/resize",
+    "@jsquash/webp",
+    "commander",
+    "omggif",
+    "quickjs-emscripten-core",
+    "wrangler",
+    "ws"
+  ],
+  "direct_dependency_count": 10,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "node_version": "v22.23.0",
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "npm_config_cache",
+      "COREPACK_HOME",
+      "ALOOK_SELF_HOSTED_DIR"
+    ],
+    "isolated_home_files_written": [
+      ".alook/daemon/daemons/cm_t6pk6I4a7Yr3Y-m-jm3Nz.credential.json",
+      ".alook/daemon/daemons/cm_t6pk6I4a7Yr3Y-m-jm3Nz/daemon.log",
+      ".alook/daemon/daemons/cm_t6pk6I4a7Yr3Y-m-jm3Nz/interrupted-turns.json",
+      ".alook/daemon/daemons/cm_t6pk6I4a7Yr3Y-m-jm3Nz/status.json",
+      ".codex/tmp/arg0/codex-arg0nm0W7Y/.lock",
+      ".codex/tmp/arg0/codex-arg0nm0W7Y/apply_patch",
+      ".codex/tmp/arg0/codex-arg0nm0W7Y/applypatch",
+      ".codex/tmp/arg0/codex-arg0nm0W7Y/codex-execve-wrapper",
+      ".codex/tmp/arg0/codex-arg0nm0W7Y/codex-linux-sandbox",
+      ".grok/.config-init.lock",
+      ".grok/.metadata_version",
+      ".grok/README.md",
+      ".grok/agent_id",
+      ".grok/config.toml",
+      ".grok/docs/user-guide/01-getting-started.md",
+      ".grok/docs/user-guide/02-authentication.md",
+      ".grok/docs/user-guide/03-keyboard-shortcuts.md",
+      ".grok/docs/user-guide/04-slash-commands.md",
+      ".grok/docs/user-guide/05-configuration.md",
+      ".grok/docs/user-guide/06-theming.md",
+      ".grok/docs/user-guide/07-mcp-servers.md",
+      ".grok/docs/user-guide/08-skills.md",
+      ".grok/docs/user-guide/09-plugins.md",
+      ".grok/docs/user-guide/10-hooks.md",
+      ".grok/docs/user-guide/11-custom-models.md",
+      ".grok/docs/user-guide/12-project-rules.md",
+      ".grok/docs/user-guide/13-memory.md",
+      ".grok/docs/user-guide/14-headless-mode.md",
+      ".grok/docs/user-guide/15-agent-mode.md",
+      ".grok/docs/user-guide/16-subagents.md",
+      ".grok/docs/user-guide/17-sessions.md",
+      ".grok/docs/user-guide/18-sandbox.md",
+      ".grok/docs/user-guide/19-plan-mode.md",
+      ".grok/docs/user-guide/20-background-tasks.md",
+      ".grok/docs/user-guide/21-terminal-support.md",
+      ".grok/docs/user-guide/22-permissions-and-safety.md",
+      ".grok/docs/user-guide/23-dashboard.md",
+      ".grok/docs/user-guide/24-monitoring-usage.md",
+      ".grok/docs/user-guide/25-status-line.md",
+      ".grok/docs/user-guide/26-config-reference.md"
+    ],
+    "loopback_up_before": true,
+    "action": "none",
+    "loopback_up_during_probe": true
+  },
+  "startup": {
+    "ready": true,
+    "ready_after_s": 42.0,
+    "services_listening": [
+      15210,
+      15211,
+      15212,
+      15213
+    ]
+  },
+  "account": {
+    "status": 200,
+    "user_is_bot": false,
+    "session_cookie": true
+  },
+  "pairing": {
+    "status": 200,
+    "token_prefix_ok": true,
+    "daemon_start_exit": 0,
+    "daemon_start_timed_out": false
+  },
+  "machine": {
+    "count": 1,
+    "status": "online",
+    "daemon_version": "0.1.92",
+    "platform": "linux",
+    "arch": "x64",
+    "healthy_runtimes": [
+      "claude",
+      "codex-cli",
+      "opencode"
+    ],
+    "runtime_count": 12,
+    "daemon_list_rows": 1,
+    "daemon_list_running": 1,
+    "host_fields_omitted": [
+      "displayName",
+      "hostname",
+      "osRelease"
+    ]
+  },
+  "server": {
+    "create_status": 201,
+    "name": "dolios-trial",
+    "list_status": 200,
+    "listed_names": [
+      "dolios-trial"
+    ],
+    "listed_roles": [
+      "owner"
+    ]
+  },
+  "channels": {
+    "status": 200,
+    "names": [
+      "all",
+      "room"
+    ],
+    "types": [
+      "text"
+    ]
+  },
+  "bot": {
+    "create_status": 201,
+    "name": "trialbot",
+    "runtime": "claude",
+    "bound_to_paired_machine": true,
+    "list_status": 200,
+    "listed": [
+      {
+        "name": "trialbot",
+        "runtime": "claude",
+        "presence": "online"
+      }
+    ]
+  },
+  "message": {
+    "post_status": 201,
+    "posted_content": "hello from the offline trial",
+    "posted_seq": 1,
+    "read_status": 200,
+    "read_contents": [
+      "hello from the offline trial"
+    ],
+    "read_authors": [
+      "trial"
+    ]
+  },
+  "unauthenticated_servers_status": 401,
+  "shutdown": {
+    "stop_exit": 0,
+    "daemon_rows_after_app_stop": 1,
+    "daemon_groups_killed": 1,
+    "daemon_groups_alive_after_kill": 0,
+    "services_group_alive_after_kill": false,
+    "ports_listening_after": []
+  },
+  "filesystem": {
+    "watched": [
+      "$HOME",
+      "$CWD"
+    ],
+    "changed": []
+  },
+  "install_footprint": {
+    "app_dist_bytes": 4190906,
+    "app_bundled_bytes": 137355692,
+    "runtime_dist_plus_bundled_bytes": 141546598,
+    "build_node_modules_bytes": 1975955965,
+    "runtime_over_50mb_bar": true,
+    "i2_copy_bar_bytes": 50000000,
+    "wrangler_version": "4.169.0"
+  },
+  "checks": {
+    "pin_matches": true,
+    "upstream_tracked_clean_before": true,
+    "license_apache_2_0": true,
+    "version_0_1_92": true,
+    "ten_direct_dependencies": true,
+    "trial_ports_free_before": true,
+    "services_ready": true,
+    "local_account_created": true,
+    "pairing_token_created": true,
+    "daemon_started": true,
+    "paired_machine_online": true,
+    "server_created_and_listed": true,
+    "default_channels_present": true,
+    "bot_identity_created_and_listed": true,
+    "room_message_posted_and_read_back": true,
+    "unauthenticated_read_refused": true,
+    "services_stopped": true,
+    "daemon_stopped_by_group_kill": true,
+    "watched_paths_unchanged": true,
+    "upstream_tracked_clean_after": true
+  },
+  "checks_passed": 20,
+  "checks_total": 20
+}

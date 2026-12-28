@@ -1,0 +1,345 @@
+{
+  "metric": "alook_local_rooms_trial_checks",
+  "threshold": 20,
+  "value": 20,
+  "value_gate": "pass",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-27",
+  "source_url": "https://github.com/alookai/alook",
+  "pin": "6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af",
+  "upstream_head": "6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af",
+  "upstream_head_at_trial": "6f5695459af35769fd61dfe386dff314c7093597",
+  "upstream_head_note": "Upstream HEAD on 2026-12-27 was 6f5695459af35769fd61dfe386dff314c7093597; the trial used the card pin 6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af (@alook/app 0.1.92).",
+  "license": "Apache-2.0",
+  "license_expression": "Apache-2.0",
+  "license_sha256": "a7dd6dbc9804c7af32bc7e608c836920621d38bf730017aa267fe8b169043cf7",
+  "package": "@alook/app",
+  "package_json_sha256": "ca1d5df327d857462f9646b54e8ccb660e9b5c03f66fb46e6b46bcfa65759e07",
+  "root_package_json_sha256": "0047d1610677e7129958f7167833a2e0ed60ef5259b8e039da03cd51216e4f63",
+  "pnpm_lock_sha256": "f0c868b0bf3e18ca63ea2087a528d345f4f3cc8188d687cbe37d7b6c3537efd1",
+  "package_version": "0.1.92",
+  "language": "TypeScript monorepo (Node.js >=22.12, pnpm, Bun build, Next.js on wrangler dev --local)",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "node_version": "v22.23.0",
+  "direct_dependencies": [
+    "@jitl/quickjs-wasmfile-release-sync",
+    "@jsquash/jpeg",
+    "@jsquash/png",
+    "@jsquash/resize",
+    "@jsquash/webp",
+    "commander",
+    "omggif",
+    "quickjs-emscripten-core",
+    "wrangler",
+    "ws"
+  ],
+  "direct_dependency_count": 10,
+  "build": "pnpm install --frozen-lockfile --ignore-scripts (pnpm 10.33.0 via corepack), pnpm --filter @alook/app bundle, pnpm --filter @alook/agent-driver build, pnpm --filter @alook/daemon build, pnpm --filter @alook/app build, and node src/app/scripts/bundle-daemon.mjs, in the pinned checkout under $DOLIOS_TMP with Node v22.23.0 and Bun 1.3.13; nothing installed globally",
+  "installed": true,
+  "install_scope": "$DOLIOS_TMP: pinned checkout, its node_modules, src/app/dist, and src/app/bundled; nothing installed on the host",
+  "call": {
+    "start": "node src/app/dist/index.js onboard --skip-register (ALOOK_SELF_HOSTED_DIR inside the probe temp dir)",
+    "account": "POST http://localhost:15210/api/auth/sign-up/email with Origin: http://localhost:15210",
+    "community_api": "/api/community/* with header X-Alook-Community-Contract: 11 and the session cookie",
+    "daemon": "node src/app/dist/daemon/cli/index.js daemon start --machine-key <cmt_ token> --server-url http://localhost:15210 --ws-url ws://localhost:15212",
+    "stop": "node src/app/dist/index.js stop, then kill the daemon process group"
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "npm_config_cache",
+      "COREPACK_HOME",
+      "ALOOK_SELF_HOSTED_DIR"
+    ],
+    "isolated_home_files_written": [
+      ".alook/daemon/daemons/cm_cEW61-OLovJRPovoqavj4.credential.json",
+      ".alook/daemon/daemons/cm_cEW61-OLovJRPovoqavj4/daemon.log",
+      ".alook/daemon/daemons/cm_cEW61-OLovJRPovoqavj4/interrupted-turns.json",
+      ".alook/daemon/daemons/cm_cEW61-OLovJRPovoqavj4/status.json",
+      ".codex/tmp/arg0/codex-arg0RYrAPh/.lock",
+      ".codex/tmp/arg0/codex-arg0RYrAPh/apply_patch",
+      ".codex/tmp/arg0/codex-arg0RYrAPh/applypatch",
+      ".codex/tmp/arg0/codex-arg0RYrAPh/codex-execve-wrapper",
+      ".codex/tmp/arg0/codex-arg0RYrAPh/codex-linux-sandbox",
+      ".grok/.config-init.lock",
+      ".grok/.metadata_version",
+      ".grok/README.md",
+      ".grok/agent_id",
+      ".grok/config.toml",
+      ".grok/docs/user-guide/01-getting-started.md",
+      ".grok/docs/user-guide/02-authentication.md",
+      ".grok/docs/user-guide/03-keyboard-shortcuts.md",
+      ".grok/docs/user-guide/04-slash-commands.md",
+      ".grok/docs/user-guide/05-configuration.md",
+      ".grok/docs/user-guide/06-theming.md",
+      ".grok/docs/user-guide/07-mcp-servers.md",
+      ".grok/docs/user-guide/08-skills.md",
+      ".grok/docs/user-guide/09-plugins.md",
+      ".grok/docs/user-guide/10-hooks.md",
+      ".grok/docs/user-guide/11-custom-models.md",
+      ".grok/docs/user-guide/12-project-rules.md",
+      ".grok/docs/user-guide/13-memory.md",
+      ".grok/docs/user-guide/14-headless-mode.md",
+      ".grok/docs/user-guide/15-agent-mode.md",
+      ".grok/docs/user-guide/16-subagents.md",
+      ".grok/docs/user-guide/17-sessions.md",
+      ".grok/docs/user-guide/18-sandbox.md",
+      ".grok/docs/user-guide/19-plan-mode.md",
+      ".grok/docs/user-guide/20-background-tasks.md",
+      ".grok/docs/user-guide/21-terminal-support.md",
+      ".grok/docs/user-guide/22-permissions-and-safety.md",
+      ".grok/docs/user-guide/23-dashboard.md",
+      ".grok/docs/user-guide/24-monitoring-usage.md",
+      ".grok/docs/user-guide/25-status-line.md",
+      ".grok/docs/user-guide/26-config-reference.md"
+    ],
+    "loopback_up_before": true,
+    "action": "none",
+    "loopback_up_during_probe": true
+  },
+  "measured": {
+    "checks": {
+      "pin_matches": true,
+      "upstream_tracked_clean_before": true,
+      "license_apache_2_0": true,
+      "version_0_1_92": true,
+      "ten_direct_dependencies": true,
+      "trial_ports_free_before": true,
+      "services_ready": true,
+      "local_account_created": true,
+      "pairing_token_created": true,
+      "daemon_started": true,
+      "paired_machine_online": true,
+      "server_created_and_listed": true,
+      "default_channels_present": true,
+      "bot_identity_created_and_listed": true,
+      "room_message_posted_and_read_back": true,
+      "unauthenticated_read_refused": true,
+      "services_stopped": true,
+      "daemon_stopped_by_group_kill": true,
+      "watched_paths_unchanged": true,
+      "upstream_tracked_clean_after": true
+    },
+    "checks_passed": 20,
+    "checks_total": 20,
+    "startup": {
+      "ready": true,
+      "ready_after_s": 42.0,
+      "services_listening": [
+        15210,
+        15211,
+        15212,
+        15213
+      ]
+    },
+    "account": {
+      "status": 200,
+      "user_is_bot": false,
+      "session_cookie": true
+    },
+    "pairing": {
+      "status": 200,
+      "token_prefix_ok": true,
+      "daemon_start_exit": 0,
+      "daemon_start_timed_out": false
+    },
+    "machine": {
+      "count": 1,
+      "status": "online",
+      "daemon_version": "0.1.92",
+      "platform": "linux",
+      "arch": "x64",
+      "healthy_runtimes": [
+        "claude",
+        "codex-cli",
+        "opencode"
+      ],
+      "runtime_count": 12,
+      "daemon_list_rows": 1,
+      "daemon_list_running": 1,
+      "host_fields_omitted": [
+        "displayName",
+        "hostname",
+        "osRelease"
+      ]
+    },
+    "server": {
+      "create_status": 201,
+      "name": "dolios-trial",
+      "list_status": 200,
+      "listed_names": [
+        "dolios-trial"
+      ],
+      "listed_roles": [
+        "owner"
+      ]
+    },
+    "channels": {
+      "status": 200,
+      "names": [
+        "all",
+        "room"
+      ],
+      "types": [
+        "text"
+      ]
+    },
+    "bot": {
+      "create_status": 201,
+      "name": "trialbot",
+      "runtime": "claude",
+      "bound_to_paired_machine": true,
+      "list_status": 200,
+      "listed": [
+        {
+          "name": "trialbot",
+          "runtime": "claude",
+          "presence": "online"
+        }
+      ]
+    },
+    "message": {
+      "post_status": 201,
+      "posted_content": "hello from the offline trial",
+      "posted_seq": 1,
+      "read_status": 200,
+      "read_contents": [
+        "hello from the offline trial"
+      ],
+      "read_authors": [
+        "trial"
+      ]
+    },
+    "unauthenticated_servers_status": 401,
+    "shutdown": {
+      "stop_exit": 0,
+      "daemon_rows_after_app_stop": 1,
+      "daemon_groups_killed": 1,
+      "daemon_groups_alive_after_kill": 0,
+      "services_group_alive_after_kill": false,
+      "ports_listening_after": []
+    },
+    "filesystem": {
+      "watched": [
+        "$HOME",
+        "$CWD"
+      ],
+      "changed": []
+    },
+    "install_footprint": {
+      "app_dist_bytes": 4190906,
+      "app_bundled_bytes": 137355692,
+      "runtime_dist_plus_bundled_bytes": 141546598,
+      "build_node_modules_bytes": 1975955965,
+      "runtime_over_50mb_bar": true,
+      "i2_copy_bar_bytes": 50000000,
+      "wrangler_version": "4.169.0"
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": true,
+      "note": "Keyless and offline, the local alook stack started on localhost, created a local account, paired a machine through the bundled daemon (machine online, daemon 0.1.92), created a server listed with role owner, exposed the default channels all and room, created a bot identity bound to the paired machine (presence online), and posted a message to room that read back unchanged. An unauthenticated read of the server list was refused with 401."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No comparison with the current Dolios multi-bot coordination was run, and no agent runtime was driven by a wake delivery. The bot identity was created but did not run a task or answer a message."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/alook/probe.py ran the pinned checkout 6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af (git rev-parse HEAD matched) under unshare -rn inside a 4 GiB memory-capped scope and wrote probe:eval/evals/alook/results.json: alook_local_rooms_trial_checks 20 of 20."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Built and run only under $DOLIOS_TMP with HOME, XDG_*, TMPDIR, npm_config_cache, COREPACK_HOME, and ALOOK_SELF_HOSTED_DIR inside the probe temp dir. Services listened on localhost only. The watched real HOME and cwd showed no new top-level entries and no ~/.alook. Apache-2.0. The daemon probes installed agent CLIs and wrote .grok and .codex helper files, but only inside the isolated HOME."
+    }
+  },
+  "value_legs_passed": 3,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Whether the local stack, pairing, rooms, bot identities, and messages work without alook.ai is only visible by running the built app and daemon.",
+    "bounded_surface": "The built runtime is 141546598 bytes (src/app/dist 4190906 + src/app/bundled 137355692), about 2.8x the 50 MB I2 copy bar. The build node_modules is 1975955965 bytes. The runtime also needs wrangler 4.169.0 and Node >=22.12.",
+    "isolatable": "Ran from the pinned checkout under $DOLIOS_TMP with an isolated HOME and self-hosted dir. Nothing was wired into the product runtime.",
+    "reversible": "Removing the $DOLIOS_TMP scratch dir removes the checkout, node_modules, and build. The pin and catalog entry remain."
+  },
+  "evidence": [
+    "probe:eval/evals/alook/results.json",
+    "probe:eval/evals/alook/probe.py",
+    "entry:sources/entries/230-alook.md",
+    "pin:6b0f50f8e54c9d85dec2d887fdc2d70cafaed4af"
+  ],
+  "catalog_fit": {
+    "verdict": "awareness",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "findings": [
+    {
+      "kind": "local-stack",
+      "where": "eval/evals/alook/results.json startup, account",
+      "detail": "onboard --skip-register started the web, email, WebSocket, and queue services on localhost ports 15210-15213 and became ready after 42.0 s. Earlier cold starts took about 35-75 s, mostly copying the bundled files and applying 1082 migration commands. POST /api/auth/sign-up/email returned 200 and set a session cookie."
+    },
+    {
+      "kind": "pairing-and-daemon",
+      "where": "eval/evals/alook/results.json pairing, machine",
+      "detail": "POST /api/community/machines/pair returned 200 with a cmt_ token. The bundled daemon started with that token (exit 0), and the machine showed status online with daemon version 0.1.92. Healthy runtimes detected on the host: claude, codex-cli, opencode. The machines response includes the host name; the probe drops hostname, displayName, and osRelease before writing results."
+    },
+    {
+      "kind": "server-channels-bot-message",
+      "where": "eval/evals/alook/results.json server, channels, bot, message",
+      "detail": "POST /api/community/servers created dolios-trial (201) and the server list showed it with role owner. Its default channels were all and room. POST /api/community/bots created trialbot on the paired machine with runtime claude (201), listed with presence online. A message posted to room (201) read back unchanged (200)."
+    },
+    {
+      "kind": "auth-boundary",
+      "where": "eval/evals/alook/results.json unauthenticated_servers_status",
+      "detail": "GET /api/community/servers without a session cookie returned 401."
+    },
+    {
+      "kind": "api-quirks",
+      "where": "manual exploration before the probe",
+      "detail": "Sign-up checks Origin and rejects http://127.0.0.1:15210 with 403 INVALID_ORIGIN; the Origin must be http://localhost:15210. /api/community/* requests without X-Alook-Community-Contract: 11 return 400 unsupported community contract. Bot creation with runtime opencode returns 400 Choose a model before saving unless a model is given, and bot creation before the paired machine reports online returns 409 Target machine is offline."
+    },
+    {
+      "kind": "shutdown",
+      "where": "eval/evals/alook/results.json shutdown",
+      "detail": "alook-app stop exited 0 and stopped the four services, but left the daemon running (1 daemon listed afterwards). The probe killed the daemon process group, and no daemon group, services group, or trial port remained."
+    },
+    {
+      "kind": "footprint",
+      "where": "eval/evals/alook/results.json install_footprint",
+      "detail": "Runtime 141546598 bytes (src/app/dist 4190906 + src/app/bundled 137355692), above the 50 MB I2 copy bar. Build node_modules 1975955965 bytes. @alook/app 0.1.92 has 10 direct dependencies."
+    },
+    {
+      "kind": "probe-memory",
+      "where": "probe:eval/evals/alook/probe.py snapshot",
+      "detail": "An earlier draft copied the recursive watched-path snapshot used by earlier probes, which reads every file under the real HOME with read_bytes. On this host the HOME holds a 117 GB database file, and that draft reached about 83 GiB RSS before the kernel OOM killer stopped it. The committed probe lists only the top-level entries of the watched HOME and cwd with os.scandir and records type, size, and mtime, never file contents; directories are compared by name and kind only, and ~/.alook is checked separately. The committed run peaked at about 264 MB RSS."
+    },
+    {
+      "kind": "license",
+      "where": "LICENSE, src/app/package.json",
+      "detail": "Apache-2.0. LICENSE sha256 a7dd6dbc9804c7af32bc7e608c836920621d38bf730017aa267fe8b169043cf7; src/app/package.json sha256 ca1d5df327d857462f9646b54e8ccb660e9b5c03f66fb46e6b46bcfa65759e07 declares Apache-2.0."
+    }
+  ],
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP and compares alook rooms, inboxes, and wake delivery with the current Dolios multi-bot coordination, using one sandboxed test agent runtime and checking that unread messages wake it. Keep every service on localhost, use a throwaway HOME, and never pair real agent homes. The daemon probes installed agent CLIs (it wrote .grok and .codex helper files inside the isolated HOME). The 141546598 byte runtime (src/app/dist 4190906 + src/app/bundled 137355692) is above the 50 MB I2 copy bar. No Feature GO.",
+  "why": "20 of 20 keyless offline checks passed: local account, machine pairing, server, default channels, bot identity, and a room message all worked on localhost without alook.ai. Leverage over the current Dolios multi-bot coordination is not measured, and the runtime is over the I2 copy bar, so the evidence supports I1 staged evaluation only."
+}
