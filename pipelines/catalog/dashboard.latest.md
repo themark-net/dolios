@@ -10,8 +10,8 @@ Cards: 208. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 94 |
-| I1 | 87 |
+| I0 | 93 |
+| I1 | 88 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -82,7 +82,7 @@ Cards: 208. I2+: 27.
 | AI Session Search | I0 | awareness |
 | ai-memory | I1 | staged_evaluation |
 | Aider | I1 | catalog_default |
-| Alook | I0 | awareness |
+| Alook | I1 | awareness |
 | anti-slop | I0 | awareness |
 | Antigravity-Manager | I1 | skip_install |
 | Argus | I1 | awareness |

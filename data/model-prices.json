@@ -6,7 +6,7 @@
     "grok-4.7": {
       "provider": "xAI",
       "source": "https://docs.x.ai/docs/models",
-      "fetched": "2026-12-27",
+      "fetched": "2026-12-28",
       "in": 2.0,
       "out": 6.0,
       "cached_in": 0.5,
@@ -19,35 +19,35 @@
     "grok-4.3": {
       "provider": "xAI",
       "source": "https://docs.x.ai/docs/models",
-      "fetched": "2026-12-27",
+      "fetched": "2026-12-28",
       "in": 1.25,
       "out": 2.5
     },
     "gpt-6.1-sol": {
       "provider": "OpenAI",
       "source": "https://developers.openai.com/api/docs/pricing",
-      "fetched": "2026-12-27",
+      "fetched": "2026-12-28",
       "in": 2.0,
       "out": 10.0
     },
     "gpt-6.1-terra": {
       "provider": "OpenAI",
       "source": "https://developers.openai.com/api/docs/pricing",
-      "fetched": "2026-12-27",
+      "fetched": "2026-12-28",
       "in": 1.0,
       "out": 5.0
     },
     "gpt-6-luna": {
       "provider": "OpenAI",
       "source": "https://developers.openai.com/api/docs/pricing",
-      "fetched": "2026-12-27",
+      "fetched": "2026-12-28",
       "in": 0.1,
       "out": 0.5
     },
     "gpt-5.4-mini": {
       "provider": "OpenAI",
       "source": "https://developers.openai.com/api/docs/pricing",
-      "fetched": "2026-12-27",
+      "fetched": "2026-12-28",
       "in": 0.75,
       "out": 4.5,
       "short_context_max_input_tokens": 272000
