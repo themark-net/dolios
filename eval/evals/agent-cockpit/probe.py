@@ -250,8 +250,17 @@ json.dump({"acc": SCORES[arm], "n": 10}, open("results/%s.json" % arm, "w"))
 """
 
 
+GIT_TIMEOUT_S = 60
+
+
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *GIT_ID, *args], capture_output=True, text=True)
+    cmd = ["git", "-C", str(repo), *GIT_ID, *args]
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=GIT_TIMEOUT_S)
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        return subprocess.CompletedProcess(cmd, 124, out, err + "\ngit timed out after %ds" % GIT_TIMEOUT_S)
 
 
 def free_port() -> int:
@@ -269,9 +278,12 @@ def http_get(url: str) -> tuple[int | None, str]:
 
 
 def stop_group(proc: subprocess.Popen) -> None:
+    """Kill the whole process group, even when the leader has already exited.
+
+    A leader that forks a child and exits early leaves that child in the group,
+    so the group is signalled unconditionally instead of only while the leader lives.
+    """
     for sig in (signal.SIGTERM, signal.SIGKILL):
-        if proc.poll() is not None:
-            break
         try:
             os.killpg(proc.pid, sig)
         except (ProcessLookupError, PermissionError):
@@ -280,7 +292,28 @@ def stop_group(proc: subprocess.Popen) -> None:
             proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
             continue
-    proc.wait()
+        if sig == signal.SIGTERM:
+            # Give the group a moment to leave after SIGTERM, then SIGKILL whatever remains.
+            time.sleep(0.2)
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def parse_test_counts(text: str) -> dict:
+    """Pass/fail counts from node --test output, TAP (`# pass N`) or spec (`ℹ pass N`)."""
+    clean = ANSI_RE.sub("", text)
+    out: dict = {}
+    for name in ("tests", "pass", "fail"):
+        m = re.search(r"^\s*#\s+%s\s+(\d+)\s*$" % name, clean, re.M)
+        if not m:
+            m = re.search(r"^\s*\u2139\s+%s\s+(\d+)\s*$" % name, clean, re.M)
+        out[name] = int(m.group(1)) if m else None
+    return out
 
 
 def find_claims(obj) -> list | None:
@@ -305,7 +338,12 @@ def main() -> int:
     if not (up / "package.json").is_file() or not cli.is_file():
         print("upstream checkout missing", file=sys.stderr)
         return 2
-    head_proc = subprocess.run(["git", "-C", str(up), "rev-parse", "HEAD"], capture_output=True, text=True)
+    try:
+        head_proc = subprocess.run(["git", "-C", str(up), "rev-parse", "HEAD"], capture_output=True, text=True,
+                                   timeout=GIT_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        print("git rev-parse timed out after %ds" % GIT_TIMEOUT_S, file=sys.stderr)
+        return 2
     head = head_proc.stdout.strip()
     if head_proc.returncode != 0 or head != PIN:
         print("upstream HEAD %s is not the pin %s" % (head or "(none)", PIN), file=sys.stderr)
@@ -318,8 +356,12 @@ def main() -> int:
         print("node missing", file=sys.stderr)
         return 2
 
-    status = subprocess.run(["git", "-C", str(up), "status", "--porcelain", "--untracked-files=no"],
-                            capture_output=True, text=True)
+    try:
+        status = subprocess.run(["git", "-C", str(up), "status", "--porcelain", "--untracked-files=no"],
+                                capture_output=True, text=True, timeout=GIT_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        print("git status timed out after %ds" % GIT_TIMEOUT_S, file=sys.stderr)
+        return 2
     pkg = json.loads((up / "package.json").read_text(encoding="utf-8"))
     license_text = (up / "LICENSE").read_text(encoding="utf-8", errors="replace") if (up / "LICENSE").is_file() else ""
     node_version = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip()
@@ -473,18 +515,18 @@ def main() -> int:
         checks["board_serves_html_on_loopback"] = root_status == 200 and "<html" in root_body.lower()
         checks["board_api_state_lists_6_claims"] = state_status == 200 and state_claims == 6
 
-        # 4. Upstream test suite.
+        # 4. Upstream test suite. npm's cache goes under the probe temp dir so a
+        # default $HOME/.npm write never trips watched_paths_unchanged.
+        npm_env = dict(env)
+        npm_cache = td / "npm-cache"
+        npm_cache.mkdir(exist_ok=True)
+        npm_env["npm_config_cache"] = str(npm_cache)
         if shutil.which("npm"):
-            t = run(["npm", "test"], up, env, timeout=300)
+            t = run(["npm", "test"], up, npm_env, timeout=300)
         else:
             t = {"exit_code": None, "stdout": "", "stderr": "npm missing"}
         tout = t["stdout"] + t["stderr"]
-
-        def tap(name: str) -> int | None:
-            m = re.search(r"^# %s (\d+)$" % name, tout, re.M)
-            return int(m.group(1)) if m else None
-
-        suite = {"exit_code": t["exit_code"], "tests": tap("tests"), "pass": tap("pass"), "fail": tap("fail")}
+        suite = dict(parse_test_counts(tout), exit_code=t["exit_code"])
         checks["upstream_suite_all_pass"] = (t["exit_code"] == 0 and suite["tests"] is not None
                                              and suite["pass"] == suite["tests"])
 

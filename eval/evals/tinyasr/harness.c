@@ -32,13 +32,20 @@ static void *slurp(const char *p, size_t *n) {
 static void print_langs(const tinyasr_models *m) {
   unsigned k = tinyasr_lang_count(m);
   printf("langs %u:", k);
-  for (unsigned i = 0; i < k; i++) printf(" %s", tinyasr_lang(m, i));
+  for (unsigned i = 0; i < k; i++) {
+    const char *lang = tinyasr_lang(m, i);
+    printf(" %s", lang ? lang : "");
+  }
   printf("\n");
 }
 
 int main(int argc, char **argv) {
-  if (argc < 6) { fprintf(stderr, "usage: harness file|stream asr vad pcm ...\n"); return 2; }
+  if (argc < 2 || (strcmp(argv[1], "file") != 0 && strcmp(argv[1], "stream") != 0)) {
+    fprintf(stderr, "usage: harness file|stream asr vad pcm ...\n");
+    return 2;
+  }
   int stream = strcmp(argv[1], "stream") == 0;
+  if (argc < 6) { fprintf(stderr, "usage: harness file|stream asr vad pcm ...\n"); return 2; }
   char err[512] = {0};
   printf("version %u\n", tinyasr_version());
   tinyasr_models *m = tinyasr_load_file(argv[2], argv[3], err, sizeof err);

@@ -365,5 +365,89 @@ class TinyasrProbeExits(unittest.TestCase):
             self.assertTrue((root / "out.json").is_file())
 
 
+    def _stub_clip(self, root: Path) -> tuple[Path, str]:
+        clip = root / "stub.wav"
+        with wave.open(str(clip), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            w.writeframes(bytes([232, 3, 24, 252]) * 800)
+        return clip, hashlib.sha256(clip.read_bytes()).hexdigest()
+
+    def test_uppercase_expected_wav_sha256_passes(self):
+        # Fail: the --expected-wav-sha256 comparison is case-sensitive, so an uppercase digest is rejected.
+        # Recover: the digest compare ignores case and the stub run exits 0.
+        with tempfile.TemporaryDirectory(prefix="ta-") as tmp:
+            root = Path(tmp)
+            clip, sha = self._stub_clip(root)
+            up, lib, env = self.stub_setup(root)
+            proc = self.run_probe(root, "--upstream", str(up), "--lib", str(lib), "--wav", str(clip),
+                                  "--expected-wav-sha256", sha.upper(), env_extra=env)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["failed"], [])
+
+    def test_bad_format_wav_exits_2_without_output(self):
+        # Fail: a file whose hash matches but is not a WAV raises a traceback and exits 1.
+        # Recover: exit 2, a clear stderr line, no traceback, and the output file is not written.
+        with tempfile.TemporaryDirectory(prefix="ta-") as tmp:
+            root = Path(tmp)
+            up, lib, env = self.stub_setup(root)
+            for name, blob in (("text.wav", b"this is not a wav file at all\n"),
+                               ("truncated.wav", self._truncated_wav(root))):
+                with self.subTest(clip=name):
+                    bad = root / name
+                    bad.write_bytes(blob)
+                    sha = hashlib.sha256(blob).hexdigest()
+                    (root / "out.json").write_text("sentinel\n", encoding="utf-8")
+                    proc = self.run_probe(root, "--upstream", str(up), "--lib", str(lib), "--wav", str(bad),
+                                          "--expected-wav-sha256", sha, env_extra=env)
+                    self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                    self.assertIn("bad-format wav clip", proc.stderr)
+                    self.assertNotIn("Traceback", proc.stderr)
+                    self.assertEqual((root / "out.json").read_text(encoding="utf-8"), "sentinel\n")
+
+    def _truncated_wav(self, root: Path) -> bytes:
+        good = root / "good-for-truncation.wav"
+        make_wav(good)
+        return good.read_bytes()[:20]
+
+    def test_corrupt_gzip_model_exits_2_without_output(self):
+        # Fail: a corrupt gzip model raises a traceback and exits 1.
+        # Recover: exit 2, a clear stderr line, no traceback, and the output file is not written.
+        with tempfile.TemporaryDirectory(prefix="ta-") as tmp:
+            root = Path(tmp)
+            clip, sha = self._stub_clip(root)
+            up, lib, env = self.stub_setup(root)
+            for model in ("en-es-it-pt.tzf.gz", "silero_vad.onnx.gz"):
+                with self.subTest(model=model):
+                    saved = (up / "models" / model).read_bytes()
+                    (up / "models" / model).write_bytes(b"\x1f\x8b\x08\x00corrupt-not-gzip")
+                    (root / "out.json").write_text("sentinel\n", encoding="utf-8")
+                    proc = self.run_probe(root, "--upstream", str(up), "--lib", str(lib), "--wav", str(clip),
+                                          "--expected-wav-sha256", sha, env_extra=env)
+                    (up / "models" / model).write_bytes(saved)
+                    self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                    self.assertIn("corrupt gzip model", proc.stderr)
+                    self.assertNotIn("Traceback", proc.stderr)
+                    self.assertEqual((root / "out.json").read_text(encoding="utf-8"), "sentinel\n")
+
+    def test_harness_rejects_unknown_mode(self):
+        # Fail: an unknown harness mode falls through to file mode.
+        # Recover: the harness exits non-zero with usage on stderr before printing anything.
+        with tempfile.TemporaryDirectory(prefix="ta-") as tmp:
+            root = Path(tmp)
+            up, lib, _env = self.stub_setup(root)
+            exe = root / "harness"
+            cc = subprocess.run(["gcc", "-O2", "-I", str(up / "include"), str(EVAL / "harness.c"), str(lib),
+                                 "-o", str(exe), "-lpthread", "-ldl", "-lm"], capture_output=True, text=True)
+            self.assertEqual(cc.returncode, 0, cc.stderr)
+            proc = subprocess.run([str(exe), "bogus", "a", "b", "c", "en", "4"], capture_output=True, text=True,
+                                  timeout=30)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("usage: harness file|stream", proc.stderr)
+            self.assertEqual(proc.stdout, "")
+
+
 if __name__ == "__main__":
     unittest.main()

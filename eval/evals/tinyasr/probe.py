@@ -59,6 +59,7 @@ import tempfile
 import time
 import tomllib
 import wave
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -248,7 +249,7 @@ def main() -> int:
         print("wav clip missing", file=sys.stderr)
         return 2
     clip_sha = sha256_file(clip)
-    if clip_sha != args.expected_wav_sha256:
+    if clip_sha.lower() != args.expected_wav_sha256.strip().lower():
         print("wav clip SHA256 %s is not %s" % (clip_sha, args.expected_wav_sha256), file=sys.stderr)
         return 2
 
@@ -266,14 +267,25 @@ def main() -> int:
     watched = [home, cwd]
     before = snapshot(watched)
 
+    try:
+        asr_bytes = gzip.decompress((up / ASR_MODEL).read_bytes())
+        vad_bytes = gzip.decompress((up / VAD_MODEL).read_bytes())
+    except (gzip.BadGzipFile, EOFError, OSError, zlib.error) as exc:
+        print("corrupt gzip model: %s" % exc, file=sys.stderr)
+        return 2
+
     with tempfile.TemporaryDirectory(prefix="tinyasr-probe-") as td_s:
         td = Path(td_s)
         asr = td / "en-es-it-pt.tzf"
         vad = td / "silero_vad.onnx"
-        asr.write_bytes(gzip.decompress((up / ASR_MODEL).read_bytes()))
-        vad.write_bytes(gzip.decompress((up / VAD_MODEL).read_bytes()))
+        asr.write_bytes(asr_bytes)
+        vad.write_bytes(vad_bytes)
         pcm = td / "clip.f32"
-        clip_info = wav_to_f32(clip, pcm)
+        try:
+            clip_info = wav_to_f32(clip, pcm)
+        except (wave.Error, EOFError, OSError) as exc:
+            print("bad-format wav clip: %s" % exc, file=sys.stderr)
+            return 2
         silence = td / "silence.f32"
         silence.write_bytes(bytes(16000 * 3 * 4))
         corrupt = td / "corrupt.tzf"
@@ -319,7 +331,7 @@ def main() -> int:
     footprint = {
         "static_library_bytes": lib_bytes,
         "english_pack_gz_bytes": asr_gz,
-        "english_pack_uncompressed_bytes": len(gzip.decompress((up / ASR_MODEL).read_bytes())),
+        "english_pack_uncompressed_bytes": len(asr_bytes),
         "silero_vad_gz_bytes": vad_gz,
         "runtime_library_plus_english_models_bytes": runtime_bytes,
         "harness_binary_bytes": harness_bytes,

@@ -9,6 +9,7 @@ check can be produced without the real tool.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -138,10 +140,60 @@ class AgentCockpitTrialArtifacts(unittest.TestCase):
         self.assertEqual(self.verdict["measured"]["install_footprint"], fp)
 
     def test_probe_kills_process_groups_on_timeout(self):
-        text = PROBE.read_text(encoding="utf-8")
-        self.assertIn("start_new_session=True", text)
-        self.assertIn("os.killpg", text)
-        self.assertIn("select.select", text)
+        # Fail: stop_group skips the group kill once the leader has exited, so a
+        # grandchild the leader forked keeps running.
+        # Recover: the leader forks a sleeping grandchild and exits; stop_group
+        # still kills the group and the grandchild is gone.
+        mod = load_probe()
+        leader_src = (
+            "import os, sys, time\n"
+            "pid = os.fork()\n"
+            "if pid == 0:\n"
+            "    open(sys.argv[1], 'w').write(str(os.getpid()))\n"
+            "    time.sleep(120)\n"
+            "    os._exit(0)\n"
+            "while not os.path.exists(sys.argv[1]) or os.path.getsize(sys.argv[1]) == 0:\n"
+            "    time.sleep(0.01)\n"
+            "os._exit(0)\n"
+        )
+        with tempfile.TemporaryDirectory(prefix="ac-stop-") as tmp:
+            pidfile = Path(tmp) / "grandchild.pid"
+            leader = subprocess.Popen([sys.executable, "-c", leader_src, str(pidfile)],
+                                      start_new_session=True)
+            gpid = None
+            try:
+                leader.wait(timeout=15)
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline and not (pidfile.exists() and pidfile.read_text().strip()):
+                    time.sleep(0.02)
+                gpid = int(pidfile.read_text().strip())
+                self.assertIsNotNone(leader.poll(), "leader should have exited before stop_group")
+                self.assertTrue(_alive(gpid), "grandchild should be running before stop_group")
+                mod.stop_group(leader)
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline and _alive(gpid):
+                    time.sleep(0.05)
+                self.assertFalse(_alive(gpid), "grandchild survived stop_group after the leader exited")
+            finally:
+                if gpid is not None and _alive(gpid):
+                    try:
+                        os.kill(gpid, 9)
+                    except OSError:
+                        pass
+                if leader.poll() is None:
+                    leader.kill()
+                leader.wait()
+
+    def test_parse_test_counts_reads_tap_and_spec_formats(self):
+        mod = load_probe()
+        tap = "1..34\n# tests 34\n# suites 0\n# pass 34\n# fail 0\n# cancelled 0\n"
+        self.assertEqual(mod.parse_test_counts(tap), {"tests": 34, "pass": 34, "fail": 0})
+        info = "\u2139"
+        spec_out = "%s tests 34\n%s suites 2\n%s pass 33\n%s fail 1\n%s cancelled 0\n" % ((info,) * 5)
+        self.assertEqual(mod.parse_test_counts(spec_out), {"tests": 34, "pass": 33, "fail": 1})
+        colored = "\x1b[34m%s\x1b[39m pass 5\n" % info
+        self.assertEqual(mod.parse_test_counts(colored)["pass"], 5)
+        self.assertEqual(mod.parse_test_counts("no summary here"), {"tests": None, "pass": None, "fail": None})
 
     def test_no_private_paths_hosts_secrets_or_binary_files(self):
         paths = sorted(EVAL.rglob("*")) + [CARD]
@@ -170,6 +222,21 @@ class AgentCockpitTrialArtifacts(unittest.TestCase):
         self.assertGreaterEqual(scanned, 4)
 
 
+def load_probe():
+    spec = importlib.util.spec_from_file_location("agent_cockpit_probe", PROBE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _alive(pid: int) -> bool:
+    try:
+        state = Path("/proc/%d/stat" % pid).read_text(encoding="utf-8").rsplit(")", 1)[1].split()[0]
+    except (OSError, IndexError):
+        return False
+    return state != "Z"
+
+
 GIT_STUB = """#!/bin/sh
 for a in "$@"; do
   if [ "$a" = "rev-parse" ]; then echo "%s"; exit 0; fi
@@ -184,6 +251,7 @@ exit 1
 """
 
 NPM_STUB = """#!/bin/sh
+if [ -n "$NPM_CACHE_LOG" ]; then printf '%s\n' "$npm_config_cache" > "$NPM_CACHE_LOG"; fi
 exit 1
 """
 
@@ -275,6 +343,25 @@ class AgentCockpitProbeExits(unittest.TestCase):
             self.assertTrue((root / "out.json").is_file())
             written = load(root / "out.json")
             self.assertLess(written["checks_passed"], written["checks_total"])
+
+
+    def test_npm_test_cache_is_isolated_under_probe_temp_dir(self):
+        # Fail: npm test uses the default $HOME/.npm cache, so watched_paths_unchanged trips.
+        # Recover: the npm stub records npm_config_cache, which sits under the probe TMPDIR
+        # and outside the stub HOME.
+        with tempfile.TemporaryDirectory(prefix="ac-") as tmp:
+            root = Path(tmp)
+            up = self.fake_upstream(root, with_modules=True)
+            env = self.stub_path(root, git_pin=True)
+            log = root / "npm-cache.log"
+            env["NPM_CACHE_LOG"] = str(log)
+            proc = self.run_probe(root, "--upstream", str(up), env_extra=env)
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertTrue(log.is_file(), "npm stub was not invoked\n" + proc.stdout + proc.stderr)
+            cache = Path(log.read_text(encoding="utf-8").strip()).resolve()
+            self.assertTrue(cache.is_relative_to(root.resolve()), str(cache))
+            self.assertFalse(cache.is_relative_to((root / "h").resolve()), str(cache))
+            self.assertEqual(cache.name, "npm-cache")
 
 
 if __name__ == "__main__":

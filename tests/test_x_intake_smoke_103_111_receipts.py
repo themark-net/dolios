@@ -1,13 +1,17 @@
-"""Entries 103-111 write receipts under pipelines/smoke and leave that tree clean.
+"""Entries 103-111 skip-path receipts, and the repo pipelines/smoke tree stays untouched.
 
 The skip path (tool not staged) is enough: each smoke still writes latest.json.
-kolibri1/latest.json stays tracked. pipelines/smoke/ is not ignored as a whole.
+Receipts go to a TemporaryDirectory through DOLIOS_SMOKE_RECEIPT_DIR, so a parallel
+module that compares pipelines/smoke/cassmemory/latest.json never sees this run.
+Each 103-111 receipt dir is gitignored. kolibri1/latest.json stays tracked.
+pipelines/smoke/ is not ignored as a whole.
 """
 from __future__ import annotations
 
 import json
 import os
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -43,6 +47,12 @@ class XIntakeSmoke103111ReceiptTests(unittest.TestCase):
         env = os.environ.copy()
         for key in _BIN_KEYS:
             env.pop(key, None)
+        shared = {entry: ROOT / "pipelines" / "smoke" / entry / "latest.json" for _, entry in ENTRIES}
+        before = {entry: (path.read_bytes() if path.exists() else None) for entry, path in shared.items()}
+        receipts_td = tempfile.TemporaryDirectory(prefix="dolios-xintake-103-111-receipts-")
+        self.addCleanup(receipts_td.cleanup)
+        receipts = Path(receipts_td.name)
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(receipts)
         for script, entry in ENTRIES:
             proc = subprocess.run(
                 ["python3", script, "--entry", entry],
@@ -51,10 +61,18 @@ class XIntakeSmoke103111ReceiptTests(unittest.TestCase):
             blob = proc.stdout + proc.stderr
             self.assertNotIn("Traceback", proc.stderr, blob)
             self.assertEqual(proc.returncode, 2, blob)
-            path = ROOT / "pipelines" / "smoke" / entry / "latest.json"
+            path = receipts / entry / "latest.json"
             self.assertTrue(path.is_file(), blob)
             receipt = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(receipt.get("verdict"), "FAIL_CANNOT_RUN_HERE", receipt)
+        after = {entry: (path.read_bytes() if path.exists() else None) for entry, path in shared.items()}
+        self.assertEqual(before, after, "a skip-path smoke rewrote a repo pipelines/smoke receipt")
+        for _, entry in ENTRIES:
+            ignored_entry = subprocess.run(
+                ["git", "check-ignore", "-q", "--", "pipelines/smoke/%s/latest.json" % entry],
+                cwd=str(ROOT),
+            )
+            self.assertEqual(ignored_entry.returncode, 0, "%s receipt dir is not ignored" % entry)
         status = subprocess.run(
             ["git", "status", "--porcelain", "pipelines/smoke"],
             cwd=str(ROOT), capture_output=True, text=True, check=True,

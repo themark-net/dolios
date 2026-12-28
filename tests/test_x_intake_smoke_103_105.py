@@ -35,11 +35,22 @@ def _write_exe(path: Path, body: str) -> None:
 
 
 class XIntakeSmoke103105Tests(unittest.TestCase):
+    def setUp(self) -> None:
+        # Receipts go to this test's own temp dir. Writing the shared
+        # pipelines/smoke/graphjin/latest.json raced with parallel modules that
+        # snapshot or compare the repo pipelines/smoke tree.
+        self._receipt_dir = tempfile.TemporaryDirectory(prefix="dolios-xintake-receipts-")
+        self.receipts = Path(self._receipt_dir.name)
+
+    def tearDown(self) -> None:
+        self._receipt_dir.cleanup()
+
     def _base_env(self, home: Path) -> dict[str, str]:
         env = os.environ.copy()
         env["HOME"] = str(home)
         for key in ("GRAPHJIN_BIN", "GRAPHJIN_SHA256", "DOLIOS_XINTAKE_TIMEOUT"):
             env.pop(key, None)
+        env["DOLIOS_SMOKE_RECEIPT_DIR"] = str(self.receipts)
         return env
 
     def _run(self, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -53,7 +64,7 @@ class XIntakeSmoke103105Tests(unittest.TestCase):
         )
 
     def _receipt(self) -> dict:
-        path = ROOT / "pipelines" / "smoke" / "graphjin" / "latest.json"
+        path = self.receipts / "graphjin" / "latest.json"
         self.assertTrue(path.is_file(), f"missing receipt {path}")
         return json.loads(path.read_text(encoding="utf-8"))
 
