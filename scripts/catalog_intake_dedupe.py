@@ -424,6 +424,71 @@ def find_duplicate(root: Path, source: str, facts: dict | None = None) -> tuple[
     return None
 
 
+# Secret-like query or fragment parameter names. Matched case-insensitively
+# after percent-decoding, treating "-" and "_" alike.
+_SECRET_PARAM_NAMES = frozenset({
+    "api_key", "apikey", "token", "access_token", "refresh_token", "id_token",
+    "auth", "key", "secret", "client_secret", "password", "passwd", "pwd",
+    "sig", "signature", "credential", "credentials", "session", "bearer",
+})
+# "https" followed by a broken separator (":/", ":///", ":\/\/", ":", ...)
+# and then userinfo ending in "@". A well-formed "https://" matches too;
+# strip_url_userinfo has already cleaned those.
+_MALFORMED_USERINFO = re.compile(
+    r"(?i)(https?)((?::[\\/]*)|(?:[\\/]{2,}))([^\s<>\"'/?#]*@)"
+)
+
+
+def _is_secret_param(name: str) -> bool:
+    from urllib.parse import unquote_plus
+
+    key = unquote_plus(name).strip().lower().replace("-", "_")
+    return key in _SECRET_PARAM_NAMES
+
+
+def _drop_secret_params(query: str) -> str:
+    """Drop secret-named "&"-separated parameters; keep every other one as-is."""
+    if not query:
+        return query
+    parts = query.split("&")
+    kept = [part for part in parts if not _is_secret_param(part.split("=", 1)[0])]
+    if len(kept) == len(parts):
+        return query
+    return "&".join(kept)
+
+
+def sanitize_source_url(text: object) -> str:
+    """Remove URL credentials and secret query/fragment parameters from a source.
+
+    Well-formed and malformed credentialed http(s) URLs lose their
+    "user[:password]@". On a hosted http(s) URL, query parameters and
+    fragment parameters whose name looks like a secret (api_key, token,
+    sig, ...) are dropped, while benign parameters such as "?v=1" or
+    "?tab=docs" stay. Text that is not a URL is returned unchanged.
+    Non-string input returns "".
+    """
+    if not isinstance(text, str):
+        return ""
+    from dolioslib.free_tier_providers import strip_url_userinfo
+
+    out = strip_url_userinfo(text)
+    if "@" in out:
+        out = _MALFORMED_USERINFO.sub(lambda m: m.group(1) + m.group(2), out)
+    stripped = out.strip()
+    if not re.match(r"(?i)^https?://", stripped):
+        return out
+    base, hash_sep, fragment = stripped.partition("#")
+    head, q_sep, query = base.partition("?")
+    if q_sep:
+        query = _drop_secret_params(query)
+        base = head + (("?" + query) if query else "")
+    if hash_sep and "=" in fragment:
+        fragment = _drop_secret_params(fragment)
+        if not fragment:
+            hash_sep = ""
+    return base + hash_sep + fragment
+
+
 def _hosted_source(source: str) -> str:
     """Sanitized incoming http(s) URL for a new card's source, or "" if not one.
 
@@ -433,9 +498,7 @@ def _hosted_source(source: str) -> str:
     """
     from urllib.parse import urlsplit
 
-    from dolioslib.free_tier_providers import strip_url_userinfo
-
-    text = strip_url_userinfo(source).strip() if isinstance(source, str) else ""
+    text = sanitize_source_url(source).strip() if isinstance(source, str) else ""
     if not re.match(r"(?i)^https?://", text):
         return ""
     try:
@@ -515,15 +578,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.rerank and not args.web_search:
         parser.error("--rerank requires --web-search")
     root = Path(args.root).expanduser().resolve()
+    # URL credentials (well-formed or malformed) and secret query or fragment
+    # parameters must not reach the slug, stdout, stderr, or the written card.
+    # Work from the sanitized source from here on.
+    safe_input = sanitize_source_url(args.source)
+    if safe_input != args.source:
+        args.source = safe_input
     facts = intake_facts(args.source, root)
-    # A URL carrying credentials must not put them in the printed or written slug.
-    from dolioslib.free_tier_providers import strip_url_userinfo
-
-    safe_input = strip_url_userinfo(args.source)
-    if safe_input != args.source and facts["slug"]:
-        safe_facts = intake_facts(safe_input, root)
-        if safe_facts["slug"]:
-            facts = {**facts, "slug": safe_facts["slug"]}
     if not facts["slug"]:
         sys.stderr.write("empty slug\n")
         return 1

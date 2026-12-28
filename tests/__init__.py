@@ -9,11 +9,13 @@ import os as _os
 if _os.environ.get("DOLIOS_TEST_OTEL") != "1":
     _os.environ["DOLIOS_OTEL"] = "0"
 
-# data/model-prices.json rows are dated 2026-12-27 and count as stale after 45
-# days, so on and after 2026-12-27 every fresh-price path (cost gates, lane
-# drivers, compares) stopped before the behavior under test. Pin the price clock
-# to the fixture date for the test process and its children. Staleness tests pass
-# today= explicitly and are unaffected. DOLIOS_TEST_REAL_PRICE_CLOCK=1 leaves the
+# Hosted rows in data/model-prices.json are dated 2026-12-27 and count as stale
+# after 45 days, and a clock before the fetch date counts as stale too. Without
+# a pin, fresh-price paths (cost gates, lane drivers, compares) would depend on
+# the wall clock and stop before the behavior under test once it moves past the
+# 45-day window or sits before the fetch date. Pin the price clock to the fetch
+# date for the test process and its children. Staleness tests pass today=
+# explicitly and are unaffected. DOLIOS_TEST_REAL_PRICE_CLOCK=1 leaves the
 # wall clock alone.
 if _os.environ.get("DOLIOS_TEST_REAL_PRICE_CLOCK") != "1":
     _os.environ.setdefault("DOLIOS_PRICE_TODAY", "2026-12-27")

@@ -567,3 +567,69 @@ class WriteCardHostedSourceTest(unittest.TestCase):
         out = run(self.root, "plain-name-tool", write=True)
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertNotIn("source", load_card(self.root, "plain-name-tool"))
+
+
+    def assert_no_leak(self, proc, *secrets):
+        streams = proc.stdout + proc.stderr
+        for secret in secrets:
+            self.assertNotIn(secret, streams)
+        for path in self.stages.glob("*.json"):
+            text = path.read_text(encoding="utf-8")
+            for secret in secrets:
+                self.assertNotIn(secret, path.name)
+                self.assertNotIn(secret, text, path.name)
+
+    def test_write_card_strips_query_string_secrets_before_saving_source(self):
+        cases = (
+            ("https://query-secret.example/tool?api_key=sk-test", "https://query-secret.example/tool", ("sk-test", "api_key", "api-key")),
+            ("https://query-mixed.example/tool?token=abc&tab=docs", "https://query-mixed.example/tool?tab=docs", ("token", "abc")),
+            ("https://query-upper.example/tool?API-KEY=sk-upper&v=1", "https://query-upper.example/tool?v=1", ("sk-upper",)),
+        )
+        for source, expected, secrets in cases:
+            with self.subTest(source=source):
+                out = run(self.root, source, write=True)
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assertTrue(out.stdout.startswith("new "), out.stdout)
+                self.assert_no_leak(out, *secrets)
+                slug = out.stdout.split()[1]
+                self.assertEqual(load_card(self.root, slug)["source"], expected)
+                again = run(self.root, source, write=True)
+                self.assertEqual(again.returncode, 0, again.stderr)
+                self.assertTrue(again.stdout.startswith("duplicate " + slug + " "), again.stdout)
+                self.assert_no_leak(again, *secrets)
+
+    def test_write_card_keeps_benign_query_parameters(self):
+        for source in (
+            "https://benign.example/tool?v=1",
+            "https://benign.example/docs?tab=docs",
+        ):
+            with self.subTest(source=source):
+                out = run(self.root, source, write=True)
+                self.assertEqual(out.returncode, 0, out.stderr)
+                slug = out.stdout.split()[1]
+                self.assertEqual(load_card(self.root, slug)["source"], source)
+
+    def test_malformed_credentialed_urls_do_not_leak_into_slug_or_output(self):
+        for source in (
+            "https:///user:pw@malformed-a.example/tool",
+            "https:/user:pw@malformed-b.example/tool",
+            "HTTPS:" + chr(92) + "/" + chr(92) + "/user:pw@malformed-c.example/tool",
+        ):
+            with self.subTest(source=source):
+                out = run(self.root, source, write=True)
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assert_no_leak(out, "user:pw", "user-pw", "pw@")
+                again = run(self.root, source, write=True)
+                self.assert_no_leak(again, "user:pw", "user-pw", "pw@")
+
+    def test_write_card_conifer_persists_source_and_dedupes_on_repeat(self):
+        first = run(self.root, "https://conifer.build/", write=True)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(first.stdout.strip(), "new https-conifer-build")
+        self.assertEqual(load_card(self.root, "https-conifer-build")["source"], "https://conifer.build/")
+        second = run(self.root, "https://conifer.build/", write=True)
+        self.assertEqual(
+            second.stdout.strip(),
+            "duplicate https-conifer-build data/stages/https-conifer-build.json",
+        )
+        self.assertEqual(self.cards(), ["https-conifer-build.json"])

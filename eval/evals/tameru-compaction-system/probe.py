@@ -20,7 +20,8 @@ Inputs are the committed fixtures beside this script:
 
 Writes results.json beside this script unless --out is given. Wall-clock
 latency varies between runs; every other field is deterministic.
-Exit 0 when the pin matches and every call returned. Exit 2 when the
+Exit 0 when the pin matches and every check passed. Exit 1 when the pin
+matches but a check failed (results are still written). Exit 2 when the
 upstream checkout is missing or is not at the pin.
 """
 from __future__ import annotations
@@ -308,7 +309,7 @@ def main() -> int:
     out_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"checks_passed": results["checks_passed"], "checks_total": len(checks),
                       "failed": [k for k, v in checks.items() if not v]}))
-    return 0
+    return 1 if any(not v for v in checks.values()) else 0
 
 
 if __name__ == "__main__":

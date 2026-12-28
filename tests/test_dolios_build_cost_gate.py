@@ -18,6 +18,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,7 +26,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOLIOS = ROOT / "dolios"
-SCRATCH = ROOT / "tmp" / "cost-gate-tests"
 
 
 def _pin_price_clock(env: dict) -> dict:
@@ -118,9 +118,11 @@ raise SystemExit(0)
 
 class CostGateCloud(unittest.TestCase):
     def setUp(self) -> None:
-        SCRATCH.mkdir(parents=True, exist_ok=True)
-        self.repo = _init_repo(SCRATCH / self.id().replace(".", "_"))
-        self.side = SCRATCH / (self.id().replace(".", "_") + "-side")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        self.addCleanup(scratch_dir.cleanup)
+        self.scratch = Path(scratch_dir.name)
+        self.repo = _init_repo(self.scratch / self.id().replace(".", "_"))
+        self.side = self.scratch / (self.id().replace(".", "_") + "-side")
         self.side.mkdir()
         self.home = self.side / "home"
         self.grok_home = self.side / "grok-home"
@@ -144,7 +146,7 @@ class CostGateCloud(unittest.TestCase):
             "PATH": os.environ.get("PATH", ""),
             "HOME": str(self.home),
             "GROK_HOME": str(self.grok_home),
-            "TMPDIR": str(SCRATCH),
+            "TMPDIR": str(self.scratch),
             "PYTHONDONTWRITEBYTECODE": "1",
             "DOLIOS_GROK_MARKER": str(self.marker),
             "DOLIOS_BUILD_YES": "",
@@ -281,9 +283,11 @@ class _Tags(BaseHTTPRequestHandler):
 
 class CostGateLocal(unittest.TestCase):
     def setUp(self) -> None:
-        SCRATCH.mkdir(parents=True, exist_ok=True)
-        self.repo = _init_repo(SCRATCH / self.id().replace(".", "_"))
-        self.side = SCRATCH / (self.id().replace(".", "_") + "-side")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        self.addCleanup(scratch_dir.cleanup)
+        self.scratch = Path(scratch_dir.name)
+        self.repo = _init_repo(self.scratch / self.id().replace(".", "_"))
+        self.side = self.scratch / (self.id().replace(".", "_") + "-side")
         self.side.mkdir()
         self.stub = _write_exe(self.side / "opencode", "#!/bin/sh\necho stub-opencode\n")
         self.mem = self.side / "meminfo"
@@ -313,7 +317,7 @@ class CostGateLocal(unittest.TestCase):
         env = {
             "PATH": os.environ.get("PATH", ""),
             "HOME": str(self.side / "home"),
-            "TMPDIR": str(SCRATCH),
+            "TMPDIR": str(self.scratch),
             "PYTHONDONTWRITEBYTECODE": "1",
             "DOLIOS_BUILD_YES": "",
             "CI": "",
@@ -378,8 +382,10 @@ class CostGateLocal(unittest.TestCase):
 
 class CostGateCompare(unittest.TestCase):
     def setUp(self) -> None:
-        SCRATCH.mkdir(parents=True, exist_ok=True)
-        self.side = SCRATCH / self.id().replace(".", "_")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        self.addCleanup(scratch_dir.cleanup)
+        self.scratch = Path(scratch_dir.name)
+        self.side = self.scratch / self.id().replace(".", "_")
         self.side.mkdir(parents=True)
 
     def tearDown(self) -> None:
@@ -389,7 +395,7 @@ class CostGateCompare(unittest.TestCase):
         return _pin_price_clock({
             "PATH": os.environ.get("PATH", ""),
             "HOME": str(self.side / "home"),
-            "TMPDIR": str(SCRATCH),
+            "TMPDIR": str(self.scratch),
             "PYTHONDONTWRITEBYTECODE": "1",
             "DOLIOS_MODEL_NO_PAID": "1",
             "DOLIOS_BUILD_YES": "",
@@ -453,8 +459,10 @@ class CostGatePrompt(unittest.TestCase):
     """dolios build -p is a paid grok -p. Same gate, before that binary runs."""
 
     def setUp(self) -> None:
-        SCRATCH.mkdir(parents=True, exist_ok=True)
-        self.side = SCRATCH / self.id().replace(".", "_")
+        scratch_dir = tempfile.TemporaryDirectory(prefix="cost-gate-tests-")
+        self.addCleanup(scratch_dir.cleanup)
+        self.scratch = Path(scratch_dir.name)
+        self.side = self.scratch / self.id().replace(".", "_")
         if self.side.exists():
             shutil.rmtree(self.side)
         self.side.mkdir(parents=True)
@@ -480,7 +488,7 @@ class CostGatePrompt(unittest.TestCase):
             "PATH": str(self.bindir) + os.pathsep + os.environ.get("PATH", ""),
             "HOME": str(self.side / "home"),
             "GROK_HOME": str(self.home),
-            "TMPDIR": str(SCRATCH),
+            "TMPDIR": str(self.scratch),
             "PYTHONDONTWRITEBYTECODE": "1",
             "DOLIOS_GROK_MARKER": str(self.marker),
             "DOLIOS_BUILD_YES": "",

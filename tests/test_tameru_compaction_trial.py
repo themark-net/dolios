@@ -7,6 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -66,6 +71,55 @@ class TameruTrialArtifacts(unittest.TestCase):
             self.assertLessEqual(case["output"]["chars"], case["input"]["chars"], case["name"])
             self.assertGreaterEqual(case["evidence_kept"], 0)
             self.assertLessEqual(case["evidence_kept"], case["evidence_total"])
+
+
+
+    def test_card_is_promoted_to_i1_with_ceiling_i3(self):
+        card = load(ROOT / "data" / "stages" / "tameru-compaction-system.json")
+        self.assertEqual(card["integration_stage"], "I1")
+        self.assertEqual(card["tier_ceiling"], "I3")
+
+
+PROBE = EVAL / "probe.py"
+
+
+@unittest.skipUnless(shutil.which("git"), "git is required")
+class TameruProbeRefusesWrongPin(unittest.TestCase):
+    def run_probe(self, upstream: Path, out: Path):
+        env = dict(os.environ)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        return subprocess.run(
+            [sys.executable, str(PROBE), "--upstream", str(upstream), "--out", str(out)],
+            capture_output=True, text=True, env=env, timeout=120,
+        )
+
+    def test_missing_upstream_exits_2_without_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "results.json"
+            proc = self.run_probe(Path(tmp) / "missing", out)
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("upstream checkout missing", proc.stderr)
+            self.assertFalse(out.exists())
+
+    def test_mismatched_pin_exits_2_without_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            up = Path(tmp) / "src"
+            (up / "src" / "tameru").mkdir(parents=True)
+            (up / "src" / "tameru" / "compress_context.py").write_text("# not the pin\n", encoding="utf-8")
+            env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                       GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+            subprocess.run(["git", "init", "-q", str(up)], check=True, env=env)
+            subprocess.run(["git", "-C", str(up), "add", "."], check=True, env=env)
+            subprocess.run(["git", "-C", str(up), "commit", "-q", "-m", "x"], check=True, env=env)
+            head = subprocess.run(["git", "-C", str(up), "rev-parse", "HEAD"], check=True,
+                                  capture_output=True, text=True, env=env).stdout.strip()
+            self.assertNotEqual(head, PIN)
+            out = Path(tmp) / "results.json"
+            out.write_text("sentinel\n", encoding="utf-8")
+            proc = self.run_probe(up, out)
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("upstream HEAD %s is not the pin %s" % (head, PIN), proc.stderr)
+            self.assertEqual(out.read_text(encoding="utf-8"), "sentinel\n")
 
 
 if __name__ == "__main__":

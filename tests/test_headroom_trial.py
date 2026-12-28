@@ -114,6 +114,7 @@ class HeadroomProbeRefusesWrongPin(unittest.TestCase):
             out = Path(tmp) / "results.json"
             proc = self.run_probe(Path(tmp) / "missing", out)
             self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("upstream checkout missing", proc.stderr)
             self.assertFalse(out.exists())
 
     def test_mismatched_pin_exits_2_without_output(self):
@@ -126,10 +127,16 @@ class HeadroomProbeRefusesWrongPin(unittest.TestCase):
             subprocess.run(["git", "init", "-q", str(up)], check=True, env=env)
             subprocess.run(["git", "-C", str(up), "add", "."], check=True, env=env)
             subprocess.run(["git", "-C", str(up), "commit", "-q", "-m", "x"], check=True, env=env)
+            head = subprocess.run(["git", "-C", str(up), "rev-parse", "HEAD"], check=True,
+                                  capture_output=True, text=True, env=env).stdout.strip()
+            self.assertNotEqual(head, PIN)
             out = Path(tmp) / "results.json"
             out.write_text("sentinel\n", encoding="utf-8")
             proc = self.run_probe(up, out)
             self.assertEqual(proc.returncode, 2, proc.stderr)
+            # Assert the pin refusal itself: a missing headroom import also exits 2.
+            self.assertIn("upstream HEAD %s is not the pin %s" % (head, PIN), proc.stderr)
+            self.assertNotIn("headroom import failed", proc.stderr)
             self.assertEqual(out.read_text(encoding="utf-8"), "sentinel\n")
 
 

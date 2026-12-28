@@ -1034,7 +1034,7 @@ class PriceClockPinTests(Isolated):
             age = mc.price_age_days(self.FETCHED)
             self.assertEqual(age, self._real_age())
             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
-            self.assertEqual(est["stale"], mc.price_is_stale(age, 45))
+            self.assertEqual(est["stale"], age < 0 or age > 45)
 
     def test_pin_46_days_after_fetched_still_blocks_as_stale(self) -> None:
         with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": DAY_46.isoformat()}):
@@ -1063,7 +1063,7 @@ class PriceClockPinTests(Isolated):
                 age = mc.price_age_days(self.FETCHED)
                 self.assertEqual(age, self._real_age())
                 est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
-                self.assertEqual(est["stale"], mc.price_is_stale(age, 45))
+                self.assertEqual(est["stale"], age < 0 or age > 45)
 
 
 if __name__ == "__main__":
@@ -1142,3 +1142,26 @@ class PriceClockHardeningTests(Isolated):
         with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": "2020-01-01"}):
             est = mc.estimate_catalog_fit(against="grok-4.7", root=ROOT, run=str(self.run_dir), last=False)
             self.assertTrue(est["stale"])
+
+
+class LocalPriceStalenessTests(unittest.TestCase):
+    """The $0 local ollama:* row is never fetched, so its old date is not stale.
+
+    Fail: an estimate against a local ollama model reports stale because the
+    local row's recorded date is older than 45 days, or a paid row stops
+    reporting stale.
+    """
+
+    def test_local_ollama_row_is_not_stale_but_paid_rows_still_are(self):
+        day = date(2026, 12, 27)
+        local = mc.estimate_catalog_fit(against="ollama:qwen3.6:35b", root=ROOT, last=False, today=day)
+        self.assertEqual(local["provider"], "Local")
+        self.assertEqual(local["cost_text"], "0.0000")
+        self.assertGreater(local["age_days"], 45)
+        self.assertFalse(local["stale"])
+        far = mc.estimate_catalog_fit(against="ollama:qwen3.6:35b", root=ROOT, last=False, today=date(2027, 6, 1))
+        self.assertFalse(far["stale"])
+        paid = mc.quote("grok-4.7", 100, 100, root=ROOT)
+        self.assertTrue(mc.quote_is_stale(paid, 46))
+        self.assertTrue(mc.quote_is_stale(paid, -1))
+        self.assertFalse(mc.quote_is_stale(paid, 45))

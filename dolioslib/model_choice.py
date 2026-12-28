@@ -744,7 +744,7 @@ def _gate_unapproved_cloud(
     except (UnknownModelPrice, PriceCoverageError) as exc:
         raise ModelCallError("%s. No model was called." % exc) from exc
     stale_days = price_age_days(priced["fetched"])
-    stale = price_is_stale(stale_days, priced["stale_after_days"])
+    stale = quote_is_stale(priced, stale_days)
     print(
         "cost estimate: $%s for %s prompt tokens + %s completion-token allowance (%s) "
         "on %s (%s $%.2f/$%.2f per 1M, %s, fetched %s). "
@@ -1023,6 +1023,23 @@ def price_is_stale(age_days: int, stale_after_days: int) -> bool:
     freshness cannot be trusted; fail closed.
     """
     return age_days < 0 or age_days > int(stale_after_days)
+
+
+def quote_is_stale(priced: dict, age_days: int) -> bool:
+    """Staleness for one quote() result.
+
+    The local ollama:* row is $0 and is never fetched from a price page
+    (source "local"), so its recorded date says nothing about a paid price.
+    A $0 local row is never stale and never blocks a call. Paid rows use
+    price_is_stale().
+    """
+    try:
+        free = float(priced.get("price_in") or 0) <= 0 and float(priced.get("price_out") or 0) <= 0
+    except (TypeError, ValueError):
+        free = False
+    if str(priced.get("provider") or "").strip().lower() == "local" and free:
+        return False
+    return price_is_stale(age_days, priced["stale_after_days"])
 
 
 def price_age_days(fetched: str, today: date | None = None) -> int:
@@ -1346,7 +1363,7 @@ def estimate_task(
         method = _fold_method(method, c_method)
     priced = quote(against, prompt_tokens, completion_tokens, root=root_path)
     stale_days = price_age_days(priced["fetched"], today)
-    stale = price_is_stale(stale_days, priced["stale_after_days"])
+    stale = quote_is_stale(priced, stale_days)
     est = {
         "task": task,
         "model": against,
