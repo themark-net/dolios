@@ -10,8 +10,8 @@ Cards: 208. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 93 |
-| I1 | 88 |
+| I0 | 92 |
+| I1 | 89 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -94,7 +94,7 @@ Cards: 208. I2+: 27.
 | auto-hillclimb | I1 | awareness |
 | awesome-hermes-skills | I1 | catalog_default |
 | Axon | I1 | staged_evaluation |
-| book-to-skill | I0 | awareness |
+| book-to-skill | I1 | awareness |
 | brain.md | I0 | awareness |
 | Bricks | I1 | (missing) |
 | Brigade | I0 | awareness |
