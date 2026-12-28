@@ -10,8 +10,8 @@ Cards: 207. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 98 |
-| I1 | 82 |
+| I0 | 97 |
+| I1 | 83 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -60,7 +60,7 @@ Cards: 207. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 67 |
+| tier_ceiling | 66 |
 
 ## Tools
 
@@ -152,7 +152,7 @@ Cards: 207. I2+: 27.
 | Harness Score | I0 | awareness |
 | harness2 | I1 | staged_evaluation |
 | HarnessRouter | I0 | awareness |
-| Headroom | I0 | awareness |
+| Headroom | I1 | awareness |
 | headson | I3 | ad_hoc_probe |
 | Hermes Agent (feedback loops) | I1 | catalog_default |
 | Hermes Teammates | I0 | awareness |
