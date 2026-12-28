@@ -1165,3 +1165,30 @@ class LocalPriceStalenessTests(unittest.TestCase):
         self.assertTrue(mc.quote_is_stale(paid, 46))
         self.assertTrue(mc.quote_is_stale(paid, -1))
         self.assertFalse(mc.quote_is_stale(paid, 45))
+
+    def test_local_row_is_exempt_only_when_both_prices_are_numeric_zero(self):
+        base = dict(mc.quote("grok-4.7", 100, 100, root=ROOT))
+        base.update(provider="Local", stale_after_days=45)
+        zero = dict(base, price_in=0.0, price_out=0)
+        self.assertFalse(mc.quote_is_stale(zero, 46))
+        self.assertFalse(mc.quote_is_stale(zero, 400))
+        # A fresh quote is not stale whatever the price.
+        self.assertFalse(mc.quote_is_stale(dict(base, price_in=1.0, price_out=0.0), 45))
+        bad_rows = {
+            "nonzero_in": dict(base, price_in=1.0, price_out=0.0),
+            "nonzero_out": dict(base, price_in=0.0, price_out=2.5),
+            "negative_in": dict(base, price_in=-1.0, price_out=0.0),
+            "negative_out": dict(base, price_in=0.0, price_out=-1.0),
+            "none_in": dict(base, price_in=None, price_out=0.0),
+            "none_out": dict(base, price_in=0.0, price_out=None),
+            "bool_false": dict(base, price_in=False, price_out=False),
+            "empty_string": dict(base, price_in="", price_out=""),
+            "string_zero": dict(base, price_in="0", price_out="0"),
+        }
+        missing = dict(base, price_out=0.0)
+        missing.pop("price_in")
+        bad_rows["missing_in"] = missing
+        for name, row in bad_rows.items():
+            with self.subTest(row=name):
+                self.assertTrue(mc.quote_is_stale(row, 46), name)
+                self.assertTrue(mc.quote_is_stale(row, -1), name)

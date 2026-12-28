@@ -122,5 +122,72 @@ class TameruProbeRefusesWrongPin(unittest.TestCase):
             self.assertEqual(out.read_text(encoding="utf-8"), "sentinel\n")
 
 
+# Driver that runs probe.py in this interpreter with the pin check answered
+# by a stubbed "git rev-parse" and a stub tameru that makes every output
+# longer than its input, so checks fail without an upstream checkout.
+TAMERU_FAILING_DRIVER = r"""
+import importlib.util, subprocess, sys, types
+probe_path, up, out, pin = sys.argv[1:5]
+real_run = subprocess.run
+def fake_run(cmd, *a, **kw):
+    if isinstance(cmd, list) and cmd[:1] == ["git"] and "rev-parse" in cmd:
+        return subprocess.CompletedProcess(cmd, 0, pin + "\n", "")
+    return real_run(cmd, *a, **kw)
+subprocess.run = fake_run
+pkg = types.ModuleType("tameru")
+mod = types.ModuleType("tameru.compress_context")
+class Result:
+    def __init__(self, text):
+        self.compressed_text = (text if isinstance(text, str) else "") + " PADDING" * 3
+        self.original_tokens = 10
+        self.kept_tokens = 10
+        self.tokens_saved_pct = 0.0
+        self.fail_open = False
+        self.reasons = []
+        self.stable_key = "k"
+mod.compress_context = lambda text, query, **kw: Result(text)
+sys.modules["tameru"] = pkg
+sys.modules["tameru.compress_context"] = mod
+spec = importlib.util.spec_from_file_location("tameru_probe_under_test", probe_path)
+probe = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(probe)
+sys.argv = [probe_path, "--upstream", up, "--out", out]
+raise SystemExit(probe.main())
+"""
+
+
+class TameruProbeFailsClosedOnFailedCheck(unittest.TestCase):
+    """probe.py exits 1 (not 0) when the pin matches but a check fails.
+
+    Fail: a failed check is reported with exit 0, so an automated rerun
+    treats a failed trial as a pass.
+    """
+
+    def test_failed_check_exits_1_and_writes_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            up = root / "src"
+            (up / "src" / "tameru").mkdir(parents=True)
+            (up / "src" / "tameru" / "compress_context.py").write_text("# stub\n", encoding="utf-8")
+            (up / "pyproject.toml").write_text("dependencies = []\n", encoding="utf-8")
+            (up / "LICENSE").write_text("Apache License\n", encoding="utf-8")
+            home = root / "home"
+            home.mkdir()
+            driver = root / "driver.py"
+            driver.write_text(TAMERU_FAILING_DRIVER, encoding="utf-8")
+            out = root / "results.json"
+            env = dict(os.environ, HOME=str(home), PYTHONDONTWRITEBYTECODE="1")
+            proc = subprocess.run(
+                [sys.executable, str(driver), str(PROBE), str(up), str(out), PIN],
+                capture_output=True, text=True, env=env, timeout=120, cwd=str(root),
+            )
+            self.assertTrue(out.is_file(), proc.stderr)
+            results = load(out)
+            failed = sorted(k for k, v in results["checks"].items() if not v)
+            self.assertIn("all_cases_not_longer", failed)
+            self.assertTrue(results["checks"]["pin_matches"])
+            self.assertEqual(proc.returncode, 1, (proc.stdout, proc.stderr, failed))
+
+
 if __name__ == "__main__":
     unittest.main()

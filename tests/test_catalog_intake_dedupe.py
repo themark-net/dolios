@@ -7,6 +7,7 @@ I0, and an I1 proposal is refused. Apply is not changed here.
 from __future__ import annotations
 
 import json
+import sys
 import subprocess
 import tempfile
 import unittest
@@ -570,14 +571,16 @@ class WriteCardHostedSourceTest(unittest.TestCase):
 
 
     def assert_no_leak(self, proc, *secrets):
-        streams = proc.stdout + proc.stderr
+        # Case-insensitive: slugs and card filenames are lowercased, so a
+        # leaked "LEAKBS" would show up as "leakbs".
+        streams = (proc.stdout + proc.stderr).lower()
         for secret in secrets:
-            self.assertNotIn(secret, streams)
+            self.assertNotIn(secret.lower(), streams)
         for path in self.stages.glob("*.json"):
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8").lower()
             for secret in secrets:
-                self.assertNotIn(secret, path.name)
-                self.assertNotIn(secret, text, path.name)
+                self.assertNotIn(secret.lower(), path.name.lower())
+                self.assertNotIn(secret.lower(), text, path.name)
 
     def test_write_card_strips_query_string_secrets_before_saving_source(self):
         cases = (
@@ -621,6 +624,92 @@ class WriteCardHostedSourceTest(unittest.TestCase):
                 self.assert_no_leak(out, "user:pw", "user-pw", "pw@")
                 again = run(self.root, source, write=True)
                 self.assert_no_leak(again, "user:pw", "user-pw", "pw@")
+
+    def test_reviewer_secret_vectors_do_not_leak_anywhere(self):
+        bs = chr(92)
+        # (source, secret fragments that must not appear in stdout, stderr,
+        #  card filenames, or card contents, compared case-insensitively)
+        cases = (
+            # B1: secret parameter names missed by an exact-match list
+            ("https://vec-a.example/tool?x-api-key=LEAKa", ("LEAKa",)),
+            ("https://vec-b.example/tool?jwt=LEAKb", ("LEAKb",)),
+            ("https://vec-c.example/tool?auth_token=LEAKc", ("LEAKc",)),
+            ("https://vec-d.example/tool?subscription-key=LEAKd", ("LEAKd",)),
+            ("https://vec-e.example/tool?X-Amz-Signature=LEAKe&X-Amz-Credential=LEAKf", ("LEAKe", "LEAKf")),
+            # B1: semicolon-separated parameters
+            ("https://vec-g.example/tool?v=1;api_key=LEAKg", ("LEAKg",)),
+            # B1: hash-route query fragment and bare fragment parameters
+            ("https://vec-h.example/tool#/route?access_token=LEAKh&tab=1", ("LEAKh",)),
+            ("https://vec-n.example/tool#access_token=LEAKn", ("LEAKn",)),
+            # B1: double-encoded parameter name
+            ("https://vec-i.example/tool?%2561pi_key=LEAKi", ("LEAKi",)),
+            # B1: secret query parameters on non-canonical URLs
+            ("https:/user:pw@vec-j.example/tool?api_key=LEAKj", ("LEAKj", "user:pw")),
+            ("HTTPS:" + bs + "/" + bs + "/user:pw@vec-k.example/tool?token=LEAKk", ("LEAKk", "user:pw")),
+            ("Toolhttps://user:pw@vec-l.example/tool?api_key=LEAKl", ("LEAKl", "user:pw")),
+            ("//user:pw@vec-m.example/tool?api_key=LEAKm", ("LEAKm", "user:pw")),
+            # B2: backslash before ":" or "/" in the scheme separator
+            ("https" + bs + "://user:LEAKBS@vec-o.example/tool", ("LEAKBS",)),
+            ("https" + bs + ":/user:LEAKBS2@vec-p.example/tool", ("LEAKBS2",)),
+            ("HTTPS" + bs + ":/user:LEAKBS3@vec-q.example/tool", ("LEAKBS3",)),
+            # B2: percent-encoded scheme separator, single and double encoded
+            ("https%3A%2F%2Fuser:LEAKPCT@vec-r.example/tool", ("LEAKPCT",)),
+            ("https%253A%252F%252Fuser:LEAKPCT2@vec-s.example/tool", ("LEAKPCT2",)),
+        )
+        for source, secrets in cases:
+            with self.subTest(source=source):
+                out = run(self.root, source, write=True)
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assert_no_leak(out, *secrets)
+                again = run(self.root, source, write=True)
+                self.assertEqual(again.returncode, 0, again.stderr)
+                self.assert_no_leak(again, *secrets)
+                dry = run(self.root, source)
+                self.assert_no_leak(dry, *secrets)
+
+    def test_sanitize_source_url_reviewer_vectors(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from catalog_intake_dedupe import sanitize_source_url
+
+        bs = chr(92)
+        for source, expected in (
+            ("https://h.example/tool?x-api-key=LEAKa", "https://h.example/tool"),
+            ("https://h.example/tool?v=1;api_key=LEAKg", "https://h.example/tool?v=1"),
+            ("https://h.example/tool#/route?access_token=LEAKh&tab=1", "https://h.example/tool#/route?tab=1"),
+            ("https://h.example/tool#/route?access_token=LEAKh", "https://h.example/tool#/route"),
+            ("https://h.example/tool?%2561pi_key=LEAKi", "https://h.example/tool"),
+            ("https:/user:pw@h.example/tool?api_key=LEAKj", "https:/h.example/tool"),
+            ("https" + bs + "://user:LEAKBS@h.example/tool", "https" + bs + "://h.example/tool"),
+            ("https%3A%2F%2Fuser:LEAKPCT@h.example/tool", "https%3A%2F%2Fh.example/tool"),
+            ("https://h.example/tool?v=1", "https://h.example/tool?v=1"),
+            ("https://h.example/tool?page=2", "https://h.example/tool?page=2"),
+            ("https://h.example/tool?id=42", "https://h.example/tool?id=42"),
+            ("https://h.example/docs?tab=docs", "https://h.example/docs?tab=docs"),
+            ("https://h.example/tool?monkey=1&keyboard=2", "https://h.example/tool?monkey=1&keyboard=2"),
+            ("alice@example.com", "alice@example.com"),
+            ("plain-name", "plain-name"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(sanitize_source_url(source), expected)
+
+    def test_sanitize_source_url_is_linear_on_adversarial_input(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import time
+        from catalog_intake_dedupe import sanitize_source_url
+
+        bs = chr(92)
+        inputs = (
+            "https" + bs * 100000 + "@",
+            "https" + "%25" * 50000 + "3A" + "a" * 1000 + "@",
+            "https://" + "a" * 100000 + "?" + "api_key=x&" * 10000,
+            "https" + bs + "://" + "u:" * 50000 + "@h/tool?token=x",
+            "//" + "a@" * 50000 + "?jwt=x#/r?" + ";" * 50000,
+        )
+        for text in inputs:
+            start = time.perf_counter()
+            sanitize_source_url(text)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+            self.assertLess(elapsed_ms, 50, (text[:20], elapsed_ms))
 
     def test_write_card_conifer_persists_source_and_dedupes_on_repeat(self):
         first = run(self.root, "https://conifer.build/", write=True)

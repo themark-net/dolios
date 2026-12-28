@@ -140,5 +140,71 @@ class HeadroomProbeRefusesWrongPin(unittest.TestCase):
             self.assertEqual(out.read_text(encoding="utf-8"), "sentinel\n")
 
 
+# Driver that runs probe.py in this interpreter with the pin check answered
+# by a stubbed "git rev-parse" and a stub headroom that makes every tool
+# result longer than its input, so checks fail without the headroom package.
+HEADROOM_FAILING_DRIVER = r"""
+import importlib.util, subprocess, sys, types
+probe_path, up, out, pin = sys.argv[1:5]
+real_run = subprocess.run
+def fake_run(cmd, *a, **kw):
+    if isinstance(cmd, list) and cmd[:1] == ["git"] and "rev-parse" in cmd:
+        return subprocess.CompletedProcess(cmd, 0, pin + "\n", "")
+    return real_run(cmd, *a, **kw)
+subprocess.run = fake_run
+mod = types.ModuleType("headroom")
+class Result:
+    def __init__(self, msgs):
+        self.messages = [dict(m) for m in msgs]
+        for m in self.messages:
+            if m.get("role") == "tool" and isinstance(m.get("content"), str):
+                m["content"] = m["content"] + " PADDING" * 3
+        self.tokens_before = 10
+        self.tokens_after = 10
+        self.tokens_saved = 0
+        self.compression_ratio = 0.0
+        self.transforms_applied = []
+mod.compress = lambda msgs, **kw: Result(msgs)
+sys.modules["headroom"] = mod
+spec = importlib.util.spec_from_file_location("headroom_probe_under_test", probe_path)
+probe = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(probe)
+sys.argv = [probe_path, "--upstream", up, "--out", out]
+raise SystemExit(probe.main())
+"""
+
+
+class HeadroomProbeFailsClosedOnFailedCheck(unittest.TestCase):
+    """probe.py exits 1 (not 0) when the pin matches but a check fails.
+
+    Fail: a failed check is reported with exit 0, so an automated rerun
+    treats a failed trial as a pass.
+    """
+
+    def test_failed_check_exits_1_and_writes_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            up = root / "src"
+            (up / "headroom").mkdir(parents=True)
+            (up / "headroom" / "compress.py").write_text("# stub\n", encoding="utf-8")
+            (up / "LICENSE").write_text("Apache License\n", encoding="utf-8")
+            home = root / "home"
+            home.mkdir()
+            driver = root / "driver.py"
+            driver.write_text(HEADROOM_FAILING_DRIVER, encoding="utf-8")
+            out = root / "results.json"
+            env = dict(os.environ, HOME=str(home), PYTHONDONTWRITEBYTECODE="1")
+            proc = subprocess.run(
+                [sys.executable, str(driver), str(PROBE), str(up), str(out), PIN],
+                capture_output=True, text=True, env=env, timeout=120, cwd=str(root),
+            )
+            self.assertTrue(out.is_file(), proc.stderr)
+            results = load(out)
+            failed = sorted(k for k, v in results["checks"].items() if not v)
+            self.assertIn("all_cases_not_longer", failed)
+            self.assertTrue(results["checks"]["pin_matches"])
+            self.assertEqual(proc.returncode, 1, (proc.stdout, proc.stderr, failed))
+
+
 if __name__ == "__main__":
     unittest.main()

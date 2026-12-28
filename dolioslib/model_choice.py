@@ -1025,6 +1025,10 @@ def price_is_stale(age_days: int, stale_after_days: int) -> bool:
     return age_days < 0 or age_days > int(stale_after_days)
 
 
+def _is_zero_price(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and value == 0
+
+
 def quote_is_stale(priced: dict, age_days: int) -> bool:
     """Staleness for one quote() result.
 
@@ -1033,10 +1037,9 @@ def quote_is_stale(priced: dict, age_days: int) -> bool:
     A $0 local row is never stale and never blocks a call. Paid rows use
     price_is_stale().
     """
-    try:
-        free = float(priced.get("price_in") or 0) <= 0 and float(priced.get("price_out") or 0) <= 0
-    except (TypeError, ValueError):
-        free = False
+    # Fail closed: only a real numeric 0 (not bool, None, missing, a string,
+    # or a negative) counts as a free local price.
+    free = _is_zero_price(priced.get("price_in")) and _is_zero_price(priced.get("price_out"))
     if str(priced.get("provider") or "").strip().lower() == "local" and free:
         return False
     return price_is_stale(age_days, priced["stale_after_days"])

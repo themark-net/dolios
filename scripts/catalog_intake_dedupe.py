@@ -27,6 +27,7 @@ Prints one line:
 from __future__ import annotations
 
 import argparse
+from urllib.parse import unquote
 import json
 import re
 import subprocess
@@ -424,48 +425,89 @@ def find_duplicate(root: Path, source: str, facts: dict | None = None) -> tuple[
     return None
 
 
-# Secret-like query or fragment parameter names. Matched case-insensitively
-# after percent-decoding, treating "-" and "_" alike.
-_SECRET_PARAM_NAMES = frozenset({
-    "api_key", "apikey", "token", "access_token", "refresh_token", "id_token",
-    "auth", "key", "secret", "client_secret", "password", "passwd", "pwd",
-    "sig", "signature", "credential", "credentials", "session", "bearer",
+# Secret-like query or fragment parameter names. A name is secret when any
+# token of it (split on "_", after percent-decoding, lowercasing, and
+# treating "-", "." and "_" alike) is one of these.
+_SECRET_PARAM_TOKENS = frozenset({
+    "key", "apikey", "token", "secret", "password", "passwd", "pwd",
+    "auth", "sig", "signature", "jwt", "cred", "credential", "credentials",
+    "session", "bearer", "cookie",
 })
-# "https" followed by a broken separator (":/", ":///", ":\/\/", ":", ...)
-# and then userinfo ending in "@". A well-formed "https://" matches too;
-# strip_url_userinfo has already cleaned those.
-_MALFORMED_USERINFO = re.compile(
-    r"(?i)(https?)((?::[\\/]*)|(?:[\\/]{2,}))([^\s<>\"'/?#]*@)"
+# One scheme separator character, literal or percent-encoded (possibly
+# repeatedly): ":", "/", "\\", "%3A", "%2F", "%5C", "%253A", ...
+_SEP_ATOM = r"(?::|/|\\|%(?:25)*(?:3a|2f|5c))"
+# Start of an http(s) URL, well-formed or malformed ("https:/",
+# "HTTPS:\\/\\/", "https\\://", "https%3A%2F%2F"), or a scheme-relative
+# "//" URL.
+_URL_START = r"(?:https?" + _SEP_ATOM + r"+|//)"
+_URL_LIKE = re.compile(r"(?i)" + _URL_START)
+# URL start followed by userinfo ending in "@". The userinfo class stops at
+# "/", "?", "#" and whitespace, so it never crosses into the path.
+_USERINFO_AFTER_URL_START = re.compile(
+    r"(?i)(" + _URL_START + r")([^\s<>\"'/?#]*@)"
 )
+_PARAM_SEP = re.compile(r"([&;])")
 
 
 def _is_secret_param(name: str) -> bool:
-    from urllib.parse import unquote_plus
-
-    key = unquote_plus(name).strip().lower().replace("-", "_")
-    return key in _SECRET_PARAM_NAMES
+    key = name
+    for _ in range(5):
+        decoded = unquote(key)
+        if decoded == key:
+            break
+        key = decoded
+    key = key.strip().lower().replace("-", "_").replace(".", "_")
+    return any(token in _SECRET_PARAM_TOKENS for token in key.split("_"))
 
 
 def _drop_secret_params(query: str) -> str:
-    """Drop secret-named "&"-separated parameters; keep every other one as-is."""
+    """Drop secret-named parameters ("&"- or ";"-separated); keep the rest as-is."""
     if not query:
         return query
-    parts = query.split("&")
-    kept = [part for part in parts if not _is_secret_param(part.split("=", 1)[0])]
+    tokens = _PARAM_SEP.split(query)
+    parts, seps = tokens[0::2], tokens[1::2]
+    kept = [i for i, part in enumerate(parts) if not _is_secret_param(part.split("=", 1)[0])]
     if len(kept) == len(parts):
         return query
-    return "&".join(kept)
+    out = []
+    for n, i in enumerate(kept):
+        if n:
+            out.append(seps[i - 1])
+        out.append(parts[i])
+    return "".join(out)
+
+
+def _sanitize_query_and_fragment(text: str) -> str:
+    base, hash_sep, fragment = text.partition("#")
+    head, q_sep, query = base.partition("?")
+    if q_sep:
+        query = _drop_secret_params(query)
+        base = head + (("?" + query) if query else "")
+    if hash_sep:
+        if "?" in fragment:
+            # Hash route such as "#/route?access_token=...".
+            route, _, frag_query = fragment.partition("?")
+            frag_query = _drop_secret_params(frag_query)
+            fragment = route + (("?" + frag_query) if frag_query else "")
+        elif "=" in fragment:
+            fragment = _drop_secret_params(fragment)
+        if not fragment:
+            hash_sep = ""
+    return base + hash_sep + fragment
 
 
 def sanitize_source_url(text: object) -> str:
     """Remove URL credentials and secret query/fragment parameters from a source.
 
     Well-formed and malformed credentialed http(s) URLs lose their
-    "user[:password]@". On a hosted http(s) URL, query parameters and
-    fragment parameters whose name looks like a secret (api_key, token,
-    sig, ...) are dropped, while benign parameters such as "?v=1" or
-    "?tab=docs" stay. Text that is not a URL is returned unchanged.
-    Non-string input returns "".
+    "user[:password]@", including backslash-escaped separators
+    ("https\\\\://"), percent-encoded separators ("https%3A%2F%2F"), and
+    URLs glued to a preceding word or written scheme-relative. On any
+    URL-like text, query parameters and fragment parameters (including
+    hash-route queries such as "#/route?access_token=...") whose name looks
+    like a secret (api_key, x-api-key, token, jwt, sig, ...) are dropped,
+    while benign parameters such as "?v=1" or "?tab=docs" stay. Text that is
+    not a URL is returned unchanged. Non-string input returns "".
     """
     if not isinstance(text, str):
         return ""
@@ -473,20 +515,13 @@ def sanitize_source_url(text: object) -> str:
 
     out = strip_url_userinfo(text)
     if "@" in out:
-        out = _MALFORMED_USERINFO.sub(lambda m: m.group(1) + m.group(2), out)
-    stripped = out.strip()
-    if not re.match(r"(?i)^https?://", stripped):
-        return out
-    base, hash_sep, fragment = stripped.partition("#")
-    head, q_sep, query = base.partition("?")
-    if q_sep:
-        query = _drop_secret_params(query)
-        base = head + (("?" + query) if query else "")
-    if hash_sep and "=" in fragment:
-        fragment = _drop_secret_params(fragment)
-        if not fragment:
-            hash_sep = ""
-    return base + hash_sep + fragment
+        out = _USERINFO_AFTER_URL_START.sub(lambda m: m.group(1), out)
+    if ("?" in out or "#" in out) and _URL_LIKE.search(out):
+        lead = out[: len(out) - len(out.lstrip())]
+        trail = out[len(out.rstrip()):]
+        core = out.strip()
+        out = lead + _sanitize_query_and_fragment(core) + trail
+    return out
 
 
 def _hosted_source(source: str) -> str:
