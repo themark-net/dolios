@@ -10,8 +10,8 @@ Cards: 208. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 97 |
-| I1 | 84 |
+| I0 | 96 |
+| I1 | 85 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -262,7 +262,7 @@ Cards: 208. I2+: 27.
 | Tencent Hy4.1-Flash | I0 | awareness |
 | Ternary Bonsai 2.5 27B | I0 | awareness |
 | Thermite | I1 | awareness |
-| TinyASR | I0 | awareness |
+| TinyASR | I1 | awareness |
 | Tracekit | I0 | awareness |
 | trailofbits-skills | I1 | awareness |
 | Tree-sitter Analyzer | I1 | staged_evaluation |
