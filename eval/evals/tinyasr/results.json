@@ -1,0 +1,679 @@
+{
+  "probe": "keyless-offline-trial",
+  "slug": "tinyasr",
+  "pin": "39021c5372df3d311c9968583c60331e03ab097b",
+  "upstream_head": "39021c5372df3d311c9968583c60331e03ab097b",
+  "upstream_clean": true,
+  "package_version": "0.1.0",
+  "license": "GPL-3.0",
+  "license_expression": "GPL-3.0-or-later",
+  "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "cargo_toml_sha256": "2f378d093bc0744cf771ef8b8ffc86ed10f898d5925710da5871f417bba48c44",
+  "rust_edition": "2024",
+  "direct_dependency_names": [],
+  "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "python": "3.14.4",
+  "call": {
+    "api": "C API include/tinyasr.h: tinyasr_load_file + tinyasr_file_new/push/finish/next (file mode), tinyasr_session_new/push/finish (streaming mode)",
+    "harness": "eval/evals/tinyasr/harness.c compiled with gcc against libtinyasr.a",
+    "language": "en",
+    "beam": 4,
+    "model": "models/en-es-it-pt.tzf.gz (English pack en-es-it-pt) + models/silero_vad.onnx.gz"
+  },
+  "clip": {
+    "argument": "--wav (not stored in this repository)",
+    "sha256": "13f2ca57b38d7feda51a0e623612cefffe67238c69b1fbd49fef6ee7e0209ec0",
+    "expected_sha256": "13f2ca57b38d7feda51a0e623612cefffe67238c69b1fbd49fef6ee7e0209ec0",
+    "source_url": "https://github.com/openai/whisper/blob/main/tests/jfk.flac",
+    "source": "openai/whisper tests/jfk.flac (public-domain 1961 inaugural address excerpt), converted to 16 kHz mono 16-bit PCM",
+    "reference": "And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 16000,
+    "frames": 176000,
+    "seconds": 11.0
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true
+  },
+  "file_beam4": {
+    "first": {
+      "exit_code": 0,
+      "timed_out": false,
+      "library_version": 10,
+      "model_languages": [
+        "en",
+        "es",
+        "it",
+        "pt"
+      ],
+      "session_lang": "en",
+      "pieces": 2,
+      "words": [
+        {
+          "text": "And",
+          "start": 0.44,
+          "end": 0.48
+        },
+        {
+          "text": "so",
+          "start": 0.76,
+          "end": 0.8
+        },
+        {
+          "text": "my",
+          "start": 1.08,
+          "end": 1.12
+        },
+        {
+          "text": "fellow",
+          "start": 1.28,
+          "end": 1.44
+        },
+        {
+          "text": "Americans.",
+          "start": 1.64,
+          "end": 2.2
+        },
+        {
+          "text": "Ask",
+          "start": 3.56,
+          "end": 3.8
+        },
+        {
+          "text": "not",
+          "start": 4.12,
+          "end": 4.16
+        },
+        {
+          "text": "what",
+          "start": 5.32,
+          "end": 5.36
+        },
+        {
+          "text": "your",
+          "start": 5.76,
+          "end": 5.8
+        },
+        {
+          "text": "country",
+          "start": 6.08,
+          "end": 6.32
+        },
+        {
+          "text": "can",
+          "start": 6.52,
+          "end": 6.56
+        },
+        {
+          "text": "do",
+          "start": 6.8,
+          "end": 6.84
+        },
+        {
+          "text": "for",
+          "start": 7.08,
+          "end": 7.12
+        },
+        {
+          "text": "you.",
+          "start": 7.48,
+          "end": 7.52
+        },
+        {
+          "text": "Ask",
+          "start": 8.36,
+          "end": 8.56
+        },
+        {
+          "text": "what",
+          "start": 8.72,
+          "end": 8.76
+        },
+        {
+          "text": "you",
+          "start": 9.0,
+          "end": 9.04
+        },
+        {
+          "text": "can",
+          "start": 9.24,
+          "end": 9.28
+        },
+        {
+          "text": "do",
+          "start": 9.44,
+          "end": 9.48
+        },
+        {
+          "text": "for",
+          "start": 9.64,
+          "end": 9.68
+        },
+        {
+          "text": "your",
+          "start": 9.84,
+          "end": 9.88
+        },
+        {
+          "text": "country.",
+          "start": 10.04,
+          "end": 10.52
+        }
+      ],
+      "text": "And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.",
+      "timestamps_monotonic": true,
+      "stderr": "",
+      "elapsed_ms": 439.6,
+      "peak_rss_kb": 72428,
+      "reference_words": 22,
+      "hypothesis_words": 22,
+      "word_errors": 0,
+      "wer": 0.0
+    },
+    "second": {
+      "exit_code": 0,
+      "timed_out": false,
+      "library_version": 10,
+      "model_languages": [
+        "en",
+        "es",
+        "it",
+        "pt"
+      ],
+      "session_lang": "en",
+      "pieces": 2,
+      "words": [
+        {
+          "text": "And",
+          "start": 0.44,
+          "end": 0.48
+        },
+        {
+          "text": "so",
+          "start": 0.76,
+          "end": 0.8
+        },
+        {
+          "text": "my",
+          "start": 1.08,
+          "end": 1.12
+        },
+        {
+          "text": "fellow",
+          "start": 1.28,
+          "end": 1.44
+        },
+        {
+          "text": "Americans.",
+          "start": 1.64,
+          "end": 2.2
+        },
+        {
+          "text": "Ask",
+          "start": 3.56,
+          "end": 3.8
+        },
+        {
+          "text": "not",
+          "start": 4.12,
+          "end": 4.16
+        },
+        {
+          "text": "what",
+          "start": 5.32,
+          "end": 5.36
+        },
+        {
+          "text": "your",
+          "start": 5.76,
+          "end": 5.8
+        },
+        {
+          "text": "country",
+          "start": 6.08,
+          "end": 6.32
+        },
+        {
+          "text": "can",
+          "start": 6.52,
+          "end": 6.56
+        },
+        {
+          "text": "do",
+          "start": 6.8,
+          "end": 6.84
+        },
+        {
+          "text": "for",
+          "start": 7.08,
+          "end": 7.12
+        },
+        {
+          "text": "you.",
+          "start": 7.48,
+          "end": 7.52
+        },
+        {
+          "text": "Ask",
+          "start": 8.36,
+          "end": 8.56
+        },
+        {
+          "text": "what",
+          "start": 8.72,
+          "end": 8.76
+        },
+        {
+          "text": "you",
+          "start": 9.0,
+          "end": 9.04
+        },
+        {
+          "text": "can",
+          "start": 9.24,
+          "end": 9.28
+        },
+        {
+          "text": "do",
+          "start": 9.44,
+          "end": 9.48
+        },
+        {
+          "text": "for",
+          "start": 9.64,
+          "end": 9.68
+        },
+        {
+          "text": "your",
+          "start": 9.84,
+          "end": 9.88
+        },
+        {
+          "text": "country.",
+          "start": 10.04,
+          "end": 10.52
+        }
+      ],
+      "text": "And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.",
+      "timestamps_monotonic": true,
+      "stderr": "",
+      "elapsed_ms": 438.4,
+      "peak_rss_kb": 72416,
+      "reference_words": 22,
+      "hypothesis_words": 22,
+      "word_errors": 0,
+      "wer": 0.0
+    }
+  },
+  "file_beam1": {
+    "exit_code": 0,
+    "timed_out": false,
+    "library_version": 10,
+    "model_languages": [
+      "en",
+      "es",
+      "it",
+      "pt"
+    ],
+    "session_lang": "en",
+    "pieces": 2,
+    "words": [
+      {
+        "text": "And",
+        "start": 0.44,
+        "end": 0.48
+      },
+      {
+        "text": "so",
+        "start": 0.76,
+        "end": 0.8
+      },
+      {
+        "text": "my",
+        "start": 1.08,
+        "end": 1.12
+      },
+      {
+        "text": "fellow",
+        "start": 1.28,
+        "end": 1.44
+      },
+      {
+        "text": "Americans.",
+        "start": 1.64,
+        "end": 2.2
+      },
+      {
+        "text": "Ask",
+        "start": 3.56,
+        "end": 3.8
+      },
+      {
+        "text": "not",
+        "start": 4.16,
+        "end": 4.2
+      },
+      {
+        "text": "what",
+        "start": 5.32,
+        "end": 5.36
+      },
+      {
+        "text": "your",
+        "start": 5.76,
+        "end": 5.8
+      },
+      {
+        "text": "country",
+        "start": 6.08,
+        "end": 6.32
+      },
+      {
+        "text": "can",
+        "start": 6.52,
+        "end": 6.56
+      },
+      {
+        "text": "do",
+        "start": 6.8,
+        "end": 6.84
+      },
+      {
+        "text": "for",
+        "start": 7.08,
+        "end": 7.12
+      },
+      {
+        "text": "you",
+        "start": 7.48,
+        "end": 7.52
+      },
+      {
+        "text": "ask",
+        "start": 8.28,
+        "end": 8.32
+      },
+      {
+        "text": "what",
+        "start": 8.72,
+        "end": 8.76
+      },
+      {
+        "text": "you",
+        "start": 9.0,
+        "end": 9.04
+      },
+      {
+        "text": "can",
+        "start": 9.24,
+        "end": 9.28
+      },
+      {
+        "text": "do",
+        "start": 9.44,
+        "end": 9.48
+      },
+      {
+        "text": "for",
+        "start": 9.64,
+        "end": 9.68
+      },
+      {
+        "text": "your",
+        "start": 9.84,
+        "end": 9.88
+      },
+      {
+        "text": "country.",
+        "start": 10.04,
+        "end": 10.52
+      }
+    ],
+    "text": "And so my fellow Americans. Ask not what your country can do for you ask what you can do for your country.",
+    "timestamps_monotonic": true,
+    "stderr": "",
+    "elapsed_ms": 449.8,
+    "peak_rss_kb": 72420,
+    "reference_words": 22,
+    "hypothesis_words": 22,
+    "word_errors": 0,
+    "wer": 0.0
+  },
+  "stream_beam4": {
+    "exit_code": 0,
+    "timed_out": false,
+    "library_version": 10,
+    "model_languages": [
+      "en",
+      "es",
+      "it",
+      "pt"
+    ],
+    "session_lang": "en",
+    "pieces": 4,
+    "words": [
+      {
+        "text": "And",
+        "start": 0.44,
+        "end": 0.48
+      },
+      {
+        "text": "so",
+        "start": 0.76,
+        "end": 0.8
+      },
+      {
+        "text": "my",
+        "start": 1.08,
+        "end": 1.12
+      },
+      {
+        "text": "fellow",
+        "start": 1.28,
+        "end": 1.48
+      },
+      {
+        "text": "Americans.",
+        "start": 1.68,
+        "end": 2.2
+      },
+      {
+        "text": "Ask",
+        "start": 3.56,
+        "end": 3.8
+      },
+      {
+        "text": "not",
+        "start": 4.12,
+        "end": 4.16
+      },
+      {
+        "text": "what",
+        "start": 5.28,
+        "end": 5.32
+      },
+      {
+        "text": "your",
+        "start": 5.76,
+        "end": 5.8
+      },
+      {
+        "text": "country",
+        "start": 6.12,
+        "end": 6.32
+      },
+      {
+        "text": "can",
+        "start": 6.52,
+        "end": 6.56
+      },
+      {
+        "text": "do",
+        "start": 6.8,
+        "end": 6.84
+      },
+      {
+        "text": "for",
+        "start": 7.08,
+        "end": 7.12
+      },
+      {
+        "text": "you.",
+        "start": 7.48,
+        "end": 7.52
+      },
+      {
+        "text": "Ask",
+        "start": 8.36,
+        "end": 8.56
+      },
+      {
+        "text": "what",
+        "start": 8.76,
+        "end": 8.8
+      },
+      {
+        "text": "you",
+        "start": 9.04,
+        "end": 9.08
+      },
+      {
+        "text": "can",
+        "start": 9.24,
+        "end": 9.28
+      },
+      {
+        "text": "do",
+        "start": 9.44,
+        "end": 9.48
+      },
+      {
+        "text": "for",
+        "start": 9.68,
+        "end": 9.72
+      },
+      {
+        "text": "your",
+        "start": 9.92,
+        "end": 9.96
+      },
+      {
+        "text": "country.",
+        "start": 10.24,
+        "end": 10.48
+      }
+    ],
+    "text": "And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.",
+    "timestamps_monotonic": true,
+    "stderr": "",
+    "elapsed_ms": 2477.3,
+    "peak_rss_kb": 77392,
+    "reference_words": 22,
+    "hypothesis_words": 22,
+    "word_errors": 0,
+    "wer": 0.0
+  },
+  "silence": {
+    "exit_code": 0,
+    "timed_out": false,
+    "library_version": 10,
+    "model_languages": [
+      "en",
+      "es",
+      "it",
+      "pt"
+    ],
+    "session_lang": "en",
+    "pieces": 0,
+    "words": [],
+    "text": "",
+    "timestamps_monotonic": null,
+    "stderr": "",
+    "elapsed_ms": 214.4,
+    "peak_rss_kb": 56212
+  },
+  "unsupported_language_de": {
+    "exit_code": 5,
+    "timed_out": false,
+    "library_version": 10,
+    "model_languages": [
+      "en",
+      "es",
+      "it",
+      "pt"
+    ],
+    "session_lang": null,
+    "pieces": 0,
+    "words": [],
+    "text": "",
+    "timestamps_monotonic": null,
+    "stderr": "file_new failed: this model does not have the language given: tinyasr recognizes in exactly one, of this model's: en, es, it, pt. To choose among several, run tinylid first (tinylid_detect; Rust: lid::Model::detect) and pass its answer",
+    "elapsed_ms": 202.9,
+    "peak_rss_kb": 56128
+  },
+  "truncated_model": {
+    "exit_code": 3,
+    "timed_out": false,
+    "library_version": 10,
+    "model_languages": [],
+    "session_lang": null,
+    "pieces": 0,
+    "words": [],
+    "text": "",
+    "timestamps_monotonic": null,
+    "stderr": "load failed: model file: truncated",
+    "elapsed_ms": 3.5,
+    "peak_rss_kb": 4576
+  },
+  "filesystem": {
+    "watched": [
+      "$HOME",
+      "$CWD"
+    ],
+    "changed": []
+  },
+  "install_footprint": {
+    "static_library_bytes": 29501016,
+    "english_pack_gz_bytes": 32201841,
+    "english_pack_uncompressed_bytes": 36923569,
+    "silero_vad_gz_bytes": 1936861,
+    "runtime_library_plus_english_models_bytes": 63639718,
+    "harness_binary_bytes": 6662144,
+    "harness_dynamic_libraries": [
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libm.so.6"
+    ],
+    "build_dir_bytes": 35996898,
+    "checkout_bytes_with_git": 3439127696,
+    "checkout_model_files": 41,
+    "checkout_models_bytes": 1361016337,
+    "direct_dependencies": 0,
+    "installed_distributions": 0,
+    "i2_copy_bar_bytes": 50000000,
+    "runtime_over_i2_copy_bar": true,
+    "runtime_to_i2_copy_bar_ratio": 1.27
+  },
+  "checks": {
+    "pin_matches": true,
+    "upstream_clean": true,
+    "license_gpl3": true,
+    "version_0_1_0": true,
+    "zero_direct_dependencies": true,
+    "library_api_version_10": true,
+    "model_has_english": true,
+    "file_beam4_exit_0": true,
+    "file_beam4_transcript_exact": true,
+    "file_beam4_word_timestamps_monotonic": true,
+    "file_beam4_deterministic_repeat": true,
+    "silence_yields_no_words": true,
+    "unsupported_language_rejected": true,
+    "truncated_model_rejected": true,
+    "watched_paths_unchanged": true
+  },
+  "checks_passed": 15,
+  "checks_total": 15
+}
