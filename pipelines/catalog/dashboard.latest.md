@@ -10,8 +10,8 @@ Cards: 207. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 99 |
-| I1 | 81 |
+| I0 | 98 |
+| I1 | 82 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -60,7 +60,7 @@ Cards: 207. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 68 |
+| tier_ceiling | 67 |
 
 ## Tools
 
@@ -256,7 +256,7 @@ Cards: 207. I2+: 27.
 | StarSling Skills | I2 | ad_hoc_probe |
 | Strata | I3 | local_probe_stayed_i2 |
 | SysKnife | I0 | awareness |
-| Tameru Compaction System | I0 | awareness |
+| Tameru Compaction System | I1 | awareness |
 | taste-skill | I3 | ad_hoc_probe |
 | TeaQL Agent Kit | I0 | awareness |
 | Tencent Hy4.1-Flash | I0 | awareness |
