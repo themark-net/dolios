@@ -1,0 +1,16 @@
+{
+  "fixed_before_runs": true,
+  "scoring": "An answer is correct when, after lowercasing and collapsing whitespace and markdown punctuation, it contains every string in all_of and at least one string from each group in any_of. Order checks apply where listed.",
+  "questions": [
+    {"id": "q01", "question": "In what order does Dolios detect local inference runtimes, and which one is tried first?", "expected": "FreeToken first, then llama-swap (:9292), then llama-server (:8080), then Ollama (:11434).", "order": ["freetoken", "llama-swap", "llama-server", "ollama"]},
+    {"id": "q02", "question": "Which harness is the default in Dolios, and which ADR records that choice?", "expected": "Grok, ADR-0002.", "all_of": ["grok", "adr-0002"]},
+    {"id": "q03", "question": "What is the one-line purpose of Dolios?", "expected": "Track, Categorize, Rank, Integrate tools for robust self-hosted agentic development.", "all_of": ["track", "categorize", "rank", "integrate"]},
+    {"id": "q04", "question": "According to goal G6, what does Dolios prefer for tracking upstream tools, and when does it embed them?", "expected": "Prefer a pinned SHA plus shallow clone; embed only when the criteria in SUBTREES.md are met.", "all_of": ["pinned", "shallow"], "any_of": [["subtrees"]]},
+    {"id": "q05", "question": "Which Grok CLI files or data must this repo not store?", "expected": "auth.json, API keys, and session DBs.", "all_of": ["auth.json"], "any_of": [["api key"], ["session"]]},
+    {"id": "q06", "question": "In the Autonomous AI Companies rubric, what weight does Org Design & Role Fidelity carry?", "expected": "20%.", "any_of": [["20%", "20 %", "20 percent"]]},
+    {"id": "q07", "question": "In Phase 0 triage, when is an item marked a supersede candidate?", "expected": "When two or more of the suite parts (track, catalog, evaluate, integrate) are covered at partial or full.", "any_of": [["two or more", "2 or more", "at least two", "two+"]]},
+    {"id": "q08", "question": "Which decision-log arrangement is forbidden without an ADR?", "expected": "A second parallel decision log outside docs/adr/.", "all_of": ["parallel"], "any_of": [["decision log"]]},
+    {"id": "q09", "question": "What exit code do honest harness stubs return from ./dolios start?", "expected": "Exit 2.", "any_of": [["exit 2", "exit code 2", "code 2", "status 2", "returns 2", "exits 2", "exit status 2", " 2"]]},
+    {"id": "q10", "question": "Which ADR does ADR-0014 supersede as the inference fabric?", "expected": "ADR-0011.", "all_of": ["adr-0011"]}
+  ]
+}

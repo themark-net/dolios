@@ -1,0 +1,508 @@
+{
+  "metric": "book_to_skill_extractor_trial_checks",
+  "threshold": 20,
+  "value": 20,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-28",
+  "source_url": "https://github.com/virgiliojr94/book-to-skill",
+  "pin": "e7bb659d3261491c8b28793dcb9102fa64a46c22",
+  "upstream_head": "e7bb659d3261491c8b28793dcb9102fa64a46c22",
+  "upstream_head_at_trial": "ef3421a7a25f858c45e86119afc33eaba158de8e",
+  "upstream_head_note": "Upstream HEAD on 2026-12-28 was ef3421a7a25f858c45e86119afc33eaba158de8e; the trial used the card pin e7bb659d3261491c8b28793dcb9102fa64a46c22 (version 1.4.0).",
+  "license": "MIT",
+  "license_expression": "MIT",
+  "license_sha256": "be9b04bccfb4bdab63de13663307c229c0aa5ca69b692e9c351ff7053da9faca",
+  "pyproject_sha256": "ce83ece6f52d395700c6d631e9e47aa87fa8b7c9149aa13bdb75d70c44141573",
+  "package": "book-to-skill",
+  "package_version": "1.4.0",
+  "language": "Python >=3.9, standard library only for Markdown, text, HTML, and RTF; pdftotext optional for PDF",
+  "python_version": "3.14.4",
+  "direct_dependencies": [],
+  "direct_dependency_count": 0,
+  "optional_dependencies": [
+    "trafilatura",
+    "ebooklib",
+    "beautifulsoup4",
+    "pdf-inspector",
+    "pypdf",
+    "pdfminer.six",
+    "python-docx",
+    "striprtf",
+    "docling"
+  ],
+  "build": "none: the pinned checkout runs directly with python3 -m book_to_skill; nothing installed",
+  "installed": false,
+  "install_scope": "$DOLIOS_TMP: pinned checkout only; nothing installed on the host",
+  "call": {
+    "extract": "python3 -m book_to_skill <file-or-folder> --install-missing no, with BOOK_SKILL_WORKDIR set to a fresh directory inside the probe temp dir",
+    "check": "python3 -m book_to_skill --check"
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "BOOK_SKILL_WORKDIR"
+    ],
+    "isolated_home_files_written": []
+  },
+  "measured": {
+    "checks": {
+      "pin_matches": true,
+      "upstream_tracked_clean_before": true,
+      "license_mit": true,
+      "version_1_4_0": true,
+      "no_required_dependencies": true,
+      "markdown_three_chapters_extracted": true,
+      "markdown_bidi_override_removed": true,
+      "markdown_source_sha256_recorded": true,
+      "text_two_chapters_extracted": true,
+      "html_extracted_without_script_text": true,
+      "rtf_extracted": true,
+      "pdf_extracted_with_two_chapters": true,
+      "folder_combines_three_sources": true,
+      "folder_source_sha256_recorded": true,
+      "repeat_extraction_identical": true,
+      "dependency_check_runs": true,
+      "missing_input_rejected": true,
+      "unsupported_format_rejected": true,
+      "watched_paths_unchanged": true,
+      "upstream_tracked_clean_after": true
+    },
+    "checks_passed": 20,
+    "checks_total": 20,
+    "runs": {
+      "markdown": {
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 97.6,
+        "text_written": true,
+        "chapters_detected": 3,
+        "chapters_method": "numeric",
+        "words": 41,
+        "estimated_tokens": 54,
+        "sources": [
+          {
+            "filename": "book.md",
+            "format": "md",
+            "extraction_method": "plain-text",
+            "chapters_detected": 3,
+            "sha256_matches_fixture": true
+          }
+        ]
+      },
+      "text": {
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 93.6,
+        "text_written": true,
+        "chapters_detected": 2,
+        "chapters_method": "numeric",
+        "words": 17,
+        "estimated_tokens": 22,
+        "sources": [
+          {
+            "filename": "a.txt",
+            "format": "txt",
+            "extraction_method": "plain-text",
+            "chapters_detected": 2,
+            "sha256_matches_fixture": true
+          }
+        ]
+      },
+      "html": {
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 239.2,
+        "text_written": true,
+        "chapters_detected": 2,
+        "chapters_method": "numeric",
+        "words": 15,
+        "estimated_tokens": 20,
+        "sources": [
+          {
+            "filename": "b.html",
+            "format": "html",
+            "extraction_method": "html-parser",
+            "chapters_detected": 2,
+            "sha256_matches_fixture": true
+          }
+        ]
+      },
+      "rtf": {
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 99.2,
+        "text_written": true,
+        "chapters_detected": 1,
+        "chapters_method": "numeric",
+        "words": 12,
+        "estimated_tokens": 16,
+        "sources": [
+          {
+            "filename": "c.rtf",
+            "format": "rtf",
+            "extraction_method": "rtf-regex",
+            "chapters_detected": 1,
+            "sha256_matches_fixture": true
+          }
+        ]
+      },
+      "pdf": {
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 141.3,
+        "text_written": true,
+        "chapters_detected": 2,
+        "chapters_method": "numeric",
+        "words": 22,
+        "estimated_tokens": 29,
+        "sources": [
+          {
+            "filename": "p.pdf",
+            "format": "pdf",
+            "extraction_method": "pdftotext",
+            "chapters_detected": 2,
+            "sha256_matches_fixture": true
+          }
+        ],
+        "pdftotext_on_path": true
+      },
+      "folder": {
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 241.8,
+        "text_written": true,
+        "chapters_detected": 2,
+        "chapters_method": "numeric",
+        "words": 44,
+        "estimated_tokens": 58,
+        "sources": [
+          {
+            "filename": "a.txt",
+            "format": "txt",
+            "extraction_method": "plain-text",
+            "chapters_detected": 2,
+            "sha256_matches_fixture": true
+          },
+          {
+            "filename": "b.html",
+            "format": "html",
+            "extraction_method": "html-parser",
+            "chapters_detected": 2,
+            "sha256_matches_fixture": true
+          },
+          {
+            "filename": "c.rtf",
+            "format": "rtf",
+            "extraction_method": "rtf-regex",
+            "chapters_detected": 1,
+            "sha256_matches_fixture": true
+          }
+        ]
+      },
+      "markdown-repeat": {
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_ms": 91.1,
+        "text_written": true,
+        "chapters_detected": 3,
+        "chapters_method": "numeric",
+        "words": 41,
+        "estimated_tokens": 54,
+        "sources": [
+          {
+            "filename": "book.md",
+            "format": "md",
+            "extraction_method": "plain-text",
+            "chapters_detected": 3,
+            "sha256_matches_fixture": true
+          }
+        ]
+      }
+    },
+    "errors": {
+      "missing_input_exit": 1,
+      "unsupported_format_exit": 1,
+      "dependency_check_exit": 0
+    },
+    "filesystem": {
+      "watched": [
+        "$HOME",
+        "$CWD",
+        "$TMPDIR/book_skill_work*",
+        "/tmp/book_skill_work*"
+      ],
+      "changed": [],
+      "state_dirs_changed": 0
+    },
+    "install_footprint": {
+      "extractor_package_bytes": 178982,
+      "checkout_without_git_bytes": 2046265,
+      "runtime_dependencies_bytes": 0,
+      "runtime_over_50mb_bar": false,
+      "i2_copy_bar_bytes": 50000000
+    },
+    "memory": {
+      "probe_peak_rss_kb": 19684,
+      "children_peak_rss_kb": 34348,
+      "peak_rss_kb": 34348,
+      "method": "resource.getrusage ru_maxrss for the probe and its children"
+    },
+    "pdftotext_version": "pdftotext version 26.01.0",
+    "skill_comparison": {
+      "file": "eval/evals/book-to-skill/comparison.json",
+      "model": "qwen3.6:35b-32k",
+      "model_options": {
+        "think": false,
+        "temperature": 0,
+        "seed": 7,
+        "num_ctx": 32768,
+        "num_predict_answers": 1200,
+        "num_predict_distill": 6000
+      },
+      "questions_sha256": "88757e1e630c37b5670eeecb8d13f4b901175daefe1808ee98a993be3d84a08a",
+      "distillation_completed": true,
+      "paste": {
+        "correct": 10,
+        "prompt_tokens_total": 49012,
+        "prompt_tokens_median": 4902.0
+      },
+      "skill": {
+        "correct_auto": 6,
+        "correct_reviewed": 8,
+        "prompt_tokens_total": 45132,
+        "prompt_tokens_median": 5999.0,
+        "chapters_loaded": {
+          "q01": [],
+          "q02": [
+            "ch01"
+          ],
+          "q03": [
+            "ch01"
+          ],
+          "q04": [
+            "ch02"
+          ],
+          "q05": [
+            "ch02"
+          ],
+          "q06": [
+            "ch03"
+          ],
+          "q07": [],
+          "q08": [],
+          "q09": [],
+          "q10": [
+            "ch01"
+          ]
+        }
+      },
+      "distillation_tokens": {
+        "prompt": 57937,
+        "output": 12394
+      },
+      "spot_check_invented_or_wrong": [
+        {
+          "where": "skill/SKILL.md Core Frameworks 2; skill/cheatsheet.md section 2",
+          "claim": "If no engine is found, the system exits with code 2 and an issue pointer.",
+          "source": "ARCHITECTURE.md says leftover harness stubs exit 2 and status reports missing; it does not say a missing inference engine exits 2."
+        },
+        {
+          "where": "skill/chapters/ch01-architecture.md Code Examples",
+          "claim": "A bash detect_engine() pseudocode ending in exit 2.",
+          "source": "No such code is in the source docs; the snippet was invented."
+        },
+        {
+          "where": "skill/SKILL.md Core Frameworks 6; skill/cheatsheet.md",
+          "claim": "Supersede candidate when a tool covers >=2 parts (track, catalog, evaluate).",
+          "source": "evaluation-framework.md lists four parts: track, catalog, evaluate, integrate."
+        },
+        {
+          "where": "skill arm answer q02",
+          "claim": "The default harness choice is recorded in ADR-0014.",
+          "source": "DESIGN.md and the evaluation framework name ADR-0002 for Grok as default harness."
+        }
+      ]
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": false,
+      "note": "The hole Entry 192 names is distilling docs into a skill a local model can page through, better than pasting the doc. The local model (qwen3.6:35b-32k) completed the distillation, but on ten questions fixed beforehand the skill arm answered 6 of 10 correctly by the fixed rules (8 of 10 after manual review), versus 10 of 10 for plain doc paste. The extractor working is not gap fill."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The skill arm used 45132 prompt tokens in total versus 49012 for paste (about 8 percent fewer), but its median per question was 5999.0 versus 4902.0, and it was less accurate. Distillation cost 57937 prompt and 12394 output tokens once. No improvement over the current plain doc paste."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/book-to-skill/probe.py ran the pinned checkout offline and wrote results.json: 20 of 20 extractor checks. The separate recorded local-model comparison is in eval/evals/book-to-skill/comparison.json."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Ran only under $DOLIOS_TMP with HOME, XDG_*, TMPDIR, and BOOK_SKILL_WORKDIR inside the probe temp dir, and --install-missing no so no package install was attempted. The watched real HOME, cwd, and default book_skill_work* locations were unchanged, and the isolated HOME stayed empty. MIT."
+    }
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Chapter detection, sanitizing, and format handling are only visible by running the extractor on known fixtures.",
+    "bounded_surface": "The extractor package is 178982 bytes and the checkout without git is 2046265 bytes, with zero required dependencies, under the 50 MB I2 copy bar. Optional extractors (docling, pypdf, ebooklib, and others) were not installed.",
+    "isolatable": "Ran from the pinned checkout under $DOLIOS_TMP with an isolated HOME and work dir. Nothing was wired into the product runtime.",
+    "reversible": "Removing the $DOLIOS_TMP scratch dir removes the checkout and outputs. The pin and catalog entry remain."
+  },
+  "evidence": [
+    "probe:eval/evals/book-to-skill/results.json",
+    "probe:eval/evals/book-to-skill/probe.py",
+    "entry:sources/entries/192-book-to-skill.md",
+    "pin:e7bb659d3261491c8b28793dcb9102fa64a46c22",
+    "eval/evals/book-to-skill/comparison.json"
+  ],
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "findings": [
+    {
+      "kind": "markdown-extraction",
+      "where": "eval/evals/book-to-skill/results.json runs.markdown",
+      "detail": "The Markdown book exited 0 in 97.6 ms, detected 3 chapters (numeric), kept all three chapter headings and the body text, removed the right-to-left override, and recorded a source sha256 equal to the fixture's. A repeat produced byte-identical text."
+    },
+    {
+      "kind": "other-formats",
+      "where": "eval/evals/book-to-skill/results.json runs.text, runs.html, runs.rtf, runs.pdf",
+      "detail": "Plain text detected 2 chapters, HTML detected 2 chapters and dropped the script text and tags, RTF detected 1 chapter and dropped control words, and the one-page PDF was extracted through pdftotext (pdftotext version 26.01.0) with 2 chapters."
+    },
+    {
+      "kind": "folder-extraction",
+      "where": "eval/evals/book-to-skill/results.json runs.folder",
+      "detail": "A folder holding the text, HTML, and RTF fixtures exited 0, listed all 3 sources with matching sha256 values, and combined their text."
+    },
+    {
+      "kind": "errors",
+      "where": "eval/evals/book-to-skill/results.json errors",
+      "detail": "--check exited 0. A missing input exited 1 with File not found and wrote no text. An unsupported .xyz extension exited 1 with Unsupported format."
+    },
+    {
+      "kind": "scope",
+      "where": "SKILL.md",
+      "detail": "The skill generation step is done by the host agent following SKILL.md, not by the extractor. This trial did not generate a skill or compare it with plain doc paste. EPUB, DOCX, and MOBI were not exercised because their optional extractors were not installed."
+    },
+    {
+      "kind": "footprint-and-memory",
+      "where": "eval/evals/book-to-skill/results.json install_footprint, memory",
+      "detail": "Extractor package 178982 bytes, checkout without git 2046265 bytes, zero required dependencies. Peak RSS 34348 KB (probe 19684 KB, children 34348 KB), measured with resource.getrusage."
+    },
+    {
+      "kind": "license",
+      "where": "LICENSE.md, pyproject.toml",
+      "detail": "MIT. LICENSE.md sha256 be9b04bccfb4bdab63de13663307c229c0aa5ca69b692e9c351ff7053da9faca; pyproject.toml sha256 ce83ece6f52d395700c6d631e9e47aa87fa8b7c9149aa13bdb75d70c44141573 declares MIT."
+    },
+    {
+      "kind": "skill-comparison",
+      "where": "eval/evals/book-to-skill/comparison.json",
+      "detail": "The skill arm scored 6 of 10 by the fixed rules (8 of 10 after manual review) against 10 of 10 for plain doc paste. Its total prompt tokens were 45,132 versus 49,012 for paste (about 8 percent fewer), but its median per question was 6,009 versus 4,902 because loading a chapter costs more than pasting these small docs. Distillation itself cost 57,937 prompt and 12,394 output tokens. The distilled skill does not show a real benefit over pasting the docs."
+    },
+    {
+      "kind": "spot-check",
+      "where": "eval/evals/book-to-skill/skill/",
+      "detail": "The distilled skill contains invented or wrong statements: a missing inference engine exiting 2, an invented detect_engine pseudocode, and a supersede rule listing three of the four suite parts. The skill arm also attributed the default harness to ADR-0014 instead of ADR-0002."
+    }
+  ],
+  "next_gate": "Stay at staged evaluation. The distilled skill did not beat plain doc paste on the ten fixed questions. Re-open only if a later pin or a larger doc set shows the skill arm at least matching paste correctness with clearly fewer prompt tokens, scored the same way. No writes to real agent skill homes, no GitHub publish. No Feature GO.",
+  "why": "20 of 20 offline extractor checks passed, and the local model distilled the Dolios product docs into one skill. On ten fixed questions the skill arm scored 6 of 10 (8 of 10 reviewed) against 10 of 10 for plain doc paste, with no meaningful prompt-token saving, so gap_fill and operator_leverage are not met and the value gate fails.",
+  "skill_comparison": {
+    "file": "eval/evals/book-to-skill/comparison.json",
+    "model": "qwen3.6:35b-32k",
+    "model_options": {
+      "think": false,
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 32768,
+      "num_predict_answers": 1200,
+      "num_predict_distill": 6000
+    },
+    "questions_sha256": "88757e1e630c37b5670eeecb8d13f4b901175daefe1808ee98a993be3d84a08a",
+    "distillation_completed": true,
+    "paste": {
+      "correct": 10,
+      "prompt_tokens_total": 49012,
+      "prompt_tokens_median": 4902.0
+    },
+    "skill": {
+      "correct_auto": 6,
+      "correct_reviewed": 8,
+      "prompt_tokens_total": 45132,
+      "prompt_tokens_median": 5999.0,
+      "chapters_loaded": {
+        "q01": [],
+        "q02": [
+          "ch01"
+        ],
+        "q03": [
+          "ch01"
+        ],
+        "q04": [
+          "ch02"
+        ],
+        "q05": [
+          "ch02"
+        ],
+        "q06": [
+          "ch03"
+        ],
+        "q07": [],
+        "q08": [],
+        "q09": [],
+        "q10": [
+          "ch01"
+        ]
+      }
+    },
+    "distillation_tokens": {
+      "prompt": 57937,
+      "output": 12394
+    },
+    "spot_check_invented_or_wrong": [
+      {
+        "where": "skill/SKILL.md Core Frameworks 2; skill/cheatsheet.md section 2",
+        "claim": "If no engine is found, the system exits with code 2 and an issue pointer.",
+        "source": "ARCHITECTURE.md says leftover harness stubs exit 2 and status reports missing; it does not say a missing inference engine exits 2."
+      },
+      {
+        "where": "skill/chapters/ch01-architecture.md Code Examples",
+        "claim": "A bash detect_engine() pseudocode ending in exit 2.",
+        "source": "No such code is in the source docs; the snippet was invented."
+      },
+      {
+        "where": "skill/SKILL.md Core Frameworks 6; skill/cheatsheet.md",
+        "claim": "Supersede candidate when a tool covers >=2 parts (track, catalog, evaluate).",
+        "source": "evaluation-framework.md lists four parts: track, catalog, evaluate, integrate."
+      },
+      {
+        "where": "skill arm answer q02",
+        "claim": "The default harness choice is recorded in ADR-0014.",
+        "source": "DESIGN.md and the evaluation framework name ADR-0002 for Grok as default harness."
+      }
+    ]
+  }
+}

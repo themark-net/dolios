@@ -1,0 +1,484 @@
+{
+  "purpose": "The trial queue row 88 and Entry 192 ask for: distill the public Dolios product docs into one skill with the local default model, then answer ten fixed questions, plain doc paste versus the distilled skill with on-demand chapter loading.",
+  "model": "qwen3.6:35b-32k",
+  "model_options": {
+    "think": false,
+    "temperature": 0,
+    "seed": 7,
+    "num_ctx": 32768,
+    "num_predict_answers": 1200,
+    "num_predict_distill": 6000
+  },
+  "hosted_models": "none",
+  "sources": [
+    {
+      "filename": "ARCHITECTURE.md",
+      "sha256": "4008c3ef03db63d524c04775cf7f11978b871b9d45a4f358a00d85d70d49370b",
+      "words": 472,
+      "estimated_tokens": 629
+    },
+    {
+      "filename": "DESIGN.md",
+      "sha256": "f0c10a23d0dcb8ad90ce4104d32dc2cb002193dcb6eb063e1634e44e3619bcda",
+      "words": 1173,
+      "estimated_tokens": 1564
+    },
+    {
+      "filename": "evaluation-framework.md",
+      "sha256": "2cfd17edecc27cffe59c3e5dd111a5dc9578bfd9fb53d6ef7b9cee44a55cbb63",
+      "words": 601,
+      "estimated_tokens": 801
+    }
+  ],
+  "extraction": {
+    "sources_processed": 3,
+    "words": 2264,
+    "estimated_tokens": 3018,
+    "chapters_detected": 21,
+    "chapters_method": "structural",
+    "offline": "unshare -rn, MemoryMax=4G"
+  },
+  "questions": {
+    "fixed_before_runs": true,
+    "scoring": "An answer is correct when, after lowercasing and collapsing whitespace and markdown punctuation, it contains every string in all_of and at least one string from each group in any_of. Order checks apply where listed.",
+    "questions": [
+      {
+        "id": "q01",
+        "question": "In what order does Dolios detect local inference runtimes, and which one is tried first?",
+        "expected": "FreeToken first, then llama-swap (:9292), then llama-server (:8080), then Ollama (:11434).",
+        "order": [
+          "freetoken",
+          "llama-swap",
+          "llama-server",
+          "ollama"
+        ]
+      },
+      {
+        "id": "q02",
+        "question": "Which harness is the default in Dolios, and which ADR records that choice?",
+        "expected": "Grok, ADR-0002.",
+        "all_of": [
+          "grok",
+          "adr-0002"
+        ]
+      },
+      {
+        "id": "q03",
+        "question": "What is the one-line purpose of Dolios?",
+        "expected": "Track, Categorize, Rank, Integrate tools for robust self-hosted agentic development.",
+        "all_of": [
+          "track",
+          "categorize",
+          "rank",
+          "integrate"
+        ]
+      },
+      {
+        "id": "q04",
+        "question": "According to goal G6, what does Dolios prefer for tracking upstream tools, and when does it embed them?",
+        "expected": "Prefer a pinned SHA plus shallow clone; embed only when the criteria in SUBTREES.md are met.",
+        "all_of": [
+          "pinned",
+          "shallow"
+        ],
+        "any_of": [
+          [
+            "subtrees"
+          ]
+        ]
+      },
+      {
+        "id": "q05",
+        "question": "Which Grok CLI files or data must this repo not store?",
+        "expected": "auth.json, API keys, and session DBs.",
+        "all_of": [
+          "auth.json"
+        ],
+        "any_of": [
+          [
+            "api key"
+          ],
+          [
+            "session"
+          ]
+        ]
+      },
+      {
+        "id": "q06",
+        "question": "In the Autonomous AI Companies rubric, what weight does Org Design & Role Fidelity carry?",
+        "expected": "20%.",
+        "any_of": [
+          [
+            "20%",
+            "20 %",
+            "20 percent"
+          ]
+        ]
+      },
+      {
+        "id": "q07",
+        "question": "In Phase 0 triage, when is an item marked a supersede candidate?",
+        "expected": "When two or more of the suite parts (track, catalog, evaluate, integrate) are covered at partial or full.",
+        "any_of": [
+          [
+            "two or more",
+            "2 or more",
+            "at least two",
+            "two+"
+          ]
+        ]
+      },
+      {
+        "id": "q08",
+        "question": "Which decision-log arrangement is forbidden without an ADR?",
+        "expected": "A second parallel decision log outside docs/adr/.",
+        "all_of": [
+          "parallel"
+        ],
+        "any_of": [
+          [
+            "decision log"
+          ]
+        ]
+      },
+      {
+        "id": "q09",
+        "question": "What exit code do honest harness stubs return from ./dolios start?",
+        "expected": "Exit 2.",
+        "any_of": [
+          [
+            "exit 2",
+            "exit code 2",
+            "code 2",
+            "status 2",
+            "returns 2",
+            "exits 2",
+            "exit status 2",
+            " 2"
+          ]
+        ]
+      },
+      {
+        "id": "q10",
+        "question": "Which ADR does ADR-0014 supersede as the inference fabric?",
+        "expected": "ADR-0011.",
+        "all_of": [
+          "adr-0011"
+        ]
+      }
+    ]
+  },
+  "questions_sha256": "88757e1e630c37b5670eeecb8d13f4b901175daefe1808ee98a993be3d84a08a",
+  "questions_fixed_before_runs": true,
+  "distillation": {
+    "instructions": "upstream SKILL.md at the pin, Steps 7, 8, and 9, BOOK_TYPE=technical, DEPTH=study; one chapter per source document",
+    "completed": true,
+    "output_root": "scratch skills dir under $DOLIOS_TMP (recorded as skill/)",
+    "calls": [
+      {
+        "call": "ch01",
+        "prompt_tokens": 2419,
+        "output_tokens": 2343,
+        "done_reason": "stop"
+      },
+      {
+        "call": "ch02",
+        "prompt_tokens": 3888,
+        "output_tokens": 2024,
+        "done_reason": "stop"
+      },
+      {
+        "call": "ch03",
+        "prompt_tokens": 2817,
+        "output_tokens": 2358,
+        "done_reason": "stop"
+      },
+      {
+        "call": "glossary",
+        "prompt_tokens": 12385,
+        "output_tokens": 1119,
+        "done_reason": "stop"
+      },
+      {
+        "call": "patterns",
+        "prompt_tokens": 12384,
+        "output_tokens": 1422,
+        "done_reason": "stop"
+      },
+      {
+        "call": "cheatsheet",
+        "prompt_tokens": 12385,
+        "output_tokens": 1329,
+        "done_reason": "stop"
+      },
+      {
+        "call": "skill",
+        "prompt_tokens": 11659,
+        "output_tokens": 1799,
+        "done_reason": "stop"
+      }
+    ],
+    "prompt_tokens_total": 57937,
+    "output_tokens_total": 12394,
+    "skill_files": {
+      "SKILL.md": {
+        "bytes": 6952,
+        "sha256": "601081577b807a8c47f64421da47bcb4981abe028cd28d76bde92910eacfac36"
+      },
+      "chapters/ch01-architecture.md": {
+        "bytes": 9529,
+        "sha256": "1cffa56ff21ff6243473e9e1b2233c86c030c8335fce72080ef6b6e0226d6d51"
+      },
+      "chapters/ch02-design.md": {
+        "bytes": 8311,
+        "sha256": "3a5972bb349a48180a077fd4e42c91ce2bb73dfaf1f1983c1737692fb24019fa"
+      },
+      "chapters/ch03-evaluation-framework.md": {
+        "bytes": 9771,
+        "sha256": "f4cce44b332e7ecff0788aed8ba6cc7634eb8d91f29183bc7a4773231a077517"
+      },
+      "cheatsheet.md": {
+        "bytes": 4978,
+        "sha256": "f118baf0ab284d13347eee1b0c1e8864ca9132dfa6cb361ed4694095aab3e7ab"
+      },
+      "glossary.md": {
+        "bytes": 4542,
+        "sha256": "c3b29971057a083313e80d2d654219e6932dc492fe2ec4fa9552388c300ddf42"
+      },
+      "patterns.md": {
+        "bytes": 6485,
+        "sha256": "e97e6273abb37a9d6f5913603bc6049c71a8005a3f60d915c3f3863d461af543"
+      }
+    },
+    "real_skill_homes_written": false,
+    "published": false
+  },
+  "arms": {
+    "paste": {
+      "description": "All three docs pasted into the system prompt, then the question.",
+      "rows": [
+        {
+          "id": "q01",
+          "prompt_tokens": 4904,
+          "output_tokens": 45,
+          "correct": true,
+          "answer": "Dolios detects local inference runtimes in the following order: FreeToken, llama-swap, llama-server, and Ollama. FreeToken is the first runtime tried because it is the spine and preferred option."
+        },
+        {
+          "id": "q02",
+          "prompt_tokens": 4902,
+          "output_tokens": 33,
+          "correct": true,
+          "answer": "Grok is the default harness, a choice recorded in [ADR-0002](adr/0002-grok-cli-primary-interface.md)."
+        },
+        {
+          "id": "q03",
+          "prompt_tokens": 4895,
+          "output_tokens": 29,
+          "correct": true,
+          "answer": "The one-line purpose of Dolios is to track, categorize, rank, and integrate tools for robust self-hosted agentic development."
+        },
+        {
+          "id": "q04",
+          "prompt_tokens": 4908,
+          "output_tokens": 35,
+          "correct": true,
+          "answer": "Dolios prefers pinned SHAs and shallow clones for tracking upstream tools. It only embeds them if they meet the specific criteria outlined in `SUBTREES.md`."
+        },
+        {
+          "id": "q05",
+          "prompt_tokens": 4898,
+          "output_tokens": 31,
+          "correct": true,
+          "answer": "According to the \"External ownership boundaries\" section in DESIGN.md, this repo must not store `auth.json`, API keys, or session DBs."
+        },
+        {
+          "id": "q06",
+          "prompt_tokens": 4904,
+          "output_tokens": 22,
+          "correct": true,
+          "answer": "Org Design & Role Fidelity carries a 20% weight in the Autonomous AI Companies rubric."
+        },
+        {
+          "id": "q07",
+          "prompt_tokens": 4902,
+          "output_tokens": 62,
+          "correct": true,
+          "answer": "An item is marked as a supersede candidate if it covers two or more parts of the suite (track, catalog, evaluate, integrate) at partial or full coverage. This triggers tagging with `#supersede-candidate` and adding the item to `data/supersede-watchlist.json`."
+        },
+        {
+          "id": "q08",
+          "prompt_tokens": 4896,
+          "output_tokens": 53,
+          "correct": true,
+          "answer": "Creating a second parallel decision log outside of the `docs/adr/` directory is forbidden without an ADR. Additionally, embedding large upstream histories without meeting the criteria in `SUBTREES.md` and putting secrets in the catalog or docs are also prohibited."
+        },
+        {
+          "id": "q09",
+          "prompt_tokens": 4900,
+          "output_tokens": 24,
+          "correct": true,
+          "answer": "Honest harness stubs return exit code 2. They also provide an issue pointer to indicate the specific problem."
+        },
+        {
+          "id": "q10",
+          "prompt_tokens": 4903,
+          "output_tokens": 22,
+          "correct": true,
+          "answer": "ADR-0014 supersedes ADR-0011 as the inference fabric."
+        }
+      ],
+      "correct_auto": 10,
+      "prompt_tokens_total": 49012,
+      "prompt_tokens_median": 4902.0,
+      "output_tokens_total": 356
+    },
+    "skill": {
+      "description": "Skill SKILL.md in the system prompt; the model may reply 'LOAD: chNN' to load one chapter file at a time, at most two chapters; prompt tokens are summed over all calls for the question.",
+      "rows": [
+        {
+          "id": "q01",
+          "prompt_tokens": 1968,
+          "output_tokens": 88,
+          "model_calls": 1,
+          "chapters_loaded": [],
+          "correct": true,
+          "answer": "Dolios detects local inference runtimes in the following priority order: 1) FreeToken (`ft`) on port :1919, 2) llama-swap on port :9292, 3) llama-server on port :8080, and 4) Ollama on port :11434. The first runtime found in this sequence is used (\"First Live Wins\")."
+        },
+        {
+          "id": "q02",
+          "prompt_tokens": 6317,
+          "output_tokens": 60,
+          "model_calls": 2,
+          "chapters_loaded": [
+            "ch01"
+          ],
+          "correct": false,
+          "answer": "The default harness is the **Grok Monitor Harness**. This choice is recorded in **ADR-0014** (which defines the local inference detection spine and context for the operator environment) and supported by the general governance structure in `adr/README.md`."
+        },
+        {
+          "id": "q03",
+          "prompt_tokens": 6303,
+          "output_tokens": 64,
+          "model_calls": 2,
+          "chapters_loaded": [
+            "ch01"
+          ],
+          "correct": false,
+          "answer": "Dolios is a local-first agentic development environment where `./dolios` acts as a unified conductor to orchestrate environment detection, skill installation, and harness launching without containing heavy inference logic. Its primary goal is to achieve a bare-clone-to-running state with minimal configuration."
+        },
+        {
+          "id": "q04",
+          "prompt_tokens": 6009,
+          "output_tokens": 68,
+          "model_calls": 2,
+          "chapters_loaded": [
+            "ch02"
+          ],
+          "correct": false,
+          "answer": "According to goal G6 (Lean Tracking), Dolios prefers to pin upstream tools via SHA or shallow clone rather than forking them. It only embeds them if specific criteria in `SUBTREES.md` are met, avoiding the embedding of large upstream runtimes to prevent monorepo bloat."
+        },
+        {
+          "id": "q05",
+          "prompt_tokens": 5989,
+          "output_tokens": 70,
+          "model_calls": 2,
+          "chapters_loaded": [
+            "ch02"
+          ],
+          "correct": true,
+          "answer": "The repo must not store secrets such as `auth.json`, API keys, or session DBs, nor should it fork large upstream runtimes (which violates the Subtree Policy). Additionally, it should avoid storing exhaustive \"awesome list\" coverage without scoring, as the focus is on integration readiness rather than comprehensive listing."
+        },
+        {
+          "id": "q06",
+          "prompt_tokens": 6337,
+          "output_tokens": 29,
+          "model_calls": 2,
+          "chapters_loaded": [
+            "ch03"
+          ],
+          "correct": true,
+          "answer": "In the Autonomous AI Companies rubric, Org Design & Role Fidelity carries a weight of 20%."
+        },
+        {
+          "id": "q07",
+          "prompt_tokens": 1966,
+          "output_tokens": 71,
+          "model_calls": 1,
+          "chapters_loaded": [],
+          "correct": false,
+          "answer": "An item is marked as a `#supersede-candidate` during Phase 0 Triage if it covers ≥2 parts of the existing suite (track, catalog, evaluate) at partial or full coverage. These candidates are then added to `data/supersede-watchlist.json` and treated as incumbents rather than just new additions."
+        },
+        {
+          "id": "q08",
+          "prompt_tokens": 1960,
+          "output_tokens": 56,
+          "model_calls": 1,
+          "chapters_loaded": [],
+          "correct": true,
+          "answer": "Parallel decision logs are forbidden without an Architecture Decision Record (ADR). The governance framework requires all architectural changes and new component integrations to pass through ADRs in the `adr/` directory, explicitly prohibiting parallel decision logs or re-litigating settled ADRs."
+        },
+        {
+          "id": "q09",
+          "prompt_tokens": 1964,
+          "output_tokens": 12,
+          "model_calls": 1,
+          "chapters_loaded": [],
+          "correct": true,
+          "answer": "Honest harness stubs return exit code 2."
+        },
+        {
+          "id": "q10",
+          "prompt_tokens": 6319,
+          "output_tokens": 28,
+          "model_calls": 2,
+          "chapters_loaded": [
+            "ch01"
+          ],
+          "correct": true,
+          "answer": "ADR-0014 supersedes ADR-0011 as the inference fabric."
+        }
+      ],
+      "correct_auto": 6,
+      "correct_reviewed": 8,
+      "prompt_tokens_total": 45132,
+      "prompt_tokens_median": 5999.0,
+      "output_tokens_total": 546
+    }
+  },
+  "manual_review_of_skill_arm": {
+    "q04": {
+      "auto": false,
+      "reviewed": true,
+      "note": "The skill answer says 'pin upstream tools via SHA or shallow clone' and names SUBTREES.md; it states the rule, though it says 'or' where the doc says pinned SHA + shallow clone."
+    },
+    "q07": {
+      "auto": false,
+      "reviewed": true,
+      "note": "The skill answer says '>=2 parts' which means two or more, but lists only track, catalog, evaluate and drops integrate."
+    }
+  },
+  "spot_check_invented_or_wrong": [
+    {
+      "where": "skill/SKILL.md Core Frameworks 2; skill/cheatsheet.md section 2",
+      "claim": "If no engine is found, the system exits with code 2 and an issue pointer.",
+      "source": "ARCHITECTURE.md says leftover harness stubs exit 2 and status reports missing; it does not say a missing inference engine exits 2."
+    },
+    {
+      "where": "skill/chapters/ch01-architecture.md Code Examples",
+      "claim": "A bash detect_engine() pseudocode ending in exit 2.",
+      "source": "No such code is in the source docs; the snippet was invented."
+    },
+    {
+      "where": "skill/SKILL.md Core Frameworks 6; skill/cheatsheet.md",
+      "claim": "Supersede candidate when a tool covers >=2 parts (track, catalog, evaluate).",
+      "source": "evaluation-framework.md lists four parts: track, catalog, evaluate, integrate."
+    },
+    {
+      "where": "skill arm answer q02",
+      "claim": "The default harness choice is recorded in ADR-0014.",
+      "source": "DESIGN.md and the evaluation framework name ADR-0002 for Grok as default harness."
+    }
+  ],
+  "conclusion": "The skill arm scored 6 of 10 by the fixed rules (8 of 10 after manual review) against 10 of 10 for plain doc paste. Its total prompt tokens were 45,132 versus 49,012 for paste (about 8 percent fewer), but its median per question was 6,009 versus 4,902 because loading a chapter costs more than pasting these small docs. Distillation itself cost 57,937 prompt and 12,394 output tokens. The distilled skill does not show a real benefit over pasting the docs."
+}
