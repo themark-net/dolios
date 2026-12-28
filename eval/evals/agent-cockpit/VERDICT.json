@@ -1,0 +1,350 @@
+{
+  "metric": "evidence_chain_trial_checks",
+  "threshold": 26,
+  "value": 26,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-27",
+  "source_url": "https://github.com/chutingyean/Agent-Cockpit",
+  "pin": "a968c6bc2568a5036981f896939234aaac29c1cd",
+  "upstream_head": "a968c6bc2568a5036981f896939234aaac29c1cd",
+  "upstream_head_at_trial": "a968c6bc2568a5036981f896939234aaac29c1cd",
+  "upstream_head_note": "Upstream HEAD on 2026-12-27 was the card pin a968c6bc2568a5036981f896939234aaac29c1cd.",
+  "license": "AGPL-3.0",
+  "license_expression": "AGPL-3.0-or-later",
+  "license_sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+  "package": "@tingyen/agent-cockpit",
+  "package_json_sha256": "8eae0a8b599a00cd44652da1570a4852eb7be5c31ab4a12d4ee3009b428650c3",
+  "package_lock_sha256": "38141ed69edf081e8c856d1aaf8e9d024d10b42936f40577e169261b5221a971",
+  "package_version": "0.1.0",
+  "language": "JavaScript (Node.js ES modules), CLI + board server + MCP stdio server",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "node_version": "v22.23.0",
+  "direct_dependencies": [
+    "@modelcontextprotocol/sdk",
+    "zod"
+  ],
+  "direct_dependency_count": 2,
+  "build": "npm ci --ignore-scripts in the pinned checkout under $DOLIOS_TMP with Node v22.23.0 and npm 11.12.1; nothing installed globally",
+  "installed": true,
+  "install_scope": "$DOLIOS_TMP: pinned checkout and its node_modules; nothing installed on the host",
+  "call": {
+    "cli": "node bin/cockpit.mjs demo|status|check|serve --repo <scratch repo>",
+    "mcp": "node bin/cockpit.mjs mcp --repo <scratch repo> over stdio: initialize, tools/list, cockpit_run, cockpit_claim",
+    "board": "node bin/cockpit.mjs serve --port <free port>, GET / and GET /api/state on 127.0.0.1"
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "loopback_up_before": false,
+    "action": "ip link set lo up",
+    "loopback_up_during_probe": true
+  },
+  "measured": {
+    "checks": {
+      "pin_matches": true,
+      "upstream_clean": true,
+      "license_agpl3": true,
+      "version_0_1_0": true,
+      "two_direct_dependencies": true,
+      "demo_builds": true,
+      "demo_baseline_6_of_6_valid": true,
+      "demo_baseline_check_clean": true,
+      "demo_break_changes_only_judge": true,
+      "demo_break_flags_exactly_c1_to_c4": true,
+      "demo_break_check_reports_judge_exit_1": true,
+      "demo_restore_recovers_6_of_6": true,
+      "demo_restore_check_clean": true,
+      "mcp_server_identifies_agent_cockpit": true,
+      "mcp_lists_run_claim_overview_tools": true,
+      "mcp_two_runs_recorded": true,
+      "mcp_claims_cite_recorded_values": true,
+      "mcp_claim_without_run_output_rejected": true,
+      "mcp_baseline_2_of_2_valid": true,
+      "edit_flags_both_dependent_claims": true,
+      "edit_check_reports_score_exit_1": true,
+      "revert_recovers_2_of_2": true,
+      "board_serves_html_on_loopback": true,
+      "board_api_state_lists_6_claims": true,
+      "upstream_suite_all_pass": true,
+      "watched_paths_unchanged": true
+    },
+    "checks_passed": 26,
+    "checks_total": 26,
+    "install_footprint": {
+      "package_files_bytes": 1259214,
+      "node_modules_bytes": 17319395,
+      "installed_packages": 95,
+      "runtime_package_plus_node_modules_bytes": 18578609,
+      "runtime_over_50mb_bar": false,
+      "i2_copy_bar_bytes": 50000000,
+      "checkout_bytes_with_git_and_node_modules": 46529905,
+      "docs_bytes": 13312834
+    },
+    "demo": {
+      "build_exit": 0,
+      "baseline": {
+        "valid": 6,
+        "total": 6,
+        "recheck": [],
+        "check_exit": 0
+      },
+      "after_break": {
+        "valid": 2,
+        "total": 6,
+        "recheck": [
+          "C1",
+          "C2",
+          "C3",
+          "C4"
+        ],
+        "check_exit": 1,
+        "check_stdout": [
+          "未回報的變更：",
+          "  - eval/judge.py（parse_answer()）"
+        ],
+        "changed_files": [
+          "eval/judge.py"
+        ],
+        "status_lines": [
+          "結論：2/6 有效；待重驗 C1、C2、C3、C4",
+          "  ⛓ C1「組合臂準確率 91.25%，顯著勝過純模組」：eval/judge.py 在 R1 之後被改",
+          "  ⛓ C2「純模組比裸底座高 28.8 個百分點」：eval/judge.py 在 R2 之後被改",
+          "  ⛓ C3「困難檔沒有淨增量（三個種子都在帶內）」：eval/judge.py 在 R3 之後被改",
+          "  ⛓ C4「換成 pass@k 取樣沒有改變結論」：eval/judge.py 在 R4 之後被改",
+          "要人決定（3）：",
+          "  ⏳ AUTO:eval/judge.py（cockpit 自動） eval/judge.py 被改了，沒有 agent 回報；4 個結論的證據鏈失效。怎麼處理？ 選項：還原 judge.py / 接受並重跑 4 次執行",
+          "  ⏳ J1 困難檔止損：接受「困難檔沒有淨增量」的負結果？ 選項：採納 / 駁回 / 改",
+          "  ⏳ J2 組合範式定為主線？ 選項：採納 / 駁回 / 改",
+          "未回報變更（請用 cockpit_report 補報）：eval/judge.py",
+          "高風險前提：PR1 自動評分器和人工判斷一致（未校準）；PR2 合成任務的結論可以遷移到真實場景（未測）",
+          "進行中的任務：T1 組合臂與純模組評估（demo-script，doing）；T2 困難檔淨增量（demo-script，blocked）",
+          "審查發現（high）：eval/judge.py:10 比對樣式沒錨在行首又允許可選字元：輸出裡任何像答案的片段都會被算對，分數會虛高，和之前的結果不可比",
+          "依賴來源：內建程式碼圖（核心：main()、generate()、main()）；執行 6 次；回報率 89%"
+        ]
+      },
+      "after_restore": {
+        "valid": 6,
+        "total": 6,
+        "recheck": [],
+        "check_exit": 0
+      },
+      "event_counts": {
+        "claim_recorded": 6,
+        "decision_requested": 2,
+        "edge_created": 1,
+        "file_changed": 10,
+        "hypothesis_upserted": 5,
+        "node_created": 1,
+        "premise_recorded": 2,
+        "progress_reported": 1,
+        "run_recorded": 6,
+        "stage_updated": 3,
+        "stages_planned": 1,
+        "task_upserted": 3
+      },
+      "agent_config_files_written_by_demo": [
+        ".claude",
+        ".cursor",
+        ".gemini",
+        ".mcp.json",
+        ".vscode",
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "elapsed_ms": {
+        "build": 1779.5,
+        "break": 208.7,
+        "restore": 201.1
+      }
+    },
+    "mcp_two_arm": {
+      "server": {
+        "name": "agent-cockpit",
+        "version": "0.1.0"
+      },
+      "tools": [
+        "canvas_createNode",
+        "canvas_diagram",
+        "canvas_link",
+        "canvas_list",
+        "canvas_read",
+        "canvas_search",
+        "canvas_structure",
+        "cockpit_claim",
+        "cockpit_decide",
+        "cockpit_decisions",
+        "cockpit_hypothesis",
+        "cockpit_overview",
+        "cockpit_plan",
+        "cockpit_premise",
+        "cockpit_report",
+        "cockpit_review",
+        "cockpit_run",
+        "cockpit_stage",
+        "cockpit_task"
+      ],
+      "error": null,
+      "runs": [
+        "✓ 執行 R1（exit 0，31 ms）",
+        "✓ 執行 R2（exit 0，29 ms）"
+      ],
+      "claims": [
+        "結論 C1 已登記，證據：R1 results/a.json acc=0.8",
+        "結論 C2 已登記，證據：R2 results/b.json acc=0.6"
+      ],
+      "claim_evidence_values": {
+        "C1": [
+          0.8
+        ],
+        "C2": [
+          0.6
+        ]
+      },
+      "rejected_claim": {
+        "is_error": true,
+        "text": "被拒收：results/missing.json 不是 R1 寫出的檔案（它寫出的是：results/a.json）"
+      },
+      "gate_rejected_events": 1,
+      "baseline": {
+        "valid": 2,
+        "total": 2,
+        "recheck": []
+      },
+      "after_edit": {
+        "valid": 0,
+        "total": 2,
+        "recheck": [
+          "C1",
+          "C2"
+        ],
+        "check_exit": 1,
+        "status_lines": [
+          "結論：0/2 有效；待重驗 C1、C2",
+          "  ⛓ C1「arm a accuracy 0.8」：score.py 在 R1 之後被改",
+          "  ⛓ C2「arm b accuracy 0.6」：score.py 在 R2 之後被改",
+          "要人決定（1）：",
+          "  ⏳ AUTO:score.py（cockpit 自動） score.py 被改了，沒有 agent 回報；2 個結論的證據鏈失效。怎麼處理？ 選項：還原 score.py / 接受並重跑 2 次執行",
+          "未回報變更（請用 cockpit_report 補報）：score.py",
+          "依賴來源：內建程式碼圖；執行 2 次；回報率 0%"
+        ]
+      },
+      "after_revert": {
+        "valid": 2,
+        "total": 2,
+        "recheck": [],
+        "check_exit": 0
+      }
+    },
+    "board": {
+      "root_status": 200,
+      "root_bytes": 57050,
+      "api_state_status": 200,
+      "api_state_claims": 6,
+      "bind": "127.0.0.1"
+    },
+    "upstream_suite": {
+      "exit_code": 0,
+      "tests": 34,
+      "pass": 34,
+      "fail": 0
+    },
+    "filesystem": {
+      "watched": [
+        "$HOME",
+        "$CWD"
+      ],
+      "changed": []
+    },
+    "manual_observations_outside_probe": {
+      "strace": "strace -f under unshare -rn on the probe: all 12 connect calls went to 127.0.0.1 (the board server and the upstream suite's loopback tests), plus AF_NETLINK route sockets. Writes outside TMPDIR were the probe's own --out file and git's temporary .git/index.lock in the upstream checkout, created and removed by the probe's git status; the watched HOME and cwd were unchanged.",
+      "loopback": "Under unshare -rn with loopback left down, the upstream suite failed 3 of 34 tests (the board server tests, fetch failed). With ip link set lo up it passed 34 of 34.",
+      "exit_codes": "probe.py exited 2 and wrote nothing for a missing checkout, a checkout whose HEAD was not the pin, and a checkout without node_modules."
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": true,
+      "note": "Keyless and offline, Agent Cockpit tied claims to recorded runs and flagged exactly the affected claims when scored code changed: the demo dropped from 6/6 to 2/6 valid with C1-C4 flagged for recheck after an unreported eval/judge.py change and recovered to 6/6 on restore; a two-arm repo driven only through the MCP stdio server went from 2/2 to 0/2 with C1 and C2 flagged after a score.py edit and recovered to 2/2 on revert. A claim citing a file no run wrote was rejected by the write gate."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The trial used the upstream demo project and a synthetic two-arm scoring repo, not a scratch copy of a past Dolios eval. No comparison with the current way Dolios records which run and commit a score came from was made, so leverage over the current process is not measured."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/agent-cockpit/probe.py ran the pinned checkout a968c6bc2568a5036981f896939234aaac29c1cd (git rev-parse HEAD matched) under unshare -rn and wrote probe:eval/evals/agent-cockpit/results.json: evidence_chain_trial_checks 26 of 26, upstream node:test suite 34 of 34."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Installed and run only under $DOLIOS_TMP with an isolated HOME; the watched HOME and cwd were unchanged and all network connects were to 127.0.0.1. AGPL-3.0-or-later is network copyleft, so any future use must stay out-of-process and the code must not be vendored. cockpit demo writes agent config files (.mcp.json, AGENTS.md, CLAUDE.md, .claude, .cursor, .gemini, .vscode) into the target repo, so it must only target scratch repos. No API key, no GPU."
+    }
+  },
+  "value_legs_passed": 3,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The claim, recheck, and write-gate behavior is only visible by running the CLI and MCP server; docs alone do not show it.",
+    "bounded_surface": "One npm package @tingyen/agent-cockpit with one CLI entry bin/cockpit.mjs (CLI, board server, MCP stdio server). The runtime is 18578609 bytes (package files 1259214 + node_modules 17319395, 95 packages), under the 50 MB I2 copy bar; the checkout with git and node_modules is 46529905 bytes.",
+    "isolatable": "Ran from the pinned checkout under $DOLIOS_TMP against scratch repos under TMPDIR. Nothing was wired into the product runtime, and no cockpit init ran in this repo or the real HOME.",
+    "reversible": "Removing the $DOLIOS_TMP scratch dir removes the checkout and node_modules. The pin and catalog entry remain."
+  },
+  "evidence": [
+    "probe:eval/evals/agent-cockpit/results.json",
+    "probe:eval/evals/agent-cockpit/probe.py",
+    "entry:sources/entries/186-agent-cockpit.md",
+    "pin:a968c6bc2568a5036981f896939234aaac29c1cd"
+  ],
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "findings": [
+    {
+      "kind": "demo-evidence-chain",
+      "where": "eval/evals/agent-cockpit/results.json demo",
+      "detail": "The upstream demo built 6 runs and 6 claims, all valid. demo --break changed only eval/judge.py without reporting it: 2/6 claims stayed valid, C1, C2, C3, and C4 were flagged for recheck, and cockpit check exited 1 naming eval/judge.py. demo --restore returned 6/6 valid and check exited 0."
+    },
+    {
+      "kind": "mcp-stdio",
+      "where": "eval/evals/agent-cockpit/results.json mcp_two_arm",
+      "detail": "The MCP stdio server identified as agent-cockpit 0.1.0 and listed 19 tools. cockpit_run recorded R1 and R2 on a two-arm scoring script; cockpit_claim recorded C1 (results/a.json acc=0.8) and C2 (results/b.json acc=0.6). A claim citing results/missing.json was rejected and logged as one gate_rejected event. An unreported score.py edit left 0/2 valid with C1 and C2 flagged and check exited 1; reverting the file returned 2/2 valid."
+    },
+    {
+      "kind": "board",
+      "where": "eval/evals/agent-cockpit/results.json board",
+      "detail": "cockpit serve on 127.0.0.1 returned HTTP 200 for / (57050 bytes of HTML) and for /api/state, which listed 6 claims."
+    },
+    {
+      "kind": "upstream-suite",
+      "where": "eval/evals/agent-cockpit/results.json upstream_suite",
+      "detail": "npm test (node --test) passed 34 of 34 with loopback up inside unshare -rn."
+    },
+    {
+      "kind": "footprint",
+      "where": "eval/evals/agent-cockpit/results.json install_footprint",
+      "detail": "Runtime 18578609 bytes: package files 1259214 bytes plus node_modules 17319395 bytes (95 packages), under the 50000000 byte I2 copy bar. Checkout with git and node_modules 46529905 bytes, of which docs (images) are 13312834 bytes."
+    },
+    {
+      "kind": "caveats",
+      "where": "eval/evals/agent-cockpit/results.json demo.agent_config_files_written_by_demo",
+      "detail": "AGPL-3.0-or-later: out-of-process use only, do not vendor. cockpit demo wrote .mcp.json, AGENTS.md, CLAUDE.md, .claude, .cursor, .gemini, and .vscode into the demo repo. CLI and status output is in Chinese. The trial used the upstream demo and a synthetic two-arm repo rather than a scratch copy of a past Dolios eval. unshare -rn needs loopback brought up for the board and the upstream suite."
+    }
+  ],
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP on a scratch copy of one past Dolios eval: record arm runs and rubric scores as claims through the MCP server, change one scored file, and check whether exactly the affected scores are flagged, compared with how Dolios records score provenance today. Any use stays out-of-process because of AGPL-3.0-or-later, and cockpit init or demo must only target scratch repos. The 18.58 MB runtime is under the 50 MB I2 copy bar. No Feature GO.",
+  "why": "26 of 26 keyless offline checks passed, including exact recheck flagging on the demo and through MCP, and the runtime is under the 50 MB copy bar. Leverage over the current Dolios score-provenance process is not yet measured on a past Dolios eval, so the evidence supports I1 staged evaluation only."
+}
