@@ -1,0 +1,524 @@
+{
+  "metric": "compress_trial_checks",
+  "threshold": 12,
+  "value": 12,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-27",
+  "pin": "28b03933cebde35596cd806410e61ea5d577f54a",
+  "upstream_head": "28b03933cebde35596cd806410e61ea5d577f54a",
+  "license": "Apache-2.0",
+  "package_version": "0.46.0",
+  "python": "3.14.4",
+  "installed": true,
+  "install_scope": "$DOLIOS_TMP/venv built from the pinned checkout",
+  "call": {
+    "api": "headroom.compress(messages)",
+    "model": "default (claude-sonnet-4-5-20250929)",
+    "message_format": "user query, assistant tool_call, tool result carrying the fixture",
+    "optimize": true
+  },
+  "environment": {
+    "HEADROOM_OFFLINE": "1",
+    "HEADROOM_CCR_BACKEND": "memory",
+    "network": "unshare -rn (no network namespace routes) when run as documented"
+  },
+  "measured": {
+    "install_footprint": {
+      "venv_bytes": 531151308,
+      "site_packages_bytes": 474835792,
+      "headroom_package_bytes": 55109775,
+      "installed_distributions": 70,
+      "installed_distribution_names": [
+        "aiohappyeyeballs",
+        "aiohttp",
+        "aiosignal",
+        "annotated-types",
+        "anyio",
+        "ast-grep-cli",
+        "attrs",
+        "boto3",
+        "botocore",
+        "cachetools",
+        "certifi",
+        "charset-normalizer",
+        "click",
+        "fastuuid",
+        "filelock",
+        "frozenlist",
+        "fsspec",
+        "h11",
+        "h2",
+        "headroom-ai",
+        "hf-xet",
+        "hpack",
+        "httpcore",
+        "httpcore2",
+        "httpx",
+        "httpx2",
+        "huggingface_hub",
+        "hyperframe",
+        "idna",
+        "importlib_metadata",
+        "Jinja2",
+        "jiter",
+        "jmespath",
+        "jsonschema",
+        "jsonschema-specifications",
+        "litellm",
+        "markdown-it-py",
+        "MarkupSafe",
+        "mdurl",
+        "multidict",
+        "openai",
+        "opentelemetry-api",
+        "packaging",
+        "pip",
+        "propcache",
+        "pydantic",
+        "pydantic-settings",
+        "pydantic_core",
+        "Pygments",
+        "python-dateutil",
+        "python-dotenv",
+        "PyYAML",
+        "referencing",
+        "regex",
+        "requests",
+        "rich",
+        "rpds-py",
+        "s3transfer",
+        "sniffio",
+        "tiktoken",
+        "tokenizers",
+        "tomlkit",
+        "tqdm",
+        "truststore",
+        "typing-inspection",
+        "typing_extensions",
+        "tzdata",
+        "urllib3",
+        "yarl",
+        "zipp"
+      ],
+      "direct_core_dependencies": 13,
+      "direct_core_dependency_names": [
+        "tiktoken",
+        "pydantic",
+        "litellm",
+        "click",
+        "rich",
+        "markdown-it-py",
+        "opentelemetry-api",
+        "ast-grep-cli",
+        "pyyaml",
+        "tomlkit",
+        "truststore",
+        "hf-xet",
+        "filelock"
+      ],
+      "i2_copy_bar_bytes": 50000000,
+      "venv_over_i2_copy_bar": true
+    },
+    "tokenizer_offline": {
+      "o200k_base_loaded": false,
+      "error": "ConnectionError"
+    },
+    "cases": [
+      {
+        "name": "run_tests_log",
+        "input": {
+          "chars": 116992,
+          "lines": 1881,
+          "reported_tokens": 33466
+        },
+        "output": {
+          "chars": 116992,
+          "lines": 1881,
+          "reported_tokens": 33466
+        },
+        "output_equals_input": true,
+        "char_ratio": 1.0,
+        "char_reduction_pct": 0.0,
+        "tokens_saved": 0,
+        "tokens_saved_pct": 0.0,
+        "transforms_applied": [
+          "router:protected:user_message"
+        ],
+        "diagnostics_actions": [
+          {
+            "role": "user",
+            "action": "protected:user_message"
+          },
+          {
+            "role": "assistant",
+            "action": "passthrough:non_string"
+          },
+          {
+            "role": "tool",
+            "action": "passthrough:ratio_too_high"
+          }
+        ],
+        "ccr_markers_in_output": 0,
+        "output_valid_json": null,
+        "latency_ms_first": 204.59,
+        "latency_ms_second": 4.587,
+        "deterministic_repeat": true,
+        "evidence_kept": 78,
+        "evidence_total": 78,
+        "query_miss": {
+          "query": "kubernetes helm chart ingress",
+          "output": {
+            "chars": 116992,
+            "lines": 1881,
+            "reported_tokens": 33461
+          },
+          "char_ratio": 1.0,
+          "tokens_saved_pct": 0.0,
+          "latency_ms": 32.945,
+          "evidence_kept": 78,
+          "evidence_total": 78,
+          "output_equals_matched_output": true
+        }
+      },
+      {
+        "name": "stage_cards_listing",
+        "input": {
+          "chars": 864566,
+          "lines": 32888,
+          "reported_tokens": 247065
+        },
+        "output": {
+          "chars": 659179,
+          "lines": 1,
+          "reported_tokens": 188383
+        },
+        "output_equals_input": false,
+        "char_ratio": 0.7624,
+        "char_reduction_pct": 23.76,
+        "tokens_saved": 58682,
+        "tokens_saved_pct": 23.75,
+        "transforms_applied": [
+          "router:protected:user_message",
+          "router:smart_crusher:0.76"
+        ],
+        "diagnostics_actions": [
+          {
+            "role": "user",
+            "action": "protected:user_message"
+          },
+          {
+            "role": "assistant",
+            "action": "passthrough:non_string"
+          },
+          {
+            "role": "tool",
+            "action": "compressed:smart_crusher:0.76"
+          }
+        ],
+        "ccr_markers_in_output": 83,
+        "output_valid_json": true,
+        "latency_ms_first": 815.7,
+        "latency_ms_second": 13.289,
+        "deterministic_repeat": true,
+        "evidence_kept": 2,
+        "evidence_total": 2,
+        "query_miss": {
+          "query": "kubernetes helm chart ingress",
+          "output": {
+            "chars": 659179,
+            "lines": 1,
+            "reported_tokens": 188372
+          },
+          "char_ratio": 0.7624,
+          "tokens_saved_pct": 23.75,
+          "latency_ms": 375.978,
+          "evidence_kept": 2,
+          "evidence_total": 2,
+          "output_equals_matched_output": true
+        }
+      },
+      {
+        "name": "refresh_prices_diff",
+        "input": {
+          "chars": 32555,
+          "lines": 717,
+          "reported_tokens": 9341
+        },
+        "output": {
+          "chars": 32139,
+          "lines": 704,
+          "reported_tokens": 9223
+        },
+        "output_equals_input": false,
+        "char_ratio": 0.9872,
+        "char_reduction_pct": 1.28,
+        "tokens_saved": 118,
+        "tokens_saved_pct": 1.26,
+        "transforms_applied": [
+          "router:protected:user_message",
+          "router:diff:0.99"
+        ],
+        "diagnostics_actions": [
+          {
+            "role": "user",
+            "action": "protected:user_message"
+          },
+          {
+            "role": "assistant",
+            "action": "passthrough:non_string"
+          },
+          {
+            "role": "tool",
+            "action": "compressed:diff:0.99"
+          }
+        ],
+        "ccr_markers_in_output": 0,
+        "output_valid_json": null,
+        "latency_ms_first": 28.783,
+        "latency_ms_second": 3.099,
+        "deterministic_repeat": true,
+        "evidence_kept": 3,
+        "evidence_total": 3,
+        "query_miss": {
+          "query": "kubernetes helm chart ingress",
+          "output": {
+            "chars": 32139,
+            "lines": 704,
+            "reported_tokens": 9218
+          },
+          "char_ratio": 0.9872,
+          "tokens_saved_pct": 1.26,
+          "latency_ms": 17.238,
+          "evidence_kept": 3,
+          "evidence_total": 3,
+          "output_equals_matched_output": true
+        }
+      }
+    ],
+    "edge_cases": [
+      {
+        "name": "empty",
+        "input_repr": "''",
+        "output_repr": "''",
+        "raised": null,
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "transforms_applied": [
+          "router:protected:user_message"
+        ],
+        "latency_ms": 0.571
+      },
+      {
+        "name": "whitespace_only",
+        "input_repr": "'   \\n\\n'",
+        "output_repr": "'   \\n\\n'",
+        "raised": null,
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "transforms_applied": [
+          "router:protected:user_message"
+        ],
+        "latency_ms": 0.209
+      },
+      {
+        "name": "tiny",
+        "input_repr": "'ok\\n'",
+        "output_repr": "'ok\\n'",
+        "raised": null,
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "transforms_applied": [
+          "router:protected:user_message"
+        ],
+        "latency_ms": 0.161
+      },
+      {
+        "name": "malformed_json",
+        "input_repr": "'{\"a\": [1, 2,,, \"b\": '",
+        "output_repr": "'{\"a\": [1, 2,,, \"b\": '",
+        "raised": null,
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "transforms_applied": [
+          "router:protected:user_message"
+        ],
+        "latency_ms": 0.142
+      },
+      {
+        "name": "none_input",
+        "input_repr": "None",
+        "output_repr": "None",
+        "raised": null,
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "transforms_applied": [
+          "router:protected:user_message"
+        ],
+        "latency_ms": 0.136
+      },
+      {
+        "name": "empty_message_list",
+        "input_repr": "[]",
+        "output_repr": "[]",
+        "raised": null,
+        "output_equals_input": true,
+        "output_not_longer": true,
+        "latency_ms": 0.002
+      }
+    ],
+    "default_ccr_backend": {
+      "env": {
+        "HEADROOM_CCR_BACKEND": null,
+        "HEADROOM_STATELESS": null
+      },
+      "exit_code": 0,
+      "new_paths": [
+        "$DOLIOS_TMP/home-default-ccr-or-cwd/.headroom",
+        "$DOLIOS_TMP/home-default-ccr-or-cwd/.headroom/ccr_store.db"
+      ],
+      "wrote_ccr_store": true
+    },
+    "filesystem": {
+      "watched": [
+        "$HOME/.headroom",
+        "$HOME/.cache/headroom",
+        "$HOME/.local/share/headroom",
+        "$HOME",
+        "repo",
+        "$DOLIOS_TMP/cwd"
+      ],
+      "changed": [],
+      "home_listing_before": [],
+      "home_listing_after": []
+    },
+    "comparison_tameru_compaction_system": {
+      "source": "eval/evals/tameru-compaction-system/results.json",
+      "note": "Same fixture bytes and same evidence needles. tameru tokens are its own estimates; headroom tokens are reported by headroom and, offline, come from its character estimator.",
+      "tameru": {
+        "run_tests_log": {
+          "char_ratio": 0.8728,
+          "tokens_saved_pct": 13.42,
+          "evidence": "78/78",
+          "query_miss_evidence": "13/78"
+        },
+        "stage_cards_listing": {
+          "char_ratio": 0.1649,
+          "tokens_saved_pct": 80.73,
+          "evidence": "2/2",
+          "query_miss_evidence": "2/2"
+        },
+        "refresh_prices_diff": {
+          "char_ratio": 0.4768,
+          "tokens_saved_pct": 50.67,
+          "evidence": "3/3",
+          "query_miss_evidence": "3/3"
+        }
+      },
+      "headroom": {
+        "run_tests_log": {
+          "char_ratio": 1.0,
+          "tokens_saved_pct": 0.0,
+          "evidence": "78/78",
+          "query_miss_evidence": "78/78"
+        },
+        "stage_cards_listing": {
+          "char_ratio": 0.7624,
+          "tokens_saved_pct": 23.75,
+          "evidence": "2/2",
+          "query_miss_evidence": "2/2"
+        },
+        "refresh_prices_diff": {
+          "char_ratio": 0.9872,
+          "tokens_saved_pct": 1.26,
+          "evidence": "3/3",
+          "query_miss_evidence": "3/3"
+        }
+      }
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": true,
+      "note": "Library context compressor with a one-function compress(messages) API, distinct from the standard-library tameru extract path and from the headson JSON/YAML preview. Stored catalog-fit is fit at confidence 0.85."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "On the three shared Dolios inputs with default settings, savings were small and the run_tests log was not compressed at all. run_tests_log: 116992 chars / 1881 lines / 33466 reported tokens -> 116992 chars / 1881 lines / 33466 reported tokens, char ratio 1.0, 0.0 percent chars saved, 0.0 percent reported tokens saved, evidence 78/78 kept, 204.59 ms then 4.587 ms; unrelated query kept 78/78 at char ratio 1.0. stage_cards_listing: 864566 chars / 32888 lines / 247065 reported tokens -> 659179 chars / 1 lines / 188383 reported tokens, char ratio 0.7624, 23.76 percent chars saved, 23.75 percent reported tokens saved, evidence 2/2 kept, 815.7 ms then 13.289 ms; unrelated query kept 2/2 at char ratio 0.7624. refresh_prices_diff: 32555 chars / 717 lines / 9341 reported tokens -> 32139 chars / 704 lines / 9223 reported tokens, char ratio 0.9872, 1.28 percent chars saved, 1.26 percent reported tokens saved, evidence 3/3 kept, 28.783 ms then 3.099 ms; unrelated query kept 3/3 at char ratio 0.9872. Every evidence needle survived, including with the unrelated query, because little or nothing was removed from the log and diff. The stage-card listing stayed valid JSON but carried 83 <<ccr:...>> retrieval markers in place of long string values (76 of them replaced next_gate values), so those originals are only recoverable from the CCR store. Latency after the first call was low (second calls 4.587, 13.289, 3.099 ms)."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/headroom/probe.py ran headroom-ai 0.46.0 built from the pinned checkout 28b03933cebde35596cd806410e61ea5d577f54a (git rev-parse HEAD matched) and wrote probe:eval/evals/headroom/results.json: compress_trial_checks 12 of 12."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Apache-2.0. Built and installed only into $DOLIOS_TMP/venv: 531151308 bytes, 70 installed distributions, 13 direct core dependencies, above the 50 MB I2 copy bar. The probe ran under unshare -rn with HEADROOM_OFFLINE=1; headroom refused the tiktoken o200k_base vocabulary download and reported token counts from its character estimator. With HEADROOM_CCR_BACKEND=memory the isolated HOME, repo, and cwd were unchanged. With the default CCR backend one compress call wrote $HOME/.headroom/ccr_store.db. No proxy, no MCP server, no API key."
+    }
+  },
+  "value_legs_passed": 3,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/headroom/results.json",
+    "probe:eval/evals/headroom/probe.py",
+    "entry:sources/entries/244-headroom.md",
+    "pin:28b03933cebde35596cd806410e61ea5d577f54a"
+  ],
+  "catalog_fit": {
+    "verdict": "fit",
+    "confidence": 0.85,
+    "gate": 0.85,
+    "fit": true
+  },
+  "findings": [
+    {
+      "kind": "log-not-compressed",
+      "where": "eval/evals/headroom/results.json cases[run_tests_log]",
+      "detail": "The run_tests log came back byte-identical (116992 chars, char ratio 1.0, 0 tokens saved). Fresh-process diagnostics recorded the tool message as passthrough:ratio_too_high."
+    },
+    {
+      "kind": "ccr-markers-replace-card-strings",
+      "where": "eval/evals/headroom/results.json cases[stage_cards_listing]",
+      "detail": "The stage-card listing went from 864566 to 659179 chars (char ratio 0.7624) and stayed valid JSON, but the output contains 83 <<ccr:...>> markers where long string values were, 76 of them next_gate values. With HEADROOM_CCR_BACKEND=memory the originals live only in the in-process store."
+    },
+    {
+      "kind": "diff-index-lines-dropped",
+      "where": "eval/evals/headroom/results.json cases[refresh_prices_diff]",
+      "detail": "The diff went from 32555 to 32139 chars (char ratio 0.9872, transform router:diff:0.99). The removed lines were git 'index <sha>..<sha> <mode>' lines."
+    },
+    {
+      "kind": "query-independent-output",
+      "where": "eval/evals/headroom/results.json cases[*].query_miss",
+      "detail": "With the unrelated query 'kubernetes helm chart ingress', every case returned the same tool output as with the matched query (output_equals_matched_output true), and evidence stayed 78/78, 2/2, 3/3."
+    },
+    {
+      "kind": "offline-tokenizer-estimate",
+      "where": "eval/evals/headroom/results.json tokenizer_offline",
+      "detail": "Offline, headroom refused the tiktoken o200k_base vocabulary download (HEADROOM_OFFLINE=1, no network), and a direct tiktoken.get_encoding('o200k_base') raised ConnectionError. Reported token counts therefore come from headroom's character estimator, not exact tokenization. compress still returned normally."
+    },
+    {
+      "kind": "default-ccr-store-write",
+      "where": "eval/evals/headroom/results.json default_ccr_backend",
+      "detail": "With the default CCR backend (HEADROOM_CCR_BACKEND unset), one compress call in a child process wrote $HOME/.headroom/ccr_store.db under its isolated HOME. With HEADROOM_CCR_BACKEND=memory the watched isolated HOME, repo, and cwd snapshots were unchanged."
+    },
+    {
+      "kind": "install-footprint",
+      "where": "eval/evals/headroom/results.json install_footprint",
+      "detail": "The core install (no extras) built from source with Rust 1.95.0 because no cargo was on the host; the toolchain was placed under $DOLIOS_TMP. du -sb of the venv is 531151308 bytes, about 10.6 times the 50 MB I2 copy bar. 70 distributions were installed (13 direct core dependencies, including litellm, tiktoken, and pydantic)."
+    },
+    {
+      "kind": "edge-inputs",
+      "where": "eval/evals/headroom/results.json edge_cases",
+      "detail": "Empty, whitespace-only, tiny, malformed JSON, and None tool contents were returned unchanged, and an empty message list returned an empty list. Nothing raised and no edge output grew."
+    }
+  ],
+  "next_gate": "I1 staged evaluation recorded. A later probe should stay offline under $DOLIOS_TMP, keep HEADROOM_CCR_BACKEND=memory or account for the default $HOME/.headroom/ccr_store.db write, and check whether non-default compress settings improve savings on plain-text logs and avoid <<ccr:...>> markers in JSON without losing evidence. The 531 MB core install is above the 50 MB I2 copy bar. No Feature GO.",
+  "why": "Propose I1. compress_trial_checks is 12, threshold 12. The upstream checkout HEAD equals the card pin 28b03933cebde35596cd806410e61ea5d577f54a, package version 0.46.0, Apache-2.0. headroom.compress ran offline on the three tameru-compaction-system fixtures as tool results. run_tests_log: 116992 chars / 1881 lines / 33466 reported tokens -> 116992 chars / 1881 lines / 33466 reported tokens, char ratio 1.0, 0.0 percent chars saved, 0.0 percent reported tokens saved, evidence 78/78 kept, 204.59 ms then 4.587 ms; unrelated query kept 78/78 at char ratio 1.0. stage_cards_listing: 864566 chars / 32888 lines / 247065 reported tokens -> 659179 chars / 1 lines / 188383 reported tokens, char ratio 0.7624, 23.76 percent chars saved, 23.75 percent reported tokens saved, evidence 2/2 kept, 815.7 ms then 13.289 ms; unrelated query kept 2/2 at char ratio 0.7624. refresh_prices_diff: 32555 chars / 717 lines / 9341 reported tokens -> 32139 chars / 704 lines / 9223 reported tokens, char ratio 0.9872, 1.28 percent chars saved, 1.26 percent reported tokens saved, evidence 3/3 kept, 28.783 ms then 3.099 ms; unrelated query kept 3/3 at char ratio 0.9872. Repeated calls returned identical messages. Edge inputs were returned unchanged. Value is 3 of 4 (operator_leverage not met) and modularity is 4 of 4. I1 needs only R-not-excluded, R-evidence, and R-tier-ceiling; catalog_apply_verdict.py decides."
+}

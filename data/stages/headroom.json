@@ -1,12 +1,12 @@
 {
   "name": "Headroom",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/244-headroom.md",
   "github": "https://github.com/headroomlabs-ai/headroom",
   "pin": "28b03933cebde35596cd806410e61ea5d577f54a",
   "license": "Apache-2.0",
-  "uses": "Local context compression layer (library, proxy, MCP server) for tool outputs, logs, files, and RAG chunks before they reach an LLM. Catalog-only at I0.",
+  "uses": "Local context compression layer (library, proxy, MCP server) for tool outputs, logs, files, and RAG chunks before they reach an LLM. I1 staged evaluation: an offline keyless compress trial on three Dolios fixtures is recorded in eval/evals/headroom/.",
   "features": [
     "Python package headroom-ai (import headroom), requires Python >=3.11",
     "one-function API compress(messages) plus a proxy and an MCP server",
@@ -14,7 +14,7 @@
     "third-party dependencies (not a standard-library package); no NVIDIA stack and no paid key for a local compress call"
   ],
   "potential": "medium",
-  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of headroom.compress on one local JSON tool log. No install in this intake. No Feature GO.",
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP, accounts for the default $HOME/.headroom/ccr_store.db write, and checks whether non-default compress settings improve savings on plain-text logs and avoid <<ccr:...>> markers in JSON. The 531 MB core install is above the 50 MB I2 copy bar. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
@@ -30,7 +30,77 @@
     "entry:sources/entries/244-headroom.md",
     "pin:28b03933cebde35596cd806410e61ea5d577f54a",
     "post:https://x.com/yume_arasaki/status/2135526641531294045",
-    "post:https://x.com/alex_verem/status/2135465182478647653"
+    "post:https://x.com/alex_verem/status/2135465182478647653",
+    "probe:eval/evals/headroom/results.json",
+    "probe:eval/evals/headroom/probe.py"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-27",
+      "verdict": "eval/evals/headroom/VERDICT.json"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "raise",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-27",
+      "verdict": "eval/evals/headroom/VERDICT.json"
+    }
+  ],
+  "tier_ceiling": "I3",
+  "ceiling_history": [
+    {
+      "from": "",
+      "to": "I3",
+      "by": "catalog_loop",
+      "date": "2026-12-27",
+      "reason": "rules passed for I3: R-not-excluded, HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover, HS-gpu-unapproved, HS-pull-over-25gb-unapproved, R-classifiable, R-modularity-gate, R-value-gate, R-catalog-fit",
+      "evidence": [
+        "eval/evals/headroom/VERDICT.json"
+      ],
+      "rules": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ]
+    }
+  ]
 }
