@@ -1,0 +1,224 @@
+{
+  "metric": "brain_md_cli_trial_checks",
+  "threshold": 27,
+  "value": 27,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-28",
+  "source_url": "https://github.com/mindmuxai/brain.md",
+  "pin": "5f7128dfd4c8635fa1f1678690d57d8bd3b1e770",
+  "upstream_head": "5f7128dfd4c8635fa1f1678690d57d8bd3b1e770",
+  "upstream_head_at_trial": "02e77c3bb5ca3a5e51130af03f43d4bc5723c6a6",
+  "upstream_head_note": "Upstream HEAD on 2026-12-28 was 02e77c3bb5ca3a5e51130af03f43d4bc5723c6a6; the trial used the card pin 5f7128dfd4c8635fa1f1678690d57d8bd3b1e770 (version 0.4.1).",
+  "license": "Apache-2.0",
+  "license_expression": "Apache-2.0",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "package_json_sha256": "199e13a2a39555282cb4430ce2136bfc2ab87db8003297e868a500efd94e8c0c",
+  "package": "@mindmux/brain-md",
+  "package_version": "0.4.1",
+  "language": "JavaScript, Node >=18, zero runtime dependencies",
+  "direct_dependencies": [],
+  "direct_dependency_count": 0,
+  "build": "none: the pinned checkout's CLI runs directly with node; nothing installed, no npm",
+  "installed": false,
+  "install_scope": "$DOLIOS_TMP: pinned checkout and scratch git repos only; nothing installed on the host",
+  "call": {
+    "cli": "node skills/brain-page/bin/brain.mjs <subcommand>",
+    "setup": "brain init --no-wire in a scratch git repo; brain setup was not run"
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME"
+    ],
+    "isolated_home_files_written": []
+  },
+  "measured": {
+    "checks": {
+      "pin_matches": true,
+      "upstream_tracked_clean_before": true,
+      "license_apache_2_0": true,
+      "version_0_4_1": true,
+      "no_runtime_dependencies": true,
+      "help_exit_0": true,
+      "init_no_wire_creates_brain": true,
+      "init_no_wire_leaves_agent_files_unwritten": true,
+      "init_default_wires_agent_files": true,
+      "create_page_writes_decision_page": true,
+      "update_truth_records_text": true,
+      "append_timeline_adds_entry": true,
+      "list_pages_lists_decision": true,
+      "read_page_returns_truth": true,
+      "brain_dir_resolves_scratch_brain": true,
+      "invalid_id_exit_1": true,
+      "invalid_category_exit_1": true,
+      "missing_page_exit_1": true,
+      "reindex_exit_0": true,
+      "lint_links_ok": true,
+      "scenario_ten_decisions_written_via_cli": true,
+      "scenario_decisions_read_back_via_cli": true,
+      "scenario_list_pages_lists_all": true,
+      "scenario_index_carries_truth_snippets": true,
+      "isolated_home_unchanged": true,
+      "watched_paths_unchanged": true,
+      "upstream_tracked_clean_after": true
+    },
+    "checks_passed": 27,
+    "checks_total": 27,
+    "scenario": {
+      "init_exit": 0,
+      "decisions": 10,
+      "written": 10,
+      "read_back": 10,
+      "listed": 10,
+      "index_snippets": 10
+    },
+    "filesystem": {
+      "watched": [
+        "$HOME",
+        "$CWD",
+        "$HOME/.claude",
+        "$HOME/.codex",
+        "$HOME/.agents",
+        "$HOME/.cursor",
+        "$HOME/.mindmux",
+        "$HOME/.config/opencode",
+        "$HOME/.pi"
+      ],
+      "changed": [],
+      "state_dirs_changed": 0
+    },
+    "memory": {
+      "probe_peak_rss_kb": 27068,
+      "children_peak_rss_kb": 27976,
+      "peak_rss_kb": 27976,
+      "method": "resource.getrusage ru_maxrss for the probe and its children"
+    }
+  },
+  "resume_comparison": {
+    "file": "eval/evals/brain-md/comparison.json",
+    "script": "eval/evals/brain-md/compare_resume.py",
+    "model": "qwen3.6:35b-32k",
+    "model_options": {
+      "temperature": 0,
+      "num_ctx": 32768,
+      "num_predict": 6000,
+      "think": false
+    },
+    "seeds": [
+      7,
+      11,
+      19
+    ],
+    "max_calls_per_arm": 6,
+    "protocol_treatment": "both: the brain arm carries BRAIN.md and the ADR arm carries the ADR skill",
+    "scenario_sha256": "25c2835097950d79b9d0709677fdd0edee825056109ae93477fea1ca5e02275a",
+    "dolios_commit_for_adr_template": "83c5e7cf010d8dc933ab5c02e861791f785e9f07",
+    "aggregate": {
+      "baseline": {
+        "per_seed_7_11_19": "1/1/1",
+        "total": 3,
+        "max_total": 30,
+        "prompt_tokens_summed": 333,
+        "final_call_prompt_tokens": 333
+      },
+      "handoff": {
+        "per_seed_7_11_19": "8/8/10",
+        "total": 26,
+        "max_total": 30,
+        "prompt_tokens_summed": 1788,
+        "final_call_prompt_tokens": 1788
+      },
+      "brain": {
+        "per_seed_7_11_19": "8/7/8",
+        "total": 23,
+        "max_total": 30,
+        "prompt_tokens_summed": 38442,
+        "final_call_prompt_tokens": 22062
+      },
+      "adr": {
+        "per_seed_7_11_19": "10/8/8",
+        "total": 26,
+        "max_total": 30,
+        "prompt_tokens_summed": 24561,
+        "final_call_prompt_tokens": 9867
+      }
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": false,
+      "note": "Queue row 89 and Entry 184 ask whether a local-model lane resumes a task from brain/ and honours recorded decisions at least as well as from the current handoff file, compared also with the ADR skill. The task asks for the next step without listing the decision categories. Over seeds 7, 11, and 19, decisions honoured out of 30 were: no-memory baseline 3, handoff 26, brain 23, ADR 26. brain/ did better than no memory, but fewer decisions than the handoff file and the ADR log, so it does not close a hole those leave open. The 27 of 27 CLI checks show the tool works; they are not gap fill."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "Across the three seeds the brain arm honoured 23 of 30 decisions versus 26 for the handoff file, and used 38442 summed prompt tokens versus 1788. The ADR arm honoured 26 of 30 with 24561 summed prompt tokens. On every seed the brain arm skipped the no-network-in-tests and python-min-3-11 pages even though the index lists them."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/brain-md/probe.py ran the pinned CLI offline and wrote results.json: 27 of 27 checks. The recorded local-model comparison is in eval/evals/brain-md/comparison.json."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Ran only in scratch git repos under $DOLIOS_TMP with HOME, XDG_*, and TMPDIR inside the probe temp dir. brain setup was not run, and init was not run in this repo. The watched real HOME, cwd, and agent-home state directories were unchanged, and the isolated HOME stayed empty. Apache-2.0."
+    }
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Whether pages written through the CLI can be read back, and whether invalid ids and categories are rejected, is only visible by running the CLI.",
+    "bounded_surface": "The checkout without git is 219173 bytes, with zero runtime dependencies, under the 50 MB I2 copy bar.",
+    "isolatable": "Ran from the pinned checkout in scratch repos under $DOLIOS_TMP with an isolated HOME. Nothing was wired into the product runtime.",
+    "reversible": "Removing the $DOLIOS_TMP scratch dir removes the checkout and scratch repos. The pin and catalog entry remain."
+  },
+  "evidence": [
+    "probe:eval/evals/brain-md/results.json",
+    "probe:eval/evals/brain-md/probe.py",
+    "entry:sources/entries/184-brain-md.md",
+    "pin:5f7128dfd4c8635fa1f1678690d57d8bd3b1e770",
+    "eval/evals/brain-md/comparison.json",
+    "eval/evals/brain-md/compare_resume.py",
+    "eval/evals/brain-md/scenario.json"
+  ],
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "findings": [
+    {
+      "kind": "cli-behavior",
+      "where": "eval/evals/brain-md/results.json checks",
+      "detail": "init --no-wire created BRAIN.md and brain/index.md and did not write CLAUDE.md or AGENTS.md; init without --no-wire wrote both. create-page, update-truth, append-timeline, list-pages, and read-page worked. An invalid id, an invalid category, and a missing page each exited 1. The ten scenario decisions were written through the CLI and read back through read-page, list-pages, and the index snippets."
+    },
+    {
+      "kind": "resume-comparison",
+      "where": "eval/evals/brain-md/comparison.json",
+      "detail": "qwen3.6:35b-32k, think false, temperature 0, seeds 7, 11, 19. Decisions honoured per seed: baseline 1/1/1, handoff 8/8/10, brain 8/7/8, ADR 10/8/8. Totals out of 30: 3, 26, 23, 26. Both protocol documents were in the prompt: BRAIN.md for the brain arm and the ADR skill for the ADR arm."
+    },
+    {
+      "kind": "review",
+      "where": "eval/evals/brain-md/comparison.json review",
+      "detail": "On every seed the brain arm loaded the same eight pages and did not load no-network-in-tests or python-min-3-11, although brain/index.md lists both with their compiled-truth snippets. Those misses are pages not requested, not missing content. With no project memory the model honoured only csv-export, on all three seeds (3 of 30)."
+    }
+  ],
+  "next_gate": "Stay at staged evaluation. On the rewritten resume task, over three seeds, brain/ honoured 23 of 30 decisions versus 26 for the current handoff file and 26 for the ADR log. Re-open only if a later pin honours more recorded decisions than the handoff file on the same task, scored the same way. No global npm, no brain setup against the real HOME, no brain init in this repo. No Feature GO.",
+  "why": "27 of 27 offline CLI checks passed. On the resume task that does not list the decision categories, the local model honoured 23 of 30 decisions from brain/, 26 from the handoff file, 26 from the ADR log, and 3 with no memory, so gap_fill and operator_leverage are not met and the value gate fails."
+}

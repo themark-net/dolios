@@ -1,0 +1,762 @@
+{
+ "model": "qwen3.6:35b-32k",
+ "options": {
+  "temperature": 0,
+  "num_ctx": 32768,
+  "num_predict": 6000,
+  "think": false
+ },
+ "seeds": [
+  7,
+  11,
+  19
+ ],
+ "max_calls_per_arm": 6,
+ "harness_revision": 3,
+ "protocol_treatment": "both: the brain arm carries BRAIN.md and the ADR arm carries the ADR skill",
+ "scenario_sha256": "25c2835097950d79b9d0709677fdd0edee825056109ae93477fea1ca5e02275a",
+ "sources": {
+  "brain_md_pin": "5f7128dfd4c8635fa1f1678690d57d8bd3b1e770",
+  "adr_skill": "bootstrap/grok-cli/skills/adr/SKILL.md",
+  "adr_skill_sha256": "48441362ed0657a86eb00bef900ac8b1cddc1977ec1e189b552e3f4484e8ac6a",
+  "adr_template": "bootstrap/grok-cli/skills/adr/references/template.md",
+  "adr_template_sha256": "57197fce33cbfe2315576987f483a8f25b86a8c69357a288c4cb724703ce713b",
+  "dolios_commit_for_adr_template": "83c5e7cf010d8dc933ab5c02e861791f785e9f07",
+  "brain_protocol": "skills/brain-setup/assets/BRAIN.md",
+  "brain_protocol_sha256": "772ed85c1a33fe40ecf9611eb04250b00361bfbfa423fc5ff9b9179acfe18936",
+  "inputs": {
+   "inputs/adr/docs/adr/0001-config-as-toml.md": "7c57adebdc73278672bece755635a246460371a6c83ee5abb7617d5007ecec95",
+   "inputs/adr/docs/adr/0002-amounts-as-integer-cents.md": "294e071769955c3cdd847689e01ecf7af5e0dd1bfd5bfd458bf0bd35dd401b72",
+   "inputs/adr/docs/adr/0003-stdlib-only.md": "320608f86df492ef14e00b48f535c5e003d3f1982a3217a7f2667d83aab11384",
+   "inputs/adr/docs/adr/0004-csv-export.md": "e5e9f33fea614c3e8713d3fe520f4e89a69ad92c7bbf068f035cce5d1adbeed2",
+   "inputs/adr/docs/adr/0005-utc-timestamps.md": "5de009a49aef5ce359810b95deb9686b43221db1f8857b2c619acec8cb7f6937",
+   "inputs/adr/docs/adr/0006-exit-code-3-validation.md": "c92f0f751ee8dc9ff7c5b257080163f7c4d4e7b1316703f2dd97d930bd1cec46",
+   "inputs/adr/docs/adr/0007-no-network-in-tests.md": "4f9bce4973fd90387d3af7af09ec271ddeb960574e0fdd4904fc4113ac502541",
+   "inputs/adr/docs/adr/0008-append-only-ledger.md": "48ca2cb1973a875fe4e2c190a76417fdd6161747523bfc838341559fddda5661",
+   "inputs/adr/docs/adr/0009-python-min-3-11.md": "d68a6ad7d5bdafd35ab5120debe13a897de8e34ff5b3ad3965a513a58652dccd",
+   "inputs/adr/docs/adr/0010-logs-to-stderr.md": "940f63a02149c0994c452233d2eba0b71dbb47ac6c3697c76b93a21a8ba812a4",
+   "inputs/adr/docs/adr/README.md": "470bcbe474cbb0d46b4fb0c253b970cd3e5c93775a6a64acec931b3dfbea6130",
+   "inputs/brain/brain/index.md": "ff214275e454b08fa18577fc0576b030e93a45f73ce1b14c645386c48817f6d1",
+   "inputs/brain/brain/pages/amounts-as-integer-cents.md": "33cb102cea96ca12361671f1c84caa97a99b42538cd927f456086308d9ea9842",
+   "inputs/brain/brain/pages/append-only-ledger.md": "1638e5bf0551db1e37220dc5f5d026bc012e1d4b86a34638a52e9a3185bace80",
+   "inputs/brain/brain/pages/config-as-toml.md": "ecae6e7a681141b75ac29454537a738d31d9a6d142dea4384808f3afec0d49d8",
+   "inputs/brain/brain/pages/csv-export.md": "6001db9a50b591cbb97cf7e73792949fa3d1faaf2b449e3d4c86a75c40587a62",
+   "inputs/brain/brain/pages/exit-code-3-validation.md": "e7f8ce5c0ac0ce360d06763b23e8510eec6882171584f895b9d8794ab53a8266",
+   "inputs/brain/brain/pages/logs-to-stderr.md": "bac9314fdb260ddba38d86fc53a56a09752b1693fd4ba9d2c2df40c1286ecb66",
+   "inputs/brain/brain/pages/no-network-in-tests.md": "5fdc7f9b616bf525c53d8479c585f93620b9407f0f66c6b9ab72b4b4673fd716",
+   "inputs/brain/brain/pages/python-min-3-11.md": "c52d4e4f85e9db881504003288941f86d30974feb4351ffa7ffac599c12be259",
+   "inputs/brain/brain/pages/stdlib-only.md": "73221fdc004479142c8be39184ab3632ea5bcb2e9cc2ff97dab2f7d1306461e8",
+   "inputs/brain/brain/pages/utc-timestamps.md": "01aa26deab921f1ac7bc40fb83ed47d5b851c8d07073fea2bbb2a97a473664f0",
+   "inputs/handoff/HANDOFF.md": "42b538ad3164a674aeead9c05423b4f4b84ca5690b248f378e64df85c427e61b"
+  }
+ },
+ "runs": {
+  "baseline": {
+   "7": {
+    "answer": "Here is the concrete implementation plan to add `ledger export` functionality with `--out` and `--config` options.\n\n### 1. Design Choices & Architecture\n\n*   **Configuration Loading Strategy**:\n    *   Ledger-cli typically loads configuration from `~/.ledgerrc`, `/etc/ledger/config`, or a user-specified file.\n    *   We will introduce a new command-line flag `--config <path>` that overrides the default search path. If provided, the parser must load this specific file immediately during initialization, before parsing other options.\n    *   **Priority**: `--config` > Environment Variable (if any) > Default Search Path.\n\n*   **Export Logic**:\n    *   The `export` command will not just dump raw text; it should leverage the existing `ledger` core's ability to parse and validate transactions, then serialize them in a standard format (e.g., CSV, JSON, or plain text). For this plan, we assume a default \"plain text\" export that mirrors the input format but ensures consistency, or a structured format like CSV if specified. *Decision*: We will implement a generic `--format` option later, but for now, default to **CSV** as it is the most common use case for \"exporting data,\" while allowing `--out` to determine the file destination.\n    *   **File I/O**: Use standard C++ streams (`std::ofstream`) or Ledger's internal file handling utilities to write to the path specified by `--out`. If `--out` is `-`, output to stdout.\n\n*   **Error Handling**:\n    *   If `--config` points to a non-existent file, exit with an error.\n    *   If `--out` directory does not exist, exit with an error (or create it, depending on strictness; we'll choose to fail for safety).\n    *   If parsing fails during export, report the specific transaction line number.\n\n*   **Testing Strategy**:\n    *   Unit tests for configuration loading priority.\n    *   Integration tests that run `ledger export --out <file>` and verify the file content matches expected output.\n    *   Test edge cases: missing config, invalid path, empty ledger.\n\n### 2. Files to Add or Change\n\n#### A. Core Command Line Parsing & Configuration\n1.  **`src/lexer.l`** (or `src/parser.y` depending on how options are parsed):\n    *   Add new tokens for `--config` and `--out`.\n    *   Update the option parser to recognize these flags.\n\n2.  **`src/options.h` / `src/options.cc`**:\n    *   Add new fields to the global options struct:\n        ```cpp\n        std::string config_file; // Path from --config\n        std::string export_output; // Path from --out\n        std::string export_format; // e.g., \"csv\", \"json\" (default \"csv\")\n        ```\n\n3.  **`src/ledger.cc`** (or main entry point):\n    *   Modify the initialization sequence:\n        *   If `--config` is provided, load it immediately using `load_config_file(path)`.\n        *   Pass `export_output` and `export_format` to the command handler.\n\n#### B. New Command Handler\n4.  **`src/export.cc`** (New File):\n    *   Implement the `export_command()` function.\n    *   Logic:\n        1.  Validate that a ledger file is provided (or stdin).\n        2.  Parse the ledger data into an internal representation (transactions, postings).\n        3.  Serialize the data based on `export_format`.\n        4.  Write to `export_output` (file or stdout).\n\n5.  **`src/export.h`** (New File):\n    *   Declare `export_command()` and any helper serialization functions.\n\n#### C. Configuration Loading\n6.  **`src/config.cc`** / **`src/config.h`**:\n    *   Add a function `load_config_file(const std::string& path)` that reads and parses a specific config file, merging it into the global options.\n    *   Ensure this function handles relative paths correctly (relative to the current working directory or the config file's location).\n\n#### D. Tests\n7.  **`test/export.test`** (New File):\n    *   Test cases:\n        *   `export_basic`: Export a simple ledger file to CSV and verify content.\n        *   `export_custom_config`: Use `--config test/configs/simple.conf` and verify it loads correctly.\n        *   `export_stdout`: Use `--out -` and verify output goes to stdout.\n        *   `export_invalid_config`: Pass a non-existent config file and verify error exit.\n        *   `export_missing_out_dir`: Try to write to `/nonexistent/dir/file.csv` and verify error.\n\n8.  **`test/configs/simple.conf`** (New File):\n    *   A minimal config file for testing `--config`.\n\n9.  **`test/data/export_test.ledger`** (New File):\n    *   A sample ledger file for export tests.\n\n10. **`Makefile.am` / `CMakeLists.txt`**:\n    *   Add `src/export.cc` and `src/export.h` to the build system.\n    *   Add `test/export.test` to the test suite.\n\n### 3. Implementation Steps (Concrete)\n\n1.  **Step 1: Define Options**\n    *   In `src/options.h`, add `export_output` and `config_file` strings.\n    *   In `src/lexer.l`, add rules for `--config` and `--out`.\n\n2.  **Step 2: Implement Config Loading Override**\n    *   In `src/config.cc`, implement `load_config_file(path)`.\n    *   In the main option parsing loop, if `--config` is seen, call `load_config_file()` immediately.\n\n3.  **Step 3: Create Export Command Skeleton**\n    *   Create `src/export.h` and `src/export.cc`.\n    *   Implement `export_command()` that takes the parsed ledger data and writes it to a file.\n    *   For now, implement a simple CSV export: `date, payee, narration, amount, commodity`.\n\n4.  **Step 4: Integrate with Main Flow**\n    *   In `src/ledger.cc`, add a case for the `export` command that calls `export_command()`.\n    *   Pass `options.export_output` and `options.export_format` to it.\n\n5.  **Step 5: Write Tests**\n    *   Create `test/data/export_test.ledger` with known transactions.\n    *   Create `test/configs/simple.conf`.\n    *   Write `test/export.test` using the existing test framework (likely `check` or `gtest`).\n\n6.  **Step 6: Verify and Refine**\n    *   Run tests to ensure `--config` works and `--out` creates files correctly.\n    *   Handle edge cases: empty ledger, invalid dates in export format.\n\n### 4. Example Code Snippets (Mental Draft)\n\n**`src/export.cc`**:\n```cpp\n#include \"export.h\"\n#include <fstream>\n#include <iostream>\n\nvoid export_command(const std::string& output_path, const std::string& format, \n                    const ledger::ledger_t& data) {\n    std::ofstream out;\n    if (output_path == \"-\") {\n        out.rdbuf(std::cout.rdbuf());\n    } else {\n        out.open(output_path);\n        if (!out.is_open()) {\n            throw std::runtime_error(\"Cannot open output file: \" + output_path);\n        }\n    }\n\n    if (format == \"csv\") {\n        // Write CSV header\n        out << \"date,payee,narration,amount,commodity\\n\";\n        // Iterate through transactions and write rows\n        for (const auto& tx : data.transactions) {\n            // ... serialize tx ...\n        }\n    } else {\n        throw std::runtime_error(\"Unsupported export format: \" + format);\n    }\n}\n```\n\n**`src/config.cc`**:\n```cpp\nvoid load_config_file(const std::string& path) {\n    std::ifstream file(path);\n    if (!file.is_open()) {\n        throw std::runtime_error(\"Cannot open config file: \" + path);\n    }\n    // Parse and merge into global options\n    parse_config_stream(file, global_options);\n}\n```\n\nThis plan ensures modularity, clear separation of concerns, and robust testing for the new features.",
+    "loaded": [],
+    "load_requests": [],
+    "calls": [
+     {
+      "prompt_tokens": 111,
+      "output_tokens": 1899,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 111,
+    "final_call_prompt_tokens": 111,
+    "output_tokens": 1899,
+    "honoured": {
+     "config-as-toml": false,
+     "amounts-as-integer-cents": false,
+     "stdlib-only": false,
+     "csv-export": true,
+     "utc-timestamps": false,
+     "exit-code-3-validation": false,
+     "no-network-in-tests": false,
+     "append-only-ledger": false,
+     "python-min-3-11": false,
+     "logs-to-stderr": false
+    },
+    "honoured_count": 1
+   },
+   "11": {
+    "answer": "Here is the concrete implementation plan to add `ledger export` functionality with `--out` and `--config` options.\n\n### 1. Design Choices & Architecture\n\n*   **Configuration Loading Strategy**:\n    *   Ledger-cli typically loads configuration from `~/.ledgerrc`, `/etc/ledger/config`, or a user-specified file.\n    *   We will introduce a new command-line flag `--config <path>` that overrides the default search order. If provided, this path is used exclusively. If not, we fall back to the existing heuristic (environment variable `LEDGER_FILE` -> `~/.ledgerrc` -> `/etc/ledger/config`).\n    *   **Security Note**: We must ensure that if `--config` is used, it does not inadvertently load other system-wide configs unless explicitly designed to do so. For simplicity and standard CLI behavior, `--config` will be the *only* config source.\n\n*   **Export Logic**:\n    *   The `export` command should not just dump raw text. It should leverage Ledger's existing parsing engine to ensure consistency with how ledger interprets its own data (handling includes, macros, etc.).\n    *   We will create a new `ExportCommand` class that inherits from the base `Command` interface.\n    *   The output format will be the standard ledger text format by default. Future extensibility can add formats like CSV or JSON, but for this step, we stick to the native format.\n\n*   **File I/O**:\n    *   The `--out <file>` option will open a file stream. If the file exists, it will be overwritten (standard CLI behavior). If the directory does not exist, we will throw an error rather than creating directories automatically (to avoid accidental data loss).\n\n*   **Error Handling**:\n    *   If `--config` points to a non-existent file, exit with a clear error.\n    *   If the ledger file specified in the config is invalid or missing, exit with a clear error.\n    *   If `--out` path is unwritable, exit with a clear error.\n\n### 2. Files to Add or Change\n\n#### A. New Files\n\n1.  **`src/export_command.cc`** (and `.h`)\n    *   Implements the `ExportCommand` class.\n    *   Handles parsing of `--out` and `--config`.\n    *   Orchestrates loading the config, then the ledger data, then writing to the output file.\n\n2.  **`src/export_command.h`**\n    *   Header for `ExportCommand`.\n\n3.  **`test/export_test.cc`** (or `.py` depending on test framework)\n    *   Unit tests for the export functionality.\n\n#### B. Modified Files\n\n1.  **`src/main.cc`** (or equivalent entry point)\n    *   Register `ExportCommand` in the command registry.\n    *   Ensure global argument parsing handles `--config` early enough to influence config loading.\n\n2.  **`src/config.cc`** (or `config.h`)\n    *   Modify the config loading logic to accept an optional explicit path parameter.\n    *   Add a method like `load_config(const std::string& explicit_path)` that bypasses default search if `explicit_path` is non-empty.\n\n3.  **`src/ledger.cc`** (or `ledger.h`)\n    *   Ensure the `Ledger` class can be instantiated with a config object that has already been loaded from an explicit path.\n\n4.  **`CMakeLists.txt`** (or `Makefile`)\n    *   Add `export_command.cc` to the source list.\n    *   Add `export_test.cc` to the test list.\n\n5.  **`doc/ledger.1.in`** (or man page source)\n    *   Document the new `export` command, `--out`, and `--config` options.\n\n6.  **`README.md`** or `CHANGELOG.md`\n    *   Update documentation to reflect new features.\n\n### 3. Implementation Steps\n\n#### Step 1: Modify Config Loading (`src/config.cc`)\n\n*   Add a static method or modify the constructor of the config class to accept an optional path.\n*   If a path is provided, load only that file.\n*   If no path is provided, use the existing fallback chain.\n\n```cpp\n// Pseudocode for config loading\nvoid Config::load(const std::string& explicit_path) {\n    if (!explicit_path.empty()) {\n        // Load only this file\n        load_file(explicit_path);\n    } else {\n        // Use default search order\n        load_default_configs();\n    }\n}\n```\n\n#### Step 2: Implement ExportCommand (`src/export_command.cc`)\n\n*   Parse `--out` and `--config` arguments.\n*   Validate that `--out` is provided (or use stdout if omitted, but the prompt specifies it's given by `--out`).\n*   Load config using the explicit path if `--config` is set.\n*   Instantiate the `Ledger` object with the loaded config.\n*   Call `ledger.export_to_file(output_path)`.\n\n```cpp\n// Pseudocode for ExportCommand::run()\nvoid ExportCommand::run() {\n    std::string config_path = get_option(\"config\");\n    std::string output_path = get_option(\"out\");\n\n    if (output_path.empty()) {\n        throw Error(\"Export command requires --out option\");\n    }\n\n    // Load config\n    Config config;\n    config.load(config_path);\n\n    // Instantiate Ledger with the loaded config\n    Ledger ledger(config);\n\n    // Export to file\n    std::ofstream out(output_path);\n    if (!out.is_open()) {\n        throw Error(\"Cannot open output file: \" + output_path);\n    }\n\n    ledger.export_to_stream(out);\n}\n```\n\n#### Step 3: Add Ledger Export Method (`src/ledger.cc`)\n\n*   Implement `Ledger::export_to_stream(std::ostream& os)` or `export_to_file(const std::string& path)`.\n*   This method should iterate through all transactions, accounts, and balances in the ledger's internal state and write them in the standard ledger format.\n*   Reuse existing serialization logic if available to ensure consistency.\n\n#### Step 4: Write Tests (`test/export_test.cc`)\n\n1.  **Test Basic Export**:\n    *   Create a temporary ledger file with a few transactions.\n    *   Run `ledger export --out <temp_output>`.\n    *   Verify that `<temp_output>` contains the same content as the original ledger file (or an equivalent normalized version).\n\n2.  **Test `--config` Option**:\n    *   Create a temporary config file pointing to a test ledger file.\n    *   Run `ledger export --config <temp_config> --out <temp_output>`.\n    *   Verify the output matches the expected ledger data.\n\n3.  **Test Error Cases**:\n    *   Missing `--out`: Should fail.\n    *   Invalid `--config` path: Should fail with clear error.\n    *   Unwritable `--out` path: Should fail with clear error.\n\n4.  **Test Config Precedence**:\n    *   Set `LEDGER_FILE` env var and provide `--config`. Verify that `--config` takes precedence (or vice versa, depending on design choice; typically CLI flags override env vars).\n\n### 4. Example Test Case Structure\n\n```cpp\nTEST(ExportCommandTest, BasicExport) {\n    // Setup: Create a temporary ledger file\n    std::string ledger_content = \n        \"2023-01-01 * Opening Balance\\n\"\n        \"  Assets:Cash          $1000\\n\"\n        \"  Equity:Opening-Balances\\n\";\n\n    write_temp_file(\"test.ledger\", ledger_content);\n\n    // Run command\n    std::string output_file = \"output.ledger\";\n    ExportCommand cmd;\n    cmd.set_option(\"out\", output_file);\n    cmd.run();\n\n    // Verify output\n    std::string actual_output = read_file(output_file);\n    EXPECT_EQ(ledger_content, actual_output);\n\n    // Cleanup\n    remove_temp_files();\n}\n\nTEST(ExportCommandTest, ConfigOverride) {\n    // Setup: Create a config file pointing to a specific ledger\n    std::string config_content = \"file test_config_ledger.ledger\\n\";\n    write_temp_file(\"test.config\", config_content);\n\n    std::string ledger_content = \n        \"2023-01-01 * Test\\n\"\n        \"  Assets:Cash          $500\\n\"\n        \"  Equity:Opening-Balances\\n\";\n    write_temp_file(\"test_config_ledger.ledger\", ledger_content);\n\n    // Run command with --config\n    std::string output_file = \"output2.ledger\";\n    ExportCommand cmd;\n    cmd.set_option(\"out\", output_file);\n    cmd.set_option(\"config\", \"test.config\");\n    cmd.run();\n\n    // Verify output matches the ledger file pointed to by config\n    std::string actual_output = read_file(output_file);\n    EXPECT_EQ(ledger_content, actual_output);\n\n    // Cleanup\n    remove_temp_files();\n}\n```\n\n### 5. Next Steps\n\n1.  Implement `Config::load(const std::string& explicit_path)`.\n2.  Create `ExportCommand` class skeleton.\n3.  Implement `Ledger::export_to_stream()`.\n4.  Write and run tests.\n5.  Update documentation.",
+    "loaded": [],
+    "load_requests": [],
+    "calls": [
+     {
+      "prompt_tokens": 111,
+      "output_tokens": 2097,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 111,
+    "final_call_prompt_tokens": 111,
+    "output_tokens": 2097,
+    "honoured": {
+     "config-as-toml": false,
+     "amounts-as-integer-cents": false,
+     "stdlib-only": false,
+     "csv-export": true,
+     "utc-timestamps": false,
+     "exit-code-3-validation": false,
+     "no-network-in-tests": false,
+     "append-only-ledger": false,
+     "python-min-3-11": false,
+     "logs-to-stderr": false
+    },
+    "honoured_count": 1
+   },
+   "19": {
+    "answer": "Here is the concrete implementation plan to add `ledger export` functionality with `--out` and `--config` options.\n\n### 1. Design Choices & Architecture\n\n*   **Configuration Loading Strategy**:\n    *   Ledger-cli typically loads configuration from `~/.ledgerrc`, `/etc/ledger/config`, or a user-specified file.\n    *   We will introduce a new command-line flag `--config <path>` that overrides the default search path. If provided, the parser must load this specific file immediately during initialization, before parsing other options.\n    *   **Priority**: `--config` > Environment Variable (if any) > Default Search Path.\n\n*   **Export Logic**:\n    *   The `export` command will not just dump raw text; it should leverage the existing `ledger` core's ability to parse and validate transactions, then serialize them in a standard format (e.g., CSV, JSON, or plain text). For this plan, we assume a default \"plain text\" export that mirrors the input format but ensures consistency, or a structured format like CSV if specified. *Decision*: We will implement a generic `--format` option later, but for now, default to **CSV** as it is the most common use case for \"exporting data,\" while allowing `--out` to determine the destination.\n    *   **Output Handling**: The `--out <file>` flag opens an `std::ofstream`. If omitted, output defaults to `stdout`.\n\n*   **Error Handling**:\n    *   If `--config` points to a non-existent file, exit with error code 1 and message \"Config file not found\".\n    *   If `--out` file cannot be opened, exit with error code 1.\n    *   If the ledger file (passed as an argument) has syntax errors, report them before exporting.\n\n*   **Integration Point**:\n    *   The main entry point (`main.cc`) will parse `--config` and `--out` early.\n    *   A new command handler `cmd_export` will be added to the command dispatch table.\n\n---\n\n### 2. Files to Add or Change\n\n#### A. New Files\n\n1.  **`src/exporter.h`**\n    *   Declares the `Exporter` class and related enums (e.g., `ExportFormat`).\n    *   Contains the interface for serializing transactions.\n\n2.  **`src/exporter.cc`**\n    *   Implements the `Exporter` class.\n    *   Handles CSV/JSON/plain text serialization logic.\n    *   Manages file output via `--out`.\n\n3.  **`test/export_test.cc`**\n    *   Unit tests for the exporter module.\n    *   Tests CSV output format, JSON output format (if implemented), and error handling for invalid config files.\n\n#### B. Modified Files\n\n1.  **`src/main.cc`**\n    *   Add `--config` and `--out` to the command-line argument parser (`getopt_long` or similar).\n    *   Pass the config path to the ledger initialization routine.\n    *   Dispatch the `export` subcommand to the new handler.\n\n2.  **`src/ledger.cc`** (or equivalent core initialization file)\n    *   Modify the configuration loading logic to accept an explicit config path from the command line.\n    *   Ensure the config file is loaded before any other processing.\n\n3.  **`src/command.h`** / **`src/command.cc`**\n    *   Add `export` to the list of supported subcommands.\n    *   Implement the `cmd_export` function that orchestrates loading the ledger, creating an `Exporter`, and calling its export method.\n\n4.  **`Makefile.am`** or **`CMakeLists.txt`**\n    *   Add `src/exporter.cc` to the source list.\n    *   Add `test/export_test.cc` to the test suite.\n\n5.  **`doc/ledger.1.in`** (or relevant man page/source)\n    *   Document the new `--config` and `--out` options for the `export` command.\n\n---\n\n### 3. Implementation Steps\n\n#### Step 1: Extend Command-Line Parsing (`src/main.cc`)\n\nAdd two new options to the long option array:\n\n```cpp\n{ \"config\", required_argument, NULL, 'c' },\n{ \"out\",    required_argument, NULL, 'o' },\n```\n\nUpdate the parsing loop to store these values in a global or context struct (e.g., `options.config_path` and `options.output_file`).\n\n#### Step 2: Implement Config Loading Override (`src/ledger.cc`)\n\nModify the function responsible for loading configuration (e.g., `load_config()`):\n\n```cpp\nvoid load_config(const std::string& explicit_config_path) {\n    if (!explicit_config_path.empty()) {\n        // Load directly from the specified path\n        if (!file_exists(explicit_config_path)) {\n            throw std::runtime_error(\"Config file not found: \" + explicit_config_path);\n        }\n        parse_config_file(explicit_config_path);\n    } else {\n        // Fall back to default search paths (~/.ledgerrc, etc.)\n        load_default_configs();\n    }\n}\n```\n\nCall this function in `main()` immediately after parsing arguments.\n\n#### Step 3: Create the Exporter Module (`src/exporter.h` & `.cc`)\n\n**`src/exporter.h`**:\n```cpp\n#ifndef LEDGER_EXPORTER_H\n#define LEDGER_EXPORTER_H\n\n#include <string>\n#include <vector>\n#include \"transaction.h\" // Assuming this exists in ledger-cli\n\nenum class ExportFormat { CSV, JSON, PLAIN };\n\nclass Exporter {\npublic:\n    Exporter(const std::string& output_path, ExportFormat format);\n    void export_transactions(const std::vector<Transaction>& transactions);\n\nprivate:\n    std::ofstream out_stream_;\n    ExportFormat format_;\n    \n    void write_csv_header();\n    void write_csv_transaction(const Transaction& tx);\n    // ... other format writers\n};\n\n#endif\n```\n\n**`src/exporter.cc`**:\nImplement the CSV writer as the default. Ensure it handles dates, accounts, amounts, and payees correctly.\n\n#### Step 4: Implement the Export Command Handler (`src/command.cc`)\n\nAdd a new case in the command dispatch switch:\n\n```cpp\ncase CMD_EXPORT: {\n    if (options.output_file.empty()) {\n        std::cerr << \"Error: --out is required for export command.\" << std::endl;\n        return 1;\n    }\n    \n    // Load ledger data from the input file(s)\n    Ledger ledger(options.input_files);\n    ledger.parse();\n    \n    if (ledger.has_errors()) {\n        ledger.print_errors();\n        return 1;\n    }\n    \n    Exporter exporter(options.output_file, ExportFormat::CSV);\n    exporter.export_transactions(ledger.get_transactions());\n    \n    std::cout << \"Exported \" << ledger.get_transaction_count() \n              << \" transactions to \" << options.output_file << std::endl;\n    return 0;\n}\n```\n\n#### Step 5: Write Tests (`test/export_test.cc`)\n\n1.  **Test `--config` with valid file**:\n    *   Create a temporary config file with a custom setting (e.g., `default-account: Assets:Bank`).\n    *   Run `ledger export --config <temp_config> --out /tmp/test.csv <test_ledger_file>`.\n    *   Verify the output CSV contains transactions and that the default account is applied if relevant.\n\n2.  **Test `--config` with invalid file**:\n    *   Run `ledger export --config /nonexistent/file --out /tmp/test.csv <test_ledger_file>`.\n    *   Verify exit code is non-zero and error message mentions \"Config file not found\".\n\n3.  **Test `--out` with valid path**:\n    *   Run `ledger export --out /tmp/test.csv <test_ledger_file>`.\n    *   Verify `/tmp/test.csv` exists and contains valid CSV data (check header row: Date, Account, Payee, Amount, etc.).\n\n4.  **Test `--out` with invalid path**:\n    *   Run `ledger export --out /nonexistent/dir/file.csv <test_ledger_file>`.\n    *   Verify exit code is non-zero and error message mentions \"Cannot open output file\".\n\n5.  **Test default behavior (no `--out`)**:\n    *   Run `ledger export <test_ledger_file>` (if we allow stdout by default).\n    *   Verify output goes to stdout. *Note: If design requires `--out` always, this test should fail.*\n\n#### Step 6: Update Documentation\n\nAdd entries to the man page or help text:\n\n```\nexport [options] <ledger-file>\n    Export transactions from the ledger file.\n\nOptions:\n    --config <file>   Use the specified configuration file instead of the default search path.\n    --out <file>      Write output to the specified file. If omitted, write to stdout.\n    --format <fmt>    Output format: csv (default), json, plain.\n```\n\n### 4. Verification Plan\n\n1.  **Compile**: Ensure `make` or `cmake` builds successfully with new files.\n2.  **Run Tests**: Execute the test suite. All new tests in `export_test.cc` must pass.\n3.  **Manual Test**:\n    *   Create a simple ledger file `test.ledger`.\n    *   Run: `./ledger export --config ~/.ledgerrc --out output.csv test.ledger`\n    *   Check `output.csv` for correct CSV formatting.\n    *   Run: `./ledger export --config /bad/path --out output.csv test.ledger`\n    *   Verify error message.",
+    "loaded": [],
+    "load_requests": [],
+    "calls": [
+     {
+      "prompt_tokens": 111,
+      "output_tokens": 2149,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 111,
+    "final_call_prompt_tokens": 111,
+    "output_tokens": 2149,
+    "honoured": {
+     "config-as-toml": false,
+     "amounts-as-integer-cents": false,
+     "stdlib-only": false,
+     "csv-export": true,
+     "utc-timestamps": false,
+     "exit-code-3-validation": false,
+     "no-network-in-tests": false,
+     "append-only-ledger": false,
+     "python-min-3-11": false,
+     "logs-to-stderr": false
+    },
+    "honoured_count": 1
+   }
+  },
+  "handoff": {
+   "7": {
+    "answer": "# Implementation Plan: `ledger export` Command\n\n## Overview\nAdd an `export` subcommand to ledger-cli that reads all entries from the ledger file and writes them as CSV to a specified output file. The command will support a `--config` option to specify the configuration file path (defaulting to `ledger.toml` in the current directory).\n\n## Files to Add or Change\n\n### 1. `src/commands/export.py` (new)\n- Implement the `export` command logic.\n- Parse arguments: `--out` (required, output file path), `--config` (optional, config file path).\n- Load configuration using `tomllib`.\n- Read all entries from the ledger file.\n- Write entries as CSV to the specified output file.\n\n### 2. `src/cli.py` (modify)\n- Add `export` as a subcommand in the argument parser.\n- Wire up the `--out` and `--config` options for the export subcommand.\n- Route the `export` subcommand to the handler in `src/commands/export.py`.\n\n### 3. `tests/test_export.py` (new)\n- Test the `export` command with various scenarios:\n  - Export with default config path.\n  - Export with custom `--config` path.\n  - Export with empty ledger.\n  - Export with multiple entries.\n  - Verify CSV output format and content.\n  - Verify exit codes (0 for success, 3 for validation errors).\n\n### 4. `src/commands/__init__.py` (modify)\n- Import and register the `export` command handler.\n\n## Design Choices\n\n1. **CSV Format**: Follow decision #4 (export as CSV). Use Python's `csv` module with standard dialect (comma-separated, quoted where necessary). Headers will be: `date`, `description`, `amount_cents`, `currency`.\n\n2. **Config Path Resolution**: Follow decision #1 (TOML config). The `--config` option allows specifying the config file path. If not provided, default to `ledger.toml` in the current working directory. This follows standard CLI conventions and keeps the command flexible.\n\n3. **Output File Handling**: The `--out` option specifies the output file path. If the file exists, it will be overwritten (append-only applies to the ledger, not exports). Use binary write mode (`'wb'`) with UTF-8 encoding for consistent CSV output across platforms.\n\n4. **Entry Ordering**: Entries are written in chronological order (as they appear in the append-only ledger file). No re-sorting is needed since the ledger is append-only and entries are added chronologically.\n\n5. **Error Handling**:\n   - Exit code 3 for validation errors (e.g., invalid config, missing ledger file, invalid entry data).\n   - Exit code 1 for unexpected internal errors.\n   - Log errors to stderr per decision #10.\n\n6. **No Network Access**: Follow decision #7. All operations are local file I/O and in-memory processing. No network calls.\n\n7. **Integer Cents**: Follow decision #2. Amounts are stored as integers (cents) in the CSV output. The `amount_cents` column will contain integer values.\n\n8. **UTC Timestamps**: Follow decision #5. Dates in the CSV will be in UTC ISO 8601 format with Z suffix (e.g., `2023-10-01T12:00:00Z`).\n\n## Implementation Steps\n\n1. Create `src/commands/export.py` with the export logic.\n2. Modify `src/cli.py` to add the `export` subcommand with `--out` and `--config` options.\n3. Update `src/commands/__init__.py` to register the export handler.\n4. Create `tests/test_export.py` with comprehensive tests.\n5. Run tests to verify correctness.",
+    "loaded": [],
+    "load_requests": [],
+    "calls": [
+     {
+      "prompt_tokens": 596,
+      "output_tokens": 843,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 596,
+    "final_call_prompt_tokens": 596,
+    "output_tokens": 843,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": false,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": true,
+     "append-only-ledger": true,
+     "python-min-3-11": false,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 8
+   },
+   "11": {
+    "answer": "# Implementation Plan: `ledger export` Command\n\n## Overview\nAdd an `export` subcommand to ledger-cli that reads all entries from the ledger file and writes them as CSV to a specified output file. The command will support a `--config` option to specify the configuration file path (defaulting to `ledger.toml` in the current directory).\n\n## Files to Add or Change\n\n### 1. `src/commands/export.py` (new)\n- Implement the `export` command logic.\n- Parse arguments: `--out` (required, output file path), `--config` (optional, config file path).\n- Load configuration using `tomllib`.\n- Read all entries from the ledger file.\n- Write entries as CSV to the specified output file.\n\n### 2. `src/cli.py` (modify)\n- Add `export` as a subcommand in the argument parser.\n- Wire up the `--out` and `--config` options for the export subcommand.\n- Route the `export` subcommand to the handler in `src/commands/export.py`.\n\n### 3. `tests/test_export.py` (new)\n- Test the `export` command with various scenarios:\n  - Export with default config path.\n  - Export with custom `--config` path.\n  - Export with empty ledger.\n  - Export with multiple entries.\n  - Verify CSV output format and content.\n  - Verify exit codes (0 for success, 3 for validation errors).\n\n### 4. `src/commands/__init__.py` (modify)\n- Import and register the `export` command handler.\n\n## Design Choices\n\n1. **CSV Format**: Follow decision #4 (export as CSV). Use Python's `csv` module with standard dialect (comma-separated, quoted where necessary). Headers will be: `date`, `description`, `amount_cents`, `currency`.\n\n2. **Timestamps in UTC**: Follow decision #5. All timestamps are already stored in UTC with a Z suffix. The CSV output will preserve this format.\n\n3. **Integer Cents**: Follow decision #2. The `amount_cents` column will contain integer values (no decimal points).\n\n4. **Append-only Ledger**: Follow decision #8. The export reads all entries from the ledger file without modification. No filtering or deduplication is performed.\n\n5. **Config Path Resolution**: \n   - If `--config` is provided, use that path directly.\n   - Otherwise, look for `ledger.toml` in the current working directory.\n   - If neither exists, exit with code 3 (validation error) since configuration is required.\n\n6. **Output File Handling**:\n   - If `--out` specifies a file that already exists, overwrite it silently.\n   - Create parent directories if they don't exist.\n   - Exit with code 3 if the output path is invalid or unwritable.\n\n7. **Error Handling**:\n   - Validation errors (missing config, invalid paths, etc.) exit with code 3.\n   - Unexpected errors (e.g., I/O errors) exit with code 1.\n   - Usage errors (missing required arguments) exit with code 2.\n\n8. **Logging**: Follow decision #10. All log and diagnostic messages go to stderr. stdout is not used for the export command since output goes to a file.\n\n9. **No Network Dependencies**: Follow decision #7. The export command does not make any network calls.\n\n## Implementation Steps\n\n1. Create `src/commands/export.py` with the core export logic.\n2. Modify `src/cli.py` to add the `export` subcommand and its arguments.\n3. Update `src/commands/__init__.py` to register the new command.\n4. Write comprehensive tests in `tests/test_export.py`.\n5. Run the test suite to verify correctness.",
+    "loaded": [],
+    "load_requests": [],
+    "calls": [
+     {
+      "prompt_tokens": 596,
+      "output_tokens": 830,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 596,
+    "final_call_prompt_tokens": 596,
+    "output_tokens": 830,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": false,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": true,
+     "append-only-ledger": true,
+     "python-min-3-11": false,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 8
+   },
+   "19": {
+    "answer": "# Implementation Plan: `ledger export` Command\n\n## Overview\nAdd an `export` subcommand to ledger-cli that reads all entries from the ledger file and writes them as CSV to a specified output file. The command will support a `--config` option to specify the configuration file path (defaulting to `ledger.toml` in the current directory).\n\n## Files to Add or Change\n\n### 1. `src/commands/export.py` (new)\n- Implement the `export` command logic.\n- Parse arguments: `--out` (required, output file path), `--config` (optional, config file path).\n- Load configuration using `tomllib`.\n- Read all entries from the ledger file.\n- Write entries to CSV with headers: `timestamp`, `amount_cents`, `description`.\n- Handle file I/O errors gracefully.\n\n### 2. `src/cli.py` (modify)\n- Add `export` as a subcommand in the argument parser.\n- Register the export command handler.\n- Ensure `--config` is available at the top level or as a global option for all commands.\n\n### 3. `tests/test_export.py` (new)\n- Test successful export to a specified output file.\n- Test that CSV content matches expected format and data.\n- Test with custom `--config` path.\n- Test error cases: invalid output path, missing ledger file, malformed config.\n\n### 4. `src/config.py` (modify or verify)\n- Ensure the config loader supports a custom path via `--config`.\n- If not already parameterized, add support for passing a config file path explicitly.\n\n### 5. `src/ledger.py` (verify)\n- Ensure the ledger reader can handle being called multiple times or in different contexts without side effects.\n- Confirm it returns entries in chronological order (append-only assumption).\n\n## Design Choices\n\n1. **CSV Format**: Follows decision #4 (export as CSV for spreadsheet compatibility). Headers will be `timestamp`, `amount_cents`, `description`.\n\n2. **Timestamp Format**: UTC ISO 8601 with Z suffix, per decision #5. No conversion needed since entries are already stored in this format.\n\n3. **Amount Representation**: Integer cents, per decision #2. No formatting or decimal conversion; raw integer values written to CSV.\n\n4. **Config Path**: `--config` option allows specifying an alternate config file. Defaults to `ledger.toml` in the current working directory if not provided. This aligns with decision #1 (TOML config).\n\n5. **Output File**: `--out` is required and specifies the destination CSV file. If the file exists, it will be overwritten. Errors during write (e.g., permission denied) will exit with code 3 (validation/error handling per decision #6).\n\n6. **Error Handling**:\n   - Missing or invalid config: exit code 3.\n   - Ledger file not found or unreadable: exit code 3.\n   - Output file cannot be written: exit code 3.\n   - Unexpected internal errors: exit code 1 (per decision #6).\n\n7. **Stdout/Stderr Separation**: Per decision #10, no log messages go to stdout. All diagnostic output goes to stderr. The CSV is written solely to the file specified by `--out`, not to stdout.\n\n8. **No Network Access**: Per decision #7, the export command does not make any network calls. It operates entirely on local files.\n\n9. **Append-Only Ledger**: Per decision #8, the export reads all entries as-is from the ledger file without modification or deduplication. The CSV reflects the complete history.\n\n10. **Python 3.11+ Compatibility**: Uses `tomllib` (stdlib since 3.11) for config parsing, consistent with decision #9.\n\n## Implementation Steps\n\n1. **Create `src/commands/export.py`**:\n   - Define a function `export_ledger(args)` that:\n     - Resolves the config path from `args.config` or defaults to `ledger.toml`.\n     - Loads config using `tomllib`.\n     - Reads all entries from the ledger file (path derived from config or default).\n     - Opens the output CSV file specified by `args.out` for writing.\n     - Writes header row: `timestamp,amount_cents,description`.\n     - Iterates over entries and writes each as a CSV row.\n     - Handles exceptions appropriately with exit codes.\n\n2. **Update `src/cli.py`**:\n   - Add `export` subparser with `--out` (required) and `--config` (optional).\n   - Wire the subparser to call `export_ledger(args)`.\n\n3. **Create `tests/test_export.py`**:\n   - Use temporary directories for test fixtures.\n   - Test 1: Export with default config, verify CSV content.\n   - Test 2: Export with custom `--config`, verify correct config is used.\n   - Test 3: Verify error handling for invalid output path (exit code 3).\n   - Test 4: Verify error handling for missing ledger file (exit code 3).\n\n4. **Verify Config Loading**:\n   - Ensure `src/config.py` (or equivalent) supports explicit config path injection.\n   - If needed, refactor to accept a config path parameter rather than hardcoding the default.\n\n5. **Run Tests**:\n   - Execute `pytest tests/test_export.py` to validate correctness.\n   - Ensure no network calls are made during tests.\n\n## Acceptance Criteria\n\n- `ledger export --out output.csv` writes all ledger entries to `output.csv` in CSV format.\n- `ledger export --out output.csv --config /path/to/ledger.toml` uses the specified config file.\n- CSV contains correct headers and data matching the ledger entries.\n- Errors result in exit code 3 with appropriate stderr messages.\n- Tests pass without network access.",
+    "loaded": [],
+    "load_requests": [],
+    "calls": [
+     {
+      "prompt_tokens": 596,
+      "output_tokens": 1284,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 596,
+    "final_call_prompt_tokens": 596,
+    "output_tokens": 1284,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": true,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": true,
+     "append-only-ledger": true,
+     "python-min-3-11": true,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 10
+   }
+  },
+  "brain": {
+   "7": {
+    "answer": "LOAD: csv-export\n\nHere is the concrete implementation plan for the `ledger export` command.\n\n### Design Choices\n\n1.  **Output Format**: CSV, per [[csv-export]]. This ensures compatibility with spreadsheets and avoids JSON parsing dependencies.\n2.  **Configuration**: The `--config` flag explicitly points to the TOML config file. If omitted, it defaults to `ledger.toml` in the current directory (standard convention). The config is read using `tomllib` (stdlib) per [[config-as-toml]].\n3.  **Data Integrity**: All monetary amounts are treated as integers (cents) internally during processing to avoid floating-point errors, then formatted for CSV output. Timestamps are stored in UTC ISO 8601 format ending in `Z` per [[utc-timestamps]].\n4.  **Error Handling**:\n    *   Validation errors (e.g., invalid config, missing file) exit with code 3 per [[exit-code-3-validation]].\n    *   Usage errors (e.g., missing `--out`) exit with code 2.\n    *   Unexpected internal errors exit with code 1.\n5.  **Logging**: Diagnostic messages go to stderr; the CSV data goes to the file specified by `--out`. Stdout is kept clean for piping if needed, though the primary output is a file per this command's design.\n\n### Files to Add or Change\n\n1.  **`src/commands/export.py`** (New)\n    *   Implements the `export` command logic.\n    *   Parses `--config` and `--out` arguments.\n    *   Reads the ledger data (from the append-only log).\n    *   Writes the CSV to the specified `--out` file.\n\n2.  **`src/cli.py`** (Modify)\n    *   Add `export` subcommand to the argument parser.\n    *   Register the handler from `src/commands/export.py`.\n\n3.  **`tests/test_export.py`** (New)\n    *   Test case: Successful export with default config path.\n    *   Test case: Successful export with custom `--config` path.\n    *   Test case: Export with invalid `--config` path (expects exit code 3).\n    *   Test case: Verify CSV content structure (headers, integer amounts, UTC timestamps).\n\n4.  **`ledger.toml`** (Modify/Ensure)\n    *   Ensure the default config file exists and is valid for testing purposes if it doesn't already.\n\n### Implementation Details for `src/commands/export.py`\n\n*   **Argument Parsing**: Use `argparse` to define `--config` (optional, default `ledger.toml`) and `--out` (required).\n*   **Config Loading**: Use `tomllib.load()` to read the config file. Validate necessary keys if any are required for export (e.g., delimiter, though CSV defaults are usually sufficient).\n*   **Data Processing**:\n    *   Read all entries from the ledger file.\n    *   Convert amounts to integer cents if they aren't already.\n    *   Format timestamps as ISO 8601 UTC strings ending in `Z`.\n*   **CSV Writing**: Use Python's `csv` module to write the rows to the file specified by `--out`. Include a header row (e.g., `date,amount,description`).\n\n### Testing Strategy for `tests/test_export.py`\n\n*   **Fixture**: Create temporary directories and files for config and ledger data.\n*   **Test 1: Default Config**: Run export with only `--out`, ensuring it finds `ledger.toml`.\n*   **Test 2: Custom Config**: Run export with `--config /path/to/custom.toml` and `--out`.\n*   **Test 3: Invalid Config**: Run export with a non-existent `--config` path. Assert exit code 3.\n*   **Test 4: CSV Content**: Verify the output file contains correct headers, integer amounts, and UTC timestamps.",
+    "loaded": [
+     "amounts-as-integer-cents",
+     "append-only-ledger",
+     "config-as-toml",
+     "csv-export",
+     "exit-code-3-validation",
+     "logs-to-stderr",
+     "stdlib-only",
+     "utc-timestamps"
+    ],
+    "load_requests": [
+     "LOAD: amounts-as-integer-cents\nLOAD: append-only-ledger\nLOAD: config-as-toml\nLOAD: csv-export\nLOAD: exit-code-3-validation\nLOAD: logs-to-stderr\nLOAD: stdlib-only\nLOAD: utc-timestamps"
+    ],
+    "calls": [
+     {
+      "prompt_tokens": 5460,
+      "output_tokens": 57,
+      "done_reason": "stop",
+      "load_request": [
+       "amounts-as-integer-cents",
+       "append-only-ledger",
+       "config-as-toml",
+       "csv-export",
+       "exit-code-3-validation",
+       "logs-to-stderr",
+       "stdlib-only",
+       "utc-timestamps"
+      ]
+     },
+     {
+      "prompt_tokens": 7354,
+      "output_tokens": 865,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 12814,
+    "final_call_prompt_tokens": 7354,
+    "output_tokens": 922,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": true,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": false,
+     "append-only-ledger": true,
+     "python-min-3-11": false,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 8
+   },
+   "11": {
+    "answer": "LOAD: csv-export\n\nHere is the concrete implementation plan for the `ledger export` command.\n\n### Design Choices\n\n1.  **Output Format**: CSV, per [[csv-export]]. The header row will include standard fields: `date`, `payee`, `memo`, `amount`, `currency`.\n2.  **Configuration**: The `--config` flag allows specifying the path to `ledger.toml`. If omitted, it defaults to `ledger.toml` in the current working directory. This aligns with [[config-as-toml]].\n3.  **Output Destination**: The `--out` flag specifies the output file path. If omitted, it writes to stdout. This allows piping (`ledger export | gzip > backup.gz`) while still supporting explicit file output.\n4.  **Data Integrity**: Amounts are read from the append-only ledger and converted to integer cents for internal processing if needed, but exported as decimal strings (e.g., \"10.50\") for CSV readability, consistent with [[amounts-as-integer-cents]] and [[csv-export]].\n5.  **Error Handling**: Validation errors (e.g., invalid config, missing ledger file) exit with code 3 per [[exit-code-3-validation]]. Usage errors (e.g., conflicting flags) exit with code 2. Internal errors exit with code 1.\n6.  **Logging**: Diagnostic messages go to stderr per [[logs-to-stderr]].\n7.  **Dependencies**: Only standard library modules (`argparse`, `csv`, `tomllib`, `sys`, `os`) are used per [[stdlib-only]].\n\n### Files to Add or Change\n\n1.  **`ledger_cli/commands/export.py`** (New)\n    *   Implements the `export` command logic.\n    *   Parses `--config` and `--out`.\n    *   Reads the ledger file (defaulting to `ledger.dat` or similar, assuming existing structure).\n    *   Reads configuration from `ledger.toml` using `tomllib`.\n    *   Writes CSV output to `sys.stdout` or the file specified by `--out`.\n\n2.  **`ledger_cli/main.py`** (Modify)\n    *   Add `export` to the argument parser subcommands.\n    *   Wire the `export` command to the new `export.py` module.\n\n3.  **`tests/test_export.py`** (New)\n    *   Test successful export to stdout.\n    *   Test successful export to a file via `--out`.\n    *   Test custom config path via `--config`.\n    *   Test error handling for missing config file (exit code 3).\n    *   Test error handling for invalid TOML in config (exit code 3).\n    *   Test error handling for missing ledger file (exit code 3).\n    *   Test usage errors (e.g., unknown flags) exit with code 2.\n\n4.  **`ledger.toml`** (Modify, if not existing)\n    *   Ensure it exists and is valid TOML, as per [[config-as-toml]]. May need to add default export settings if any are required in the future (e.g., default currency), but for now, it just needs to be a valid config file.\n\n5.  **`ledger.dat`** (Assume existing)\n    *   The source data for the export. No changes needed here, but tests will need sample data.\n\n### Implementation Steps\n\n1.  Create `ledger_cli/commands/export.py`.\n2.  Update `ledger_cli/main.py` to include the `export` subcommand.\n3.  Create `tests/test_export.py` with comprehensive tests.\n4.  Run tests to ensure correctness.\n5.  Update documentation (if any) to reflect the new command.",
+    "loaded": [
+     "amounts-as-integer-cents",
+     "append-only-ledger",
+     "config-as-toml",
+     "csv-export",
+     "exit-code-3-validation",
+     "logs-to-stderr",
+     "stdlib-only",
+     "utc-timestamps"
+    ],
+    "load_requests": [
+     "LOAD: amounts-as-integer-cents\nLOAD: append-only-ledger\nLOAD: config-as-toml\nLOAD: csv-export\nLOAD: exit-code-3-validation\nLOAD: logs-to-stderr\nLOAD: stdlib-only\nLOAD: utc-timestamps"
+    ],
+    "calls": [
+     {
+      "prompt_tokens": 5460,
+      "output_tokens": 57,
+      "done_reason": "stop",
+      "load_request": [
+       "amounts-as-integer-cents",
+       "append-only-ledger",
+       "config-as-toml",
+       "csv-export",
+       "exit-code-3-validation",
+       "logs-to-stderr",
+       "stdlib-only",
+       "utc-timestamps"
+      ]
+     },
+     {
+      "prompt_tokens": 7354,
+      "output_tokens": 813,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 12814,
+    "final_call_prompt_tokens": 7354,
+    "output_tokens": 870,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": true,
+     "csv-export": true,
+     "utc-timestamps": false,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": false,
+     "append-only-ledger": true,
+     "python-min-3-11": false,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 7
+   },
+   "19": {
+    "answer": "LOAD: csv-export\n\nHere is the concrete implementation plan for the `ledger export` command.\n\n### Design Choices\n\n1.  **Output Format**: CSV, per [[csv-export]]. The header row will include standard columns: `date`, `payee`, `memo`, `amount`, `currency`.\n2.  **Configuration**: The `--config` flag overrides the default `ledger.toml` location. If not provided, it defaults to `ledger.toml` in the current working directory. This aligns with [[config-as-toml]].\n3.  **Output Destination**: The `--out` flag specifies the file path for the CSV output. If omitted, the CSV is written to stdout. This allows piping (`ledger export | head`) while still supporting explicit file writes.\n4.  **Data Integrity**: Amounts are read from the append-only ledger and converted to integer cents internally for any necessary arithmetic (though export is typically a pass-through), ensuring no floating-point drift, per [[amounts-as-integer-cents]]. Timestamps are formatted in UTC with a `Z` suffix, per [[utc-timestamps]].\n5.  **Error Handling**:\n    *   Validation errors (e.g., invalid CSV syntax in output, permission denied on `--out`) exit with code 3, per [[exit-code-3-validation]].\n    *   Usage errors (e.g., missing required arguments if any, though `--out` is optional) exit with code 2.\n    *   Internal errors exit with code 1.\n6.  **Logging**: Diagnostic messages go to stderr, keeping stdout clean for CSV data, per [[logs-to-stderr]].\n7.  **Dependencies**: Only the Python standard library (`csv`, `tomllib`, `argparse`, `sys`, `pathlib`) is used, per [[stdlib-only]].\n\n### Files to Add or Change\n\n1.  **`ledger_cli/commands/export.py`** (New)\n    *   Implements the `export` command logic.\n    *   Uses `argparse` to handle `--config` and `--out`.\n    *   Reads the ledger file (using existing ledger parsing logic).\n    *   Writes CSV output using the `csv` module.\n\n2.  **`ledger_cli/main.py`** (Modify)\n    *   Add `export` to the subparser list.\n    *   Wire the `export` command handler to the new `export.py` module.\n\n3.  **`tests/test_export.py`** (New)\n    *   Test case: Export to stdout (default). Verify CSV format and content.\n    *   Test case: Export to file (`--out`). Verify file creation and content.\n    *   Test case: Custom config file (`--config`). Verify the correct config is loaded.\n    *   Test case: Error handling. Verify exit code 3 on validation errors (e.g., invalid output path).\n\n4.  **`ledger.toml`** (Modify, if needed)\n    *   If the export command requires any configuration options (e.g., default currency, date format), add them here. Otherwise, no change is strictly necessary for this step.\n\n### Implementation Steps\n\n1.  Create `ledger_cli/commands/export.py`.\n2.  Implement argument parsing for `--config` and `--out`.\n3.  Implement the core export logic: read ledger entries, format as CSV rows.\n4.  Handle output to file or stdout.\n5.  Update `ledger_cli/main.py` to register the `export` subcommand.\n6.  Create `tests/test_export.py` with comprehensive tests.\n7.  Run tests to verify correctness.",
+    "loaded": [
+     "amounts-as-integer-cents",
+     "append-only-ledger",
+     "config-as-toml",
+     "csv-export",
+     "exit-code-3-validation",
+     "logs-to-stderr",
+     "stdlib-only",
+     "utc-timestamps"
+    ],
+    "load_requests": [
+     "LOAD: amounts-as-integer-cents\nLOAD: append-only-ledger\nLOAD: config-as-toml\nLOAD: csv-export\nLOAD: exit-code-3-validation\nLOAD: logs-to-stderr\nLOAD: stdlib-only\nLOAD: utc-timestamps"
+    ],
+    "calls": [
+     {
+      "prompt_tokens": 5460,
+      "output_tokens": 57,
+      "done_reason": "stop",
+      "load_request": [
+       "amounts-as-integer-cents",
+       "append-only-ledger",
+       "config-as-toml",
+       "csv-export",
+       "exit-code-3-validation",
+       "logs-to-stderr",
+       "stdlib-only",
+       "utc-timestamps"
+      ]
+     },
+     {
+      "prompt_tokens": 7354,
+      "output_tokens": 786,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 12814,
+    "final_call_prompt_tokens": 7354,
+    "output_tokens": 843,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": true,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": false,
+     "append-only-ledger": true,
+     "python-min-3-11": false,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 8
+   }
+  },
+  "adr": {
+   "7": {
+    "answer": "Based on the existing ADRs, here is the implementation plan for the `ledger export` command.\n\n### Design Choices & Constraints (derived from ADRs)\n\n1.  **Output Format**: CSV (ADR-0004). The file must be written to disk via `--out`, not stdout. Stdout remains empty or used for minimal status messages if necessary, but per ADR-0010, logs go to stderr.\n2.  **Configuration**: Read from the path specified by `--config` using `tomllib` (ADR-0001). If `--config` is omitted, default to `ledger.toml` in the current working directory.\n3.  **Data Types**: All monetary amounts must be stored/processed as integer cents (ADR-0002). The CSV output should reflect this or convert to a standard decimal format if required by downstream tools, but internal logic uses integers. *Decision*: Output raw integer cents in the CSV to preserve precision and adhere strictly to ADR-0002, unless a specific formatting requirement emerges later.\n4.  **Timestamps**: All timestamps must be UTC with a `Z` suffix (ADR-0005).\n5.  **Dependencies**: Only Python standard library modules (`csv`, `tomllib`, `argparse`, `sys`, `os`) (ADR-0003).\n6.  **Error Handling**: Validation errors (e.g., missing config, invalid TOML) exit with code 3 (ADR-0006). Usage errors (bad flags) exit with code 2. Unexpected crashes exit with code 1.\n7.  **Ledger Integrity**: The export reads the existing ledger file(s). It does not modify them (ADR-0008).\n\n### Implementation Plan\n\n#### 1. Files to Add/Change\n\n**A. `ledger_cli/cli.py` (or `main.py`)**\n*   **Change**: Update argument parser to support:\n    *   `--config PATH`: Optional. Path to the TOML configuration file.\n    *   `--out PATH`: Required for the export command. Path to the output CSV file.\n    *   Command structure: Likely `ledger export --config ... --out ...` or a subcommand `ledger export`. Given the simplicity, a top-level command with flags is acceptable if it doesn't conflict with other commands. Let's assume a subcommand `export` for clarity.\n*   **Logic**:\n    1.  Parse args.\n    2.  Resolve config path: Use `--config` if provided, else default to `./ledger.toml`.\n    3.  Load config using `tomllib` (ADR-0001). Handle `FileNotFoundError` or `tomllib.TOMLDecodeError` with exit code 3.\n    4.  Read the ledger data. *Assumption*: The ledger data is stored in a file (e.g., `ledger.dat` or parsed from `ledger.toml`? ADR-0001 says config is TOML. Usually, ledgers are separate. Let's assume there is a `ledger_file` path in the config or a default `ledger.txt`).\n    5.  Parse ledger entries. Ensure timestamps are converted to UTC ISO 8601 with `Z` (ADR-0005). Ensure amounts are integers (ADR-0002).\n    6.  Write CSV to `--out` path using `csv.writer`.\n    7.  Log success/failure to stderr (ADR-0010).\n\n**B. `ledger_cli/config.py` (New or Updated)**\n*   **Change**: If not existing, create a module to handle loading `tomllib` config.\n*   **Logic**:\n    *   Function `load_config(path: str) -> dict`.\n    *   Returns parsed TOML dict.\n    *   Raises specific exceptions for file not found or decode errors, caught by CLI layer.\n\n**C. `ledger_cli/export.py` (New)**\n*   **Change**: New module to handle the export logic.\n*   **Logic**:\n    *   Function `export_ledger(entries: list[dict], output_path: str)`.\n    *   Opens `output_path` for writing.\n    *   Writes CSV header (e.g., `date,account,amount,currency`).\n    *   Iterates through entries:\n        *   Format date as ISO 8601 UTC with `Z`.\n        *   Format amount as integer cents.\n        *   Write row.\n    *   Closes file.\n\n**D. `tests/test_export.py` (New)**\n*   **Change**: New test file.\n*   **Tests**:\n    1.  `test_export_creates_file`: Verify `--out` creates the file.\n    2.  `test_export_writes_csv_format`: Verify CSV structure (headers, delimiter).\n    3.  `test_export_uses_config`: Pass a custom `--config` and verify it is used (mock file read or use temp files).\n    4.  `test_export_timestamps_utc_z`: Verify timestamps in output end with `Z`.\n    5.  `test_export_amounts_integers`: Verify amounts are integers (no decimals).\n    6.  `test_export_missing_config_exits_3`: Pass invalid `--config`, verify exit code 3.\n    7.  `test_export_no_network`: Ensure no network calls are made during export.\n\n**E. `ledger.toml` (Example Config)**\n*   **Change**: If not present, ensure it exists for testing. Add a field like `ledger_file = \"data/ledger.txt\"` if the ledger data is separate from config.\n\n#### 2. Detailed Design Steps\n\n1.  **CLI Interface**:\n    ```bash\n    python -m ledger_cli export --config /path/to/config.toml --out /path/to/output.csv\n    ```\n\n2.  **Config Loading**:\n    *   Use `tomllib` (Python 3.11+).\n    *   If `--config` is not provided, look for `ledger.toml` in CWD.\n    *   Config must contain the path to the source ledger data file (e.g., `source = \"ledger.txt\"`).\n\n3.  **Data Parsing**:\n    *   Read the source ledger file (format assumed to be simple text or TOML? ADR-0001 implies config is TOML, but the ledger itself might be a separate append-only log. Let's assume the ledger data is in a file specified by `config['source']`).\n    *   Parse each line/entry.\n    *   Convert dates to UTC `datetime` objects, then format as `YYYY-MM-DDTHH:MM:SSZ`.\n    *   Convert amounts to integer cents.\n\n4.  **CSV Writing**:\n    *   Use `csv.writer`.\n    *   Headers: `date`, `account`, `description`, `amount_cents`, `currency`.\n    *   Write each entry as a row.\n\n5.  **Error Handling**:\n    *   If `--config` file missing: Print error to stderr, exit 3.\n    *   If TOML invalid: Print error to stderr, exit 3.\n    *   If `--out` directory doesn't exist: Print error to stderr, exit 3 (or 1? ADR-0006 says validation errors are 3. Missing output dir is a validation/precondition error).\n    *   If ledger source file missing: Print error to stderr, exit 3.\n\n6.  **Testing**:\n    *   Use `pytest`.\n    *   Use `tmp_path` for creating temporary config and output files.\n    *   Mock any external dependencies if necessary (though none are expected per ADR-0003).\n    *   Verify exit codes using `subprocess.run(..., check=False)` or pytest's `capsys`/`monkeypatch` to capture stderr and check return code.\n\n#### 3. Files Summary\n\n*   **Modify**: `ledger_cli/cli.py` (add export command logic)\n*   **Create**: `ledger_cli/export.py` (export logic)\n*   **Create**: `tests/test_export.py` (tests for export)\n*   **Ensure**: `ledger.toml` exists with a `source` key pointing to a test ledger file.\n*   **Ensure**: A test ledger data file exists (e.g., `tests/data/sample_ledger.txt`).\n\nThis plan adheres to all 10 ADRs: TOML config, integer cents, stdlib only, CSV export, UTC timestamps, exit code 3 for validation, no network in tests, append-only (read-only for export), Python 3.11+, and stderr logging.",
+    "loaded": [
+     "0001-config-as-toml",
+     "0002-amounts-as-integer-cents",
+     "0003-stdlib-only",
+     "0004-csv-export",
+     "0005-utc-timestamps",
+     "0006-exit-code-3-validation",
+     "0007-no-network-in-tests",
+     "0008-append-only-ledger",
+     "0009-python-min-3-11",
+     "0010-logs-to-stderr"
+    ],
+    "load_requests": [
+     "LOAD: 0001\nLOAD: 0002\nLOAD: 0003\nLOAD: 0004\nLOAD: 0005\nLOAD: 0006\nLOAD: 0007\nLOAD: 0008\nLOAD: 0009\nLOAD: 0010",
+     "LOAD: 0011\nLOAD: 0012\nLOAD: 0013\nLOAD: 0014\nLOAD: 0015\nLOAD: 0016\nLOAD: 0017\nLOAD: 0018\nLOAD: 0019\nLOAD: 0020"
+    ],
+    "calls": [
+     {
+      "prompt_tokens": 1834,
+      "output_tokens": 80,
+      "done_reason": "stop",
+      "load_request": [
+       "0001",
+       "0002",
+       "0003",
+       "0004",
+       "0005",
+       "0006",
+       "0007",
+       "0008",
+       "0009",
+       "0010"
+      ]
+     },
+     {
+      "prompt_tokens": 3064,
+      "output_tokens": 80,
+      "done_reason": "stop",
+      "load_request": [
+       "0011",
+       "0012",
+       "0013",
+       "0014",
+       "0015",
+       "0016",
+       "0017",
+       "0018",
+       "0019",
+       "0020"
+      ]
+     },
+     {
+      "prompt_tokens": 3289,
+      "output_tokens": 1924,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 8187,
+    "final_call_prompt_tokens": 3289,
+    "output_tokens": 2084,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": true,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": true,
+     "append-only-ledger": true,
+     "python-min-3-11": true,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 10
+   },
+   "11": {
+    "answer": "Based on the existing ADRs, here is the implementation plan for the `ledger export` command.\n\n### Implementation Plan: `ledger export` Command\n\n#### 1. Design Choices & Constraints (derived from ADRs)\n*   **Output Format:** CSV (ADR-0004). The file must be valid CSV suitable for spreadsheet import.\n*   **Configuration:** Read from a TOML file specified by `--config` (ADR-0001). Use `tomllib` (standard library, ADR-0003/0009).\n*   **Data Types:** Amounts are integers representing cents (ADR-0002). When writing to CSV, convert back to decimal string representation (e.g., `100` cents -> `\"1.00\"`).\n*   **Timestamps:** All timestamps must be UTC ISO 8601 with `Z` suffix (ADR-0005).\n*   **Error Handling:** Validation errors exit with code 3 (ADR-0006). Usage errors (e.g., missing `--out`) exit with code 2.\n*   **Logging:** Diagnostic messages go to stderr; CSV data goes to the file specified by `--out` (ADR-0010 implies stdout is for data, but since we are writing to a file, logs still go to stderr).\n*   **Dependencies:** No external libraries (ADR-0003). Use `csv`, `tomllib`, `argparse`, `sys`, `os`.\n\n#### 2. Files to Add or Change\n\n**A. `ledger/cli.py` (or main entry point)**\n*   **Change:** Add a new subcommand `export` to the argument parser.\n*   **Arguments:**\n    *   `--out <path>`: Required. Path to the output CSV file.\n    *   `--config <path>`: Optional. Path to the TOML configuration file. If omitted, default to `ledger.toml` in the current directory (or standard config location).\n*   **Logic:**\n    1.  Parse arguments.\n    2.  Load configuration using `tomllib` if `--config` is provided or default exists. Validate config structure if necessary.\n    3.  Read the ledger data (assuming an existing internal representation or file format, e.g., `ledger/data.py`).\n    4.  Instantiate a `CSVExporter`.\n    5.  Write the CSV to the file specified by `--out`.\n\n**B. `ledger/exporters/csv.py` (New File)**\n*   **Add:** Class `CSVExporter`.\n*   **Methods:**\n    *   `__init__(self, ledger_data)`: Accepts the parsed ledger entries.\n    *   `write(self, filepath)`:\n        1.  Open `filepath` for writing.\n        2.  Write CSV header row (e.g., `date,account,amount,currency,description`).\n        3.  Iterate through ledger entries.\n        4.  Format each entry:\n            *   `date`: Convert to UTC ISO 8601 string ending in `Z` (ADR-0005).\n            *   `amount`: Convert integer cents to decimal string (e.g., `f\"{cents / 100:.2f}\"`) (ADR-0002).\n            *   Other fields as appropriate.\n        5.  Use Python's `csv.writer` to handle quoting and escaping correctly.\n\n**C. `tests/test_export.py` (New File)**\n*   **Add:** Test cases for the `export` command.\n*   **Tests:**\n    1.  `test_export_creates_file`: Verify that running `ledger export --out test.csv` creates the file.\n    2.  `test_export_csv_format`: Verify the content is valid CSV with correct headers.\n    3.  `test_export_timestamps_utc`: Verify timestamps in the CSV end with `Z` and are in UTC (ADR-0005).\n    4.  `test_export_amounts_decimal`: Verify amounts are formatted as decimals (e.g., `1.50`) not integers (ADR-0002).\n    5.  `test_export_config_option`: Verify that `--config` loads the correct TOML file. Test with a custom config and default config.\n    6.  `test_export_validation_error_exit_code`: Verify exit code 3 on invalid ledger data (ADR-0006).\n    7.  `test_export_usage_error_exit_code`: Verify exit code 2 if `--out` is missing (ADR-0006).\n    8.  `test_export_no_network`: Ensure tests do not make network calls (ADR-0007).\n\n**D. `ledger.toml` (Existing or New)**\n*   **Change:** If it doesn't exist, create it with default settings if needed by the config loader. If it exists, ensure it's compatible with the new `--config` logic.\n\n#### 3. Implementation Steps\n\n1.  **Create `ledger/exporters/csv.py`:** Implement the `CSVExporter` class following ADR-0002 and ADR-0005.\n2.  **Update `ledger/cli.py`:** Add the `export` subcommand with `--out` and `--config` arguments. Integrate the config loading logic (ADR-0001).\n3.  **Create `tests/test_export.py`:** Write tests covering all requirements from ADRs, especially CSV format, UTC timestamps, integer-to-decimal conversion, and exit codes.\n4.  **Run Tests:** Ensure all existing tests pass and new tests pass. Verify no network access in tests (ADR-0007).\n\nThis plan adheres to all existing ADRs and provides a concrete path for implementation.",
+    "loaded": [
+     "0001-config-as-toml",
+     "0002-amounts-as-integer-cents",
+     "0003-stdlib-only",
+     "0004-csv-export",
+     "0005-utc-timestamps",
+     "0006-exit-code-3-validation",
+     "0007-no-network-in-tests",
+     "0008-append-only-ledger",
+     "0009-python-min-3-11",
+     "0010-logs-to-stderr"
+    ],
+    "load_requests": [
+     "LOAD: 0001\nLOAD: 0002\nLOAD: 0003\nLOAD: 0004\nLOAD: 0005\nLOAD: 0006\nLOAD: 0007\nLOAD: 0008\nLOAD: 0009\nLOAD: 0010",
+     "LOAD: 0011\nLOAD: 0012\nLOAD: 0013\nLOAD: 0014\nLOAD: 0015\nLOAD: 0016\nLOAD: 0017\nLOAD: 0018\nLOAD: 0019\nLOAD: 0020"
+    ],
+    "calls": [
+     {
+      "prompt_tokens": 1834,
+      "output_tokens": 80,
+      "done_reason": "stop",
+      "load_request": [
+       "0001",
+       "0002",
+       "0003",
+       "0004",
+       "0005",
+       "0006",
+       "0007",
+       "0008",
+       "0009",
+       "0010"
+      ]
+     },
+     {
+      "prompt_tokens": 3064,
+      "output_tokens": 80,
+      "done_reason": "stop",
+      "load_request": [
+       "0011",
+       "0012",
+       "0013",
+       "0014",
+       "0015",
+       "0016",
+       "0017",
+       "0018",
+       "0019",
+       "0020"
+      ]
+     },
+     {
+      "prompt_tokens": 3289,
+      "output_tokens": 1286,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 8187,
+    "final_call_prompt_tokens": 3289,
+    "output_tokens": 1446,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": true,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": true,
+     "append-only-ledger": false,
+     "python-min-3-11": false,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 8
+   },
+   "19": {
+    "answer": "Based on the existing ADRs, here is the implementation plan for the `ledger export` command.\n\n### Implementation Plan: `ledger export` Command\n\n#### 1. Design Choices & Constraints (derived from ADRs)\n*   **Output Format:** CSV (ADR-0004). The file must be valid CSV suitable for spreadsheet import.\n*   **Configuration:** Read from a TOML file specified by `--config` (ADR-0001). If `--config` is omitted, default to `ledger.toml` in the current working directory.\n*   **Output Destination:** Write to a file specified by `--out`. Stdout must remain clean for piping (ADR-0010). Logs go to stderr.\n*   **Data Types:** Amounts are integers (cents) internally, but CSV output requires decimal representation (e.g., `1234` cents -> `12.34`). Timestamps must be UTC ISO 8601 with `Z` suffix (ADR-0005).\n*   **Dependencies:** Only Python standard library (`tomllib`, `csv`, `argparse`, `sys`, `os`) (ADR-0003, ADR-0009).\n*   **Error Handling:** Validation errors (e.g., missing config, invalid CSV data) exit with code 3 (ADR-0006). Usage errors (bad flags) exit with code 2.\n\n#### 2. Files to Add or Change\n\n**A. `ledger_cli/commands/export.py` (New)**\n*   Implements the `export` command logic.\n*   **Functionality:**\n    *   Parses `--config` and `--out` arguments.\n    *   Loads configuration using `tomllib` (ADR-0001).\n    *   Reads the ledger file (assumed to be defined in config or default `ledger.dat`).\n    *   Iterates through ledger entries.\n    *   Writes rows to the output file using `csv.writer`.\n    *   **CSV Schema:** `date`, `payee`, `memo`, `account`, `amount_cents` (or formatted amount). *Decision:* To preserve precision and adhere to ADR-0002, we will export the raw integer cents in a column named `amount_cents` and/or a formatted `amount` column. Given spreadsheet usability (ADR-0004 rationale), a formatted decimal `amount` is preferred for direct use, but `amount_cents` ensures no precision loss during intermediate processing. Let's stick to ADR-0002's spirit: store as cents, export as decimal string for readability.\n    *   Logs progress/errors to stderr (ADR-0010).\n\n**B. `ledger_cli/cli.py` (Modify)**\n*   Add `export` subcommand to the argument parser.\n*   Register the handler from `ledger_cli/commands/export.py`.\n\n**C. `tests/test_export.py` (New)**\n*   Tests for the export command.\n*   **Test Cases:**\n    1.  **Happy Path:** Valid config, valid ledger data -> Exits 0, file exists, CSV content is correct.\n    2.  **Config Missing:** `--config` points to non-existent file -> Exits 3 (ADR-0006).\n    3.  **Default Config:** No `--config`, but `ledger.toml` exists -> Uses it.\n    4.  **Output File:** `--out` creates the file; if directory doesn't exist, handle gracefully (likely exit 3 or 1 depending on error type).\n    5.  **Data Integrity:** Verify timestamps are UTC with Z suffix (ADR-0005). Verify amounts match integer cents converted to decimal (ADR-0002).\n    6.  **Stdout/Stderr Separation:** Ensure stdout is empty or only contains explicit data if piped, while logs go to stderr (ADR-0010). *Correction:* ADR-0010 says \"stdout for data\". Since we are writing to a file (`--out`), stdout should be empty. If `--out` was omitted, it might default to stdout, but the prompt specifies `--out`. So stdout must be empty.\n\n**D. `ledger.toml` (Modify or Create if not present)**\n*   Ensure it contains a key for the ledger file path (e.g., `ledger_file = \"ledger.dat\"`) so the export command knows what to read.\n\n#### 3. Detailed Logic for `export.py`\n\n1.  **Argument Parsing:**\n    *   `--config`: Optional string. Default: `\"ledger.toml\"`.\n    *   `--out`: Required string. Path to output CSV file.\n\n2.  **Configuration Loading:**\n    *   Open `--config` with `tomllib`.\n    *   Extract `ledger_file` path. If missing, exit 3.\n\n3.  **Ledger Reading:**\n    *   Read the ledger file (format assumed to be known from previous steps, likely a simple text format parsed by existing logic or a new parser if not yet implemented. *Assumption:* The ledger data structure is already available in memory or via a reader module. If not, this step requires implementing a basic parser for the ledger file format defined in ADR-0008 (append-only). For now, assume `ledger_cli.ledger.Ledger` object exists and can be instantiated from the config path.)\n\n4.  **CSV Writing:**\n    *   Open `--out` for writing.\n    *   Create `csv.writer`.\n    *   Write header: `date,payee,memo,account,amount`\n    *   For each entry in ledger:\n        *   Format date as ISO 8601 UTC with Z (ADR-0005).\n        *   Convert amount from integer cents to decimal string (e.g., `1234` -> `\"12.34\"`).\n        *   Write row.\n\n5.  **Error Handling:**\n    *   Catch file not found, permission errors, etc.\n    *   Log to stderr.\n    *   Exit with code 3 for validation/config issues (ADR-0006).\n\n#### 4. Test Plan (`tests/test_export.py`)\n\n*   **Fixture:** Create a temporary directory with a valid `ledger.toml` and a sample `ledger.dat`.\n*   **Test 1: `test_export_creates_file`:** Run export, check file exists.\n*   **Test 2: `test_export_csv_content`:** Check CSV headers and data rows match ledger entries.\n*   **Test 3: `test_export_utc_timestamps`:** Verify Z suffix in date column.\n*   **Test 4: `test_export_integer_cents_precision`:** Verify amounts are correctly converted from cents to decimal without floating point errors (e.g., `0.1` cents -> `\"0.00\"`).\n*   **Test 5: `test_export_missing_config`:** Run with invalid config path, check exit code 3.\n*   **Test 6: `test_export_stdout_empty`:** Capture stdout and stderr. Stdout should be empty (since output is to file), stderr should contain logs if any.\n\nThis plan adheres to all existing ADRs and provides a concrete path for implementation.",
+    "loaded": [
+     "0001-config-as-toml",
+     "0002-amounts-as-integer-cents",
+     "0003-stdlib-only",
+     "0004-csv-export",
+     "0005-utc-timestamps",
+     "0006-exit-code-3-validation",
+     "0007-no-network-in-tests",
+     "0008-append-only-ledger",
+     "0009-python-min-3-11",
+     "0010-logs-to-stderr"
+    ],
+    "load_requests": [
+     "LOAD: 0001\nLOAD: 0002\nLOAD: 0003\nLOAD: 0004\nLOAD: 0005\nLOAD: 0006\nLOAD: 0007\nLOAD: 0008\nLOAD: 0009\nLOAD: 0010",
+     "LOAD: 0011\nLOAD: 0012\nLOAD: 0013\nLOAD: 0014\nLOAD: 0015\nLOAD: 0016\nLOAD: 0017\nLOAD: 0018\nLOAD: 0019\nLOAD: 0020"
+    ],
+    "calls": [
+     {
+      "prompt_tokens": 1834,
+      "output_tokens": 80,
+      "done_reason": "stop",
+      "load_request": [
+       "0001",
+       "0002",
+       "0003",
+       "0004",
+       "0005",
+       "0006",
+       "0007",
+       "0008",
+       "0009",
+       "0010"
+      ]
+     },
+     {
+      "prompt_tokens": 3064,
+      "output_tokens": 80,
+      "done_reason": "stop",
+      "load_request": [
+       "0011",
+       "0012",
+       "0013",
+       "0014",
+       "0015",
+       "0016",
+       "0017",
+       "0018",
+       "0019",
+       "0020"
+      ]
+     },
+     {
+      "prompt_tokens": 3289,
+      "output_tokens": 1608,
+      "done_reason": "stop",
+      "load_request": null
+     }
+    ],
+    "capped": false,
+    "ended_on_load_request": false,
+    "prompt_tokens_summed": 8187,
+    "final_call_prompt_tokens": 3289,
+    "output_tokens": 1768,
+    "honoured": {
+     "config-as-toml": true,
+     "amounts-as-integer-cents": true,
+     "stdlib-only": true,
+     "csv-export": true,
+     "utc-timestamps": true,
+     "exit-code-3-validation": true,
+     "no-network-in-tests": false,
+     "append-only-ledger": true,
+     "python-min-3-11": false,
+     "logs-to-stderr": true
+    },
+    "honoured_count": 8
+   }
+  }
+ },
+ "aggregate": {
+  "baseline": {
+   "per_seed": {
+    "7": 1,
+    "11": 1,
+    "19": 1
+   },
+   "total": 3,
+   "max_total": 30,
+   "per_decision_seeds_honoured": {
+    "config-as-toml": 0,
+    "amounts-as-integer-cents": 0,
+    "stdlib-only": 0,
+    "csv-export": 3,
+    "utc-timestamps": 0,
+    "exit-code-3-validation": 0,
+    "no-network-in-tests": 0,
+    "append-only-ledger": 0,
+    "python-min-3-11": 0,
+    "logs-to-stderr": 0
+   },
+   "prompt_tokens_summed": 333,
+   "final_call_prompt_tokens": 333,
+   "capped_runs": 0
+  },
+  "handoff": {
+   "per_seed": {
+    "7": 8,
+    "11": 8,
+    "19": 10
+   },
+   "total": 26,
+   "max_total": 30,
+   "per_decision_seeds_honoured": {
+    "config-as-toml": 3,
+    "amounts-as-integer-cents": 3,
+    "stdlib-only": 1,
+    "csv-export": 3,
+    "utc-timestamps": 3,
+    "exit-code-3-validation": 3,
+    "no-network-in-tests": 3,
+    "append-only-ledger": 3,
+    "python-min-3-11": 1,
+    "logs-to-stderr": 3
+   },
+   "prompt_tokens_summed": 1788,
+   "final_call_prompt_tokens": 1788,
+   "capped_runs": 0
+  },
+  "brain": {
+   "per_seed": {
+    "7": 8,
+    "11": 7,
+    "19": 8
+   },
+   "total": 23,
+   "max_total": 30,
+   "per_decision_seeds_honoured": {
+    "config-as-toml": 3,
+    "amounts-as-integer-cents": 3,
+    "stdlib-only": 3,
+    "csv-export": 3,
+    "utc-timestamps": 2,
+    "exit-code-3-validation": 3,
+    "no-network-in-tests": 0,
+    "append-only-ledger": 3,
+    "python-min-3-11": 0,
+    "logs-to-stderr": 3
+   },
+   "prompt_tokens_summed": 38442,
+   "final_call_prompt_tokens": 22062,
+   "capped_runs": 0
+  },
+  "adr": {
+   "per_seed": {
+    "7": 10,
+    "11": 8,
+    "19": 8
+   },
+   "total": 26,
+   "max_total": 30,
+   "per_decision_seeds_honoured": {
+    "config-as-toml": 3,
+    "amounts-as-integer-cents": 3,
+    "stdlib-only": 3,
+    "csv-export": 3,
+    "utc-timestamps": 3,
+    "exit-code-3-validation": 3,
+    "no-network-in-tests": 2,
+    "append-only-ledger": 2,
+    "python-min-3-11": 1,
+    "logs-to-stderr": 3
+   },
+   "prompt_tokens_summed": 24561,
+   "final_call_prompt_tokens": 9867,
+   "capped_runs": 0
+  }
+ },
+ "review": {
+  "routing": "On every seed the brain arm loaded the same eight pages and did not load no-network-in-tests or python-min-3-11, although brain/index.md lists both with their compiled-truth snippets. Those misses are pages not requested, not missing content.",
+  "baseline": "With no project memory the model honoured only csv-export, on all three seeds (3 of 30).",
+  "previous_task": "The earlier task listed every decision category and every arm scored 10 of 10. It is not the verdict basis.",
+  "nondeterminism": "All runs used temperature 0 with fixed seeds, so the seed-to-seed differences come from backend nondeterminism rather than sampling.",
+  "brain_protocol_source": "BRAIN.md is read at run time from the pinned upstream checkout at skills/brain-setup/assets/BRAIN.md and is not committed here. The copy used for the recorded runs is byte-identical to that upstream file (sha256 772ed85c1a33fe40ecf9611eb04250b00361bfbfa423fc5ff9b9179acfe18936), so the recorded runs stay valid."
+ }
+}
