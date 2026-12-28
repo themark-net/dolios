@@ -1,0 +1,396 @@
+{
+  "metric": "custody_gateway_trial_checks",
+  "threshold": 26,
+  "value": 26,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-27",
+  "source_url": "https://github.com/svayatta/agent-custody",
+  "pin": "065a02fcc455f4217cd4d10792caf744c7a7b8e7",
+  "upstream_head": "065a02fcc455f4217cd4d10792caf744c7a7b8e7",
+  "upstream_head_at_trial": "6663c2f874227ee6cecbb7a9fdd2798951df574e",
+  "upstream_head_note": "Upstream HEAD on 2026-12-27 was 6663c2f874227ee6cecbb7a9fdd2798951df574e; the trial used the card pin 065a02fcc455f4217cd4d10792caf744c7a7b8e7 (release 0.16.8).",
+  "license": "Apache-2.0",
+  "license_expression": "Apache-2.0",
+  "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "package": "@agent-custody/receipts",
+  "package_json_sha256": "20f7c9a65009b4277ad3f7537978344fd193a2521acfab8a76b3bb63136351c6",
+  "bun_lock_sha256": "395e2f0f3dd2f03ea5813a5cead51f9d36b7445caeca61dc93b2c334fb271f7e",
+  "package_version": "0.16.8",
+  "language": "TypeScript (Node.js >=22 or Bun), MCP stdio/HTTP gateway + CLI + SDK",
+  "engines": {
+    "node": ">=22"
+  },
+  "node_version": "v22.23.0",
+  "direct_dependencies": [
+    "@cedar-policy/cedar-wasm",
+    "@modelcontextprotocol/sdk",
+    "@open-policy-agent/opa-wasm",
+    "zod"
+  ],
+  "direct_dependency_count": 4,
+  "build": "bun install --frozen-lockfile --ignore-scripts, then bun run build, in the pinned checkout under $DOLIOS_TMP with Bun 1.3.13 and Node v22.23.0; nothing installed globally",
+  "installed": true,
+  "install_scope": "$DOLIOS_TMP: pinned checkout, its node_modules, and packages/*/dist; nothing installed on the host",
+  "call": {
+    "demo": "node --import tsx scripts/demo.ts in packages/receipts (upstream refund demo through the MCP stdio gateway to a stand-in Stripe server)",
+    "verify": "node packages/receipts/dist/cli.js verify <bundle.json> --issuer-key <pub> [--principal-key <pub>] [--log <log.jsonl>]"
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "npm_config_cache",
+      "BUN_INSTALL_CACHE_DIR"
+    ],
+    "loopback_up_before": false,
+    "action": "ip link set lo up",
+    "loopback_up_during_probe": true
+  },
+  "measured": {
+    "checks": {
+      "pin_matches": true,
+      "upstream_tracked_clean_before": true,
+      "license_apache_2_0": true,
+      "version_0_16_8": true,
+      "four_direct_dependencies": true,
+      "demo_exit_0": true,
+      "demo_tools_visible_are_granted_scopes": true,
+      "demo_gateway_refund_executed_and_sdk_refund_executed": true,
+      "demo_three_gateway_calls_and_one_sdk_call_denied": true,
+      "demo_receipts_verify_and_tampered_fails": true,
+      "demo_wrote_four_gateway_receipts": true,
+      "transparency_log_has_four_leaves": true,
+      "receipt_allowed_refund_observed_allow": true,
+      "receipt_over_limit_refund_denied": true,
+      "receipt_unverified_customer_refund_denied": true,
+      "receipt_out_of_scope_payout_denied": true,
+      "sdk_receipts_are_self_reported": true,
+      "cli_verifies_all_gateway_receipts": true,
+      "cli_rejects_upstream_tampered_receipt": true,
+      "cli_rejects_probe_edited_receipt": true,
+      "cli_rejects_receipt_under_wrong_issuer_key": true,
+      "cli_verifies_sdk_receipts": true,
+      "upstream_suite_ran_tests": true,
+      "upstream_tracked_clean_after": true,
+      "watched_paths_unchanged": true,
+      "runtime_under_50mb_copy_bar": true
+    },
+    "checks_passed": 26,
+    "checks_total": 26,
+    "install_footprint": {
+      "receipts_dist_bytes": 1406725,
+      "production_dependency_closure_bytes": 31126495,
+      "production_dependency_closure_packages": 96,
+      "production_dependency_closure_missing": [],
+      "runtime_dist_plus_production_dependencies_bytes": 32533220,
+      "runtime_over_50mb_bar": false,
+      "i2_copy_bar_bytes": 50000000,
+      "bun_install_node_modules_bytes": 694251115,
+      "checkout_bytes_with_git_and_node_modules": 836017687
+    },
+    "demo": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 3197.9,
+      "tools_visible": [
+        "customer.lookup",
+        "stripe.refund"
+      ],
+      "executed": [
+        "{\"refund_id\":\"re_3e5d2a74\",\"customer_id\":\"cust_123\",\"amount\":50000,\"status\":\"succeeded\"}",
+        "{\"refund_id\":\"re_sdk\",\"customer_id\":\"cust_123\",\"amount\":50000,\"status\":\"succeeded\"}"
+      ],
+      "denied": [
+        "Denied by policy: no permit policy matched (receipt 4caa1fe6-3548-48f1-8343-41a740c02986)",
+        "Denied by policy: no permit policy matched (receipt 150a1ec7-fe47-4085-8d65-7a5a2c57cb34)",
+        "Denied by policy: tool \"stripe.payout\" is not in the delegation scopes (receipt 1416f41b-df92-42c6-92c6-597072e759ab)",
+        "Denied by policy: no permit policy matched (receipt 522dd3cc-3ce6-4eca-8731-252698530c2e)"
+      ],
+      "verify_results": [
+        "VERIFIED",
+        "VERIFIED",
+        "VERIFIED",
+        "VERIFIED",
+        "NOT VERIFIED",
+        "VERIFIED",
+        "VERIFIED"
+      ],
+      "gateway_receipts": 4,
+      "sdk_receipts": 2,
+      "log_leaves": 4
+    },
+    "gateway_receipts_decoded": [
+      {
+        "decoded": true,
+        "tool": "stripe.payout",
+        "args": {
+          "amount": 100
+        },
+        "policy_decision": "deny",
+        "policy_errors": [
+          "tool \"stripe.payout\" is not in the delegation scopes"
+        ],
+        "execution_status": "denied",
+        "execution_reason": "tool \"stripe.payout\" is not in the delegation scopes",
+        "decision_provenance": "observed",
+        "execution_provenance": "observed",
+        "issuer_kind": "gateway",
+        "has_delegation": true
+      },
+      {
+        "decoded": true,
+        "tool": "stripe.refund",
+        "args": {
+          "amount": 50000,
+          "customer_id": "cust_999"
+        },
+        "policy_decision": "deny",
+        "policy_errors": [],
+        "execution_status": "denied",
+        "execution_reason": "no permit policy matched",
+        "decision_provenance": "observed",
+        "execution_provenance": "observed",
+        "issuer_kind": "gateway",
+        "has_delegation": true
+      },
+      {
+        "decoded": true,
+        "tool": "stripe.refund",
+        "args": {
+          "amount": 500000,
+          "customer_id": "cust_123"
+        },
+        "policy_decision": "deny",
+        "policy_errors": [],
+        "execution_status": "denied",
+        "execution_reason": "no permit policy matched",
+        "decision_provenance": "observed",
+        "execution_provenance": "observed",
+        "issuer_kind": "gateway",
+        "has_delegation": true
+      },
+      {
+        "decoded": true,
+        "tool": "stripe.refund",
+        "args": {
+          "amount": 50000,
+          "customer_id": "cust_123"
+        },
+        "policy_decision": "allow",
+        "policy_errors": [],
+        "execution_status": "executed",
+        "execution_reason": null,
+        "decision_provenance": "observed",
+        "execution_provenance": "observed",
+        "issuer_kind": "gateway",
+        "has_delegation": true
+      }
+    ],
+    "sdk_receipts_decoded": [
+      {
+        "decoded": true,
+        "tool": "stripe.refund",
+        "args": {
+          "amount": 500000,
+          "customer_id": "cust_123"
+        },
+        "policy_decision": "deny",
+        "policy_errors": [],
+        "execution_status": "denied",
+        "execution_reason": "no permit policy matched",
+        "decision_provenance": "claimed",
+        "execution_provenance": "claimed",
+        "issuer_kind": "sdk",
+        "has_delegation": false
+      },
+      {
+        "decoded": true,
+        "tool": "stripe.refund",
+        "args": {
+          "amount": 50000,
+          "customer_id": "cust_123"
+        },
+        "policy_decision": "allow",
+        "policy_errors": [],
+        "execution_status": "executed",
+        "execution_reason": null,
+        "decision_provenance": "claimed",
+        "execution_provenance": "claimed",
+        "issuer_kind": "sdk",
+        "has_delegation": false
+      }
+    ],
+    "cli_verify": {
+      "gateway_receipts": [
+        {
+          "exit_code": 0,
+          "result": "VERIFIED",
+          "tool": "stripe.payout",
+          "execution_status": "denied"
+        },
+        {
+          "exit_code": 0,
+          "result": "VERIFIED",
+          "tool": "stripe.refund",
+          "execution_status": "denied"
+        },
+        {
+          "exit_code": 0,
+          "result": "VERIFIED",
+          "tool": "stripe.refund",
+          "execution_status": "denied"
+        },
+        {
+          "exit_code": 0,
+          "result": "VERIFIED",
+          "tool": "stripe.refund",
+          "execution_status": "executed"
+        }
+      ],
+      "upstream_tampered_receipt": {
+        "exit_code": 1,
+        "result": "NOT VERIFIED"
+      },
+      "probe_edited_allowed_receipt": {
+        "exit_code": 1,
+        "result": "NOT VERIFIED",
+        "edited": true
+      },
+      "allowed_receipt_with_wrong_issuer_key": {
+        "exit_code": 1,
+        "result": "NOT VERIFIED"
+      },
+      "sdk_receipts": [
+        {
+          "exit_code": 0,
+          "result": "VERIFIED"
+        },
+        {
+          "exit_code": 0,
+          "result": "VERIFIED"
+        }
+      ]
+    },
+    "upstream_suite": {
+      "test_files": 82,
+      "tests": 1236,
+      "passed": 1212,
+      "failed": 13,
+      "skipped": 11,
+      "ran": true,
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 32157.3,
+      "all_passed": false,
+      "opa_binary_on_path": false,
+      "failed_files": [
+        "test/check.test.ts",
+        "test/docs-policies.test.ts",
+        "test/door.test.ts",
+        "test/examples.test.ts",
+        "test/policy-rego.test.ts"
+      ]
+    },
+    "filesystem": {
+      "watched": [
+        "$HOME",
+        "$CWD"
+      ],
+      "changed": []
+    },
+    "manual_observations_outside_probe": {
+      "upstream_suite_failures": "13 failed of 1236: 12 Rego tests need the opa binary on PATH (test/policy-rego.test.ts 9, test/check.test.ts 1, test/docs-policies.test.ts 1, test/examples.test.ts 44-egress-rego.ts 1), and 1 door test (test/door.test.ts, receipt cannot be written after the origin acted) expected HTTP 500 but got 200. opa is not installed on the trial host.",
+      "production_install": "A separate npm install --omit=dev --ignore-scripts of packages/receipts dependencies gave 31510249 bytes of node_modules (99 packages); the probe's closure walk of the bun install gave 31126495 bytes (96 packages).",
+      "demo_cwd": "The demo resolves tsx and src/cli.ts from packages/receipts, so it must run with that directory as cwd; it writes packages/receipts/demo-out (gitignored), which the probe removes afterwards."
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": true,
+      "note": "Keyless and offline, the agent-custody gateway enforced a signed grant and a Cedar policy on MCP tool calls and receipted every call: a 50000 refund to verified cust_123 was executed (allow, observed by the gateway), a 500000 refund and a 50000 refund to unverified cust_999 were denied (no permit policy matched), and stripe.payout was denied as outside the delegation scopes. The transparency log held 4 leaves. The built CLI verified all 4 gateway receipts and both SDK receipts offline with public keys, and rejected the upstream tampered receipt, a receipt whose amount the probe edited, and a valid receipt checked against the wrong issuer key."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "The trial used the upstream refund demo with a stand-in Stripe server, not one sandboxed Dolios lane's MCP calls. Receipts were not compared with lane cage logs, so leverage over the current cage audit trail is not measured."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/agent-custody/probe.py ran the pinned checkout 065a02fcc455f4217cd4d10792caf744c7a7b8e7 (git rev-parse HEAD matched) under unshare -rn with loopback brought up and wrote probe:eval/evals/agent-custody/results.json: custody_gateway_trial_checks 26 of 26; upstream vitest suite 1212 passed, 13 failed, 11 skipped of 1236."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Installed and run only under $DOLIOS_TMP; child HOME, TMPDIR, XDG_*, npm and bun caches pointed inside the probe temp dir, and the watched HOME and cwd were unchanged. No API key, no GPU, no live money: the demo upstream is a stand-in Stripe server. The gateway generates signing keys locally (demo-out/keys), which stay in scratch. Boundary: the gateway only covers calls routed through it, the in-process SDK receipts are self-reported (claimed, not observed), and the coding-agent hook is not a sandbox, so receipts are audit evidence and never replace the lane cage. Apache-2.0 permits use and vendoring with NOTICE."
+    }
+  },
+  "value_legs_passed": 3,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Whether the gateway denies out-of-policy and out-of-scope calls, and whether edited receipts fail verification, is only visible by running the gateway and the verifier; docs alone do not show it.",
+    "bounded_surface": "The trial used one package, @agent-custody/receipts 0.16.8 (CLI dist/cli.js, MCP stdio gateway, offline verifier). The runtime is 32533220 bytes (dist 1406725 + production dependency closure 31126495, 96 packages), under the 50 MB I2 copy bar. The bun workspace install with dev dependencies and the docs site is much larger (node_modules 694251115 bytes).",
+    "isolatable": "Ran from the pinned checkout under $DOLIOS_TMP. Nothing was wired into the product runtime, no hook was installed into any agent home, and no lane was routed through the gateway.",
+    "reversible": "Removing the $DOLIOS_TMP scratch dir removes the checkout, node_modules, build output, and demo keys. The pin and catalog entry remain."
+  },
+  "evidence": [
+    "probe:eval/evals/agent-custody/results.json",
+    "probe:eval/evals/agent-custody/probe.py",
+    "entry:sources/entries/204-agent-custody.md",
+    "pin:065a02fcc455f4217cd4d10792caf744c7a7b8e7"
+  ],
+  "catalog_fit": {
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": false,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "findings": [
+    {
+      "kind": "demo-gateway",
+      "where": "eval/evals/agent-custody/results.json demo",
+      "detail": "The upstream refund demo exited 0. The agent saw only the granted tools customer.lookup and stripe.refund. A 50000 refund to verified cust_123 was executed through the gateway; a 500000 refund and a 50000 refund to unverified cust_999 were denied (no permit policy matched); stripe.payout was denied as outside the delegation scopes. The in-process SDK run executed one 50000 refund and denied one 500000 refund. The demo verified 6 receipts and reported the edited receipt NOT VERIFIED. The gateway log held 4 leaves."
+    },
+    {
+      "kind": "receipts-decoded",
+      "where": "eval/evals/agent-custody/results.json gateway_receipts_decoded",
+      "detail": "All 4 gateway receipts name issuer kind gateway, carry the signed delegation, and record the policy decision and execution as observed. The allowed refund receipt records policy allow and execution executed; the three denied receipts record policy deny and execution denied. Both SDK receipts name issuer kind sdk and record the decision as claimed."
+    },
+    {
+      "kind": "cli-verify",
+      "where": "eval/evals/agent-custody/results.json cli_verify",
+      "detail": "dist/cli.js verify exited 0 and printed VERIFIED for all 4 gateway receipts (gateway key, principal key, log) and both SDK receipts (app key). It exited 1 and printed NOT VERIFIED for the upstream tampered receipt, for the allowed receipt after the probe changed its amount to 1 inside the signed payload, and for the allowed receipt checked against the SDK app key."
+    },
+    {
+      "kind": "upstream-suite",
+      "where": "eval/evals/agent-custody/results.json upstream_suite",
+      "detail": "vitest run in packages/receipts with loopback up inside unshare -rn: 1212 passed, 13 failed, 11 skipped of 1236 tests in 82 files, exit 1. 12 failures are Rego tests that need the opa binary, which is not installed; 1 door.test.ts test expected HTTP 500 but got 200. The suite is recorded as measured; the probe only requires that it ran more than 0 tests."
+    },
+    {
+      "kind": "footprint",
+      "where": "eval/evals/agent-custody/results.json install_footprint",
+      "detail": "Runtime 32533220 bytes: packages/receipts/dist 1406725 bytes plus the production dependency closure 31126495 bytes (96 packages), under the 50000000 byte I2 copy bar. The bun install node_modules (dev dependencies and site included) is 694251115 bytes."
+    },
+    {
+      "kind": "caveats",
+      "where": "eval/evals/agent-custody/results.json upstream_suite",
+      "detail": "The upstream suite did not fully pass here (see upstream-suite). The demo upstream is a stand-in Stripe server, so no live money or provider credential was involved; a real Stripe path (init refunds --run) needs STRIPE_SECRET_KEY and was not run. The gateway covers only calls routed through it, SDK receipts are self-reported, and the coding hook is not a sandbox. The trial did not exercise observe mode on a Dolios lane. unshare -rn needs loopback brought up for the upstream suite."
+    }
+  ],
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP in observe mode on one sandboxed lane's MCP calls, with receipts compared against the lane cage logs; audit only, never a replacement for the cage. Re-run the upstream suite with the opa binary on PATH to cover the 12 Rego tests. The gateway demo used a stand-in Stripe server; no live money, no provider credentials. The 32.5 MB runtime is under the 50 MB I2 copy bar. No Feature GO.",
+  "why": "26 of 26 keyless offline checks passed: the gateway executed the in-policy refund, denied the over-limit, unverified-customer, and out-of-scope calls, and every receipt verified offline while edited receipts and a wrong issuer key were rejected. The runtime is under the 50 MB copy bar. Leverage over the lane cage audit trail is not yet measured on a sandboxed lane, so the evidence supports I1 staged evaluation only."
+}

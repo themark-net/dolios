@@ -1,0 +1,293 @@
+{
+  "tool": "agent-custody",
+  "entry": 204,
+  "source_url": "https://github.com/svayatta/agent-custody",
+  "pin": "065a02fcc455f4217cd4d10792caf744c7a7b8e7",
+  "upstream_head": "065a02fcc455f4217cd4d10792caf744c7a7b8e7",
+  "package": "@agent-custody/receipts",
+  "package_version": "0.16.8",
+  "license": "Apache-2.0",
+  "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "package_license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "package_json_sha256": "20f7c9a65009b4277ad3f7537978344fd193a2521acfab8a76b3bb63136351c6",
+  "bun_lock_sha256": "395e2f0f3dd2f03ea5813a5cead51f9d36b7445caeca61dc93b2c334fb271f7e",
+  "language": "TypeScript (Node.js >=22 or Bun), MCP stdio/HTTP gateway + CLI + SDK",
+  "engines": {
+    "node": ">=22"
+  },
+  "node_version": "v22.23.0",
+  "direct_dependencies": [
+    "@cedar-policy/cedar-wasm",
+    "@modelcontextprotocol/sdk",
+    "@open-policy-agent/opa-wasm",
+    "zod"
+  ],
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "npm_config_cache",
+      "BUN_INSTALL_CACHE_DIR"
+    ],
+    "loopback_up_before": false,
+    "action": "ip link set lo up",
+    "loopback_up_during_probe": true
+  },
+  "demo": {
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_ms": 3197.9,
+    "tools_visible": [
+      "customer.lookup",
+      "stripe.refund"
+    ],
+    "executed": [
+      "{\"refund_id\":\"re_3e5d2a74\",\"customer_id\":\"cust_123\",\"amount\":50000,\"status\":\"succeeded\"}",
+      "{\"refund_id\":\"re_sdk\",\"customer_id\":\"cust_123\",\"amount\":50000,\"status\":\"succeeded\"}"
+    ],
+    "denied": [
+      "Denied by policy: no permit policy matched (receipt 4caa1fe6-3548-48f1-8343-41a740c02986)",
+      "Denied by policy: no permit policy matched (receipt 150a1ec7-fe47-4085-8d65-7a5a2c57cb34)",
+      "Denied by policy: tool \"stripe.payout\" is not in the delegation scopes (receipt 1416f41b-df92-42c6-92c6-597072e759ab)",
+      "Denied by policy: no permit policy matched (receipt 522dd3cc-3ce6-4eca-8731-252698530c2e)"
+    ],
+    "verify_results": [
+      "VERIFIED",
+      "VERIFIED",
+      "VERIFIED",
+      "VERIFIED",
+      "NOT VERIFIED",
+      "VERIFIED",
+      "VERIFIED"
+    ],
+    "gateway_receipts": 4,
+    "sdk_receipts": 2,
+    "log_leaves": 4
+  },
+  "gateway_receipts_decoded": [
+    {
+      "decoded": true,
+      "tool": "stripe.payout",
+      "args": {
+        "amount": 100
+      },
+      "policy_decision": "deny",
+      "policy_errors": [
+        "tool \"stripe.payout\" is not in the delegation scopes"
+      ],
+      "execution_status": "denied",
+      "execution_reason": "tool \"stripe.payout\" is not in the delegation scopes",
+      "decision_provenance": "observed",
+      "execution_provenance": "observed",
+      "issuer_kind": "gateway",
+      "has_delegation": true
+    },
+    {
+      "decoded": true,
+      "tool": "stripe.refund",
+      "args": {
+        "amount": 50000,
+        "customer_id": "cust_999"
+      },
+      "policy_decision": "deny",
+      "policy_errors": [],
+      "execution_status": "denied",
+      "execution_reason": "no permit policy matched",
+      "decision_provenance": "observed",
+      "execution_provenance": "observed",
+      "issuer_kind": "gateway",
+      "has_delegation": true
+    },
+    {
+      "decoded": true,
+      "tool": "stripe.refund",
+      "args": {
+        "amount": 500000,
+        "customer_id": "cust_123"
+      },
+      "policy_decision": "deny",
+      "policy_errors": [],
+      "execution_status": "denied",
+      "execution_reason": "no permit policy matched",
+      "decision_provenance": "observed",
+      "execution_provenance": "observed",
+      "issuer_kind": "gateway",
+      "has_delegation": true
+    },
+    {
+      "decoded": true,
+      "tool": "stripe.refund",
+      "args": {
+        "amount": 50000,
+        "customer_id": "cust_123"
+      },
+      "policy_decision": "allow",
+      "policy_errors": [],
+      "execution_status": "executed",
+      "execution_reason": null,
+      "decision_provenance": "observed",
+      "execution_provenance": "observed",
+      "issuer_kind": "gateway",
+      "has_delegation": true
+    }
+  ],
+  "sdk_receipts_decoded": [
+    {
+      "decoded": true,
+      "tool": "stripe.refund",
+      "args": {
+        "amount": 500000,
+        "customer_id": "cust_123"
+      },
+      "policy_decision": "deny",
+      "policy_errors": [],
+      "execution_status": "denied",
+      "execution_reason": "no permit policy matched",
+      "decision_provenance": "claimed",
+      "execution_provenance": "claimed",
+      "issuer_kind": "sdk",
+      "has_delegation": false
+    },
+    {
+      "decoded": true,
+      "tool": "stripe.refund",
+      "args": {
+        "amount": 50000,
+        "customer_id": "cust_123"
+      },
+      "policy_decision": "allow",
+      "policy_errors": [],
+      "execution_status": "executed",
+      "execution_reason": null,
+      "decision_provenance": "claimed",
+      "execution_provenance": "claimed",
+      "issuer_kind": "sdk",
+      "has_delegation": false
+    }
+  ],
+  "cli_verify": {
+    "gateway_receipts": [
+      {
+        "exit_code": 0,
+        "result": "VERIFIED",
+        "tool": "stripe.payout",
+        "execution_status": "denied"
+      },
+      {
+        "exit_code": 0,
+        "result": "VERIFIED",
+        "tool": "stripe.refund",
+        "execution_status": "denied"
+      },
+      {
+        "exit_code": 0,
+        "result": "VERIFIED",
+        "tool": "stripe.refund",
+        "execution_status": "denied"
+      },
+      {
+        "exit_code": 0,
+        "result": "VERIFIED",
+        "tool": "stripe.refund",
+        "execution_status": "executed"
+      }
+    ],
+    "upstream_tampered_receipt": {
+      "exit_code": 1,
+      "result": "NOT VERIFIED"
+    },
+    "probe_edited_allowed_receipt": {
+      "exit_code": 1,
+      "result": "NOT VERIFIED",
+      "edited": true
+    },
+    "allowed_receipt_with_wrong_issuer_key": {
+      "exit_code": 1,
+      "result": "NOT VERIFIED"
+    },
+    "sdk_receipts": [
+      {
+        "exit_code": 0,
+        "result": "VERIFIED"
+      },
+      {
+        "exit_code": 0,
+        "result": "VERIFIED"
+      }
+    ]
+  },
+  "upstream_suite": {
+    "test_files": 82,
+    "tests": 1236,
+    "passed": 1212,
+    "failed": 13,
+    "skipped": 11,
+    "ran": true,
+    "exit_code": 1,
+    "timed_out": false,
+    "elapsed_ms": 32157.3,
+    "all_passed": false,
+    "opa_binary_on_path": false,
+    "failed_files": [
+      "test/check.test.ts",
+      "test/docs-policies.test.ts",
+      "test/door.test.ts",
+      "test/examples.test.ts",
+      "test/policy-rego.test.ts"
+    ]
+  },
+  "filesystem": {
+    "watched": [
+      "$HOME",
+      "$CWD"
+    ],
+    "changed": []
+  },
+  "install_footprint": {
+    "receipts_dist_bytes": 1406725,
+    "production_dependency_closure_bytes": 31126495,
+    "production_dependency_closure_packages": 96,
+    "production_dependency_closure_missing": [],
+    "runtime_dist_plus_production_dependencies_bytes": 32533220,
+    "runtime_over_50mb_bar": false,
+    "i2_copy_bar_bytes": 50000000,
+    "bun_install_node_modules_bytes": 694251115,
+    "checkout_bytes_with_git_and_node_modules": 836017687
+  },
+  "checks": {
+    "pin_matches": true,
+    "upstream_tracked_clean_before": true,
+    "license_apache_2_0": true,
+    "version_0_16_8": true,
+    "four_direct_dependencies": true,
+    "demo_exit_0": true,
+    "demo_tools_visible_are_granted_scopes": true,
+    "demo_gateway_refund_executed_and_sdk_refund_executed": true,
+    "demo_three_gateway_calls_and_one_sdk_call_denied": true,
+    "demo_receipts_verify_and_tampered_fails": true,
+    "demo_wrote_four_gateway_receipts": true,
+    "transparency_log_has_four_leaves": true,
+    "receipt_allowed_refund_observed_allow": true,
+    "receipt_over_limit_refund_denied": true,
+    "receipt_unverified_customer_refund_denied": true,
+    "receipt_out_of_scope_payout_denied": true,
+    "sdk_receipts_are_self_reported": true,
+    "cli_verifies_all_gateway_receipts": true,
+    "cli_rejects_upstream_tampered_receipt": true,
+    "cli_rejects_probe_edited_receipt": true,
+    "cli_rejects_receipt_under_wrong_issuer_key": true,
+    "cli_verifies_sdk_receipts": true,
+    "upstream_suite_ran_tests": true,
+    "upstream_tracked_clean_after": true,
+    "watched_paths_unchanged": true,
+    "runtime_under_50mb_copy_bar": true
+  },
+  "checks_passed": 26,
+  "checks_total": 26
+}

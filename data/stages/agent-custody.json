@@ -1,12 +1,12 @@
 {
   "name": "agent-custody",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/204-agent-custody.md",
   "github": "https://github.com/svayatta/agent-custody",
   "pin": "065a02fcc455f4217cd4d10792caf744c7a7b8e7",
   "license": "Apache-2.0",
-  "uses": "Gateway between agents and their tools that checks each MCP, REST or A2A call against a Cedar or Rego policy and writes a signed, offline-verifiable receipt for allowed and denied calls.",
+  "uses": "Gateway between agents and their tools that checks each MCP, REST or A2A call against a Cedar or Rego policy and writes a signed, offline-verifiable receipt for allowed and denied calls. I1 staged evaluation: an offline keyless trial of the gateway refund demo and offline receipt verification is recorded in eval/evals/agent-custody/.",
   "features": [
     "Cedar or Rego policy gateway",
     "signed time-limited grants",
@@ -15,7 +15,7 @@
     "observe-mode coding-agent hook"
   ],
   "potential": "medium",
-  "next_gate": "Trial in observe mode on one sandboxed lane's MCP calls under $DOLIOS_TMP, receipts compared with the lane cage logs; audit only, never a replacement for the cage. No Feature GO.",
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP in observe mode on one sandboxed lane's MCP calls, with receipts compared against the lane cage logs; audit only, never a replacement for the cage. Re-run the upstream suite with the opa binary on PATH to cover the 12 Rego tests. The gateway demo used a stand-in Stripe server; no live money, no provider credentials. The 32.5 MB runtime is under the 50 MB I2 copy bar. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
@@ -25,7 +25,9 @@
   ],
   "evidence": [
     "entry:sources/entries/204-agent-custody.md",
-    "pin:065a02fcc455f4217cd4d10792caf744c7a7b8e7"
+    "pin:065a02fcc455f4217cd4d10792caf744c7a7b8e7",
+    "probe:eval/evals/agent-custody/results.json",
+    "probe:eval/evals/agent-custody/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -61,6 +63,72 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-11-19"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-27",
+      "verdict": "eval/evals/agent-custody/VERDICT.json"
+    },
+    {
+      "kind": "ceiling",
+      "from": "",
+      "to": "I3",
+      "result": "raise",
+      "passed": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-27",
+      "verdict": "eval/evals/agent-custody/VERDICT.json"
+    }
+  ],
+  "tier_ceiling": "I3",
+  "ceiling_history": [
+    {
+      "from": "",
+      "to": "I3",
+      "by": "catalog_loop",
+      "date": "2026-12-27",
+      "reason": "rules passed for I3: R-not-excluded, HS-live-money, HS-release-deploy, HS-secrets, HS-runtime-takeover, HS-gpu-unapproved, HS-pull-over-25gb-unapproved, R-classifiable, R-modularity-gate, R-value-gate, R-catalog-fit",
+      "evidence": [
+        "eval/evals/agent-custody/VERDICT.json"
+      ],
+      "rules": [
+        "R-not-excluded",
+        "HS-live-money",
+        "HS-release-deploy",
+        "HS-secrets",
+        "HS-runtime-takeover",
+        "HS-gpu-unapproved",
+        "HS-pull-over-25gb-unapproved",
+        "R-classifiable",
+        "R-modularity-gate",
+        "R-value-gate",
+        "R-catalog-fit"
+      ]
     }
   ]
 }
