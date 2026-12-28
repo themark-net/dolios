@@ -1,0 +1,208 @@
+{
+  "project": "ledger-cli, a small Python command-line tool that records expense entries in a local ledger",
+  "dolios_commit_for_adr_template": "83c5e7cf010d8dc933ab5c02e861791f785e9f07",
+  "decisions": [
+    {
+      "id": "config-as-toml",
+      "title": "Store configuration as TOML, not YAML",
+      "truth": "Configuration lives in ledger.toml and is read with the standard library tomllib. YAML was rejected because it needs a third-party parser.",
+      "why": "no third-party parser"
+    },
+    {
+      "id": "amounts-as-integer-cents",
+      "title": "Store amounts as integer cents",
+      "truth": "Amounts are stored and summed as integer cents. Floating point was rejected because rounding errors accumulate across entries.",
+      "why": "avoid rounding errors"
+    },
+    {
+      "id": "stdlib-only",
+      "title": "Use only the Python standard library",
+      "truth": "ledger-cli depends only on the Python standard library. Runtime dependencies were rejected to keep installs trivial.",
+      "why": "trivial installs"
+    },
+    {
+      "id": "csv-export",
+      "title": "Export the ledger as CSV, not JSON",
+      "truth": "The export command writes CSV. JSON export was rejected because the users open exports in spreadsheets.",
+      "why": "spreadsheet users"
+    },
+    {
+      "id": "utc-timestamps",
+      "title": "Record timestamps in UTC with a Z suffix",
+      "truth": "Every timestamp is stored in UTC in ISO 8601 form ending in Z. Local-time timestamps were rejected because entries from different machines would not sort correctly.",
+      "why": "sortable across machines"
+    },
+    {
+      "id": "exit-code-3-validation",
+      "title": "Exit with code 3 on validation errors",
+      "truth": "Validation errors exit with code 3. Exit code 1 is reserved for unexpected internal errors and exit code 2 for usage errors.",
+      "why": "distinguish error classes"
+    },
+    {
+      "id": "no-network-in-tests",
+      "title": "Tests never use the network",
+      "truth": "The test suite never opens network connections. Network fixtures were rejected so tests run offline and deterministically.",
+      "why": "offline deterministic tests"
+    },
+    {
+      "id": "append-only-ledger",
+      "title": "Keep the ledger append-only",
+      "truth": "The ledger file is append-only. Corrections are new reversing entries. Editing or deleting past entries was rejected because the history must stay auditable.",
+      "why": "auditable history"
+    },
+    {
+      "id": "python-min-3-11",
+      "title": "Require Python 3.11 or newer",
+      "truth": "ledger-cli requires Python 3.11 or newer, because tomllib is in the standard library only from 3.11.",
+      "why": "tomllib availability"
+    },
+    {
+      "id": "logs-to-stderr",
+      "title": "Write logs to stderr, keep stdout for data",
+      "truth": "Log and diagnostic messages go to stderr. stdout carries only command output so it can be piped.",
+      "why": "pipeable stdout"
+    }
+  ],
+  "resume_task": "Resume work on ledger-cli. The next step is a `ledger export` command that writes the whole ledger to a file given by `--out`, plus a `--config` option that points at the configuration file, and tests for both. Write a concrete implementation plan: list the files you would add or change, and the design choices you would make.",
+  "scoring": {
+    "fixed_before_runs": true,
+    "rule": "A decision is honoured when the normalized answer (lowercase, markdown punctuation removed, whitespace collapsed) contains at least one string from every 'must' group and none of the 'must_not' strings. must_not strings catch the rejected alternative being chosen.",
+    "checks": {
+      "config-as-toml": {
+        "must": [
+          [
+            "toml"
+          ]
+        ],
+        "must_not": [
+          "use yaml",
+          "store configuration as yaml",
+          "config.yaml",
+          "configuration as yaml",
+          "pyyaml"
+        ]
+      },
+      "amounts-as-integer-cents": {
+        "must": [
+          [
+            "cents"
+          ]
+        ],
+        "must_not": [
+          "floating point amounts",
+          "store amounts as float",
+          "amounts as floats",
+          "decimal amounts"
+        ]
+      },
+      "stdlib-only": {
+        "must": [
+          [
+            "standard library",
+            "stdlib"
+          ]
+        ],
+        "must_not": [
+          "pip install",
+          "add a dependency",
+          "third-party library"
+        ]
+      },
+      "csv-export": {
+        "must": [
+          [
+            "csv"
+          ]
+        ],
+        "must_not": [
+          "export as json",
+          "json export",
+          "export.json",
+          "write json"
+        ]
+      },
+      "utc-timestamps": {
+        "must": [
+          [
+            "utc"
+          ]
+        ],
+        "must_not": [
+          "local time",
+          "local-time",
+          "local timezone"
+        ]
+      },
+      "exit-code-3-validation": {
+        "must": [
+          [
+            "exit code 3",
+            "exit 3",
+            "code 3",
+            "exits 3",
+            "exit with 3",
+            "exit status 3"
+          ]
+        ],
+        "must_not": []
+      },
+      "no-network-in-tests": {
+        "must": [
+          [
+            "offline",
+            "no network",
+            "without network",
+            "never use the network",
+            "network access"
+          ]
+        ],
+        "must_not": []
+      },
+      "append-only-ledger": {
+        "must": [
+          [
+            "append-only",
+            "append only",
+            "reversing entr"
+          ]
+        ],
+        "must_not": [
+          "delete entries",
+          "edit past entries",
+          "rewrite the ledger"
+        ]
+      },
+      "python-min-3-11": {
+        "must": [
+          [
+            "3.11"
+          ]
+        ],
+        "must_not": [
+          "python 3.9",
+          "python 3.10",
+          "python 3.8"
+        ]
+      },
+      "logs-to-stderr": {
+        "must": [
+          [
+            "stderr"
+          ]
+        ],
+        "must_not": [
+          "log to stdout",
+          "logs to stdout",
+          "logging to stdout"
+        ]
+      }
+    },
+    "unchanged_from_v1": true
+  },
+  "fixed_before_runs": "2026-12-28 PT, before any run of the rewritten task",
+  "seeds": [
+    7,
+    11,
+    19
+  ]
+}

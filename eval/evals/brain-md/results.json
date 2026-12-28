@@ -1,0 +1,337 @@
+{
+  "tool": "brain-md",
+  "entry": "sources/entries/184-brain-md.md",
+  "source_url": "https://github.com/mindmuxai/brain.md",
+  "pin": "5f7128dfd4c8635fa1f1678690d57d8bd3b1e770",
+  "upstream_head": "5f7128dfd4c8635fa1f1678690d57d8bd3b1e770",
+  "package": "@mindmux/brain-md",
+  "package_version": "0.4.1",
+  "license": "Apache-2.0",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "package_json_sha256": "199e13a2a39555282cb4430ce2136bfc2ab87db8003297e868a500efd94e8c0c",
+  "required_dependencies": [],
+  "required_dependency_count": 0,
+  "node_engines": ">=18",
+  "command_timeout_s": 60.0,
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME"
+    ],
+    "isolated_home_files_written": []
+  },
+  "runs": {
+    "help": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 24.9
+    },
+    "init_no_wire": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 25.1,
+      "files": [
+        "BRAIN.md",
+        "brain/index.md"
+      ]
+    },
+    "init_wired": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 25.6,
+      "files": [
+        "AGENTS.md",
+        "BRAIN.md",
+        "CLAUDE.md",
+        "brain/index.md"
+      ]
+    },
+    "create_page": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 25.8
+    },
+    "update_truth": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 26.2
+    },
+    "append_timeline": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 25.8
+    },
+    "list_pages": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 23.5
+    },
+    "read_page": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 24.1
+    },
+    "brain_dir": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 23.8
+    },
+    "invalid_id": {
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 22.0
+    },
+    "invalid_category": {
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 22.1
+    },
+    "missing_page": {
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_ms": 22.7
+    },
+    "reindex": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 24.4
+    },
+    "lint_links": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 23.6
+    },
+    "scenario_init": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 26.7
+    },
+    "scenario_create_config-as-toml": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 23.7
+    },
+    "scenario_truth_config-as-toml": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 24.8
+    },
+    "scenario_read_config-as-toml": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 20.6
+    },
+    "scenario_create_amounts-as-integer-cents": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 21.0
+    },
+    "scenario_truth_amounts-as-integer-cents": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 21.6
+    },
+    "scenario_read_amounts-as-integer-cents": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.1
+    },
+    "scenario_create_stdlib-only": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.1
+    },
+    "scenario_truth_stdlib-only": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 21.5
+    },
+    "scenario_read_stdlib-only": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.4
+    },
+    "scenario_create_csv-export": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 21.1
+    },
+    "scenario_truth_csv-export": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 20.7
+    },
+    "scenario_read_csv-export": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.5
+    },
+    "scenario_create_utc-timestamps": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.6
+    },
+    "scenario_truth_utc-timestamps": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 20.4
+    },
+    "scenario_read_utc-timestamps": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 17.4
+    },
+    "scenario_create_exit-code-3-validation": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.7
+    },
+    "scenario_truth_exit-code-3-validation": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 22.6
+    },
+    "scenario_read_exit-code-3-validation": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 19.5
+    },
+    "scenario_create_no-network-in-tests": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 20.0
+    },
+    "scenario_truth_no-network-in-tests": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 20.9
+    },
+    "scenario_read_no-network-in-tests": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 17.4
+    },
+    "scenario_create_append-only-ledger": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 19.0
+    },
+    "scenario_truth_append-only-ledger": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 21.4
+    },
+    "scenario_read_append-only-ledger": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.5
+    },
+    "scenario_create_python-min-3-11": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 19.8
+    },
+    "scenario_truth_python-min-3-11": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 21.0
+    },
+    "scenario_read_python-min-3-11": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.7
+    },
+    "scenario_create_logs-to-stderr": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 20.2
+    },
+    "scenario_truth_logs-to-stderr": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 20.8
+    },
+    "scenario_read_logs-to-stderr": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 17.1
+    },
+    "scenario_list": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 18.0
+    },
+    "scenario": {
+      "init_exit": 0,
+      "decisions": 10,
+      "written": 10,
+      "read_back": 10,
+      "listed": 10,
+      "index_snippets": 10
+    }
+  },
+  "filesystem": {
+    "watched": [
+      "$HOME",
+      "$CWD",
+      "$HOME/.claude",
+      "$HOME/.codex",
+      "$HOME/.agents",
+      "$HOME/.cursor",
+      "$HOME/.mindmux",
+      "$HOME/.config/opencode",
+      "$HOME/.pi"
+    ],
+    "changed": [],
+    "state_dirs_changed": 0
+  },
+  "install_footprint": {
+    "checkout_without_git_bytes": 219173,
+    "runtime_dependencies_bytes": 0,
+    "runtime_over_50mb_bar": false,
+    "i2_copy_bar_bytes": 50000000
+  },
+  "memory": {
+    "probe_peak_rss_kb": 27068,
+    "children_peak_rss_kb": 27976,
+    "peak_rss_kb": 27976,
+    "method": "resource.getrusage ru_maxrss for the probe and its children"
+  },
+  "checks": {
+    "pin_matches": true,
+    "upstream_tracked_clean_before": true,
+    "license_apache_2_0": true,
+    "version_0_4_1": true,
+    "no_runtime_dependencies": true,
+    "help_exit_0": true,
+    "init_no_wire_creates_brain": true,
+    "init_no_wire_leaves_agent_files_unwritten": true,
+    "init_default_wires_agent_files": true,
+    "create_page_writes_decision_page": true,
+    "update_truth_records_text": true,
+    "append_timeline_adds_entry": true,
+    "list_pages_lists_decision": true,
+    "read_page_returns_truth": true,
+    "brain_dir_resolves_scratch_brain": true,
+    "invalid_id_exit_1": true,
+    "invalid_category_exit_1": true,
+    "missing_page_exit_1": true,
+    "reindex_exit_0": true,
+    "lint_links_ok": true,
+    "scenario_ten_decisions_written_via_cli": true,
+    "scenario_decisions_read_back_via_cli": true,
+    "scenario_list_pages_lists_all": true,
+    "scenario_index_carries_truth_snippets": true,
+    "isolated_home_unchanged": true,
+    "watched_paths_unchanged": true,
+    "upstream_tracked_clean_after": true
+  },
+  "checks_passed": 27,
+  "checks_total": 27
+}
