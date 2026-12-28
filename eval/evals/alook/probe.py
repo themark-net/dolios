@@ -123,6 +123,8 @@ def stop_group(proc: subprocess.Popen) -> None:
             continue
         if sig == signal.SIGTERM:
             # Give the group a moment to leave after SIGTERM, then SIGKILL whatever remains.
+            if not own_group and not group_alive(pgid):
+                break  # nothing left in the group
             time.sleep(0.2)
     try:
         proc.wait(timeout=10)
@@ -173,13 +175,25 @@ def run(cmd: list[str], cwd: Path, env: dict, timeout: int = TIMEOUT_S) -> dict:
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run git in its own session; on timeout kill its whole process group.
+
+    A hanging git can spawn helpers (credential helpers, hooks, fsmonitor) that
+    stay in git's process group, so the timeout kills the group, not only git.
+    """
     cmd = ["git", "-C", str(repo), *args]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            stdin=subprocess.DEVNULL, start_new_session=True)
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=GIT_TIMEOUT_S)
-    except subprocess.TimeoutExpired as exc:
-        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        return subprocess.CompletedProcess(cmd, 124, out, err + "\ngit timed out after %ds" % GIT_TIMEOUT_S)
+        out, err = proc.communicate(timeout=GIT_TIMEOUT_S)
+        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+    except subprocess.TimeoutExpired:
+        stop_group(proc)
+        try:
+            out, err = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, err = proc.communicate()
+        return subprocess.CompletedProcess(cmd, 124, out or "", (err or "") + "\ngit timed out after %ds" % GIT_TIMEOUT_S)
 
 
 def loopback_up() -> bool:
@@ -368,6 +382,19 @@ def child_env(base_env, td: Path) -> tuple[dict, Path]:
     return env, iso_home
 
 
+def online_wait_s() -> float:
+    """Seconds to wait for the paired machine to come online (default 60).
+
+    ALOOK_PROBE_ONLINE_WAIT_S shortens the wait for offline stub runs in tests.
+    """
+    raw = os.environ.get("ALOOK_PROBE_ONLINE_WAIT_S", "")
+    try:
+        value = float(raw) if raw else 60.0
+    except ValueError:
+        return 60.0
+    return value if value >= 0 else 60.0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream", required=True)
@@ -487,7 +514,7 @@ def main() -> int:
                           "--server-url", WEB, "--ws-url", WS], app, env, timeout=TIMEOUT_S)
             pair["daemon_start_exit"] = dstart["exit_code"]
             pair["daemon_start_timed_out"] = dstart["timed_out"]
-            online_deadline = time.perf_counter() + 60
+            online_deadline = time.perf_counter() + online_wait_s()
             machines: list = []
             while True:
                 code_m, body_m = client.call("GET", "/api/community/machines")

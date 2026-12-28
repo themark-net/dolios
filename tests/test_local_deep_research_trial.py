@@ -115,7 +115,7 @@ class LocalDeepResearchTrialArtifacts(unittest.TestCase):
         paths = sorted(EVAL.rglob("*")) + [CARD]
         scanned = 0
         for path in paths:
-            if not path.is_file():
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             scanned += 1
@@ -321,6 +321,70 @@ class LocalDeepResearchProbeExitCodes(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, proc.stderr)
             self.assertIn("upstream HEAD %s is not the pin %s" % (head, PIN), proc.stderr)
             self.assertEqual(out.read_text(encoding="utf-8"), "sentinel\n")
+
+
+def _load_probe_for_snapshot_test():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ldr_probe_snapshot_test", PROBE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _rss_kb_snapshot_test() -> int:
+    try:
+        for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1])
+    except OSError:
+        pass
+    return 0
+
+
+class LocalDeepResearchSnapshotIsShallow(unittest.TestCase):
+    """The watched-path snapshot must not recurse into or read the real HOME."""
+
+    def snap(self, mod, base):
+        return mod.snapshot([base])
+
+    def test_snapshot_is_shallow_and_never_reads_contents(self):
+        # Fail: the snapshot recurses through the real HOME and reads whole files
+        # into memory, which exhausted host memory on a HOME with a very large file.
+        # Recover: only top-level entries are listed and only metadata is recorded.
+        import time
+        mod = _load_probe_for_snapshot_test()
+        with tempfile.TemporaryDirectory(prefix="snap-") as tmp:
+            base = Path(tmp) / "watched"
+            (base / "deep" / "deeper").mkdir(parents=True)
+            (base / "deep" / "deeper" / "nested.txt").write_text("x", encoding="utf-8")
+            big = base / "big.bin"
+            with open(big, "wb") as fh:
+                fh.truncate(8 * 1024 ** 3)  # sparse: costs no disk, but 8 GiB if read
+            (base / "top.txt").write_text("a", encoding="utf-8")
+            (base / "real").mkdir()
+            (base / "to_dir").symlink_to(base / "real")
+            (base / "broken").symlink_to(base / "missing")
+            before_rss = _rss_kb_snapshot_test()
+            t0 = time.monotonic()
+            snap = self.snap(mod, base)
+            elapsed = time.monotonic() - t0
+            after_rss = _rss_kb_snapshot_test()
+            self.assertLess(elapsed, 5, "snapshot took %.2f s next to an 8 GiB sparse file" % elapsed)
+            self.assertLess(after_rss - before_rss, 512 * 1024, "snapshot memory grew like a content read")
+            keys = sorted(Path(k).name for k in snap)
+            self.assertEqual(keys, ["big.bin", "broken", "deep", "real", "to_dir", "top.txt"])
+            self.assertEqual(snap[str(base / "deep")], "dir")
+            self.assertTrue(snap[str(base / "big.bin")].startswith("file:%d:" % (8 * 1024 ** 3)))
+            self.assertTrue(snap[str(base / "to_dir")].startswith("link:"))
+            self.assertTrue(snap[str(base / "broken")].startswith("link:"))
+            (base / "deep" / "deeper" / "another.txt").write_text("y", encoding="utf-8")
+            self.assertEqual(self.snap(mod, base), snap, "nested change altered a shallow snapshot")
+            (base / "new.txt").write_text("z", encoding="utf-8")
+            self.assertNotEqual(self.snap(mod, base), snap, "new top-level file was not detected")
+        src = PROBE.read_text(encoding="utf-8")
+        snap_src = src[src.index("def _entry_kind("):src.index("\ndef ", src.index("def snapshot(") + 1)]
+        self.assertNotIn("read_bytes", snap_src)
+        self.assertNotIn("rglob", snap_src)
 
 
 if __name__ == "__main__":

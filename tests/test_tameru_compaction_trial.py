@@ -189,5 +189,91 @@ class TameruProbeFailsClosedOnFailedCheck(unittest.TestCase):
             self.assertEqual(proc.returncode, 1, (proc.stdout, proc.stderr, failed))
 
 
+def _load_probe_for_snapshot_test():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tameru_probe_snapshot_test", PROBE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _rss_kb_snapshot_test() -> int:
+    try:
+        for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1])
+    except OSError:
+        pass
+    return 0
+
+
+class TameruSnapshotIsShallow(unittest.TestCase):
+    """The watched HOME/cwd snapshot must not recurse into or read file contents."""
+
+    def test_home_snapshot_is_shallow_and_never_reads_contents(self):
+        # Fail: the snapshot recurses through the real HOME and reads files into
+        # memory, which can exhaust host memory on a HOME with a very large file.
+        # Recover: HOME, repo root, and cwd are listed one level deep, metadata only.
+        import time
+        mod = _load_probe_for_snapshot_test()
+        with tempfile.TemporaryDirectory(prefix="snap-") as tmp:
+            base = Path(tmp) / "watched"
+            (base / "deep" / "deeper").mkdir(parents=True)
+            (base / "deep" / "deeper" / "nested.txt").write_text("x", encoding="utf-8")
+            big = base / "big.bin"
+            with open(big, "wb") as fh:
+                fh.truncate(8 * 1024 ** 3)  # sparse: costs no disk, but 8 GiB if read
+            (base / "top.txt").write_text("a", encoding="utf-8")
+            (base / "real").mkdir()
+            (base / "to_dir").symlink_to(base / "real")
+            (base / "broken").symlink_to(base / "missing")
+            before_rss = _rss_kb_snapshot_test()
+            t0 = time.monotonic()
+            snap = mod.snapshot([base], [base])
+            elapsed = time.monotonic() - t0
+            after_rss = _rss_kb_snapshot_test()
+            self.assertLess(elapsed, 5, "snapshot took %.2f s next to an 8 GiB sparse file" % elapsed)
+            self.assertLess(after_rss - before_rss, 512 * 1024, "snapshot memory grew like a content read")
+            self.assertEqual(sorted(snap), [str(base)])
+            (base / "deep" / "deeper" / "another.txt").write_text("y", encoding="utf-8")
+            self.assertEqual(mod.snapshot([base], [base]), snap, "nested change altered a shallow snapshot")
+            (base / "new.txt").write_text("z", encoding="utf-8")
+            self.assertNotEqual(mod.snapshot([base], [base]), snap, "new top-level file was not detected")
+            # Without the shallow list the tool state dir is walked recursively, still metadata only.
+            deep_before = mod.snapshot([base])
+            (base / "deep" / "deeper" / "third.txt").write_text("w", encoding="utf-8")
+            self.assertNotEqual(mod.snapshot([base]), deep_before)
+            missing = Path(tmp) / "absent-state"
+            self.assertEqual(mod.snapshot([missing], [missing])[str(missing)], "absent")
+
+        src = PROBE.read_text(encoding="utf-8")
+        snap_src = src[src.index("def _entry_kind("):src.index("\ndef ", src.index("def snapshot(") + 1)]
+        self.assertNotIn("read_bytes", snap_src)
+        self.assertNotIn("rglob", snap_src)
+
+
+
+    def test_state_dir_walk_does_not_follow_symlinks(self):
+        # Fail: the tool state dir walk uses followlinks=True, so a symlink inside
+        # the state dir leads the walk into an unrelated tree (possibly huge).
+        # Recover: symlinks are recorded by target and never descended into.
+        mod = _load_probe_for_snapshot_test()
+        with tempfile.TemporaryDirectory(prefix="snap-link-") as tmp:
+            root = Path(tmp)
+            state = root / "state"
+            (state / "sub").mkdir(parents=True)
+            outside = root / "outside"
+            (outside / "inner").mkdir(parents=True)
+            (outside / "inner" / "a.txt").write_text("a", encoding="utf-8")
+            (state / "sub" / "link_dir").symlink_to(outside)
+            (state / "broken").symlink_to(root / "missing")
+            before = mod.snapshot([state])
+            (outside / "inner" / "b.txt").write_text("b", encoding="utf-8")
+            (outside / "c.txt").write_text("c", encoding="utf-8")
+            self.assertEqual(mod.snapshot([state]), before,
+                             "state dir walk followed a symlink into another tree")
+            (state / "sub" / "own.txt").write_text("own", encoding="utf-8")
+            self.assertNotEqual(mod.snapshot([state]), before, "write inside the state dir was not detected")
+
 if __name__ == "__main__":
     unittest.main()

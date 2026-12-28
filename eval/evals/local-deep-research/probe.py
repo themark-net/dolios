@@ -100,22 +100,80 @@ def du_bytes(path: Path) -> int | None:
     return int(proc.stdout.split()[0])
 
 
+
+def _entry_kind(e: os.DirEntry) -> str:
+    """Metadata string for one directory entry; never reads file contents."""
+    try:
+        st = e.stat(follow_symlinks=False)
+        if e.is_symlink():
+            kind = "link:" + os.readlink(e.path)
+        elif e.is_dir(follow_symlinks=False):
+            return "dir"
+        else:
+            kind = "file"
+        return "%s:%d:%d" % (kind, st.st_size, st.st_mtime_ns)
+    except OSError:
+        return "unreadable"
+
+
+def _top_level(base: Path) -> dict[str, str]:
+    try:
+        entries = list(os.scandir(base))
+    except OSError:
+        return {}
+    return {e.name: _entry_kind(e) for e in entries if e.name != "__pycache__"}
+
+
 def snapshot(bases: list[Path]) -> dict[str, str]:
+    """Shallow metadata snapshot of the top-level entries of each watched base.
+
+    Only the direct children of each base are listed (os.scandir), and only
+    type, size, and mtime are recorded. File contents are never read and
+    subdirectories are never recursed into, so a watched HOME that holds very
+    large files (disk images, blockchain databases) cannot exhaust memory.
+    Directories are compared by name and kind only, so unrelated host activity
+    inside them does not flake the check; symlinks are recorded by target and
+    never followed.
+    """
     out: dict[str, str] = {}
     for base in bases:
-        if not base.exists():
+        if not base.is_dir():
             continue
-        for p in sorted(base.rglob("*")):
-            rel = str(p.relative_to(base))
-            if "__pycache__" in rel:
-                continue
+        for name, kind in _top_level(base).items():
+            out[str(base / name)] = kind
+    return out
+
+def state_metadata(state: Path) -> dict[str, str]:
+    """Metadata-only listing of the tool's own state dir (~/.local/share/local-deep-research).
+
+    The shallow HOME snapshot compares top-level directories by kind only, so a
+    write inside this known state location would otherwise go unnoticed. The
+    walk stays inside this one directory, records type, size, and mtime, never
+    reads file contents, and never follows symlinks.
+    """
+    out: dict[str, str] = {}
+    try:
+        st = state.lstat()
+    except FileNotFoundError:
+        return {str(state): "absent"}
+    except OSError:
+        return {str(state): "unreadable"}
+    out[str(state)] = "%d:%d" % (st.st_size, st.st_mtime_ns)
+    if not state.is_dir() or state.is_symlink():
+        return out
+    for dirpath, dirnames, filenames in os.walk(state, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d != "__pycache__")
+        for name in dirnames + sorted(filenames):
+            p = Path(dirpath) / name
             try:
+                st = p.lstat()
                 if p.is_symlink():
-                    out[str(p)] = "link:" + os.readlink(p)
-                elif p.is_file():
-                    out[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
+                    kind = "link:" + os.readlink(p)
+                elif p.is_dir():
+                    kind = "dir"
                 else:
-                    out[str(p)] = "dir"
+                    kind = "file"
+                out[str(p)] = "%s:%d:%d" % (kind, st.st_size, st.st_mtime_ns)
             except OSError:
                 out[str(p)] = "unreadable"
     return out
@@ -254,6 +312,8 @@ def main() -> int:
     cwd = Path.cwd().resolve()
     watched = [home, cwd]
     before = snapshot(watched)
+    state_dir = home / ".local" / "share" / "local-deep-research"
+    state_before = state_metadata(state_dir)
 
     # 1. source-based quick_summary with fake model + fixed retriever, twice.
     runs = []
@@ -358,6 +418,7 @@ def main() -> int:
         helpers["default_settings"] = {"raised": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
 
     after = snapshot(watched)
+    state_after = state_metadata(state_dir)
 
     # 6. console scripts, each in a child process with its own isolated HOME.
     bindir = Path(sys.executable).parent  # venv bin, not the resolved system interpreter
@@ -404,9 +465,10 @@ def main() -> int:
     pytest_installed = importlib.metadata.packages_distributions().get("pytest") is not None
 
     roots = [("$HOME", home), ("$CWD", cwd)]
-    changed = sorted(
-        label(p, roots) for p in set(before) | set(after) if before.get(p) != after.get(p)
-    )
+    changed_paths = set(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    changed_paths |= set(k for k in set(state_before) | set(state_after)
+                         if state_before.get(k) != state_after.get(k))
+    changed = sorted(set(label(p, roots) for p in changed_paths))
 
     try:
         package_version = importlib.metadata.version("local-deep-research")
