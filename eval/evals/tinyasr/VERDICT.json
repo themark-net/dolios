@@ -1,0 +1,235 @@
+{
+  "metric": "stt_trial_checks",
+  "threshold": 15,
+  "value": 15,
+  "value_gate": "pass",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-27",
+  "source_url": "https://github.com/dkaraush/tinyasr",
+  "pin": "39021c5372df3d311c9968583c60331e03ab097b",
+  "upstream_head": "39021c5372df3d311c9968583c60331e03ab097b",
+  "upstream_head_at_trial": "39021c5372df3d311c9968583c60331e03ab097b",
+  "upstream_head_note": "Upstream HEAD on 2026-12-27 was the card pin 39021c5372df3d311c9968583c60331e03ab097b.",
+  "license": "GPL-3.0",
+  "license_expression": "GPL-3.0-or-later",
+  "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "cargo_toml_sha256": "2f378d093bc0744cf771ef8b8ffc86ed10f898d5925710da5871f417bba48c44",
+  "package_version": "0.1.0",
+  "rust_edition": "2024",
+  "language": "Rust library with a C API (include/tinyasr.h, include/tinylid.h); no command-line tool",
+  "direct_dependencies": 0,
+  "build": "cargo build --release --features c-api --offline with Rust 1.101.0 unpacked under $DOLIOS_TMP (no cargo on the host); gcc 15.2.0 linked eval/evals/tinyasr/harness.c against libtinyasr.a",
+  "installed": true,
+  "install_scope": "$DOLIOS_TMP: pinned checkout, scratch Rust toolchain, and cargo target dir; nothing installed on the host",
+  "call": {
+    "api": "C API include/tinyasr.h: tinyasr_load_file + tinyasr_file_new/push/finish/next (file mode), tinyasr_session_new/push/finish (streaming mode)",
+    "harness": "eval/evals/tinyasr/harness.c compiled with gcc against libtinyasr.a",
+    "language": "en",
+    "beam": 4,
+    "model": "models/en-es-it-pt.tzf.gz (English pack en-es-it-pt) + models/silero_vad.onnx.gz"
+  },
+  "clip": {
+    "argument": "--wav (not stored in this repository)",
+    "sha256": "13f2ca57b38d7feda51a0e623612cefffe67238c69b1fbd49fef6ee7e0209ec0",
+    "expected_sha256": "13f2ca57b38d7feda51a0e623612cefffe67238c69b1fbd49fef6ee7e0209ec0",
+    "source_url": "https://github.com/openai/whisper/blob/main/tests/jfk.flac",
+    "source": "openai/whisper tests/jfk.flac (public-domain 1961 inaugural address excerpt), converted to 16 kHz mono 16-bit PCM",
+    "reference": "And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 16000,
+    "frames": 176000,
+    "seconds": 11.0
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true
+  },
+  "measured": {
+    "checks": {
+      "pin_matches": true,
+      "upstream_clean": true,
+      "license_gpl3": true,
+      "version_0_1_0": true,
+      "zero_direct_dependencies": true,
+      "library_api_version_10": true,
+      "model_has_english": true,
+      "file_beam4_exit_0": true,
+      "file_beam4_transcript_exact": true,
+      "file_beam4_word_timestamps_monotonic": true,
+      "file_beam4_deterministic_repeat": true,
+      "silence_yields_no_words": true,
+      "unsupported_language_rejected": true,
+      "truncated_model_rejected": true,
+      "watched_paths_unchanged": true
+    },
+    "checks_passed": 15,
+    "checks_total": 15,
+    "install_footprint": {
+      "static_library_bytes": 29501016,
+      "english_pack_gz_bytes": 32201841,
+      "english_pack_uncompressed_bytes": 36923569,
+      "silero_vad_gz_bytes": 1936861,
+      "runtime_library_plus_english_models_bytes": 63639718,
+      "harness_binary_bytes": 6662144,
+      "harness_dynamic_libraries": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "build_dir_bytes": 35996898,
+      "checkout_bytes_with_git": 3439127696,
+      "checkout_model_files": 41,
+      "checkout_models_bytes": 1361016337,
+      "direct_dependencies": 0,
+      "installed_distributions": 0,
+      "i2_copy_bar_bytes": 50000000,
+      "runtime_over_i2_copy_bar": true,
+      "runtime_to_i2_copy_bar_ratio": 1.27
+    },
+    "file_beam4": {
+      "text": "And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.",
+      "wer": 0.0,
+      "word_errors": 0,
+      "reference_words": 22,
+      "pieces": 2,
+      "elapsed_ms": 439.6,
+      "repeat_elapsed_ms": 438.4,
+      "peak_rss_kb": 72428,
+      "repeat_identical": true,
+      "timestamps_monotonic": true
+    },
+    "file_beam1": {
+      "text": "And so my fellow Americans. Ask not what your country can do for you ask what you can do for your country.",
+      "wer": 0.0
+    },
+    "stream_beam4": {
+      "text": "And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.",
+      "wer": 0.0,
+      "elapsed_ms": 2477.3,
+      "peak_rss_kb": 77392
+    },
+    "silence_3s": {
+      "exit_code": 0,
+      "words": 0
+    },
+    "unsupported_language_de": {
+      "exit_code": 5,
+      "stderr": "file_new failed: this model does not have the language given: tinyasr recognizes in exactly one, of this model's: en, es, it, pt. To choose among several, run tinylid first (tinylid_detect; Rust: lid::Model::detect) and pass its answer"
+    },
+    "truncated_model": {
+      "exit_code": 3,
+      "stderr": "load failed: model file: truncated"
+    },
+    "filesystem": {
+      "watched": [
+        "$HOME",
+        "$CWD"
+      ],
+      "changed": []
+    },
+    "manual_observations_outside_probe": {
+      "strace": "strace -f under unshare -rn on the harness showed only read-only opens (loader cache, libc, libm, libgcc_s, the two model files, the PCM clip), no write, create, rename, or unlink, and no socket or connect call.",
+      "synthetic_speech": "espeak-ng 1.52.0 speech was transcribed poorly. At default speed, beam 1 gave 'Run the smoke S and report S are fail. If it fails, fix the first route on and run it once more.' and beam 4 dropped the first sentence ('If it fails, fix the first route on and run it once more.'). Slowed to speed 120, en-us beam 1 gave 'Run the smoke test and report test Rail fail. If it failed fix the first root cause and run it once more.' The reference sentence was 'Run the smoke test and report pass or fail. If it fails, fix the first root cause and run it once more.'",
+      "standalone_timing": "An earlier standalone harness run of the same clip took about 0.23 s wall with about 72 MB peak RSS; the probe run measured 439.6 ms including process start under /usr/bin/time."
+    }
+  },
+  "value_criteria": {
+    "trial_ok": true,
+    "gap_fill": {
+      "met": true,
+      "note": "Keyless offline CPU transcription through the C API returned the exact reference transcript for the 11 s JFK clip (0 of 22 words wrong) in file mode at beam 4 and in streaming mode, with monotonic word timestamps. It is a small CPU speech-to-text library beside the faster-whisper path in examples/voice-stt-edge."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "Only one clean 11 s English clip of real speech was scored. No comparison with faster-whisper base.en was run, and synthetic espeak-ng speech was transcribed poorly (beam 4 dropped the first sentence). Accuracy on Dolios voice commands is not measured."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/tinyasr/probe.py built the harness against libtinyasr.a from the pinned checkout 39021c5372df3d311c9968583c60331e03ab097b (git rev-parse HEAD matched) under unshare -rn and wrote probe:eval/evals/tinyasr/results.json: stt_trial_checks 15 of 15."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Built and run only under $DOLIOS_TMP with an isolated HOME; the harness opened files read-only, and the watched HOME and cwd were unchanged. GPL-3.0-or-later is copyleft: linking the library into a distributed Dolios component would impose GPL terms, so any future use must stay out-of-process. No API key, no GPU."
+    }
+  },
+  "value_legs_passed": 3,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The C API in include/tinyasr.h is called from a small C harness; the crate has zero dependencies.",
+    "bounded_surface": "The minimum English runtime is 63639718 bytes (libtinyasr.a 29501016 + English pack 32201841 gz + Silero VAD 1936861 gz), 1.27x the 50 MB I2 copy bar. The checkout is 3439127696 bytes including git, with 41 bundled model files totalling 1361016337 bytes.",
+    "isolatable": "Built and run only under $DOLIOS_TMP with an isolated HOME. Nothing was wired into the product runtime.",
+    "reversible": "Removing the $DOLIOS_TMP scratch dir removes the checkout, toolchain, and build. The pin and catalog entry remain."
+  },
+  "evidence": [
+    "probe:eval/evals/tinyasr/results.json",
+    "probe:eval/evals/tinyasr/probe.py",
+    "entry:sources/entries/250-tinyasr.md",
+    "pin:39021c5372df3d311c9968583c60331e03ab097b"
+  ],
+  "catalog_fit": {
+    "verdict": "fit",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "fit": true,
+    "overlap_with": null,
+    "advisory": true
+  },
+  "findings": [
+    {
+      "kind": "offline-transcription",
+      "where": "eval/evals/tinyasr/results.json file_beam4",
+      "detail": "File mode, language en, beam 4, returned 'And so my fellow Americans. Ask not what your country can do for you. Ask what you can do for your country.' with 0 of 22 reference words wrong and monotonic word timestamps, in 439.6 ms with peak RSS 72428 KB. A repeat returned identical words."
+    },
+    {
+      "kind": "streaming-and-beam1",
+      "where": "eval/evals/tinyasr/results.json stream_beam4, file_beam1",
+      "detail": "Streaming mode at beam 4 returned the same exact transcript in 2477.3 ms (peak RSS 77392 KB). File mode at beam 1 returned the same words but wrote 'you ask' without a period or capital A; the normalized word error rate is 0."
+    },
+    {
+      "kind": "silence-and-errors",
+      "where": "eval/evals/tinyasr/results.json silence, unsupported_language_de, truncated_model",
+      "detail": "Three seconds of silence returned no words (exit 0). Language de was rejected with exit 5 ('this model does not have the language given'). A model truncated to 1000 bytes was rejected with exit 3 ('model file: truncated')."
+    },
+    {
+      "kind": "synthetic-speech-degrades",
+      "where": "manual espeak-ng runs, not in results.json",
+      "detail": "espeak-ng synthetic speech was transcribed poorly, and at beam 4 the first sentence was dropped. The exact result holds for the one real-speech clip only."
+    },
+    {
+      "kind": "footprint",
+      "where": "eval/evals/tinyasr/results.json install_footprint",
+      "detail": "libtinyasr.a 29501016 bytes; English runtime with the compressed English pack and VAD 63639718 bytes, above the 50 MB I2 copy bar; checkout 3439127696 bytes with 1.36 GB of bundled models. Zero crate dependencies and zero installed distributions."
+    },
+    {
+      "kind": "toolchain",
+      "where": "build",
+      "detail": "No cargo is installed on the host. Rust 1.101.0 was unpacked under $DOLIOS_TMP for the build; the release build took about 10.7 s."
+    },
+    {
+      "kind": "license-copyleft",
+      "where": "LICENSE, Cargo.toml",
+      "detail": "GPL-3.0-or-later. Local catalog evaluation is fine; statically linking the library into Apache-2.0 Dolios would impose GPL terms, so any future use must stay out-of-process."
+    },
+    {
+      "kind": "no-writes",
+      "where": "eval/evals/tinyasr/results.json filesystem; manual strace",
+      "detail": "The watched HOME and cwd were unchanged. strace showed read-only opens only, with no writes and no sockets."
+    },
+    {
+      "kind": "clip-not-committed",
+      "where": "eval/evals/tinyasr/results.json clip",
+      "detail": "The 16 kHz mono WAV is passed with --wav and is not stored in the repository. The probe exits 2 if it is missing or its SHA256 is not 13f2ca57b38d7feda51a0e623612cefffe67238c69b1fbd49fef6ee7e0209ec0. Source: https://github.com/openai/whisper/blob/main/tests/jfk.flac."
+    }
+  ],
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP and compares tinyasr with faster-whisper base.en from examples/voice-stt-edge on the same short Dolios voice-command clips, including synthetic and noisy speech. Any use stays out-of-process because of GPL-3.0-or-later. The 63.6 MB English runtime is above the 50 MB I2 copy bar. No Feature GO.",
+  "why": "15 of 15 keyless offline checks passed, including an exact transcript of one real-speech clip. Value is not yet shown against the current local speech-to-text path, and the runtime is over the I2 copy bar, so the evidence supports I1 staged evaluation only."
+}
