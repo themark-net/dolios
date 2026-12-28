@@ -1192,3 +1192,73 @@ class LocalPriceStalenessTests(unittest.TestCase):
             with self.subTest(row=name):
                 self.assertTrue(mc.quote_is_stale(row, 46), name)
                 self.assertTrue(mc.quote_is_stale(row, -1), name)
+
+
+class SuitePriceClockFollowsTableTests(Isolated):
+    """The suite price clock (tests/__init__.py) follows the committed table.
+
+    Fail: the suite pins DOLIOS_PRICE_TODAY to a hardcoded date, so a catalog
+    loop refresh that moves the paid fetched dates forward leaves the pin
+    before the fetch date and every fresh-price path stops at "stale price".
+    """
+
+    def _table(self, rows: dict) -> str:
+        path = self.tmp / "model-prices.json"
+        path.write_text(json.dumps({"schema": "model-prices.v1", "stale_after_days": 45, "models": rows}), encoding="utf-8")
+        return str(path)
+
+    def test_refreshed_future_fetched_date_becomes_the_pin(self) -> None:
+        import tests
+
+        later = (FETCHED_DAY + timedelta(days=1)).isoformat()
+        much_later = (FETCHED_DAY + timedelta(days=400)).isoformat()
+        for refreshed in (later, much_later):
+            with self.subTest(refreshed=refreshed):
+                path = self._table({
+                    "grok-4.7": {"provider": "xAI", "fetched": refreshed, "in": 2.0, "out": 6.0},
+                    "gpt-6-luna": {"provider": "OpenAI", "fetched": FETCHED, "in": 0.1, "out": 0.5},
+                    "ollama:*": {"provider": "Local", "fetched": "2099-01-01", "in": 0.0, "out": 0.0},
+                })
+                pin = tests._suite_price_today(path)
+                self.assertEqual(pin, refreshed)
+                with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": pin}):
+                    self.assertEqual(mc.price_age_days(refreshed), 0)
+                    self.assertFalse(mc.price_is_stale(mc.price_age_days(refreshed), 45))
+                # The old behavior: a pin left on the previous fetch date is
+                # before the refreshed date, a negative age, and so stale.
+                with mock.patch.dict(os.environ, {"DOLIOS_PRICE_TODAY": FETCHED}):
+                    age = mc.price_age_days(refreshed)
+                    self.assertLess(age, 0)
+                    self.assertTrue(mc.price_is_stale(age, 45))
+
+    def test_live_suite_pin_is_not_before_any_paid_fetched_date(self) -> None:
+        import tests
+
+        if os.environ.get("DOLIOS_TEST_REAL_PRICE_CLOCK") == "1":
+            self.skipTest("suite price clock disabled")
+        table = json.loads((ROOT / "data" / "model-prices.json").read_text(encoding="utf-8"))
+        pin = os.environ.get("DOLIOS_PRICE_TODAY")
+        self.assertEqual(pin, tests._suite_price_today())
+        pin_day = date.fromisoformat(pin)
+        limit = int(table.get("stale_after_days") or 45)
+        for name, row in table["models"].items():
+            if str(row.get("provider") or "").strip().lower() == "local":
+                continue
+            with self.subTest(model=name):
+                age = (pin_day - date.fromisoformat(row["fetched"])).days
+                self.assertFalse(mc.price_is_stale(age, limit), name)
+                est = mc.estimate_catalog_fit(against=name, root=ROOT, run=str(self.run_dir), last=False) if name == "grok-4.7" else None
+                if est is not None:
+                    self.assertFalse(est["stale"])
+
+    def test_unreadable_or_undated_table_leaves_the_clock_unpinned(self) -> None:
+        import tests
+
+        self.assertIsNone(tests._suite_price_today(str(self.tmp / "missing.json")))
+        bad = self.tmp / "bad.json"
+        bad.write_text("{not json", encoding="utf-8")
+        self.assertIsNone(tests._suite_price_today(str(bad)))
+        self.assertIsNone(tests._suite_price_today(self._table({
+            "grok-4.7": {"provider": "xAI", "fetched": "soon"},
+            "ollama:*": {"provider": "Local", "fetched": "2026-11-11"},
+        })))
