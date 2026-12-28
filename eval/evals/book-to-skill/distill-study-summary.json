@@ -1,0 +1,79 @@
+{
+  "depth": "study",
+  "calls": [
+    {
+      "call": "ch01",
+      "prompt_tokens": 2419,
+      "output_tokens": 2343,
+      "done_reason": "stop"
+    },
+    {
+      "call": "ch02",
+      "prompt_tokens": 3888,
+      "output_tokens": 2024,
+      "done_reason": "stop"
+    },
+    {
+      "call": "ch03",
+      "prompt_tokens": 2817,
+      "output_tokens": 2358,
+      "done_reason": "stop"
+    },
+    {
+      "call": "glossary",
+      "prompt_tokens": 12385,
+      "output_tokens": 1119,
+      "done_reason": "stop"
+    },
+    {
+      "call": "patterns",
+      "prompt_tokens": 12384,
+      "output_tokens": 1422,
+      "done_reason": "stop"
+    },
+    {
+      "call": "cheatsheet",
+      "prompt_tokens": 12385,
+      "output_tokens": 1329,
+      "done_reason": "stop"
+    },
+    {
+      "call": "skill",
+      "prompt_tokens": 11659,
+      "output_tokens": 1799,
+      "done_reason": "stop"
+    }
+  ],
+  "prompt_tokens_total": 57937,
+  "output_tokens_total": 12394,
+  "skill_files": {
+    "SKILL.md": {
+      "bytes": 6952,
+      "sha256": "601081577b807a8c47f64421da47bcb4981abe028cd28d76bde92910eacfac36"
+    },
+    "chapters/ch01-architecture.md": {
+      "bytes": 9529,
+      "sha256": "1cffa56ff21ff6243473e9e1b2233c86c030c8335fce72080ef6b6e0226d6d51"
+    },
+    "chapters/ch02-design.md": {
+      "bytes": 8311,
+      "sha256": "3a5972bb349a48180a077fd4e42c91ce2bb73dfaf1f1983c1737692fb24019fa"
+    },
+    "chapters/ch03-evaluation-framework.md": {
+      "bytes": 9771,
+      "sha256": "f4cce44b332e7ecff0788aed8ba6cc7634eb8d91f29183bc7a4773231a077517"
+    },
+    "cheatsheet.md": {
+      "bytes": 4978,
+      "sha256": "f118baf0ab284d13347eee1b0c1e8864ca9132dfa6cb361ed4694095aab3e7ab"
+    },
+    "glossary.md": {
+      "bytes": 4542,
+      "sha256": "c3b29971057a083313e80d2d654219e6932dc492fe2ec4fa9552388c300ddf42"
+    },
+    "patterns.md": {
+      "bytes": 6485,
+      "sha256": "e97e6273abb37a9d6f5913603bc6049c71a8005a3f60d915c3f3863d461af543"
+    }
+  }
+}

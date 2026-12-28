@@ -1,0 +1,344 @@
+{
+  "tool": "book-to-skill",
+  "entry": "sources/entries/192-book-to-skill.md",
+  "source_url": "https://github.com/virgiliojr94/book-to-skill",
+  "pin": "e7bb659d3261491c8b28793dcb9102fa64a46c22",
+  "upstream_head": "e7bb659d3261491c8b28793dcb9102fa64a46c22",
+  "package": "book-to-skill",
+  "package_version": "1.4.0",
+  "license": "MIT",
+  "license_sha256": "be9b04bccfb4bdab63de13663307c229c0aa5ca69b692e9c351ff7053da9faca",
+  "pyproject_sha256": "ce83ece6f52d395700c6d631e9e47aa87fa8b7c9149aa13bdb75d70c44141573",
+  "required_dependencies": [],
+  "required_dependency_count": 0,
+  "python_version": "3.14.4",
+  "pdftotext_version": "pdftotext version 26.01.0",
+  "extract_timeout_s": 120.0,
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "api_keys": "none",
+    "home_isolated": true,
+    "child_caches_in_probe_temp": [
+      "HOME",
+      "TMPDIR",
+      "XDG_CONFIG_HOME",
+      "XDG_DATA_HOME",
+      "XDG_CACHE_HOME",
+      "BOOK_SKILL_WORKDIR"
+    ],
+    "isolated_home_files_written": []
+  },
+  "runs": {
+    "markdown": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 97.6,
+      "text_written": true,
+      "chapters_detected": 3,
+      "chapters_method": "numeric",
+      "words": 41,
+      "estimated_tokens": 54,
+      "sources": [
+        {
+          "filename": "book.md",
+          "format": "md",
+          "extraction_method": "plain-text",
+          "chapters_detected": 3,
+          "sha256_matches_fixture": true
+        }
+      ]
+    },
+    "text": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 93.6,
+      "text_written": true,
+      "chapters_detected": 2,
+      "chapters_method": "numeric",
+      "words": 17,
+      "estimated_tokens": 22,
+      "sources": [
+        {
+          "filename": "a.txt",
+          "format": "txt",
+          "extraction_method": "plain-text",
+          "chapters_detected": 2,
+          "sha256_matches_fixture": true
+        }
+      ]
+    },
+    "html": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 239.2,
+      "text_written": true,
+      "chapters_detected": 2,
+      "chapters_method": "numeric",
+      "words": 15,
+      "estimated_tokens": 20,
+      "sources": [
+        {
+          "filename": "b.html",
+          "format": "html",
+          "extraction_method": "html-parser",
+          "chapters_detected": 2,
+          "sha256_matches_fixture": true
+        }
+      ]
+    },
+    "rtf": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 99.2,
+      "text_written": true,
+      "chapters_detected": 1,
+      "chapters_method": "numeric",
+      "words": 12,
+      "estimated_tokens": 16,
+      "sources": [
+        {
+          "filename": "c.rtf",
+          "format": "rtf",
+          "extraction_method": "rtf-regex",
+          "chapters_detected": 1,
+          "sha256_matches_fixture": true
+        }
+      ]
+    },
+    "pdf": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 141.3,
+      "text_written": true,
+      "chapters_detected": 2,
+      "chapters_method": "numeric",
+      "words": 22,
+      "estimated_tokens": 29,
+      "sources": [
+        {
+          "filename": "p.pdf",
+          "format": "pdf",
+          "extraction_method": "pdftotext",
+          "chapters_detected": 2,
+          "sha256_matches_fixture": true
+        }
+      ],
+      "pdftotext_on_path": true
+    },
+    "folder": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 241.8,
+      "text_written": true,
+      "chapters_detected": 2,
+      "chapters_method": "numeric",
+      "words": 44,
+      "estimated_tokens": 58,
+      "sources": [
+        {
+          "filename": "a.txt",
+          "format": "txt",
+          "extraction_method": "plain-text",
+          "chapters_detected": 2,
+          "sha256_matches_fixture": true
+        },
+        {
+          "filename": "b.html",
+          "format": "html",
+          "extraction_method": "html-parser",
+          "chapters_detected": 2,
+          "sha256_matches_fixture": true
+        },
+        {
+          "filename": "c.rtf",
+          "format": "rtf",
+          "extraction_method": "rtf-regex",
+          "chapters_detected": 1,
+          "sha256_matches_fixture": true
+        }
+      ]
+    },
+    "markdown-repeat": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 91.1,
+      "text_written": true,
+      "chapters_detected": 3,
+      "chapters_method": "numeric",
+      "words": 41,
+      "estimated_tokens": 54,
+      "sources": [
+        {
+          "filename": "book.md",
+          "format": "md",
+          "extraction_method": "plain-text",
+          "chapters_detected": 3,
+          "sha256_matches_fixture": true
+        }
+      ]
+    }
+  },
+  "errors": {
+    "missing_input_exit": 1,
+    "unsupported_format_exit": 1,
+    "dependency_check_exit": 0
+  },
+  "filesystem": {
+    "watched": [
+      "$HOME",
+      "$CWD",
+      "$TMPDIR/book_skill_work*",
+      "/tmp/book_skill_work*"
+    ],
+    "changed": [],
+    "state_dirs_changed": 0
+  },
+  "install_footprint": {
+    "extractor_package_bytes": 178982,
+    "checkout_without_git_bytes": 2046265,
+    "runtime_dependencies_bytes": 0,
+    "runtime_over_50mb_bar": false,
+    "i2_copy_bar_bytes": 50000000
+  },
+  "memory": {
+    "probe_peak_rss_kb": 19684,
+    "children_peak_rss_kb": 34348,
+    "peak_rss_kb": 34348,
+    "method": "resource.getrusage ru_maxrss for the probe and its children"
+  },
+  "checks": {
+    "pin_matches": true,
+    "upstream_tracked_clean_before": true,
+    "license_mit": true,
+    "version_1_4_0": true,
+    "no_required_dependencies": true,
+    "markdown_three_chapters_extracted": true,
+    "markdown_bidi_override_removed": true,
+    "markdown_source_sha256_recorded": true,
+    "text_two_chapters_extracted": true,
+    "html_extracted_without_script_text": true,
+    "rtf_extracted": true,
+    "pdf_extracted_with_two_chapters": true,
+    "folder_combines_three_sources": true,
+    "folder_source_sha256_recorded": true,
+    "repeat_extraction_identical": true,
+    "dependency_check_runs": true,
+    "missing_input_rejected": true,
+    "unsupported_format_rejected": true,
+    "watched_paths_unchanged": true,
+    "upstream_tracked_clean_after": true
+  },
+  "checks_passed": 20,
+  "checks_total": 20,
+  "skill_comparison": {
+    "file": "eval/evals/book-to-skill/comparison.json",
+    "verdict_basis": "reference",
+    "model": "qwen3.6:35b-32k",
+    "model_options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_ctx": 32768,
+      "num_predict": 1200,
+      "think": false,
+      "num_predict_distill": 6000
+    },
+    "questions_sha256": "88757e1e630c37b5670eeecb8d13f4b901175daefe1808ee98a993be3d84a08a",
+    "median_definition": "statistics.median: average of the two middle values for an even count",
+    "scope_note": "The corpus is about 3018 tokens, well below the upstream per-chapter budget, so this comparison does not test the upstream claim of 24x-51x fewer tokens than putting a book in context.",
+    "reference": {
+      "paste": {
+        "correct_auto": 10,
+        "prompt_tokens_summed_total": 49012,
+        "prompt_tokens_summed_median": 4902.0,
+        "final_call_prompt_tokens_total": 49012,
+        "final_call_prompt_tokens_median": 4902.0
+      },
+      "skill": {
+        "correct_auto": 6,
+        "correct_reviewed": 7,
+        "prompt_tokens_summed_total": 57074,
+        "prompt_tokens_summed_median": 5033.0,
+        "final_call_prompt_tokens_total": 32609,
+        "final_call_prompt_tokens_median": 3347.0
+      },
+      "skill_chapters_loaded": {
+        "q01": [],
+        "q02": [
+          "ch01"
+        ],
+        "q03": [
+          "ch01"
+        ],
+        "q04": [
+          "ch02",
+          "ch01"
+        ],
+        "q05": [
+          "ch01"
+        ],
+        "q06": [
+          "ch03"
+        ],
+        "q07": [
+          "ch03"
+        ],
+        "q08": [],
+        "q09": [],
+        "q10": [
+          "ch02",
+          "ch01"
+        ]
+      },
+      "distillation_tokens": {
+        "prompt": 51923,
+        "output": 10565
+      }
+    },
+    "study_secondary": {
+      "paste": {
+        "correct_auto": 10,
+        "prompt_tokens_summed_total": 49012,
+        "prompt_tokens_summed_median": 4902.0,
+        "final_call_prompt_tokens_total": 49012,
+        "final_call_prompt_tokens_median": 4902.0
+      },
+      "skill": {
+        "correct_auto": 6,
+        "correct_reviewed": 8,
+        "prompt_tokens_summed_total": 45132,
+        "prompt_tokens_summed_median": 5999.0,
+        "final_call_prompt_tokens_total": 33338,
+        "final_call_prompt_tokens_median": 4032.0
+      },
+      "skill_chapters_loaded": {
+        "q01": [],
+        "q02": [
+          "ch01"
+        ],
+        "q03": [
+          "ch01"
+        ],
+        "q04": [
+          "ch02"
+        ],
+        "q05": [
+          "ch02"
+        ],
+        "q06": [
+          "ch03"
+        ],
+        "q07": [],
+        "q08": [],
+        "q09": [],
+        "q10": [
+          "ch01"
+        ]
+      },
+      "distillation_tokens": {
+        "prompt": 57937,
+        "output": 12394
+      }
+    },
+    "conclusion": "Reference depth, the verdict basis: the skill arm scored 6 of 10 by the fixed rules (7 of 10 after manual review) against 10 of 10 for plain doc paste. Summed over all calls, the skill arm used 57,074 prompt tokens versus 49,012 for paste; counting only the final call that produced each answer, it used 32,609 versus 49,012 (median 3,347 versus 4,902). Three of its four misses (q02, q03, q05) were routing misses: it loaded ch01 for facts that are in ch02, and the topic index has no entry for those topics. The skill arm uses fewer prompt tokens at answer time but is clearly less accurate, so it shows no real benefit over pasting the docs. Study depth, secondary: 6 of 10 (8 of 10 reviewed), summed 45,132 prompt tokens, final-call 33,338."
+  }
+}

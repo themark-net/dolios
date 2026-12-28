@@ -1,0 +1,105 @@
+{
+  "depth": "reference",
+  "book_type": "technical",
+  "model": "qwen3.6:35b-32k",
+  "options": {
+    "temperature": 0,
+    "seed": 7,
+    "num_ctx": 32768,
+    "num_predict": 6000,
+    "think": false
+  },
+  "sources": [
+    {
+      "filename": "ARCHITECTURE.md",
+      "sha256": "4008c3ef03db63d524c04775cf7f11978b871b9d45a4f358a00d85d70d49370b",
+      "matches_recorded": true
+    },
+    {
+      "filename": "DESIGN.md",
+      "sha256": "f0c10a23d0dcb8ad90ce4104d32dc2cb002193dcb6eb063e1634e44e3619bcda",
+      "matches_recorded": true
+    },
+    {
+      "filename": "evaluation-framework.md",
+      "sha256": "2cfd17edecc27cffe59c3e5dd111a5dc9578bfd9fb53d6ef7b9cee44a55cbb63",
+      "matches_recorded": true
+    }
+  ],
+  "calls": [
+    {
+      "call": "ch01",
+      "prompt_tokens": 2419,
+      "output_tokens": 1619,
+      "done_reason": "stop"
+    },
+    {
+      "call": "ch02",
+      "prompt_tokens": 3888,
+      "output_tokens": 1930,
+      "done_reason": "stop"
+    },
+    {
+      "call": "ch03",
+      "prompt_tokens": 2817,
+      "output_tokens": 1688,
+      "done_reason": "stop"
+    },
+    {
+      "call": "glossary",
+      "prompt_tokens": 10897,
+      "output_tokens": 1051,
+      "done_reason": "stop"
+    },
+    {
+      "call": "patterns",
+      "prompt_tokens": 10896,
+      "output_tokens": 1469,
+      "done_reason": "stop"
+    },
+    {
+      "call": "cheatsheet",
+      "prompt_tokens": 10897,
+      "output_tokens": 1287,
+      "done_reason": "stop"
+    },
+    {
+      "call": "skill",
+      "prompt_tokens": 10109,
+      "output_tokens": 1521,
+      "done_reason": "stop"
+    }
+  ],
+  "prompt_tokens_total": 51923,
+  "output_tokens_total": 10565,
+  "skill_files": {
+    "SKILL.md": {
+      "bytes": 5700,
+      "sha256": "83d2e0e484658561ba7a67718be4d490741bbbf63b929816cb4607c422cbe8fa"
+    },
+    "chapters/ch01-architecture.md": {
+      "bytes": 6353,
+      "sha256": "e0a3d0c1d0e8929679f9b3d03e6aba72de4cc0d387cddfeb793f9ac5cc491200"
+    },
+    "chapters/ch02-design.md": {
+      "bytes": 8062,
+      "sha256": "e33226256a638332850c1c1cd0356880e0a6f41b395a3dc7b9db1c4a41331875"
+    },
+    "chapters/ch03-evaluation-framework.md": {
+      "bytes": 7237,
+      "sha256": "cfdbc266ef7303f55e48aacc2ccaf5e871465b670da42f484fc729e23dd4eb18"
+    },
+    "cheatsheet.md": {
+      "bytes": 4813,
+      "sha256": "26c9fe479839c95201ecf7db40873220d8bff34ee375b002b1bd08264d1264a8"
+    },
+    "glossary.md": {
+      "bytes": 4553,
+      "sha256": "34de4ec9c5acd7f53bcdd28a8c8c9c05034b0f8ff83e8166bae3078d006d2669"
+    },
+    "patterns.md": {
+      "bytes": 6728,
+      "sha256": "268ff9a466ab36afadf9e86765b9ab3a23bd99ede28d107c3cfdba1f1e0c4cb5"
+    }
+  }
+}

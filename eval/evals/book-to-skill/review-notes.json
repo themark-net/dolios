@@ -1,0 +1,119 @@
+{
+  "reference": {
+    "skill": {
+      "q04": {
+        "auto": false,
+        "reviewed": true,
+        "note": "The skill answer says the subtree policy prefers pinned SHAs and shallow clones, which is the G6 rule, but writes 'Subtree Policy' rather than SUBTREES.md and says G6 is not mentioned. Counted correct on review."
+      }
+    }
+  },
+  "study": {
+    "skill": {
+      "q04": {
+        "auto": false,
+        "reviewed": true,
+        "note": "The skill answer says 'pin upstream tools via SHA or shallow clone' and names SUBTREES.md; it states the rule, though it says 'or' where the doc says pinned SHA + shallow clone."
+      },
+      "q07": {
+        "auto": false,
+        "reviewed": true,
+        "note": "The skill answer says '>=2 parts' which means two or more, but lists only track, catalog, evaluate and drops integrate."
+      }
+    }
+  },
+  "reference_miss_analysis": [
+    {
+      "id": "q02",
+      "chapters_loaded": [
+        "ch01"
+      ],
+      "fact_location": "ch02 (DESIGN): 'Grok CLI as the primary interface (ADR-0002)'",
+      "index": "The topic index has no entry for Grok, default harness, or ADR-0002. The chapter index describes ch01 as Architecture Snapshot and ch02 as Design Intent.",
+      "classification": "routing miss: the model loaded ch01, and the fact is present in ch02, which it did not load"
+    },
+    {
+      "id": "q03",
+      "chapters_loaded": [
+        "ch01"
+      ],
+      "fact_location": "ch02 (DESIGN): 'track, categorize, rank, and integrate local-first LLM development tools'",
+      "index": "The topic index has no entry for purpose, vision, or track/categorize/rank/integrate.",
+      "classification": "routing miss: the model loaded ch01, and the one-line purpose is present in ch02, which it did not load"
+    },
+    {
+      "id": "q04",
+      "chapters_loaded": [
+        "ch02",
+        "ch01"
+      ],
+      "fact_location": "ch02 (DESIGN): subtree policy, pinned SHAs and shallow clones",
+      "index": "No G6 entry in the topic index, and ch02 states the rule without the G6 label.",
+      "classification": "label missing from content: the right chapter was loaded and the rule was stated, but the G6 label is absent, so the model said G6 is not mentioned; scored wrong by the fixed rule only because it wrote 'Subtree' rather than 'SUBTREES'"
+    },
+    {
+      "id": "q05",
+      "chapters_loaded": [
+        "ch01"
+      ],
+      "fact_location": "ch02 (DESIGN): must never store auth.json, API keys, session DBs",
+      "index": "The topic index has no entry for secrets or auth.json.",
+      "classification": "routing miss: the model loaded ch01, and the fact is present in ch02, which it did not load"
+    }
+  ],
+  "study_miss_analysis": [
+    {
+      "id": "q02",
+      "chapters_loaded": [
+        "ch01"
+      ],
+      "fact_location": "ADR-0002 appears only in cheatsheet.md, which the on-demand protocol does not load; ch02 says Grok is the default harness without the ADR number",
+      "index": "Topic index: Grok CLI -> ch2, ch3.",
+      "classification": "routing miss plus missing content: the model loaded ch01 instead of ch02, and no chapter file carries ADR-0002"
+    },
+    {
+      "id": "q03",
+      "chapters_loaded": [
+        "ch01"
+      ],
+      "fact_location": "ch02 (DESIGN): 'Track · Categorize · Rank · Integrate'",
+      "index": "Topic index has no purpose entry.",
+      "classification": "routing miss: the model loaded ch01, and the purpose is present in ch02"
+    }
+  ],
+  "reference_spot_check": [
+    {
+      "where": "skills reference SKILL.md, Core Frameworks 4",
+      "claim": "Integration Feasibility maps to Integration Depth (I0-I4).",
+      "source": "evaluation-framework.md maps Phase 3 to a Grok skill, cage smoke, eval task, LiteLLM recipe, docs-only, or OQ. I0-I4 is the separate integration-stage scale."
+    },
+    {
+      "where": "skills reference chapters/ch03-evaluation-framework.md",
+      "claim": "Keeps a 'Worked Example (DEPTH=study only)' heading with an omission note.",
+      "source": "Upstream Step 7 says a reference-depth chapter omits worked examples; harmless but not omitted."
+    }
+  ],
+  "study_spot_check": [
+    {
+      "where": "skill/SKILL.md Core Frameworks 2; skill/cheatsheet.md section 2",
+      "claim": "If no engine is found, the system exits with code 2 and an issue pointer.",
+      "source": "ARCHITECTURE.md says leftover harness stubs exit 2 and status reports missing; it does not say a missing inference engine exits 2."
+    },
+    {
+      "where": "skill/chapters/ch01-architecture.md Code Examples",
+      "claim": "A bash detect_engine() pseudocode ending in exit 2.",
+      "source": "No such code is in the source docs; the snippet was invented."
+    },
+    {
+      "where": "skill/SKILL.md Core Frameworks 6; skill/cheatsheet.md",
+      "claim": "Supersede candidate when a tool covers >=2 parts (track, catalog, evaluate).",
+      "source": "evaluation-framework.md lists four parts: track, catalog, evaluate, integrate."
+    },
+    {
+      "where": "skill arm answer q02",
+      "claim": "The default harness choice is recorded in ADR-0014.",
+      "source": "DESIGN.md and the evaluation framework name ADR-0002 for Grok as default harness."
+    }
+  ],
+  "conclusion": "Reference depth, the verdict basis: the skill arm scored 6 of 10 by the fixed rules (7 of 10 after manual review) against 10 of 10 for plain doc paste. Summed over all calls, the skill arm used 57,074 prompt tokens versus 49,012 for paste; counting only the final call that produced each answer, it used 32,609 versus 49,012 (median 3,347 versus 4,902). Three of its four misses (q02, q03, q05) were routing misses: it loaded ch01 for facts that are in ch02, and the topic index has no entry for those topics. The skill arm uses fewer prompt tokens at answer time but is clearly less accurate, so it shows no real benefit over pasting the docs. Study depth, secondary: 6 of 10 (8 of 10 reviewed), summed 45,132 prompt tokens, final-call 33,338."
+}

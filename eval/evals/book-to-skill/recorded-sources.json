@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "filename": "ARCHITECTURE.md",
+      "sha256": "4008c3ef03db63d524c04775cf7f11978b871b9d45a4f358a00d85d70d49370b"
+    },
+    {
+      "filename": "DESIGN.md",
+      "sha256": "f0c10a23d0dcb8ad90ce4104d32dc2cb002193dcb6eb063e1634e44e3619bcda"
+    },
+    {
+      "filename": "evaluation-framework.md",
+      "sha256": "2cfd17edecc27cffe59c3e5dd111a5dc9578bfd9fb53d6ef7b9cee44a55cbb63"
+    }
+  ]
+}
