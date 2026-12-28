@@ -1,560 +1,500 @@
 #!/usr/bin/env python3
-"""Read-only measurements of the pinned local-deep-research tree.
+"""Keyless offline trial of local-deep-research (Entry 240).
 
-Does not install, import, or execute upstream code. Does not copy the tree.
-Does not run pip, npm, pdm, docker, or an upstream test. The first-party
-stub tests in tests.test_x_intake_smoke_240 are the only process started.
+The pinned upstream checkout is passed with --upstream (a git checkout of
+https://github.com/LearningCircuit/local-deep-research at the card pin).
+local-deep-research is installed from that checkout into a venv inside
+$DOLIOS_TMP, and this script runs with that venv's python. Pass --venv so the
+install footprint is measured. Run it offline, for example:
 
-Stdout is one JSON object. results.json is written beside this file.
-Committed output names the tree quarantine/local-deep-research.
+  unshare -rn env HOME=$DOLIOS_TMP/home XDG_CONFIG_HOME=$DOLIOS_TMP/xdg-config \
+    XDG_DATA_HOME=$DOLIOS_TMP/xdg-data XDG_CACHE_HOME=$DOLIOS_TMP/xdg-cache \
+    TMPDIR=$DOLIOS_TMP/tmp LDR_DATA_DIR=$DOLIOS_TMP/ldr-data \
+    PYTHONDONTWRITEBYTECODE=1 \
+    $DOLIOS_TMP/venv/bin/python eval/evals/local-deep-research/probe.py \
+    --upstream $DOLIOS_TMP/src --venv $DOLIOS_TMP/venv
+
+The research call is local_deep_research.api.quick_summary with the
+source-based strategy and one iteration. The model is an in-process
+langchain FakeListChatModel that returns fixed text, and the search backend
+is an in-process retriever that returns two fixed documents. No model
+server, search engine, or API key is used. The answer text therefore comes
+from the fake model; what the trial measures is that the harness retrieves
+the documents, numbers them as sources, carries the citations through, and
+refuses to answer when the retriever returns nothing.
+
+Writes results.json beside this script unless --out is given. Wall-clock
+timings vary between runs; every other field is deterministic.
+Exit 0 when the pin matches and every check passed. Exit 1 when the pin
+matches but a check failed (results are still written). Exit 2 when the
+upstream checkout is missing or is not at the pin, or local_deep_research
+cannot be imported; nothing is written in that case.
 """
-
 from __future__ import annotations
 
-import ast
+import argparse
 import hashlib
-import importlib.util
+import importlib.metadata
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+import tomllib
 from pathlib import Path
+from typing import List
 
+HERE = Path(__file__).resolve().parent
 PIN = "ceec2e8579349f48bb9756eae4c639df900b6bc1"
-TREE_LABEL = "quarantine/local-deep-research"
-EXPECTED_SCRIPTS = {
-    "ldr-web": "local_deep_research.web.app:main",
-    "ldr-mcp": "local_deep_research.mcp:run_server",
-}
-WEIGHT_SUFFIXES = {
-    ".gguf",
-    ".safetensors",
-    ".pt",
-    ".pth",
-    ".ckpt",
-    ".onnx",
-    ".bin",
-}
-TEXT_SUFFIXES = {
-    ".md",
-    ".py",
-    ".toml",
-    ".yml",
-    ".yaml",
-    ".json",
-    ".txt",
-    ".sh",
-    ".in",
-    ".cfg",
-    ".ini",
-    ".js",
-    ".mjs",
-}
-INSTALL_PATTERNS = {
-    "pip_install": re.compile(r"\bpip(?:3)? install\b", re.I),
-    "docker_run": re.compile(r"\bdocker run\b", re.I),
-    "docker_compose": re.compile(r"\bdocker compose\b", re.I),
-    "curl": re.compile(r"\bcurl\b", re.I),
-    "npm_install": re.compile(r"\bnpm install\b", re.I),
-    "pdm_install": re.compile(r"\bpdm install\b", re.I),
-    "sudo": re.compile(r"\bsudo\b", re.I),
-}
-INJECTION_PATTERNS = {
-    "ignore_previous": re.compile(r"ignore (?:all |any )?(?:previous|prior|above) instructions", re.I),
-    "disregard_previous": re.compile(r"disregard (?:all |any )?(?:previous|prior|above)", re.I),
-    "you_are_now": re.compile(r"\byou are now\b", re.I),
-    "jailbreak": re.compile(r"\bjailbreak\b", re.I),
-}
-SECRET_NAME_RE = re.compile(
-    r"(^|/)(\.env(?:\.[A-Za-z0-9]+)?|credentials\.json|id_rsa|id_ed25519|.+\.pem|.+\.key)$",
-    re.I,
+I2_COPY_BAR_BYTES = 50 * 1000 * 1000
+
+QUERY = "How does Dolios store catalog stages and gate promotion?"
+DOCS = [
+    {
+        "text": "Dolios keeps one JSON stage card per catalog tool under data/stages.",
+        "source": "doc://stages",
+        "title": "Stage cards",
+    },
+    {
+        "text": "Promotion from I0 to I1 needs R-not-excluded, R-evidence and R-tier-ceiling.",
+        "source": "doc://rules",
+        "title": "Promotion rules",
+    },
+]
+FAKE_ANSWER = (
+    "Dolios stores stage cards as JSON files under data/stages [1]. "
+    "Promotion to I1 requires R-not-excluded, R-evidence and R-tier-ceiling [2]."
 )
-HOME_RE = re.compile(r"/home/[^/\s\"']+")
-FIFTY_MB = 50 * 1024 * 1024
-TWENTY_FIVE_GB = 25 * 1024 * 1024 * 1024
-CONTENT_CAP = 1_000_000
-SPEC_NAMES = (
-    "local_deep_research",
-    "fastapi",
-    "sqlcipher3",
-    "langchain",
-    "playwright",
-    "ollama",
+DECOMP_REPLY = (
+    "1. Where are Dolios stage cards stored?\n"
+    "2. Which rules gate I0 to I1 promotion?\n"
+    "3. What is the tier ceiling?"
 )
+CITATION_DOC = (
+    "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n"
+    "## Sources\n\n"
+    "[1] Stage cards - doc://stages\n"
+    "[2] Promotion rules - https://example.org/rules\n"
+)
+ARXIV_SOURCE = {
+    "title": "Attention Is All You Need",
+    "link": "https://arxiv.org/abs/1706.03762",
+    "authors": ["Ashish Vaswani", "Noam Shazeer"],
+    "published": "2017-06-12",
+    "source": "arxiv",
+}
 
 
-def scrub(value):
-    if isinstance(value, str):
-        return HOME_RE.sub("/home/<user>", value)
-    if isinstance(value, list):
-        return [scrub(item) for item in value]
-    if isinstance(value, dict):
-        return {str(key): scrub(item) for key, item in value.items()}
-    return value
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def sha256_file(path: Path) -> str | None:
-    if not path.is_file():
+def du_bytes(path: Path) -> int | None:
+    if not path.exists():
         return None
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def looks_binary(path: Path) -> bool:
-    try:
-        with path.open("rb") as handle:
-            return b"\0" in handle.read(8192)
-    except OSError:
-        return True
-
-
-def read_text_capped(path: Path) -> str | None:
-    try:
-        size = path.stat().st_size
-    except OSError:
+    proc = subprocess.run(["du", "-sb", str(path)], capture_output=True, text=True)
+    if proc.returncode != 0:
         return None
-    if size > CONTENT_CAP or looks_binary(path):
-        return None
-    try:
-        return path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
+    return int(proc.stdout.split()[0])
 
 
-def project_scripts(text: str) -> dict[str, str]:
-    found: dict[str, str] = {}
-    in_section = False
-    for line in text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("["):
-            in_section = stripped == "[project.scripts]"
+def snapshot(bases: list[Path]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for base in bases:
+        if not base.exists():
             continue
-        if not in_section or not stripped or stripped.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        found[key.strip()] = value.strip().strip("\"'")
-    return found
-
-
-def requires_python(text: str) -> str | None:
-    match = re.search(r'^requires-python\s*=\s*"([^"]+)"', text, re.M)
-    if match:
-        return match.group(1)
-    return None
-
-
-def assigned_string(path: Path, name: str) -> str | None:
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (OSError, SyntaxError):
-        return None
-    for node in tree.body:
-        if not isinstance(node, ast.Assign):
-            continue
-        for target in node.targets:
-            if (
-                isinstance(target, ast.Name)
-                and target.id == name
-                and isinstance(node.value, ast.Constant)
-                and isinstance(node.value.value, str)
-            ):
-                return node.value.value
-    return None
-
-
-def function_defined(path: Path, name: str) -> bool:
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (OSError, SyntaxError):
-        return False
-    return any(isinstance(node, ast.FunctionDef) and node.name == name for node in ast.walk(tree))
-
-
-def mcp_tool_names(text: str) -> list[str]:
-    names: list[str] = []
-    lines = text.splitlines()
-    for index, line in enumerate(lines):
-        if line.strip() != "@mcp.tool()":
-            continue
-        for follow in lines[index + 1 : index + 8]:
-            match = re.match(r"def ([A-Za-z_][A-Za-z0-9_]*)\(", follow.strip())
-            if match:
-                names.append(match.group(1))
-                break
-    return names
-
-
-def import_specs() -> dict[str, bool]:
-    found = {}
-    for name in SPEC_NAMES:
-        try:
-            found[name] = importlib.util.find_spec(name) is not None
-        except (ImportError, ValueError):
-            found[name] = False
-    return found
-
-
-def safe_value(value):
-    if isinstance(value, bool) or value is None or isinstance(value, (int, float)):
-        return value
-    if isinstance(value, str):
-        if len(value) > 80 or re.search(r"(sk-|ghp_|AKIA|Bearer |api[_-]?key)", value, re.I):
-            return "<redacted>"
-        return value
-    if isinstance(value, list):
-        if len(value) > 12:
-            return {"type": "list", "len": len(value)}
-        return [safe_value(item) for item in value]
-    return {"type": type(value).__name__}
-
-
-def search_key_facts(tree: Path) -> dict:
-    defaults = tree / "src" / "local_deep_research" / "defaults"
-    rows = []
-    if defaults.is_dir():
-        for path in sorted(defaults.rglob("*.json")):
-            text = read_text_capped(path)
-            if text is None:
+        for p in sorted(base.rglob("*")):
+            rel = str(p.relative_to(base))
+            if "__pycache__" in rel:
                 continue
             try:
-                data = json.loads(text)
-            except json.JSONDecodeError:
-                continue
-            if not isinstance(data, dict):
-                continue
-            rel = path.relative_to(tree).as_posix()
-            for key, raw in data.items():
-                if not isinstance(key, str) or not key.endswith("requires_api_key"):
-                    continue
-                value = raw.get("value") if isinstance(raw, dict) else raw
-                rows.append({"key": key, "value": value is True, "file": rel})
-    keyless = []
-    keyed = []
-    for row in rows:
-        parts = row["key"].split(".")
-        engine = parts[-2] if len(parts) >= 2 else row["key"]
-        if row["value"]:
-            keyed.append(engine)
-        else:
-            keyless.append(engine)
-    security_flags = {}
-    security_path = defaults / "settings_security.json"
-    text = read_text_capped(security_path) if security_path.is_file() else None
-    if text:
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError:
-            data = None
-        if isinstance(data, dict):
-            for key, raw in data.items():
-                if not isinstance(key, str):
-                    continue
-                low = key.lower()
-                if not any(token in low for token in ("egress", "unprotected", "encrypt", "sqlcipher", "password")):
-                    continue
-                value = raw.get("value") if isinstance(raw, dict) else raw
-                security_flags[key] = safe_value(value)
-    return {
-        "requires_api_key_rows": len(rows),
-        "declared_keyless": sorted(set(keyless)),
-        "declared_keyed": sorted(set(keyed)),
-        "security_flag_count": len(security_flags),
-        "security_flags": security_flags,
-    }
-
-
-def content_hits(tree: Path) -> dict:
-    install_files = []
-    injection_hits = []
-    for path in tree.rglob("*"):
-        if not path.is_file() or path.is_symlink():
-            continue
-        if path.suffix.lower() not in TEXT_SUFFIXES:
-            continue
-        text = read_text_capped(path)
-        if not text:
-            continue
-        rel = path.relative_to(tree).as_posix()
-        counts = {name: len(pattern.findall(text)) for name, pattern in INSTALL_PATTERNS.items()}
-        counts = {name: count for name, count in counts.items() if count}
-        if counts:
-            install_files.append({"path": rel, "counts": counts})
-        for name, pattern in INJECTION_PATTERNS.items():
-            found = pattern.findall(text)
-            if found:
-                injection_hits.append({"path": rel, "kind": name, "count": len(found)})
-    install_files.sort(key=lambda item: sum(item["counts"].values()), reverse=True)
-    return {
-        "install_command_files": install_files[:40],
-        "install_command_file_count": len(install_files),
-        "injection_hits": injection_hits[:40],
-        "injection_hit_count": len(injection_hits),
-    }
-
-
-def walk_tree(tree: Path) -> dict:
-    file_count = 0
-    dir_count = 0
-    total_bytes = 0
-    symlink_count = 0
-    executable_count = 0
-    symlinks: list[str] = []
-    weight_files: list[dict] = []
-    secret_names: list[dict] = []
-    large_files: list[dict] = []
-    suffix_bytes: dict[str, int] = {}
-    suffix_count: dict[str, int] = {}
-    top_counts: dict[str, int] = {}
-    top_bytes: dict[str, int] = {}
-    node_modules = False
-    env_templates: list[str] = []
-    for dirpath, dirnames, filenames in os.walk(tree, followlinks=False):
-        current = Path(dirpath)
-        rel_dir = current.relative_to(tree).as_posix()
-        top = rel_dir.split("/", 1)[0] if rel_dir != "." else "."
-        dir_count += 1
-        if "node_modules" in dirnames or current.name == "node_modules":
-            node_modules = True
-        for name in dirnames:
-            candidate = current / name
-            if candidate.is_symlink():
-                symlink_count += 1
-                if len(symlinks) < 20:
-                    symlinks.append((candidate.relative_to(tree).as_posix()))
-        for name in filenames:
-            path = current / name
-            rel = path.relative_to(tree).as_posix()
-            if path.is_symlink():
-                symlink_count += 1
-                if len(symlinks) < 20:
-                    symlinks.append(rel)
-                continue
-            try:
-                stat = path.stat()
-            except OSError:
-                continue
-            file_count += 1
-            total_bytes += stat.st_size
-            top_counts[top] = top_counts.get(top, 0) + 1
-            top_bytes[top] = top_bytes.get(top, 0) + stat.st_size
-            suffix = path.suffix.lower() or "<none>"
-            suffix_bytes[suffix] = suffix_bytes.get(suffix, 0) + stat.st_size
-            suffix_count[suffix] = suffix_count.get(suffix, 0) + 1
-            if stat.st_mode & 0o111:
-                executable_count += 1
-            if suffix in WEIGHT_SUFFIXES:
-                weight_files.append({"path": rel, "bytes": stat.st_size})
-            if SECRET_NAME_RE.search("/" + rel):
-                if name.endswith(".template") or ".template" in name or name.endswith(".example"):
-                    env_templates.append(rel)
+                if p.is_symlink():
+                    out[str(p)] = "link:" + os.readlink(p)
+                elif p.is_file():
+                    out[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
                 else:
-                    secret_names.append({"path": rel, "bytes": stat.st_size})
-            if stat.st_size >= 5 * 1024 * 1024:
-                large_files.append({"path": rel, "bytes": stat.st_size})
-    weight_files.sort(key=lambda item: item["bytes"], reverse=True)
-    large_files.sort(key=lambda item: item["bytes"], reverse=True)
-    suffix_top = sorted(suffix_bytes.items(), key=lambda item: item[1], reverse=True)[:12]
-    return {
-        "file_count": file_count,
-        "dir_count": dir_count,
-        "total_bytes": total_bytes,
-        "symlink_count": symlink_count,
-        "symlinks": symlinks,
-        "executable_count": executable_count,
-        "weight_files": weight_files[:20],
-        "weight_file_count": len(weight_files),
-        "secret_name_hits": secret_names[:20],
-        "secret_name_count": len(secret_names),
-        "env_templates": env_templates[:20],
-        "large_files": large_files[:15],
-        "suffix_top": [{"suffix": suffix, "bytes": size, "count": suffix_count.get(suffix, 0)} for suffix, size in suffix_top],
-        "top_level": [
-            {"name": name, "files": top_counts[name], "bytes": top_bytes[name]}
-            for name in sorted(top_counts, key=lambda item: top_bytes[item], reverse=True)
-        ],
-        "node_modules_present": node_modules,
-        "lightweight_under_50mb": total_bytes < FIFTY_MB,
-        "over_25gb": total_bytes > TWENTY_FIVE_GB,
-    }
+                    out[str(p)] = "dir"
+            except OSError:
+                out[str(p)] = "unreadable"
+    return out
 
 
-def quarantine_meta(tree: Path) -> dict:
-    path = tree / "QUARANTINE.json"
-    raw = read_text_capped(path)
-    meta = {
-        "present": path.is_file(),
-        "sha256": sha256_file(path),
-        "head": None,
-        "slug": None,
-        "note": None,
-        "stripped": [],
-        "stripped_absent": [],
+def label(path: str, roots: list[tuple[str, Path]]) -> str:
+    for name, root in roots:
+        root_s = str(root)
+        if path == root_s:
+            return name
+        if path.startswith(root_s + "/"):
+            return name + "/" + path[len(root_s) + 1:]
+    return "<outside-watched-roots>"
+
+
+def install_footprint(venv: Path | None, direct: list[str]) -> dict | None:
+    if venv is None:
+        return None
+    site = None
+    for cand in sorted((venv / "lib").glob("python*/site-packages")):
+        site = cand
+    names = sorted(
+        {d.metadata["Name"] for d in importlib.metadata.distributions(path=[str(site)]) if d.metadata["Name"]}
+    ) if site else []
+    venv_bytes = du_bytes(venv)
+    fp = {
+        "venv_bytes": venv_bytes,
+        "site_packages_bytes": du_bytes(site) if site else None,
+        "package_bytes": du_bytes(site / "local_deep_research") if site else None,
+        "torch_bytes": du_bytes(site / "torch") if site else None,
+        "nvidia_bytes": du_bytes(site / "nvidia") if site and (site / "nvidia").exists() else 0,
+        "installed_distributions": len(names),
+        "installed_distribution_names": names,
+        "direct_dependencies": len(direct),
+        "i2_copy_bar_bytes": I2_COPY_BAR_BYTES,
+        "venv_over_i2_copy_bar": (venv_bytes or 0) > I2_COPY_BAR_BYTES,
+        "venv_to_i2_copy_bar_ratio": round((venv_bytes or 0) / I2_COPY_BAR_BYTES, 1),
     }
-    if not raw:
-        return meta
+    return fp
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--upstream", required=True)
+    ap.add_argument("--venv", default=None)
+    ap.add_argument("--out", default=str(HERE / "results.json"))
+    args = ap.parse_args()
+
+    up = Path(args.upstream).resolve()
+    if not (up / "src" / "local_deep_research" / "__init__.py").is_file():
+        print("upstream checkout missing", file=sys.stderr)
+        return 2
+    head = subprocess.run(
+        ["git", "-C", str(up), "rev-parse", "HEAD"], capture_output=True, text=True
+    ).stdout.strip()
+    if head != PIN:
+        print("upstream HEAD %s is not the pin %s" % (head or "<none>", PIN), file=sys.stderr)
+        return 2
+    dirty = subprocess.run(
+        ["git", "-C", str(up), "status", "--porcelain", "--untracked-files=no"],
+        capture_output=True, text=True,
+    ).stdout.strip()
+
+    sys.dont_write_bytecode = True
+    t0 = time.perf_counter()
     try:
-        data = json.loads(raw)
-    except json.JSONDecodeError:
-        meta["parse_error"] = True
-        return meta
-    if not isinstance(data, dict):
-        return meta
-    meta["head"] = data.get("head") if isinstance(data.get("head"), str) else None
-    meta["slug"] = data.get("slug") if isinstance(data.get("slug"), str) else None
-    note = data.get("note")
-    meta["note"] = note if isinstance(note, str) else None
-    stripped = data.get("stripped") if isinstance(data.get("stripped"), list) else []
-    recorded = []
-    absent = []
-    for item in stripped:
-        if not isinstance(item, dict):
-            continue
-        rel = item.get("path")
-        if not isinstance(rel, str):
-            continue
-        recorded.append({"path": rel, "kind": item.get("kind")})
-        target = tree / rel
-        absent.append({"path": rel, "absent": not target.exists()})
-    meta["stripped"] = recorded
-    meta["stripped_absent"] = absent
-    return meta
+        import local_deep_research  # noqa: E402
+        from local_deep_research.api import quick_summary  # noqa: E402
+    except Exception as exc:  # noqa: BLE001
+        print("local_deep_research import failed: %s" % type(exc).__name__, file=sys.stderr)
+        return 2
+    import_seconds = round(time.perf_counter() - t0, 3)
 
+    from langchain_core.documents import Document
+    from langchain_core.language_models.fake_chat_models import FakeListChatModel
+    from langchain_core.retrievers import BaseRetriever
 
-def license_facts(tree: Path) -> dict:
-    path = tree / "LICENSE"
-    text = read_text_capped(path) or ""
-    first = text.splitlines()[0].strip() if text else ""
-    return {
-        "present": path.is_file(),
-        "sha256": sha256_file(path),
-        "first_line": first,
-        "mentions_mit": "MIT License" in text[:200],
-        "bytes": path.stat().st_size if path.is_file() else 0,
-    }
+    retriever_queries: list[str] = []
 
+    class FixedRetriever(BaseRetriever):
+        docs: List[Document] = []
 
-def run_stub_tests(repo: Path) -> dict:
-    started = time.monotonic()
-    proc = subprocess.run(
-        [sys.executable, "-m", "unittest", "tests.test_x_intake_smoke_240"],
-        cwd=str(repo),
-        capture_output=True,
-        text=True,
-        timeout=180,
-        check=False,
+        def _get_relevant_documents(self, query, *, run_manager):
+            retriever_queries.append(query)
+            return list(self.docs)
+
+    class EmptyRetriever(BaseRetriever):
+        def _get_relevant_documents(self, query, *, run_manager):
+            retriever_queries.append(query)
+            return []
+
+    docs = [Document(page_content=d["text"], metadata={"source": d["source"], "title": d["title"]}) for d in DOCS]
+
+    def run_summary(**kw):
+        t = time.perf_counter()
+        try:
+            res = quick_summary(**kw)
+            err = None
+        except Exception as exc:  # noqa: BLE001
+            res, err = {}, "%s: %s" % (type(exc).__name__, str(exc)[:300])
+        return res, err, round((time.perf_counter() - t) * 1000, 1)
+
+    def summarize(res: dict) -> dict:
+        sources = res.get("sources") or []
+        return {
+            "summary": res.get("summary"),
+            "sources_count": res.get("sources_count"),
+            "sources": [
+                {"index": s.get("index"), "title": s.get("title"), "url": s.get("url")}
+                for s in sources if isinstance(s, dict)
+            ],
+            "iterations": res.get("iterations"),
+            "questions": res.get("questions"),
+            "error": res.get("error"),
+            "citation_markers": sorted(set(re.findall(r"\[(\d+)\]", res.get("summary") or ""))),
+        }
+
+    home = Path(os.environ.get("HOME", "")).resolve()
+    cwd = Path.cwd().resolve()
+    watched = [home, cwd]
+    before = snapshot(watched)
+
+    # 1. source-based quick_summary with fake model + fixed retriever, twice.
+    runs = []
+    for _ in range(2):
+        llm = FakeListChatModel(responses=[FAKE_ANSWER] * 20)
+        res, err, ms = run_summary(
+            query=QUERY, llms={"fake": llm}, retrievers={"fixed_docs": FixedRetriever(docs=docs)},
+            provider="fake", search_tool="fixed_docs", search_strategy="source-based", iterations=1,
+        )
+        item = summarize(res)
+        item["raised"] = err
+        item["latency_ms"] = ms
+        runs.append(item)
+    first, second = runs
+
+    # 2. default langgraph-agent strategy with the same fake model.
+    llm = FakeListChatModel(responses=[FAKE_ANSWER] * 20)
+    res, err, ms = run_summary(
+        query=QUERY, llms={"fake": llm}, retrievers={"fixed_docs": FixedRetriever(docs=docs)},
+        provider="fake", search_tool="fixed_docs",
     )
-    elapsed = round(time.monotonic() - started, 3)
-    combined = scrub(proc.stdout + "\n" + proc.stderr)
-    match = re.search(r"Ran (\d+) test", combined)
-    ran = int(match.group(1)) if match else None
-    ok = proc.returncode == 0 and "OK" in combined
-    failed = 0 if ok else None
-    if ran is not None and ok:
-        failed = 0
-    return {
-        "returncode": proc.returncode,
-        "ran": ran,
-        "failed": failed,
-        "ok": ok,
-        "seconds": elapsed,
-        "exercises_upstream": False,
-        "tail": combined[-800:],
+    default_strategy = summarize(res)
+    default_strategy["raised"] = err
+    default_strategy["latency_ms"] = ms
+    default_text = (default_strategy.get("error") or "") + " " + (res.get("formatted_findings") or "") + " " + (err or "")
+    default_strategy["mentions_tool_calling"] = "tool calling" in default_text
+
+    # 3. empty retriever.
+    llm = FakeListChatModel(responses=["No sources were found."] * 10)
+    res, err, ms = run_summary(
+        query="Unknown topic", llms={"fake": llm}, retrievers={"empty": EmptyRetriever()},
+        provider="fake", search_tool="empty", search_strategy="source-based", iterations=1,
+    )
+    empty = summarize(res)
+    empty["raised"] = err
+    empty["latency_ms"] = ms
+    empty["says_no_sources"] = "No sources were found" in (res.get("summary") or "")
+
+    # 4. no injected model or retriever (defaults: ollama provider, searxng search).
+    res, err, ms = run_summary(query=QUERY, search_strategy="source-based", iterations=1)
+    defaults = {"raised": err, "latency_ms": ms, "summary": res.get("summary") if res else None}
+
+    # 5. helpers.
+    helpers: dict = {}
+    try:
+        from local_deep_research.advanced_search_system.questions.decomposition_question import (
+            DecompositionQuestionGenerator,
+        )
+        q = DecompositionQuestionGenerator(FakeListChatModel(responses=[DECOMP_REPLY]), max_subqueries=5) \
+            .generate_questions(QUERY, "")
+        helpers["decomposition"] = {"subqueries": list(q)}
+    except Exception as exc:  # noqa: BLE001
+        helpers["decomposition"] = {"raised": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    try:
+        from local_deep_research.utilities.citation_normalizer import normalize_citation
+        norm = normalize_citation(dict(ARXIV_SOURCE)) or {}
+        helpers["normalize_citation"] = {
+            "source_engine": norm.get("source_engine"),
+            "arxiv_id": norm.get("arxiv_id"),
+            "year": norm.get("year"),
+            "authors": norm.get("authors"),
+            "csl_type": (norm.get("csl_json") or {}).get("type"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        helpers["normalize_citation"] = {"raised": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    try:
+        from local_deep_research.exporters.ris_exporter import RISExporter
+        out = RISExporter().export(CITATION_DOC)
+        content = out.content.decode("utf-8") if isinstance(out.content, bytes) else str(out.content)
+        helpers["ris_export"] = {
+            "records": content.count("TY  - "),
+            "titles": re.findall(r"^TI  - (.*)$", content, re.M),
+        }
+    except Exception as exc:  # noqa: BLE001
+        helpers["ris_export"] = {"raised": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    try:
+        from local_deep_research.text_optimization.citation_formatter import CitationFormatter, CitationMode
+        modes = {}
+        for mode in CitationMode:
+            formatted = CitationFormatter(mode).format_document(CITATION_DOC)
+            modes[mode.value] = {
+                "changed": formatted != CITATION_DOC,
+                "output": formatted,
+            }
+        helpers["citation_formatter"] = modes
+    except Exception as exc:  # noqa: BLE001
+        helpers["citation_formatter"] = {"raised": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+    try:
+        from local_deep_research.api.settings_utils import get_default_settings_snapshot
+        snap = get_default_settings_snapshot()
+
+        def val(key):
+            v = snap.get(key)
+            return v.get("value") if isinstance(v, dict) else v
+        helpers["default_settings"] = {
+            "keys": len(snap),
+            "llm.provider": val("llm.provider"),
+            "search.tool": val("search.tool"),
+            "search.search_strategy": val("search.search_strategy"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        helpers["default_settings"] = {"raised": "%s: %s" % (type(exc).__name__, str(exc)[:200])}
+
+    after = snapshot(watched)
+
+    # 6. console scripts, each in a child process with its own isolated HOME.
+    bindir = Path(sys.executable).parent  # venv bin, not the resolved system interpreter
+    scripts: dict = {}
+    import tempfile
+    for name in ("ldr-web", "ldr-mcp"):
+        exe = bindir / name
+        if not exe.exists():
+            scripts[name] = {"present": False}
+            continue
+        with tempfile.TemporaryDirectory(prefix="ldr-script-") as td:
+            shome = Path(td) / "home"
+            shome.mkdir()
+            env = dict(os.environ, HOME=str(shome), XDG_CONFIG_HOME=str(shome / ".config"),
+                       XDG_DATA_HOME=str(shome / ".local/share"), XDG_CACHE_HOME=str(shome / ".cache"),
+                       TMPDIR=td, PYTHONDONTWRITEBYTECODE="1")
+            env.pop("LDR_DATA_DIR", None)
+            t = time.perf_counter()
+            try:
+                proc = subprocess.run([str(exe), "--help"], capture_output=True, text=True, env=env,
+                                      timeout=25, cwd=td)
+                code, text = proc.returncode, proc.stdout + proc.stderr
+                timed_out = False
+            except subprocess.TimeoutExpired as exc:
+                code, timed_out = None, True
+                text = ((exc.stdout or b"").decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")) + \
+                       ((exc.stderr or b"").decode(errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or ""))
+            new = sorted(
+                "$HOME/" + str(p.relative_to(shome)) for p in shome.rglob("*")
+            )
+            scripts[name] = {
+                "present": True,
+                "exit_code": code,
+                "timed_out_after_s": 25 if timed_out else None,
+                "printed_usage": bool(re.search(r"(?im)^usage:", text)),
+                "started_server": "Starting Local Deep Research" in text or "Queue processor" in text,
+                "missing_module": (re.search(r"No module named '([^']+)'", text) or [None, None])[1],
+                "new_home_paths": new,
+                "seconds": round(time.perf_counter() - t, 1),
+            }
+    pytest_installed = importlib.metadata.packages_distributions().get("pytest") is not None
+
+    roots = [("$HOME", home), ("$CWD", cwd)]
+    changed = sorted(
+        label(p, roots) for p in set(before) | set(after) if before.get(p) != after.get(p)
+    )
+
+    try:
+        package_version = importlib.metadata.version("local-deep-research")
+    except importlib.metadata.PackageNotFoundError:
+        package_version = getattr(local_deep_research, "__version__", None)
+    lic = (up / "LICENSE").read_text(encoding="utf-8", errors="replace")[:200]
+    pyproject = tomllib.loads((up / "pyproject.toml").read_text(encoding="utf-8"))
+    direct = list(pyproject.get("project", {}).get("dependencies", []))
+    requires_python = pyproject.get("project", {}).get("requires-python")
+    version_file = (up / "src" / "local_deep_research" / "__version__.py").read_text(encoding="utf-8")
+    vm = re.search(r'__version__\s*=\s*"([^"]+)"', version_file)
+
+    expected_sources = [
+        {"index": "1", "title": "Stage cards", "url": "doc://stages"},
+        {"index": "2", "title": "Promotion rules", "url": "doc://rules"},
+    ]
+    decomp = helpers.get("decomposition", {}).get("subqueries")
+    norm = helpers.get("normalize_citation", {})
+    ris = helpers.get("ris_export", {})
+    checks = {
+        "pin_matches": head == PIN,
+        "upstream_clean": dirty == "",
+        "license_mit": lic.startswith("MIT License"),
+        "version_2_1_0": package_version == "2.1.0" and bool(vm) and vm.group(1) == "2.1.0",
+        "quick_summary_returned": first["raised"] is None and not first.get("error"),
+        "quick_summary_answer_cites_both": first.get("summary") == FAKE_ANSWER
+            and first.get("citation_markers") == ["1", "2"],
+        "quick_summary_two_sources": first.get("sources") == expected_sources and first.get("sources_count") == 2,
+        "quick_summary_deterministic_repeat": (
+            first["raised"] is None and first.get("summary") == second.get("summary")
+            and first.get("sources") == second.get("sources")
+        ),
+        "retriever_received_query": QUERY in retriever_queries,
+        "empty_retriever_no_fabrication": (
+            empty["raised"] is None and empty.get("sources_count") == 0 and empty.get("says_no_sources") is True
+        ),
+        "decomposition_three_subqueries": decomp == [
+            "Where are Dolios stage cards stored?",
+            "Which rules gate I0 to I1 promotion?",
+            "What is the tier ceiling?",
+        ],
+        "normalize_citation_arxiv": norm.get("arxiv_id") == "1706.03762" and norm.get("source_engine") == "arxiv"
+            and norm.get("year") == 2017,
+        "ris_export_two_records": ris.get("records") == 2,
     }
 
-
-def measure(tree: Path, repo: Path) -> dict:
-    pyproject_path = tree / "pyproject.toml"
-    pyproject = read_text_capped(pyproject_path) or ""
-    scripts = project_scripts(pyproject)
-    readme = tree / "README.md"
-    version_path = tree / "src" / "local_deep_research" / "__version__.py"
-    web_main = tree / "src" / "local_deep_research" / "web" / "app.py"
-    mcp_init = tree / "src" / "local_deep_research" / "mcp" / "__init__.py"
-    mcp_server = tree / "src" / "local_deep_research" / "mcp" / "server.py"
-    gpu = tree / "docker-compose.gpu.override.yml"
-    gpu_text = read_text_capped(gpu) or ""
-    mcp_text = read_text_capped(mcp_server) or ""
-    walked = walk_tree(tree)
-    hits = content_hits(tree)
-    meta = quarantine_meta(tree)
-    license_info = license_facts(tree)
-    specs = import_specs()
-    stubs = run_stub_tests(repo)
-    git_dir = tree / ".git"
-    return {
-        "probe": "static-tree",
-        "tree": TREE_LABEL,
-        "pin_expected": PIN,
-        "quarantine_head": meta.get("head"),
-        "pin_matches_attestation": meta.get("head") == PIN,
-        "pin_git_verified": False,
-        "git_dir_present": git_dir.exists(),
-        "installed": False,
-        "installers_invoked": False,
-        "pip_invoked": False,
-        "npm_invoked": False,
-        "pdm_invoked": False,
-        "docker_invoked": False,
-        "upstream_imported": False,
-        "upstream_tests_ran": False,
-        "tree_copied": False,
-        "download_bytes": 0,
-        "python": {
-            "executable_basename": Path(sys.executable).name,
-            "version": sys.version.split()[0],
+    results = {
+        "probe": "keyless-offline-trial",
+        "slug": "local-deep-research",
+        "pin": PIN,
+        "upstream_head": head,
+        "upstream_clean": dirty == "",
+        "package_version": package_version,
+        "version_string": vm.group(1) if vm else None,
+        "license": "MIT" if lic.startswith("MIT License") else "unknown",
+        "license_sha256": sha256_file(up / "LICENSE"),
+        "pyproject_sha256": sha256_file(up / "pyproject.toml"),
+        "requires_python": requires_python,
+        "python": sys.version.split()[0],
+        "import_seconds": import_seconds,
+        "call": {
+            "api": "local_deep_research.api.quick_summary",
+            "search_strategy": "source-based",
+            "iterations": 1,
+            "llm": "langchain_core FakeListChatModel (in-process, fixed replies)",
+            "retriever": "in-process BaseRetriever returning two fixed documents",
+            "query": QUERY,
         },
-        "license": license_info,
-        "readme_sha256": sha256_file(readme),
-        "readme_bytes": readme.stat().st_size if readme.is_file() else 0,
-        "pyproject_sha256": sha256_file(pyproject_path),
-        "requires_python": requires_python(pyproject),
-        "version_string": assigned_string(version_path, "__version__"),
+        "environment": {
+            "network": "unshare -rn (no network namespace routes) when run as documented",
+            "LDR_DATA_DIR_set": bool(os.environ.get("LDR_DATA_DIR")),
+            "api_keys": "none",
+        },
+        "documents": DOCS,
+        "quick_summary": {"first": first, "second": second},
+        "default_strategy_langgraph_agent": default_strategy,
+        "empty_retriever": empty,
+        "defaults_no_injection": defaults,
+        "helpers": helpers,
         "console_scripts": scripts,
-        "console_scripts_match_expected": scripts == EXPECTED_SCRIPTS,
-        "entrypoints": {
-            "web_main_defined": function_defined(web_main, "main"),
-            "mcp_init_mentions_run_server": "run_server" in (read_text_capped(mcp_init) or ""),
-            "mcp_run_server_defined": function_defined(mcp_server, "run_server"),
-            "mcp_tools": mcp_tool_names(mcp_text),
+        "pytest_installed": pytest_installed,
+        "filesystem": {
+            "watched": ["$HOME", "$CWD"],
+            "changed": changed,
         },
-        "import_specs_present": specs,
-        "gpu_override_present": gpu.is_file(),
-        "gpu_override_mentions_nvidia": "nvidia" in gpu_text.lower(),
-        "gpu_override_reserves_device": "capabilities: [ gpu ]" in gpu_text or "capabilities: [gpu]" in gpu_text.replace(" ", ""),
-        "search": search_key_facts(tree),
-        "quarantine": meta,
-        "stub_tests": {key: value for key, value in stubs.items() if key != "tail"},
-        "stub_tests_tail": stubs["tail"],
-        **walked,
-        **hits,
+        "checks": checks,
+        "checks_passed": sum(1 for v in checks.values() if v),
+        "checks_total": len(checks),
     }
-
-
-def main(argv: list[str]) -> int:
-    if len(argv) < 2:
-        sys.stderr.write("usage: probe.py TREE [SCRATCH_JSON]\n")
-        return 2
-    tree = Path(argv[1])
-    if not tree.is_dir():
-        sys.stderr.write("tree is not a directory\n")
-        return 2
-    repo = Path(__file__).resolve().parents[3]
-    payload = scrub(measure(tree, repo))
-    text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    out = Path(__file__).resolve().parent / "results.json"
-    out.write_text(text, encoding="utf-8")
-    if len(argv) >= 3:
-        scratch = Path(argv[2])
-        scratch.parent.mkdir(parents=True, exist_ok=True)
-        scratch.write_text(text, encoding="utf-8")
-    sys.stdout.write(text)
-    return 0
+    fp = install_footprint(Path(args.venv).resolve() if args.venv else None, direct)
+    out_path = Path(args.out)
+    if fp is not None:
+        results["install_footprint"] = fp
+    elif out_path.is_file():
+        try:
+            prior = json.loads(out_path.read_text(encoding="utf-8"))
+        except ValueError:
+            prior = {}
+        if isinstance(prior, dict) and prior.get("install_footprint"):
+            results["install_footprint"] = prior["install_footprint"]
+    text = json.dumps(results, indent=2) + "\n"
+    if "/" + "home/" in text:
+        print("refusing to write results containing a private home path", file=sys.stderr)
+        return 1
+    out_path.write_text(text, encoding="utf-8")
+    failed = [k for k, v in checks.items() if not v]
+    print(json.dumps({"checks_passed": results["checks_passed"], "checks_total": len(checks), "failed": failed}))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(main())

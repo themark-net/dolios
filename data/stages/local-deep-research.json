@@ -1,12 +1,12 @@
 {
   "name": "Local Deep Research",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/240-local-deep-research.md",
   "github": "https://github.com/LearningCircuit/local-deep-research",
   "pin": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
   "license": "MIT",
-  "uses": "Local-LLM agentic deep research harness with a web UI, an MCP server, a SQLCipher-encrypted local knowledge base, and a retrieval benchmark suite. Complements the prompt-only deep-research skill.",
+  "uses": "Local-LLM agentic deep research harness with a web UI, an MCP server, a SQLCipher-encrypted local knowledge base, and a retrieval benchmark suite. Complements the prompt-only deep-research skill. I1 staged evaluation: an offline keyless quick_summary trial with an in-process fake model and fixed retriever is recorded in eval/evals/local-deep-research/.",
   "features": [
     "Python package with web UI (ldr-web) and MCP server (ldr-mcp)",
     "SQLCipher-encrypted local knowledge base",
@@ -14,7 +14,7 @@
     "authors report about 95% SimpleQA (n=500) and 77% xbench-DeepSearch (n=100) on one 24 GB GPU with Qwen3.6-27B; not a Dolios measurement"
   ],
   "potential": "medium",
-  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of the local harness on one small research question beside Entry 211. No install in this intake. No Feature GO.",
+  "next_gate": "I1 staged evaluation recorded. A later probe should stay offline under $DOLIOS_TMP and run one small research question with a local tool-calling model (for example Ollama) through the default langgraph-agent strategy, beside the prompt-only deep-research skill. The 8.3 GB install is far above the 50 MB I2 copy bar, and the ceiling stays refused while the card text names a GPU run. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
@@ -131,6 +131,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-26",
+      "verdict": "eval/evals/local-deep-research/VERDICT.json"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-27",
       "verdict": "eval/evals/local-deep-research/VERDICT.json"
     }
   ]
