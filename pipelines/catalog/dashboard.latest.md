@@ -10,8 +10,8 @@ Cards: 208. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 98 |
-| I1 | 83 |
+| I0 | 97 |
+| I1 | 84 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -182,7 +182,7 @@ Cards: 208. I2+: 27.
 | llama.cpp ngram-mod | I3 | speed_probe |
 | llamafile | I1 | awareness |
 | llm-router | I0 | awareness |
-| Local Deep Research | I0 | awareness |
+| Local Deep Research | I1 | awareness |
 | LocalHarness | I1 | staged_evaluation |
 | LoopForge | I0 | awareness |
 | Magnitude | I1 | awareness |
