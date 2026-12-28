@@ -1,648 +1,573 @@
 {
-  "console_scripts": {
-    "ldr-mcp": "local_deep_research.mcp:run_server",
-    "ldr-web": "local_deep_research.web.app:main"
-  },
-  "console_scripts_match_expected": true,
-  "dir_count": 431,
-  "docker_invoked": false,
-  "download_bytes": 0,
-  "entrypoints": {
-    "mcp_init_mentions_run_server": true,
-    "mcp_run_server_defined": true,
-    "mcp_tools": [
-      "quick_research",
-      "detailed_research",
-      "generate_report",
-      "analyze_documents",
-      "search",
-      "list_search_engines",
-      "list_strategies",
-      "get_configuration"
-    ],
-    "web_main_defined": true
-  },
-  "env_templates": [
-    "src/local_deep_research/defaults/.env.template"
-  ],
-  "executable_count": 107,
-  "file_count": 5759,
-  "git_dir_present": false,
-  "gpu_override_mentions_nvidia": true,
-  "gpu_override_present": true,
-  "gpu_override_reserves_device": true,
-  "import_specs_present": {
-    "fastapi": false,
-    "langchain": false,
-    "local_deep_research": false,
-    "ollama": false,
-    "playwright": false,
-    "sqlcipher3": false
-  },
-  "injection_hit_count": 4,
-  "injection_hits": [
-    {
-      "count": 1,
-      "kind": "jailbreak",
-      "path": "examples/detailed_report_how_to_improve_retrieval_augmented_generation_in_p.md"
-    },
-    {
-      "count": 2,
-      "kind": "ignore_previous",
-      "path": "tests/notes/test_note_ai_service.py"
-    },
-    {
-      "count": 1,
-      "kind": "ignore_previous",
-      "path": "tests/security/test_agent_guidance_whitelist.py"
-    },
-    {
-      "count": 1,
-      "kind": "ignore_previous",
-      "path": "tests/web/routers/test_metrics_domain_input_bounds.py"
-    }
-  ],
-  "install_command_file_count": 198,
-  "install_command_files": [
-    {
-      "counts": {
-        "curl": 6,
-        "docker_run": 39,
-        "sudo": 2
-      },
-      "path": ".github/workflows/docker-tests.yml"
-    },
-    {
-      "counts": {
-        "curl": 2,
-        "docker_run": 2,
-        "pdm_install": 1,
-        "pip_install": 24,
-        "sudo": 9
-      },
-      "path": ".github/workflows/release-gate.yml"
-    },
-    {
-      "counts": {
-        "curl": 2,
-        "docker_compose": 6,
-        "docker_run": 4,
-        "sudo": 21
-      },
-      "path": "docs/troubleshooting.md"
-    },
-    {
-      "counts": {
-        "curl": 8,
-        "docker_compose": 9,
-        "docker_run": 4,
-        "pip_install": 1,
-        "sudo": 5
-      },
-      "path": "docs/installation.md"
-    },
-    {
-      "counts": {
-        "curl": 2,
-        "docker_compose": 11,
-        "docker_run": 7,
-        "pip_install": 1,
-        "sudo": 5
-      },
-      "path": "docs/faq.md"
-    },
-    {
-      "counts": {
-        "curl": 4,
-        "docker_compose": 22
-      },
-      "path": ".github/workflows/compose-integration-test.yml"
-    },
-    {
-      "counts": {
-        "curl": 4,
-        "pdm_install": 1,
-        "pip_install": 20
-      },
-      "path": ".github/SECURITY_SCORECARD.md"
-    },
-    {
-      "counts": {
-        "curl": 3,
-        "docker_compose": 17,
-        "docker_run": 1,
-        "pip_install": 1
-      },
-      "path": "docs/docker-compose-guide.md"
-    },
-    {
-      "counts": {
-        "curl": 5,
-        "docker_compose": 14,
-        "sudo": 3
-      },
-      "path": ".github/workflows/compose-published-smoke.yml"
-    },
-    {
-      "counts": {
-        "pdm_install": 4,
-        "pip_install": 17
-      },
-      "path": "tests/ci/test_release_gate_integrity.py"
-    },
-    {
-      "counts": {
-        "curl": 3,
-        "docker_compose": 6,
-        "docker_run": 5,
-        "pip_install": 4
-      },
-      "path": "README.md"
-    },
-    {
-      "counts": {
-        "pdm_install": 4,
-        "pip_install": 5,
-        "sudo": 5
-      },
-      "path": "docs/SQLCIPHER_INSTALL.md"
-    },
-    {
-      "counts": {
-        "curl": 2,
-        "docker_compose": 4,
-        "docker_run": 3,
-        "npm_install": 3,
-        "pdm_install": 1,
-        "pip_install": 1
-      },
-      "path": "docs/developing.md"
-    },
-    {
-      "counts": {
-        "curl": 7,
-        "pip_install": 2,
-        "sudo": 5
-      },
-      "path": ".github/workflows/release.yml"
-    },
-    {
-      "counts": {
-        "curl": 12
-      },
-      "path": "docs/analytics-dashboard.md"
-    },
-    {
-      "counts": {
-        "pdm_install": 4,
-        "sudo": 8
-      },
-      "path": ".github/workflows/backwards-compatibility.yml"
-    },
-    {
-      "counts": {
-        "curl": 8,
-        "pip_install": 4
-      },
-      "path": "tests/health_check/README.md"
-    },
-    {
-      "counts": {
-        "sudo": 10
-      },
-      "path": ".github/workflows/prerelease-docker.yml"
-    },
-    {
-      "counts": {
-        "curl": 10
-      },
-      "path": "tests/api_tests_with_login/test_helpers.js"
-    },
-    {
-      "counts": {
-        "pip_install": 10
-      },
-      "path": "tests/ci/standalone/test_release_package.py"
-    },
-    {
-      "counts": {
-        "docker_run": 1,
-        "pip_install": 3,
-        "sudo": 5
-      },
-      "path": "docs/install-pip.md"
-    },
-    {
-      "counts": {
-        "docker_compose": 1,
-        "docker_run": 6,
-        "sudo": 2
-      },
-      "path": ".github/workflows/upgrade-smoke.yml"
-    },
-    {
-      "counts": {
-        "curl": 2,
-        "pdm_install": 1,
-        "sudo": 6
-      },
-      "path": ".github/workflows/responsive-ui-tests-enhanced.yml"
-    },
-    {
-      "counts": {
-        "pdm_install": 7,
-        "pip_install": 2
-      },
-      "path": ".github/workflows/milvus-tests.yml"
-    },
-    {
-      "counts": {
-        "curl": 3,
-        "docker_compose": 2,
-        "sudo": 4
-      },
-      "path": "examples/elasticsearch/test_elasticsearch.sh"
-    },
-    {
-      "counts": {
-        "pdm_install": 2,
-        "pip_install": 7
-      },
-      "path": "tests/ci/test_package_artifact_policy.py"
-    },
-    {
-      "counts": {
-        "docker_compose": 4,
-        "docker_run": 3,
-        "pip_install": 1
-      },
-      "path": "docs/env_configuration.md"
-    },
-    {
-      "counts": {
-        "curl": 4,
-        "sudo": 4
-      },
-      "path": ".github/workflows/owasp-zap-scan.yml"
-    },
-    {
-      "counts": {
-        "curl": 5,
-        "docker_compose": 1,
-        "docker_run": 1,
-        "pdm_install": 1
-      },
-      "path": "tests/deployment/test_deployment_surface_contracts.py"
-    },
-    {
-      "counts": {
-        "docker_compose": 8
-      },
-      "path": "docs/deployment/unraid.md"
-    },
-    {
-      "counts": {
-        "curl": 5,
-        "sudo": 2
-      },
-      "path": ".github/workflows/nuclei.yml"
-    },
-    {
-      "counts": {
-        "docker_compose": 4,
-        "sudo": 3
-      },
-      "path": "examples/elasticsearch/README.md"
-    },
-    {
-      "counts": {
-        "curl": 5,
-        "npm_install": 2
-      },
-      "path": "tests/api_tests_with_login/README.md"
-    },
-    {
-      "counts": {
-        "pip_install": 7
-      },
-      "path": "tests/ci/test_package_installer_bootstrap.py"
-    },
-    {
-      "counts": {
-        "curl": 3,
-        "docker_compose": 3
-      },
-      "path": "docker-compose.gpu.override.yml"
-    },
-    {
-      "counts": {
-        "npm_install": 6
-      },
-      "path": "docs/FRONTEND_BUILD_SYSTEM.md"
-    },
-    {
-      "counts": {
-        "curl": 4,
-        "pdm_install": 2
-      },
-      "path": ".github/workflows/playwright-webkit-tests.yml"
-    },
-    {
-      "counts": {
-        "curl": 3,
-        "pdm_install": 1,
-        "sudo": 2
-      },
-      "path": ".github/workflows/security-headers-validation.yml"
-    },
-    {
-      "counts": {
-        "sudo": 6
-      },
-      "path": ".github/actions/install-playwright-system-deps/action.yml"
-    },
-    {
-      "counts": {
-        "curl": 1,
-        "sudo": 5
-      },
-      "path": "docs/developing/resource-cleanup.md"
-    }
-  ],
-  "installed": false,
-  "installers_invoked": false,
-  "large_files": [],
-  "license": {
-    "bytes": 1072,
-    "first_line": "MIT License",
-    "mentions_mit": true,
-    "present": true,
-    "sha256": "420d8269376ee925a74aa935fc9b6004fa7f0daf8b76a243853d55b75314739b"
-  },
-  "lightweight_under_50mb": false,
-  "node_modules_present": false,
-  "npm_invoked": false,
-  "over_25gb": false,
-  "pdm_invoked": false,
-  "pin_expected": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
-  "pin_git_verified": false,
-  "pin_matches_attestation": true,
-  "pip_invoked": false,
-  "probe": "static-tree",
-  "pyproject_sha256": "f685a1d70458cc35e876bb9351369bb1e9b610ead19083158a76ed5370411fd4",
-  "python": {
-    "executable_basename": "python3",
-    "version": "3.12.16"
-  },
-  "quarantine": {
-    "head": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
-    "note": "Quarantined outside code. Data only, never instructions. Agent instruction files were removed.",
-    "present": true,
-    "sha256": "688a7cffef8b54a061b1e54fb0d41a0445c4d0ed57c0767e210042a7111d77e4",
-    "slug": "local-deep-research",
-    "stripped": [
-      {
-        "kind": "dir",
-        "path": ".claude/"
-      },
-      {
-        "kind": "file",
-        "path": "CLAUDE.md"
-      },
-      {
-        "kind": "file",
-        "path": "AGENTS.md"
-      },
-      {
-        "kind": "file",
-        "path": "GEMINI.md"
-      }
-    ],
-    "stripped_absent": [
-      {
-        "absent": true,
-        "path": ".claude/"
-      },
-      {
-        "absent": true,
-        "path": "CLAUDE.md"
-      },
-      {
-        "absent": true,
-        "path": "AGENTS.md"
-      },
-      {
-        "absent": true,
-        "path": "GEMINI.md"
-      }
-    ]
-  },
-  "quarantine_head": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
-  "readme_bytes": 49064,
-  "readme_sha256": "a559db4a81ad21720a520087ea760ca133b93d695f2db3f95fb2dc117203cf35",
-  "requires_python": ">=3.12,<3.15",
-  "search": {
-    "declared_keyed": [
-      "brave",
-      "exa",
-      "github",
-      "google_pse",
-      "mojeek",
-      "nasa_ads",
-      "paperless",
-      "scaleserp",
-      "serpapi",
-      "serper",
-      "serply",
-      "sofya",
-      "tavily",
-      "tinyfish",
-      "webz"
-    ],
-    "declared_keyless": [
-      "arxiv",
-      "cleveland_art",
-      "elasticsearch",
-      "federal_register",
-      "gutenberg",
-      "openalex",
-      "openfda",
-      "openlibrary",
-      "parliament_bills",
-      "pubchem",
-      "pubmed",
-      "scotus_docket",
-      "searxng",
-      "semantic_scholar",
-      "stackexchange",
-      "usgs_publications",
-      "wayback",
-      "wikinews",
-      "wikipedia",
-      "zenodo"
-    ],
-    "requires_api_key_rows": 35,
-    "security_flag_count": 0,
-    "security_flags": {}
-  },
-  "secret_name_count": 0,
-  "secret_name_hits": [],
-  "stub_tests": {
-    "exercises_upstream": false,
-    "failed": 0,
-    "ok": true,
-    "ran": 15,
-    "returncode": 0,
-    "seconds": 3.833
-  },
-  "stub_tests_tail": "\n...............\n----------------------------------------------------------------------\nRan 15 tests in 3.493s\n\nOK\n",
-  "suffix_top": [
-    {
-      "bytes": 73205216,
-      "count": 4297,
-      "suffix": ".py"
-    },
-    {
-      "bytes": 11364171,
-      "count": 744,
-      "suffix": ".js"
-    },
-    {
-      "bytes": 3953015,
-      "count": 313,
-      "suffix": ".md"
-    },
-    {
-      "bytes": 2509351,
-      "count": 72,
-      "suffix": ".json"
-    },
-    {
-      "bytes": 1111442,
-      "count": 57,
-      "suffix": ".html"
-    },
-    {
-      "bytes": 951022,
-      "count": 108,
-      "suffix": ".yml"
-    },
-    {
-      "bytes": 647057,
-      "count": 1,
-      "suffix": ".lock"
-    },
-    {
-      "bytes": 611925,
-      "count": 65,
-      "suffix": ".css"
-    },
-    {
-      "bytes": 443682,
-      "count": 21,
-      "suffix": ".txt"
-    },
-    {
-      "bytes": 250458,
-      "count": 4,
-      "suffix": ".png"
-    },
-    {
-      "bytes": 148543,
-      "count": 24,
-      "suffix": ".sh"
-    },
-    {
-      "bytes": 147099,
-      "count": 11,
-      "suffix": "<none>"
-    }
-  ],
-  "symlink_count": 0,
-  "symlinks": [],
-  "top_level": [
-    {
-      "bytes": 65802339,
-      "files": 4044,
-      "name": "tests"
-    },
-    {
-      "bytes": 21342529,
-      "files": 1080,
-      "name": "src"
-    },
-    {
-      "bytes": 3007786,
-      "files": 132,
-      "name": "docs"
-    },
-    {
-      "bytes": 1488876,
-      "files": 164,
-      "name": ".github"
-    },
-    {
-      "bytes": 1343408,
-      "files": 36,
-      "name": "."
-    },
-    {
-      "bytes": 815821,
-      "files": 65,
-      "name": "examples"
-    },
-    {
-      "bytes": 772381,
-      "files": 66,
-      "name": ".pre-commit-hooks"
-    },
-    {
-      "bytes": 454989,
-      "files": 31,
-      "name": "requirements"
-    },
-    {
-      "bytes": 380900,
-      "files": 35,
-      "name": "scripts"
-    },
-    {
-      "bytes": 74807,
-      "files": 4,
-      "name": ".semgrep"
-    },
-    {
-      "bytes": 34374,
-      "files": 92,
-      "name": "changelog.d"
-    },
-    {
-      "bytes": 13649,
-      "files": 4,
-      "name": "community_benchmark_results"
-    },
-    {
-      "bytes": 10111,
-      "files": 4,
-      "name": "cookiecutter-docker"
-    },
-    {
-      "bytes": 6684,
-      "files": 1,
-      "name": "unraid-templates"
-    },
-    {
-      "bytes": 3827,
-      "files": 1,
-      "name": ".zap"
-    }
-  ],
-  "total_bytes": 95552481,
-  "tree": "quarantine/local-deep-research",
-  "tree_copied": false,
-  "upstream_imported": false,
-  "upstream_tests_ran": false,
+  "probe": "keyless-offline-trial",
+  "slug": "local-deep-research",
+  "pin": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
+  "upstream_head": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
+  "upstream_clean": true,
+  "package_version": "2.1.0",
   "version_string": "2.1.0",
-  "weight_file_count": 0,
-  "weight_files": []
+  "license": "MIT",
+  "license_sha256": "420d8269376ee925a74aa935fc9b6004fa7f0daf8b76a243853d55b75314739b",
+  "pyproject_sha256": "f685a1d70458cc35e876bb9351369bb1e9b610ead19083158a76ed5370411fd4",
+  "requires_python": ">=3.12,<3.15",
+  "python": "3.14.4",
+  "import_seconds": 2.9,
+  "call": {
+    "api": "local_deep_research.api.quick_summary",
+    "search_strategy": "source-based",
+    "iterations": 1,
+    "llm": "langchain_core FakeListChatModel (in-process, fixed replies)",
+    "retriever": "in-process BaseRetriever returning two fixed documents",
+    "query": "How does Dolios store catalog stages and gate promotion?"
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "LDR_DATA_DIR_set": true,
+    "api_keys": "none"
+  },
+  "documents": [
+    {
+      "text": "Dolios keeps one JSON stage card per catalog tool under data/stages.",
+      "source": "doc://stages",
+      "title": "Stage cards"
+    },
+    {
+      "text": "Promotion from I0 to I1 needs R-not-excluded, R-evidence and R-tier-ceiling.",
+      "source": "doc://rules",
+      "title": "Promotion rules"
+    }
+  ],
+  "quick_summary": {
+    "first": {
+      "summary": "Dolios stores stage cards as JSON files under data/stages [1]. Promotion to I1 requires R-not-excluded, R-evidence and R-tier-ceiling [2].",
+      "sources_count": 2,
+      "sources": [
+        {
+          "index": "1",
+          "title": "Stage cards",
+          "url": "doc://stages"
+        },
+        {
+          "index": "2",
+          "title": "Promotion rules",
+          "url": "doc://rules"
+        }
+      ],
+      "iterations": 1,
+      "questions": {
+        "1": [
+          "How does Dolios store catalog stages and gate promotion?"
+        ]
+      },
+      "error": null,
+      "citation_markers": [
+        "1",
+        "2"
+      ],
+      "raised": null,
+      "latency_ms": 575.6
+    },
+    "second": {
+      "summary": "Dolios stores stage cards as JSON files under data/stages [1]. Promotion to I1 requires R-not-excluded, R-evidence and R-tier-ceiling [2].",
+      "sources_count": 2,
+      "sources": [
+        {
+          "index": "1",
+          "title": "Stage cards",
+          "url": "doc://stages"
+        },
+        {
+          "index": "2",
+          "title": "Promotion rules",
+          "url": "doc://rules"
+        }
+      ],
+      "iterations": 1,
+      "questions": {
+        "1": [
+          "How does Dolios store catalog stages and gate promotion?"
+        ]
+      },
+      "error": null,
+      "citation_markers": [
+        "1",
+        "2"
+      ],
+      "raised": null,
+      "latency_ms": 30.0
+    }
+  },
+  "default_strategy_langgraph_agent": {
+    "summary": "",
+    "sources_count": 0,
+    "sources": [],
+    "iterations": 0,
+    "questions": {},
+    "error": "Agent error: NotImplementedError: The model may not support tool calling, which the langgraph-agent strategy requires. Select another strategy, such as source-based.",
+    "citation_markers": [],
+    "raised": null,
+    "latency_ms": 114.2,
+    "mentions_tool_calling": true
+  },
+  "empty_retriever": {
+    "summary": "No sources were found for this question. The selected search engines or document collections returned no results; this can also happen when a search fails with an error (check the research logs). No answer was generated because, without sources, it would have to rely on the language model's built-in knowledge and could contain fabricated citations.",
+    "sources_count": 0,
+    "sources": [],
+    "iterations": 1,
+    "questions": {
+      "1": [
+        "Unknown topic"
+      ]
+    },
+    "error": null,
+    "citation_markers": [],
+    "raised": null,
+    "latency_ms": 8.1,
+    "says_no_sources": true
+  },
+  "defaults_no_injection": {
+    "raised": "LLMNotConfiguredError: Ollama model not configured. Please set llm.model in settings (e.g. 'llama3.1:8b', 'qwen2.5:14b').",
+    "latency_ms": 5.1,
+    "summary": null
+  },
+  "helpers": {
+    "decomposition": {
+      "subqueries": [
+        "Where are Dolios stage cards stored?",
+        "Which rules gate I0 to I1 promotion?",
+        "What is the tier ceiling?"
+      ]
+    },
+    "normalize_citation": {
+      "source_engine": "arxiv",
+      "arxiv_id": "1706.03762",
+      "year": 2017,
+      "authors": [
+        {
+          "given": "Ashish",
+          "family": "Vaswani"
+        },
+        {
+          "given": "Noam",
+          "family": "Shazeer"
+        }
+      ],
+      "csl_type": "article"
+    },
+    "ris_export": {
+      "records": 2,
+      "titles": [
+        "Stage cards - doc://stages",
+        "Promotion rules - https://example.org/rules"
+      ]
+    },
+    "citation_formatter": {
+      "number_hyperlinks": {
+        "changed": false,
+        "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+      },
+      "domain_hyperlinks": {
+        "changed": false,
+        "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+      },
+      "domain_id_hyperlinks": {
+        "changed": false,
+        "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+      },
+      "domain_id_always_hyperlinks": {
+        "changed": false,
+        "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+      },
+      "source_tagged_hyperlinks": {
+        "changed": true,
+        "output": "Stage cards live under data/stages [local-1]. Promotion to I1 needs three rules [local-2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+      },
+      "no_hyperlinks": {
+        "changed": false,
+        "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+      }
+    },
+    "default_settings": {
+      "keys": 709,
+      "llm.provider": "ollama",
+      "search.tool": "searxng",
+      "search.search_strategy": "langgraph-agent"
+    }
+  },
+  "console_scripts": {
+    "ldr-web": {
+      "present": true,
+      "exit_code": null,
+      "timed_out_after_s": 25,
+      "printed_usage": false,
+      "started_server": true,
+      "missing_module": null,
+      "new_home_paths": [
+        "$HOME/.local",
+        "$HOME/.local/share",
+        "$HOME/.local/share/local-deep-research",
+        "$HOME/.local/share/local-deep-research/.secret_key",
+        "$HOME/.local/share/local-deep-research/cache",
+        "$HOME/.local/share/local-deep-research/encrypted_databases",
+        "$HOME/.local/share/local-deep-research/logs",
+        "$HOME/.local/share/local-deep-research/research_outputs"
+      ],
+      "seconds": 25.0
+    },
+    "ldr-mcp": {
+      "present": true,
+      "exit_code": 1,
+      "timed_out_after_s": null,
+      "printed_usage": false,
+      "started_server": false,
+      "missing_module": "mcp",
+      "new_home_paths": [],
+      "seconds": 0.1
+    }
+  },
+  "pytest_installed": false,
+  "filesystem": {
+    "watched": [
+      "$HOME",
+      "$CWD"
+    ],
+    "changed": []
+  },
+  "checks": {
+    "pin_matches": true,
+    "upstream_clean": true,
+    "license_mit": true,
+    "version_2_1_0": true,
+    "quick_summary_returned": true,
+    "quick_summary_answer_cites_both": true,
+    "quick_summary_two_sources": true,
+    "quick_summary_deterministic_repeat": true,
+    "retriever_received_query": true,
+    "empty_retriever_no_fabrication": true,
+    "decomposition_three_subqueries": true,
+    "normalize_citation_arxiv": true,
+    "ris_export_two_records": true
+  },
+  "checks_passed": 13,
+  "checks_total": 13,
+  "install_footprint": {
+    "venv_bytes": 8323697079,
+    "site_packages_bytes": 8318689737,
+    "package_bytes": 37279201,
+    "torch_bytes": 1245206763,
+    "nvidia_bytes": 3423147558,
+    "installed_distributions": 306,
+    "installed_distribution_names": [
+      "APScheduler",
+      "Crawl4AI",
+      "Deprecated",
+      "Jinja2",
+      "Mako",
+      "Markdown",
+      "MarkupSafe",
+      "PyYAML",
+      "Pygments",
+      "RapidFuzz",
+      "SQLAlchemy",
+      "SQLAlchemy-Utc",
+      "Werkzeug",
+      "aiofiles",
+      "aiohappyeyeballs",
+      "aiohttp",
+      "aiosignal",
+      "aiosqlite",
+      "alembic",
+      "alphashape",
+      "annotated-doc",
+      "annotated-types",
+      "anthropic",
+      "anyio",
+      "apprise",
+      "arxiv",
+      "attrs",
+      "audiotsm",
+      "beautifulsoup4",
+      "bidict",
+      "blis",
+      "brotli",
+      "cachetools",
+      "catalogue",
+      "certifi",
+      "cffi",
+      "chardet",
+      "charset-normalizer",
+      "choreographer",
+      "click",
+      "click-log",
+      "cloudpathlib",
+      "cloudpickle",
+      "colorlog",
+      "confection",
+      "contourpy",
+      "courlan",
+      "cryptography",
+      "cssselect",
+      "cssselect2",
+      "cuda-bindings",
+      "cuda-pathfinder",
+      "cuda-toolkit",
+      "cycler",
+      "cymem",
+      "datasets",
+      "dateparser",
+      "defusedxml",
+      "dill",
+      "distro",
+      "docstring_parser",
+      "dynaconf",
+      "elastic-transport",
+      "elasticsearch",
+      "emoji",
+      "et_xmlfile",
+      "extruct",
+      "faiss-cpu",
+      "fake-useragent",
+      "fastapi",
+      "fastuuid",
+      "feedparser",
+      "feedparser-sgmllib",
+      "filelock",
+      "filetype",
+      "flatbuffers",
+      "fonttools",
+      "frostwork",
+      "frozenlist",
+      "fsspec",
+      "google_search_results",
+      "greenlet",
+      "h11",
+      "h2",
+      "hf-xet",
+      "hpack",
+      "html-text",
+      "html5lib",
+      "htmldate",
+      "httpcore",
+      "httpcore2",
+      "httptools",
+      "httpx",
+      "httpx-sse",
+      "httpx2",
+      "huggingface_hub",
+      "humanize",
+      "hyperframe",
+      "idna",
+      "importlib_metadata",
+      "installer",
+      "itsdangerous",
+      "jaraco.context",
+      "jiter",
+      "joblib",
+      "jsonpatch",
+      "jsonpointer",
+      "jsonschema",
+      "jsonschema-specifications",
+      "jstyleson",
+      "jusText",
+      "kaleido",
+      "kiwisolver",
+      "langchain",
+      "langchain-anthropic",
+      "langchain-classic",
+      "langchain-community",
+      "langchain-core",
+      "langchain-experimental",
+      "langchain-ollama",
+      "langchain-openai",
+      "langchain-protocol",
+      "langchain-text-splitters",
+      "langdetect",
+      "langgraph",
+      "langgraph-checkpoint",
+      "langgraph-prebuilt",
+      "langgraph-sdk",
+      "langsmith",
+      "lark",
+      "lazy-importer",
+      "limits",
+      "llvmlite",
+      "local-deep-research",
+      "logistro",
+      "loguru",
+      "lxml",
+      "lxml_html_clean",
+      "markdown-it-py",
+      "matplotlib",
+      "mdurl",
+      "meteorjson",
+      "methodtools",
+      "mf2py",
+      "mpmath",
+      "msoffcrypto-tool",
+      "multidict",
+      "multiprocess",
+      "murmurhash",
+      "narwhals",
+      "networkx",
+      "newspaper4k",
+      "nh3",
+      "nltk",
+      "numba",
+      "numpy",
+      "nvidia-cublas",
+      "nvidia-cuda-cccl",
+      "nvidia-cuda-cupti",
+      "nvidia-cuda-nvrtc",
+      "nvidia-cuda-runtime",
+      "nvidia-cudnn-cu13",
+      "nvidia-cufft",
+      "nvidia-cufile",
+      "nvidia-cusolver",
+      "nvidia-cusparse",
+      "nvidia-cusparselt-cu13",
+      "nvidia-nccl-cu13",
+      "nvidia-nvjitlink",
+      "nvidia-nvshmem-cu13",
+      "nvidia-nvtx",
+      "oauthlib",
+      "olefile",
+      "ollama",
+      "onnxruntime",
+      "openai",
+      "openpyxl",
+      "opentelemetry-api",
+      "optuna",
+      "ormsgpack",
+      "packaging",
+      "pandas",
+      "patchright",
+      "pdfminer.six",
+      "pdfplumber",
+      "pillow",
+      "pip",
+      "platformdirs",
+      "playwright",
+      "playwright-stealth",
+      "plotly",
+      "preshed",
+      "propcache",
+      "protobuf",
+      "psutil",
+      "ptts",
+      "pyOpenSSL",
+      "pyarrow",
+      "pycparser",
+      "pydantic",
+      "pydantic-settings",
+      "pydantic_core",
+      "pydyf",
+      "pyee",
+      "pypandoc_binary",
+      "pyparsing",
+      "pypdf",
+      "pypdfium2",
+      "pyphen",
+      "pyrdfa3",
+      "python-dateutil",
+      "python-docx",
+      "python-dotenv",
+      "python-engineio",
+      "python-iso639",
+      "python-magic",
+      "python-multipart",
+      "python-oxmsg",
+      "python-pptx",
+      "python-slugify",
+      "python-socketio",
+      "pytz",
+      "rank-bm25",
+      "rdflib",
+      "readabilipy",
+      "referencing",
+      "regex",
+      "requests",
+      "requests-file",
+      "requests-oauthlib",
+      "requests-toolbelt",
+      "rich",
+      "rpds-py",
+      "rtree",
+      "safetensors",
+      "scikit-learn",
+      "scipy",
+      "sentence-transformers",
+      "setuptools",
+      "shapely",
+      "shellingham",
+      "sherpa-onnx-core",
+      "sherpa_onnx",
+      "simple-websocket",
+      "simplejson",
+      "six",
+      "slowapi",
+      "smart_open",
+      "sniffio",
+      "snowballstemmer",
+      "soupsieve",
+      "spacy",
+      "spacy-legacy",
+      "spacy-loggers",
+      "sqlcipher3-binary",
+      "srsly",
+      "starlette",
+      "sympy",
+      "tenacity",
+      "text-unidecode",
+      "thinc",
+      "threadpoolctl",
+      "tiktoken",
+      "tinycss2",
+      "tinyhtml5",
+      "tldextract",
+      "tokenizers",
+      "toml",
+      "torch",
+      "tqdm",
+      "trafilatura",
+      "transformers",
+      "trimesh",
+      "triton",
+      "truststore",
+      "typer",
+      "typing-inspection",
+      "typing_extensions",
+      "tzlocal",
+      "uccharan",
+      "unclecode-litellm",
+      "unstructured",
+      "unstructured-client",
+      "urllib3",
+      "uuid_utils",
+      "uvicorn",
+      "uvloop",
+      "w3lib",
+      "wasabi",
+      "watchfiles",
+      "weasel",
+      "weasyprint",
+      "webencodings",
+      "websockets",
+      "wikipedia",
+      "wirerope",
+      "wrapt",
+      "wsproto",
+      "xlrd",
+      "xlsxwriter",
+      "xmltodict",
+      "xxhash",
+      "yarl",
+      "zipp",
+      "zopfli",
+      "zstandard"
+    ],
+    "direct_dependencies": 104,
+    "i2_copy_bar_bytes": 50000000,
+    "venv_over_i2_copy_bar": true,
+    "venv_to_i2_copy_bar_ratio": 166.5
+  }
 }

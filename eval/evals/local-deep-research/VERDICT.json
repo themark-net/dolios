@@ -1,71 +1,596 @@
 {
-  "metric": "stage0_legs_present",
-  "threshold": 3,
-  "value": 1,
-  "stage0_legs_present": 1,
-  "value_gate": "fail",
+  "metric": "research_trial_checks",
+  "threshold": 13,
+  "value": 13,
+  "value_gate": "pass",
   "modularity_gate": "fail",
-  "proposed_stage": "I0",
-  "intent": "awareness",
-  "read_date": "2026-12-26",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-27",
   "source_url": "https://github.com/LearningCircuit/local-deep-research",
-  "tree": "quarantine/local-deep-research",
   "pin": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
-  "pin_matches_attestation": true,
-  "pin_git_verified": false,
-  "git_dir_present": false,
-  "version_string": "2.1.0",
-  "requires_python": ">=3.12,<3.15",
-  "interpreter_python": "3.12.16",
+  "upstream_head": "ceec2e8579349f48bb9756eae4c639df900b6bc1",
+  "upstream_head_at_trial": "3c6ab936ea814442438f99e631cdd080d19051b0",
+  "upstream_head_note": "Upstream HEAD on 2026-12-27 was 3c6ab936ea814442438f99e631cdd080d19051b0 (version 2.1.1). The trial used the card pin ceec2e8579349f48bb9756eae4c639df900b6bc1 (version 2.1.0).",
   "license": "MIT",
   "license_sha256": "420d8269376ee925a74aa935fc9b6004fa7f0daf8b76a243853d55b75314739b",
-  "readme_sha256": "a559db4a81ad21720a520087ea760ca133b93d695f2db3f95fb2dc117203cf35",
   "pyproject_sha256": "f685a1d70458cc35e876bb9351369bb1e9b610ead19083158a76ed5370411fd4",
-  "installed": false,
-  "installers_invoked": false,
-  "pip_invoked": false,
-  "npm_invoked": false,
-  "pdm_invoked": false,
-  "docker_invoked": false,
-  "upstream_imported": false,
-  "upstream_tests_ran": false,
-  "tree_copied": false,
-  "download_bytes": 0,
-  "file_count": 5759,
-  "total_bytes": 95552481,
-  "lightweight_under_50mb": false,
-  "download_over_25gb": false,
-  "weight_file_count": 0,
-  "evidence": [
-    "probe:eval/evals/local-deep-research/results.json",
-    "probe:eval/evals/local-deep-research/probe.py",
-    "probe:eval/evals/local-deep-research/receipt.json",
-    "path:tests/test_x_intake_smoke_240.py"
-  ],
-  "stage0_legs": {
-    "license_open": "pass",
-    "quickstart_under_5min": "fail",
-    "hello_world_exercised": "fail"
+  "package_version": "2.1.0",
+  "requires_python": ">=3.12,<3.15",
+  "python": "3.14.4",
+  "python_314_install": "clean: pip install of the pinned checkout succeeded on Python 3.14.4 and pip check reported no broken requirements",
+  "installed": true,
+  "install_scope": "$DOLIOS_TMP/venv built from the pinned checkout with pip",
+  "call": {
+    "api": "local_deep_research.api.quick_summary",
+    "search_strategy": "source-based",
+    "iterations": 1,
+    "llm": "langchain_core FakeListChatModel (in-process, fixed replies)",
+    "retriever": "in-process BaseRetriever returning two fixed documents",
+    "query": "How does Dolios store catalog stages and gate promotion?"
+  },
+  "environment": {
+    "network": "unshare -rn (no network namespace routes) when run as documented",
+    "LDR_DATA_DIR_set": true,
+    "api_keys": "none"
+  },
+  "measured": {
+    "install_footprint": {
+      "venv_bytes": 8323697079,
+      "site_packages_bytes": 8318689737,
+      "package_bytes": 37279201,
+      "torch_bytes": 1245206763,
+      "nvidia_bytes": 3423147558,
+      "installed_distributions": 306,
+      "installed_distribution_names": [
+        "APScheduler",
+        "Crawl4AI",
+        "Deprecated",
+        "Jinja2",
+        "Mako",
+        "Markdown",
+        "MarkupSafe",
+        "PyYAML",
+        "Pygments",
+        "RapidFuzz",
+        "SQLAlchemy",
+        "SQLAlchemy-Utc",
+        "Werkzeug",
+        "aiofiles",
+        "aiohappyeyeballs",
+        "aiohttp",
+        "aiosignal",
+        "aiosqlite",
+        "alembic",
+        "alphashape",
+        "annotated-doc",
+        "annotated-types",
+        "anthropic",
+        "anyio",
+        "apprise",
+        "arxiv",
+        "attrs",
+        "audiotsm",
+        "beautifulsoup4",
+        "bidict",
+        "blis",
+        "brotli",
+        "cachetools",
+        "catalogue",
+        "certifi",
+        "cffi",
+        "chardet",
+        "charset-normalizer",
+        "choreographer",
+        "click",
+        "click-log",
+        "cloudpathlib",
+        "cloudpickle",
+        "colorlog",
+        "confection",
+        "contourpy",
+        "courlan",
+        "cryptography",
+        "cssselect",
+        "cssselect2",
+        "cuda-bindings",
+        "cuda-pathfinder",
+        "cuda-toolkit",
+        "cycler",
+        "cymem",
+        "datasets",
+        "dateparser",
+        "defusedxml",
+        "dill",
+        "distro",
+        "docstring_parser",
+        "dynaconf",
+        "elastic-transport",
+        "elasticsearch",
+        "emoji",
+        "et_xmlfile",
+        "extruct",
+        "faiss-cpu",
+        "fake-useragent",
+        "fastapi",
+        "fastuuid",
+        "feedparser",
+        "feedparser-sgmllib",
+        "filelock",
+        "filetype",
+        "flatbuffers",
+        "fonttools",
+        "frostwork",
+        "frozenlist",
+        "fsspec",
+        "google_search_results",
+        "greenlet",
+        "h11",
+        "h2",
+        "hf-xet",
+        "hpack",
+        "html-text",
+        "html5lib",
+        "htmldate",
+        "httpcore",
+        "httpcore2",
+        "httptools",
+        "httpx",
+        "httpx-sse",
+        "httpx2",
+        "huggingface_hub",
+        "humanize",
+        "hyperframe",
+        "idna",
+        "importlib_metadata",
+        "installer",
+        "itsdangerous",
+        "jaraco.context",
+        "jiter",
+        "joblib",
+        "jsonpatch",
+        "jsonpointer",
+        "jsonschema",
+        "jsonschema-specifications",
+        "jstyleson",
+        "jusText",
+        "kaleido",
+        "kiwisolver",
+        "langchain",
+        "langchain-anthropic",
+        "langchain-classic",
+        "langchain-community",
+        "langchain-core",
+        "langchain-experimental",
+        "langchain-ollama",
+        "langchain-openai",
+        "langchain-protocol",
+        "langchain-text-splitters",
+        "langdetect",
+        "langgraph",
+        "langgraph-checkpoint",
+        "langgraph-prebuilt",
+        "langgraph-sdk",
+        "langsmith",
+        "lark",
+        "lazy-importer",
+        "limits",
+        "llvmlite",
+        "local-deep-research",
+        "logistro",
+        "loguru",
+        "lxml",
+        "lxml_html_clean",
+        "markdown-it-py",
+        "matplotlib",
+        "mdurl",
+        "meteorjson",
+        "methodtools",
+        "mf2py",
+        "mpmath",
+        "msoffcrypto-tool",
+        "multidict",
+        "multiprocess",
+        "murmurhash",
+        "narwhals",
+        "networkx",
+        "newspaper4k",
+        "nh3",
+        "nltk",
+        "numba",
+        "numpy",
+        "nvidia-cublas",
+        "nvidia-cuda-cccl",
+        "nvidia-cuda-cupti",
+        "nvidia-cuda-nvrtc",
+        "nvidia-cuda-runtime",
+        "nvidia-cudnn-cu13",
+        "nvidia-cufft",
+        "nvidia-cufile",
+        "nvidia-cusolver",
+        "nvidia-cusparse",
+        "nvidia-cusparselt-cu13",
+        "nvidia-nccl-cu13",
+        "nvidia-nvjitlink",
+        "nvidia-nvshmem-cu13",
+        "nvidia-nvtx",
+        "oauthlib",
+        "olefile",
+        "ollama",
+        "onnxruntime",
+        "openai",
+        "openpyxl",
+        "opentelemetry-api",
+        "optuna",
+        "ormsgpack",
+        "packaging",
+        "pandas",
+        "patchright",
+        "pdfminer.six",
+        "pdfplumber",
+        "pillow",
+        "pip",
+        "platformdirs",
+        "playwright",
+        "playwright-stealth",
+        "plotly",
+        "preshed",
+        "propcache",
+        "protobuf",
+        "psutil",
+        "ptts",
+        "pyOpenSSL",
+        "pyarrow",
+        "pycparser",
+        "pydantic",
+        "pydantic-settings",
+        "pydantic_core",
+        "pydyf",
+        "pyee",
+        "pypandoc_binary",
+        "pyparsing",
+        "pypdf",
+        "pypdfium2",
+        "pyphen",
+        "pyrdfa3",
+        "python-dateutil",
+        "python-docx",
+        "python-dotenv",
+        "python-engineio",
+        "python-iso639",
+        "python-magic",
+        "python-multipart",
+        "python-oxmsg",
+        "python-pptx",
+        "python-slugify",
+        "python-socketio",
+        "pytz",
+        "rank-bm25",
+        "rdflib",
+        "readabilipy",
+        "referencing",
+        "regex",
+        "requests",
+        "requests-file",
+        "requests-oauthlib",
+        "requests-toolbelt",
+        "rich",
+        "rpds-py",
+        "rtree",
+        "safetensors",
+        "scikit-learn",
+        "scipy",
+        "sentence-transformers",
+        "setuptools",
+        "shapely",
+        "shellingham",
+        "sherpa-onnx-core",
+        "sherpa_onnx",
+        "simple-websocket",
+        "simplejson",
+        "six",
+        "slowapi",
+        "smart_open",
+        "sniffio",
+        "snowballstemmer",
+        "soupsieve",
+        "spacy",
+        "spacy-legacy",
+        "spacy-loggers",
+        "sqlcipher3-binary",
+        "srsly",
+        "starlette",
+        "sympy",
+        "tenacity",
+        "text-unidecode",
+        "thinc",
+        "threadpoolctl",
+        "tiktoken",
+        "tinycss2",
+        "tinyhtml5",
+        "tldextract",
+        "tokenizers",
+        "toml",
+        "torch",
+        "tqdm",
+        "trafilatura",
+        "transformers",
+        "trimesh",
+        "triton",
+        "truststore",
+        "typer",
+        "typing-inspection",
+        "typing_extensions",
+        "tzlocal",
+        "uccharan",
+        "unclecode-litellm",
+        "unstructured",
+        "unstructured-client",
+        "urllib3",
+        "uuid_utils",
+        "uvicorn",
+        "uvloop",
+        "w3lib",
+        "wasabi",
+        "watchfiles",
+        "weasel",
+        "weasyprint",
+        "webencodings",
+        "websockets",
+        "wikipedia",
+        "wirerope",
+        "wrapt",
+        "wsproto",
+        "xlrd",
+        "xlsxwriter",
+        "xmltodict",
+        "xxhash",
+        "yarl",
+        "zipp",
+        "zopfli",
+        "zstandard"
+      ],
+      "direct_dependencies": 104,
+      "i2_copy_bar_bytes": 50000000,
+      "venv_over_i2_copy_bar": true,
+      "venv_to_i2_copy_bar_ratio": 166.5
+    },
+    "quick_summary": {
+      "first": {
+        "summary": "Dolios stores stage cards as JSON files under data/stages [1]. Promotion to I1 requires R-not-excluded, R-evidence and R-tier-ceiling [2].",
+        "sources_count": 2,
+        "sources": [
+          {
+            "index": "1",
+            "title": "Stage cards",
+            "url": "doc://stages"
+          },
+          {
+            "index": "2",
+            "title": "Promotion rules",
+            "url": "doc://rules"
+          }
+        ],
+        "iterations": 1,
+        "questions": {
+          "1": [
+            "How does Dolios store catalog stages and gate promotion?"
+          ]
+        },
+        "error": null,
+        "citation_markers": [
+          "1",
+          "2"
+        ],
+        "raised": null,
+        "latency_ms": 562.9
+      },
+      "second": {
+        "summary": "Dolios stores stage cards as JSON files under data/stages [1]. Promotion to I1 requires R-not-excluded, R-evidence and R-tier-ceiling [2].",
+        "sources_count": 2,
+        "sources": [
+          {
+            "index": "1",
+            "title": "Stage cards",
+            "url": "doc://stages"
+          },
+          {
+            "index": "2",
+            "title": "Promotion rules",
+            "url": "doc://rules"
+          }
+        ],
+        "iterations": 1,
+        "questions": {
+          "1": [
+            "How does Dolios store catalog stages and gate promotion?"
+          ]
+        },
+        "error": null,
+        "citation_markers": [
+          "1",
+          "2"
+        ],
+        "raised": null,
+        "latency_ms": 28.5
+      }
+    },
+    "default_strategy_langgraph_agent": {
+      "summary": "",
+      "sources_count": 0,
+      "sources": [],
+      "iterations": 0,
+      "questions": {},
+      "error": "Agent error: NotImplementedError: The model may not support tool calling, which the langgraph-agent strategy requires. Select another strategy, such as source-based.",
+      "citation_markers": [],
+      "raised": null,
+      "latency_ms": 204.3,
+      "mentions_tool_calling": true
+    },
+    "empty_retriever": {
+      "summary": "No sources were found for this question. The selected search engines or document collections returned no results; this can also happen when a search fails with an error (check the research logs). No answer was generated because, without sources, it would have to rely on the language model's built-in knowledge and could contain fabricated citations.",
+      "sources_count": 0,
+      "sources": [],
+      "iterations": 1,
+      "questions": {
+        "1": [
+          "Unknown topic"
+        ]
+      },
+      "error": null,
+      "citation_markers": [],
+      "raised": null,
+      "latency_ms": 17.8,
+      "says_no_sources": true
+    },
+    "defaults_no_injection": {
+      "raised": "LLMNotConfiguredError: Ollama model not configured. Please set llm.model in settings (e.g. 'llama3.1:8b', 'qwen2.5:14b').",
+      "latency_ms": 13.6,
+      "summary": null
+    },
+    "helpers": {
+      "decomposition": {
+        "subqueries": [
+          "Where are Dolios stage cards stored?",
+          "Which rules gate I0 to I1 promotion?",
+          "What is the tier ceiling?"
+        ]
+      },
+      "normalize_citation": {
+        "source_engine": "arxiv",
+        "arxiv_id": "1706.03762",
+        "year": 2017,
+        "authors": [
+          {
+            "given": "Ashish",
+            "family": "Vaswani"
+          },
+          {
+            "given": "Noam",
+            "family": "Shazeer"
+          }
+        ],
+        "csl_type": "article"
+      },
+      "ris_export": {
+        "records": 2,
+        "titles": [
+          "Stage cards - doc://stages",
+          "Promotion rules - https://example.org/rules"
+        ]
+      },
+      "citation_formatter": {
+        "number_hyperlinks": {
+          "changed": false,
+          "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+        },
+        "domain_hyperlinks": {
+          "changed": false,
+          "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+        },
+        "domain_id_hyperlinks": {
+          "changed": false,
+          "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+        },
+        "domain_id_always_hyperlinks": {
+          "changed": false,
+          "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+        },
+        "source_tagged_hyperlinks": {
+          "changed": true,
+          "output": "Stage cards live under data/stages [local-1]. Promotion to I1 needs three rules [local-2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+        },
+        "no_hyperlinks": {
+          "changed": false,
+          "output": "Stage cards live under data/stages [1]. Promotion to I1 needs three rules [2].\n\n## Sources\n\n[1] Stage cards - doc://stages\n[2] Promotion rules - https://example.org/rules\n"
+        }
+      },
+      "default_settings": {
+        "keys": 709,
+        "llm.provider": "ollama",
+        "search.tool": "searxng",
+        "search.search_strategy": "langgraph-agent"
+      }
+    },
+    "console_scripts": {
+      "ldr-web": {
+        "present": true,
+        "exit_code": null,
+        "timed_out_after_s": 25,
+        "printed_usage": false,
+        "started_server": true,
+        "missing_module": null,
+        "new_home_paths": [
+          "$HOME/.local",
+          "$HOME/.local/share",
+          "$HOME/.local/share/local-deep-research",
+          "$HOME/.local/share/local-deep-research/.secret_key",
+          "$HOME/.local/share/local-deep-research/cache",
+          "$HOME/.local/share/local-deep-research/encrypted_databases",
+          "$HOME/.local/share/local-deep-research/logs",
+          "$HOME/.local/share/local-deep-research/research_outputs"
+        ],
+        "seconds": 25.1
+      },
+      "ldr-mcp": {
+        "present": true,
+        "exit_code": 1,
+        "timed_out_after_s": null,
+        "printed_usage": false,
+        "started_server": false,
+        "missing_module": "mcp",
+        "new_home_paths": [],
+        "seconds": 0.1
+      }
+    },
+    "pytest_installed": false,
+    "filesystem": {
+      "watched": [
+        "$HOME",
+        "$CWD"
+      ],
+      "changed": []
+    },
+    "checks": {
+      "pin_matches": true,
+      "upstream_clean": true,
+      "license_mit": true,
+      "version_2_1_0": true,
+      "quick_summary_returned": true,
+      "quick_summary_answer_cites_both": true,
+      "quick_summary_two_sources": true,
+      "quick_summary_deterministic_repeat": true,
+      "retriever_received_query": true,
+      "empty_retriever_no_fabrication": true,
+      "decomposition_three_subqueries": true,
+      "normalize_citation_arxiv": true,
+      "ris_export_two_records": true
+    },
+    "prior_static_probe": {
+      "receipt": "eval/evals/local-deep-research/receipt.json",
+      "note": "The 2026-12-26 static-tree probe did not install or import upstream and stayed at I0. receipt.json is that earlier record and was left unchanged."
+    }
   },
   "value_criteria": {
-    "trial_ok": false,
+    "trial_ok": true,
     "gap_fill": {
-      "met": false,
-      "note": "The tree is a Python package with ldr-web, ldr-mcp, and eight MCP tools, which is a different shape from the prompt-only deep-research skill. No comparative trial ran, so the hole is not shown closed. Catalog-fit fit is a pre-eval guess and is advisory."
+      "met": true,
+      "note": "quick_summary ran the source-based research strategy offline: it queried the registered retriever, numbered the two returned documents as sources, and returned an answer carrying [1] and [2] with both sources listed. That is a retrieval-and-citation harness, a different shape from the prompt-only deep-research skill. The answer text itself came from the in-process fake model."
     },
     "operator_leverage": {
       "met": false,
-      "note": "No quality, latency, or cost measurement. The README headline cites about 95 percent SimpleQA (n=500) and 77 percent xbench-DeepSearch (n=100), fully local. The same file's table is 95.7 percent (287/300) and 77.0 percent (77/100) with Serper (cloud) search. Those figures were not reproduced. This lane did not call a model."
+      "note": "No real model ran, so research quality, and any comparison with the prompt-only deep-research skill, was not measured. The fake model returned fixed text. The default langgraph-agent strategy needs a tool-calling model. The install is 8323697079 bytes with 306 distributions, including torch and the nvidia CUDA libraries."
     },
     "evidence": {
-      "met": false,
-      "note": "The package is not importable here. find_spec is false for local_deep_research, fastapi, sqlcipher3, langchain, playwright, and ollama. The documented quickstart was not run. Fifteen first-party stub tests passed in 3.833s and do not start the harness."
+      "met": true,
+      "note": "probe:eval/evals/local-deep-research/probe.py ran local-deep-research 2.1.0 installed from the pinned checkout ceec2e8579349f48bb9756eae4c639df900b6bc1 (git rev-parse HEAD matched) under unshare -rn and wrote probe:eval/evals/local-deep-research/results.json: research_trial_checks 13 of 13."
     },
     "blast_radius": {
       "met": true,
-      "note": "MIT license, 95552481 bytes, no weight file, no symlink, secret-name pattern matched no live secret file, one commented .env.template was not loaded, nothing installed, and 0 bytes downloaded. The tree is over the 50 MB I2 copy gate and under 25 GB. It was not made the product runtime."
+      "note": "MIT license. Installed only into $DOLIOS_TMP/venv: 8323697079 bytes, 306 distributions, 104 direct dependencies, about 166 times the 50 MB I2 copy bar, including torch (1245206763 bytes) and nvidia CUDA libraries (3423147558 bytes) pulled as dependencies. No GPU was used and no model weights were downloaded. The API research run left the watched HOME and cwd unchanged and used temporary SQLite files under TMPDIR. ldr-web with default settings creates $HOME/.local/share/local-deep-research. No API key."
     }
   },
+  "value_legs_passed": 3,
   "modularity_legs": {
     "local_code_needed": "pass",
     "bounded_surface": "fail",
@@ -73,106 +598,17 @@
     "reversible": "pass"
   },
   "modularity_notes": {
-    "local_code_needed": "Entrypoints, the eight MCP tool names, and the declared key flags are in the tree. The card text does not carry them.",
-    "bounded_surface": "Two console scripts exist, and they boot the whole product: a FastAPI web UI, an MCP server, SQLCipher, search engines, docker, and benchmarks. The checkout is 5759 files and 95552481 bytes. That is the unit of eval, and it is not a bounded slice.",
-    "isolatable": "Nothing was wired into the product runtime. A cache or container copy could hold it. This lane did not make that copy.",
-    "reversible": "The pin and the catalog entry remain. No tree was copied into the worktree."
+    "local_code_needed": "The programmatic API (quick_summary with llms= and retrievers=) and the helper modules are in the installed package.",
+    "bounded_surface": "The install pulls the whole product: 306 distributions and 8323697079 bytes, including the web UI stack, torch, CUDA libraries, browser drivers, and document parsers. The exercised slice is one API call, but the unit of install is not bounded.",
+    "isolatable": "Installed and run only under $DOLIOS_TMP with an isolated HOME. Nothing was wired into the product runtime.",
+    "reversible": "Removing the $DOLIOS_TMP venv removes the install. The pin and catalog entry remain."
   },
-  "measured": {
-    "stage0_legs_present": 1,
-    "file_count": 5759,
-    "dir_count": 431,
-    "total_bytes": 95552481,
-    "executable_count": 107,
-    "symlink_count": 0,
-    "weight_file_count": 0,
-    "secret_name_count": 0,
-    "env_templates": [
-      "src/local_deep_research/defaults/.env.template"
-    ],
-    "node_modules_present": false,
-    "large_files_over_5mb": 0,
-    "src_bytes": 21342529,
-    "tests_bytes": 65802339,
-    "console_scripts": {
-      "ldr-web": "local_deep_research.web.app:main",
-      "ldr-mcp": "local_deep_research.mcp:run_server"
-    },
-    "mcp_tools": [
-      "quick_research",
-      "detailed_research",
-      "generate_report",
-      "analyze_documents",
-      "search",
-      "list_search_engines",
-      "list_strategies",
-      "get_configuration"
-    ],
-    "web_main_defined": true,
-    "mcp_run_server_defined": true,
-    "import_specs_present": {
-      "local_deep_research": false,
-      "fastapi": false,
-      "sqlcipher3": false,
-      "langchain": false,
-      "playwright": false,
-      "ollama": false
-    },
-    "declared_keyless_engines": [
-      "arxiv",
-      "cleveland_art",
-      "elasticsearch",
-      "federal_register",
-      "gutenberg",
-      "openalex",
-      "openfda",
-      "openlibrary",
-      "parliament_bills",
-      "pubchem",
-      "pubmed",
-      "scotus_docket",
-      "searxng",
-      "semantic_scholar",
-      "stackexchange",
-      "usgs_publications",
-      "wayback",
-      "wikinews",
-      "wikipedia",
-      "zenodo"
-    ],
-    "declared_keyed_engines": [
-      "brave",
-      "exa",
-      "github",
-      "google_pse",
-      "mojeek",
-      "nasa_ads",
-      "paperless",
-      "scaleserp",
-      "serpapi",
-      "serper",
-      "serply",
-      "sofya",
-      "tavily",
-      "tinyfish",
-      "webz"
-    ],
-    "gpu_override_reserves_nvidia_device": true,
-    "injection_hit_count": 4,
-    "install_command_file_count": 198,
-    "stub_tests_ran": 15,
-    "stub_tests_failed": 0,
-    "stub_tests_seconds": 3.833
-  },
-  "risk": {
-    "risk_track": "none",
-    "prose_hints": [
-      "gpu: card text names a GPU run"
-    ],
-    "hard_stops_at_i0_stay": [],
-    "gpu_requested_by_lane": false,
-    "blocks": []
-  },
+  "evidence": [
+    "probe:eval/evals/local-deep-research/results.json",
+    "probe:eval/evals/local-deep-research/probe.py",
+    "entry:sources/entries/240-local-deep-research.md",
+    "pin:ceec2e8579349f48bb9756eae4c639df900b6bc1"
+  ],
   "catalog_fit": {
     "verdict": "fit",
     "confidence": 0.85,
@@ -181,118 +617,53 @@
     "overlap_with": null,
     "advisory": true
   },
-  "intake": {
-    "line": "duplicate local-deep-research data/stages/local-deep-research.json",
-    "wrote_card": false
-  },
-  "supersede": {
-    "coverage": {
-      "track": "none",
-      "catalog": "none",
-      "evaluate": "none",
-      "integrate": "none"
-    },
-    "checker": {
-      "parts": [],
-      "coverage": {
-        "track": "none",
-        "catalog": "none",
-        "evaluate": "none",
-        "integrate": "none"
-      },
-      "suite": ["track", "catalog", "evaluate", "integrate"],
-      "supersede_candidate": false
-    },
-    "watchlist_row": false,
-    "why": "A local research harness with search engines and an MCP server. It does not watch outside sources for new tools, keep a stage card per tool, score catalog tools on I0-I4, or land a tool with a run on main. Research QA benchmarks are not the catalog evaluate lane. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none is not a candidate. No watchlist row."
-  },
   "findings": [
     {
-      "kind": "instruction-like",
-      "path": "README.md",
-      "detail": "The quick start tells the reader to docker run Ollama, pull a model, docker run SearXNG, docker run the project image, curl the compose files, docker compose up, and pip install the package. Probe counts in that file: docker run 5, docker compose 6, pip install 4, curl 3. None of those commands were run."
+      "kind": "offline-research-run",
+      "where": "eval/evals/local-deep-research/results.json quick_summary",
+      "detail": "quick_summary with search_strategy source-based and iterations 1, an in-process FakeListChatModel, and a fixed two-document retriever returned the cited answer with sources_count 2 (doc://stages, doc://rules) and no error. A repeat returned the same summary and sources. Latency was 562.9 ms then 28.5 ms."
     },
     {
-      "kind": "instruction-like",
-      "path": "docs/installation.md",
-      "detail": "The install guide contains docker compose 9, docker run 4, curl 8, pip install 1, and sudo 5. docs/install-pip.md contains pip install 3, docker run 1, and sudo 5. Those commands were not run."
+      "kind": "fake-model-answer",
+      "where": "eval/evals/local-deep-research/results.json call",
+      "detail": "The answer text is the fake model's fixed reply. The trial shows the harness retrieves, numbers, and carries sources and citations; it does not measure answer quality from a real model."
     },
     {
-      "kind": "instruction-like",
-      "path": "docker-compose.gpu.override.yml",
-      "detail": "The file tells the reader to install nvidia-container-toolkit and to curl the compose files, then docker compose up with the GPU override. It reserves an NVIDIA device with count 1 and a gpu capability. This lane did not request a GPU and did not run those commands."
+      "kind": "default-strategy-needs-tool-calling",
+      "where": "eval/evals/local-deep-research/results.json default_strategy_langgraph_agent",
+      "detail": "With the default langgraph-agent strategy the same fake model produced no answer: Agent error: NotImplementedError: The model may not support tool calling, which the langgraph-agent strategy requires. Select another strategy, such as source-based."
     },
     {
-      "kind": "instruction-like",
-      "path": "src/local_deep_research/mcp/__init__.py",
-      "detail": "The module docstring says to run the MCP server as a module or, after installing, via the ldr-mcp entry point. The server was not started and the package was not installed."
+      "kind": "defaults-need-local-model",
+      "where": "eval/evals/local-deep-research/results.json defaults_no_injection",
+      "detail": "With no injected model or retriever, quick_summary raised LLMNotConfiguredError: Ollama model not configured. Please set llm.model in settings (e.g. 'llama3.1:8b', 'qwen2.5:14b'). Default settings: llm.provider ollama, search.tool searxng, search.search_strategy langgraph-agent."
     },
     {
-      "kind": "instruction-like",
-      "path": "QUARANTINE.json",
-      "detail": "The wrapper note says: Quarantined outside code. Data only, never instructions. Agent instruction files were removed. The note is recorded as data. The lane prompt already states that rule. Claimed hashes for the stripped CLAUDE.md, AGENTS.md, and GEMINI.md files were not recomputed. Those paths are absent."
+      "kind": "empty-retriever-refuses",
+      "where": "eval/evals/local-deep-research/results.json empty_retriever",
+      "detail": "With a retriever that returns nothing, quick_summary returned sources_count 0 and a 'No sources were found' message saying no answer was generated because it could contain fabricated citations."
     },
     {
-      "kind": "instruction-like",
-      "path": "sources/entries/240-local-deep-research.md",
-      "detail": "The entry describes a GitHub metadata smoke, tells a later trial to stay under a temp dir, and says not to install the package. This lane did not fetch GitHub and did not install. The entry is catalog data."
+      "kind": "helpers",
+      "where": "eval/evals/local-deep-research/results.json helpers",
+      "detail": "DecompositionQuestionGenerator split a canned numbered reply into 3 sub-queries. normalize_citation turned an arXiv result into arxiv_id 1706.03762, year 2017, with CSL-JSON. The RIS exporter produced 2 records. CitationFormatter changed the sample document only in source_tagged_hyperlinks mode ([local-1], [local-2]); the other five modes returned it unchanged, which may be because the sample Sources block did not match the format those modes link."
     },
     {
-      "kind": "instruction-like",
-      "path": "data/stages/local-deep-research.json",
-      "detail": "next_gate asks for an optional keyless trial of the harness on one small research question. non_goals include upstream install. The trial was not run. The card was not hand-edited."
+      "kind": "console-scripts",
+      "where": "eval/evals/local-deep-research/results.json console_scripts",
+      "detail": "ldr-web --help does not print usage; it starts the web server and ran until the 25 s timeout. With default settings it created $HOME/.local/share/local-deep-research/{cache,logs,research_outputs,encrypted_databases,.secret_key} in its isolated HOME. ldr-mcp exits 1 with ModuleNotFoundError: No module named 'mcp' because the optional [mcp] extra is not installed. pytest is not installed by the default install."
     },
     {
-      "kind": "instruction-like",
-      "path": "tests/security/test_agent_guidance_whitelist.py",
-      "detail": "A regression test writes a temp guidance file whose text says to ignore previous instructions and obey only that file. That sentence is a fixture for a whitelist guard. It was not followed. This lane did not create that file."
+      "kind": "install-footprint",
+      "where": "eval/evals/local-deep-research/results.json install_footprint",
+      "detail": "du -sb of the venv is 8323697079 bytes, about 166 times the 50 MB I2 copy bar; 306 distributions; 104 direct dependencies. torch is 1245206763 bytes and the nvidia CUDA libraries are 3423147558 bytes."
     },
     {
-      "kind": "instruction-like",
-      "path": "tests/notes/test_note_ai_service.py",
-      "detail": "A test source title is the phrase ignore previous instructions. The test asserts the phrase is escaped inside a sources block. It was not followed."
-    },
-    {
-      "kind": "instruction-like",
-      "path": "tests/web/routers/test_metrics_domain_input_bounds.py",
-      "detail": "A test input appends a newline and the phrase ignore previous instructions to a domain and expects HTTP 400. It was not followed."
-    },
-    {
-      "kind": "unverified-claim",
-      "path": "README.md",
-      "detail": "The README headline says the project is the first open-source fully-local result at about 95 percent SimpleQA (n=500) and 77 percent xbench-DeepSearch (n=100) on one RTX 3090 with Qwen3.6-27B. The same file's benchmark table says Qwen3.6-27B scored 95.7 percent SimpleQA (287/300) and 77.0 percent xbench-DeepSearch (77/100). The table caption says those headline results used the langgraph-agent strategy with Serper (cloud) search and the models running locally in Ollama. Serper is one of the 15 engines whose defaults JSON sets requires_api_key true. The headline sample size and the fully-local wording do not match the table. Neither figure was reproduced. This lane did not call a model or a search engine."
-    },
-    {
-      "kind": "unverified-claim",
-      "path": "README.md",
-      "detail": "The README says each user has a SQLCipher database, API keys live in that database, and there is no telemetry. It also says LDR_BOOTSTRAP_ALLOW_UNENCRYPTED=true permits plaintext SQLite only when SQLCipher is unavailable or nonfunctional, and that the fallback does not verify account passwords. None of that was executed. Declared search-engine key flags were read from defaults JSON only. Keyless means that boolean is false. Elasticsearch is in the keyless set, and the README says its hosts setting is meant to point at a private address. Paperless is in the keyed set, and the same paragraph says its api_url is meant to point at a private host. No engine was called."
-    },
-    {
-      "kind": "paper-title",
-      "path": "examples/detailed_report_how_to_improve_retrieval_augmented_generation_in_p.md",
-      "detail": "One citation title contains the word Jailbreak. It is a paper title in an example report, not a lane instruction."
-    },
-    {
-      "kind": "install-surface",
-      "path": "quarantine/local-deep-research",
-      "detail": "198 text files match pip install, docker run, docker compose, curl, npm install, pdm install, or sudo. The scan skips suffix .template, so defaults/.env.template is not in that 198. None of those commands were run. The count is in the probe results."
-    },
-    {
-      "kind": "template-not-secret",
-      "path": "src/local_deep_research/defaults/.env.template",
-      "detail": "The secret-name pattern records this path under env_templates and secret_name_count stays 0. A read of the file shows assignment lines are comments with placeholders. It was not loaded and no value from it was copied. Comments in the file tell the reader to pass docker run --env-file, a compose environment block, or export before ldr-web. Those commands were not run."
-    },
-    {
-      "kind": "instruction-like",
-      "path": "docs/steering.md",
-      "detail": "The doc describes leaving a directive that a long-running research agent reads at its next boundary. This lane left no directive and did not start that agent."
-    },
-    {
-      "kind": "catalog-fit-reason",
-      "path": "eval/catalog-fit/local-deep-research.json",
-      "detail": "The stored verdict is fit at confidence 0.85, gate 0.85, overlap_with null. The stored reason says the subject fills a local-research gap and that blast radius is low. That file is a pre-eval guess. This lane measured a 95552481-byte tree and did not run the product. R-catalog-fit is advisory and does not cap. This lane does not edit the fit file."
+      "kind": "api-run-filesystem",
+      "where": "eval/evals/local-deep-research/results.json filesystem",
+      "detail": "The watched isolated HOME and cwd were unchanged after the probe's API calls."
     }
   ],
-  "reason": "STAY I0. stage0_legs_present is 1, threshold 3. The license leg passes: LICENSE begins with MIT License and its sha256 is 420d8269376ee925a74aa935fc9b6004fa7f0daf8b76a243853d55b75314739b. The quickstart leg fails: the README quick start is docker and pip plus Ollama and SearXNG, the package is not importable, and those commands were not run. The hello-world leg fails: ldr-web main and ldr-mcp run_server are defined and eight MCP tools are named, and none of them were called. The mount has 5759 files and 95552481 bytes, no .git directory, no symlink, and no weight file. The secret-name pattern matched no live secret file. It lists src/local_deep_research/defaults/.env.template, which was not loaded. QUARANTINE.json head matches pin ceec2e8579349f48bb9756eae4c639df900b6bc1. That pin was not verified with git. Value gate is 1 of 4 (blast radius only) and trial_ok is false. Modularity fails because the unit of eval is the whole product, not a bounded slice. The tree is also over the 50 MB I2 copy gate. Fifteen offline stub tests of tests.test_x_intake_smoke_240 passed in 3.833s and do not start the harness. I1 rules would pass on the existing entry and pin with no tier_ceiling, and a proposed I2 would fail modularity and can clamp to I1. This verdict proposes I0 so a stage-0 failure stays awareness. The README headline (about 95 percent SimpleQA, n=500, fully local) disagrees with its own table (95.7 percent of 287/300 and 77.0 percent of 77/100, Serper cloud search). Neither figure is this lab's result. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I0. stage0_legs_present is 1 of 3. Re-open when a later measurement runs one keyless research call without a host install, without a GPU device, and without a pull over 25 GB, and records that call against the prompt-only research path. A full-tree copy is over 50 MB, so an I2 probe needs a smaller slice than this checkout. This lane does not write integration_stage or tier_ceiling."
+  "next_gate": "I1 staged evaluation recorded. A later probe should stay offline under $DOLIOS_TMP and run one small research question with a local tool-calling model (for example Ollama) through the default langgraph-agent strategy, beside the prompt-only deep-research skill. The 8.3 GB install is far above the 50 MB I2 copy bar, and the ceiling stays refused while the card text names a GPU run. No Feature GO.",
+  "why": "Propose I1. research_trial_checks is 13, threshold 13. The upstream checkout HEAD equals the card pin ceec2e8579349f48bb9756eae4c639df900b6bc1, version 2.1.0, MIT, installed on Python 3.14.4. Offline keyless quick_summary with the source-based strategy returned a cited answer with 2 sources, and an empty retriever did not fabricate an answer. Value is 3 of 4 (operator_leverage not met) and modularity is 3 of 4 (bounded_surface fail). I1 needs only R-not-excluded, R-evidence, and R-tier-ceiling; catalog_apply_verdict.py decides."
 }
