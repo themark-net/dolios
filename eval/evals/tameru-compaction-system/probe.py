@@ -91,27 +91,76 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def snapshot(paths: list[Path]) -> dict[str, str]:
+
+def _entry_kind(e: os.DirEntry) -> str:
+    """Metadata string for one directory entry; never reads file contents."""
+    try:
+        st = e.stat(follow_symlinks=False)
+        if e.is_symlink():
+            kind = "link:" + os.readlink(e.path)
+        elif e.is_dir(follow_symlinks=False):
+            return "dir"
+        else:
+            kind = "file"
+        return "%s:%d:%d" % (kind, st.st_size, st.st_mtime_ns)
+    except OSError:
+        return "unreadable"
+
+
+def _top_level(base: Path) -> dict[str, str]:
+    try:
+        entries = list(os.scandir(base))
+    except OSError:
+        return {}
+    return {e.name: _entry_kind(e) for e in entries if e.name != "__pycache__"}
+
+
+def snapshot(paths: list[Path], shallow_bases: list[Path] | None = None) -> dict[str, str]:
+    """Metadata snapshot of each watched path, keyed by the path itself.
+
+    The real HOME, the repository root, and the cwd are listed only one level
+    deep (os.scandir): type, size, and mtime of each direct child, directories
+    by kind only. File contents are never read and subdirectories are never
+    recursed into, so a HOME that holds very large files cannot exhaust memory.
+    The tool's own state directories are small and dedicated, so they are
+    walked recursively with metadata only (never file contents).
+    """
     out: dict[str, str] = {}
+    shallow = {str(p) for p in (shallow_bases or [])}
     for base in paths:
         key = str(base)
-        if not base.exists():
+        if not base.exists() and not base.is_symlink():
             out[key] = "absent"
             continue
-        h = hashlib.sha256()
-        for p in sorted(base.rglob("*")):
-            rel = str(p.relative_to(base))
-            if "__pycache__" in rel:
-                continue
-            h.update(rel.encode())
-            if p.is_symlink():
-                h.update(os.readlink(p).encode())
-            elif p.is_file():
-                st = p.stat()
-                h.update(p.read_bytes() if st.st_size <= 4 << 20 else str(st.st_size).encode())
-        out[key] = h.hexdigest()
+        rows: list[str] = []
+        if key in shallow or not base.is_dir() or base.is_symlink():
+            if base.is_dir() and not base.is_symlink():
+                for name, kind in sorted(_top_level(base).items()):
+                    rows.append(name + " " + kind)
+            else:
+                try:
+                    st = base.lstat()
+                    rows.append("self %d:%d" % (st.st_size, st.st_mtime_ns))
+                except OSError:
+                    rows.append("unreadable")
+        else:
+            for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+                dirnames[:] = sorted(d for d in dirnames if d != "__pycache__")
+                for name in dirnames + sorted(filenames):
+                    p = Path(dirpath) / name
+                    rel = p.relative_to(base).as_posix()
+                    try:
+                        st = p.lstat()
+                        if p.is_symlink():
+                            rows.append("%s link:%s:%d:%d" % (rel, os.readlink(p), st.st_size, st.st_mtime_ns))
+                        elif p.is_dir():
+                            rows.append(rel + " dir")
+                        else:
+                            rows.append("%s file:%d:%d" % (rel, st.st_size, st.st_mtime_ns))
+                    except OSError:
+                        rows.append(rel + " unreadable")
+        out[key] = hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
     return out
-
 
 def label(path: Path, home: Path) -> str:
     try:
@@ -177,7 +226,8 @@ def main() -> int:
         ROOT,
         Path.cwd(),
     ]
-    before = snapshot(watched)
+    shallow = [home, ROOT, Path.cwd()]
+    before = snapshot(watched, shallow)
 
     cases = []
     for spec in CASES:
@@ -261,7 +311,7 @@ def main() -> int:
             "latency_ms": ms,
         })
 
-    after = snapshot(watched)
+    after = snapshot(watched, shallow)
     changed = sorted(label(Path(k), home) for k in before if before[k] != after.get(k))
     home_changed = [c for c in changed if c.startswith("$HOME")]
 

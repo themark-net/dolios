@@ -93,29 +93,52 @@ def count_packages(node_modules: Path) -> int:
     return n
 
 
+
+def _entry_kind(e: os.DirEntry) -> str:
+    """Metadata string for one directory entry; never reads file contents."""
+    try:
+        st = e.stat(follow_symlinks=False)
+        if e.is_symlink():
+            kind = "link:" + os.readlink(e.path)
+        elif e.is_dir(follow_symlinks=False):
+            return "dir"
+        else:
+            kind = "file"
+        return "%s:%d:%d" % (kind, st.st_size, st.st_mtime_ns)
+    except OSError:
+        return "unreadable"
+
+
+def _top_level(base: Path) -> dict[str, str]:
+    try:
+        entries = list(os.scandir(base))
+    except OSError:
+        return {}
+    return {e.name: _entry_kind(e) for e in entries if e.name != "__pycache__"}
+
+
 def snapshot(bases: list[Path], skip: list[Path]) -> dict[str, str]:
+    """Shallow metadata snapshot of the top-level entries of each watched base.
+
+    Only the direct children of each base are listed (os.scandir), and only
+    type, size, and mtime are recorded. File contents are never read and
+    subdirectories are never recursed into, so a watched HOME that holds very
+    large files (disk images, blockchain databases) cannot exhaust memory.
+    Directories are compared by name and kind only, so unrelated host activity
+    inside them does not flake the check; symlinks are recorded by target and
+    never followed.
+    """
     out: dict[str, str] = {}
     skip_s = [str(p) for p in skip]
     for base in bases:
-        if not base.exists():
+        if not base.is_dir():
             continue
-        for p in sorted(base.rglob("*")):
-            ps = str(p)
+        for name, kind in _top_level(base).items():
+            ps = str(base / name)
             if any(ps == s or ps.startswith(s + "/") for s in skip_s):
                 continue
-            if "__pycache__" in ps:
-                continue
-            try:
-                if p.is_symlink():
-                    out[ps] = "link:" + os.readlink(p)
-                elif p.is_file():
-                    out[ps] = hashlib.sha256(p.read_bytes()).hexdigest()
-                else:
-                    out[ps] = "dir"
-            except OSError:
-                out[ps] = "unreadable"
+            out[ps] = kind
     return out
-
 
 def run(cmd: list[str], cwd: Path, env: dict, timeout: int = TIMEOUT_S) -> dict:
     t0 = time.perf_counter()
@@ -254,13 +277,25 @@ GIT_TIMEOUT_S = 60
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run git in its own session; on timeout kill its whole process group.
+
+    A hanging git can spawn helpers (credential helpers, hooks, fsmonitor) that
+    stay in git's process group, so the timeout kills the group, not only git.
+    """
     cmd = ["git", "-C", str(repo), *GIT_ID, *args]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            stdin=subprocess.DEVNULL, start_new_session=True)
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=GIT_TIMEOUT_S)
-    except subprocess.TimeoutExpired as exc:
-        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        return subprocess.CompletedProcess(cmd, 124, out, err + "\ngit timed out after %ds" % GIT_TIMEOUT_S)
+        out, err = proc.communicate(timeout=GIT_TIMEOUT_S)
+        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+    except subprocess.TimeoutExpired:
+        stop_group(proc)
+        try:
+            out, err = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, err = proc.communicate()
+        return subprocess.CompletedProcess(cmd, 124, out or "", (err or "") + "\ngit timed out after %ds" % GIT_TIMEOUT_S)
 
 
 def free_port() -> int:
@@ -352,14 +387,12 @@ def main() -> int:
     if not (up / "package.json").is_file() or not cli.is_file():
         print("upstream checkout missing", file=sys.stderr)
         return 2
-    try:
-        head_proc = subprocess.run(["git", "-C", str(up), "rev-parse", "HEAD"], capture_output=True, text=True,
-                                   timeout=GIT_TIMEOUT_S)
-    except subprocess.TimeoutExpired:
-        print("git rev-parse timed out after %ds" % GIT_TIMEOUT_S, file=sys.stderr)
-        return 2
+    head_proc = git(up, "rev-parse", "HEAD")
     head = head_proc.stdout.strip()
     if head_proc.returncode != 0 or head != PIN:
+        if "timed out" in (head_proc.stderr or ""):
+            print("git rev-parse timed out after %ds" % GIT_TIMEOUT_S, file=sys.stderr)
+            return 2
         print("upstream HEAD %s is not the pin %s" % (head or "(none)", PIN), file=sys.stderr)
         return 2
     if not (up / "node_modules" / "@modelcontextprotocol" / "sdk" / "package.json").is_file():
@@ -370,10 +403,8 @@ def main() -> int:
         print("node missing", file=sys.stderr)
         return 2
 
-    try:
-        status = subprocess.run(["git", "-C", str(up), "status", "--porcelain", "--untracked-files=no"],
-                                capture_output=True, text=True, timeout=GIT_TIMEOUT_S)
-    except subprocess.TimeoutExpired:
+    status = git(up, "status", "--porcelain", "--untracked-files=no")
+    if status.returncode == 124 and "timed out" in (status.stderr or ""):
         print("git status timed out after %ds" % GIT_TIMEOUT_S, file=sys.stderr)
         return 2
     pkg = json.loads((up / "package.json").read_text(encoding="utf-8"))

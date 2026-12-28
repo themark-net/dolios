@@ -593,6 +593,222 @@ class AlookProbeExits(unittest.TestCase):
             self.assert_sentinel_kept(root)
 
 
+
+
+def _wait_gone(pid: int, seconds: float = 5.0) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline and _alive(pid):
+        time.sleep(0.05)
+    return not _alive(pid)
+
+
+def _kill_if_alive(pid: int | None) -> None:
+    if pid is not None and _alive(pid):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+
+
+NODE_STUB = r'''#!/bin/sh
+# Stub node for the offline alook probe: records calls, optionally starts a
+# detached fake daemon, and optionally writes into the caller's real ~/.alook.
+echo "$*" >> "$PROBE_STUB_LOG"
+if [ "$1" = "--version" ]; then echo v0.0.0-stub; exit 0; fi
+case "$*" in
+  *"daemon start"*)
+    if [ -n "$PROBE_STUB_DAEMON_PIDFILE" ]; then
+      setsid sleep 300 >/dev/null 2>&1 &
+      echo $! > "$PROBE_STUB_DAEMON_PIDFILE"
+    fi
+    exit 1 ;;
+  *"daemon list"*)
+    if [ -n "$PROBE_STUB_DAEMON_PIDFILE" ] && [ -s "$PROBE_STUB_DAEMON_PIDFILE" ]; then
+      echo "ID  AGENTS  LAST ACTIVE  PID  STATE"
+      echo "cm_stub0001  0/0  -  $(cat "$PROBE_STUB_DAEMON_PIDFILE")  * running"
+    else
+      echo "No daemons running on this machine."
+    fi
+    exit 0 ;;
+esac
+if [ -n "$PROBE_STUB_TOUCH_HOME" ]; then
+  mkdir -p "$PROBE_STUB_TOUCH_HOME/.alook"
+  echo touched >> "$PROBE_STUB_TOUCH_HOME/.alook/state.json"
+fi
+exit 1
+'''
+
+
+class AlookProbeBehavior(AlookProbeExits):
+    def stub_node_path(self, root: Path) -> dict:
+        bindir = root / "bin"
+        bindir.mkdir(exist_ok=True)
+        write_exec(bindir / "git", GIT_STUB)
+        write_exec(bindir / "node", NODE_STUB)
+        return {"PATH": str(bindir) + os.pathsep + os.environ.get("PATH", "")}
+
+    def pinned_stub_run(self, root: Path, extra: dict | None = None):
+        up = self.fake_upstream(root)
+        self.git_commit(up)
+        env = self.stub_node_path(root)
+        env["PROBE_STUB_LOG"] = str(root / "bin" / "node-calls.log")
+        env.update(extra or {})
+        return self.run_probe(root, "--upstream", str(up), env_extra=env)
+
+    def test_pinned_checkout_failed_check_exits_1(self):
+        # Fail: the probe returns 0 even though checks failed on a pinned checkout.
+        # Recover: a pinned checkout whose stub node fails every call writes
+        # results with failed checks and exits 1 (not 0, not the refusal code 2).
+        with tempfile.TemporaryDirectory(prefix="alook-fail-") as tmp:
+            root = Path(tmp)
+            proc = self.pinned_stub_run(root)
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            summary = json.loads(proc.stdout.strip().splitlines()[-1])
+            self.assertTrue(summary["failed"], summary)
+            self.assertLess(summary["checks_passed"], summary["checks_total"])
+            written = load(root / "out.json")
+            self.assertEqual(written["checks_passed"], summary["checks_passed"])
+            self.assertNotIn("/home/", (root / "out.json").read_text(encoding="utf-8"))
+
+    def _daemon_case(self, probe: Path) -> tuple[int, int | None, bool]:
+        with tempfile.TemporaryDirectory(prefix="alook-dpg-") as tmp:
+            root = Path(tmp)
+            pidfile = root / "daemon.pid"
+            dpid = None
+            try:
+                up = self.fake_upstream(root)
+                self.git_commit(up)
+                env = self.stub_node_path(root)
+                env["PROBE_STUB_LOG"] = str(root / "bin" / "node-calls.log")
+                env["PROBE_STUB_DAEMON_PIDFILE"] = str(pidfile)
+                proc = subprocess.run([sys.executable, str(probe), "--upstream", str(up),
+                                       "--out", str(root / "out.json")],
+                                      capture_output=True, text=True, timeout=300, cwd=str(root),
+                                      env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
+                                               HOME=str(root / "h"), TMPDIR=str(root), **env))
+                self.assertTrue(pidfile.exists(), "stub never started the fake daemon\n" + proc.stdout + proc.stderr)
+                dpid = int(pidfile.read_text().strip())
+                return proc.returncode, dpid, _wait_gone(dpid)
+            finally:
+                if dpid is None and pidfile.exists() and pidfile.read_text().strip():
+                    dpid = int(pidfile.read_text().strip())
+                if dpid is not None:
+                    try:
+                        os.killpg(dpid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                    _kill_if_alive(dpid)
+
+    def test_daemon_process_group_recorded_and_killed_on_cleanup(self):
+        # Fail: daemon process-group recording is disabled at either daemon list
+        # site, so a daemon that stop leaves running survives the probe.
+        # Recover: the probe records the listed daemon's pgid and kills that
+        # group during cleanup.
+        code, _dpid, gone = self._daemon_case(PROBE)
+        self.assertEqual(code, 1)
+        self.assertTrue(gone, "detached fake daemon survived probe cleanup")
+
+    def test_real_home_alook_state_change_is_caught(self):
+        # Fail: the ~/.alook state comparison is skipped; ~/.alook is a top-level
+        # directory, which the shallow snapshot compares by kind only, so a write
+        # inside an existing ~/.alook goes unnoticed.
+        # Recover: ~/.alook size and mtime are compared separately, so the write
+        # marks watched_paths_unchanged false.
+        with tempfile.TemporaryDirectory(prefix="alook-state-") as tmp:
+            root = Path(tmp)
+            home = root / "h"
+            (home / ".alook").mkdir(parents=True)
+            (home / ".alook" / "existing.json").write_text("{}", encoding="utf-8")
+            proc = self.pinned_stub_run(root, {"PROBE_STUB_TOUCH_HOME": str(home)})
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            written = load(root / "out.json")
+            self.assertTrue((home / ".alook" / "state.json").is_file(), "stub did not write ~/.alook")
+            self.assertFalse(written["checks"]["watched_paths_unchanged"],
+                             "write inside the real ~/.alook was not detected")
+
+    def test_real_home_untouched_keeps_watched_paths_unchanged(self):
+        with tempfile.TemporaryDirectory(prefix="alook-state-") as tmp:
+            root = Path(tmp)
+            (root / "h" / ".alook").mkdir(parents=True)
+            proc = self.pinned_stub_run(root)
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertTrue(load(root / "out.json")["checks"]["watched_paths_unchanged"])
+
+    def test_run_timeout_returns_promptly_and_kills_pipe_holding_grandchild(self):
+        # Fail: run() drops start_new_session, so on timeout the grandchild stays
+        # in the probe's own group, stop_group only signals the leader, and the
+        # grandchild keeps the output pipe open until it exits (120 s).
+        # Recover: the child leads its own session and the whole group is killed,
+        # so run() returns within seconds.
+        mod = load_probe()
+        src = (
+            "import os, sys, time\n"
+            "pid = os.fork()\n"
+            "if pid == 0:\n"
+            "    open(sys.argv[1], 'w').write(str(os.getpid()))\n"
+            "    time.sleep(120)\n"
+            "    os._exit(0)\n"
+            "time.sleep(120)\n"
+        )
+        with tempfile.TemporaryDirectory(prefix="alook-sess-") as tmp:
+            pidfile = Path(tmp) / "grandchild.pid"
+            gpid = None
+            try:
+                t0 = time.monotonic()
+                res = mod.run([sys.executable, "-c", src, str(pidfile)], Path(tmp), dict(os.environ), timeout=2)
+                elapsed = time.monotonic() - t0
+                self.assertTrue(res["timed_out"])
+                self.assertLess(elapsed, 30, "run() waited %.1f s for a grandchild holding the pipe" % elapsed)
+                gpid = int(pidfile.read_text().strip())
+                self.assertTrue(_wait_gone(gpid), "grandchild survived a run() timeout")
+            finally:
+                _kill_if_alive(gpid)
+
+    def _git_timeout_case(self, mod) -> None:
+        with tempfile.TemporaryDirectory(prefix="git-timeout-") as tmp:
+            root = Path(tmp)
+            bindir = root / "bin"
+            bindir.mkdir()
+            pidfile = root / "git-grandchild.pid"
+            write_exec(bindir / "git", '#!/bin/sh\nsleep 300 &\necho $! > "%s"\nwait\n' % pidfile)
+            old_path = os.environ.get("PATH", "")
+            old_timeout = mod.GIT_TIMEOUT_S
+            gpid = None
+            try:
+                os.environ["PATH"] = str(bindir) + os.pathsep + old_path
+                mod.GIT_TIMEOUT_S = 2
+                t0 = time.monotonic()
+                res = mod.git(root, "rev-parse", "HEAD")
+                elapsed = time.monotonic() - t0
+                self.assertEqual(res.returncode, 124)
+                self.assertIn("git timed out after 2s", res.stderr)
+                self.assertLess(elapsed, 30, "git() waited %.1f s after its timeout" % elapsed)
+                gpid = int(pidfile.read_text().strip())
+                self.assertTrue(_wait_gone(gpid), "grandchild of a hanging git survived the git timeout")
+            finally:
+                os.environ["PATH"] = old_path
+                mod.GIT_TIMEOUT_S = old_timeout
+                _kill_if_alive(gpid)
+
+    def test_git_timeout_kills_git_process_group(self):
+        self._git_timeout_case(load_probe())
+
+
+class AlookSnapshotLinks(unittest.TestCase):
+    def test_snapshot_handles_symlinks_and_broken_symlinks(self):
+        mod = load_probe()
+        with tempfile.TemporaryDirectory(prefix="alook-link-") as tmp:
+            base = Path(tmp) / "watched"
+            base.mkdir()
+            (base / "real").mkdir()
+            (base / "to_dir").symlink_to(base / "real")
+            (base / "broken").symlink_to(base / "missing")
+            snap = mod.snapshot([base], skip=[])
+            self.assertEqual(snap[str(base / "real")], "dir")
+            self.assertTrue(snap[str(base / "to_dir")].startswith("link:"))
+            self.assertTrue(snap[str(base / "broken")].startswith("link:"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

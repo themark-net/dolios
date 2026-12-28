@@ -173,13 +173,25 @@ def run(cmd: list[str], cwd: Path, env: dict, timeout: int = TIMEOUT_S) -> dict:
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run git in its own session; on timeout kill its whole process group.
+
+    A hanging git can spawn helpers (credential helpers, hooks, fsmonitor) that
+    stay in git's process group, so the timeout kills the group, not only git.
+    """
     cmd = ["git", "-C", str(repo), *args]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            stdin=subprocess.DEVNULL, start_new_session=True)
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=GIT_TIMEOUT_S)
-    except subprocess.TimeoutExpired as exc:
-        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        return subprocess.CompletedProcess(cmd, 124, out, err + "\ngit timed out after %ds" % GIT_TIMEOUT_S)
+        out, err = proc.communicate(timeout=GIT_TIMEOUT_S)
+        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+    except subprocess.TimeoutExpired:
+        stop_group(proc)
+        try:
+            out, err = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, err = proc.communicate()
+        return subprocess.CompletedProcess(cmd, 124, out or "", (err or "") + "\ngit timed out after %ds" % GIT_TIMEOUT_S)
 
 
 def loopback_up() -> bool:

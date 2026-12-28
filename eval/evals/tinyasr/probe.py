@@ -86,26 +86,48 @@ def du_bytes(path: Path) -> int | None:
     return int(proc.stdout.split()[0])
 
 
+
+def _entry_kind(e: os.DirEntry) -> str:
+    """Metadata string for one directory entry; never reads file contents."""
+    try:
+        st = e.stat(follow_symlinks=False)
+        if e.is_symlink():
+            kind = "link:" + os.readlink(e.path)
+        elif e.is_dir(follow_symlinks=False):
+            return "dir"
+        else:
+            kind = "file"
+        return "%s:%d:%d" % (kind, st.st_size, st.st_mtime_ns)
+    except OSError:
+        return "unreadable"
+
+
+def _top_level(base: Path) -> dict[str, str]:
+    try:
+        entries = list(os.scandir(base))
+    except OSError:
+        return {}
+    return {e.name: _entry_kind(e) for e in entries if e.name != "__pycache__"}
+
+
 def snapshot(bases: list[Path]) -> dict[str, str]:
+    """Shallow metadata snapshot of the top-level entries of each watched base.
+
+    Only the direct children of each base are listed (os.scandir), and only
+    type, size, and mtime are recorded. File contents are never read and
+    subdirectories are never recursed into, so a watched HOME that holds very
+    large files (disk images, blockchain databases) cannot exhaust memory.
+    Directories are compared by name and kind only, so unrelated host activity
+    inside them does not flake the check; symlinks are recorded by target and
+    never followed.
+    """
     out: dict[str, str] = {}
     for base in bases:
-        if not base.exists():
+        if not base.is_dir():
             continue
-        for p in sorted(base.rglob("*")):
-            rel = str(p.relative_to(base))
-            if "__pycache__" in rel:
-                continue
-            try:
-                if p.is_symlink():
-                    out[str(p)] = "link:" + os.readlink(p)
-                elif p.is_file():
-                    out[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
-                else:
-                    out[str(p)] = "dir"
-            except OSError:
-                out[str(p)] = "unreadable"
+        for name, kind in _top_level(base).items():
+            out[str(base / name)] = kind
     return out
-
 
 def label(path: str, roots: list[tuple[str, Path]]) -> str:
     for name, root in roots:
