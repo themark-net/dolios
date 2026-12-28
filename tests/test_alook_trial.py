@@ -103,6 +103,17 @@ class AlookTrialArtifacts(unittest.TestCase):
         self.assertTrue(self.card["next_gate"].startswith("I1 staged evaluation recorded."))
         self.assertEqual(self.card["next_gate"], self.verdict["next_gate"])
 
+    def test_card_records_ceiling_refusal_on_modularity_gate(self):
+        # Date is not asserted: the catalog loop may regenerate the entry on a later day.
+        history = self.card.get("promotion_history", [])
+        refusals = [h for h in history if h.get("kind") == "ceiling" and h.get("result") == "refuse"
+                    and any(f.get("rule") == "R-modularity-gate" and f.get("detail") == "modularity_gate fail"
+                            for f in h.get("failed", []))]
+        self.assertTrue(refusals, "alook card lacks the R-modularity-gate ceiling refusal entry")
+        self.assertEqual(refusals[-1]["by"], "rules")
+        self.assertEqual(refusals[-1]["verdict"], "eval/evals/alook/VERDICT.json")
+        self.assertNotIn("tier_ceiling", self.card)
+
     def test_verdict_required_fields_and_exact_gates(self):
         schema = load(ROOT / "docs" / "ops" / "VERDICT.schema.json")
         for key in schema["required"]:
@@ -458,9 +469,11 @@ def write_exec(path: Path, text: str) -> None:
 
 class AlookProbeExits(unittest.TestCase):
     def run_probe(self, root: Path, *args: str, env_extra: dict | None = None):
-        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", HOME=str(root / "h"), TMPDIR=str(root))
+        env = dict(os.environ, HOME=str(root / "h"), TMPDIR=str(root))
+        env.pop("PYTHONDONTWRITEBYTECODE", None)  # exercise the probe with bytecode writing on
         (root / "h").mkdir(exist_ok=True)
         env.update(env_extra or {})
+        env.setdefault("ALOOK_PROBE_ONLINE_WAIT_S", "0")  # stub never brings a machine online
         return subprocess.run([sys.executable, str(PROBE), *args, "--out", str(root / "out.json")],
                               capture_output=True, text=True, env=env, timeout=300, cwd=str(root))
 
@@ -618,8 +631,16 @@ if [ "$1" = "--version" ]; then echo v0.0.0-stub; exit 0; fi
 case "$*" in
   *"daemon start"*)
     if [ -n "$PROBE_STUB_DAEMON_PIDFILE" ]; then
+      # Detached fake daemon in its own session; record its real pid once it leads that session.
       setsid sleep 300 >/dev/null 2>&1 &
-      echo $! > "$PROBE_STUB_DAEMON_PIDFILE"
+      dpid=$!
+      i=0
+      while [ $i -lt 100 ]; do
+        pgid=$(ps -o pgid= -p "$dpid" 2>/dev/null | tr -d ' ')
+        [ "$pgid" = "$dpid" ] && break
+        i=$((i+1)); sleep 0.02
+      done
+      echo "$dpid" > "$PROBE_STUB_DAEMON_PIDFILE"
     fi
     exit 1 ;;
   *"daemon list"*)
@@ -640,6 +661,15 @@ exit 1
 
 
 class AlookProbeBehavior(AlookProbeExits):
+    # Do not rerun the inherited refusal tests; AlookProbeExits already runs them.
+    test_missing_upstream_exits_2_without_output = None
+    test_non_git_upstream_exits_2_without_output = None
+    test_mismatched_pin_exits_2_without_output = None
+    test_missing_dependencies_exits_2_without_output = None
+    test_missing_dist_build_exits_2_without_output = None
+    test_missing_bundled_build_exits_2_without_output = None
+    test_missing_node_exits_2_without_output = None
+
     def stub_node_path(self, root: Path) -> dict:
         bindir = root / "bin"
         bindir.mkdir(exist_ok=True)
@@ -670,7 +700,7 @@ class AlookProbeBehavior(AlookProbeExits):
             self.assertEqual(written["checks_passed"], summary["checks_passed"])
             self.assertNotIn("/home/", (root / "out.json").read_text(encoding="utf-8"))
 
-    def _daemon_case(self, probe: Path) -> tuple[int, int | None, bool]:
+    def _daemon_case(self, probe: Path) -> tuple[int, int | None, bool, dict]:
         with tempfile.TemporaryDirectory(prefix="alook-dpg-") as tmp:
             root = Path(tmp)
             pidfile = root / "daemon.pid"
@@ -684,11 +714,12 @@ class AlookProbeBehavior(AlookProbeExits):
                 proc = subprocess.run([sys.executable, str(probe), "--upstream", str(up),
                                        "--out", str(root / "out.json")],
                                       capture_output=True, text=True, timeout=300, cwd=str(root),
-                                      env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
-                                               HOME=str(root / "h"), TMPDIR=str(root), **env))
+                                      env=dict(os.environ, HOME=str(root / "h"), TMPDIR=str(root),
+                                               ALOOK_PROBE_ONLINE_WAIT_S="0", **env))
                 self.assertTrue(pidfile.exists(), "stub never started the fake daemon\n" + proc.stdout + proc.stderr)
                 dpid = int(pidfile.read_text().strip())
-                return proc.returncode, dpid, _wait_gone(dpid)
+                written = load(root / "out.json") if (root / "out.json").is_file() else {}
+                return proc.returncode, dpid, _wait_gone(dpid), written
             finally:
                 if dpid is None and pidfile.exists() and pidfile.read_text().strip():
                     dpid = int(pidfile.read_text().strip())
@@ -704,8 +735,12 @@ class AlookProbeBehavior(AlookProbeExits):
         # site, so a daemon that stop leaves running survives the probe.
         # Recover: the probe records the listed daemon's pgid and kills that
         # group during cleanup.
-        code, _dpid, gone = self._daemon_case(PROBE)
+        code, dpid, gone, written = self._daemon_case(PROBE)
         self.assertEqual(code, 1)
+        shutdown = written.get("shutdown", {})
+        self.assertGreaterEqual(shutdown.get("daemon_groups_killed", 0), 1,
+                                "probe did not record the fake daemon's process group: %r" % shutdown)
+        self.assertEqual(shutdown.get("daemon_groups_alive_after_kill"), 0, shutdown)
         self.assertTrue(gone, "detached fake daemon survived probe cleanup")
 
     def test_real_home_alook_state_change_is_caught(self):

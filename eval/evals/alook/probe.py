@@ -123,6 +123,8 @@ def stop_group(proc: subprocess.Popen) -> None:
             continue
         if sig == signal.SIGTERM:
             # Give the group a moment to leave after SIGTERM, then SIGKILL whatever remains.
+            if not own_group and not group_alive(pgid):
+                break  # nothing left in the group
             time.sleep(0.2)
     try:
         proc.wait(timeout=10)
@@ -380,6 +382,19 @@ def child_env(base_env, td: Path) -> tuple[dict, Path]:
     return env, iso_home
 
 
+def online_wait_s() -> float:
+    """Seconds to wait for the paired machine to come online (default 60).
+
+    ALOOK_PROBE_ONLINE_WAIT_S shortens the wait for offline stub runs in tests.
+    """
+    raw = os.environ.get("ALOOK_PROBE_ONLINE_WAIT_S", "")
+    try:
+        value = float(raw) if raw else 60.0
+    except ValueError:
+        return 60.0
+    return value if value >= 0 else 60.0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream", required=True)
@@ -499,7 +514,7 @@ def main() -> int:
                           "--server-url", WEB, "--ws-url", WS], app, env, timeout=TIMEOUT_S)
             pair["daemon_start_exit"] = dstart["exit_code"]
             pair["daemon_start_timed_out"] = dstart["timed_out"]
-            online_deadline = time.perf_counter() + 60
+            online_deadline = time.perf_counter() + online_wait_s()
             machines: list = []
             while True:
                 code_m, body_m = client.call("GET", "/api/community/machines")

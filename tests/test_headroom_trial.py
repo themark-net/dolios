@@ -279,5 +279,28 @@ class HeadroomSnapshotIsShallow(unittest.TestCase):
         self.assertNotIn("rglob", snap_src)
 
 
+
+    def test_state_dir_walk_does_not_follow_symlinks(self):
+        # Fail: the tool state dir walk uses followlinks=True, so a symlink inside
+        # the state dir leads the walk into an unrelated tree (possibly huge).
+        # Recover: symlinks are recorded by target and never descended into.
+        mod = _load_probe_for_snapshot_test()
+        with tempfile.TemporaryDirectory(prefix="snap-link-") as tmp:
+            root = Path(tmp)
+            state = root / "state"
+            (state / "sub").mkdir(parents=True)
+            outside = root / "outside"
+            (outside / "inner").mkdir(parents=True)
+            (outside / "inner" / "a.txt").write_text("a", encoding="utf-8")
+            (state / "sub" / "link_dir").symlink_to(outside)
+            (state / "broken").symlink_to(root / "missing")
+            before = mod.snapshot([state])
+            (outside / "inner" / "b.txt").write_text("b", encoding="utf-8")
+            (outside / "c.txt").write_text("c", encoding="utf-8")
+            self.assertEqual(mod.snapshot([state]), before,
+                             "state dir walk followed a symlink into another tree")
+            (state / "sub" / "own.txt").write_text("own", encoding="utf-8")
+            self.assertNotEqual(mod.snapshot([state]), before, "write inside the state dir was not detected")
+
 if __name__ == "__main__":
     unittest.main()

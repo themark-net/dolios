@@ -115,7 +115,7 @@ class LocalDeepResearchTrialArtifacts(unittest.TestCase):
         paths = sorted(EVAL.rglob("*")) + [CARD]
         scanned = 0
         for path in paths:
-            if not path.is_file():
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             scanned += 1
