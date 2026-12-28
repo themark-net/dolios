@@ -1,6 +1,6 @@
 {
   "name": "TinyASR",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/250-tinyasr.md",
   "huggingface": "https://huggingface.co/TelegramMessenger/TinyASR",
@@ -8,7 +8,7 @@
   "pin": "39021c5372df3d311c9968583c60331e03ab097b",
   "model_sha": "7a22af6ecb5b28aab96afb92be6b528b079a4d7d",
   "license": "GPL-3.0",
-  "uses": "On-device multilingual speech-to-text. Rust library with a C API. Per-language INT4 packs are about 30-38 MiB. CPU SIMD kernels. Catalog-only at I0. GPL-3.0 for local use.",
+  "uses": "On-device multilingual speech-to-text. Rust library with a C API. Per-language INT4 packs are about 30-38 MiB. CPU SIMD kernels. GPL-3.0 for local use. I1 staged evaluation: an offline keyless C API transcription trial on one real-speech clip is recorded in eval/evals/tinyasr/.",
   "features": [
     "Rust library and C headers include/tinyasr.h and include/tinylid.h; spoken language ID via tinylid (78 languages, about 4 MiB)",
     "code repo dkaraush/tinyasr GPL-3.0, default branch main, pin 39021c5372df3d311c9968583c60331e03ab097b (committed 2026-12-23T10:43:21Z)",
@@ -17,7 +17,7 @@
     "intake text, not a Dolios measurement: about 155x realtime on Apple M5 Pro (4 threads), about 48x on a Galaxy Z Fold7; FLEURS English WER 7.8; the post claims 12.3% average WER over 209 tests and 73 languages"
   ],
   "potential": "medium",
-  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of a local build of dkaraush/tinyasr beside examples/voice-stt-edge (faster-whisper, default base.en) on one short clip. No file download in this intake. No Feature GO.",
+  "next_gate": "I1 staged evaluation recorded. A later probe stays offline under $DOLIOS_TMP and compares tinyasr with faster-whisper base.en from examples/voice-stt-edge on the same short Dolios voice-command clips, including synthetic and noisy speech. Any use stays out-of-process because of GPL-3.0-or-later. The 63.6 MB English runtime is above the 50 MB I2 copy bar. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
@@ -39,7 +39,27 @@
     "repo:https://github.com/dkaraush/tinyasr",
     "model-repo:https://huggingface.co/TelegramMessenger/TinyASR",
     "demo:https://dkaraush.github.io/tinyasr/web/",
-    "benchmark:https://dkaraush.github.io/tinyasr/benchmark.html"
+    "benchmark:https://dkaraush.github.io/tinyasr/benchmark.html",
+    "probe:eval/evals/tinyasr/results.json",
+    "probe:eval/evals/tinyasr/probe.py"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-27",
+      "verdict": "eval/evals/tinyasr/VERDICT.json"
+    }
+  ]
 }
