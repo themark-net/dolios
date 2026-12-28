@@ -10,8 +10,8 @@ Cards: 208. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 95 |
-| I1 | 86 |
+| I0 | 94 |
+| I1 | 87 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -60,7 +60,7 @@ Cards: 208. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 66 |
+| tier_ceiling | 65 |
 
 ## Tools
 
@@ -74,7 +74,7 @@ Cards: 208. I2+: 27.
 | Agent of Empires | I0 | awareness |
 | Agent Substrate | I0 | awareness |
 | agent-cage (PNNL) | I3 | primary_harness |
-| agent-custody | I0 | awareness |
+| agent-custody | I1 | awareness |
 | agent-manager | I1 | (missing) |
 | agentgg | I1 | awareness |
 | AgentLint | I1 | awareness |
