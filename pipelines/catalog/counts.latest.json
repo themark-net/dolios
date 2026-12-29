@@ -1,6 +1,6 @@
 {
   "card_count": 210,
-  "cards_sha256": "bd02d134172aee9e92fe0d0ce0fc35cd3220c71a8846977be0839f0f0f96efbb",
+  "cards_sha256": "5715eb54f3467500a2eb411dfd818ecb8c69591df2c51d98cb3f78648f60acf3",
   "coverage": "210 tools registered",
   "i2_plus": 27,
   "missing_fields": {
@@ -9,7 +9,7 @@
     "next_gate": 2,
     "non_goals": 0,
     "potential": 2,
-    "tier_ceiling": 67,
+    "tier_ceiling": 66,
     "uses": 2
   },
   "per_intent": {
