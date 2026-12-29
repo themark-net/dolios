@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 208 tools registered.
+Coverage: 210 tools registered.
 
-Cards: 208. I2+: 27.
+Cards: 210. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 92 |
+| I0 | 94 |
 | I1 | 89 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 208. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 100 |
+| awareness | 102 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 208. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 65 |
+| tier_ceiling | 67 |
 
 ## Tools
 
@@ -185,6 +185,7 @@ Cards: 208. I2+: 27.
 | Local Deep Research | I1 | awareness |
 | LocalHarness | I1 | staged_evaluation |
 | LoopForge | I0 | awareness |
+| Loyal 6GB | I0 | awareness |
 | Magnitude | I1 | awareness |
 | magpie | I1 | awareness |
 | marketing-skills (marketing-council) | I1 | catalog_default |
@@ -228,6 +229,7 @@ Cards: 208. I2+: 27.
 | Pipecat | I0 | awareness |
 | ponytail (skills pack) | I1 | catalog_default |
 | project-process bootstrap | I3 | first_party |
+| Quipu | I0 | awareness |
 | QWED | I1 | awareness |
 | Qwen3.8-27B OpenCode LoRA | I0 | awareness |
 | Qwen3.8-27B pi and Hermes LoRA | I0 | awareness |

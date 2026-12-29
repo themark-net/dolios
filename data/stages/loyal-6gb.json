@@ -1,0 +1,42 @@
+{
+  "name": "Loyal 6GB",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/252-loyal-6gb.md",
+  "huggingface": "https://huggingface.co/LoyalAI/loyal-6gb",
+  "pin": "5a1e0aadca6e25468146e0ef18e1f191102de693",
+  "license": "apache-2.0",
+  "uses": "6.16 GB ternary GGUF (TQ1_0) of a Qwen3.8-27B checkpoint with thinking and tool calls. Needs a patched llama.cpp. CPU build is documented. Catalog-only at I0.",
+  "features": [
+    "loyal-6gb.gguf is 6163839520 bytes, SHA-256 fd6c4ab8bad7bd626b70c14fe139818b2501c54ced96130672afc01aed8ec079; 26.90B parameters; TQ1_0 ternary weights; output head Q3_K; token embeddings Q2_K; base model Qwen/Qwen3.8-27B; 262144-token context",
+    "model repo LoyalAI/loyal-6gb, license apache-2.0, not gated, sha 5a1e0aadca6e25468146e0ef18e1f191102de693 (created 2026-12-16T02:51:33Z, lastModified 2026-12-18T14:37:42Z)",
+    "siblings include LICENSE, loyal-6gb.gguf, and runtime/llama-cpp-explicit-post.patch; llama.cpp base commit 1f1e6cb26a478c772d8d1c1d456f62ecd1a3be6c",
+    "rotated-basis weights need that patch; upstream documents a CUDA build and a CPU build that drops -DGGML_CUDA=ON and uses --gpu-layers 0; llama-server --jinja; tool-call sampling temperature 1.0, top-p 0.95, top-k 20, min-p 0, presence penalty 1.5",
+    "vendor claims, not a Dolios measurement, and not assumed to be scores of the 6.16 GB file: IFEval 91.8 / 90.8 / 91.3, IFBench 75.9 / 71.0 / 71.0, tau2-bench 82.4 / 82.0 / 80.6, BFCL v3 76.2 / 72.6 / 71.2, BFCL v4 75.0 / 67.2 / 70.8, tau3-bench 84.2 / 73.9 / 72.8 against Bonsai 2.5 27B and Qwen 3.8 27B 16-bit; first checkpoint, still training"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of the pinned loyal-6gb.gguf on a CPU llama.cpp build beside entry 209 and qwen2.5-coder:7b-instruct on one small tool-calling task. Use a context far below 262144 tokens. Do not claim AMD acceleration. No weight download in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "HF token",
+    "paid API key",
+    "weight download",
+    "llama.cpp build in this intake",
+    "inference",
+    "AMD acceleration claim",
+    "change LOCAL_TOOLS_MODEL",
+    "change the OpenCode lane default"
+  ],
+  "evidence": [
+    "entry:sources/entries/252-loyal-6gb.md",
+    "pin:5a1e0aadca6e25468146e0ef18e1f191102de693",
+    "sha256:fd6c4ab8bad7bd626b70c14fe139818b2501c54ced96130672afc01aed8ec079",
+    "llama-cpp-base:1f1e6cb26a478c772d8d1c1d456f62ecd1a3be6c",
+    "post:https://x.com/alex_verem/status/2137595202059850105",
+    "model-repo:https://huggingface.co/LoyalAI/loyal-6gb"
+  ],
+  "handoff_by": "llm"
+}

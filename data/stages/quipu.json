@@ -1,0 +1,39 @@
+{
+  "name": "Quipu",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/251-quipu.md",
+  "github": "https://github.com/limeflash/quipu",
+  "pin": "ae722275418da5cd6cfd739ffc910d47a4b6be1e",
+  "license": "Apache-2.0",
+  "uses": "Daemon-free coding-agent memory in one Rust binary. Hooks capture prompts and tool calls into searchable local records. Catalog-only at I0. GitHub SPDX Apache-2.0 (README is MIT OR Apache-2.0).",
+  "features": [
+    "one Rust binary; memory core uses only the standard library; the Leptos web UI is separate and not required; no server or daemon",
+    "code repo limeflash/quipu, GitHub license.spdx_id Apache-2.0, default branch main, pin ae722275418da5cd6cfd739ffc910d47a4b6be1e (committed 2026-12-28T17:32:59Z; repo created 2026-12-09; 19 stars at intake)",
+    "README license is MIT OR Apache-2.0 with LICENSE-MIT and LICENSE-APACHE; the smoke pins the API SPDX id",
+    "hooks for Claude Code, Codex, OpenCode, Mistral Vibe, and Google Antigravity; stdio MCP; secret stripping; work and personal spaces; permission gating; optional encrypted sync with no central server",
+    "free use can call no model; manual records via quipu add; optional local model via ollama-local; build needs Rust 1.100",
+    "intake text, not a Dolios measurement: the post claims a 6 MB binary, 3 MB RAM, and search over 100k notes in 0.02 s; the README reports search p95 2.49 ms at 100,000 records on Windows; the author's eval set is private"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of a local build of limeflash/quipu beside entry 246 Hindsight, with HOME and the store pointed at that temp dir. Do not run the upstream installer and do not edit live agent configs. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "upstream installer",
+    "live agent config edits",
+    "binary build in this intake",
+    "memory write",
+    "replace codebase-memory-mcp"
+  ],
+  "evidence": [
+    "entry:sources/entries/251-quipu.md",
+    "pin:ae722275418da5cd6cfd739ffc910d47a4b6be1e",
+    "post:https://x.com/limeflas/status/2137346668588654758",
+    "repo:https://github.com/limeflash/quipu"
+  ],
+  "handoff_by": "llm"
+}
