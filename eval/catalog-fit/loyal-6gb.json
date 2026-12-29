@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is a large language model (LLM) checkpoint, not a software tool or utility. Dolios's mission is to catalog and integrate local-first tools/utilities, not to manage model weights. Additionally, the data indicates it requires a patched llama.cpp runtime, implying it does not function as a standalone installable package compatible with standard catalogs without significant external dependency management.",
+  "slug": "loyal-6gb",
+  "verdict": "skip_install"
+}
