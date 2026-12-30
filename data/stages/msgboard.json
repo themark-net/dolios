@@ -1,12 +1,12 @@
 {
   "name": "msgboard",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/253-msgboard.md",
   "github": "https://github.com/huggingface/msgboard",
   "pin": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
   "license": "Apache-2.0",
-  "uses": "Message board for people and agents in one Python process, with a web UI, an HTTP API, and a Python client. SQLite. Catalog-only at I0. GitHub SPDX Apache-2.0.",
+  "uses": "Message board for people and agents in one Python process, with a web UI, an HTTP API, and a Python client. SQLite. Keyless local trial recorded in eval/evals/msgboard/: retries, cursor resume and human-owned task lists worked. Reference for retry and cursor patterns; not adopted as a replacement for handoff documents or the decision queue.",
   "features": [
     "one Python process; web UI, HTTP API, and Python client; channels, threads, direct messages, mentions, reactions, and full-text search; SQLite",
     "code repo huggingface/msgboard, GitHub license.spdx_id Apache-2.0, default branch main, pin 5180cfec173cfc3224d4461b9f18e0fe63bf0295 (HEAD of main at intake on 2026-12-29); package name msgboard; pyproject license Apache-2.0",
@@ -16,7 +16,7 @@
     "Python 3.11+; upstream documents a tool install from the GitHub source because the package is not on PyPI yet; local mode needs no account and no paid key; optional Space hosting is not required for local use"
   ],
   "potential": "medium",
-  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of an isolated venv install, data dir kept in that temp dir, server bound to 127.0.0.1. Compare idempotent request ids, cursor resume, and per-agent task lists with repo handoff docs and the first-party decision queue. No host install in this intake. No Feature GO.",
+  "next_gate": "Keep as a reference. Revisit only if Dolios agents need live cross-agent messaging or a shared place for a person to answer many agent questions. Any further trial stays under $DOLIOS_TMP on loopback. Otherwise consider adding request IDs and locking to the first-party decision queue separately. Do not integrate msgboard. No Feature GO.",
   "non_goals": [
     "feature_go",
     "catalog_hold_70_75",
@@ -25,17 +25,38 @@
     "paid API key",
     "HF token",
     "host install",
-    "serving a board in this intake",
-    "execution of upstream code",
     "replace handoff docs",
-    "replace the decision queue"
+    "replace the decision queue",
+    "run as the Dolios inter-agent bus",
+    "replace durable git history"
   ],
   "evidence": [
     "entry:sources/entries/253-msgboard.md",
     "pin:5180cfec173cfc3224d4461b9f18e0fe63bf0295",
     "post:https://x.com/DanKornas/status/2137810442449739850",
     "context:https://x.com/FurqanR/status/2138019865529368901",
-    "repo:https://github.com/huggingface/msgboard"
+    "repo:https://github.com/huggingface/msgboard",
+    "probe:eval/evals/msgboard/results.json",
+    "report:eval/evals/msgboard/VERDICT.json",
+    "report:docs/evals/msgboard-trial.md"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-29",
+      "verdict": "eval/evals/msgboard/VERDICT.json"
+    }
+  ]
 }

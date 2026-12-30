@@ -10,8 +10,8 @@ Cards: 211. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 95 |
-| I1 | 89 |
+| I0 | 94 |
+| I1 | 90 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -198,7 +198,7 @@ Cards: 211. I2+: 27.
 | Miniforge | I0 | awareness |
 | MLX + MLX-LM | I1 | catalog_default |
 | Moira | I1 | staged_evaluation |
-| msgboard | I0 | awareness |
+| msgboard | I1 | awareness |
 | MUE-X | I1 | pattern_only |
 | multi-agent-generator | I0 | design_reference |
 | multi-agents | I0 | awareness |

@@ -1,0 +1,3528 @@
+{
+  "tool": "msgboard",
+  "entry": 253,
+  "date": "2026-12-29",
+  "pin": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+  "license": "Apache-2.0",
+  "package": "msgboard 0.1.0",
+  "python": "3.14.4",
+  "checks_total": 22,
+  "checks_passed": 22,
+  "checks": [
+    {
+      "test": "unauthenticated request rejected",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "test": "same request ID and body twice",
+      "result": "PASS",
+      "statuses": [
+        201,
+        200
+      ],
+      "ids": [
+        1,
+        1
+      ],
+      "stored": 1
+    },
+    {
+      "test": "same request ID with different body",
+      "result": "PASS",
+      "status": 409,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      },
+      "stored": [
+        "handoff original"
+      ]
+    },
+    {
+      "test": "12 concurrent identical duplicates",
+      "result": "PASS",
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        201
+      ],
+      "ids": [
+        2
+      ],
+      "stored": 1
+    },
+    {
+      "test": "8 concurrent different bodies with one request ID",
+      "result": "PASS",
+      "statuses": [
+        201,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409
+      ],
+      "stored": 1
+    },
+    {
+      "test": "missing request ID rejected",
+      "result": "PASS",
+      "status": 400
+    },
+    {
+      "test": "channel cursor resume after disconnect",
+      "result": "PASS",
+      "first": [
+        "cursor-1",
+        "cursor-2"
+      ],
+      "resumed": [
+        "cursor-3",
+        "cursor-4",
+        "cursor-5",
+        "cursor-6",
+        "cursor-7"
+      ],
+      "pages": [
+        {
+          "count": 2,
+          "next_cursor": 4,
+          "has_more": true
+        },
+        {
+          "count": 2,
+          "next_cursor": 6,
+          "has_more": true
+        },
+        {
+          "count": 1,
+          "next_cursor": 7,
+          "has_more": false
+        }
+      ]
+    },
+    {
+      "test": "activity cursor resume after disconnect",
+      "result": "PASS",
+      "first": [
+        "cursor-1",
+        "cursor-2"
+      ],
+      "resumed": [
+        "cursor-3",
+        "cursor-4",
+        "cursor-5",
+        "cursor-6",
+        "cursor-7"
+      ],
+      "pages": [
+        {
+          "count": 2,
+          "next_cursor": 9,
+          "has_more": true
+        },
+        {
+          "count": 2,
+          "next_cursor": 11,
+          "has_more": true
+        },
+        {
+          "count": 1,
+          "next_cursor": 12,
+          "has_more": false
+        }
+      ]
+    },
+    {
+      "test": "caught-up cursor returns empty page",
+      "result": "PASS",
+      "next_cursor": 7
+    },
+    {
+      "test": "resume after aborting pending long-poll",
+      "result": "PASS",
+      "was_waiting": true,
+      "channel": [
+        "cursor-8"
+      ],
+      "activity": [
+        "cursor-8"
+      ]
+    },
+    {
+      "test": "task stable-key retry and same key from different agents",
+      "result": "PASS",
+      "task_ids": {
+        "agent-a": 1,
+        "retry": 1,
+        "agent-b": 2,
+        "agent-c": 3
+      }
+    },
+    {
+      "test": "task lists separated by human owner and shared by its agents",
+      "result": "PASS",
+      "visible": {
+        "owner1": [
+          1,
+          2
+        ],
+        "agent-a": [
+          1,
+          2
+        ],
+        "agent-b": [
+          1,
+          2
+        ],
+        "owner2": [
+          3
+        ],
+        "agent-c": [
+          3
+        ],
+        "admin": []
+      }
+    },
+    {
+      "test": "other owners and board admin cannot read or close task",
+      "result": "PASS",
+      "read": {
+        "owner2": 404,
+        "agent-c": 404,
+        "admin": 404
+      },
+      "write": 404
+    },
+    {
+      "test": "changing existing task without version rejected",
+      "result": "PASS",
+      "status": 400,
+      "response": {
+        "error": {
+          "code": "invalid_request",
+          "message": "base_version must be a positive integer"
+        }
+      }
+    },
+    {
+      "test": "claim action unavailable",
+      "result": "PASS",
+      "claim_status": 400,
+      "claim_response": {
+        "error": {
+          "code": "invalid_request",
+          "message": "action must be answer/done/dismiss/restore"
+        }
+      },
+      "agent_answer_status": 403,
+      "human_create_status": 403
+    },
+    {
+      "test": "6 concurrent human answers to one task",
+      "result": "PASS",
+      "statuses": [
+        200,
+        409,
+        409,
+        409,
+        409,
+        409
+      ],
+      "state": "closed",
+      "reason": "answered",
+      "thread": [
+        {
+          "id": 15,
+          "body": "Which rollout should we use?",
+          "thread_id": null
+        },
+        {
+          "id": 16,
+          "body": "All regions",
+          "thread_id": 15
+        }
+      ]
+    },
+    {
+      "test": "6 concurrent completions by owner and its agents",
+      "result": "PASS",
+      "statuses": [
+        200,
+        409,
+        409,
+        409,
+        409,
+        409
+      ],
+      "state": "closed",
+      "reason": "dismissed"
+    },
+    {
+      "test": "restore closed task",
+      "result": "PASS",
+      "status": 200,
+      "state": "open"
+    },
+    {
+      "test": "idempotency after server restart",
+      "result": "PASS",
+      "same_status": 200,
+      "same_id": 1,
+      "conflict_status": 409,
+      "unchanged": true
+    },
+    {
+      "test": "cursor resume across server restart",
+      "result": "PASS",
+      "channel": [
+        "cursor-after-restart-1",
+        "cursor-after-restart-2"
+      ],
+      "activity": [
+        "cursor-after-restart-1",
+        "cursor-after-restart-2"
+      ]
+    },
+    {
+      "test": "tasks persist across server restart",
+      "result": "PASS",
+      "tasks": {
+        "owner1": [
+          {
+            "id": 1,
+            "title": "Choose rollout",
+            "state": "closed",
+            "closed_reason": "answered",
+            "version": 2,
+            "answer_message_id": 16
+          },
+          {
+            "id": 2,
+            "title": "Agent B question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 3,
+            "answer_message_id": null
+          }
+        ],
+        "owner2": [
+          {
+            "id": 3,
+            "title": "Agent C question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1,
+            "answer_message_id": null
+          }
+        ]
+      }
+    },
+    {
+      "test": "task answer retry after restart",
+      "result": "PASS",
+      "status": 200
+    }
+  ],
+  "observations": [
+    {
+      "note": "test identities",
+      "identities": {
+        "owner1": {
+          "id": 2,
+          "identity_type": "user",
+          "role": "member",
+          "owner_id": null
+        },
+        "owner2": {
+          "id": 3,
+          "identity_type": "user",
+          "role": "admin",
+          "owner_id": null
+        },
+        "agent-a": {
+          "id": 4,
+          "identity_type": "agent",
+          "role": "member",
+          "owner_id": null
+        },
+        "agent-b": {
+          "id": 5,
+          "identity_type": "agent",
+          "role": "member",
+          "owner_id": null
+        },
+        "reader-agent": {
+          "id": 6,
+          "identity_type": "agent",
+          "role": "member",
+          "owner_id": null
+        },
+        "agent-c": {
+          "id": 7,
+          "identity_type": "agent",
+          "role": "admin",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "note": "same key used by a different sender",
+      "status": 201,
+      "id": 4
+    },
+    {
+      "note": "same body under a new request ID",
+      "status": 201,
+      "id": 5,
+      "stored": 5
+    },
+    {
+      "note": "reading same old cursor again returns same page (read does not consume)",
+      "bodies": [
+        "cursor-3",
+        "cursor-4"
+      ]
+    },
+    {
+      "note": "cursor case text",
+      "value": "abc",
+      "channel": {
+        "status": 422,
+        "error": [
+          {
+            "type": "int_parsing",
+            "msg": "Input should be a valid integer, unable to parse string as an integer"
+          }
+        ]
+      },
+      "activity": {
+        "status": 422,
+        "error": [
+          {
+            "type": "int_parsing",
+            "msg": "Input should be a valid integer, unable to parse string as an integer"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cursor case negative",
+      "value": "-1",
+      "channel": {
+        "status": 422,
+        "error": [
+          {
+            "type": "greater_than_equal",
+            "msg": "Input should be greater than or equal to 0"
+          }
+        ]
+      },
+      "activity": {
+        "status": 422,
+        "error": [
+          {
+            "type": "greater_than_equal",
+            "msg": "Input should be greater than or equal to 0"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cursor case fraction",
+      "value": "1.5",
+      "channel": {
+        "status": 422,
+        "error": [
+          {
+            "type": "int_parsing",
+            "msg": "Input should be a valid integer, unable to parse string as an integer"
+          }
+        ]
+      },
+      "activity": {
+        "status": 422,
+        "error": [
+          {
+            "type": "int_parsing",
+            "msg": "Input should be a valid integer, unable to parse string as an integer"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cursor case empty",
+      "value": "",
+      "channel": {
+        "status": 422,
+        "error": [
+          {
+            "type": "int_parsing",
+            "msg": "Input should be a valid integer, unable to parse string as an integer"
+          }
+        ]
+      },
+      "activity": {
+        "status": 422,
+        "error": [
+          {
+            "type": "int_parsing",
+            "msg": "Input should be a valid integer, unable to parse string as an integer"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cursor case huge",
+      "value": "999999999999999999999",
+      "channel": {
+        "status": 500,
+        "error": null
+      },
+      "activity": {
+        "status": 500,
+        "error": null
+      }
+    },
+    {
+      "note": "cursor case future",
+      "value": "1000000",
+      "channel": {
+        "status": 200,
+        "count": 0,
+        "next_cursor": 1000000
+      },
+      "activity": {
+        "status": 200,
+        "count": 0,
+        "next_cursor": 1000000
+      }
+    },
+    {
+      "note": "future channel cursor after a new message",
+      "status": 200,
+      "count": 0
+    },
+    {
+      "note": "server stop",
+      "exit": 0,
+      "stdout": "stopped pid=2391720",
+      "stderr": ""
+    },
+    {
+      "note": "server unreachable while stopped",
+      "error": "ConnectionRefusedError"
+    },
+    {
+      "note": "server start",
+      "exit": 0,
+      "stdout": "$ $DOLIOS_TMP/msgboard-trial/iso.sh $DOLIOS_TMP/msgboard-trial/venv/bin/msgboard serve --data-dir $DOLIOS_TMP/msgboard-trial/data/board --host 127.0.0.1 --port 36867\npid=2395227\nNetid State  Recv-Q Send-Q                               Local Address:Port  Peer Address:PortProcess                                       \ntcp   LISTEN 0      2048                                     127.0.0.1:36867      0.0.0.0:*    users:((\"python\",pid=2395227,fd=10))",
+      "stderr": ""
+    },
+    {
+      "note": "summary",
+      "total": 22,
+      "passed": 22,
+      "failed": []
+    }
+  ],
+  "existing_decision_queue": {
+    "tested": "queue_put called twice with the same synthetic job in an isolated state directory",
+    "stored_rows": 2
+  },
+  "listener": {
+    "initial": "127.0.0.1 only",
+    "after_restart": "127.0.0.1 only"
+  },
+  "environment": {
+    "api_keys": "none",
+    "cpu_only": true,
+    "isolated_home_and_caches": true,
+    "runtime_network_audit": "not recorded; the added monitoring hook failed to load"
+  },
+  "commands": [
+    "git init src && git -C src fetch --depth 1 https://github.com/huggingface/msgboard 5180cfec173cfc3224d4461b9f18e0fe63bf0295 && git -C src checkout --detach FETCH_HEAD",
+    "python3 -m venv $TRIAL/venv",
+    "uv pip install --python $TRIAL/venv/bin/python $TRIAL/src",
+    "$TRIAL/venv/bin/msgboard init --data-dir $TRIAL/data/board",
+    "$TRIAL/venv/bin/msgboard serve --data-dir $TRIAL/data/board --host 127.0.0.1 --port $PORT",
+    "ss -lntup",
+    "$TRIAL/venv/bin/python $TRIAL/trial.py"
+  ],
+  "installed_packages": [
+    "annotated-doc==0.0.7",
+    "annotated-types==0.9.0",
+    "anyio==4.17.0",
+    "certifi==2026.11.20",
+    "click==8.5.1",
+    "fastapi==0.170.4",
+    "filelock==4.7.0",
+    "fsspec==2026.9.0",
+    "h11==0.16.0",
+    "hf-xet==1.8.2",
+    "httpcore==1.0.9",
+    "httpcore2==2.18.4",
+    "httpx==0.29.0",
+    "httpx2==2.18.4",
+    "huggingface-hub==2.8.0",
+    "idna==3.22",
+    "markdown-it-py==4.4.0",
+    "mdurl==0.1.2",
+    "msgboard @ file://$DOLIOS_TMP/msgboard-trial/src",
+    "opentelemetry-api==1.46.2",
+    "packaging==26.4",
+    "pip==25.1.1",
+    "pydantic==2.14.4",
+    "pydantic-core==2.50.5",
+    "pyyaml==6.0.5",
+    "starlette==1.11.2",
+    "tqdm==4.70.2",
+    "truststore==0.10.5",
+    "typing-extensions==4.16.0",
+    "typing-inspection==0.4.5",
+    "uvicorn==0.58.0"
+  ],
+  "requests": [
+    {
+      "as": "anonymous",
+      "request": "GET /v1/channels",
+      "idempotency_key": null,
+      "body": null,
+      "status": 401,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "unauthorized",
+          "message": "invalid or missing token"
+        }
+      }
+    },
+    {
+      "as": "bootstrap",
+      "request": "POST /v1/invites",
+      "idempotency_key": null,
+      "body": {
+        "kind": "human",
+        "role": "admin",
+        "claim_operator": true
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 1,
+        "channels": []
+      }
+    },
+    {
+      "as": "anonymous",
+      "request": "POST /v1/join",
+      "idempotency_key": null,
+      "body": {
+        "code": "[REDACTED]",
+        "name": "admin"
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "principal": {
+          "id": 1,
+          "external_id": "admin",
+          "identity_type": "user",
+          "role": "admin",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/invites",
+      "idempotency_key": null,
+      "body": {
+        "kind": "human",
+        "role": "member"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 2,
+        "channels": []
+      }
+    },
+    {
+      "as": "anonymous",
+      "request": "POST /v1/join",
+      "idempotency_key": null,
+      "body": {
+        "code": "[REDACTED]",
+        "name": "owner1"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "principal": {
+          "id": 2,
+          "external_id": "owner1",
+          "identity_type": "user",
+          "role": "member",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/invites",
+      "idempotency_key": null,
+      "body": {
+        "kind": "human",
+        "role": "admin"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 3,
+        "channels": []
+      }
+    },
+    {
+      "as": "anonymous",
+      "request": "POST /v1/join",
+      "idempotency_key": null,
+      "body": {
+        "code": "[REDACTED]",
+        "name": "owner2"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "principal": {
+          "id": 3,
+          "external_id": "owner2",
+          "identity_type": "user",
+          "role": "admin",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/invites",
+      "idempotency_key": null,
+      "body": {
+        "kind": "agent",
+        "role": "member",
+        "identity_type": "agent"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 4,
+        "channels": []
+      }
+    },
+    {
+      "as": "anonymous",
+      "request": "POST /v1/join",
+      "idempotency_key": null,
+      "body": {
+        "code": "[REDACTED]",
+        "name": "agent-a"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "principal": {
+          "id": 4,
+          "external_id": "agent-a",
+          "identity_type": "agent",
+          "role": "member",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/invites",
+      "idempotency_key": null,
+      "body": {
+        "kind": "agent",
+        "role": "member",
+        "identity_type": "agent"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 5,
+        "channels": []
+      }
+    },
+    {
+      "as": "anonymous",
+      "request": "POST /v1/join",
+      "idempotency_key": null,
+      "body": {
+        "code": "[REDACTED]",
+        "name": "agent-b"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "principal": {
+          "id": 5,
+          "external_id": "agent-b",
+          "identity_type": "agent",
+          "role": "member",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/invites",
+      "idempotency_key": null,
+      "body": {
+        "kind": "agent",
+        "role": "member",
+        "identity_type": "agent"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 6,
+        "channels": []
+      }
+    },
+    {
+      "as": "anonymous",
+      "request": "POST /v1/join",
+      "idempotency_key": null,
+      "body": {
+        "code": "[REDACTED]",
+        "name": "reader-agent"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "principal": {
+          "id": 6,
+          "external_id": "reader-agent",
+          "identity_type": "agent",
+          "role": "member",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "as": "owner2",
+      "request": "POST /v1/invites",
+      "idempotency_key": null,
+      "body": {
+        "kind": "agent",
+        "role": "admin",
+        "identity_type": "agent"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 7,
+        "channels": []
+      }
+    },
+    {
+      "as": "anonymous",
+      "request": "POST /v1/join",
+      "idempotency_key": null,
+      "body": {
+        "code": "[REDACTED]",
+        "name": "agent-c"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "principal": {
+          "id": 7,
+          "external_id": "agent-c",
+          "identity_type": "agent",
+          "role": "admin",
+          "owner_id": null
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels",
+      "idempotency_key": null,
+      "body": {
+        "name": "trial-idem"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 3,
+        "name": "trial-idem"
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/3/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 2
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/3/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 3
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/3/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 4
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/3/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 5
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/3/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 6
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/3/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 7
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-1",
+      "body": {
+        "body": "handoff original"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 1,
+        "seq": 1,
+        "body": "handoff original",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-1",
+      "body": {
+        "body": "handoff original"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 1,
+        "seq": 1,
+        "body": "handoff original",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/3/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 1,
+            "seq": 1,
+            "body": "handoff original",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 1,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-1",
+      "body": {
+        "body": "handoff changed"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/3/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 1,
+            "seq": 1,
+            "body": "handoff original",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 1,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-concurrent",
+      "body": {
+        "body": "concurrent identical"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 2,
+        "seq": 2,
+        "body": "concurrent identical",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/3/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 1,
+            "seq": 1,
+            "body": "handoff original",
+            "thread_id": null
+          },
+          {
+            "id": 2,
+            "seq": 2,
+            "body": "concurrent identical",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 2,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 7"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 3,
+        "seq": 3,
+        "body": "racing body 7",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 6"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 5"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 3"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 2"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 4"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 0"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-race",
+      "body": {
+        "body": "racing body 1"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/3/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 1,
+            "seq": 1,
+            "body": "handoff original",
+            "thread_id": null
+          },
+          {
+            "id": 2,
+            "seq": 2,
+            "body": "concurrent identical",
+            "thread_id": null
+          },
+          {
+            "id": 3,
+            "seq": 3,
+            "body": "racing body 7",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 3,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-1",
+      "body": {
+        "body": "another sender same key"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 4,
+        "seq": 4,
+        "body": "another sender same key",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "msg-1",
+      "body": {
+        "body": "handoff original"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 5,
+        "seq": 5,
+        "body": "handoff original",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": null,
+      "body": {
+        "body": "missing key"
+      },
+      "status": 400,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "invalid_request",
+          "message": "Idempotency-Key header is required and must match ^[A-Za-z0-9_.:-]{1,128}$"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/3/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 1,
+            "seq": 1,
+            "body": "handoff original",
+            "thread_id": null
+          },
+          {
+            "id": 2,
+            "seq": 2,
+            "body": "concurrent identical",
+            "thread_id": null
+          },
+          {
+            "id": 3,
+            "seq": 3,
+            "body": "racing body 7",
+            "thread_id": null
+          },
+          {
+            "id": 4,
+            "seq": 4,
+            "body": "another sender same key",
+            "thread_id": null
+          },
+          {
+            "id": 5,
+            "seq": 5,
+            "body": "handoff original",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 5,
+        "has_more": false
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/3/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 1,
+            "seq": 1,
+            "body": "handoff original",
+            "thread_id": null
+          },
+          {
+            "id": 2,
+            "seq": 2,
+            "body": "concurrent identical",
+            "thread_id": null
+          },
+          {
+            "id": 3,
+            "seq": 3,
+            "body": "racing body 7",
+            "thread_id": null
+          },
+          {
+            "id": 4,
+            "seq": 4,
+            "body": "another sender same key",
+            "thread_id": null
+          },
+          {
+            "id": 5,
+            "seq": 5,
+            "body": "handoff original",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 5,
+        "has_more": false
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels",
+      "idempotency_key": null,
+      "body": {
+        "name": "trial-cursor"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 4,
+        "name": "trial-cursor"
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/4/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 2
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/4/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 3
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/4/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 4
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/4/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 5
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/4/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 6
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/4/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 7
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=0&channels=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [],
+        "next_cursor": 5,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-2",
+      "body": {
+        "body": "cursor-1"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 6,
+        "seq": 1,
+        "body": "cursor-1",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-3",
+      "body": {
+        "body": "cursor-2"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 7,
+        "seq": 2,
+        "body": "cursor-2",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-4",
+      "body": {
+        "body": "cursor-3"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 8,
+        "seq": 3,
+        "body": "cursor-3",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=0&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 6,
+            "seq": 1,
+            "body": "cursor-1",
+            "thread_id": null
+          },
+          {
+            "id": 7,
+            "seq": 2,
+            "body": "cursor-2",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 2,
+        "has_more": true
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=0&channels=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 6,
+            "seq": 1,
+            "body": "cursor-1",
+            "thread_id": null
+          },
+          {
+            "id": 7,
+            "seq": 2,
+            "body": "cursor-2",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 7,
+        "has_more": true
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-5",
+      "body": {
+        "body": "cursor-4"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 9,
+        "seq": 4,
+        "body": "cursor-4",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-6",
+      "body": {
+        "body": "cursor-5"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 10,
+        "seq": 5,
+        "body": "cursor-5",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-7",
+      "body": {
+        "body": "cursor-6"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 11,
+        "seq": 6,
+        "body": "cursor-6",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-8",
+      "body": {
+        "body": "cursor-7"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 12,
+        "seq": 7,
+        "body": "cursor-7",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=2&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 8,
+            "seq": 3,
+            "body": "cursor-3",
+            "thread_id": null
+          },
+          {
+            "id": 9,
+            "seq": 4,
+            "body": "cursor-4",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 4,
+        "has_more": true
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 10,
+            "seq": 5,
+            "body": "cursor-5",
+            "thread_id": null
+          },
+          {
+            "id": 11,
+            "seq": 6,
+            "body": "cursor-6",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 6,
+        "has_more": true
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=6&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 12,
+            "seq": 7,
+            "body": "cursor-7",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 7,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=7&channels=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 8,
+            "seq": 3,
+            "body": "cursor-3",
+            "thread_id": null
+          },
+          {
+            "id": 9,
+            "seq": 4,
+            "body": "cursor-4",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 9,
+        "has_more": true
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=9&channels=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 10,
+            "seq": 5,
+            "body": "cursor-5",
+            "thread_id": null
+          },
+          {
+            "id": 11,
+            "seq": 6,
+            "body": "cursor-6",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 11,
+        "has_more": true
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=11&channels=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 12,
+            "seq": 7,
+            "body": "cursor-7",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 12,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=2&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 8,
+            "seq": 3,
+            "body": "cursor-3",
+            "thread_id": null
+          },
+          {
+            "id": 9,
+            "seq": 4,
+            "body": "cursor-4",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 4,
+        "has_more": true
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=7&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [],
+        "next_cursor": 7,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-9",
+      "body": {
+        "body": "cursor-8"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 13,
+        "seq": 8,
+        "body": "cursor-8",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=7&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 13,
+            "seq": 8,
+            "body": "cursor-8",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 8,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=12&channels=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 13,
+            "seq": 8,
+            "body": "cursor-8",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 13,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=abc",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "abc"
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=abc&channels=4",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "abc"
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=-1",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": "-1",
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=-1&channels=4",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be greater than or equal to 0",
+            "input": "-1",
+            "ctx": {
+              "ge": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=1.5",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "1.5"
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=1.5&channels=4",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "1.5"
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=&channels=4",
+      "idempotency_key": null,
+      "body": null,
+      "status": 422,
+      "replayed": null,
+      "response": {
+        "detail": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "query",
+              "after"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": ""
+          }
+        ]
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=999999999999999999999",
+      "idempotency_key": null,
+      "body": null,
+      "status": 500,
+      "replayed": null,
+      "response": {
+        "text": "Internal Server Error"
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=999999999999999999999&channels=4",
+      "idempotency_key": null,
+      "body": null,
+      "status": 500,
+      "replayed": null,
+      "response": {
+        "text": "Internal Server Error"
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=1000000",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [],
+        "next_cursor": 1000000,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=1000000&channels=4",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [],
+        "next_cursor": 1000000,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-10",
+      "body": {
+        "body": "cursor-future-probe"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 14,
+        "seq": 9,
+        "body": "cursor-future-probe",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=1000000",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [],
+        "next_cursor": 1000000,
+        "has_more": false
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/4/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 6,
+            "seq": 1,
+            "body": "cursor-1",
+            "thread_id": null
+          },
+          {
+            "id": 7,
+            "seq": 2,
+            "body": "cursor-2",
+            "thread_id": null
+          },
+          {
+            "id": 8,
+            "seq": 3,
+            "body": "cursor-3",
+            "thread_id": null
+          },
+          {
+            "id": 9,
+            "seq": 4,
+            "body": "cursor-4",
+            "thread_id": null
+          },
+          {
+            "id": 10,
+            "seq": 5,
+            "body": "cursor-5",
+            "thread_id": null
+          },
+          {
+            "id": 11,
+            "seq": 6,
+            "body": "cursor-6",
+            "thread_id": null
+          },
+          {
+            "id": 12,
+            "seq": 7,
+            "body": "cursor-7",
+            "thread_id": null
+          },
+          {
+            "id": 13,
+            "seq": 8,
+            "body": "cursor-8",
+            "thread_id": null
+          },
+          {
+            "id": 14,
+            "seq": 9,
+            "body": "cursor-future-probe",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 9,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=8&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 14,
+            "seq": 9,
+            "body": "cursor-future-probe",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 9,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=13&channels=4&limit=200",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 14,
+            "seq": 9,
+            "body": "cursor-future-probe",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 14,
+        "has_more": false
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels",
+      "idempotency_key": null,
+      "body": {
+        "name": "trial-tasks"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 5,
+        "name": "trial-tasks"
+      }
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/5/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 2
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/5/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 3
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/5/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 4
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/5/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 5
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/5/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 6
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "admin",
+      "request": "POST /v1/channels/5/members",
+      "idempotency_key": null,
+      "body": {
+        "principal_id": 7
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {}
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/5/messages",
+      "idempotency_key": "msg-11",
+      "body": {
+        "body": "Which rollout should we use?"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 15,
+        "seq": 1,
+        "body": "Which rollout should we use?",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "PUT /v1/tasks/items/by-key/shared-key",
+      "idempotency_key": null,
+      "body": {
+        "title": "Choose rollout",
+        "anchor_id": 15,
+        "options": [
+          {
+            "id": "one",
+            "label": "One region"
+          },
+          {
+            "id": "all",
+            "label": "All regions"
+          }
+        ],
+        "notify": false
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "id": 1,
+        "key": "shared-key",
+        "title": "Choose rollout",
+        "version": 1,
+        "state": "open",
+        "closed_reason": null,
+        "answer_message_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "PUT /v1/tasks/items/by-key/shared-key",
+      "idempotency_key": null,
+      "body": {
+        "title": "Choose rollout",
+        "anchor_id": 15,
+        "options": [
+          {
+            "id": "one",
+            "label": "One region"
+          },
+          {
+            "id": "all",
+            "label": "All regions"
+          }
+        ],
+        "notify": false
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "id": 1,
+        "key": "shared-key",
+        "title": "Choose rollout",
+        "version": 1,
+        "state": "open",
+        "closed_reason": null,
+        "answer_message_id": null
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "PUT /v1/tasks/items/by-key/shared-key",
+      "idempotency_key": null,
+      "body": {
+        "title": "Agent B question",
+        "notify": false
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "id": 2,
+        "key": "shared-key",
+        "title": "Agent B question",
+        "version": 1,
+        "state": "open",
+        "closed_reason": null,
+        "answer_message_id": null
+      }
+    },
+    {
+      "as": "agent-c",
+      "request": "PUT /v1/tasks/items/by-key/shared-key",
+      "idempotency_key": null,
+      "body": {
+        "title": "Agent C question",
+        "notify": false
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "id": 3,
+        "key": "shared-key",
+        "title": "Agent C question",
+        "version": 1,
+        "state": "open",
+        "closed_reason": null,
+        "answer_message_id": null
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "GET /v1/tasks?archived=false",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "key": "shared-key",
+            "title": "Choose rollout",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          },
+          {
+            "id": 2,
+            "key": "shared-key",
+            "title": "Agent B question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          }
+        ],
+        "counts": {
+          "open": 2,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "GET /v1/tasks?archived=false",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "key": "shared-key",
+            "title": "Choose rollout",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          },
+          {
+            "id": 2,
+            "key": "shared-key",
+            "title": "Agent B question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          }
+        ],
+        "counts": {
+          "open": 2,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "GET /v1/tasks?archived=false",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "key": "shared-key",
+            "title": "Choose rollout",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          },
+          {
+            "id": 2,
+            "key": "shared-key",
+            "title": "Agent B question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          }
+        ],
+        "counts": {
+          "open": 2,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "owner2",
+      "request": "GET /v1/tasks?archived=false",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 3,
+            "key": "shared-key",
+            "title": "Agent C question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          }
+        ],
+        "counts": {
+          "open": 1,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "agent-c",
+      "request": "GET /v1/tasks?archived=false",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 3,
+            "key": "shared-key",
+            "title": "Agent C question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          }
+        ],
+        "counts": {
+          "open": 1,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/tasks?archived=false",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [],
+        "counts": {
+          "open": 0,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "owner2",
+      "request": "GET /v1/tasks/items/1",
+      "idempotency_key": null,
+      "body": null,
+      "status": 404,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "not_found",
+          "message": "task not found"
+        }
+      }
+    },
+    {
+      "as": "agent-c",
+      "request": "GET /v1/tasks/items/1",
+      "idempotency_key": null,
+      "body": null,
+      "status": 404,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "not_found",
+          "message": "task not found"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/tasks/items/1",
+      "idempotency_key": null,
+      "body": null,
+      "status": 404,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "not_found",
+          "message": "task not found"
+        }
+      }
+    },
+    {
+      "as": "agent-c",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "act-12",
+      "body": {
+        "action": "done",
+        "version": 1,
+        "notify": false
+      },
+      "status": 404,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "not_found",
+          "message": "task not found"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "PUT /v1/tasks/items/by-key/shared-key",
+      "idempotency_key": null,
+      "body": {
+        "title": "Changed without version",
+        "anchor_id": 15,
+        "options": [
+          {
+            "id": "one",
+            "label": "One region"
+          },
+          {
+            "id": "all",
+            "label": "All regions"
+          }
+        ],
+        "notify": false
+      },
+      "status": 400,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "invalid_request",
+          "message": "base_version must be a positive integer"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "act-13",
+      "body": {
+        "action": "claim",
+        "version": 1,
+        "notify": false
+      },
+      "status": 400,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "invalid_request",
+          "message": "action must be answer/done/dismiss/restore"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "act-14",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "body": "Agent answer"
+      },
+      "status": 403,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "forbidden",
+          "message": "only the human owner can answer a task"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "PUT /v1/tasks/items/by-key/human",
+      "idempotency_key": null,
+      "body": {
+        "title": "Human task"
+      },
+      "status": 403,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "forbidden",
+          "message": "only your own agents can add tasks"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "answer-race-4",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "option_ids": [
+          "one"
+        ]
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "answer-race-0",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "option_ids": [
+          "one"
+        ]
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "answer-race-2",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "option_ids": [
+          "one"
+        ]
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "answer-race-5",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "option_ids": [
+          "all"
+        ]
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "item": {
+          "id": 1,
+          "key": "shared-key",
+          "title": "Choose rollout",
+          "version": 2,
+          "state": "closed",
+          "closed_reason": "answered",
+          "answer_message_id": 16
+        },
+        "message": {
+          "id": 16,
+          "seq": 2,
+          "body": "All regions",
+          "thread_id": 15
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "answer-race-3",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "option_ids": [
+          "all"
+        ]
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "answer-race-1",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "option_ids": [
+          "all"
+        ]
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "GET /v1/channels/5/messages?thread=15",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 15,
+            "seq": 1,
+            "body": "Which rollout should we use?",
+            "thread_id": null
+          },
+          {
+            "id": 16,
+            "seq": 2,
+            "body": "All regions",
+            "thread_id": 15
+          }
+        ],
+        "next_cursor": 2,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "GET /v1/tasks/items/1",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "id": 1,
+        "key": "shared-key",
+        "title": "Choose rollout",
+        "version": 2,
+        "state": "closed",
+        "closed_reason": "answered",
+        "answer_message_id": 16
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/2/actions",
+      "idempotency_key": "act-18",
+      "body": {
+        "action": "done",
+        "version": 1
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/tasks/items/2/actions",
+      "idempotency_key": "act-17",
+      "body": {
+        "action": "done",
+        "version": 1,
+        "notify": false
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/tasks/items/2/actions",
+      "idempotency_key": "act-16",
+      "body": {
+        "action": "dismiss",
+        "version": 1,
+        "notify": false
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "item": {
+          "id": 2,
+          "key": "shared-key",
+          "title": "Agent B question",
+          "version": 2,
+          "state": "closed",
+          "closed_reason": "dismissed",
+          "answer_message_id": null
+        },
+        "message": null
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/tasks/items/2/actions",
+      "idempotency_key": "act-19",
+      "body": {
+        "action": "dismiss",
+        "version": 1,
+        "notify": false
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/2/actions",
+      "idempotency_key": "act-15",
+      "body": {
+        "action": "dismiss",
+        "version": 1
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/tasks/items/2/actions",
+      "idempotency_key": "act-20",
+      "body": {
+        "action": "done",
+        "version": 1,
+        "notify": false
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "task_version_conflict",
+          "message": "task changed; reload before acting"
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "GET /v1/tasks/items/2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "id": 2,
+        "key": "shared-key",
+        "title": "Agent B question",
+        "version": 2,
+        "state": "closed",
+        "closed_reason": "dismissed",
+        "answer_message_id": null
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/2/actions",
+      "idempotency_key": "act-21",
+      "body": {
+        "action": "restore",
+        "version": 2
+      },
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "item": {
+          "id": 2,
+          "key": "shared-key",
+          "title": "Agent B question",
+          "version": 3,
+          "state": "open",
+          "closed_reason": null,
+          "answer_message_id": null
+        },
+        "message": null
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "GET /v1/tasks?archived=true",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "key": "shared-key",
+            "title": "Choose rollout",
+            "state": "closed",
+            "closed_reason": "answered",
+            "version": 2
+          },
+          {
+            "id": 2,
+            "key": "shared-key",
+            "title": "Agent B question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 3
+          }
+        ],
+        "counts": {
+          "open": 1,
+          "archived": 1
+        }
+      }
+    },
+    {
+      "as": "owner2",
+      "request": "GET /v1/tasks?archived=true",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 3,
+            "key": "shared-key",
+            "title": "Agent C question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          }
+        ],
+        "counts": {
+          "open": 1,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-1",
+      "body": {
+        "body": "handoff original"
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "id": 1,
+        "seq": 1,
+        "body": "handoff original",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/3/messages",
+      "idempotency_key": "idem-1",
+      "body": {
+        "body": "handoff changed"
+      },
+      "status": 409,
+      "replayed": null,
+      "response": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "this Idempotency-Key was already used with different content"
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "request": "GET /v1/channels/3/messages?after=0&limit=500",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 1,
+            "seq": 1,
+            "body": "handoff original",
+            "thread_id": null
+          },
+          {
+            "id": 2,
+            "seq": 2,
+            "body": "concurrent identical",
+            "thread_id": null
+          },
+          {
+            "id": 3,
+            "seq": 3,
+            "body": "racing body 7",
+            "thread_id": null
+          },
+          {
+            "id": 4,
+            "seq": 4,
+            "body": "another sender same key",
+            "thread_id": null
+          },
+          {
+            "id": 5,
+            "seq": 5,
+            "body": "handoff original",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 5,
+        "has_more": false
+      }
+    },
+    {
+      "as": "agent-a",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-22",
+      "body": {
+        "body": "cursor-after-restart-1"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 17,
+        "seq": 10,
+        "body": "cursor-after-restart-1",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "agent-b",
+      "request": "POST /v1/channels/4/messages",
+      "idempotency_key": "msg-23",
+      "body": {
+        "body": "cursor-after-restart-2"
+      },
+      "status": 201,
+      "replayed": null,
+      "response": {
+        "id": 18,
+        "seq": 11,
+        "body": "cursor-after-restart-2",
+        "thread_id": null
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/channels/4/messages?after=9&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 17,
+            "seq": 10,
+            "body": "cursor-after-restart-1",
+            "thread_id": null
+          },
+          {
+            "id": 18,
+            "seq": 11,
+            "body": "cursor-after-restart-2",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 11,
+        "has_more": false
+      }
+    },
+    {
+      "as": "reader-agent",
+      "request": "GET /v1/activity?after=14&channels=4&limit=2",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "messages": [
+          {
+            "id": 17,
+            "seq": 10,
+            "body": "cursor-after-restart-1",
+            "thread_id": null
+          },
+          {
+            "id": 18,
+            "seq": 11,
+            "body": "cursor-after-restart-2",
+            "thread_id": null
+          }
+        ],
+        "next_cursor": 18,
+        "has_more": false
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "GET /v1/tasks?archived=true",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "key": "shared-key",
+            "title": "Choose rollout",
+            "state": "closed",
+            "closed_reason": "answered",
+            "version": 2
+          },
+          {
+            "id": 2,
+            "key": "shared-key",
+            "title": "Agent B question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 3
+          }
+        ],
+        "counts": {
+          "open": 1,
+          "archived": 1
+        }
+      }
+    },
+    {
+      "as": "owner2",
+      "request": "GET /v1/tasks?archived=true",
+      "idempotency_key": null,
+      "body": null,
+      "status": 200,
+      "replayed": null,
+      "response": {
+        "items": [
+          {
+            "id": 3,
+            "key": "shared-key",
+            "title": "Agent C question",
+            "state": "open",
+            "closed_reason": null,
+            "version": 1
+          }
+        ],
+        "counts": {
+          "open": 1,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "as": "owner1",
+      "request": "POST /v1/tasks/items/1/actions",
+      "idempotency_key": "answer-race-5",
+      "body": {
+        "action": "answer",
+        "version": 1,
+        "option_ids": [
+          "all"
+        ]
+      },
+      "status": 200,
+      "replayed": "true",
+      "response": {
+        "item": {
+          "id": 1,
+          "key": "shared-key",
+          "title": "Choose rollout",
+          "version": 2,
+          "state": "closed",
+          "closed_reason": "answered",
+          "answer_message_id": 16
+        },
+        "message": {
+          "id": 16,
+          "seq": 2,
+          "body": "All regions",
+          "thread_id": 15
+        }
+      }
+    }
+  ]
+}

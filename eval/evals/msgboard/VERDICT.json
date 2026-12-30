@@ -1,0 +1,86 @@
+{
+  "metric": "msgboard_local_trial_checks",
+  "threshold": 22,
+  "value": 22,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2026-12-29",
+  "source_url": "https://github.com/huggingface/msgboard",
+  "pin": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+  "upstream_head": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+  "upstream_head_at_trial": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+  "license": "Apache-2.0",
+  "license_expression": "Apache-2.0",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "package": "msgboard",
+  "package_version": "0.1.0",
+  "language": "Python",
+  "engines": {
+    "python": ">=3.11"
+  },
+  "python_version": "3.14.4",
+  "direct_dependencies": [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "markdown-it-py>=3",
+    "huggingface_hub>=1.31"
+  ],
+  "direct_dependency_count": 5,
+  "installed": true,
+  "install_scope": "$DOLIOS_TMP isolated venv; nothing installed on the host",
+  "environment": {
+    "api_keys": "none",
+    "cpu_only": true,
+    "home_isolated": true,
+    "bind": "127.0.0.1",
+    "replication": "disabled"
+  },
+  "measured": {
+    "checks": 22,
+    "passed": 22,
+    "results": "eval/evals/msgboard/results.json"
+  },
+  "value_criteria": {
+    "gap_fill": {
+      "met": true,
+      "note": "Narrow gaps: the first-party decision queue stored two rows when the same synthetic job was enqueued twice, and committed handoff documents have no incremental delivery cursor. msgboard provides atomic request deduplication and cursor-based reads."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "Current handoffs and decision processing work without a separate service. No measured operational saving would offset running a board, managing accounts and backing up SQLite. Task lists are decision prompts for a human, not a shared worker queue."
+    },
+    "evidence": {
+      "met": true,
+      "note": "Pinned local trial: 22 of 22 behavioral checks passed; an oversized numeric cursor returned HTTP 500."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Apache-2.0, CPU only, local SQLite, loopback listener; no external account required."
+    }
+  },
+  "value_legs_passed": 3,
+  "modularity_legs": {
+    "local_code_needed": true,
+    "bounded_surface": true,
+    "isolatable": true,
+    "reversible": true
+  },
+  "modularity_notes": "Single Python package with a CLI and HTTP API, installed in and removable from an isolated venv.",
+  "evidence": [
+    "probe:eval/evals/msgboard/results.json"
+  ],
+  "catalog_fit": "eval/catalog-fit/msgboard.json",
+  "findings": [
+    "Idempotent retries, conflicting request IDs, concurrent duplicates and retries after restart behaved correctly.",
+    "Channel and activity cursors resumed without missed or duplicated messages, including across a server restart.",
+    "Malformed, negative, fractional and empty cursors returned 422. A cursor above the SQLite integer range returned 500. A future cursor returned an empty page and echoed that future cursor, which would skip later messages if reused.",
+    "Tasks belong to a human owner and are shared by that owner's agents. Different owners are isolated. There is no claim action; concurrent answers or closures allow one success and reject stale versions.",
+    "Git handoff documents remain better for durable, reviewable records committed alongside code. The first-party decision queue executes routing and compaction jobs, which msgboard does not."
+  ],
+  "adoption": "revisit",
+  "next_gate": "Keep as a reference. Revisit only if Dolios agents need live cross-agent messaging or a shared place for a person to answer many agent questions. Any further trial stays under $DOLIOS_TMP on loopback. Otherwise consider adding request IDs and locking to the first-party decision queue separately. Do not integrate msgboard. No Feature GO.",
+  "why": "I1 records a completed staged evaluation and keeps msgboard as a reference. I2 is a temporary fork for ambiguous potential; this trial resolved the current adoption question, and no integration is planned."
+}
