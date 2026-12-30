@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 210 tools registered.
+Coverage: 211 tools registered.
 
-Cards: 210. I2+: 27.
+Cards: 211. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 94 |
+| I0 | 95 |
 | I1 | 89 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 210. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 102 |
+| awareness | 103 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 210. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 66 |
+| tier_ceiling | 67 |
 
 ## Tools
 
@@ -198,6 +198,7 @@ Cards: 210. I2+: 27.
 | Miniforge | I0 | awareness |
 | MLX + MLX-LM | I1 | catalog_default |
 | Moira | I1 | staged_evaluation |
+| msgboard | I0 | awareness |
 | MUE-X | I1 | pattern_only |
 | multi-agent-generator | I0 | design_reference |
 | multi-agents | I0 | awareness |

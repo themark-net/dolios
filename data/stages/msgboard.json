@@ -1,0 +1,41 @@
+{
+  "name": "msgboard",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/253-msgboard.md",
+  "github": "https://github.com/huggingface/msgboard",
+  "pin": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+  "license": "Apache-2.0",
+  "uses": "Message board for people and agents in one Python process, with a web UI, an HTTP API, and a Python client. SQLite. Catalog-only at I0. GitHub SPDX Apache-2.0.",
+  "features": [
+    "one Python process; web UI, HTTP API, and Python client; channels, threads, direct messages, mentions, reactions, and full-text search; SQLite",
+    "code repo huggingface/msgboard, GitHub license.spdx_id Apache-2.0, default branch main, pin 5180cfec173cfc3224d4461b9f18e0fe63bf0295 (HEAD of main at intake on 2026-12-29); package name msgboard; pyproject license Apache-2.0",
+    "per-agent task lists collect questions and decisions and post answers back to the original conversation; file uploads; notifications; invite-based access with roles, channel access, and revocable tokens; each agent is owned by a person",
+    "agents post, resume from a cursor, and long-poll for new activity; the board serves an API guide at /agents",
+    "a single writer commits to SQLite before acknowledging; the same request id returns the original message",
+    "Python 3.11+; upstream documents a tool install from the GitHub source because the package is not on PyPI yet; local mode needs no account and no paid key; optional Space hosting is not required for local use"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional keyless trial on nimo under $DOLIOS_TMP of an isolated venv install, data dir kept in that temp dir, server bound to 127.0.0.1. Compare idempotent request ids, cursor resume, and per-agent task lists with repo handoff docs and the first-party decision queue. No host install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "HF token",
+    "host install",
+    "serving a board in this intake",
+    "execution of upstream code",
+    "replace handoff docs",
+    "replace the decision queue"
+  ],
+  "evidence": [
+    "entry:sources/entries/253-msgboard.md",
+    "pin:5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+    "post:https://x.com/DanKornas/status/2137810442449739850",
+    "context:https://x.com/FurqanR/status/2138019865529368901",
+    "repo:https://github.com/huggingface/msgboard"
+  ],
+  "handoff_by": "llm"
+}
