@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": true,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "Fills a unique gap for local-first agent-to-agent communication with SQLite backend and no external dependencies. Blast radius is low (local process). No safe default exists in the current catalog.",
+  "slug": "msgboard",
+  "verdict": "fit"
+}
