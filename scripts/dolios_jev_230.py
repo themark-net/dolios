@@ -15,6 +15,9 @@ lane intact. No Env tab. LIVE_HARD_OFF: no TypeSafe call without key.
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
+import hashlib
 import json
 import math
 import os
@@ -1140,24 +1143,234 @@ def queue_path(STATE):
     return _now_state(STATE) / QUEUE_FILE
 
 
-def queue_put(STATE, job):
-    """chief.py local queue: append a decision job (JSONL)."""
-    STATE = _now_state(STATE)
-    STATE.mkdir(parents=True, exist_ok=True)
-    row = dict(job or {})
-    row["when"] = _now()
-    row["issue"] = ISSUE
-    row.setdefault("status", "queued")
-    with (STATE / QUEUE_FILE).open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+# Dropped from the canonical body. id/request_id stay in the body except when
+# two explicit ids are compared, where the key name is only an alias.
+_QUEUE_VOLATILE = frozenset((
+    "when",
+    "status",
+    "issue",
+    "result_copy",
+    "claimed_at",
+    "claimed_by",
+    "dedupe_key",
+    "body_sha256",
+    "timestamp",
+    "created_at",
+    "updated_at",
+))
+_QUEUE_PENDING = frozenset(("queued", "claimed", "running"))
+
+
+def _id_text(value):
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, bytes):
+        return value.decode("utf-8", "replace").strip()
+    return str(value).strip()
+
+
+def _explicit_request_id(job):
+    """Return (req_id, conflict).
+
+    conflict is true when both id and request_id strip to different non-empty strings.
+    """
+    if not isinstance(job, dict):
+        return "", False
+    id_s = _id_text(job.get("id")) if "id" in job else ""
+    req_s = _id_text(job.get("request_id")) if "request_id" in job else ""
+    if id_s and req_s and id_s != req_s:
+        return "", True
+    return (id_s or req_s), False
+
+
+def _row_request_ids(row):
+    found = set()
+    if not isinstance(row, dict):
+        return found
+    for key in ("id", "request_id"):
+        if key not in row:
+            continue
+        text = _id_text(row.get(key))
+        if text:
+            found.add(text)
+    return found
+
+
+def _canonical_json(job, drop_ids=False):
+    skip = _QUEUE_VOLATILE
+    if drop_ids:
+        skip = _QUEUE_VOLATILE | frozenset(("id", "request_id"))
+    body = {k: v for k, v in dict(job or {}).items() if k not in skip}
+    return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _canonical_sha256(job):
+    return hashlib.sha256(_canonical_json(job).encode("utf-8")).hexdigest()
+
+
+def _status_missing(row):
+    return "status" not in row or row.get("status") is None
+
+
+def _is_pending(row):
+    if _status_missing(row):
+        return True
+    return row.get("status") in _QUEUE_PENDING
+
+
+def _is_queued_row(row):
+    if _status_missing(row):
+        return True
+    return row.get("status") == "queued"
+
+
+def _queue_ready(copy, job, added, duplicate):
     return {
         "ok": True,
         "live": "READY",
-        "copy": "READY decision queue · enqueued",
-        "job": row,
+        "copy": copy,
+        "job": job,
+        "added": added,
+        "duplicate": duplicate,
         "issue": ISSUE,
         "usable": True,
     }
+
+
+@contextlib.contextmanager
+def _queue_lock(STATE):
+    """Exclusive lock on the sibling decision-queue.jsonl.lock file."""
+    STATE = _now_state(STATE)
+    STATE.mkdir(parents=True, exist_ok=True)
+    lock_path = STATE / (QUEUE_FILE + ".lock")
+    fd = os.open(str(lock_path), os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
+def _atomic_rewrite(path, text):
+    """Write text to path via a same-directory temp file and os.replace.
+
+    Flush and fsync before the replace. If replace does not happen, remove the temp.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.parent / (".%s.%s.tmp" % (path.name, os.getpid()))
+    try:
+        with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def _load_queue_lines(path):
+    path = Path(path)
+    if not path.is_file():
+        return []
+    return path.read_text(encoding="utf-8").splitlines()
+
+
+def _render_queue(lines):
+    if not lines:
+        return ""
+    return "\n".join(lines) + "\n"
+
+
+def _parse_queue_line(line):
+    stripped = line.strip()
+    if not stripped:
+        return None
+    try:
+        obj = json.loads(stripped)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(obj, dict):
+        return None
+    return obj
+
+
+def _iter_parsed(lines):
+    for index, line in enumerate(lines):
+        obj = _parse_queue_line(line)
+        if obj is not None:
+            yield index, obj
+
+
+def queue_put(STATE, job):
+    """Append a decision job, or no-op when that job is already in the queue."""
+    STATE = _now_state(STATE)
+    job = dict(job or {})
+    req_id, id_conflict = _explicit_request_id(job)
+    if id_conflict:
+        return fail("queue", "id conflict", "use a single id", conflict=True)
+    with _queue_lock(STATE):
+        path = STATE / QUEUE_FILE
+        lines = _load_queue_lines(path)
+        parsed = [obj for _index, obj in _iter_parsed(lines)]
+        if req_id:
+            existing = None
+            for row in parsed:
+                if req_id in _row_request_ids(row):
+                    existing = row
+                    break
+            if existing is not None:
+                # id and request_id are aliases; they are not part of the body.
+                same = _canonical_json(existing, drop_ids=True) == _canonical_json(job, drop_ids=True)
+                if same:
+                    return _queue_ready(
+                        "READY decision queue · duplicate (already present)",
+                        existing,
+                        added=False,
+                        duplicate=True,
+                    )
+                return fail(
+                    "queue",
+                    "id conflict for %s" % req_id,
+                    "use a new id or send the original body",
+                    conflict=True,
+                    existing_job=existing,
+                )
+        else:
+            # Pending rows only. A finished implicit job can be queued again.
+            # Legacy rows have no stored dedupe_key; hash the body on read.
+            key = _canonical_sha256(job)
+            for row in parsed:
+                if not _is_pending(row):
+                    continue
+                if _canonical_sha256(row) == key:
+                    return _queue_ready(
+                        "READY decision queue · duplicate (already queued)",
+                        row,
+                        added=False,
+                        duplicate=True,
+                    )
+        row = dict(job)
+        row["when"] = _now()
+        row["issue"] = ISSUE
+        row.setdefault("status", "queued")
+        lines.append(json.dumps(row, ensure_ascii=False))
+        _atomic_rewrite(path, _render_queue(lines))
+        return _queue_ready(
+            "READY decision queue · enqueued",
+            row,
+            added=True,
+            duplicate=False,
+        )
 
 
 def queue_list(STATE):
@@ -1175,39 +1388,47 @@ def queue_list(STATE):
 
 
 def queue_process_next(STATE, ROOT=None, live=None):
-    """Pop the first queued job and run Choice/compact against live state."""
-    rows = queue_list(STATE)
-    pending = [r for r in rows if str(r.get("status") or "queued") == "queued"]
-    if not pending:
-        return fail("queue", "empty", "enqueue a decision job")
-    job = pending[0]
-    kind = str(job.get("kind") or job.get("type") or "route")
-    path = normalize_path(job.get("path") or load_state(STATE).get("path") or PRIMARY_LOCAL)
-    if kind in ("compact", "compaction"):
-        rec = compact_session(job.get("messages") or [], path=path)
-    elif kind in ("forms", "form", "cua-s1-forms"):
-        rec = cua_s1_forms_plan(job.get("form"), ROOT=ROOT)
-    else:
-        rec = route_model_tool(live or job.get("live") or {}, path=path)
-    rec["queue_job"] = job.get("when") or job.get("id") or ""
-    job["status"] = "done" if rec.get("ok") else "fail"
-    job["result_copy"] = rec.get("copy") or ""
-    rest = []
-    done_once = False
-    target_when = job.get("when")
-    for r in rows:
-        if (
-            not done_once
-            and str(r.get("status") or "queued") == "queued"
-            and r.get("when") == target_when
-        ):
-            rest.append(job)
-            done_once = True
-        else:
-            rest.append(r)
-    _write(queue_path(STATE), "\n".join(json.dumps(r, ensure_ascii=False) for r in rest))
-    rec["queue_status"] = job["status"]
-    return rec
+    """Claim the first queued job, run it, and rewrite that line in place."""
+    STATE = _now_state(STATE)
+    # Hold the lock across claim, run, and the final rewrite so a job runs once.
+    with _queue_lock(STATE):
+        path = STATE / QUEUE_FILE
+        lines = _load_queue_lines(path)
+        target = None
+        for index, obj in _iter_parsed(lines):
+            if _is_queued_row(obj):
+                target = (index, obj)
+                break
+        if target is None:
+            return fail("queue", "empty", "enqueue a decision job")
+        idx, job = target
+        job["status"] = "claimed"
+        job["claimed_at"] = _now()
+        job["claimed_by"] = os.getpid()
+        lines[idx] = json.dumps(job, ensure_ascii=False)
+        _atomic_rewrite(path, _render_queue(lines))
+        kind = str(job.get("kind") or job.get("type") or "route")
+        decision_path = normalize_path(job.get("path") or load_state(STATE).get("path") or PRIMARY_LOCAL)
+        try:
+            if kind in ("compact", "compaction"):
+                rec = compact_session(job.get("messages") or [], path=decision_path)
+            elif kind in ("forms", "form", "cua-s1-forms"):
+                rec = cua_s1_forms_plan(job.get("form"), ROOT=ROOT)
+            else:
+                rec = route_model_tool(live or job.get("live") or {}, path=decision_path)
+        except Exception as exc:
+            job["status"] = "fail"
+            job["result_copy"] = str(exc)
+            lines[idx] = json.dumps(job, ensure_ascii=False)
+            _atomic_rewrite(path, _render_queue(lines))
+            raise
+        job["status"] = "done" if rec.get("ok") else "fail"
+        job["result_copy"] = rec.get("copy") or ""
+        lines[idx] = json.dumps(job, ensure_ascii=False)
+        _atomic_rewrite(path, _render_queue(lines))
+        rec["queue_job"] = job.get("when") or job.get("id") or ""
+        rec["queue_status"] = job["status"]
+        return rec
 
 
 def middleware_before_launch(STATE, live=None, ROOT=None):

@@ -25,6 +25,7 @@ docs/ops/catalog-ask-queue.md
 docs/ops/claude-codex-quality-hooks.md
 docs/ops/code-graph.md
 docs/ops/consultant-eval.md
+docs/ops/decision-queue-dedupe.md
 docs/ops/deployment-profiles.md
 docs/ops/eval-gates-and-ux-uat.md
 docs/ops/exo-self-mod-patterns.md
