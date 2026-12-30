@@ -189,6 +189,11 @@ Docs, skills, and reversible dogfood follow the best-effort rule: land on a name
 - Visual regression (screenshots + agent review) and automatic performance degradation detection where relevant.
 - End-of-shift or major milestone full validations: run tests, reviews, sweeps, benchmarks, etc.
 
+### Milestone definition of done: local model usage in README (standing rule, 2026-12-30)
+- A Dolios product milestone is not done until the public root `README.md` prominently features local model usage near the top, directly below the title and status line.
+- Show the local versus cloud split and the cloud usage avoided, with the reporting period and milestone name. Use the numbers from the Dolios usage tracking bench once they exist. Until then, say that the unified measurement is pending or label any partial figures; never present unknown usage as zero.
+- Publish aggregate numbers only. Keep private operational data, hostnames, and personal details out of the public README. Label estimates as estimates and separate realized savings from shadow-run estimates.
+
 ### Feedback & Continuous Improvement
 - Agents should provide automatic end-of-session feedback (what worked, issues, suggestions), committed to a reviewable doc.
 - Periodically ingest this feedback in interactive sessions to refine workflows, skills, and docs.
