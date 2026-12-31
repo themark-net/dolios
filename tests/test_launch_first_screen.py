@@ -267,6 +267,19 @@ class LaunchFirstScreen(unittest.TestCase):
         self.assertNotIn("OPENCODE_CONFIG", rec["env"])
         self.assertFalse((self.home / ".config" / "opencode").exists())
 
+    def test_opencode_2_uses_a_private_server_for_the_chosen_model(self) -> None:
+        self.install("opencode", "#!/bin/sh\necho '  --standalone   Run with a private server'\n")
+        host = self.serve([{"name": QWEN, "size": 23_000_000_000}, {"name": TINY}])
+        proc = self.launch("opencode", "--dry-run", "--json", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertEqual(json.loads(proc.stdout)["argv"], ["opencode", "--standalone"])
+        screen = self.launch("--model", TINY, OLLAMA_HOST=host, DOLIOS_LAUNCH_ISTTY="0")
+        self.assertEqual(screen.returncode, 0, screen.stderr + screen.stdout)
+        command = "dolios launch opencode --model %s --yes" % TINY
+        self.assertEqual(screen.stdout.splitlines()[-1], command)
+        missing = self.launch("--model", "absent:1b", OLLAMA_HOST=host, DOLIOS_LAUNCH_ISTTY="0")
+        self.assertEqual(missing.returncode, 2, missing.stderr + missing.stdout)
+
     def test_explicit_model_overrides_the_automatic_default(self) -> None:
         self.plant(_receipt((QWEN, 0.90), (TINY, 0.10)))
         host = self.serve([{"name": QWEN}, {"name": TINY}])

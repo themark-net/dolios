@@ -182,11 +182,12 @@ class FirstScreen:
         if tool is None or not self.can_launch():
             return ""
         if tool.subscription:
-            return "dolios launch %s" % tool.id
+            return "dolios launch %s --yes" % tool.id
         model = self.model
         if model is None:
             return ""
-        return "dolios launch %s --model %s" % (tool.id, _command_model(model))
+        import shlex
+        return "dolios launch %s --model %s --yes" % (tool.id, shlex.quote(_command_model(model)))
 
     def to_json(self) -> dict:
         model = self.model

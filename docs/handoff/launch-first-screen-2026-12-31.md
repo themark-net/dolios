@@ -42,7 +42,7 @@ Open it with
    g  Grok Build   uses its own subscription model
 
 Enter = open OpenCode with qwen3.6:35b.  Type a number to change the model, a letter to change the tool, q to quit.
-dolios launch opencode --model qwen3.6:35b
+dolios launch opencode --model qwen3.6:35b --yes
 ```
 
 ## Default model
@@ -61,6 +61,8 @@ dolios launch opencode --model qwen3.6:35b
 ## Sublaunch
 
 - `dolios launch opencode [--model TAG]` sets `OPENCODE_CONFIG_CONTENT` for that process only. The JSON sets model `ollama/<tag>`, provider `ollama`, npm `@ai-sdk/openai-compatible`, and `baseURL` `<ollama host>/v1`. Dolios does not write `~/.config/opencode`. A running llama.cpp model uses provider `llama` and that server's `/v1` URL. The server is not started.
+- When the installed OpenCode supports `--standalone`, Dolios passes it. OpenCode 2's shared background server ignores `OPENCODE_CONFIG_CONTENT`; a private server applies the chosen model. Older OpenCode builds launch as before.
+- Opening the screen with `dolios launch --model TAG` selects that installed model. The command printed off a terminal includes `--yes` so copying it starts the session.
 - `dolios launch hermes` is unchanged: `ollama launch hermes --model <tag>` when that subcommand exists, otherwise the custom local endpoint.
 - `dolios launch grok` and `dolios launch cursor` stay subscription execs. On the screen, Grok Build and Cursor (when `cursor-agent` is installed) are labeled as using their own subscription model. Enter on those rows does not pass the local model.
 - Explicit `dolios launch claude-code --model ...` still plans and runs. It is not suggested on the first screen.

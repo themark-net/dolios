@@ -484,10 +484,29 @@ def plan_launch(harness: str, model: str, *, dry_run: bool, passthrough: list[st
                 provider_id="llama",
                 provider_name="llama.cpp",
             )
+        argv = ["opencode", *extra]
+        binary = shutil.which("opencode")
+        explicit_server = any(
+            tok == "--standalone" or tok == "--server" or tok.startswith("--server=")
+            for tok in extra
+        )
+        if binary and not explicit_server:
+            try:
+                probe = subprocess.run(
+                    [binary, "--help"], capture_output=True, text=True,
+                    timeout=5, stdin=subprocess.DEVNULL,
+                )
+                help_text = (probe.stdout or "") + (probe.stderr or "")
+            except (OSError, subprocess.SubprocessError, UnicodeError):
+                help_text = ""
+            # OpenCode 2 otherwise connects to a background server, which
+            # ignores this process's model setting.
+            if "--standalone" in help_text:
+                argv.insert(1, "--standalone")
         return LaunchPlan(
             harness=hid,
             model=model,
-            argv=["opencode", *extra],
+            argv=argv,
             env={"OPENCODE_CONFIG_CONTENT": content},
             dry_run=dry_run,
             delegate="",
@@ -747,10 +766,29 @@ def _finish_plan(plan: LaunchPlan, *, as_json: bool, yes: bool) -> int:
         return _fail(exc, as_json)
 
 
-def _first_screen(*, as_json: bool, dry_run: bool, extra: list[str]) -> int:
+def _first_screen(*, as_json: bool, dry_run: bool, extra: list[str], model: str = "") -> int:
     from .launch_screen import apply_choice, build_first_screen, render_screen
 
     screen = build_first_screen()
+    if model:
+        try:
+            wanted = _normalize_model(model)
+        except LaunchError as exc:
+            return _fail(exc, as_json)
+        choices = [
+            row for row in screen.models
+            if row.spec == wanted
+            or (row.spec == wanted + ":latest")
+            or (row.spec + ":latest" == wanted)
+        ]
+        if not choices:
+            return _fail(LaunchError(
+                "That model is not installed here.",
+                next_step="run dolios launch to see the installed models",
+                code=2,
+            ), as_json)
+        for row in screen.models:
+            row.selected = row is choices[0]
     if not stdin_is_tty():
         if as_json:
             emit(screen.to_json(), True)
@@ -814,7 +852,7 @@ def cmd_launch(args: Any) -> int:
     if extra and extra[0] == "--":
         extra = extra[1:]
     if not hid:
-        return _first_screen(as_json=as_json, dry_run=dry_run, extra=extra)
+        return _first_screen(as_json=as_json, dry_run=dry_run, extra=extra, model=model)
     if hid not in SUBSCRIPTION_HARNESSES and not model:
         model = _automatic_model()
     if hid not in SUBSCRIPTION_HARNESSES:
