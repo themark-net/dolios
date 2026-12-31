@@ -680,6 +680,32 @@ class LaunchFirstScreen(unittest.TestCase):
         self.assertNotIn("fast-5", chosen)
         self.assertIn("a = show all 7 models", chosen)
 
+    def test_compact_list_collapses_context_variants_into_base_models(self) -> None:
+        models = [QWEN, "qwen3.6:35b-32k", "qwen3-coder:30b", "qwen3-coder:30b-32k",
+                  "third", "fourth", "fifth", "sixth"]
+        self.plant(_receipt(*[(name, 0.90 - i * 0.05) for i, name in enumerate(
+            [QWEN, "qwen3-coder:30b", "third", "fourth", "fifth", "sixth"])]))
+        host = self.serve([{"name": name, "size": 8_000_000_000} for name in models])
+        proc = self.launch(DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        section = proc.stdout.split("Local models on this machine")[1].split("Open it with")[0]
+        rows = [line for line in section.splitlines() if line.strip()]
+        self.assertEqual(len(rows), 6, proc.stdout)
+        self.assertEqual([line.split()[1] for line in rows[:5]],
+                         [QWEN, "qwen3-coder:30b", "third", "fourth", "fifth"])
+        self.assertIn("a = show all 8 models", rows[5])
+
+        full = self.launch(stdin="a\nq\n", DOLIOS_LAUNCH_ISTTY="1", OLLAMA_HOST=host)
+        expanded = [part for part in full.stdout.split("Dolios\n") if part.strip()][1]
+        self.assertIn("qwen3.6:35b-32k", expanded)
+        self.assertIn("qwen3-coder:30b-32k", expanded)
+
+        selected = self.launch("--model", "qwen3.6:35b-32k", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(selected.returncode, 0, selected.stderr + selected.stdout)
+        marked = [line for line in selected.stdout.splitlines() if "<- selected" in line]
+        self.assertEqual(len(marked), 1)
+        self.assertEqual(marked[0].split()[1], "qwen3.6:35b-32k")
+
     def test_five_models_omit_the_show_all_line(self) -> None:
         rows = [("m%d" % i, 0.5 + i / 100) for i in range(5)]
         self.plant(_receipt(*rows))

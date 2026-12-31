@@ -76,7 +76,7 @@ Open it with
 Enter = open OpenCode with qwen3.6:35b.  Type a number to change the model, a letter to change the tool, q to quit.
 ```
 
-`a` or `all` prints every installed model. The count is how many are installed, not a fixed number. With five or fewer models that line is left off. A model the user picks stays on the compact list even when it was not in the top five. `a` is not a tool letter. Cursor gets the same "uses its own subscription model" line when `cursor-agent` is installed. A missing tool is left off the screen.
+`a` or `all` prints every installed model. The compact list shows distinct models: context-size variants such as qwen3.6:35b-32k share a slot with their base model and remain available in the full list. The count is how many are installed, not a fixed number. With five or fewer models that line is left off. A model the user picks stays on the compact list even when it was not in the top five. `a` is not a tool letter. Cursor gets the same "uses its own subscription model" line when `cursor-agent` is installed. A missing tool is left off the screen.
 
 Plain language only. No stage codes, lane names, "harness", "source", or cost rows on this screen.
 

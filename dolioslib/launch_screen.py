@@ -830,14 +830,39 @@ def _why(chosen: LocalModel, models: list[LocalModel]) -> str:
     return "best score among fast, reliable models here"
 
 
+def _context_family(row: LocalModel) -> tuple[str, str]:
+    if row.kind != "ollama":
+        return (row.kind, row.name)
+    return (row.kind, _base_name(row.name).lower())
+
+
 def _visible_models(screen: FirstScreen) -> list[LocalModel]:
     models = screen.models
     if screen.show_all or len(models) <= _COMPACT_LIMIT:
         return list(models)
-    practical = [row for row in models if row.practical][:_COMPACT_LIMIT]
-    head = practical if practical else list(models[:_COMPACT_LIMIT])
+    # A context-size variant shares one slot with its base model.
+    # The full list ("a") still shows every variant.
+    distinct: dict[tuple[str, str], LocalModel] = {}
+    for row in models:
+        if not row.practical:
+            continue
+        key = _context_family(row)
+        prev = distinct.get(key)
+        if prev is None or (
+            _CONTEXT_SUFFIX.search(prev.name) and not _CONTEXT_SUFFIX.search(row.name)
+        ):
+            distinct[key] = row
+    head = list(distinct.values())[:_COMPACT_LIMIT]
+    if not head:
+        head = list(models[:_COMPACT_LIMIT])
     chosen = screen.model
     if chosen is not None and all(chosen is not row for row in head):
+        # If the user picked a context variant whose base is shown,
+        # show that variant in the same slot.
+        for index, row in enumerate(head):
+            if _context_family(row) == _context_family(chosen) and row.practical:
+                head[index] = chosen
+                return head
         keep = {id(row) for row in head}
         keep.add(id(chosen))
         return [row for row in models if id(row) in keep]

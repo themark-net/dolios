@@ -30,10 +30,10 @@ Model: qwen3.6:35b  (score 79)  - best score among fast, reliable models here
 
 Local models on this machine
    1  qwen3.6:35b  score 79   (23 GB)   <- selected
-   2  qwen3.6:35b-32k  score 79   (23 GB)
-   3  qwen3-coder:30b  score 79   (19 GB)
-   4  qwen3-coder:30b-32k  score 79   (19 GB)
-   5  qwen2.5-coder:1.5b  score 54   (986 MB)
+   2  qwen3-coder:30b  score 79   (19 GB)
+   3  qwen2.5-coder:1.5b  score 54   (986 MB)
+   4  glm-4.7-flash  score 40   (19 GB)
+   5  codestral:22b  no score yet   (13 GB)
    a = show all 24 models
 
 Open it with
@@ -54,7 +54,7 @@ dolios launch opencode --model qwen3.6:35b --yes
 - The automatic default is the best score among models that are fast and reliable on the runtime that would serve them. A model stays selectable, but is not the default, when its latest real bench on that runtime failed (cold-load timeout or the same kind of failure), when the installed weights are larger than about 40 GB, or when the median decode speed for that runtime is below about 40 tok/s. The median is one number per bench run, not every sample inside a run, so one slow run under load does not drop a model that is usually fast. No speed figure does not exclude a model. A later successful run clears an older failure. A success on a different runtime does not.
 - A tie among those models keeps `qwen3.6:35b`.
 - If every runnable model fails that check, Dolios still picks the best score it can run and says that no fast, reliable model is installed. It does not crash.
-- The compact screen shows the top five practical models. `a` or `all` shows the full list. The count on that line is computed. Five or fewer models omit the line. A model the user selects stays visible after the list folds back. `a` is not given to a tool.
+- The compact screen shows the top five practical models. Context-size variants (for example qwen3.6:35b-32k) collapse into their base row, so these are distinct models; every variant remains in the full list. `a` or `all` shows the full list. The count on that line is computed. Five or fewer models omit the line. A model the user selects stays visible after the list folds back. `a` is not given to a tool.
 - A downloaded GGUF whose server is not running is listed as "downloaded, not running". It is never selected automatically and never started.
 - Nothing is pulled. If Ollama is down, or no model is present, the screen says so in plain words and names a next step. A zero-arg launch still exits 0.
 
