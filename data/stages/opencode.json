@@ -1,0 +1,27 @@
+{
+  "name": "OpenCode",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "github": "https://github.com/anomalyco/opencode",
+  "license": "MIT",
+  "uses": "Open-source coding agent for the terminal. Dolios can open it on a local Ollama model for one process without writing its config.",
+  "features": [
+    "terminal coding agent",
+    "OpenAI-compatible provider block for a local Ollama server",
+    "model selected for that process only"
+  ],
+  "potential": "medium",
+  "next_gate": "Stay I0 until a recorded local trial exists. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "writing ~/.config/opencode",
+    "pulling model weights",
+    "paid API key"
+  ],
+  "evidence": [
+    "github:https://github.com/anomalyco/opencode",
+    "license:MIT"
+  ],
+  "handoff_by": "llm"
+}

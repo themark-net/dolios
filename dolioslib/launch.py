@@ -1,13 +1,19 @@
-"""Plan `dolios launch <harness> --model ollama:<tag>|llamacpp:<alias>`.
+"""Plan `dolios launch [tool] --model ollama:<tag>|llamacpp:<alias>`.
 
-Delegates to `ollama launch` when that subcommand exists. llamacpp sources
-use the ADR-0014 spine and, for Claude Code, the local LiteLLM gateway.
-Grok and Cursor are subscription execs with no model rewiring (Cursor is
-`cursor-agent`; dolios never enables on-demand or `--api-key`). A TTY picker
-offers a local default of qwen3.6:35b and shows cloud estimates or a
-subscription label before a choice is accepted. Child-process env only:
-this never writes model or base-URL into harness config and never prompts
-for a paid vendor key. Claude Code and Codex only accept a local source. `--yes` execs the planned argv locally (exit-code passthrough, inherited stdio, no shell, no auto-pull). `--dry-run --json` still only plans.
+With no tool name, a model-first screen lists the local models that are
+present and the installed tools that can open one. Enter opens the selected
+tool. Off a terminal, that screen and the command are printed and nothing
+starts.
+
+OpenCode receives the model through OPENCODE_CONFIG_CONTENT for that process
+only. Hermes delegates to `ollama launch` when that subcommand exists, or
+uses a local custom endpoint. Grok and Cursor are subscription execs with
+no model rewiring (Cursor is `cursor-agent`; dolios never enables on-demand
+or `--api-key`). Child-process env only: this never writes model or base-URL
+into a tool config and never prompts for a paid vendor key. An explicit
+claude-code launch still accepts only a local source. `--yes` execs an
+explicit tool launch (exit-code passthrough, inherited stdio, no shell, no
+auto-pull). `--dry-run --json` only plans.
 """
 from __future__ import annotations
 
@@ -20,8 +26,7 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, TextIO
+from typing import Any
 from urllib.parse import urlparse
 
 LOCAL_DEFAULT = "ollama:qwen3.6:35b"
@@ -48,9 +53,6 @@ HERMES_PAID_PROVIDERS = frozenset({
 HERMES_BILLING_FLAGS = frozenset({"--api-key"})
 GEMINI_BILLING_FLAGS = frozenset({"--api-key"})
 DEFAULT_LITELLM = "http://127.0.0.1:4000"
-# Shown-before-choose estimate only; local price table, no live fetch.
-ESTIMATE_PROMPT_TOKENS = 2000
-ESTIMATE_COMPLETION_TOKENS = 500
 SPINE_NEXT = "start llama-swap or llama-server"
 LITELLM_NEXT = "start the local LiteLLM gateway (config/litellm/local-only.yaml)"
 
@@ -77,24 +79,6 @@ class LaunchPlan:
             "next_step": self.next_step,
             "reason": self.reason,
         }
-
-
-@dataclass
-class MenuOption:
-    key: str
-    kind: str  # local | cloud | subscription
-    harness: str = ""
-    model: str = ""
-    label: str = ""
-    cost_label: str = ""
-    selectable: bool = True
-    reason: str = ""
-
-    def line(self) -> str:
-        mark = "" if self.selectable else "  [not selectable] "
-        extra = self.cost_label or self.reason
-        tail = ("  " + extra) if extra else ""
-        return f"{mark}{self.key}) {self.label}{tail}"
 
 
 class LaunchError(Exception):
@@ -216,17 +200,49 @@ def llamacpp_spine() -> dict[str, str]:
     return {"engine": engine, "base_url": base, "status": status or "missing"}
 
 
+_PAID_PREFIXES = (
+    "anthropic:",
+    "openai:",
+    "openrouter:",
+    "grok:",
+    "cloud:",
+    "xai:",
+    "gemini:",
+    "cursor:",
+    "pb:",
+)
+
+
+def _paid_model_error() -> LaunchError:
+    return LaunchError(
+        "paid source refused: Claude Code, Codex, Hermes, and Gemini only take a local ollama:<tag> or llamacpp:<alias> model",
+        next_step="use --model ollama:<tag> or llamacpp:<alias>",
+    )
+
+
 def parse_model(spec: str) -> tuple[str, str]:
+    """Return (ollama|llamacpp, tag). A bare tag such as qwen3.6:35b is Ollama."""
     text = (spec or "").strip()
     if not text:
         raise LaunchError("missing --model", next_step="pass --model ollama:<tag> or llamacpp:<alias>")
-    if ":" not in text:
-        raise LaunchError(
-            "paid source refused: Claude Code, Codex, Hermes, and Gemini only take a local ollama:<tag> or llamacpp:<alias> model",
-            next_step="use --model ollama:<tag> or llamacpp:<alias>",
-        )
-    kind, rest = text.split(":", 1)
-    return kind, rest
+    low = text.lower()
+    if low.startswith("llamacpp:"):
+        alias = text.split(":", 1)[1].strip()
+        if not alias:
+            raise LaunchError("missing llamacpp alias", next_step="pass --model llamacpp:<alias>")
+        if alias.lower().endswith(":cloud"):
+            raise _paid_model_error()
+        return "llamacpp", alias
+    if low.startswith("ollama:"):
+        tag = text.split(":", 1)[1].strip()
+        if not tag:
+            raise LaunchError("missing ollama tag", next_step="pass --model ollama:<tag>")
+        if tag.lower().endswith(":cloud"):
+            raise _paid_model_error()
+        return "ollama", tag
+    if ":" not in text or low.endswith(":cloud") or any(low.startswith(prefix) for prefix in _PAID_PREFIXES):
+        raise _paid_model_error()
+    return "ollama", text
 
 
 def refuse_paid(harness: str, spec: str) -> None:
@@ -286,6 +302,28 @@ def _with_v1(url: str) -> str:
     if base.endswith("/v1"):
         return base
     return base + "/v1"
+
+
+def opencode_config_content(
+    tag: str,
+    base_url: str,
+    *,
+    provider_id: str = "ollama",
+    provider_name: str = "Ollama",
+) -> str:
+    """Process-only OpenCode config. The caller does not write a config file."""
+    payload = {
+        "model": "%s/%s" % (provider_id, tag),
+        "provider": {
+            provider_id: {
+                "npm": "@ai-sdk/openai-compatible",
+                "name": provider_name,
+                "options": {"baseURL": base_url},
+                "models": {tag: {"name": tag}},
+            }
+        },
+    }
+    return json.dumps(payload, separators=(",", ":"))
 
 
 def _provider_value(args: list[str], index: int) -> str:
@@ -348,7 +386,7 @@ def plan_launch(harness: str, model: str, *, dry_run: bool, passthrough: list[st
     if hid not in HARNESS_BIN:
         raise LaunchError(
             f"unknown harness {hid!r}",
-            next_step="use claude-code, hermes, gemini, grok, or cursor, or a reserved ./dolios launch wizard subcommand",
+            next_step="use opencode, hermes, gemini, grok, or cursor, or a reserved ./dolios launch wizard subcommand",
             code=2,
         )
     refuse_paid(hid, model)
@@ -425,6 +463,35 @@ def plan_launch(harness: str, model: str, *, dry_run: bool, passthrough: list[st
             dry_run=dry_run,
             delegate="litellm",
         )
+    if hid == "opencode":
+        if kind == "ollama":
+            if not ollama_is_up():
+                raise LaunchError(
+                    "Ollama is down; dolios launch needs a running local daemon",
+                    next_step="ollama serve",
+                )
+            content = opencode_config_content(tag, _with_v1(ollama_host()))
+        else:
+            spine = llamacpp_spine()
+            if spine.get("status") != "ready":
+                raise LaunchError(
+                    "llama-swap / llama-server is down; llamacpp sources need the local spine",
+                    next_step=SPINE_NEXT,
+                )
+            content = opencode_config_content(
+                tag,
+                _with_v1(spine.get("base_url") or ""),
+                provider_id="llama",
+                provider_name="llama.cpp",
+            )
+        return LaunchPlan(
+            harness=hid,
+            model=model,
+            argv=["opencode", *extra],
+            env={"OPENCODE_CONFIG_CONTENT": content},
+            dry_run=dry_run,
+            delegate="",
+        )
     if hid != "claude-code":
         raise LaunchError(
             f"{hid} launch beyond paid-source refusal is not in this Phase 3 slice",
@@ -482,125 +549,6 @@ def plan_launch(harness: str, model: str, *, dry_run: bool, passthrough: list[st
     )
 
 
-def estimate_label(model: str, root: Path | None = None) -> str:
-    """Local price table only. Never opens a network socket."""
-    from . import model_choice
-
-    try:
-        priced = model_choice.quote(
-            model,
-            ESTIMATE_PROMPT_TOKENS,
-            ESTIMATE_COMPLETION_TOKENS,
-            root=root,
-        )
-    except (model_choice.UnknownModelPrice, model_choice.PriceCoverageError, ValueError, KeyError, TypeError):
-        return "estimate unavailable"
-    return "estimate $%s" % priced["cost_text"]
-
-
-def harness_options() -> list[MenuOption]:
-    return [
-        MenuOption(key="1", kind="local", harness="claude-code", label="claude-code  (local models only)"),
-        MenuOption(key="2", kind="subscription", harness="grok", model="subscription", label="grok  (subscription)", cost_label="subscription"),
-        MenuOption(key="3", kind="subscription", harness="cursor", model="subscription", label="cursor  (subscription)", cost_label="subscription"),
-        MenuOption(key="4", kind="local", harness="hermes", label="hermes  (local models only)"),
-        MenuOption(key="5", kind="local", harness="gemini", label="gemini  (local models only)"),
-    ]
-
-
-def model_options(harness: str, *, root: Path | None = None, aliases: list[str] | None = None) -> list[MenuOption]:
-    hid = (harness or "").strip()
-    rows: list[MenuOption] = []
-    n = 1
-    ollama_up = ollama_is_up()
-    local_reason = "" if ollama_up else "Ollama is down; next: ollama serve"
-    rows.append(MenuOption(
-        key=str(n),
-        kind="local",
-        harness=hid,
-        model=LOCAL_DEFAULT,
-        label=LOCAL_DEFAULT + "  [local default]",
-        cost_label=estimate_label(LOCAL_DEFAULT, root=root),
-        selectable=bool(ollama_up) and hid not in SUBSCRIPTION_HARNESSES,
-        reason=local_reason if hid not in SUBSCRIPTION_HARNESSES else "grok uses a subscription, not a local model",
-    ))
-    n += 1
-    spine = llamacpp_spine()
-    names = list(aliases or [])
-    if not names:
-        names = ["default"]
-    for alias in names:
-        spec = "llamacpp:" + alias
-        ok = spine.get("status") == "ready" and hid not in SUBSCRIPTION_HARNESSES
-        reason = ""
-        if hid in SUBSCRIPTION_HARNESSES:
-            reason = "%s uses a subscription, not a local model" % hid
-        elif not ok:
-            reason = SPINE_NEXT
-        rows.append(MenuOption(
-            key=str(n),
-            kind="local",
-            harness=hid,
-            model=spec,
-            label=spec + "  [local]",
-            cost_label=estimate_label(spec, root=root),
-            selectable=ok,
-            reason=reason,
-        ))
-        n += 1
-    for sub in ("grok", "cursor"):
-        rows.append(MenuOption(
-            key=str(n),
-            kind="subscription",
-            harness=sub if hid == sub else hid,
-            model="subscription",
-            label="%s  [subscription]" % sub,
-            cost_label="subscription",
-            selectable=hid == sub,
-            reason="" if hid == sub else "subscription is the %s harness; Claude Code and Codex stay local-only" % sub,
-        ))
-        n += 1
-    from . import model_choice
-
-    for name in model_choice.priced_cloud_models(root):
-        rows.append(MenuOption(
-            key=str(n),
-            kind="cloud",
-            harness=hid,
-            model=name if ":" in name else "cloud:" + name,
-            label=name + "  [cloud]",
-            cost_label=estimate_label(name, root=root),
-            selectable=False,
-            reason="paid source refused: Claude Code, Codex, Hermes, and Gemini only take a local model",
-        ))
-        n += 1
-    return rows
-
-
-def _pick(
-    options: list[MenuOption],
-    raw: str,
-    default: MenuOption | None = None,
-) -> MenuOption:
-    text = (raw or "").strip()
-    if not text:
-        if default is not None and default.selectable:
-            return default
-        raise LaunchError("no selection", next_step="pick a listed number or name", code=2)
-    for opt in options:
-        if text == opt.key or text == opt.harness or text == opt.model or text == opt.label.split()[0]:
-            return opt
-    raise LaunchError("unknown selection %r" % text, next_step="pick a listed number or name", code=2)
-
-
-def _print_menu(title: str, options: list[MenuOption], out: TextIO) -> None:
-    out.write(title + "\n")
-    for opt in options:
-        out.write(opt.line() + "\n")
-    out.flush()
-
-
-
 def require_cloud_cap(*, yes: bool, max_usd: float | None, estimate: str = "") -> None:
     """11/11: --yes without a covering --max-usd does not run a cloud source."""
     if max_usd is None:
@@ -612,66 +560,6 @@ def require_cloud_cap(*, yes: bool, max_usd: float | None, estimate: str = "") -
         )
     if yes and max_usd is None:  # pragma: no cover — guarded above
         raise LaunchError("--yes requires --max-usd", code=1)
-
-
-def run_selector(
-    *,
-    stdin: TextIO,
-    stdout: TextIO,
-    isatty: bool,
-    harness: str = "",
-    max_usd: float | None = None,
-    yes: bool = False,
-    root: Path | None = None,
-    aliases: list[str] | None = None,
-) -> tuple[str, str]:
-    """Interactive harness x model picker. Non-TTY must use flags instead."""
-    if not isatty:
-        raise LaunchError(
-            "non-TTY falls back to flags",
-            next_step="pass --harness and --model (dolios launch grok|cursor needs no --model)",
-            code=2,
-        )
-    hid = (harness or "").strip()
-    if not hid:
-        hopts = harness_options()
-        _print_menu("Harness:", hopts, stdout)
-        stdout.write("choose harness: ")
-        stdout.flush()
-        chosen_h = _pick(hopts, stdin.readline())
-        if not chosen_h.selectable:
-            raise LaunchError(chosen_h.reason or "harness is not selectable", code=1)
-        hid = chosen_h.harness
-        if hid in SUBSCRIPTION_HARNESSES:
-            return hid, "subscription"
-    if hid in SUBSCRIPTION_HARNESSES:
-        return hid, "subscription"
-    mopts = model_options(hid, root=root, aliases=aliases)
-    _print_menu("Model / source:", mopts, stdout)
-    stdout.write(
-        "choose model (Enter keeps the local default; estimates and subscription labels are shown above): "
-    )
-    stdout.flush()
-    local_default = next(
-        (opt for opt in mopts if opt.model == LOCAL_DEFAULT and opt.selectable),
-        None,
-    )
-    chosen = _pick(mopts, stdin.readline(), default=local_default)
-    if chosen.kind == "cloud":
-        require_cloud_cap(yes=yes, max_usd=max_usd, estimate=chosen.cost_label)
-        if not chosen.selectable:
-            raise LaunchError(
-                chosen.reason or "paid source refused",
-                next_step="pick a local ollama:<tag> or llamacpp:<alias> source",
-                code=1,
-            )
-    if not chosen.selectable:
-        raise LaunchError(
-            chosen.reason or "option is not selectable",
-            next_step="pick a selectable local source, or grok or cursor for a subscription",
-            code=1,
-        )
-    return hid, chosen.model
 
 
 def stdin_is_tty() -> bool:
@@ -825,37 +713,23 @@ def exec_launch(plan: LaunchPlan) -> int:
     return int(rc)
 
 
-def cmd_launch(args: Any) -> int:
-    as_json = bool(getattr(args, "json", False))
-    hid = (getattr(args, "harness", None) or "").strip()
-    model = (getattr(args, "model", None) or "").strip()
-    dry_run = bool(getattr(args, "dry_run", False))
-    yes = bool(getattr(args, "yes", False))
-    max_usd = getattr(args, "max_usd", None)
-    extra = list(getattr(args, "passthrough", None) or [])
-    if extra and extra[0] == "--":
-        extra = extra[1:]
-    needs_pick = (not hid) or (hid not in SUBSCRIPTION_HARNESSES and not model)
-    if needs_pick and hid and hid not in SUBSCRIPTION_HARNESSES and not model and not stdin_is_tty():
-        # 11/11: non-interactive with a harness and no --model stays local.
-        model = LOCAL_DEFAULT
-        needs_pick = False
-    if needs_pick:
-        try:
-            hid, model = run_selector(
-                stdin=sys.stdin,
-                stdout=sys.stderr if as_json else sys.stdout,
-                isatty=stdin_is_tty(),
-                harness=hid,
-                max_usd=max_usd,
-                yes=yes,
-            )
-        except LaunchError as exc:
-            return _fail(exc, as_json)
-    try:
-        plan = plan_launch(hid, model, dry_run=dry_run, passthrough=extra)
-    except LaunchError as exc:
-        return _fail(exc, as_json)
+def _normalize_model(spec: str) -> str:
+    kind, rest = parse_model(spec)
+    return "%s:%s" % (kind, rest)
+
+
+def _automatic_model() -> str:
+    """Best runnable local model, or the established default when none can run."""
+    from .launch_screen import build_first_screen
+
+    screen = build_first_screen()
+    chosen = screen.model
+    if chosen is not None and chosen.can_run and chosen.spec:
+        return chosen.spec
+    return LOCAL_DEFAULT
+
+
+def _finish_plan(plan: LaunchPlan, *, as_json: bool, yes: bool) -> int:
     if plan.dry_run:
         emit(plan.to_json(), as_json)
         return 0
@@ -871,3 +745,85 @@ def cmd_launch(args: Any) -> int:
         return exec_launch(plan)
     except LaunchError as exc:
         return _fail(exc, as_json)
+
+
+def _first_screen(*, as_json: bool, dry_run: bool, extra: list[str]) -> int:
+    from .launch_screen import apply_choice, build_first_screen, render_screen
+
+    screen = build_first_screen()
+    if not stdin_is_tty():
+        if as_json:
+            emit(screen.to_json(), True)
+            return 0
+        sys.stdout.write(render_screen(screen))
+        command = screen.command()
+        if command:
+            sys.stdout.write(command + "\n")
+        return 0
+    out = sys.stderr if as_json else sys.stdout
+    while True:
+        out.write(render_screen(screen))
+        out.flush()
+        line = sys.stdin.readline()
+        if line == "":
+            return 0
+        choice = apply_choice(screen, line)
+        if choice.action == "quit":
+            return 0
+        if choice.action == "refuse":
+            return _fail(LaunchError(choice.reason, next_step=choice.next_step), as_json)
+        if choice.action == "invalid":
+            out.write((choice.reason or "Nothing is ready to open.") + "\n")
+            out.flush()
+            continue
+        if choice.action == "again":
+            continue
+        if choice.action != "launch":
+            return 0
+        break
+    tool = screen.tool
+    chosen = screen.model
+    if tool is None:
+        return _fail(
+            LaunchError("no tool selected", next_step="install OpenCode, then run dolios launch again"),
+            as_json,
+        )
+    if tool.subscription:
+        hid, model = tool.id, "subscription"
+    elif chosen is None or not chosen.can_run:
+        return _fail(
+            LaunchError("That model is downloaded, but its server is not running. Dolios will not start it."),
+            as_json,
+        )
+    else:
+        hid, model = tool.id, chosen.spec
+    try:
+        plan = plan_launch(hid, model, dry_run=dry_run, passthrough=extra)
+    except LaunchError as exc:
+        return _fail(exc, as_json)
+    return _finish_plan(plan, as_json=as_json, yes=True)
+
+
+def cmd_launch(args: Any) -> int:
+    as_json = bool(getattr(args, "json", False))
+    hid = (getattr(args, "harness", None) or "").strip()
+    model = (getattr(args, "model", None) or "").strip()
+    dry_run = bool(getattr(args, "dry_run", False))
+    yes = bool(getattr(args, "yes", False))
+    extra = list(getattr(args, "passthrough", None) or [])
+    if extra and extra[0] == "--":
+        extra = extra[1:]
+    if not hid:
+        return _first_screen(as_json=as_json, dry_run=dry_run, extra=extra)
+    if hid not in SUBSCRIPTION_HARNESSES and not model:
+        model = _automatic_model()
+    if hid not in SUBSCRIPTION_HARNESSES:
+        try:
+            model = _normalize_model(model)
+        except LaunchError as exc:
+            return _fail(exc, as_json)
+    try:
+        plan = plan_launch(hid, model, dry_run=dry_run, passthrough=extra)
+    except LaunchError as exc:
+        return _fail(exc, as_json)
+    return _finish_plan(plan, as_json=as_json, yes=yes)

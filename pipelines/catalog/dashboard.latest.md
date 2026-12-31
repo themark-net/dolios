@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 214 tools registered.
+Coverage: 215 tools registered.
 
-Cards: 214. I2+: 27.
+Cards: 215. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 97 |
+| I0 | 98 |
 | I1 | 90 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 214. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 106 |
+| awareness | 107 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 214. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 69 |
+| tier_ceiling | 70 |
 
 ## Tools
 
@@ -218,6 +218,7 @@ Cards: 214. I2+: 27.
 | Open Steps | I0 | awareness |
 | Open WebUI | I1 | catalog_default |
 | OpenClaude-Portable | I0 | awareness |
+| OpenCode | I0 | awareness |
 | OpenCode Skill Creator | I0 | awareness |
 | opencode-mem | I3 | ad_hoc_probe |
 | OpenContext | I1 | staged_evaluation |

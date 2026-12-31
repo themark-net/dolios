@@ -409,9 +409,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(fn=_uninstall_verb)
 
 
-    lp = verbs.add_parser("launch", help="launch a harness with a local or subscription source (Phase 3)")
-    lp.add_argument("harness", nargs="?", default="", help="claude-code, hermes, gemini, grok, cursor, or empty for the TTY picker")
-    lp.add_argument("--model", default="", help="model source, for example ollama:qwen3.6:35b or llamacpp:<alias>")
+    lp = verbs.add_parser("launch", help="open a local model in an installed tool")
+    lp.add_argument("harness", nargs="?", default="", help="tool name, or empty for the model-first screen")
+    lp.add_argument("--model", default="", help="local model tag, for example qwen3.6:35b or ollama:qwen3.6:35b")
     lp.add_argument("--max-usd", type=float, default=None, dest="max_usd", help="cap for a paid cloud choice; required with --yes for cloud")
     lp.add_argument("--dry-run", action="store_true")
     lp.add_argument("--yes", action="store_true")

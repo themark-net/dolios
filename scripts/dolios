@@ -279,10 +279,11 @@ dolios — simple setup & launch for the dolios stack
   dolios launch [--headless]   Launch session; headless with --headless or no display
   dolios launch status|stop    recorded headless session only
   dolios launch lane|toolset|harness|decision|review|compose
-  dolios launch [harness] [--model ollama:<tag>|llamacpp:<alias>] [--yes] [--dry-run] [--json] [--max-usd N]
-                          TTY picker (local default qwen3.6:35b) or flags; grok and cursor are subscriptions;
-                          hermes and gemini take a local ollama:<tag> or llamacpp:<alias> only;
-                          does not write model settings into harness config
+  dolios launch [tool] [--model TAG] [--yes] [--dry-run] [--json] [--max-usd N]
+                          no tool: model-first screen (OpenCode first when installed);
+                          Enter opens that tool with the best-scoring local model;
+                          off a terminal, prints the screen and the command and starts nothing;
+                          does not write the tool's config
   dolios decision            Jev-style typed Choice/Score (#230; CUA-S1-FORMS local)
   dolios decision off|cua-s1-forms|typesafe|mini-jev
   dolios decision smoke      operator-free CUA-S1-FORMS Choice (no TypeSafe key)

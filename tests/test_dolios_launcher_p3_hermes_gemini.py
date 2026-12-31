@@ -56,21 +56,24 @@ def _free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-class _TagsHandler(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:  # noqa: N802
-        if self.path.split("?", 1)[0] in ("/api/tags", "/v1/models", "/models", "/health"):
-            body = b'{"models":[]}'
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
+def _tags_handler(payload: bytes):
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            if self.path.split("?", 1)[0] in ("/api/tags", "/v1/models", "/models", "/health"):
+                body = payload
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_response(404)
             self.end_headers()
-            self.wfile.write(body)
-            return
-        self.send_response(404)
-        self.end_headers()
 
-    def log_message(self, format: str, *args: object) -> None:  # noqa: A003
-        return
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A003
+            return
+
+    return Handler
 
 
 class _P3Home(unittest.TestCase):
@@ -89,9 +92,10 @@ class _P3Home(unittest.TestCase):
             server.server_close()
         self.servers = []
 
-    def start_http(self) -> str:
+    def start_http(self, models: list | None = None) -> str:
+        payload = json.dumps({"models": models or []}).encode()
         port = _free_port()
-        server = HTTPServer(("127.0.0.1", port), _TagsHandler)
+        server = HTTPServer(("127.0.0.1", port), _tags_handler(payload))
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         self.servers.append(server)
@@ -125,6 +129,10 @@ class _P3Home(unittest.TestCase):
             "LITELLM_PROXY_API_BASE",
             "DOLIOS_LAUNCH_ISTTY",
             "OLLAMA_HOST",
+            "XDG_CACHE_HOME",
+            "DOLIOS_LAUNCH_CACHE",
+            "DOLIOS_LAUNCH_RECORDS",
+            "OPENCODE_CONFIG_CONTENT",
             "HERMES_HOME",
             "GEMINI_CLI_HOME",
             "GROK_HOME",
@@ -439,28 +447,27 @@ class LaunchHermesGemini(_P3Home):
         text = (proc.stdout + proc.stderr).lower()
         self.assertIn("refused", text)
 
-    def test_tty_selector_picks_hermes_local_and_shows_costs(self) -> None:
+    def test_tty_selector_picks_hermes_local(self) -> None:
         self.install_ollama(has_launch=False)
         self.install_fake("hermes")
         path = self.seed_hermes()
         before = _sha(path)
-        host = self.start_http()
+        host = self.start_http(models=[{"name": "qwen3.6:35b"}])
         proc = self.run_dolios(
             "launch",
             "--yes",
             "--dry-run",
             "--json",
-            stdin="4\n1\n",
+            stdin="h\n\n",
             DOLIOS_LAUNCH_ISTTY="1",
             OLLAMA_HOST=host,
             DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         menu = proc.stdout + proc.stderr
-        self.assertIn("hermes", menu.lower())
-        self.assertIn("local models only", menu.lower())
-        self.assertIn("subscription", menu.lower())
-        self.assertTrue("estimate $" in menu.lower() or "estimate unavailable" in menu.lower(), menu)
+        self.assertIn("Hermes Agent", menu)
+        self.assertNotIn("Harness:", menu)
+        self.assertNotIn("estimate $", menu.lower())
         rec = json.loads(proc.stdout.splitlines()[-1])
         self.assertEqual(rec["harness"], "hermes")
         self.assertEqual(rec["model"], "ollama:qwen3.6:35b")
@@ -468,28 +475,35 @@ class LaunchHermesGemini(_P3Home):
         self.assertNotIn("unexpected hermes exec", proc.stderr)
         self.assertEqual(_sha(path), before)
 
-    def test_tty_selector_picks_gemini_local(self) -> None:
+    def test_first_screen_omits_gemini_explicit_launch_still_works(self) -> None:
         self.install_ollama(has_launch=False)
         self.install_fake("gemini")
         path = self.seed_gemini()
         before = _sha(path)
+        shown = self.run_dolios(
+            "launch",
+            stdin="q\n",
+            DOLIOS_LAUNCH_ISTTY="1",
+            OLLAMA_HOST="127.0.0.1:1",
+        )
+        self.assertEqual(shown.returncode, 0, shown.stderr + shown.stdout)
+        screen = (shown.stdout + shown.stderr).lower()
+        self.assertNotIn("gemini", screen)
+        self.assertNotIn("Harness:", shown.stdout + shown.stderr)
         ollama = self.start_http()
         lite = self.start_http()
         proc = self.run_dolios(
             "launch",
+            "gemini",
+            "--model",
+            "ollama:qwen3.6:35b",
             "--yes",
             "--dry-run",
             "--json",
-            stdin="5\n1\n",
-            DOLIOS_LAUNCH_ISTTY="1",
             OLLAMA_HOST=ollama,
             LITELLM_BASE_URL="http://%s/v1" % lite,
-            DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        menu = proc.stdout + proc.stderr
-        self.assertIn("gemini", menu.lower())
-        self.assertIn("local models only", menu.lower())
         rec = json.loads(proc.stdout.splitlines()[-1])
         self.assertEqual(rec["harness"], "gemini")
         self.assertEqual(rec["model"], "ollama:qwen3.6:35b")

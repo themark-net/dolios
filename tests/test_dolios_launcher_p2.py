@@ -49,21 +49,24 @@ def _free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-class _TagsHandler(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:  # noqa: N802
-        if self.path.split("?", 1)[0] in ("/api/tags", "/v1/models", "/models", "/health"):
-            body = b'{"models":[]}'
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
+def _tags_handler(payload: bytes):
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            if self.path.split("?", 1)[0] in ("/api/tags", "/v1/models", "/models", "/health"):
+                body = payload
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_response(404)
             self.end_headers()
-            self.wfile.write(body)
-            return
-        self.send_response(404)
-        self.end_headers()
 
-    def log_message(self, format: str, *args: object) -> None:  # noqa: A003
-        return
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A003
+            return
+
+    return Handler
 
 
 class LaunchP2(unittest.TestCase):
@@ -90,9 +93,10 @@ class LaunchP2(unittest.TestCase):
         self.httpd = None
         self.servers = []
 
-    def start_http(self) -> str:
+    def start_http(self, models: list | None = None) -> str:
+        payload = json.dumps({"models": models or []}).encode()
         port = _free_port()
-        server = HTTPServer(("127.0.0.1", port), _TagsHandler)
+        server = HTTPServer(("127.0.0.1", port), _tags_handler(payload))
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         self.servers.append(server)
@@ -100,8 +104,8 @@ class LaunchP2(unittest.TestCase):
             self.httpd = server
         return f"127.0.0.1:{port}"
 
-    def start_ollama_http(self) -> str:
-        return self.start_http()
+    def start_ollama_http(self, models: list | None = None) -> str:
+        return self.start_http(models)
 
     def env(self, *, ollama_host: str, **extra: str) -> dict[str, str]:
         env = os.environ.copy()
@@ -122,6 +126,12 @@ class LaunchP2(unittest.TestCase):
         env.pop("LITELLM_BASE_URL", None)
         env.pop("LITELLM_PROXY_API_BASE", None)
         env.pop("DOLIOS_LAUNCH_ISTTY", None)
+        env.pop("XDG_CACHE_HOME", None)
+        env.pop("DOLIOS_LAUNCH_CACHE", None)
+        env.pop("DOLIOS_LAUNCH_RECORDS", None)
+        env.pop("OPENCODE_CONFIG", None)
+        env.pop("OPENCODE_CONFIG_DIR", None)
+        env.pop("OPENCODE_CONFIG_CONTENT", None)
         env["DOLIOS_DETECT_SKIP_HOST"] = "1"
         env.update(extra)
         return env
@@ -164,6 +174,9 @@ class LaunchP2(unittest.TestCase):
 
     def install_grok(self) -> None:
         _write_exe(self.bindir / "grok", "#!/bin/sh\necho 'unexpected grok exec' >&2\nexit 99\n")
+
+    def install_opencode(self) -> None:
+        _write_exe(self.bindir / "opencode", "#!/bin/sh\necho 'unexpected opencode exec' >&2\nexit 99\n")
 
     def install_cursor(self) -> None:
         _write_exe(self.bindir / "cursor-agent", "#!/bin/sh\necho 'unexpected cursor-agent exec' >&2\nexit 99\n")
@@ -347,17 +360,22 @@ class LaunchP2(unittest.TestCase):
         text = proc.stdout + proc.stderr
         self.assertIn("config/litellm/local-only.yaml", text)
 
-    def test_non_tty_missing_flags_exits_2(self) -> None:
+    def test_non_tty_zero_arg_prints_screen_and_exits_0(self) -> None:
+        """Fail: off a terminal, `dolios launch` with no args exits 2.
+        Recover: it prints the screen and a next step, and starts nothing.
+        """
         self.install_ollama(has_launch=False)
         proc = self.run_dolios(
             "launch",
             ollama_host="127.0.0.1:1",
             DOLIOS_LAUNCH_ISTTY="0",
         )
-        self.assertEqual(proc.returncode, 2, proc.stderr + proc.stdout)
-        text = (proc.stdout + proc.stderr).lower()
-        self.assertIn("flags", text)
-        self.assertTrue("--model" in text or "harness" in text)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        text = proc.stdout + proc.stderr
+        self.assertIn("Dolios", text)
+        self.assertIn("ollama serve", text)
+        self.assertNotIn("Harness:", text)
+        self.assertNotIn("unexpected", proc.stderr)
 
     def test_non_tty_harness_without_model_defaults_to_local(self) -> None:
         """Fail: non-TTY `dolios launch claude-code` without --model exits 2.
@@ -385,7 +403,8 @@ class LaunchP2(unittest.TestCase):
 
     def test_tty_selector_picks_local_default(self) -> None:
         self.install_ollama(has_launch=False)
-        host = self.start_ollama_http()
+        self.install_opencode()
+        host = self.start_ollama_http(models=[{"name": "qwen3.6:35b"}, {"name": "tiny:7b"}])
         before, before_dir = self.fingerprint()
         proc = self.run_dolios(
             "launch",
@@ -393,51 +412,53 @@ class LaunchP2(unittest.TestCase):
             "--dry-run",
             "--json",
             ollama_host=host,
-            stdin="1\n1\n",
+            stdin="\n",
             DOLIOS_LAUNCH_ISTTY="1",
             DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        # Menu (printed first) shows the local default and cost/subscription labels.
         menu = proc.stdout + proc.stderr
         self.assertIn("qwen3.6:35b", menu)
-        self.assertIn("subscription", menu.lower())
+        self.assertIn("OpenCode", menu)
+        self.assertNotIn("Harness:", menu)
         rec = json.loads(proc.stdout.splitlines()[-1])
-        self.assertEqual(rec["harness"], "claude-code")
+        self.assertEqual(rec["harness"], "opencode")
         self.assertEqual(rec["model"], "ollama:qwen3.6:35b")
         self.assertTrue(rec["dry_run"])
+        self.assertNotIn("unexpected", proc.stderr)
         self.assertEqual(_sha(self.claude), before)
         self.assertEqual({str(p): _sha(p) for p in self.claude_dir.rglob("*") if p.is_file()}, before_dir)
 
     def test_tty_selector_enter_picks_local_default(self) -> None:
-        """Fail: empty Enter on the model menu is 'no selection'.
-        Recover: Enter keeps ollama:qwen3.6:35b, the local default.
+        """Fail: empty Enter used to be 'no selection'.
+        Recover: Enter opens OpenCode with ollama:qwen3.6:35b.
         """
         self.install_ollama(has_launch=False)
-        host = self.start_ollama_http()
+        self.install_opencode()
+        host = self.start_ollama_http(models=[{"name": "qwen3.6:35b"}])
         proc = self.run_dolios(
             "launch",
             "--yes",
             "--dry-run",
             "--json",
             ollama_host=host,
-            stdin="1\n\n",
+            stdin="\n",
             DOLIOS_LAUNCH_ISTTY="1",
             DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         menu = proc.stdout + proc.stderr
         self.assertIn("qwen3.6:35b", menu)
-        self.assertRegex(menu.lower(), r"enter keeps")
+        self.assertIn("Enter = open OpenCode", menu)
         rec = json.loads(proc.stdout.splitlines()[-1])
-        self.assertEqual(rec["harness"], "claude-code")
+        self.assertEqual(rec["harness"], "opencode")
         self.assertEqual(rec["model"], "ollama:qwen3.6:35b")
         self.assertTrue(rec["dry_run"])
 
     def test_tty_selector_shows_estimate_and_refuses_cloud(self) -> None:
         self.install_ollama(has_launch=False)
-        host = self.start_ollama_http()
-        # Pick claude-code, then the first cloud row (after local default, one llamacpp alias, grok, cursor).
+        self.install_opencode()
+        host = self.start_ollama_http(models=[{"name": "qwen3.6:35b"}])
         proc = self.run_dolios(
             "launch",
             "--yes",
@@ -446,14 +467,16 @@ class LaunchP2(unittest.TestCase):
             "--max-usd",
             "9",
             ollama_host=host,
-            stdin="1\n5\n",
+            stdin="anthropic:claude-3-5-sonnet\n",
             DOLIOS_LAUNCH_ISTTY="1",
             DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertNotEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        text = (proc.stdout + proc.stderr).lower()
-        self.assertTrue("estimate $" in text or "estimate unavailable" in text, text)
-        self.assertIn("paid", text)
+        text = proc.stdout + proc.stderr
+        self.assertIn("paid", text.lower())
+        self.assertNotIn("not selectable", text.lower())
+        self.assertNotIn("estimate $", text.lower())
+        self.assertNotIn("Harness:", text)
 
     def test_yes_without_max_usd_does_not_run_cloud(self) -> None:
         from dolioslib.launch import LaunchError, require_cloud_cap
@@ -491,19 +514,20 @@ class LaunchP2(unittest.TestCase):
     def test_tty_selector_picks_grok_subscription(self) -> None:
         self.install_ollama(has_launch=False)
         self.install_grok()
+        self.install_opencode()
         proc = self.run_dolios(
             "launch",
             "--yes",
             "--dry-run",
             "--json",
             ollama_host="127.0.0.1:1",
-            stdin="2\n",
+            stdin="g\n\n",
             DOLIOS_LAUNCH_ISTTY="1",
             DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        text = (proc.stdout + proc.stderr).lower()
-        self.assertIn("subscription", text)
+        text = proc.stdout + proc.stderr
+        self.assertIn("Grok Build", text)
         rec = json.loads(proc.stdout.splitlines()[-1])
         self.assertEqual(rec["harness"], "grok")
         self.assertEqual(rec["model"], "subscription")
@@ -583,22 +607,29 @@ class LaunchP2(unittest.TestCase):
         self.assertIn("subscription", text)
 
     def test_tty_selector_picks_cursor_subscription(self) -> None:
+        """Cursor is not on the first screen. An explicit launch still uses the subscription."""
         self.install_ollama(has_launch=False)
         self.install_cursor()
+        shown = self.run_dolios(
+            "launch",
+            ollama_host="127.0.0.1:1",
+            stdin="q\n",
+            DOLIOS_LAUNCH_ISTTY="1",
+            DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
+        )
+        self.assertEqual(shown.returncode, 0, shown.stderr + shown.stdout)
+        screen = (shown.stdout + shown.stderr).lower()
+        self.assertNotIn("cursor", screen)
         proc = self.run_dolios(
             "launch",
+            "cursor",
             "--yes",
             "--dry-run",
             "--json",
             ollama_host="127.0.0.1:1",
-            stdin="3\n",
-            DOLIOS_LAUNCH_ISTTY="1",
-            DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        text = (proc.stdout + proc.stderr).lower()
-        self.assertIn("subscription", text)
-        rec = json.loads(proc.stdout.splitlines()[-1])
+        rec = json.loads(proc.stdout)
         self.assertEqual(rec["harness"], "cursor")
         self.assertEqual(rec["model"], "subscription")
         self.assertEqual(rec["argv"], ["cursor-agent"])
