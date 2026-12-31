@@ -78,6 +78,7 @@ dolios launch opencode --model qwen3.6:35b --yes
 Final run in a login shell, covering the practical default, the compact list with distinct models, and OpenCode 2 wiring:
 
 - Initial final-review run: python3 scripts/run_tests.py ran 553 modules with 2 failures (58 skips): the stale .github/operator-filemode.txt entry for scripts/dolios, and an em dash in this handoff. Both were fixed.
+- Full rerun after those fixes: python3 scripts/run_tests.py: 553 modules, 0 failed, 58 skips. Exit 0.
 - python3 scripts/catalog_check.py: PASS.
 - python3 scripts/check_catalog_scores.py: PASS.
 - python3 scripts/check_untrusted_text.py: lint ok (407 files).
