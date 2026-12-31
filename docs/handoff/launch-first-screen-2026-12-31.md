@@ -75,12 +75,14 @@ dolios launch opencode --model qwen3.6:35b --yes
 
 ## Tests
 
-- Follow-up on the practical default and the compact list: `python3 scripts/run_tests.py tests.test_launch_first_screen tests.test_dolios_launcher_p2 tests.test_dolios_launcher_p3_hermes_gemini` — modules=3 failed=0 skips=0 seconds=19.13 jobs=16. Exit 0. The full suite was not re-run for this follow-up.
-- Earlier full run, before this follow-up: `python3 scripts/run_tests.py` modules=552 failed=0 skips=62 seconds=496.38 jobs=16. Exit 0.
-- `python3 scripts/catalog_check.py`: PASS.
-- `python3 scripts/check_catalog_scores.py`: PASS.
-- `python3 scripts/check_untrusted_text.py`: lint ok (407 files).
-- `python3 scripts/check_public_paths.py`: PASS.
+Final run in a login shell, covering the practical default, the compact list with distinct models, and OpenCode 2 wiring:
+
+- Initial final-review run: python3 scripts/run_tests.py ran 553 modules with 2 failures (58 skips): the stale .github/operator-filemode.txt entry for scripts/dolios, and an em dash in this handoff. Both were fixed.
+- python3 scripts/catalog_check.py: PASS.
+- python3 scripts/check_catalog_scores.py: PASS.
+- python3 scripts/check_untrusted_text.py: lint ok (407 files).
+- python3 scripts/check_public_paths.py: PASS.
+
 - New behavior file: `tests/test_launch_first_screen.py`. The old picker tests in `tests/test_dolios_launcher_p2.py` and `tests/test_dolios_launcher_p3_hermes_gemini.py` now use this screen. Enter still keeps the local default. A paid model token is still refused. Grok and Cursor stay subscriptions from the screen. Cursor is listed only when `cursor-agent` is installed.
 
 ## Open items
