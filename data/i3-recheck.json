@@ -3,11 +3,20 @@
   "outage_runs": 0,
   "results": [
     {
-      "failure_class": "cage-down",
-      "reason": "flag-cage-down",
-      "receipt": null,
+      "failure_class": "pass",
+      "reason": "ok-no-receipt",
+      "receipt": {
+        "code": "ok-no-receipt",
+        "detail": "ok-no-receipt",
+        "exit": 0,
+        "finished": "2026-12-31T05:01:52-0800",
+        "outcome": "pass",
+        "slug": "agent-cage-pnnl",
+        "started": "2026-12-31T05:01:52-0800",
+        "week": "2026-W53"
+      },
       "slug": "agent-cage-pnnl",
-      "status": "flagged"
+      "status": "working"
     },
     {
       "failure_class": "none",
@@ -33,11 +42,20 @@
       "status": "flagged"
     },
     {
-      "failure_class": "cage-down",
-      "reason": "flag-cage-down",
-      "receipt": null,
+      "failure_class": "pass",
+      "reason": "ok",
+      "receipt": {
+        "code": "ok",
+        "detail": "ok",
+        "exit": 0,
+        "finished": "2026-12-31T05:01:52-0800",
+        "outcome": "pass",
+        "slug": "codebase-memory-mcp",
+        "started": "2026-12-31T05:01:52-0800",
+        "week": "2026-W53"
+      },
       "slug": "codebase-memory-mcp",
-      "status": "flagged"
+      "status": "working"
     },
     {
       "failure_class": "mixed",
@@ -94,19 +112,28 @@
         "code": "demote-2of2",
         "detail": "demote-2of2",
         "exit": 1,
-        "finished": "2026-12-30T04:02:40-0800",
+        "finished": "2026-12-31T05:01:52-0800",
         "outcome": "fail",
         "slug": "hiroute",
-        "started": "2026-12-30T04:02:40-0800",
+        "started": "2026-12-31T05:01:52-0800",
         "week": "2026-W53"
       },
       "slug": "hiroute",
       "status": "demoted"
     },
     {
-      "failure_class": "cage-down",
-      "reason": "flag-cage-down",
-      "receipt": null,
+      "failure_class": "docker-cli",
+      "reason": "flag-outage-docker",
+      "receipt": {
+        "code": "flag-outage-docker",
+        "detail": "flag-outage-docker",
+        "exit": 1,
+        "finished": "2026-12-31T05:01:52-0800",
+        "outcome": "fail",
+        "slug": "litellm",
+        "started": "2026-12-31T05:01:52-0800",
+        "week": "2026-W53"
+      },
       "slug": "litellm",
       "status": "flagged"
     },
@@ -212,11 +239,20 @@
       "status": "flagged"
     },
     {
-      "failure_class": "cage-down",
-      "reason": "flag-cage-down",
-      "receipt": null,
+      "failure_class": "pass",
+      "reason": "ok",
+      "receipt": {
+        "code": "ok",
+        "detail": "ok",
+        "exit": 0,
+        "finished": "2026-12-31T05:01:52-0800",
+        "outcome": "pass",
+        "slug": "repowise",
+        "started": "2026-12-31T05:01:52-0800",
+        "week": "2026-W53"
+      },
       "slug": "repowise",
-      "status": "flagged"
+      "status": "working"
     },
     {
       "failure_class": "mixed",
@@ -297,29 +333,38 @@
       "status": "flagged"
     },
     {
-      "failure_class": "cage-down",
-      "reason": "flag-cage-down",
-      "receipt": null,
+      "failure_class": "pass",
+      "reason": "ok-no-receipt",
+      "receipt": {
+        "code": "ok-no-receipt",
+        "detail": "ok-no-receipt",
+        "exit": 0,
+        "finished": "2026-12-31T05:01:52-0800",
+        "outcome": "pass",
+        "slug": "write-guard-mcp",
+        "started": "2026-12-31T05:01:52-0800",
+        "week": "2026-W53"
+      },
       "slug": "write-guard-mcp",
-      "status": "flagged"
+      "status": "working"
     }
   ],
   "slugs": {
     "agent-cage-pnnl": {
       "checked_week": "2026-W53",
       "demoted_by_recheck": false,
-      "failure_class": "cage-down",
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
-      "reason": "flag-cage-down",
-      "status": "flagged"
+      "last_checked": "2026-12-31T05:01:52-0800",
+      "reason": "ok-no-receipt",
+      "status": "working"
     },
     "arize-phoenix": {
       "checked_week": "2026-W53",
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
+      "last_checked": "2026-12-31T05:01:52-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -335,11 +380,11 @@
     "codebase-memory-mcp": {
       "checked_week": "2026-W53",
       "demoted_by_recheck": false,
-      "failure_class": "cage-down",
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
-      "reason": "flag-cage-down",
-      "status": "flagged"
+      "last_checked": "2026-12-31T05:01:52-0800",
+      "reason": "ok",
+      "status": "working"
     },
     "destructive-command-guard": {
       "checked_week": "2026-W53",
@@ -372,19 +417,19 @@
       "checked_week": "2026-W53",
       "demoted_by_recheck": true,
       "failure_class": "binary-missing",
-      "failures": 21,
-      "last_checked": "2026-12-30T04:02:40-0800",
-      "last_strike": "2026-12-30T04:02:40-0800",
+      "failures": 22,
+      "last_checked": "2026-12-31T05:01:52-0800",
+      "last_strike": "2026-12-31T05:01:52-0800",
       "reason": "demote-2of2",
       "status": "demoted"
     },
     "litellm": {
       "checked_week": "2026-W53",
       "demoted_by_recheck": false,
-      "failure_class": "cage-down",
+      "failure_class": "docker-cli",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
-      "reason": "flag-cage-down",
+      "last_checked": "2026-12-31T05:01:52-0800",
+      "reason": "flag-outage-docker",
       "status": "flagged"
     },
     "llama-cpp-ngram-mod": {
@@ -446,7 +491,7 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
+      "last_checked": "2026-12-31T05:01:52-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -455,18 +500,18 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
+      "last_checked": "2026-12-31T05:01:52-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
     "repowise": {
       "checked_week": "2026-W53",
       "demoted_by_recheck": false,
-      "failure_class": "cage-down",
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
-      "reason": "flag-cage-down",
-      "status": "flagged"
+      "last_checked": "2026-12-31T05:01:52-0800",
+      "reason": "ok",
+      "status": "working"
     },
     "sandlock": {
       "checked_week": "2026-W53",
@@ -482,7 +527,7 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
+      "last_checked": "2026-12-31T05:01:52-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
@@ -525,11 +570,11 @@
     "write-guard-mcp": {
       "checked_week": "2026-W53",
       "demoted_by_recheck": false,
-      "failure_class": "cage-down",
+      "failure_class": "pass",
       "failures": 0,
-      "last_checked": "2026-12-30T04:02:40-0800",
-      "reason": "flag-cage-down",
-      "status": "flagged"
+      "last_checked": "2026-12-31T05:01:52-0800",
+      "reason": "ok-no-receipt",
+      "status": "working"
     }
   },
   "week": "2026-W53"
