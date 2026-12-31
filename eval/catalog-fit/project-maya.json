@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The tool is a local LLM inference runner. A safe default (e.g., llama.cpp or ollama) exists for running GGUF models locally without installing this specific project. It does not fill a unique gap in the catalog's integration/evaluation mission but rather duplicates core functionality available via standard defaults.",
+  "slug": "project-maya",
+  "verdict": "skip_install"
+}

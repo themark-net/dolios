@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The tool is an optional optimization for KV-cache offload. A safe default exists (standard vLLM or llama-server without this specific offloading layer) that functions correctly without installing the subject. It does not fill a critical gap in the local-first catalog mission.",
+  "slug": "horizonkv",
+  "verdict": "skip_install"
+}

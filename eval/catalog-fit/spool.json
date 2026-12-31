@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is an agent swarm orchestration toolkit with a message bus and YAML config. This implies high blast radius due to potential runtime takeover, autostart capabilities, and management of secrets/account pools for the swarms. It falls outside the local-first catalog/evaluate/integrate mission which focuses on discrete tools rather than complex orchestration layers.",
+  "slug": "spool",
+  "verdict": "awareness"
+}
