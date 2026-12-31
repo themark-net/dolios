@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": true,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "Fills a gap for local-first terminal coding agents using local Ollama models. Blast radius is low as it operates per-process without rewriting global configs or taking over runtime.",
+  "slug": "opencode",
+  "verdict": "fit"
+}
