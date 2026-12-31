@@ -136,3 +136,17 @@ The two green runs (496.98 s and 495.48 s, about 8.3 minutes) agreed: 171 module
 ## Scripts
 
 Usage for the three scripts is in a private ops note. Pregate flags are in [PREGATE.md](PREGATE.md).
+
+## Test image: compiler update and handoff (2026-12-31)
+
+`ci/test-image/Containerfile` installs `gcc` and `libc6-dev` so tests that compile C probe harnesses, including `tests.test_tinyasr_trial`, can run inside the container. It also includes `procps`, `jq`, `passt`, and pinned PyYAML 6.0.3 (installed with pip), which were present in the image already in use but missing from the previous committed definition.
+
+Rebuild and verify with:
+
+```bash
+make test-image
+podman run --rm localhost/dolios-test:3.12 gcc --version
+make test-in-container TEST_MODULES=tests.test_tinyasr_trial
+```
+
+Verified on 2026-12-31: gcc 14.2.0 is available, and the tinyasr tests passed without skips on main and on the existing Quipu, Loyal 6GB, and msgboard evaluation branches. Those three lanes had parked with `run_tests failed` because of this test and had reached the automatic retry cap. They receive one scoped retry through `scripts/catalog_park_retry.py`; the hourly loop launches them under its normal daily and concurrency limits. If a lane parks again, inspect its test receipt before retrying. The previous container image is retained locally under the tag `localhost/dolios-test:3.12-before-gcc` for rollback.

@@ -2,10 +2,19 @@
 # The repo is mounted read-only at run time. Scratch is a tmpfs on /tmp.
 # python:3.12-slim is the same minor the ubuntu-24.04 G0 job installs.
 # Digest from rootless podman pull on nimo, 2026-11-07.
+# 2026-12-10: lane tests inside the cage also need jq (headson probe),
+# procps ps/pgrep (prefetch hostile, pregate), and passt's pasta (integrate
+# hardening, land-card conflict, catalog i1). PyYAML is pip-installed for
+# /usr/local/bin/python3, the same pin as ci/gha-eval-structural-requirements.txt.
+# Not apt python3-yaml: that pulls Debian python3 into /usr/bin and collides
+# with the read-only shim scripts/lane_cage.py bind-mounts there.
 FROM python:3.12-slim@sha256:05a994d2344eb364cc186910f4fc8786a38215f39f00d0acc25bff33a08f4177
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ripgrep bubblewrap \
+    && apt-get install -y --no-install-recommends git ripgrep bubblewrap procps jq passt gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
+
+# Same pin as pyyaml in ci/gha-eval-structural-requirements.txt.
+RUN pip install --no-cache-dir pyyaml==6.0.3
 
 WORKDIR /src
