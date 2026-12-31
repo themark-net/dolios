@@ -1,0 +1,38 @@
+{
+  "name": "horizonkv",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/255-horizonkv.md",
+  "github": "https://github.com/ashhart/HKV",
+  "pin": "9e08461fee4a88f48292170f832b155ad542dc96",
+  "license": "MIT",
+  "uses": "Adaptive tiered KV-cache offload for long context, with a vLLM connector in the upstream claim. Catalog-only at I0. GitHub SPDX MIT. The only AMD report in the intake is an RX 9070 XT. gfx1151 is not stated.",
+  "features": [
+    "upstream claim: adaptive tiered KV-cache offload with WHT 2/3/4-bit cold KV, HIP/CUDA/Metal FlashDecode, NVMe moment boxes, and a vLLM connector",
+    "code repo ashhart/HKV, project name HorizonKV, GitHub license.spdx_id MIT, default branch main, pin 9e08461fee4a88f48292170f832b155ad542dc96 (HEAD of main at intake on 2026-12-30); version v0.9.0; primary language Python; LICENSE at the pin is MIT",
+    "upstream README reports a community AMD ROCm 7.2 receipt on RX 9070 XT; gfx1151 / Radeon 8060S is not stated",
+    "not installed and not run at I0; the llama-server start in scripts/dolios sets no cache-type flag"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional isolated trial under $DOLIOS_TMP. Compare long-context memory use, speed, and retrieval quality with the KV cache of the llama-server start in scripts/dolios, which sets no cache-type flag. Confirm gfx1151 before any AMD run. No install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "host install",
+    "vLLM connector",
+    "execution of upstream code",
+    "claim gfx1151 support",
+    "change the llama-server argv"
+  ],
+  "evidence": [
+    "entry:sources/entries/255-horizonkv.md",
+    "pin:9e08461fee4a88f48292170f832b155ad542dc96",
+    "post:https://x.com/yume_arasaki/status/2138151730571555128",
+    "context:https://x.com/yume_arasaki/status/2138122917049217482",
+    "repo:https://github.com/ashhart/HKV"
+  ],
+  "handoff_by": "llm"
+}

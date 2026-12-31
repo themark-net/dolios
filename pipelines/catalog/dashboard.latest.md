@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 211 tools registered.
+Coverage: 214 tools registered.
 
-Cards: 211. I2+: 27.
+Cards: 214. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 94 |
+| I0 | 97 |
 | I1 | 90 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 211. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 103 |
+| awareness | 106 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 211. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 66 |
+| tier_ceiling | 69 |
 
 ## Tools
 
@@ -158,6 +158,7 @@ Cards: 211. I2+: 27.
 | Hermes Teammates | I0 | awareness |
 | Hindsight | I0 | awareness |
 | HiRoute | I2 | adhoc_probe |
+| horizonkv | I0 | awareness |
 | Hyper-Extract | I0 | awareness |
 | Hyperframes | I1 | catalog_default |
 | imcodes | I0 | awareness |
@@ -229,6 +230,7 @@ Cards: 211. I2+: 27.
 | Pi-Harness | I0 | awareness |
 | Pipecat | I0 | awareness |
 | ponytail (skills pack) | I1 | catalog_default |
+| project-maya | I0 | awareness |
 | project-process bootstrap | I3 | first_party |
 | Quipu | I0 | awareness |
 | QWED | I1 | awareness |
@@ -255,6 +257,7 @@ Cards: 211. I2+: 27.
 | SoloSpec | I0 | awareness |
 | Speedrun | I0 | awareness |
 | Sponsio | I3 | adhoc_probe |
+| spool | I0 | awareness |
 | Squadra | I1 | staged_evaluation |
 | StarSling Skills | I2 | ad_hoc_probe |
 | Strata | I3 | local_probe_stayed_i2 |

@@ -1,0 +1,38 @@
+{
+  "name": "project-maya",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/254-project-maya.md",
+  "github": "https://github.com/mw00/project-maya",
+  "pin": "580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8",
+  "license": "MIT",
+  "uses": "Local runner for large open MoE GGUFs across VRAM, RAM, and NVMe, with a browser UI and OpenAI-compatible and Anthropic-compatible APIs. Catalog-only at I0. GitHub SPDX MIT. AMD gfx1151 support is unverified.",
+  "features": [
+    "upstream claim: runs 26B-748B open MoE models locally across VRAM, RAM, and NVMe; NVIDIA, AMD, and Intel Arc (Intel Arc in preview); browser UI; OpenAI-compatible and Anthropic-compatible APIs with tool calls",
+    "code repo mw00/project-maya, GitHub license.spdx_id MIT, default branch main, pin 580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8 (HEAD of main at intake on 2026-12-30); primary language C++; about 4.6k stars on that read; LICENSE at the pin is MIT; model and GGUF pack licenses were not checked",
+    "upstream publishes Maya GGUF packs on Hugging Face (peasantsmith); those packs were not downloaded here",
+    "not installed and not run at I0; AMD gfx1151 / Radeon 8060S support is unverified; this host has no NVIDIA"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional isolated trial under $DOLIOS_TMP. First confirm gfx1151 / Radeon 8060S support, then compare one MoE GGUF at one context length on prompt speed, generation speed, time to first token, memory use, output quality, and cost against the llama-server start in scripts/dolios. No install and no weight download in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "host install",
+    "GGUF download",
+    "execution of upstream code",
+    "claim gfx1151 support",
+    "treat model packs as MIT",
+    "replace the detect order"
+  ],
+  "evidence": [
+    "entry:sources/entries/254-project-maya.md",
+    "pin:580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8",
+    "post:https://x.com/yume_arasaki/status/2138304120792773046",
+    "repo:https://github.com/mw00/project-maya"
+  ],
+  "handoff_by": "llm"
+}

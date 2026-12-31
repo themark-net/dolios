@@ -1,0 +1,41 @@
+{
+  "name": "spool",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/256-spool.md",
+  "github": "https://github.com/matt-quant-heads-io/spool",
+  "pin": "fefc97f012ae3e1a982fc38b30dda246983c21ab",
+  "license": "MIT",
+  "uses": "Rust and Python toolkit for running and studying agent swarms, with a message bus and YAML config. Catalog-only at I0. GitHub SPDX MIT. The offline first run needs no GPU. The Polymarket demo is a non-goal.",
+  "features": [
+    "upstream claim: Rust and Python toolkit for agent swarms; message bus; YAML config; first run is offline with no GPU, no model download, and no API key; later runs can use local llama.cpp or vLLM",
+    "code repo matt-quant-heads-io/spool, GitHub license.spdx_id MIT, default branch main, pin fefc97f012ae3e1a982fc38b30dda246983c21ab (HEAD of main at intake on 2026-12-30); LICENSE at the pin is MIT",
+    "upstream README examples include a Polymarket demo; that demo and any market connection are non-goals",
+    "not installed and not run at I0; entry 253 msgboard stays on its own stage card at I1 and is not edited here"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional isolated trial under $DOLIOS_TMP of the offline first run, or a later run on the local llama.cpp path, with no market connection and no Polymarket demo. Compare the message bus with entry 253 msgboard, whose stage card is I1 and which is not the live handoff path. No install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "host install",
+    "execution of upstream code",
+    "polymarket demo",
+    "market connection",
+    "vLLM install",
+    "replace handoff docs",
+    "replace the decision queue",
+    "edit entry 253"
+  ],
+  "evidence": [
+    "entry:sources/entries/256-spool.md",
+    "pin:fefc97f012ae3e1a982fc38b30dda246983c21ab",
+    "post:https://x.com/MatthewSiper/status/2138102359720906985",
+    "context:https://x.com/Letta_AI/status/2137912782268068219",
+    "repo:https://github.com/matt-quant-heads-io/spool"
+  ],
+  "handoff_by": "llm"
+}
