@@ -28,7 +28,7 @@ cd dolios
 ./dolios catalog               # usable catalog browse (#209)
 ./dolios catalog ask <name>    # ask attached TUI to implement for next launch
 ./dolios catalog queue <name>  # REAL GitHub issue Design→DevBot (#214; FAIL if no auth)
-./dolios launch               # model-first screen; Enter opens OpenCode with the best-scoring local model
+./dolios launch               # model-first screen; Enter opens OpenCode with the best fast, reliable local model
 ./dolios launch compose       # honest lane + enabled tools (#224)
 ./dolios launch brief         # write in-session AGENTS/prompt card (#224)
 ./dolios models pull deepseek-coder:6.7b
@@ -41,7 +41,7 @@ cd dolios
 Install Grok CLI once if missing: `curl -fsSL https://x.ai/cli/install.sh | bash` then `grok login` (missing/unauth grok does not abort the env; another ready adapter such as opencode is attached if present).  
 Install Ollama for the **adapter** path (not the spine): https://ollama.com
 
-Bare `./dolios`, `./dolios up`, `./dolios start` with no name, and `./dolios board` do not start FreeToken, llama-swap, llama-server, shimmy, or `ollama serve`. When the engine is down they print one line naming that engine and the start command, then open the window with the engine down. Opt in with `DOLIOS_START_ENGINE=1`, `--start-engine`, or yes at the prompt `Start it now? [y/N]`. `./dolios start <harness>` and `./dolios env` still start the engine. `./dolios launch` with no tool name shows the local models on this machine and the tools that can open one. Enter opens OpenCode (when it is installed) with the best-scoring local model. Off a terminal it prints that screen and the command that would run, and starts nothing. `./dolios launch compose` and `./dolios launch brief` still write the session card.
+Bare `./dolios`, `./dolios up`, `./dolios start` with no name, and `./dolios board` do not start FreeToken, llama-swap, llama-server, shimmy, or `ollama serve`. When the engine is down they print one line naming that engine and the start command, then open the window with the engine down. Opt in with `DOLIOS_START_ENGINE=1`, `--start-engine`, or yes at the prompt `Start it now? [y/N]`. `./dolios start <harness>` and `./dolios env` still start the engine. `./dolios launch` with no tool name shows the top practical local models on this machine and the tools that can open one. Enter opens OpenCode (when it is installed) with the best score among models that are fast and reliable here. `a` shows the rest. Off a terminal it prints that same compact screen and the command that would run, and starts nothing. `./dolios launch compose` and `./dolios launch brief` still write the session card.
 
 Headless, for a bot with no GUI: `./dolios launch --headless`, then `./dolios launch status` and `./dolios launch stop`. See a private ops note.
 

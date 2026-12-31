@@ -607,19 +607,29 @@ class LaunchP2(unittest.TestCase):
         self.assertIn("subscription", text)
 
     def test_tty_selector_picks_cursor_subscription(self) -> None:
-        """Cursor is not on the first screen. An explicit launch still uses the subscription."""
+        """Cursor is on the screen as its own subscription model. Choosing it does not pass the local model."""
         self.install_ollama(has_launch=False)
         self.install_cursor()
+        self.install_opencode()
         shown = self.run_dolios(
             "launch",
+            "--yes",
+            "--dry-run",
+            "--json",
             ollama_host="127.0.0.1:1",
-            stdin="q\n",
+            stdin="c\n\n",
             DOLIOS_LAUNCH_ISTTY="1",
             DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
         )
         self.assertEqual(shown.returncode, 0, shown.stderr + shown.stdout)
-        screen = (shown.stdout + shown.stderr).lower()
-        self.assertNotIn("cursor", screen)
+        screen = shown.stdout + shown.stderr
+        self.assertIn("Cursor", screen)
+        self.assertIn("uses its own subscription model", screen)
+        rec = json.loads(shown.stdout.splitlines()[-1])
+        self.assertEqual(rec["harness"], "cursor")
+        self.assertEqual(rec["model"], "subscription")
+        self.assertEqual(rec["argv"], ["cursor-agent"])
+        self.assertNotIn("unexpected cursor-agent exec", shown.stderr)
         proc = self.run_dolios(
             "launch",
             "cursor",

@@ -58,30 +58,33 @@ Cues to copy: a model is already chosen and named in the first row; each tool is
 ```
 Dolios
 
-Model: qwen3.6:35b  (score 79)  - best-scoring local model installed here
+Model: qwen3.6:35b  (score 79)  - best score among fast, reliable models here
 
 Local models on this machine
-   1  qwen3.6:35b            score 79   <- selected
-   2  qwen3-coder:30b        score 79
-   3  qwen3-coder-next       score 83   (51 GB)
-   4  Muse Glimmer 1.5 30B   24/24 harder tasks vs 19/24   (downloaded, not running)
-   ...
+   1  qwen3.6:35b            score 79   (23 GB)   <- selected
+   2  qwen3.6:35b-32k        score 79   (23 GB)
+   3  qwen3-coder:30b        score 79   (19 GB)
+   4  qwen3-coder:30b-32k    score 79   (19 GB)
+   5  qwen2.5-coder:1.5b     score 54   (986 MB)
+   a = show all 24 models
 
 Open it with
    o  OpenCode      recommended
    h  Hermes Agent
-   g  Grok Build
+   g  Grok Build    uses its own subscription model
 
 Enter = open OpenCode with qwen3.6:35b.  Type a number to change the model, a letter to change the tool, q to quit.
 ```
+
+`a` or `all` prints every installed model. The count is how many are installed, not a fixed number. With five or fewer models that line is left off. A model the user picks stays on the compact list even when it was not in the top five. `a` is not a tool letter. Cursor gets the same "uses its own subscription model" line when `cursor-agent` is installed. A missing tool is left off the screen.
 
 Plain language only. No stage codes, lane names, "harness", "source", or cost rows on this screen.
 
 ## Rules
 
 - Zero-argument `dolios launch` works. Off a terminal it prints this screen plus the exact command that would run, and starts nothing.
-- Default model: the best-scoring local model actually present (Ollama tags, or a GGUF in the local llama.cpp cache that is being served). Scores come from Dolios's own records: local-bench decision accuracy (`pipelines/dogfood/local-bench*/receipt*.json`) and model stage cards (`data/stages/*.json`). Ties go to the established local default `qwen3.6:35b`. A downloaded model whose server is not running is listed but never auto-started (starting it is a GPU load).
+- Default model: the best score among local models that are fast and reliable here. Scores come from Dolios's own records: local-bench decision accuracy (`pipelines/dogfood/local-bench*/receipt*.json`) and model stage cards (`data/stages/*.json`). A model is left out of that automatic pick when it failed its latest real bench on the runtime that would serve it (cold-load timeout or the same kind of failure), when the installed weights are larger than about 40 GB, or when the median decode speed for that runtime is below about 40 tok/s. The median is one figure per bench run, so one slow run under load does not drop a model that is usually fast. A `-32k` tag uses the base model's record. Missing speed data does not exclude a model. Ties go to the established local default `qwen3.6:35b`. A downloaded model whose server is not running is listed but never auto-started and never the default (starting it is a GPU load). Models that fail the practical check stay on the list and can still be chosen. If every runnable model fails it, Dolios still picks the best score it can run and says so. The same pick is used for `dolios launch <tool>` with no `--model`.
 - Override: `--model <tag>`, or a number on the screen.
 - Default tool: OpenCode when installed, else the next installed compatible tool. Claude Code is never suggested on this screen; `dolios launch claude-code ...` still works when typed explicitly.
-- Sub-launch wires the chosen model into the tool for that process only and never writes the tool's config: OpenCode through `OPENCODE_CONFIG_CONTENT` + model `ollama/<tag>`; Hermes through `ollama launch hermes --model <tag>` or the custom local endpoint; Grok Build keeps its own subscription model.
+- Sub-launch wires the chosen model into the tool for that process only and never writes the tool's config: OpenCode through `OPENCODE_CONFIG_CONTENT` + model `ollama/<tag>`; Hermes through `ollama launch hermes --model <tag>` or the custom local endpoint. Grok Build and Cursor keep their own subscription model. The screen says so on those rows, so Enter is not read as passing the local model to them.
 - Other tools: catalog agent tools at I3 or higher that are installed and can take a local model.

@@ -100,9 +100,15 @@ class LaunchFirstScreen(unittest.TestCase):
 
     def plant(self, receipt: dict | None = None, cards: dict[str, dict] | None = None) -> None:
         if receipt is not None:
-            bench = self.records / "pipelines" / "dogfood" / "local-bench-test"
-            bench.mkdir(parents=True, exist_ok=True)
-            (bench / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
+            self.plant_at("pipelines/dogfood/local-bench-test/receipt.json", receipt)
+        self.plant_cards(cards)
+
+    def plant_at(self, rel: str, payload: dict) -> None:
+        path = self.records / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload), encoding="utf-8")
+
+    def plant_cards(self, cards: dict[str, dict] | None) -> None:
         for filename, card in (cards or {}).items():
             stage = self.records / "data" / "stages"
             stage.mkdir(parents=True, exist_ok=True)
@@ -160,19 +166,21 @@ class LaunchFirstScreen(unittest.TestCase):
         proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         rec = json.loads(proc.stdout)
-        self.assertEqual(rec["default_model"], NEXT)
+        self.assertEqual(rec["default_model"], QWEN)
         self.assertEqual(rec["default_tool"], "opencode")
         by_name = {row["name"]: row for row in rec["models"]}
         self.assertEqual(by_name[NEXT]["score"], 83)
         self.assertEqual(by_name[QWEN]["score"], 79)
-        self.assertTrue(by_name[NEXT]["selected"])
+        self.assertTrue(by_name[QWEN]["selected"])
+        self.assertFalse(by_name[NEXT]["selected"])
+        self.assertIn("fast, reliable", rec["why"])
 
         tied = self.serve([{"name": QWEN}, {"name": CODER}, {"name": TINY}])
         proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=tied)
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         rec = json.loads(proc.stdout)
         self.assertEqual(rec["default_model"], QWEN)
-        self.assertIn("usual local model", rec["why"])
+        self.assertIn("fast, reliable", rec["why"])
 
     def test_variant_tag_uses_the_base_score(self) -> None:
         self.plant(_receipt((QWEN, 0.7917), (TINY, 0.40)))
@@ -277,13 +285,16 @@ class LaunchFirstScreen(unittest.TestCase):
         self.assertEqual(body["model"], "ollama/%s" % TINY)
         self.assertFalse((self.home / ".config" / "opencode").exists())
 
-    def test_named_tool_without_model_uses_the_best_runnable_score(self) -> None:
+    def test_named_tool_without_model_uses_the_practical_default(self) -> None:
         self.plant(_receipt((QWEN, 0.7917), (NEXT, 0.8333)))
-        host = self.serve([{"name": QWEN}, {"name": NEXT}])
+        host = self.serve([
+            {"name": QWEN, "size": 23_000_000_000},
+            {"name": NEXT, "size": 51_000_000_000},
+        ])
         proc = self.launch("opencode", "--dry-run", "--json", OLLAMA_HOST=host)
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         rec = json.loads(proc.stdout)
-        self.assertEqual(rec["model"], "ollama:%s" % NEXT)
+        self.assertEqual(rec["model"], "ollama:%s" % QWEN)
 
     def test_named_tool_with_no_models_falls_back_to_the_usual_default(self) -> None:
         host = self.serve([])
@@ -436,6 +447,248 @@ class LaunchFirstScreen(unittest.TestCase):
         proc = self.launch(DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         self.assertNotIn("Gemini", proc.stdout)
+
+    def _bench(self, number: int, row: dict) -> None:
+        folder = "local-bench" if number == 0 else "local-bench-%d" % number
+        self.plant_at("pipelines/dogfood/%s/receipt.json" % folder, {"models": [row]})
+
+    def test_recent_cold_load_failure_is_not_the_default(self) -> None:
+        """A later cold-load timeout loses the default. A still later success can take it back.
+        A success on another runtime does not clear the failure.
+        """
+        self._bench(0, {
+            "name": "flaky",
+            "verdict": "RAN",
+            "speed": {"eval_tok_s": 90},
+            "decision": {"accuracy": 0.95},
+        })
+        self._bench(3, {
+            "name": "flaky",
+            "verdict": "DROP",
+            "reason": "cold load failed: timed out waiting for llama-server to start",
+            "decision": {"accuracy": 0.95},
+        })
+        self.plant_at("pipelines/dogfood/local-bench-test/receipt.json", _receipt(("steady", 0.70)))
+        host = self.serve([
+            {"name": "flaky", "size": 8_000_000_000},
+            {"name": "steady", "size": 8_000_000_000},
+        ])
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        rec = json.loads(proc.stdout)
+        self.assertEqual(rec["default_model"], "steady")
+        self.assertIn("flaky", [row["name"] for row in rec["models"]])
+
+        self._bench(5, {
+            "name": "flaky",
+            "verdict": "RAN",
+            "speed": {"eval_tok_s": 88},
+            "decision": {"accuracy": 0.95},
+        })
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertEqual(json.loads(proc.stdout)["default_model"], "flaky")
+
+        self.plant_at("pipelines/dogfood/local-bench-4/receipt.json", {
+            "ollama_defaults_prior": [{
+                "name": "split",
+                "verdict": "DROP",
+                "outcome": "timeout",
+                "reason": "cold load failed: timed out",
+            }],
+            "nommap_results": [{
+                "name": "split",
+                "verdict": "RAN",
+                "decode_p50": 80,
+                "accuracy": 0.99,
+            }],
+        })
+        other = self.serve([
+            {"name": "split", "size": 8_000_000_000},
+            {"name": "steady", "size": 8_000_000_000},
+        ])
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=other)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        rec = json.loads(proc.stdout)
+        self.assertEqual(rec["default_model"], "steady")
+        self.assertIn("split", [row["name"] for row in rec["models"]])
+
+    def test_model_larger_than_about_40gb_is_not_the_default(self) -> None:
+        self.plant(_receipt(("whale", 0.99), ("fit", 0.60)))
+        self._bench(0, {"name": "whale", "verdict": "RAN", "speed": {"eval_tok_s": 90}})
+        self._bench(1, {"name": "fit", "verdict": "RAN", "speed": {"eval_tok_s": 70}})
+        host = self.serve([
+            {"name": "whale", "size": 51_000_000_000},
+            {"name": "fit", "size": 20_000_000_000},
+        ])
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        rec = json.loads(proc.stdout)
+        self.assertEqual(rec["default_model"], "fit")
+        names = [row["name"] for row in rec["models"]]
+        self.assertIn("whale", names)
+
+    def test_slow_decode_is_not_the_default(self) -> None:
+        self.plant(_receipt(("slug", 0.99), ("quick", 0.55)))
+        self._bench(0, {"name": "slug", "verdict": "RAN", "speed": {"eval_tok_s": 18}})
+        self._bench(1, {"name": "quick", "verdict": "RAN", "speed": {"eval_tok_s": 70}})
+        host = self.serve([
+            {"name": "slug", "size": 10_000_000_000},
+            {"name": "quick", "size": 10_000_000_000},
+        ])
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertEqual(json.loads(proc.stdout)["default_model"], "quick")
+
+    def test_one_slow_run_does_not_exclude_a_usually_fast_model(self) -> None:
+        """Median of run-level decode speeds. 25.2 under load stays above the cutoff when the other runs are ~95."""
+        self.plant(_receipt(("contended", 0.90), ("other", 0.50)))
+        self._bench(0, {"name": "contended", "verdict": "RAN", "speed": {"eval_tok_s": 95}})
+        self._bench(3, {"name": "contended", "verdict": "RAN", "speed": {"eval_tok_s": 25.2}})
+        self._bench(5, {"name": "contended", "verdict": "RAN", "speed": {"eval_tok_s": 96}})
+        self.plant_at("pipelines/dogfood/local-bench-1/receipt.json", {
+            "models": [{"name": "other", "verdict": "RAN", "speed": {"eval_tok_s": 60}, "decision": {"accuracy": 0.50}}],
+        })
+        host = self.serve([
+            {"name": "contended", "size": 23_000_000_000},
+            {"name": "other", "size": 10_000_000_000},
+        ])
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertEqual(json.loads(proc.stdout)["default_model"], "contended")
+
+    def test_missing_speed_data_does_not_exclude_a_model(self) -> None:
+        self.plant(_receipt(("unmeasured", 0.91), ("measured", 0.40)))
+        self._bench(0, {"name": "measured", "verdict": "RAN", "speed": {"eval_tok_s": 80}})
+        host = self.serve([
+            {"name": "unmeasured", "size": 12_000_000_000},
+            {"name": "measured", "size": 12_000_000_000},
+        ])
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertEqual(json.loads(proc.stdout)["default_model"], "unmeasured")
+
+    def test_context_variant_uses_the_base_models_practicality(self) -> None:
+        self._bench(0, {
+            "name": QWEN,
+            "verdict": "RAN",
+            "speed": {"eval_tok_s": 18},
+            "decision": {"accuracy": 0.99},
+        })
+        self.plant(_receipt(("modest", 0.50)))
+        self._bench(1, {"name": "modest", "verdict": "RAN", "speed": {"eval_tok_s": 80}})
+        host = self.serve([
+            {"name": "qwen3.6:35b-32k", "size": 23_000_000_000},
+            {"name": "modest", "size": 5_000_000_000},
+        ])
+        proc = self.launch("--json", DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        rec = json.loads(proc.stdout)
+        self.assertEqual(rec["default_model"], "modest")
+        self.assertIn("qwen3.6:35b-32k", [row["name"] for row in rec["models"]])
+
+    def test_stopped_server_is_never_the_default(self) -> None:
+        cache = self.home / "weights"
+        cache.mkdir()
+        (cache / "stopped-best.gguf").write_bytes(b"weight")
+        self.plant(
+            _receipt((QWEN, 0.50)),
+            {"stopped-best.json": {
+                "name": "stopped-best",
+                "integration_stage": "I0",
+                "evidence": "harder set 24/24 vs qwen3.6:35b 19/24",
+            }},
+        )
+        host = self.serve([{"name": QWEN, "size": 23_000_000_000}])
+        proc = self.launch(
+            "--json",
+            DOLIOS_LAUNCH_ISTTY="0",
+            OLLAMA_HOST=host,
+            DOLIOS_LAUNCH_CACHE=str(cache),
+            DOLIOS_TEST_OPENAI_BASE="127.0.0.1:1",
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        rec = json.loads(proc.stdout)
+        self.assertEqual(rec["default_model"], QWEN)
+        stopped = next(row for row in rec["models"] if row["name"] == "stopped-best")
+        self.assertFalse(stopped["can_run"])
+        self.assertFalse(stopped["selected"])
+        self.assertGreater(stopped["score"], 50)
+
+    def test_only_impractical_models_still_launch(self) -> None:
+        self.plant(_receipt(("big-a", 0.90), ("big-b", 0.40)))
+        host = self.serve([
+            {"name": "big-a", "size": 51_000_000_000},
+            {"name": "big-b", "size": 65_000_000_000},
+        ])
+        proc = self.launch(DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertIn("no fast, reliable", proc.stdout)
+        self.assertIn("big-a", proc.stdout)
+        self.assertNotIn("Traceback", proc.stderr)
+        named = self.launch("opencode", "--dry-run", "--json", OLLAMA_HOST=host)
+        self.assertEqual(named.returncode, 0, named.stderr + named.stdout)
+        self.assertEqual(json.loads(named.stdout)["model"], "ollama:big-a")
+
+    def test_compact_list_expands_with_a_or_all_and_keeps_a_hidden_choice(self) -> None:
+        rows = [("whale", 0.99)] + [("fast-%d" % i, 0.90 - i * 0.05) for i in range(6)]
+        self.plant(_receipt(*rows))
+        tags = [{"name": "whale", "size": 51_000_000_000}]
+        tags.extend({"name": "fast-%d" % i, "size": 8_000_000_000} for i in range(6))
+        host = self.serve(tags)
+        self.install("hermes")
+        proc = self.launch(DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertIn("a = show all 7 models", proc.stdout)
+        self.assertIn("fast-0", proc.stdout)
+        self.assertIn("fast-4", proc.stdout)
+        self.assertNotIn("whale", proc.stdout)
+        self.assertNotIn("fast-5", proc.stdout)
+        self.assertIn("<- selected", proc.stdout)
+
+        expanded = self.launch(stdin="a\nq\n", DOLIOS_LAUNCH_ISTTY="1", OLLAMA_HOST=host)
+        self.assertEqual(expanded.returncode, 0, expanded.stderr + expanded.stdout)
+        parts = [part for part in expanded.stdout.split("Dolios\n") if part.strip()]
+        self.assertGreaterEqual(len(parts), 2)
+        self.assertNotIn("whale", parts[0])
+        self.assertIn("whale", parts[1])
+        self.assertIn("OpenCode", parts[1])
+        self.assertIn("recommended", parts[1])
+        self.assertNotIn("unexpected", expanded.stderr)
+
+        typed = self.launch(stdin="all\n1\nq\n", DOLIOS_LAUNCH_ISTTY="1", OLLAMA_HOST=host)
+        self.assertEqual(typed.returncode, 0, typed.stderr + typed.stdout)
+        parts = [part for part in typed.stdout.split("Dolios\n") if part.strip()]
+        self.assertGreaterEqual(len(parts), 3)
+        self.assertIn("whale", parts[1])
+        chosen = parts[2]
+        self.assertIn("whale", chosen)
+        self.assertIn("<- selected", chosen)
+        self.assertNotIn("fast-5", chosen)
+        self.assertIn("a = show all 7 models", chosen)
+
+    def test_five_models_omit_the_show_all_line(self) -> None:
+        rows = [("m%d" % i, 0.5 + i / 100) for i in range(5)]
+        self.plant(_receipt(*rows))
+        host = self.serve([{"name": "m%d" % i, "size": 4_000_000_000} for i in range(5)])
+        proc = self.launch(DOLIOS_LAUNCH_ISTTY="0", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertNotIn("show all", proc.stdout)
+        for i in range(5):
+            self.assertIn("m%d" % i, proc.stdout)
+
+    def test_subscription_tools_say_they_use_their_own_model(self) -> None:
+        self.plant(_receipt((QWEN, 0.79)))
+        self.install("grok")
+        self.install("cursor-agent")
+        host = self.serve([{"name": QWEN, "size": 23_000_000_000}])
+        proc = self.launch(stdin="g\nq\n", DOLIOS_LAUNCH_ISTTY="1", OLLAMA_HOST=host)
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        text = proc.stdout
+        self.assertIn("Grok Build   uses its own subscription model", text)
+        self.assertIn("Cursor   uses its own subscription model", text)
+        self.assertIn("Enter = open Grok Build. It uses its own subscription model.", text)
+        self.assertNotIn("open Grok Build with %s" % QWEN, text)
 
 
 if __name__ == "__main__":
