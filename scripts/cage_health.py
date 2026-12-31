@@ -28,12 +28,20 @@ The egress check is a read-only `docker exec` of wget/curl to example.com
 as the default user (no `-u root`). A success is cached for one hour in
 `$STATE/cage-proxy-egress.stamp`. A directory, a future stamp, or any
 text other than `ok` is not a cache, and a failure is never cached.
-The usual cause is host port 127.0.0.1:9090 already bound, so compose
+The usual cause is the host dashboard port already bound, so compose
 never reattached the network and egress fails with "Network is unreachable"
-or HTTP 502. That compose change is outside this repo.
+or HTTP 502. scripts/cage_up.py selects that port dynamically and leaves a
+foreign listener running. Reattaching a proxy that already lost the network
+is still reported here and is not started by auto-recover.
 
   python3 scripts/cage_health.py [--root REPO] [--state DIR]
   python3 scripts/cage_health.py --cage-slug SLUG [--root REPO]
+  python3 scripts/cage_health.py --dashboard-port
+  python3 scripts/cage_health.py --dashboard-url
+
+--dashboard-port prints the discovered host port and exits 0.
+--dashboard-url prints http://127.0.0.1:<port> and exits 0. Discovery does
+not change the health report. When both flags are set, the URL is printed.
 
 Exit 0 prints "ok" when the stack is healthy. Exit 1 prints the reason.
 --cage-slug does not call docker. It exits 0 when the registry marks that
@@ -427,12 +435,30 @@ def slug_is_cage(root: Path, slug: str) -> bool:
     return row_is_cage(root, slug, checks.get(slug))
 
 
+def _discovered_dashboard_port() -> int:
+    """Lazy import so a partial loop fixture can still run the health report."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from dolioslib.dashboard_ports import discover_cage_dashboard_port
+
+    return discover_cage_dashboard_port()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Report agent-cage docker health.")
     parser.add_argument("--root", default=str(ROOT))
     parser.add_argument("--state", default="", help="Loop state dir. Enables the allowlisted auto-recover stamp.")
     parser.add_argument("--cage-slug", default="", help="Exit 0 when this slug's health check needs the cage.")
+    parser.add_argument("--dashboard-port", action="store_true", help="Print the discovered dashboard host port and exit.")
+    parser.add_argument("--dashboard-url", action="store_true", help="Print the discovered dashboard URL and exit.")
     args = parser.parse_args(argv)
+    if args.dashboard_port or args.dashboard_url:
+        port = _discovered_dashboard_port()
+        if args.dashboard_url:
+            sys.stdout.write(f"http://127.0.0.1:{port}\n")
+        else:
+            sys.stdout.write(f"{port}\n")
+        return 0
     root = Path(args.root).expanduser()
     if args.cage_slug:
         return 0 if slug_is_cage(root, args.cage_slug) else 1

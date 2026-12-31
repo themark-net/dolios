@@ -160,15 +160,15 @@ update:
 	git -C "$(CAGE_SRC)" checkout $(PIN)
 	@echo "source checked out $(PIN)"
 
-up: ensure-cli ensure-project
-	@echo "==> agentcage up  (AGENTCAGE_DIR=$(AGENTCAGE_DIR) POLICY=$(POLICY))"
+up: ensure-project
+	@echo "==> scripts/cage_up.py --no-mcp  (AGENTCAGE_DIR=$(AGENTCAGE_DIR) POLICY=$(POLICY))"
 	@echo "    First run builds images — may take several minutes."
-	POLICY=$(POLICY) agentcage up --policy $(POLICY)
+	@python3 $(CATALOG_ROOT)/scripts/cage_up.py --agentcage-dir "$(AGENTCAGE_DIR)" --policy "$(POLICY)" --no-mcp
 
-up-mcp: ensure-cli ensure-project
-	@echo "==> agentcage up --mcp  (AGENTCAGE_DIR=$(AGENTCAGE_DIR) POLICY=$(POLICY))"
+up-mcp: ensure-project
+	@echo "==> scripts/cage_up.py  (AGENTCAGE_DIR=$(AGENTCAGE_DIR) POLICY=$(POLICY))"
 	@echo "    First run builds images — may take several minutes."
-	POLICY=$(POLICY) agentcage up --mcp --policy $(POLICY)
+	@python3 $(CATALOG_ROOT)/scripts/cage_up.py --agentcage-dir "$(AGENTCAGE_DIR)" --policy "$(POLICY)"
 
 down: ensure-cli ensure-project
 	agentcage down
@@ -186,8 +186,8 @@ test: ensure-cli ensure-project
 logs: ensure-cli ensure-project
 	agentcage logs
 
-dashboard: ensure-cli ensure-project
-	agentcage dashboard
+dashboard: ensure-project
+	@python3 $(CATALOG_ROOT)/scripts/cage_health.py --dashboard-url
 
 smoke-host:
 	@$(MAKE) doctor

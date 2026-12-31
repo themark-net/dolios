@@ -11,10 +11,15 @@ services:
       - "host.docker.internal:host-gateway"
   agent:
     # A docker daemon restart left restart=no containers stopped. unless-stopped
-    # brings the agent back. The proxy's lost agent-cage_external attachment
-    # (host port 127.0.0.1:9090 already bound) is detected by scripts/cage_health.py
-    # and needs a compose change outside this repo.
+    # brings the agent back. Host port 9090 is chosen by scripts/cage_up.py,
+    # which leaves a foreign listener in place and binds the next free port.
+    # scripts/cage_health.py still reports a proxy that lost agent-cage_external.
+    # Pin the agent off dns (172.30.0.2), proxy (172.30.0.3), and mcp-host
+    # (172.30.0.10) so a parallel start cannot take the dns address.
     restart: unless-stopped
+    networks:
+      internal:
+        ipv4_address: 172.30.0.20
     image: dolios/agent-cage-grok:0.1.0
     build:
       context: ./overlays-grok

@@ -27,6 +27,7 @@ docs/ops/code-graph.md
 docs/ops/consultant-eval.md
 docs/ops/decision-queue-dedupe.md
 docs/ops/deployment-profiles.md
+docs/ops/dynamic-dashboard-ports-handoff.md
 docs/ops/eval-gates-and-ux-uat.md
 docs/ops/exo-self-mod-patterns.md
 docs/ops/gab-228.md

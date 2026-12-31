@@ -2557,12 +2557,59 @@ def main():
         return 0
     if HOST not in ("127.0.0.1", "localhost"):
         print("error: operator HTTP binds loopback only", file=sys.stderr); return 2
-    httpd = ThreadingHTTPServer((HOST, PORT), Handler)
-    print("native window")
+    return _serve_board()
+
+
+def _serve_board():
+    import signal
+    from dolioslib.dashboard_ports import reclaim_or_pick_port, write_port_state
+    bind_host = "127.0.0.1" if HOST == "localhost" else HOST
+    STATE.mkdir(parents=True, exist_ok=True)
+    pid_path = STATE / "board.pid"
+    state_path = STATE / "board-port.json"
+    docker_bin = os.environ.get("DOLIOS_DOCKER_BIN") or "docker"
+    pick = reclaim_or_pick_port(
+        bind_host, PORT, pid_file=pid_path, service_markers=("dolios-board.py",),
+        docker_bin=docker_bin,
+    )
+    httpd = None
+
+    def _bind(port):
+        return ThreadingHTTPServer((bind_host, port), Handler)
+
     try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        print("\nstopped")
+        try:
+            httpd = _bind(pick.port)
+        except OSError:
+            pick = reclaim_or_pick_port(
+                bind_host, PORT, pid_file=pid_path, service_markers=("dolios-board.py",),
+                docker_bin=docker_bin,
+            )
+            httpd = _bind(pick.port)
+        actual = int(httpd.server_address[1])
+
+        def _on_term(_signum, _frame):
+            raise KeyboardInterrupt
+
+        previous = signal.signal(signal.SIGTERM, _on_term)
+        try:
+            pid_path.write_text("%s\n" % os.getpid(), encoding="utf-8")
+            write_port_state(state_path, {"host": bind_host, "port": actual})
+            print("native window")
+            print("http://%s:%s" % (bind_host, actual), flush=True)
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\nstopped")
+        finally:
+            signal.signal(signal.SIGTERM, previous)
+    finally:
+        if httpd is not None:
+            httpd.server_close()
+        for path in (pid_path, state_path):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
     return 0
 
 if __name__ == "__main__":

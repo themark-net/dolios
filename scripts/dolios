@@ -24,7 +24,26 @@ die() { echo "error: $*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 board_url() {
-  echo "http://127.0.0.1:${DOLIOS_BOARD_PORT:-8765}"
+  # An explicit DOLIOS_BOARD_PORT wins. Otherwise use the port the board
+  # wrote while it was bound. A missing or corrupt file falls back to 8765.
+  local port=""
+  if [[ -n "${DOLIOS_BOARD_PORT:-}" ]]; then
+    port="$DOLIOS_BOARD_PORT"
+  elif [[ -f "$STATE_DIR/board-port.json" ]]; then
+    port="$(python3 -c 'import json,sys
+try:
+    data=json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    raise SystemExit(0)
+port=data.get("port") if isinstance(data, dict) else None
+if type(port) is int and 1 <= port <= 65535:
+    print(port)
+' "$STATE_DIR/board-port.json" 2>/dev/null || true)"
+  fi
+  if [[ ! "$port" =~ ^[0-9]+$ ]]; then
+    port=8765
+  fi
+  echo "http://127.0.0.1:${port}"
 }
 
 print_board_url() {
