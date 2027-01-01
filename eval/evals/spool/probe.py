@@ -104,6 +104,29 @@ REQUIREMENTS = (
 BAD_FN = re.compile(
     r"(?i)(place_order|submit_order|create_order|cancel_order|sign_order|wallet|withdraw|deposit)"
 )
+READ_ORDER_BOOK = "get_order_book"
+PROBE_LABEL = "eval/evals/spool/probe.py"
+FORBIDDEN_IMPORTS = {
+    "aiohttp",
+    "httpx",
+    "requests",
+    "socket",
+    "spool",
+    "subprocess",
+    "urllib",
+}
+OS_SPAWN = {"system", "popen"}
+SUBPROCESS_CALLS = {
+    "Popen",
+    "run",
+    "call",
+    "check_call",
+    "check_output",
+    "getoutput",
+    "getstatusoutput",
+}
+ASYNC_SPAWN = {"create_subprocess_exec", "create_subprocess_shell"}
+NET_CALLS = {"urlopen", "urlretrieve"}
 HOME_RE = re.compile(r"/home/[^/\s\"']+")
 _OWNER = "Ma" + "rk"
 OWNER_RE = re.compile(r"\b" + _OWNER + r"\b")
@@ -450,6 +473,52 @@ def local_model_facts(text: str) -> dict:
     }
 
 
+def _forbidden_call(func: ast.AST) -> str | None:
+    """os.system and process or download calls. platform.system is not a spawn."""
+    if isinstance(func, ast.Name) and func.id in {"eval", "exec"}:
+        return func.id
+    if not isinstance(func, ast.Attribute) or not isinstance(func.value, ast.Name):
+        return None
+    base = func.value.id
+    attr = func.attr
+    if base == "os" and attr in OS_SPAWN:
+        return f"os.{attr}"
+    if base == "subprocess" and attr in SUBPROCESS_CALLS:
+        return f"subprocess.{attr}"
+    if base == "asyncio" and attr in ASYNC_SPAWN:
+        return f"asyncio.{attr}"
+    if attr in NET_CALLS:
+        return f"{base}.{attr}"
+    return None
+
+
+def probe_source_surface(path: Path) -> dict:
+    """Imports and calls in this probe. A hit means the probe can spawn or open a network."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    imports: list[str] = []
+    calls: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".", 1)[0]
+                if root in FORBIDDEN_IMPORTS:
+                    imports.append(alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            root = module.split(".", 1)[0]
+            if root in FORBIDDEN_IMPORTS:
+                imports.append(module or root)
+        elif isinstance(node, ast.Call):
+            hit = _forbidden_call(node.func)
+            if hit:
+                calls.append(hit)
+    return {
+        "where": PROBE_LABEL,
+        "forbidden_imports": sorted(set(imports)),
+        "forbidden_calls": sorted(set(calls)),
+    }
+
+
 def add(checks: list[dict], name: str, passed: bool, detail: dict) -> None:
     checks.append({"name": name, "pass": bool(passed), "detail": detail})
 
@@ -553,11 +622,15 @@ def source_checks(root: Path, repo: Path) -> list[dict]:
     )
     api = read_text(root / "spool" / "api.py") or ""
     skip_line = "local = None if endpoint else LocalModels(private_ports=True)"
+    endpoint_line = 'endpoint = self.base_url or os.getenv("VLLM_BASE_URL")'
     add(
         checks,
-        "swarm_skips_local_models_when_base_url_set",
-        skip_line in api,
-        {"present": skip_line in api},
+        "swarm_skips_local_models_when_endpoint_set",
+        skip_line in api and endpoint_line in api,
+        {
+            "skips_when_endpoint_set": skip_line in api,
+            "endpoint_is_base_url_or_env": endpoint_line in api,
+        },
     )
     imports = init_imports(root)
     imported_names = [item["names"] for item in imports]
@@ -582,11 +655,16 @@ def source_checks(root: Path, repo: Path) -> list[dict]:
     )
     fn_names = function_names(root)
     bad = sorted({name for name in fn_names if BAD_FN.search(name)})
+    read_book = sorted({name for name in fn_names if name == READ_ORDER_BOOK})
     add(
         checks,
         "no_order_or_wallet_functions",
-        bad == [],
-        {"matches": bad, "function_count": len(fn_names)},
+        bad == [] and read_book == [READ_ORDER_BOOK],
+        {
+            "trading_matches": bad,
+            "read_order_book": read_book,
+            "function_count": len(fn_names),
+        },
     )
     demo = argparse_defaults(root / "spool" / "__main__.py")
     add(
@@ -792,6 +870,16 @@ def main(argv: list[str] | None = None) -> int:
 
     loaded = sorted(name for name in sys.modules if name == "spool" or name.startswith("spool."))
     result["loaded_spool_modules"] = loaded
+    surface = probe_source_surface(Path(__file__))
+    result["probe_source_surface"] = surface
+    net_mods = {"aiohttp", "httpx", "requests", "socket", "urllib"}
+    result["spawned"] = bool(surface["forbidden_imports"] or surface["forbidden_calls"])
+    result["network_used"] = any(
+        item.split(".", 1)[0] in net_mods for item in surface["forbidden_imports"]
+    ) or any(
+        item.endswith(".urlopen") or item.endswith(".urlretrieve")
+        for item in surface["forbidden_calls"]
+    )
     tail = [
         {
             "name": "spool_package_not_imported",
@@ -799,9 +887,9 @@ def main(argv: list[str] | None = None) -> int:
             "detail": {"loaded": loaded},
         },
         {
-            "name": "probe_did_not_spawn",
-            "pass": SPAWNED is False and result["installer_invoked"] is False and result["network_used"] is False,
-            "detail": {"spawned": SPAWNED, "installer_invoked": False, "network_used": False},
+            "name": "probe_source_no_spawn_or_network",
+            "pass": surface["forbidden_imports"] == [] and surface["forbidden_calls"] == [],
+            "detail": surface,
         },
     ]
     all_checks = census + source + tail

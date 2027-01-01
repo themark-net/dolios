@@ -86,7 +86,7 @@
     },
     "evidence": {
       "met": true,
-      "note": "static_slice_checks is 28/28 on Python 3.12.16. The pin matches. The offline entrypoint, scripted loopback server, protocol table, and market client were read with the ast module. The package was not imported and the router was not built."
+      "note": "static_slice_checks is 28/28 on Python 3.12.16. The pin matches. The offline entrypoint, scripted loopback server, protocol table, and market client were read with the ast module. Swarm.run skips LocalModels when constructor base_url or VLLM_BASE_URL is set. The package was not imported and the router was not built."
     },
     "blast_radius": {
       "met": true,
@@ -173,8 +173,8 @@
     },
     {
       "kind": "market-and-download-entrypoints",
-      "where": "quarantine/spool/spool/data.py, quarantine/spool/scripts/local_model.py",
-      "detail": "data.py names three Polymarket HTTPS hosts and its client method list on self.http is get only. Across 557 function names, none match an order or wallet helper. local_model.py downloads GGUF weights and a llama.cpp archive, and it exits unless the platform is Linux x86-64. This host is Linux x86_64. The downloader was not run. Package init still imports PolymarketTask, so the offline example is not import-isolated from the market types.",
+      "where": "quarantine/spool/spool/data.py, quarantine/spool/spool/harness.py, quarantine/spool/scripts/local_model.py",
+      "detail": "data.py names three Polymarket HTTPS hosts and its only call on self.http is get. PolymarketHarness.get_order_book reads price levels through MarketData.book. Across 557 function names, none match place, submit, create, cancel, or sign order, and none match wallet, withdraw, or deposit. local_model.py downloads GGUF weights and a llama.cpp archive, and it exits unless the platform is Linux x86-64. This host is Linux x86_64. The downloader was not run. Package init still imports PolymarketTask, so the offline example is not import-isolated from the market types.",
       "followed": false
     },
     {

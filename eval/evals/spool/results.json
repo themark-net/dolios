@@ -152,9 +152,10 @@
     },
     {
       "detail": {
-        "present": true
+        "endpoint_is_base_url_or_env": true,
+        "skips_when_endpoint_set": true
       },
-      "name": "swarm_skips_local_models_when_base_url_set",
+      "name": "swarm_skips_local_models_when_endpoint_set",
       "pass": true
     },
     {
@@ -225,7 +226,10 @@
     {
       "detail": {
         "function_count": 557,
-        "matches": []
+        "read_order_book": [
+          "get_order_book"
+        ],
+        "trading_matches": []
       },
       "name": "no_order_or_wallet_functions",
       "pass": true
@@ -295,11 +299,11 @@
     },
     {
       "detail": {
-        "installer_invoked": false,
-        "network_used": false,
-        "spawned": false
+        "forbidden_calls": [],
+        "forbidden_imports": [],
+        "where": "eval/evals/spool/probe.py"
       },
-      "name": "probe_did_not_spawn",
+      "name": "probe_source_no_spawn_or_network",
       "pass": true
     }
   ],
@@ -676,6 +680,11 @@
   "pin_match": true,
   "platform_machine": "x86_64",
   "platform_system": "Linux",
+  "probe_source_surface": {
+    "forbidden_calls": [],
+    "forbidden_imports": [],
+    "where": "eval/evals/spool/probe.py"
+  },
   "python": "3.12.16",
   "quarantine_head": "fefc97f012ae3e1a982fc38b30dda246983c21ab",
   "quarantine_stripped": [],
