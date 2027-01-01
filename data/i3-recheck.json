@@ -1,6 +1,6 @@
 {
-  "outage": 9,
-  "outage_runs": 1,
+  "outage": 0,
+  "outage_runs": 0,
   "results": [
     {
       "failure_class": "pass",
@@ -446,7 +446,7 @@
       "demoted_by_recheck": false,
       "failure_class": "none",
       "failures": 0,
-      "last_checked": "2026-12-31T12:02:31-0800",
+      "last_checked": "2027-01-01T13:01:22-0800",
       "reason": "flag-no-probe",
       "status": "flagged"
     },
