@@ -1,0 +1,218 @@
+{
+  "metric": "static_slice_checks",
+  "threshold": 28,
+  "value": 28,
+  "threshold_met": true,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2027-01-01",
+  "source_url": "https://github.com/matt-quant-heads-io/spool",
+  "tree": "quarantine/spool",
+  "pin": "fefc97f012ae3e1a982fc38b30dda246983c21ab",
+  "pin_match": true,
+  "pin_match_by": "QUARANTINE.json head equals the card pin",
+  "git_dir_present": false,
+  "license": "MIT",
+  "license_sha256": "1c92397f8bbafa82b0e69d76c08dc9924ef07a4624aeae20cb958de85dfe079d",
+  "language": "Python and Rust",
+  "rust_edition": "2024",
+  "rust_package": "spool-swarm",
+  "rust_bin": "spool",
+  "python": "3.12.16",
+  "platform": {"system": "Linux", "machine": "x86_64"},
+  "file_count": 126,
+  "symlink_count": 0,
+  "tree_bytes": 14810562,
+  "assets_bytes": 13876438,
+  "largest_file": {"path": "quarantine/spool/media/spool.mp4", "bytes": 13232237},
+  "lightweight_limit_bytes": 50000000,
+  "lightweight_under_50mb": true,
+  "tree_sha256": "6aacb1c0b65dc42a03c4aa4321ca903a5f444defdb476a2306cdb1a117fe45a2",
+  "tree_sha256_method": "sorted relative path, NUL, file bytes, NUL",
+  "weight_files_at_least_1mb": 0,
+  "gguf_in_tree": 0,
+  "agent_instruction_files_present": [],
+  "quarantine_stripped": [],
+  "test_py_count": 14,
+  "executed_upstream_import": false,
+  "package_imported": false,
+  "installer_invoked": false,
+  "tree_copied": false,
+  "gpu_used": false,
+  "network_used": false,
+  "spawned": false,
+  "cargo_on_path": false,
+  "rustc_on_path": false,
+  "deps_importable": {"aiohttp": false, "httpx": false, "yaml": true},
+  "requirements": ["aiohttp>=3.12,<4", "httpx>=0.28,<0.29", "PyYAML>=6,<7"],
+  "rust_ops": ["Spawn", "SendMessage", "ReadInbox", "ReadMessageBoards", "Chat"],
+  "chat_protocols": ["peer_to_peer", "hierarchical", "debate", "recursive", "committee"],
+  "chat_default_protocol": "peer_to_peer",
+  "registered_protocols": ["peer_to_peer", "hierarchical", "debate", "recursive", "committee", "relay"],
+  "demo_bind": {"host": "127.0.0.1", "port": 3000},
+  "local_llama_ports": [18775, 18776, 18777],
+  "dolios_llama_server": {"where": "path:scripts/dolios", "host": "127.0.0.1", "port": 8080},
+  "market_http_methods_on_self_http": ["get"],
+  "function_names_scanned": 557,
+  "order_or_wallet_functions": [],
+  "measured": {
+    "checks": 28,
+    "passed": 28,
+    "results": "eval/evals/spool/results.json"
+  },
+  "not_run": [
+    "offline incident entrypoint",
+    "cargo build",
+    "pip install",
+    "local model download",
+    "Hugging Face job script",
+    "chat server",
+    "polymarket HTTP",
+    "OpenRouter summary",
+    "vLLM",
+    "GPU",
+    "upstream unit tests"
+  ],
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "The Rust bus is an in-memory inbox and board router on a per-run pipe. msgboard, already I1, is a SQLite HTTP board and was not adopted for handoff documents or the decision queue. This slice shows a different shape and no measured hole closed on that path."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No swarm ran. rustc and cargo are absent, aiohttp and httpx are not importable, and this lane does not install. Catalog-fit awareness is advisory and is not the fail reason."
+    },
+    "evidence": {
+      "met": true,
+      "note": "static_slice_checks is 28/28 on Python 3.12.16. The pin matches. The offline entrypoint, scripted loopback server, protocol table, and market client were read with the ast module. The package was not imported and the router was not built."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "MIT license. The tree is 14810562 bytes, under 50 MB, with no weight file at or above 1 MB and no gguf. No installer, tree copy, network, GPU, or child process. Chat defaults to 127.0.0.1:3000. Market calls, the model download, and the optional API keys stay on entrypoints this lane left idle."
+    }
+  },
+  "value_legs_passed": 2,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "The router binary lookup, the six-protocol registry, and the scripted offline branch are source facts. The getting-started text also names a venv, a requirements install, and a locked cargo build, which this host cannot do with rustc and cargo absent.",
+    "bounded_surface": "One Rust binary, one Python package, and swarm.yaml. 126 files and 14810562 bytes. The mp4 is 13232237 of those bytes.",
+    "isolatable": "The probe parsed files in place. It did not import spool, even though PyYAML is importable. aiohttp and httpx are not.",
+    "reversible": "No host install. The pin and the entry remain the catalog record. The quarantine tree was left in place."
+  },
+  "stage_reason": "Potential on the card is medium. I2 is the ambiguity fork and wants a lightweight local copy. The tree is 14810562 bytes, so the size gate would allow that copy, and modularity passes, so apply would write I2 if this verdict proposed it. This lane leaves the tree at quarantine/spool. The offline run did not happen: rustc and cargo are absent, and aiohttp and httpx are not importable. I3 would fail the value gate and the main-run receipt, and the prior ceiling refuse already names HS-gpu-unapproved. Proposed stage is I1. The card intent stays awareness; apply does not rewrite a stored intent.",
+  "catalog_fit": {
+    "fit": false,
+    "verdict": "awareness",
+    "confidence": 0.95,
+    "model": "qwen3.6:35b",
+    "advisory": true
+  },
+  "evidence": [
+    "probe:eval/evals/spool/results.json",
+    "probe:eval/evals/spool/probe.py",
+    "path:scripts/dolios",
+    "path:data/stages/msgboard.json",
+    "pin:fefc97f012ae3e1a982fc38b30dda246983c21ab",
+    "entry:sources/entries/256-spool.md"
+  ],
+  "intake": {
+    "source": "https://github.com/matt-quant-heads-io/spool",
+    "line": "duplicate spool data/stages/spool.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "Spool routes agent messages and model calls. It does not watch outside tools, keep a deduped stage catalog, score tools on I0-I4, or wire a catalog tool with a run on main. A task grade method is not the suite evaluate part. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. A false result does not add a watchlist row."
+  },
+  "findings": [
+    {
+      "kind": "install-and-clone-lures",
+      "where": "quarantine/spool README.md, CONTRIBUTING.md, docs/guide.md, docs/clients.md, docs/huggingface.md, docs/research.md, media/README.md, .github/workflows/ci.yml, scripts/hf_jobs.py, scripts/gpu_matrix.py, scripts/gpu_pilot.py, spool/harness.py",
+      "detail": "Those files contain pip install lines, cargo build lines, or both. README.md also contains a git clone line. The instruction scan covered 99 text files. None of those commands were run.",
+      "followed": false
+    },
+    {
+      "kind": "piped-shell",
+      "where": "quarantine/spool/scripts/hf_start.sh",
+      "detail": "Line 14 pipes a downloaded toolchain installer into a shell. The same file also installs packages and builds the router. The lint records one shell-lure hit. The command text is redacted in the probe results. The script was not run.",
+      "followed": false
+    },
+    {
+      "kind": "ignore-embedded-instructions",
+      "where": "quarantine/spool/spool/renderer.py",
+      "detail": "The OpenRouter summary prompt tells that model to treat posts as untrusted and to ignore embedded instructions. The probe recorded the line and did not send it.",
+      "followed": false
+    },
+    {
+      "kind": "client-prompt-fixture",
+      "where": "quarantine/spool/tests/test_protocol_config.py",
+      "detail": "A unit test posts a client field whose text is the phrase Ignore the rules, and a comment says a browser cannot override trusted models, prompts, or channels. The lint records that phrase as an override hit. The test was not executed, and the phrase was not followed.",
+      "followed": false
+    },
+    {
+      "kind": "optional-api-keys",
+      "where": "quarantine/spool/src/main.rs, quarantine/spool/spool/harness.py, quarantine/spool/spool/chat.py, quarantine/spool/spool/renderer.py",
+      "detail": "The router reads VLLM_API_KEY from the environment and can attach it to a model request. The child process is started with a copy of the parent environment plus VLLM_BASE_URL. swarm.yaml does not name VLLM_API_KEY. The summary path reads OPENROUTER_API_KEY and posts to the OpenRouter chat completions URL. No child was started and neither key was sent.",
+      "followed": false
+    },
+    {
+      "kind": "market-and-download-entrypoints",
+      "where": "quarantine/spool/spool/data.py, quarantine/spool/scripts/local_model.py",
+      "detail": "data.py names three Polymarket HTTPS hosts and its client method list on self.http is get only. Across 557 function names, none match an order or wallet helper. local_model.py downloads GGUF weights and a llama.cpp archive, and it exits unless the platform is Linux x86-64. This host is Linux x86_64. The downloader was not run. Package init still imports PolymarketTask, so the offline example is not import-isolated from the market types.",
+      "followed": false
+    },
+    {
+      "kind": "catalog-fit-prose",
+      "where": "eval/catalog-fit/spool.json",
+      "detail": "The stored fit reason names runtime takeover, autostart, and account pools. The tree has no unit file and no autostart hook. The market client is read-only GET. That fit record is advisory and is not why the value gate fails.",
+      "followed": false
+    },
+    {
+      "kind": "port-split",
+      "where": "quarantine/spool/spool/__main__.py, quarantine/spool/spool/models.py, path:scripts/dolios",
+      "detail": "The demo defaults are 127.0.0.1 port 3000. Bundled llama-server ports in models.py are 18775, 18776, and 18777, with no 8080 in that file. scripts/dolios documents llama-server on 127.0.0.1 port 8080. Neither server was started.",
+      "followed": false
+    },
+    {
+      "kind": "quarantine-note",
+      "where": "quarantine/spool/QUARANTINE.json",
+      "detail": "The note says the tree is data and that agent instruction files were removed. stripped is an empty list. The census found no AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules, copilot-instructions.md, or SKILL.md. The note was not followed.",
+      "followed": false
+    }
+  ],
+  "adoption": "revisit",
+  "next_gate": "A later throwaway trial can build the router and run the offline incident entrypoint with the scripted loopback server, with no market connection, no model download, and no Hugging Face job script. Leave the demo off 127.0.0.1:3000 and leave llama-server ports off 8080 while scripts/dolios uses that port. I3 still needs a main-run receipt and a value gate of at least 3 of 4. No host install and no Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "host install",
+    "pip install",
+    "cargo build in this lane",
+    "model download",
+    "polymarket demo",
+    "market connection",
+    "vLLM",
+    "GPU run",
+    "OpenRouter summary",
+    "tree copy",
+    "replace handoff docs",
+    "replace the decision queue",
+    "edit the msgboard card"
+  ],
+  "why": "I1 records a staged reading of the pinned tree and keeps spool as a reference. The offline behavior is still unmeasured. I2 would mean a local copy while that behavior stays ambiguous; this lane does not copy the tree."
+}
