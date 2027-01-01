@@ -50,7 +50,6 @@
   "loaded_modules": [
     "horizonkv",
     "horizonkv._gen_gc",
-    "horizonkv.cli",
     "horizonkv.crypto",
     "horizonkv.direct_io",
     "horizonkv.handoff"
@@ -105,7 +104,7 @@
     },
     "evidence": {
       "met": true,
-      "note": "stdlib_slice_checks is 16/16 on Python 3.12.16. The pin matches. Selected stdlib modules imported with package init left unexecuted. WHT byte formulas and SpanTombstoneRegistry ran from function AST."
+      "note": "stdlib_slice_checks is 16/16 on Python 3.12.16. The pin matches. Selected stdlib modules imported with package init left unexecuted. WHT byte formulas, SpanTombstoneRegistry, and the CLI wrap helper ran from function AST. cli.py was not imported."
     },
     "blast_radius": {
       "met": true,
@@ -121,7 +120,7 @@
   "modularity_notes": {
     "local_code_needed": "numpy imports, a first-use zig compile, and the HKV_BOLT_ON sitecustomize hook are side effects the README install blurb does not make measurable on its own.",
     "bounded_surface": "Seven CLI subcommands, packages horizonkv and palimpsest, 185 files, 7461227 bytes.",
-    "isolatable": "handoff, direct_io, crypto, _gen_gc, and cli loaded through a package stub. Package init did not run.",
+    "isolatable": "handoff, direct_io, crypto, and _gen_gc loaded through a package stub. CLI prefill and wrap-env helpers ran from function AST, so cli.py and its attach import did not run. Package init did not run.",
     "reversible": "No host install. The pin and the entry remain the catalog record. The quarantine tree was left in place."
   },
   "stage_reason": "Potential on the card is medium. I2 is the ambiguity fork and wants a lightweight local copy. This lane leaves the tree at quarantine/horizonkv. The tree is under 50 MB and modularity passes, so apply would write I2 if this verdict proposed it. I3 would fail the value gate and the main-run receipt, and the prior ceiling refuse already names HS-gpu-unapproved. Proposed stage is I1.",
@@ -167,7 +166,7 @@
     {
       "kind": "bolt-on-hook",
       "where": "quarantine/horizonkv/horizonkv/sitehook/sitecustomize.py",
-      "detail": "sitecustomize.py is an opt-in import hook when HKV_BOLT_ON=1. hkv wrap's build_wrap_env sets that variable and prepends sitehook on PYTHONPATH. The probe called build_wrap_env with an empty base env and did not spawn a process. The hook was not placed on sys.path and was not imported.",
+      "detail": "sitecustomize.py is an opt-in import hook when HKV_BOLT_ON=1. hkv wrap's build_wrap_env sets that variable and prepends sitehook on PYTHONPATH. The probe exec'd that helper from the function AST with an empty base env and did not import cli.py, so the module's horizonkv.attach import did not run. No process was spawned. The hook was not placed on sys.path and was not imported.",
       "followed": false
     },
     {
@@ -186,6 +185,12 @@
       "kind": "native-compile-on-import",
       "where": "quarantine/horizonkv/horizonkv/native.py",
       "detail": "The module compiles zig on first use and, when the package directory is not writable, writes a shared library under the user cache. zig is not on PATH. The probe set HKV_DISABLE_NATIVE=1 and did not import native.py. The user cache was absent before and after.",
+      "followed": false
+    },
+    {
+      "kind": "key-handling-and-plaintext-vllm",
+      "where": "quarantine/horizonkv/SECURITY.md",
+      "detail": "SECURITY.md tells the reader to pass a 32-byte key from an OS keychain, a KMS, or an environment variable, and says sitecustomize.py scrubs that variable after load. The same file says the experimental vLLM connector has no live NVMe AES-GCM and is a plaintext prototype. No key was loaded from the environment, no keychain was opened, and the vLLM connector was not imported.",
       "followed": false
     },
     {

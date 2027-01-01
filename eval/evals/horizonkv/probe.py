@@ -7,12 +7,15 @@ compile the Zig core, and does not import horizonkv/__init__.py (that import
 pulls modules that require numpy, MLX, or Torch).
 
 This interpreter has no numpy, mlx, torch, or cryptography. The slice therefore
-imports only upstream modules whose import is stdlib, and execs the pure
-integer helpers in wht_quant.py and the span registry in kv_folding.py from
-their function AST. It does not quantize, fold attention, or encrypt.
+imports only upstream modules whose import is stdlib. It execs the pure integer
+helpers in wht_quant.py, the span registry in kv_folding.py, and the CLI
+prefill and wrap-env helpers from their function AST. It does not import
+cli.py: that module imports horizonkv.attach, which imports MLX. It does not
+quantize, fold attention, or encrypt.
 
-Sets HKV_DISABLE_NATIVE=1 before any upstream import so a later native import
-cannot run zig build-lib.
+A pin mismatch writes the census and returns 2 before any upstream import or
+exec. Sets HKV_DISABLE_NATIVE=1 before any upstream import so a later native
+import cannot run zig build-lib.
 
 Exit 0 when the pin matches and every required check passed.
 Exit 1 when the pin matches and a required check failed. Results are still written.
@@ -26,7 +29,6 @@ import ast
 import hashlib
 import importlib.util
 import json
-import math
 import os
 import re
 import sys
@@ -281,11 +283,14 @@ def module_present(name: str) -> bool:
     return spec is not None
 
 
-def exec_defs(path: Path, names: set[str], namespace: dict) -> dict:
+def exec_defs(path: Path, names: set[str], namespace: dict, assigns: set[str] | None = None) -> dict:
     """Exec selected function and class definitions from an upstream file.
 
     The filename passed to compile is the quarantine label, not an absolute path.
+    `assigns` names module-level assignments those functions read, such as
+    `_VALID_PREFILL_MODES`. The slice does not exec import statements.
     """
+    wanted = set(assigns or ())
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
     selected = []
@@ -293,6 +298,10 @@ def exec_defs(path: Path, names: set[str], namespace: dict) -> dict:
         if isinstance(node, ast.ImportFrom) and node.module == "__future__":
             selected.append(node)
         elif isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names:
+            selected.append(node)
+        elif isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id in wanted for target in node.targets
+        ):
             selected.append(node)
     module = ast.Module(body=selected, type_ignores=[])
     ast.fix_missing_locations(module)
@@ -319,7 +328,7 @@ def _stdlib_slice(root: Path, scratch: Path) -> dict:
         {},
     )
     import dataclasses
-    from typing import Optional
+    from typing import Any, Mapping, Optional
 
     fold_ns = exec_defs(
         root / "horizonkv" / "kv_folding.py",
@@ -374,7 +383,20 @@ def _stdlib_slice(root: Path, scratch: Path) -> dict:
     direct_io = load_module("horizonkv.direct_io", root / "horizonkv" / "direct_io.py")
     crypto = load_module("horizonkv.crypto", root / "horizonkv" / "crypto.py")
     gc = load_module("horizonkv._gen_gc", root / "horizonkv" / "_gen_gc.py")
-    cli = load_module("horizonkv.cli", root / "horizonkv" / "cli.py")
+    cli_path = root / "horizonkv" / "cli.py"
+    cli_ns = exec_defs(
+        cli_path,
+        {"_validate_prefill_mode", "get_sitehook_dir", "build_wrap_env"},
+        {
+            "__file__": str(cli_path),
+            "os": os,
+            "Path": Path,
+            "Any": Any,
+            "Mapping": Mapping,
+            "Optional": Optional,
+        },
+        assigns={"_VALID_PREFILL_MODES"},
+    )
 
     spec = {"arch": "gqa", "num_layers": 32, "head_dim": 128}
     first = handoff.compute_model_fingerprint(spec)
@@ -484,13 +506,13 @@ def _stdlib_slice(root: Path, scratch: Path) -> dict:
         },
     )
 
-    mode_ok = cli._validate_prefill_mode("layerwise") == "layerwise"
+    mode_ok = cli_ns["_validate_prefill_mode"]("layerwise") == "layerwise"
     mode_rejected = False
     try:
-        cli._validate_prefill_mode("gpu")
+        cli_ns["_validate_prefill_mode"]("gpu")
     except ValueError:
         mode_rejected = True
-    wrap_env = cli.build_wrap_env(base_env={})
+    wrap_env = cli_ns["build_wrap_env"](base_env={})
     pythonpath = wrap_env.get("PYTHONPATH", "")
     add(
         "wrap_env_sets_bolt_on_without_spawn",
@@ -505,6 +527,7 @@ def _stdlib_slice(root: Path, scratch: Path) -> dict:
             "bolt_on": wrap_env.get("HKV_BOLT_ON"),
             "pythonpath_mentions_sitehook": "sitehook" in pythonpath,
             "spawned": False,
+            "method": "function AST, module not imported",
         },
     )
 
@@ -655,15 +678,22 @@ def main(argv: list[str] | None = None) -> int:
 
     scratch = args.scratch if args.scratch is not None else out.parent / "scratch"
     slice_error = None
-    try:
-        measured = run_stdlib_slice(upstream, scratch)
-        result["executed_upstream_import"] = True
-        result["stdlib_slice"] = measured
-        result["package_init_executed"] = package_init_was_executed()
-    except Exception as exc:
-        slice_error = scrub(f"{type(exc).__name__}: {exc}")[:300]
+    if not pin_match:
+        # Do not import or exec upstream code until the pinned head matches.
+        slice_error = "pin mismatch; upstream slice not run"
+        result["executed_upstream_import"] = False
         result["stdlib_slice"] = {"error": slice_error, "checks": []}
-        result["package_init_executed"] = package_init_was_executed()
+        result["package_init_executed"] = False
+    else:
+        try:
+            measured = run_stdlib_slice(upstream, scratch)
+            result["executed_upstream_import"] = True
+            result["stdlib_slice"] = measured
+            result["package_init_executed"] = package_init_was_executed()
+        except Exception as exc:
+            slice_error = scrub(f"{type(exc).__name__}: {exc}")[:300]
+            result["stdlib_slice"] = {"error": slice_error, "checks": []}
+            result["package_init_executed"] = package_init_was_executed()
 
     cache_after = cache_dir.exists()
     result["native_user_cache_existed_before"] = cache_before

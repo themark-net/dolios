@@ -149,6 +149,7 @@
       "detail": {
         "bad_mode_rejected": true,
         "bolt_on": "1",
+        "method": "function AST, module not imported",
         "prefill_mode_ok": true,
         "pythonpath_mentions_sitehook": true,
         "spawned": false
@@ -807,6 +808,7 @@
         "detail": {
           "bad_mode_rejected": true,
           "bolt_on": "1",
+          "method": "function AST, module not imported",
           "prefill_mode_ok": true,
           "pythonpath_mentions_sitehook": true,
           "spawned": false
@@ -826,7 +828,6 @@
     "loaded_modules": [
       "horizonkv",
       "horizonkv._gen_gc",
-      "horizonkv.cli",
       "horizonkv.crypto",
       "horizonkv.direct_io",
       "horizonkv.handoff"
