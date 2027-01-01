@@ -1,6 +1,6 @@
 {
   "name": "spool",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/256-spool.md",
   "github": "https://github.com/matt-quant-heads-io/spool",
@@ -35,7 +35,9 @@
     "pin:fefc97f012ae3e1a982fc38b30dda246983c21ab",
     "post:https://x.com/MatthewSiper/status/2138102359720906985",
     "context:https://x.com/Letta_AI/status/2137912782268068219",
-    "repo:https://github.com/matt-quant-heads-io/spool"
+    "repo:https://github.com/matt-quant-heads-io/spool",
+    "probe:eval/evals/spool/results.json",
+    "probe:eval/evals/spool/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -71,6 +73,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-30"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2027-01-01",
+      "verdict": "VERDICT.json"
     }
   ]
 }
