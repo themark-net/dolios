@@ -10,8 +10,8 @@ Cards: 215. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 97 |
-| I1 | 91 |
+| I0 | 96 |
+| I1 | 92 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -158,7 +158,7 @@ Cards: 215. I2+: 27.
 | Hermes Teammates | I0 | awareness |
 | Hindsight | I0 | awareness |
 | HiRoute | I2 | adhoc_probe |
-| horizonkv | I0 | awareness |
+| horizonkv | I1 | awareness |
 | Hyper-Extract | I0 | awareness |
 | Hyperframes | I1 | catalog_default |
 | imcodes | I0 | awareness |
