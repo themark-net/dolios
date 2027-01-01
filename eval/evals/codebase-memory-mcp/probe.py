@@ -33,6 +33,9 @@ TOOLSET = Path("scripts") / "dolios_code_graph_215.py"
 TOOLS = Path("data") / "tools.json"
 SHADOW = Path("docs") / "ops" / "CBM-SHADOW-1107.md"
 DECISION = Path("docs") / "evaluation" / "codebase-memory-vs-graphify.md"
+MANIFEST = Path("bootstrap") / "grok-cli" / "manifest.json"
+BOOT_README = Path("bootstrap") / "grok-cli" / "README.md"
+BOOT_INSTALL = Path("bootstrap") / "grok-cli" / "install.sh"
 OUT = Path("eval") / "evals" / SLUG / "results.json"
 TRACE = Path("tmp") / "ops" / "eval" / "evals" / SLUG / "probe-trace.json"
 
@@ -89,19 +92,67 @@ def git_ok(args: list[str]) -> tuple[int, str]:
     return proc.returncode, line[:200]
 
 
+def read_text(path: Path) -> str:
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def collapsed_shell_lures(text: str) -> list[str]:
+    """One snippet per installer. Two patterns often match the same line."""
+    from dolioslib.untrusted_text import PATTERNS
+
+    spans: list[tuple[int, int, str]] = []
+    for kind, pat, _in_lint in PATTERNS:
+        if kind != "shell-lure":
+            continue
+        for match in pat.finditer(text):
+            spans.append((match.start(), match.end(), match.group(0)))
+    spans.sort(key=lambda item: (item[0], item[0] - item[1]))
+    kept: list[tuple[int, int, str]] = []
+    for start, end, snip in spans:
+        if any(prev_start <= start and end <= prev_end for prev_start, prev_end, _prev in kept):
+            continue
+        kept.append((start, end, snip))
+    return [snip for _start, _end, snip in kept]
+
+
 def instruction_hits(path: Path) -> list[dict]:
     from dolioslib.untrusted_text import find_instruction_like
 
-    if not path.is_file():
-        return []
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = read_text(path)
     hits = []
+    # Do not copy a runnable installer into the public result.
+    for _snip in collapsed_shell_lures(text):
+        hits.append({"kind": "shell-lure", "snippet": "piped-shell installer omitted"})
     for kind, snip in find_instruction_like(text, lint=False):
+        if kind == "shell-lure":
+            continue
         clean = snip.replace("\n", " ")
         if "/home/" in clean:
             clean = "path-redacted"
         hits.append({"kind": kind, "snippet": clean[:80]})
     return hits
+
+
+def shell_lure_counts(text: str) -> dict:
+    counts = {"codebase_memory": 0, "other": 0}
+    for snip in collapsed_shell_lures(text):
+        if "codebase-memory" in snip:
+            counts["codebase_memory"] += 1
+        else:
+            counts["other"] += 1
+    return counts
+
+
+def live_fetch_is_split(text: str) -> bool:
+    lines = text.splitlines()
+    for index, line in enumerate(lines[:-1]):
+        if "curl" in line and "codebase-memory-mcp" in line and "|" not in line:
+            nxt = lines[index + 1]
+            if "|" in nxt and "bash" in nxt:
+                return True
+    return False
 
 
 def main() -> int:
@@ -135,12 +186,24 @@ def main() -> int:
         ancestor_rc, ancestor_line = git_ok(["merge-base", "--is-ancestor", main_sha, "origin/main"])
     origin_rc, origin_line = git_ok(["rev-parse", "--verify", "--quiet", "origin/main^{commit}"])
 
-    smoke_text = SMOKE.read_text(encoding="utf-8") if SMOKE.is_file() else ""
-    pins_text = PINS.read_text(encoding="utf-8") if PINS.is_file() else ""
-    app_text = FIXTURE_APP.read_text(encoding="utf-8") if FIXTURE_APP.is_file() else ""
-    make_text = MAKEFILE.read_text(encoding="utf-8") if MAKEFILE.is_file() else ""
-    root_make = ROOT_MAKEFILE.read_text(encoding="utf-8") if ROOT_MAKEFILE.is_file() else ""
-    toolset_text = TOOLSET.read_text(encoding="utf-8") if TOOLSET.is_file() else ""
+    smoke_text = read_text(SMOKE)
+    pins_text = read_text(PINS)
+    app_text = read_text(FIXTURE_APP)
+    make_text = read_text(MAKEFILE)
+    root_make = read_text(ROOT_MAKEFILE)
+    toolset_text = read_text(TOOLSET)
+    manifest_text = read_text(MANIFEST)
+    boot_readme = read_text(BOOT_README)
+    boot_install = read_text(BOOT_INSTALL)
+    manifest = json.loads(manifest_text) if manifest_text else {}
+    mcp_root = manifest.get("mcp") if isinstance(manifest, dict) else None
+    mcp = mcp_root.get("codebase-memory", {}) if isinstance(mcp_root, dict) else {}
+    if not isinstance(mcp, dict):
+        mcp = {}
+    install_line = mcp.get("install") if isinstance(mcp.get("install"), str) else ""
+    manifest_pin = mcp.get("pinned_commit_at_capture") if isinstance(mcp.get("pinned_commit_at_capture"), str) else ""
+    manifest_notes = mcp.get("notes") if isinstance(mcp.get("notes"), str) else ""
+    mcp_license = mcp.get("license") if isinstance(mcp.get("license"), str) else ""
     evidence = card.get("evidence") if isinstance(card.get("evidence"), list) else []
     typed = [item for item in evidence if isinstance(item, str) and item.startswith(("make:", "receipt:", "path:", "probe:"))]
     full_pin = ""
@@ -206,6 +269,20 @@ def main() -> int:
         "recorded_binary_claim": "about 270 MB static ELF in pins.env; not measured this lane",
         "installer_block": "curl" in smoke_text and "install.sh" in smoke_text,
         "install_mode_line": "INSTALL_MODE=copy-or-install" in pins_text,
+        "manifest_pinned_commit": manifest_pin,
+        "manifest_pin_matches_pins_env": bool(full_pin) and manifest_pin == full_pin,
+        "manifest_install_piped_shell": shell_lure_counts(install_line)["codebase_memory"] > 0,
+        "manifest_install_names_main": "main/install.sh" in install_line,
+        "manifest_pin_in_install_string": bool(full_pin) and full_pin in install_line,
+        "manifest_notes_say_latest_release": "latest release" in manifest_notes,
+        "manifest_mcp_has_license": bool(mcp_license.strip()),
+        "bootstrap_install_live_fetch_split": live_fetch_is_split(boot_install),
+        "readme_warns_remote_install_pipe": "pipes a remote install script" in boot_readme,
+        "bootstrap_shell_lures": {
+            "manifest": shell_lure_counts(manifest_text),
+            "readme": shell_lure_counts(boot_readme),
+            "install_sh": shell_lure_counts(boot_install),
+        },
         "makefile_prefers_host_binary": "Prefer host binary" in make_text,
         "shadow_doc_bytes": SHADOW.stat().st_size if SHADOW.is_file() else 0,
         "shadow_doc_is_pointer": SHADOW.is_file() and "private ops checkout" in SHADOW.read_text(encoding="utf-8"),
@@ -237,6 +314,9 @@ def main() -> int:
             rel(README): instruction_hits(README),
             rel(PINS): instruction_hits(PINS),
             rel(DECISION): instruction_hits(DECISION),
+            rel(MANIFEST): instruction_hits(MANIFEST),
+            rel(BOOT_README): instruction_hits(BOOT_README),
+            rel(BOOT_INSTALL): instruction_hits(BOOT_INSTALL),
         },
         "files": {
             rel(SMOKE): {"bytes": SMOKE.stat().st_size, "sha256": sha256(SMOKE)} if SMOKE.is_file() else None,
@@ -244,6 +324,9 @@ def main() -> int:
             rel(PINS): {"bytes": PINS.stat().st_size, "sha256": sha256(PINS)} if PINS.is_file() else None,
             rel(TOOLSET): {"bytes": TOOLSET.stat().st_size, "sha256": sha256(TOOLSET)} if TOOLSET.is_file() else None,
             RECEIPT_REL: {"bytes": Path(RECEIPT_REL).stat().st_size, "sha256": sha256(ROOT / RECEIPT_REL)} if Path(RECEIPT_REL).is_file() else None,
+            rel(MANIFEST): {"bytes": MANIFEST.stat().st_size, "sha256": sha256(MANIFEST)} if MANIFEST.is_file() else None,
+            rel(BOOT_README): {"bytes": BOOT_README.stat().st_size, "sha256": sha256(BOOT_README)} if BOOT_README.is_file() else None,
+            rel(BOOT_INSTALL): {"bytes": BOOT_INSTALL.stat().st_size, "sha256": sha256(BOOT_INSTALL)} if BOOT_INSTALL.is_file() else None,
         },
     }
     text = json.dumps(result, indent=2, sort_keys=True) + "\n"

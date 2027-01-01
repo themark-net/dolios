@@ -3,6 +3,21 @@
   "binary_executed": false,
   "binary_on_path": false,
   "binary_path_kind": "absent",
+  "bootstrap_install_live_fetch_split": true,
+  "bootstrap_shell_lures": {
+    "install_sh": {
+      "codebase_memory": 1,
+      "other": 1
+    },
+    "manifest": {
+      "codebase_memory": 1,
+      "other": 0
+    },
+    "readme": {
+      "codebase_memory": 0,
+      "other": 1
+    }
+  },
   "card_catalog_github": "https://github.com/DeusData/codebase-memory-mcp",
   "card_evidence": [
     "make:smoke-codebase-memory",
@@ -25,6 +40,18 @@
   "example_bytes": 4262,
   "example_file_count": 6,
   "files": {
+    "bootstrap/grok-cli/README.md": {
+      "bytes": 9313,
+      "sha256": "774e346bd6092eef9ec72d33dc6350eb7270add7f9d987611d5ae97f661c2897"
+    },
+    "bootstrap/grok-cli/install.sh": {
+      "bytes": 13255,
+      "sha256": "82705f883a6dde9b58c3885fc9c7505f13d4e38dc4c00c7f3c0b21c3fe137f67"
+    },
+    "bootstrap/grok-cli/manifest.json": {
+      "bytes": 9262,
+      "sha256": "3e679d2931ab8e790712a1141fe150ac49ea4ce32b669924bc6338083dfb63f1"
+    },
     "eval/integrate/codebase-memory-mcp/receipt.json": {
       "bytes": 451,
       "sha256": "78faa6cfaf33f854f81a575bf5de86640e15a70b9701662e8d93f321699ff762"
@@ -51,6 +78,28 @@
   "installed": false,
   "installer_block": true,
   "instruction_hits": {
+    "bootstrap/grok-cli/README.md": [
+      {
+        "kind": "shell-lure",
+        "snippet": "piped-shell installer omitted"
+      }
+    ],
+    "bootstrap/grok-cli/install.sh": [
+      {
+        "kind": "shell-lure",
+        "snippet": "piped-shell installer omitted"
+      },
+      {
+        "kind": "shell-lure",
+        "snippet": "piped-shell installer omitted"
+      }
+    ],
+    "bootstrap/grok-cli/manifest.json": [
+      {
+        "kind": "shell-lure",
+        "snippet": "piped-shell installer omitted"
+      }
+    ],
     "data/stages/codebase-memory-mcp.json": [],
     "docs/evaluation/codebase-memory-vs-graphify.md": [],
     "examples/codebase-memory-mcp/README.md": [],
@@ -71,8 +120,15 @@
   "license_file_in_example": false,
   "license_on_card": false,
   "makefile_prefers_host_binary": true,
+  "manifest_install_names_main": true,
+  "manifest_install_piped_shell": true,
+  "manifest_mcp_has_license": false,
+  "manifest_notes_say_latest_release": true,
+  "manifest_pin_in_install_string": false,
+  "manifest_pin_matches_pins_env": true,
+  "manifest_pinned_commit": "ee68144af5453addda995a27cce8142999f318fb",
   "met_threshold": true,
-  "origin_main_line": "3f7328390d1031790476e095418d350cad785779",
+  "origin_main_line": "c875ee0bd659a1b1434c4876986050b26128b1d4",
   "origin_main_rc": 0,
   "pin_prefix_match": true,
   "pins_env_full_pin": "ee68144af5453addda995a27cce8142999f318fb",
@@ -86,6 +142,7 @@
   "prose_fallback": {},
   "quarantine_env_set": false,
   "quarantine_slug_present": false,
+  "readme_warns_remote_install_pipe": true,
   "receipt_main_sha": "985aedc0c46cf61ddea847e033d595a51338e8be",
   "receipt_outcome": "ok",
   "receipt_problem": null,

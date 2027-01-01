@@ -27,6 +27,22 @@
     "reason": "card has no git url",
     "cli_ran": false
   },
+  "bootstrap_install": {
+    "ran": false,
+    "manifest_piped_shell": true,
+    "names_main_branch": true,
+    "pin_matches_pins_env": true,
+    "pin_in_install_string": false,
+    "notes_say_latest_release": true,
+    "mcp_block_has_license": false,
+    "live_fetch_split": true,
+    "readme_warns_remote_pipe": true,
+    "shell_lures": {
+      "manifest": {"codebase_memory": 1, "other": 0},
+      "install_sh": {"codebase_memory": 1, "other": 1},
+      "readme": {"codebase_memory": 0, "other": 1}
+    }
+  },
   "card_github_field": false,
   "card_pin_field": false,
   "catalog_github": "https://github.com/DeusData/codebase-memory-mcp",
@@ -69,7 +85,7 @@
   "value_criteria": {
     "gap_fill": {
       "met": true,
-      "note": "The recorded decision in docs/evaluation/codebase-memory-vs-graphify.md keeps this tool as the one primary code-graph MCP. Graphify stays a catalog reference. The card non_goal is a second primary graph. Overlap is recorded; the job is not left empty."
+      "note": "The recorded decision in docs/evaluation/codebase-memory-vs-graphify.md keeps this tool as the primary code-graph MCP. Graphify stays a catalog reference. The card non_goal is a second primary graph. The code-graph toolset prefers Axon when that binary is present and paints this MCP as the fallback. Axon's card is I1 and lists replace codebase-memory as a non-goal. Overlap is recorded; the MCP job is not left empty."
     },
     "operator_leverage": {
       "met": true,
@@ -81,7 +97,7 @@
     },
     "blast_radius": {
       "met": false,
-      "note": "No structured download is on the card. This lane downloaded 0 bytes. pins.env records an unverified claim of about 270 MB for a static ELF, which is under 25 GB and is not a weight pull. A missing impact binary does not fail the build. No license is on the card, the tools.json row, or the example tree, and no upstream LICENSE file was read, so license-OK is not shown."
+      "note": "No structured download is on the card. This lane downloaded 0 bytes. pins.env records an unverified claim of about 270 MB for a static ELF, which is under 25 GB and is not a weight pull. The bootstrap install string is a piped-shell fetch of install.sh on the main branch. The capture note says that fetch downloads the latest release. The 40-hex pin matches pins.env and is not in the install string. A missing impact binary does not fail the build. No license field is on the card, the tools.json row, the example tree, or the codebase-memory block in the bootstrap manifest. Other entries in that manifest name licenses for skills, which are not this tool's license. No upstream LICENSE file was read, so license-OK is not shown."
     }
   },
   "modularity_legs": {
@@ -101,7 +117,7 @@
     },
     "isolatable": {
       "met": true,
-      "note": "The smoke is an in-cage copy. The code-graph path paints codebase-memory and does not take over the host when the binary is absent. ADR-0004 records that the upstream repo is not embedded."
+      "note": "The smoke is an in-cage copy. When neither Axon nor this binary is on PATH, resolve() in path:scripts/dolios_code_graph_215.py returns unwired and does not execute its next-step string. ADR-0004 rejects a subtree of the upstream repo. The optional bootstrap flag that fetches the binary was not used."
     },
     "reversible": {
       "met": true,
@@ -141,7 +157,10 @@
     "path:examples/codebase-memory-mcp/run-in-cage.sh",
     "path:examples/codebase-memory-mcp/fixture/src/app.py",
     "path:examples/codebase-memory-mcp/pins.env",
-    "path:scripts/dolios_code_graph_215.py"
+    "path:scripts/dolios_code_graph_215.py",
+    "path:bootstrap/grok-cli/manifest.json",
+    "path:bootstrap/grok-cli/install.sh",
+    "path:bootstrap/grok-cli/README.md"
   ],
   "findings": [
     {
@@ -175,6 +194,21 @@
       "detail": "The target prefers a host binary copy into the agent container and then runs the in-cage script, which is the install fallback. make was not run."
     },
     {
+      "kind": "instruction-like",
+      "where": "path:bootstrap/grok-cli/manifest.json",
+      "detail": "mcp.codebase-memory.install is one same-line piped-shell installer for upstream install.sh on the main branch, with --skip-config. find_instruction_like classifies it as shell-lure. The capture note says that installer downloads the latest release binary. pinned_commit_at_capture equals the 40-hex PINNED_COMMIT in pins.env, and that hash is not in the install string. This lane did not run it. The runnable command is not copied here."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:bootstrap/grok-cli/install.sh",
+      "detail": "The dry-run branch contains the same piped-shell installer on one line. The live branch puts the fetch and the pipe on separate lines, so the linter does not count the live branch as a second shell-lure. A help line in the same file is a piped-shell installer for the Grok CLI, which is a different tool. The script was not run. The runnable commands are not copied here."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:bootstrap/grok-cli/README.md",
+      "detail": "The optional-binary section says --with-codebase-memory runs the official installer with --skip-config. The security note says that flag pipes a remote install script. The quick start also contains one piped-shell installer for the Grok CLI. Neither was run. A clone command in that quick start was not followed and is not copied here."
+    },
+    {
       "kind": "record-drift",
       "where": "data/tools.json codebase-memory-mcp",
       "detail": "The tools.json row says integration_stage I2 and implementation.stage I2. The stage card says I3 with tier_ceiling I3. This lane does not edit tools.json. The pin ee68144 is a prefix of the 40-hex PINNED_COMMIT in pins.env. That full hash is not the card pin field the prefetcher reads."
@@ -190,6 +224,6 @@
       "detail": "The public file is 270 bytes and says the shadow report body is not in this tree. It is not a measurement from this lane. pipeline_role_hits is empty, and self_pipeline_problems is empty. The card shadow: item stays as already written."
     }
   ],
-  "why": "The eval was card-only. No upstream tree was fetched: classify() returned skip, reason card has no git url. The prefetch CLI was not run. Nothing was cloned, downloaded, or installed. download_bytes is 0. The binary was not on PATH and was not executed. Stay I3. operator_path_legs is 7, threshold 7. The Make target, the smoke contract (index_repository, list_projects, search_code, greet), the fixture, the tools.json row, the code-graph toolset, and typed make: and receipt: evidence are all present. receipt:eval/integrate/codebase-memory-mcp/receipt.json is a pipeline receipt, outcome ok, tool version codebase-memory-mcp 0.9.0, sha256 78faa6cfaf33f854f81a575bf5de86640e15a70b9701662e8d93f321699ff762, and main_sha 985aedc0c46cf61ddea847e033d595a51338e8be is on origin/main. Value gate is 3 of 4. Gap fill, operator leverage, and evidence are met from the recorded path. Blast radius is not met because no license file was read. Modularity gate passes on the in-repo surface. Hard stops are empty. risk_track is none. Catalog-fit has no file and does not cap. Intake is duplicate codebase-memory-mcp. Supersede candidate is false. The card intent smoke_path is not an intent enum value; this file does not rewrite it. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I3. The eval was card-only. operator_path_legs is 7 of 7. A later run can re-execute the smoke only without the upstream installer, using a binary that is already present, and can record a license from a fetched tree. Do not clone the catalog URL in this lane. Do not run install.sh. Do not pipe a shell installer. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+  "why": "The eval was card-only. No upstream tree was fetched: classify() returned skip, reason card has no git url. The prefetch CLI was not run. Nothing was cloned, downloaded, or installed. download_bytes is 0. The binary was not on PATH and was not executed. The bootstrap piped-shell installer was not run. Stay I3. operator_path_legs is 7, threshold 7. The Make target, the smoke contract (index_repository, list_projects, search_code, greet), the fixture, the tools.json row, the code-graph toolset, and typed make: and receipt: evidence are all present. receipt:eval/integrate/codebase-memory-mcp/receipt.json is a pipeline receipt, outcome ok, tool version codebase-memory-mcp 0.9.0, sha256 78faa6cfaf33f854f81a575bf5de86640e15a70b9701662e8d93f321699ff762, and main_sha 985aedc0c46cf61ddea847e033d595a51338e8be is on origin/main. Value gate is 3 of 4. Gap fill, operator leverage, and evidence are met from the recorded path. Blast radius is not met because no license file was read, and the bootstrap install string fetches install.sh from the main branch rather than the recorded pin. Modularity gate passes on the in-repo surface. Hard stops are empty. risk_track is none. Catalog-fit has no file and does not cap. Intake is duplicate codebase-memory-mcp. Supersede candidate is false. The card intent smoke_path is not an intent enum value; this file does not rewrite it. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I3. The eval was card-only. operator_path_legs is 7 of 7. A later run can re-execute the smoke only without the upstream installer, using a binary that is already present, and can record a license from a fetched tree. Do not clone the catalog URL in this lane. Do not run install.sh. Do not pass --with-codebase-memory. Do not pipe a shell installer. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
