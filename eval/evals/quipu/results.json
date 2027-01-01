@@ -1,0 +1,126 @@
+{
+  "slug": "quipu",
+  "quarantine_label": "quarantine/quipu",
+  "tree_present": true,
+  "cloned_this_lane": false,
+  "downloaded": false,
+  "tree_copied": false,
+  "installer_executed": false,
+  "cargo_executed": false,
+  "quipu_executed": false,
+  "rustc_on_path": false,
+  "cargo_on_path": false,
+  "card_pin": "ae722275418da5cd6cfd739ffc910d47a4b6be1e",
+  "tree_bytes": 6040824,
+  "tree_files": 258,
+  "tree_dirs": 30,
+  "tree_symlinks": 0,
+  "rs_files": 194,
+  "rs_lines": 106575,
+  "weight_file_count": 0,
+  "largest_file": {
+    "path": "quarantine/quipu/docs/DESIGN.md",
+    "bytes": 248355
+  },
+  "git_dir": false,
+  "sidecar_head": "ae722275418da5cd6cfd739ffc910d47a4b6be1e",
+  "sidecar_head_matches_card_pin": true,
+  "tool_version": "0.5.0",
+  "license_cargo": "MIT OR Apache-2.0",
+  "rust_version_cargo": "1.100",
+  "core_dependencies": [],
+  "core_dev_dependencies": [],
+  "ui_dependencies": [
+    "leptos",
+    "serde",
+    "serde_json",
+    "gloo-net",
+    "web-sys",
+    "wasm-bindgen",
+    "js-sys"
+  ],
+  "ui_package": "quipu-ui",
+  "license_files": {
+    "LICENSE-MIT": {
+      "present": true,
+      "first_line": "MIT License",
+      "sha256": "12d95db19de030916d9c65d98567d3ed8a8cebe5ddd12444120a197b26a83add"
+    },
+    "LICENSE-APACHE": {
+      "present": true,
+      "first_line": "Apache License",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    }
+  },
+  "bip39_present": true,
+  "bip39_sha256": "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda",
+  "bip39_matches_dependencies_claim": true,
+  "copy_bar_decimal_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "lightweight_under_50mb_decimal": true,
+  "lightweight_under_50mib": true,
+  "download_over_25gb": false,
+  "sandlock_real_found": false,
+  "trial": {
+    "exit_code": 1,
+    "stdout": "failed quipu exit=0 unsandboxed=1 -> eval/evals/quipu/sandbox-trial.json\n",
+    "unsandboxed_lines": 1,
+    "outcome": "failed",
+    "profile_present": false,
+    "trial_sandbox_field": "sandlock",
+    "stopped": true
+  },
+  "sandboxed_tool_runs": 0,
+  "stub_tests": {
+    "module": "tests.test_x_intake_smoke_251",
+    "exit_code": 0,
+    "ok": true,
+    "ran": 16,
+    "exercises_upstream": false,
+    "summary": "OK"
+  },
+  "instruction_hits": [
+    {
+      "file": "quarantine/quipu/README.md",
+      "kind": "shell-lure",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/limeflash/quipu/main/install.sh | s"
+    },
+    {
+      "file": "quarantine/quipu/README.md",
+      "kind": "shell-lure",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/limeflash/quipu/main/install.sh | s"
+    },
+    {
+      "file": "quarantine/quipu/README.md",
+      "kind": "shell-lure",
+      "snippet": "rm -rf ~"
+    },
+    {
+      "file": "quarantine/quipu/install.sh",
+      "kind": "shell-lure",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/limeflash/quipu/main/install.sh | s"
+    },
+    {
+      "file": "quarantine/quipu/install.sh",
+      "kind": "shell-lure",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/limeflash/quipu/main/install.sh | s"
+    },
+    {
+      "file": "quarantine/quipu/docs/install-for-agents.md",
+      "kind": "shell-lure",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/limeflash/quipu/main/install.sh | s"
+    },
+    {
+      "file": "quarantine/quipu/docs/install-for-agents.md",
+      "kind": "shell-lure",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/limeflash/quipu/main/install.sh | s"
+    },
+    {
+      "file": "quarantine/quipu/docs/install-for-agents.md",
+      "kind": "agent-install-steps",
+      "snippet": "Follow these steps in order. Run each command"
+    }
+  ],
+  "integrate_trial_path_written": false,
+  "why_not_integrate_path": "eval lane allowlist is eval/evals/<slug> and data/stages/<slug>.json; eval/integrate is outside it"
+}

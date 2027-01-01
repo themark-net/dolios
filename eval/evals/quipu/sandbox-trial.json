@@ -1,0 +1,18 @@
+{
+  "slug": "quipu",
+  "run_kind": "sandbox-trial",
+  "sandbox": "sandlock",
+  "wrapper": "scripts/integrations/sandlock/trial.py (wrap.py --action run, DOLIOS_SANDLOCK=all, SANDLOCK_BIN=confine.py)",
+  "started": "2027-01-01T06:24:14Z",
+  "finished": "2027-01-01T06:24:14Z",
+  "command": [
+    "/bin/true"
+  ],
+  "exit_code": 0,
+  "unsandboxed_lines": 1,
+  "profile": null,
+  "tool_version": "0.5.0",
+  "pin": "ae722275418da5cd6cfd739ffc910d47a4b6be1e",
+  "did": "confinement check of /bin/true; quipu was not started",
+  "outcome": "failed"
+}

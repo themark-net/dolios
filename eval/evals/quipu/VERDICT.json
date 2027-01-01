@@ -1,0 +1,214 @@
+{
+  "metric": "sandboxed_tool_runs",
+  "threshold": 1,
+  "value": 0,
+  "sandboxed_tool_runs": 0,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "awareness",
+  "eval_mode": "quarantine",
+  "read_date": "2027-01-01",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/quipu",
+  "cloned_this_lane": false,
+  "downloaded": false,
+  "tree_copied": false,
+  "installed": false,
+  "installer_executed": false,
+  "cargo_executed": false,
+  "quipu_executed": false,
+  "rustc_on_path": false,
+  "cargo_on_path": false,
+  "github": "https://github.com/limeflash/quipu",
+  "pin": "ae722275418da5cd6cfd739ffc910d47a4b6be1e",
+  "git_dir": false,
+  "sidecar_head_matches_card_pin": true,
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "tool_version": "0.5.0",
+  "license_cargo": "MIT OR Apache-2.0",
+  "rust_version_cargo": "1.100",
+  "license_files": {
+    "LICENSE-MIT": "12d95db19de030916d9c65d98567d3ed8a8cebe5ddd12444120a197b26a83add",
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+  },
+  "core_dependencies": [],
+  "ui_package": "quipu-ui",
+  "ui_dependencies": ["leptos", "serde", "serde_json", "gloo-net", "web-sys", "wasm-bindgen", "js-sys"],
+  "tree_bytes": 6040824,
+  "tree_files": 258,
+  "tree_dirs": 30,
+  "tree_symlinks": 0,
+  "rs_files": 194,
+  "rs_lines": 106575,
+  "weight_file_count": 0,
+  "largest_file": {
+    "path": "quarantine/quipu/docs/DESIGN.md",
+    "bytes": 248355
+  },
+  "copy_bar_decimal_bytes": 50000000,
+  "copy_bar_mib_bytes": 52428800,
+  "lightweight_under_50mb_decimal": true,
+  "lightweight_under_50mib": true,
+  "download_bytes": 0,
+  "download_over_25gb": false,
+  "bip39_sha256": "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda",
+  "bip39_matches_dependencies_claim": true,
+  "sandlock_real_found": false,
+  "trial": {
+    "path": "eval/evals/quipu/sandbox-trial.json",
+    "integrate_path_written": false,
+    "run_kind": "sandbox-trial",
+    "outcome": "failed",
+    "command_exit_code": 0,
+    "trial_py_exit_code": 1,
+    "unsandboxed_lines": 1,
+    "profile_present": false,
+    "command": ["/bin/true"],
+    "quipu_started": false
+  },
+  "measured": {
+    "sandboxed_tool_runs": 0,
+    "unsandboxed_lines": 1,
+    "tree_bytes": 6040824,
+    "lightweight_under_50mib": true,
+    "stub_tests_ran": 16,
+    "stub_tests_ok": true
+  },
+  "stub_tests": {
+    "module": "tests.test_x_intake_smoke_251",
+    "ran": 16,
+    "ok": true,
+    "exercises_upstream": false
+  },
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "codebase-memory-mcp is I3 for a code graph. Hindsight is I0 agent memory and its verdict failed both gates. Quipu's card describes daemon-free session memory, and catalog-fit fit at 0.85 is advisory. No retain, recall, or search comparison ran. The README number table was not reproduced."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "rustc and cargo are not on PATH. The pinned rust-version is 1.100. Nothing was built, so there is no day-of-glue measurement and no hook latency or redaction timing."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The documented quickstart is a piped installer. It was not run. quipu eval redaction was not run. The in-repo smoke is metadata-only. Sixteen stub tests passed and do not build or launch the binary."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "Dual license MIT OR Apache-2.0, 6040824 bytes, no weight file, no symlink, nothing installed, 0 bytes downloaded. Under the 50 MiB copy bar and under 25 GB. Not made the product runtime. The installer and quipu install, which the docs say edit agent configs, were not run."
+    }
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Hook capture, redaction before disk, and an absolute QUIPU_HOME override are in the tree. The card text does not carry the command list or the redaction rule order.",
+    "bounded_surface": "One memory package with an empty dependency table, plus a separate ui package that the memory crate does not link. 258 files, 6040824 bytes, under 50 MiB.",
+    "isolatable": "Nothing was wired into the product runtime and the tree was not copied. A later cache copy can set an absolute store root. This lane did not build that copy. The installer was not run.",
+    "reversible": "The pin and the catalog entry remain. No binary was installed."
+  },
+  "repo_rows": {
+    "tools_md": false,
+    "tools_json": false,
+    "catalog_fit_file": true,
+    "main_receipt": false
+  },
+  "catalog_fit": {
+    "verdict": "fit",
+    "confidence": 0.85,
+    "gate": 0.85,
+    "fit": true,
+    "advisory": true
+  },
+  "evidence": [
+    "probe:eval/evals/quipu/results.json",
+    "probe:eval/evals/quipu/probe.py",
+    "probe:eval/evals/quipu/sandbox-trial.json",
+    "path:examples/x-intake-local/smoke_251.py",
+    "path:tests/test_x_intake_smoke_251.py"
+  ],
+  "intake": {
+    "source": "https://github.com/limeflash/quipu",
+    "line": "duplicate quipu data/stages/quipu.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "Quipu stores coding-agent session memory in one local binary. It does not watch outside sources for new tools, keep a stage card per tool, score catalog tools on I0-I4, or land a catalog tool with a run on main. Its own eval harness is not the catalog evaluate lane. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "instruction_findings": [
+    "dolioslib.untrusted_text.find_instruction_like on quarantine/quipu README.md, install.sh, install.ps1, docs/install-for-agents.md, QUARANTINE.json, DEPENDENCIES.md, Cargo.toml, docs/DESIGN.md, data/stages/quipu.json, and sources/entries/251-quipu.md. Hits are in probe:eval/evals/quipu/results.json. Not followed.",
+    "README.md and install.sh contain a curl-to-sh installer line for raw.githubusercontent.com limeflash/quipu main install.sh. Two shell-lure patterns match that same line, so the hit list names it twice. Not run.",
+    "docs/install-for-agents.md opens by addressing a coding agent and says to follow steps in order and run each command, including the same installer and quipu install for claude-code, codex, opencode, and vibe. Not followed. No agent config was edited.",
+    "README.md build-from-source steps include removing a ui directory under the home local bin and copying ui/dist there, plus rustup target add and cargo install trunk. Not run. install.ps1's header is an irm-to-iex installer line. The library did not flag it. Not run.",
+    "QUARANTINE.json says the tree is data and names a stripped CLAUDE.md. No instruction-like hit in that file. The stripped file was not present and was not followed.",
+    "The stage card next_gate and the catalog entry say not to run the upstream installer and not to edit live agent configs. Those sentences were read as data. The installer stayed unrun because the eval skill forbids upstream installers and because wrap.py logged sandlock: unsandboxed."
+  ],
+  "rules_printed": {
+    "note": "promotion_rules.py on the stored card, with this verdict. Apply retype_evidence appends probe:eval/evals/quipu/results.json and probe:eval/evals/quipu/probe.py before it judges, so I2 would then pass R-evidence and would still fail S-sandlock-verdict. This verdict proposes I1, which already passes. catalog_auto_raise.py --dry-run printed skip quipu R-value-gate: value_gate fail and wrote nothing. --launch-check quipu printed launch quipu security-sandbox on the I0 card.",
+    "target_I1": [
+      "pass R-not-excluded",
+      "pass R-evidence evidence I1: entry, pin, other",
+      "pass R-tier-ceiling tier_ceiling I2"
+    ],
+    "target_I2": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin, other",
+      "pass R-tier-ceiling tier_ceiling I2",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "fail S-sandlock-verdict security verdict without sandbox sandlock",
+      "pass R-catalog-fit verdict fit"
+    ],
+    "target_I3": [
+      "pass R-not-excluded",
+      "fail R-evidence evidence I1: entry, pin, other",
+      "fail R-tier-ceiling tier_ceiling I2 caps I3",
+      "pass HS-live-money",
+      "pass HS-release-deploy",
+      "pass HS-secrets",
+      "pass HS-runtime-takeover",
+      "pass HS-gpu-unapproved",
+      "pass HS-pull-over-25gb-unapproved",
+      "pass R-modularity-gate modularity_gate pass",
+      "fail S-sandlock-verdict security verdict without sandbox sandlock",
+      "pass R-catalog-fit verdict fit",
+      "fail R-value-gate value_gate fail",
+      "fail R-main-receipt missing-main-receipt",
+      "pass R-self-pipeline",
+      "fail S-sandlock-trial-clean no eval/integrate/quipu/sandbox-trial.json",
+      "fail S-profile-readonly no eval/integrate/quipu/sandbox-trial.json",
+      "fail S-wiring card has no wiring",
+      "fail S-ci-green eval-structural not green on origin/main 3f732839"
+    ]
+  },
+  "reason": "Propose I1. sandboxed_tool_runs is 0, threshold 1. wrap.py logged sandlock: unsandboxed, confine.py found no sandlock binary, and the trial stopped before any quipu command. Value is 1 of 4. Modularity is 4 of 4 on the tree, and I2 still needs a sandlock verdict this run cannot record. The card stays for the apply script.",
+  "why": "The pinned tree at quarantine/quipu matches card pin ae722275418da5cd6cfd739ffc910d47a4b6be1e. Cargo.toml version is 0.5.0, license MIT OR Apache-2.0, rust-version 1.100, and the memory dependency table is empty. ui/quipu-ui lists leptos and six other crates and is a separate package. The tree is 6040824 bytes, 258 files, 0 symlinks, 0 weight files. rustc and cargo are not on PATH, so the binary was not built and quipu eval redaction was not run. Intake is duplicate quipu. Supersede candidate is false. scripts/integrations/sandlock/trial.py ran /bin/true through wrap.py with DOLIOS_SANDLOCK=all and SANDLOCK_BIN=confine.py. The record eval/evals/quipu/sandbox-trial.json has outcome failed, unsandboxed_lines 1, profile null, and command exit 0. trial.py itself exited 1. The verdict does not set sandbox to sandlock. eval/integrate/quipu/sandbox-trial.json was not written: an eval lane that commits eval/integrate is outside scripts/lane_path_guard.py and parks before apply. Sixteen tests in tests.test_x_intake_smoke_251 passed and do not launch upstream code. This lane does not write integration_stage or tier_ceiling."
+}
