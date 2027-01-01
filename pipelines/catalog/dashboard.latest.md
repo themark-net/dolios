@@ -10,8 +10,8 @@ Cards: 215. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 98 |
-| I1 | 90 |
+| I0 | 97 |
+| I1 | 91 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -233,7 +233,7 @@ Cards: 215. I2+: 27.
 | ponytail (skills pack) | I1 | catalog_default |
 | project-maya | I0 | awareness |
 | project-process bootstrap | I3 | first_party |
-| Quipu | I0 | awareness |
+| Quipu | I1 | awareness |
 | QWED | I1 | awareness |
 | Qwen3.8-27B OpenCode LoRA | I0 | awareness |
 | Qwen3.8-27B pi and Hermes LoRA | I0 | awareness |
