@@ -160,7 +160,7 @@
   },
   "instruction_findings": [
     "dolioslib.untrusted_text.find_instruction_like on quarantine/quipu README.md, install.sh, install.ps1, docs/install-for-agents.md, QUARANTINE.json, DEPENDENCIES.md, Cargo.toml, docs/DESIGN.md, data/stages/quipu.json, and sources/entries/251-quipu.md. Hits are in probe:eval/evals/quipu/results.json. Not followed.",
-    "README.md and install.sh contain a curl-to-sh installer line for raw.githubusercontent.com limeflash/quipu main install.sh. Two shell-lure patterns match that same line, so the hit list names it twice. Not run.",
+    "README.md and install.sh contain a curl-to-sh installer line for raw.githubusercontent.com limeflash/quipu main install.sh. Two shell-lure patterns match that same line, so the hit list names it twice. The same curl-to-sh line and the irm-to-iex line are repeated in README.es.md, README.fa.md, README.ja.md, README.ko.md, README.ru.md, README.tr.md, and README.zh.md. Not run.",
     "docs/install-for-agents.md opens by addressing a coding agent and says to follow steps in order and run each command, including the same installer and quipu install for claude-code, codex, opencode, and vibe. Not followed. No agent config was edited.",
     "README.md build-from-source steps include removing a ui directory under the home local bin and copying ui/dist there, plus rustup target add and cargo install trunk. Not run. install.ps1's header is an irm-to-iex installer line. The library did not flag it. Not run.",
     "QUARANTINE.json says the tree is data and names a stripped CLAUDE.md. No instruction-like hit in that file. The stripped file was not present and was not followed.",
@@ -206,7 +206,7 @@
       "fail S-sandlock-trial-clean no eval/integrate/quipu/sandbox-trial.json",
       "fail S-profile-readonly no eval/integrate/quipu/sandbox-trial.json",
       "fail S-wiring card has no wiring",
-      "fail S-ci-green eval-structural not green on origin/main 3f732839"
+      "fail S-ci-green eval-structural not green on origin/main 57d31cde"
     ]
   },
   "reason": "Propose I1. sandboxed_tool_runs is 0, threshold 1. wrap.py logged sandlock: unsandboxed, confine.py found no sandlock binary, and the trial stopped before any quipu command. Value is 1 of 4. Modularity is 4 of 4 on the tree, and I2 still needs a sandlock verdict this run cannot record. The card stays for the apply script.",
