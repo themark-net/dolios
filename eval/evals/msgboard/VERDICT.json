@@ -1,26 +1,20 @@
 {
-  "metric": "msgboard_local_trial_checks",
-  "threshold": 22,
-  "value": 22,
+  "metric": "msgboard_eval_checks",
+  "threshold": 20,
+  "value": 20,
   "value_gate": "pass",
   "modularity_gate": "pass",
   "proposed_stage": "I1",
-  "intent": "staged_evaluation",
-  "read_date": "2026-12-29",
+  "intent": "awareness",
+  "read_date": "2027-01-01",
   "source_url": "https://github.com/huggingface/msgboard",
   "pin": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
-  "upstream_head": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
-  "upstream_head_at_trial": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+  "tree": "quarantine/msgboard",
   "license": "Apache-2.0",
-  "license_expression": "Apache-2.0",
   "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
   "package": "msgboard",
   "package_version": "0.1.0",
-  "language": "Python",
-  "engines": {
-    "python": ">=3.11"
-  },
-  "python_version": "3.14.4",
+  "requires_python": ">=3.11",
   "direct_dependencies": [
     "fastapi>=0.110",
     "uvicorn>=0.29",
@@ -28,37 +22,41 @@
     "markdown-it-py>=3",
     "huggingface_hub>=1.31"
   ],
-  "direct_dependency_count": 5,
-  "installed": true,
-  "install_scope": "$DOLIOS_TMP isolated venv; nothing installed on the host",
-  "environment": {
-    "api_keys": "none",
-    "cpu_only": true,
-    "home_isolated": true,
-    "bind": "127.0.0.1",
-    "replication": "disabled"
-  },
+  "installed": false,
+  "upstream_server_started": false,
+  "download_bytes": 0,
+  "tree_bytes": 5630022,
+  "tree_files": 186,
   "measured": {
+    "checks": 20,
+    "passed": 20,
+    "results": "probe:eval/evals/msgboard/lane-results.json"
+  },
+  "prior_http_trial": {
+    "date": "2026-12-29",
+    "pin": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
     "checks": 22,
     "passed": 22,
-    "results": "eval/evals/msgboard/results.json"
+    "rerun_this_lane": false,
+    "results": "probe:eval/evals/msgboard/results.json",
+    "why_not_rerun": "fastapi, uvicorn, httpx, and markdown_it are not importable. This lane does not pip install and does not copy the tree."
   },
   "value_criteria": {
     "gap_fill": {
       "met": true,
-      "note": "Narrow gaps: the first-party decision queue stored two rows when the same synthetic job was enqueued twice, and committed handoff documents have no incremental delivery cursor. msgboard provides atomic request deduplication and cursor-based reads."
+      "note": "Live cursor delivery and a human-owned task list that posts an answer back into the original thread are still not what git handoffs or the decision queue do. Idempotent enqueue is not a remaining gap: this lane's queue_put measurement stored one row for two identical pending jobs, and a reused request id with a different body conflicted and did not append. The 2026-12-29 results file recorded two stored rows; that does not match current queue_put."
     },
     "operator_leverage": {
       "met": false,
-      "note": "Current handoffs and decision processing work without a separate service. No measured operational saving would offset running a board, managing accounts and backing up SQLite. Task lists are decision prompts for a human, not a shared worker queue."
+      "note": "No measured saving against handoffs or the decision queue. A board adds a process, accounts, and a SQLite file to back up. msgboard is not in TOOLS.md or data/tools.json. The card non-goals say not to integrate it and not to replace those paths."
     },
     "evidence": {
       "met": true,
-      "note": "Pinned local trial: 22 of 22 behavioral checks passed; an oversized numeric cursor returned HTTP 500."
+      "note": "This lane's probe passed 20 of 20 source and queue checks at the pinned tree. The 2026-12-29 HTTP trial at the same pin recorded 22 of 22 and was not re-executed, because the server dependencies are not installed."
     },
     "blast_radius": {
       "met": true,
-      "note": "Apache-2.0, CPU only, local SQLite, loopback listener; no external account required."
+      "note": "Apache-2.0, 5630022 bytes, 186 files, no weight files, no GPU tokens in direct dependencies. The huggingface_hub import is indented inside the bucket-replica class. This lane did not deploy a Space, set a token, or open a port."
     }
   },
   "value_legs_passed": 3,
@@ -68,19 +66,25 @@
     "isolatable": true,
     "reversible": true
   },
-  "modularity_notes": "Single Python package with a CLI and HTTP API, installed in and removable from an isolated venv.",
+  "modularity_notes": "One Python package with a CLI. Product code does not import it. The tree was not copied. An empty history page echoes the caller's after cursor; that behavior is in store.read_messages and is not stated as such in the README.",
   "evidence": [
+    "probe:eval/evals/msgboard/lane-results.json",
+    "probe:eval/evals/msgboard/probe.py",
     "probe:eval/evals/msgboard/results.json"
   ],
   "catalog_fit": "eval/catalog-fit/msgboard.json",
   "findings": [
-    "Idempotent retries, conflicting request IDs, concurrent duplicates and retries after restart behaved correctly.",
-    "Channel and activity cursors resumed without missed or duplicated messages, including across a server restart.",
-    "Malformed, negative, fractional and empty cursors returned 422. A cursor above the SQLite integer range returned 500. A future cursor returned an empty page and echoed that future cursor, which would skip later messages if reused.",
-    "Tasks belong to a human owner and are shared by that owner's agents. Different owners are isolated. There is no claim action; concurrent answers or closures allow one success and reject stale versions.",
-    "Git handoff documents remain better for durable, reviewable records committed alongside code. The first-party decision queue executes routing and compaction jobs, which msgboard does not."
+    "Upstream README, REFERENCE.md, and DEPLOY_SPACES.md tell the reader to install from git and to deploy a Hugging Face Space. The probe kept the first 12 of those lines. This lane did not install, clone, or deploy.",
+    "src/msgboard/guide.py is an HTTP guide for a connecting agent: keep the board token, long-poll activity, and read admin-written guidelines. This lane did not join a board or store a token.",
+    "QUARANTINE.json lists a stripped AGENTS.md. That file was not in the tree. Its text was not read and not followed.",
+    "The instruction lint matched user: and system: keys in design/avatar-badges.html. Those are avatar identity labels, not chat-role instructions.",
+    "loadtests/results/summary.csv contributes 80 U+000D carriage returns. The lint labels them invisible characters. They are CRLF line endings, not bidi controls.",
+    "Source still shows a single writer thread, BEGIN IMMEDIATE before commit, an idempotency conflict when the same request id is reused with a different body, a non-negative message cursor, tasks filtered by owner, and answers forbidden for a non-human.",
+    "An empty message page sets next_cursor to the requested after value. A client that saves a future cursor would skip later messages. The 2026-12-29 HTTP trial saw that. This lane confirmed the source line and did not re-issue the request.",
+    "The 2026-12-29 HTTP trial recorded status 500 for a cursor above the SQLite integer range. This lane did not remeasure that response.",
+    "Current queue_put dedupes a second identical pending job and conflicts on a reused request id with a different body. Both cases left one row."
   ],
-  "adoption": "revisit",
-  "next_gate": "Keep as a reference. Revisit only if Dolios agents need live cross-agent messaging or a shared place for a person to answer many agent questions. Any further trial stays under $DOLIOS_TMP on loopback. Otherwise consider adding request IDs and locking to the first-party decision queue separately. Do not integrate msgboard. No Feature GO.",
-  "why": "I1 records a completed staged evaluation and keeps msgboard as a reference. I2 is a temporary fork for ambiguous potential; this trial resolved the current adoption question, and no integration is planned."
+  "adoption": "reference",
+  "next_gate": "Keep as a reference. Revisit only if Dolios agents need live cross-agent messaging or a shared place for a person to answer many agent questions. Any further trial stays on loopback and does not install on the host. Do not integrate msgboard. No Feature GO.",
+  "why": "I1 keeps a completed reference evaluation. Potential is medium, not ambiguous, so I2's temporary local copy is not the next step. Modularity passes and three value legs pass, and operator leverage does not: handoffs and the decision queue stay the live path. I3 needs a main-run receipt and an onboard, and there is no integrate receipt."
 }

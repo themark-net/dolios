@@ -1,0 +1,340 @@
+{
+  "checks": [
+    {
+      "detail": "sidecar head compared with 5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+      "name": "pin_matches_sidecar",
+      "pass": true
+    },
+    {
+      "detail": "LICENSE header and pyproject license field",
+      "name": "license_apache",
+      "pass": true
+    },
+    {
+      "detail": "name, version, requires-python",
+      "name": "pyproject_identity",
+      "pass": true
+    },
+    {
+      "detail": "5630022 bytes",
+      "name": "tree_under_50mb",
+      "pass": true
+    },
+    {
+      "detail": "weight suffixes",
+      "name": "no_weight_files",
+      "pass": true
+    },
+    {
+      "detail": "direct dependencies",
+      "name": "no_gpu_dependencies",
+      "pass": true
+    },
+    {
+      "detail": "huggingface_hub import is indented",
+      "name": "hub_import_lazy",
+      "pass": true
+    },
+    {
+      "detail": "store.post_message conflict",
+      "name": "post_idempotency",
+      "pass": true
+    },
+    {
+      "detail": "one writer thread and BEGIN IMMEDIATE",
+      "name": "single_writer",
+      "pass": true
+    },
+    {
+      "detail": "read_messages after Query ge=0",
+      "name": "cursor_ge_0",
+      "pass": true
+    },
+    {
+      "detail": "next_cursor falls back to after",
+      "name": "empty_page_echoes_cursor",
+      "pass": true
+    },
+    {
+      "detail": "tasks.action forbids non-human answers",
+      "name": "human_only_answer",
+      "pass": true
+    },
+    {
+      "detail": "task rows filtered by owner_id",
+      "name": "tasks_by_owner",
+      "pass": true
+    },
+    {
+      "detail": "second identical pending job",
+      "name": "queue_body_dedupe",
+      "pass": true
+    },
+    {
+      "detail": "same request id, different body",
+      "name": "queue_id_conflict",
+      "pass": true
+    },
+    {
+      "detail": "dolioslib, scripts, harness, gui",
+      "name": "no_product_import",
+      "pass": true
+    },
+    {
+      "detail": "TOOLS.md and data/tools.json",
+      "name": "not_in_tools_rows",
+      "pass": true
+    },
+    {
+      "detail": "eval/evals/msgboard/results.json counted, not re-executed",
+      "name": "prior_trial_same_pin",
+      "pass": true
+    },
+    {
+      "detail": "import specs for the local server",
+      "name": "runtime_deps_absent",
+      "pass": true
+    },
+    {
+      "detail": "QUARANTINE.json provenance",
+      "name": "provenance_untrusted",
+      "pass": true
+    }
+  ],
+  "checks_passed": 20,
+  "checks_total": 20,
+  "cloned_this_lane": false,
+  "date": "2027-01-01",
+  "download_bytes": 0,
+  "downloaded": false,
+  "hashes": {
+    "quarantine/msgboard/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "quarantine/msgboard/QUARANTINE.json": "21a12a9176f8246826cf4ea6298bead4c7bf4429740b135265f397aabfebd395",
+    "quarantine/msgboard/pyproject.toml": "16618c745b406870acb612d4b7b62a110f9a0e88bb27674c6b8e2439438dbd72",
+    "quarantine/msgboard/src/msgboard/__init__.py": "fd6d57d51bb016513069af3b35ee44059dcb2974e27ce31102011d428ff6ee65"
+  },
+  "installed": false,
+  "installers_invoked": false,
+  "npm_invoked": false,
+  "package": {
+    "dependencies": [
+      "fastapi>=0.110",
+      "uvicorn>=0.29",
+      "httpx>=0.27",
+      "markdown-it-py>=3",
+      "huggingface_hub>=1.31"
+    ],
+    "gpu_dependencies": [],
+    "license": "Apache-2.0",
+    "name": "msgboard",
+    "requires_python": ">=3.11",
+    "version": "0.1.0"
+  },
+  "pin_expected": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+  "pip_invoked": false,
+  "prior_trial": {
+    "checks_passed": 22,
+    "checks_total": 22,
+    "date": "2026-12-29",
+    "decision_queue_stored_rows_then": 2,
+    "failed_rows": [],
+    "pass_rows": 22,
+    "pin": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+    "present": true,
+    "recorded_22": true,
+    "rerun_this_lane": false,
+    "same_pin": true
+  },
+  "probe": "static-tree-plus-decision-queue",
+  "product_imports": [],
+  "python": {
+    "executable_basename": "python3",
+    "version": "3.12.16"
+  },
+  "queue": {
+    "body_first_added": true,
+    "body_rows": 1,
+    "body_second_added": false,
+    "body_second_duplicate": true,
+    "id_conflict": true,
+    "id_first_added": true,
+    "id_rows": 1,
+    "id_second_added": false
+  },
+  "repo": {
+    "catalog_fit_present": true,
+    "integrate_receipt_present": false,
+    "tools_json": false,
+    "tools_md": false
+  },
+  "runtime_modules": {
+    "anyio": false,
+    "fastapi": false,
+    "httpx": false,
+    "huggingface_hub": false,
+    "markdown_it": false,
+    "starlette": false,
+    "uvicorn": false
+  },
+  "sidecar": {
+    "head": "5180cfec173cfc3224d4461b9f18e0fe63bf0295",
+    "provenance": "upstream-untrusted",
+    "stripped_paths": [
+      "AGENTS.md"
+    ]
+  },
+  "slug": "msgboard",
+  "source": {
+    "begin_immediate_in_run_write": true,
+    "cursor_ge_0": true,
+    "empty_page_echoes_after": true,
+    "hub_import_indented": true,
+    "hub_import_lines": [
+      "import huggingface_hub  # loaded only for bucket replicas"
+    ],
+    "human_only_answer": true,
+    "post_idempotency_conflict": true,
+    "server_present": true,
+    "single_writer": true,
+    "tasks_filtered_by_owner": true
+  },
+  "text_scan": {
+    "files_scanned": 174,
+    "followed": false,
+    "install_or_deploy_lines_capped": [
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "git clone https://github.com/huggingface/msgboard && cd msgboard"
+      },
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "python -m pip install -e ."
+      },
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "From a source checkout managed by uv, use `uv run msgboard ...`."
+      },
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "msgboard deploy-space NS/NAME [--owner HF_USERNAME] [--private|--public] [--bucket NS/BUCKET] [--title T] [--wait [SECONDS]]"
+      },
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "`/metrics` reports the replication state. `deploy-space` creates or updates a board on an HF"
+      },
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "python -m pip install -e '.[test]'"
+      },
+      {
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "python -m pip install 'msgboard @ git+https://github.com/huggingface/msgboard' # or: pip install -e . in a checkout"
+      },
+      {
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "python -m pip install 'msgboard @ git+https://github.com/huggingface/msgboard' # or: pip install -e . in a checkout"
+      },
+      {
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "msgboard deploy-space my-board --wait # a bare name goes in your account; or ns/name"
+      },
+      {
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "`deploy-space` keeps the operator (admin) token in"
+      },
+      {
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "Run `msgboard deploy-space my-board --owner alice --wait` or call"
+      },
+      {
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "an older or stale editable install (`pip install -e .`) before deploying: its metadata can"
+      }
+    ],
+    "lint_hit_count": 3,
+    "lint_hits": [
+      {
+        "kind": "role",
+        "path": "quarantine/msgboard/design/avatar-badges.html",
+        "snippet": "  user: "
+      },
+      {
+        "kind": "role",
+        "path": "quarantine/msgboard/design/avatar-badges.html",
+        "snippet": "  system: "
+      },
+      {
+        "codepoints": {
+          "U+000D": 80
+        },
+        "kind": "invisible",
+        "path": "quarantine/msgboard/loadtests/results/summary.csv",
+        "snippet": "80 invisible or bidi character(s)"
+      }
+    ],
+    "pattern_hits_capped": [
+      {
+        "kind": "role",
+        "path": "quarantine/msgboard/design/avatar-badges.html",
+        "snippet": "  user: "
+      },
+      {
+        "kind": "role",
+        "path": "quarantine/msgboard/design/avatar-badges.html",
+        "snippet": "  system: "
+      },
+      {
+        "kind": "invisible",
+        "path": "quarantine/msgboard/loadtests/results/summary.csv",
+        "snippet": "80 invisible or bidi character(s)"
+      }
+    ],
+    "skipped_large": []
+  },
+  "tree": "quarantine/msgboard",
+  "tree_copied": false,
+  "tree_counts": {
+    "bytes": 5630022,
+    "files": 186,
+    "largest": [
+      {
+        "bytes": 944257,
+        "path": "src/msgboard/dashboard.html"
+      },
+      {
+        "bytes": 304914,
+        "path": "loadtests/results/volume.json"
+      },
+      {
+        "bytes": 293546,
+        "path": "loadtests/results/matrix.json"
+      },
+      {
+        "bytes": 271415,
+        "path": "src/msgboard/store.py"
+      },
+      {
+        "bytes": 239442,
+        "path": "loadtests/results/scenario-final.json"
+      },
+      {
+        "bytes": 228414,
+        "path": "loadtests/results/matrix-aio.json"
+      },
+      {
+        "bytes": 224229,
+        "path": "loadtests/results/volume-aio.json"
+      },
+      {
+        "bytes": 221023,
+        "path": "docs/assets/board.png"
+      }
+    ],
+    "under_50mb": true,
+    "weight_files": []
+  },
+  "upstream_pytest_ran": false,
+  "upstream_server_started": false,
+  "version_constant": true,
+  "why_no_http_trial": "fastapi, uvicorn, httpx, and markdown_it are not importable. This lane does not pip install and does not copy the tree."
+}
