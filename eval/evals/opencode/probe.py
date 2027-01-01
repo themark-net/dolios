@@ -168,6 +168,11 @@ def _contains(root: Path, rel: str, needle: str) -> bool:
     return text is not None and needle in text
 
 
+def _make_target(text: str, name: str) -> bool:
+    """True when a Makefile rule name is exactly name, not a name-body sibling."""
+    return any(line.split(":", 1)[0].strip() == name for line in text.splitlines())
+
+
 def measure(root: Path) -> tuple[dict, int]:
     card_text = _read(root, CARD_REL)
     if card_text is None:
@@ -272,6 +277,7 @@ def measure(root: Path) -> tuple[dict, int]:
             pin = pins.get("opencode")
             if isinstance(pin, str):
                 harness2_pin = pin
+    card_pin = card.get("pin") if isinstance(card.get("pin"), str) else ""
 
     watch_text = _read(root, "data/supersede-watchlist.json")
     watch = None
@@ -382,14 +388,14 @@ def measure(root: Path) -> tuple[dict, int]:
         "slug_receipt": slug_receipt,
         "bakeoff": bakeoff,
         "harness2_opencode_pin": harness2_pin,
-        "harness2_pin_is_card_pin": False,
+        "harness2_pin_is_card_pin": bool(harness2_pin) and harness2_pin == card_pin.strip(),
         "watchlist": watch,
         "harness": harness,
         "manifest": manifest,
         "catalog_fit": catalog_fit,
         "make_targets": {
-            "smoke-opencode-ollama": "\nsmoke-opencode-ollama:" in make_text,
-            "smoke-opencode-cage": "\nsmoke-opencode-cage:" in make_text,
+            "smoke-opencode-ollama": _make_target(make_text, "smoke-opencode-ollama"),
+            "smoke-opencode-cage": _make_target(make_text, "smoke-opencode-cage"),
         },
         "binary_on_path": {
             "opencode": shutil.which("opencode") is not None,
