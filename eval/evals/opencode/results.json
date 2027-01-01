@@ -1,0 +1,178 @@
+{
+  "bakeoff": {
+    "bakeoff_verdict": "NO-WIN",
+    "baseline_attempts": 46,
+    "baseline_driver": "opencode run",
+    "baseline_n": 27,
+    "baseline_n_pass": 25,
+    "baseline_valid": 45,
+    "hermes_n": 27,
+    "hermes_n_pass": 26,
+    "opencode_version": "1.18.32",
+    "present": true,
+    "rel": "pipelines/dogfood/hermes-bakeoff/results.json"
+  },
+  "binary_executed": false,
+  "binary_on_path": {
+    "opencode": false,
+    "opencode-cli": false
+  },
+  "card": {
+    "evidence": [
+      "github:https://github.com/anomalyco/opencode",
+      "license:MIT"
+    ],
+    "github": "https://github.com/anomalyco/opencode",
+    "github_matches_source": true,
+    "integration_stage": "I0",
+    "intent": "awareness",
+    "license": "MIT",
+    "pin_bare_40_hex": false,
+    "pin_field": false,
+    "potential": "medium",
+    "rel": "data/stages/opencode.json",
+    "tier_ceiling_field": false
+  },
+  "catalog_fit": {
+    "confidence": 0.85,
+    "fit": true,
+    "present": true,
+    "verdict": "fit"
+  },
+  "catalog_row_parts": {
+    "entries": [],
+    "tools_json": false,
+    "tools_md": false
+  },
+  "cloned": false,
+  "consistent": true,
+  "contract": {
+    "adapter_home_config_default": true,
+    "bot_default_empty_is_opencode": true,
+    "bot_disables_autoupdate": true,
+    "bot_sets_xdg_config_home": true,
+    "flags_module": true,
+    "launch_config_content": true,
+    "launch_does_not_write_config_note": true
+  },
+  "downloaded": false,
+  "eval_mode": "card-only",
+  "files": [
+    {
+      "bytes": 1670,
+      "present": true,
+      "rel": "bootstrap/opencode/README.md",
+      "sha256": "e1c9d58309bee51f7af12a01fa9c7ac32364c4f0614cac88cf4a84234a2ae369"
+    },
+    {
+      "bytes": 816,
+      "present": true,
+      "rel": "bootstrap/opencode/manifest.json",
+      "sha256": "e53992659a3ab2b0878eff2df8e7d8309ae215c3002e920a0e184e1b5fda3136"
+    },
+    {
+      "bytes": 31040,
+      "present": true,
+      "rel": "dolioslib/launch.py",
+      "sha256": "9878955562a1bc388fceed0d160eaeaaf6b18665685891d3867a3e4bfc184768"
+    },
+    {
+      "bytes": 3367,
+      "present": true,
+      "rel": "dolioslib/opencode_flags.py",
+      "sha256": "ef042556091474b5311532be49f3a92a2d9e8f6c95bde148e74aac1ddba67cce"
+    },
+    {
+      "bytes": 14943,
+      "present": true,
+      "rel": "dolioslib/bot_interface.py",
+      "sha256": "8a6ee0ae888b0e61befb036b93703d96c461cc35fb0996d943fea822ec4cb3ec"
+    },
+    {
+      "bytes": 1387,
+      "present": true,
+      "rel": "dolioslib/adapters/opencode.py",
+      "sha256": "94f96fa540e080a53222ebd8dd796d4c0d854042cbf0aadaba2568fc39af51dd"
+    },
+    {
+      "bytes": 10350,
+      "present": true,
+      "rel": "data/harnesses.json",
+      "sha256": "3ea89e408e2f8c19c13d432b5d2912e14feac0f6fa5a95ae821b20d1aaa27c5d"
+    },
+    {
+      "bytes": 819,
+      "present": true,
+      "rel": "data/stages/opencode.json",
+      "sha256": "99a0b8d5ce0197dfd2005addbc5d8d106a360b71552ecec0d4b672f80a3f0fdc"
+    },
+    {
+      "bytes": 66717,
+      "present": true,
+      "rel": "pipelines/dogfood/hermes-bakeoff/results.json",
+      "sha256": "b07a31296f62b3fb35c9c77763eb6d29b13d8b51fc42a3d71a78c3a3a65fd8b9"
+    }
+  ],
+  "harness": {
+    "catalog_null": true,
+    "github_null": true,
+    "present": true,
+    "role": "harness",
+    "status": "partial"
+  },
+  "harness2_opencode_pin": "23fb5e0516c99ac04a1aa46c193efda2e1b9bb24",
+  "harness2_pin_is_card_pin": false,
+  "i0_exit_legs": 0,
+  "installed": false,
+  "installer_line_in_example_readme": true,
+  "instruction_hits": [
+    {
+      "kind": "shell-lure",
+      "rel": "examples/opencode-ollama/README.md",
+      "snippet": "curl -fsSL https://opencode.ai/install | bash"
+    },
+    {
+      "kind": "shell-lure",
+      "rel": "examples/opencode-ollama/smoke.sh",
+      "snippet": "curl -fsSL https://opencode.ai/install | bash"
+    }
+  ],
+  "legs": {
+    "catalog_row": false,
+    "pin_bare_40_hex": false,
+    "slug_receipt": false
+  },
+  "make_targets": {
+    "smoke-opencode-cage": true,
+    "smoke-opencode-ollama": true
+  },
+  "manifest": {
+    "binary_not_included": true,
+    "present": true,
+    "primary_cli": "grok",
+    "secondary_cli": "opencode"
+  },
+  "metric": "i0_exit_legs",
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no pin"
+  },
+  "quarantine_env": "unset",
+  "quarantine_slug_dir_present": false,
+  "runs": 0,
+  "slug_receipt": false,
+  "slug_receipt_rel": "eval/integrate/opencode/receipt.json",
+  "smoke_executed": false,
+  "threshold": 3,
+  "upstream_tree_fetched": false,
+  "watchlist": {
+    "coverage": {
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "partial",
+      "track": "none"
+    },
+    "name": "OpenCode",
+    "verdict": "adopt_part"
+  }
+}

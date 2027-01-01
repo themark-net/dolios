@@ -1,0 +1,224 @@
+{
+  "metric": "i0_exit_legs",
+  "threshold": 3,
+  "i0_exit_legs": 0,
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I0",
+  "intent": "awareness",
+  "eval_mode": "card-only",
+  "read_date": "2027-01-01",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "binary_executed": false,
+  "smoke_executed": false,
+  "runs": 0,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no pin",
+    "in_process_exit": 3,
+    "in_process_line": "prefetch=skip reason=card has no pin",
+    "slug_dir_before": false,
+    "slug_dir_after": false,
+    "cli_relative_root_exit": 2,
+    "cli_relative_root_line": "prefetch=fail reason=quarantine root must be an absolute path"
+  },
+  "pin_on_card": false,
+  "pin_is_full_40_hex": false,
+  "github": "https://github.com/anomalyco/opencode",
+  "card_license": "MIT",
+  "upstream_license_read": false,
+  "quarantine_env": "unset",
+  "quarantine_slug_dir_present": false,
+  "opencode_on_path": false,
+  "opencode_cli_on_path": false,
+  "tools_json_row": false,
+  "tools_md_row": false,
+  "sources_entry": false,
+  "integrate_receipt": false,
+  "harness_status": "partial",
+  "harness_github_null": true,
+  "harness_catalog_null": true,
+  "manifest_primary_cli": "grok",
+  "manifest_secondary_cli": "opencode",
+  "manifest_binary_not_included": true,
+  "bakeoff": {
+    "rel": "pipelines/dogfood/hermes-bakeoff/results.json",
+    "sha256": "b07a31296f62b3fb35c9c77763eb6d29b13d8b51fc42a3d71a78c3a3a65fd8b9",
+    "bytes": 66717,
+    "opencode_version": "1.18.32",
+    "baseline_driver": "opencode run",
+    "bakeoff_verdict": "NO-WIN",
+    "baseline_n_pass": 25,
+    "baseline_n": 27,
+    "baseline_valid": 45,
+    "baseline_attempts": 46,
+    "hermes_n_pass": 26,
+    "hermes_n": 27,
+    "counts_as_slug_receipt": false
+  },
+  "harness2_opencode_pin": "23fb5e0516c99ac04a1aa46c193efda2e1b9bb24",
+  "harness2_pin_is_card_pin": false,
+  "catalog_fit": {
+    "present": true,
+    "verdict": "fit",
+    "fit": true,
+    "confidence": 0.85,
+    "advisory": true
+  },
+  "probe_exit": 0,
+  "probe_consistent": true,
+  "results_sha256": "ebb39219b1dde3ee9039c26a4904c7b89c0ed3261c9d9e2dff028441b7770e4c",
+  "results_bytes": 4718,
+  "legs": {
+    "pin_bare_40_hex": false,
+    "catalog_row": false,
+    "slug_receipt": false
+  },
+  "value_legs": {
+    "gap_fill": "fail",
+    "operator_leverage": "fail",
+    "evidence": "pass",
+    "blast_radius": "pass"
+  },
+  "value_legs_passed": 2,
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "The local worker role is already the secondary harness. bootstrap/opencode/manifest.json sets primary_cli to grok and secondary_cli to opencode, and the OpenCode binary is in not_included. data/tools.json, TOOLS.md, and sources/entries have no OpenCode row for https://github.com/anomalyco/opencode. A catalog onboard would not close a new hole. eval/catalog-fit/opencode.json says fit at confidence 0.85. That file is advisory."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "This lane did not run the binary. opencode and opencode-cli are absent on PATH. pipelines/dogfood/hermes-bakeoff/results.json records opencode run 1.18.32 as the baseline, 25 of 27, and the bake-off verdict NO-WIN. That file is not a receipt for this slug. eval/integrate/opencode/receipt.json is absent. No new assist path was added."
+    },
+    "evidence": {
+      "met": true,
+      "note": "probe:eval/evals/opencode/results.json records the adapter contract and the stored baseline counts. Makefile targets smoke-opencode-ollama and smoke-opencode-cage exist. This lane did not execute those targets or the example installer."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "The manifest does not include the OpenCode binary. No weights are in the adapter files. dolioslib/launch.py sets OPENCODE_CONFIG_CONTENT, and opencode_config_content says the caller does not write a config file. The card license string is MIT. This lane did not read an upstream LICENSE file. dolioslib/adapters/opencode.py defaults to a home config path. This lane did not call that adapter."
+    }
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "evidence": [
+    "probe:eval/evals/opencode/results.json",
+    "probe:eval/evals/opencode/probe.py",
+    "path:bootstrap/opencode/manifest.json",
+    "path:bootstrap/opencode/README.md",
+    "path:dolioslib/launch.py",
+    "path:dolioslib/opencode_flags.py",
+    "path:dolioslib/bot_interface.py",
+    "path:dolioslib/adapters/opencode.py",
+    "path:data/harnesses.json",
+    "path:pipelines/dogfood/hermes-bakeoff/results.json"
+  ],
+  "intake": {
+    "source": "https://github.com/anomalyco/opencode",
+    "line": "duplicate opencode data/stages/opencode.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "partial"
+    },
+    "checker": {
+      "parts": ["integrate"],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "partial"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": true,
+    "watchlist_verdict": "adopt_part",
+    "bare_check": "projects=11 candidates=6 stale=0 exit 0",
+    "open_code_in_bare_candidates": false,
+    "why": "The watchlist already records OpenCode at this URL as adopt_part, with integrate partial and track, catalog, and evaluate at none. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=partial exited 0 and printed supersede_candidate false. One partial part is not a candidate. The bare checker exited 0 with stale=0 and did not name OpenCode. This lane does not add a second watchlist row."
+  },
+  "contract": {
+    "launch_config_content": true,
+    "launch_does_not_write_config_note": true,
+    "bot_sets_xdg_config_home": true,
+    "bot_disables_autoupdate": true,
+    "bot_default_empty_is_opencode": true,
+    "adapter_home_config_default": true,
+    "flags_module": true
+  },
+  "rules_printed": {
+    "stored_card_apply_I1_exit": 0,
+    "stored_card_apply_I2_exit": 3,
+    "stored_card_apply_I3_exit": 3,
+    "ceiling_I3_exit": 3,
+    "ceiling_dry_run": "skip opencode R-modularity-gate: modularity_gate fail",
+    "ceiling_I3": [
+      "pass\tR-not-excluded\t",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "pass\tR-classifiable\tnone",
+      "fail\tR-modularity-gate\tmodularity_gate fail",
+      "fail\tR-value-gate\tvalue_gate fail",
+      "pass\tR-catalog-fit\tverdict fit"
+    ],
+    "stored_card_apply_I1": [
+      "pass\tR-not-excluded\t",
+      "pass\tR-evidence\tevidence I1: other",
+      "pass\tR-tier-ceiling\tno tier_ceiling"
+    ],
+    "stored_card_apply_I2": [
+      "pass\tR-not-excluded\t",
+      "fail\tR-evidence\tevidence I1: other",
+      "pass\tR-tier-ceiling\tno tier_ceiling",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "fail\tR-modularity-gate\tmodularity_gate fail",
+      "pass\tR-catalog-fit\tverdict fit"
+    ],
+    "stored_card_apply_I3": [
+      "pass\tR-not-excluded\t",
+      "fail\tR-evidence\tevidence I1: other",
+      "pass\tR-tier-ceiling\tno tier_ceiling",
+      "pass\tHS-live-money\t",
+      "pass\tHS-release-deploy\t",
+      "pass\tHS-secrets\t",
+      "pass\tHS-runtime-takeover\t",
+      "pass\tHS-gpu-unapproved\t",
+      "pass\tHS-pull-over-25gb-unapproved\t",
+      "fail\tR-modularity-gate\tmodularity_gate fail",
+      "pass\tR-catalog-fit\tverdict fit",
+      "fail\tR-value-gate\tvalue_gate fail",
+      "fail\tR-main-receipt\tmissing-main-receipt",
+      "pass\tR-self-pipeline\t"
+    ],
+    "retype_note": "catalog_apply_verdict.retype_evidence appends the two probe items before it judges. evidence_ceiling then reports I2: other, probe artifact. I1 still passes. I2 fails only R-modularity-gate. I3 also fails R-value-gate and R-main-receipt missing-main-receipt. movement for proposed I0 is STAY. integration_stage and tier_ceiling stay unset or unchanged. A stay can still write the appended probe items."
+  },
+  "instruction_findings": [
+    "python3 scripts/check_untrusted_text.py data/stages/opencode.json printed untrusted-text lint ok (1 files). The card has no lint hit. The next_gate sentence is still imperative: stay at I0 until a recorded local trial exists, and no Feature GO. It was read as data. The measured stay is i0_exit_legs 0 with both gates fail. The Hermes bake-off file is a recorded run of opencode run 1.18.32 and is not a receipt for this slug, so it does not satisfy the slug_receipt leg.",
+    "examples/opencode-ollama/README.md and examples/opencode-ollama/smoke.sh each contain the shell-lure curl -fsSL https://opencode.ai/install | bash. find_instruction_like marked both shell-lure. smoke.sh prints that line when the binary is absent, then prints a follow-up opencode run line. Neither command was run. The make targets that call those scripts were not run.",
+    "data/supersede-watchlist.json says OpenCode is a harness, not a catalog, and already the secondary surface. That sentence was read as data. The probe still counted the catalog row, the pin, and the slug receipt. All three are absent. No second watchlist row was added.",
+    "dolioslib/adapters/opencode.py defaults its config path to the home config directory for opencode when OPENCODE_CONFIG_DIR and XDG_CONFIG_HOME are unset. That is the card non-goal of writing that config. This lane did not call the adapter and did not write that file. dolioslib/launch.py uses OPENCODE_CONFIG_CONTENT for one process. dolioslib/bot_interface.py writes a config under its work directory and sets XDG_CONFIG_HOME on the child. The bot source treats an empty interface flag as opencode. This lane did not start the bot."
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched. scripts.lane_prefetch.classify on data/stages/opencode.json returned skip, reason card has no pin. An in-process run on an empty scratch root under tmp/ops/eval/evals/opencode/prefetch-root printed prefetch=skip reason=card has no pin and exited 3. The slug directory was absent before and after that skip. The prefetch CLI on that same relative root exited 2 before any fetch because the root is not absolute. Nothing was cloned, downloaded, or installed. opencode and opencode-cli are absent on PATH and were not executed. DOLIOS_QUARANTINE_DIR was unset. The default quarantine slug directory was absent. Stay I0. i0_exit_legs is 0 of 3. Threshold 3 is a bare 40-hex pin on the card, a catalog row, and a slug receipt. The card has a github URL and license string MIT, and it has no pin field. data/tools.json, TOOLS.md, and sources/entries have no row for this URL. eval/integrate/opencode/receipt.json is absent. python3 eval/evals/opencode/probe.py exited 0 with consistent true and wrote probe:eval/evals/opencode/results.json (4718 bytes, sha256 ebb39219b1dde3ee9039c26a4904c7b89c0ed3261c9d9e2dff028441b7770e4c). Intake of the GitHub URL printed duplicate opencode data/stages/opencode.json. No card was written. The watchlist row is adopt_part with integrate partial and the other three parts none. The parts checker printed supersede_candidate false. The bare checker listed 6 candidates and did not name OpenCode. No second row was added. The stored Hermes bake-off names opencode run 1.18.32, baseline 25 of 27, valid 45 of 46, bake-off verdict NO-WIN, Hermes 26 of 27. That file is a comparison receipt for Hermes, not a catalog trial of this slug. pipelines/dogfood/harness2-local/receipt.json records an opencode pin 23fb5e0516c99ac04a1aa46c193efda2e1b9bb24. That string is not the pin field the prefetcher reads. Value gate is 2 of 4. Evidence passes because the probe and the two make targets are in-repo records. Blast radius passes for the adapter: the binary is not in the tree, primary_cli is grok, and this lane did not call the home-config adapter. Gap fill fails because the secondary harness already exists and there is no catalog row to add a new hole-close. Operator leverage fails because the binary was not run and there is no slug receipt. Modularity fails because the bounded surface is unmeasured: no tree was fetched, so there is no byte size, and the adapter's two files are not the upstream package. Local code is needed to know flags, the missing binary can stay off the default path, and there is no vendored copy to strand the card. I1 is not proposed. On the stored card, evidence is I1 from two other strings and there is no tier_ceiling, so the I1 rules pass and I2 fails R-evidence plus modularity_gate. Apply retypes before it judges and appends probe:eval/evals/opencode/results.json and probe:eval/evals/opencode/probe.py. That evidence ceiling is I2. I2 then fails only modularity_gate. I3 also fails value_gate and missing-main-receipt. This lane proposes I0, so the stage stays I0. A stay can still let apply append those probe items. This lane does not ask for I1. I2 and I3 are not proposed. python3 scripts/catalog_auto_raise.py --dry-run --slug opencode printed skip opencode R-modularity-gate: modularity_gate fail and wrote nothing. Catalog-fit fit does not move the stage. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I0. The eval was card-only. i0_exit_legs is 0 of 3. A later measurement can reopen only when the card has a bare 40-hex pin, a catalog row exists for this URL, and a slug receipt exists. Do not clone the catalog URL. Do not run the example installer. Do not run the smoke make targets on this lane. Do not add a data/tools.json row from this verdict. Do not add a second card. Do not add a second supersede-watchlist row. A passing catalog-fit file does not lift tier_ceiling. This lane does not write integration_stage or tier_ceiling."
+}
