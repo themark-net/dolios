@@ -1,6 +1,6 @@
 {
   "name": "Quipu",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/251-quipu.md",
   "github": "https://github.com/limeflash/quipu",
@@ -33,7 +33,9 @@
     "entry:sources/entries/251-quipu.md",
     "pin:ae722275418da5cd6cfd739ffc910d47a4b6be1e",
     "post:https://x.com/limeflas/status/2137346668588654758",
-    "repo:https://github.com/limeflash/quipu"
+    "repo:https://github.com/limeflash/quipu",
+    "probe:eval/evals/quipu/results.json",
+    "probe:eval/evals/quipu/probe.py"
   ],
   "handoff_by": "llm",
   "tier_ceiling": "I2",
@@ -121,6 +123,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-28"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-31",
+      "verdict": "VERDICT.json"
     }
   ]
 }
