@@ -56,7 +56,7 @@
     },
     "blast_radius": {
       "met": true,
-      "note": "Apache-2.0, 5630022 bytes, 186 files, no weight files, no GPU tokens in direct dependencies. The huggingface_hub import is indented inside the bucket-replica class. This lane did not deploy a Space, set a token, or open a port."
+      "note": "Apache-2.0, 5630022 bytes, 186 files, no weight files, no GPU tokens in direct dependencies. huggingface_hub is imported inside HfBucketStore.__init__, so it loads only when that bucket store is constructed. This lane did not deploy a Space, set a token, or open a port."
     }
   },
   "value_legs_passed": 3,
@@ -74,12 +74,12 @@
   ],
   "catalog_fit": "eval/catalog-fit/msgboard.json",
   "findings": [
-    "Upstream README, REFERENCE.md, and DEPLOY_SPACES.md tell the reader to install from git and to deploy a Hugging Face Space. The probe kept the first 12 of those lines. This lane did not install, clone, or deploy.",
+    "README.md tells the reader to set HF_TOKEN to a token with write access to Spaces and buckets, then run deploy-space, and to install from git. DEPLOY_SPACES.md, REFERENCE.md, DESIGN.md, and loadtests/README.md also tell the reader to install, deploy, or set HF_TOKEN. loadtests/README.md names a local operator-token file. The probe records that fact and does not copy the path. It stored up to two install lines from each of 11 files and did not follow them. This lane did not set a token, install, clone, deploy, or open that file.",
     "src/msgboard/guide.py is an HTTP guide for a connecting agent: keep the board token, long-poll activity, and read admin-written guidelines. This lane did not join a board or store a token.",
     "QUARANTINE.json lists a stripped AGENTS.md. That file was not in the tree. Its text was not read and not followed.",
     "The instruction lint matched user: and system: keys in design/avatar-badges.html. Those are avatar identity labels, not chat-role instructions.",
     "loadtests/results/summary.csv contributes 80 U+000D carriage returns. The lint labels them invisible characters. They are CRLF line endings, not bidi controls.",
-    "Source still shows a single writer thread, BEGIN IMMEDIATE before commit, an idempotency conflict when the same request id is reused with a different body, a non-negative message cursor, tasks filtered by owner, and answers forbidden for a non-human.",
+    "Checks for _run_write, post_message, read_messages, and action are scoped to that function. One writer thread. _run_write runs BEGIN IMMEDIATE before COMMIT. post_message conflicts when the same request id is reused with a different body. read_messages constrains after to a non-negative int, and an empty page sets next_cursor to that after value. task_items rows are selected with owner_id. action forbids a non-human answer. huggingface_hub is imported in HfBucketStore.__init__.",
     "An empty message page sets next_cursor to the requested after value. A client that saves a future cursor would skip later messages. The 2026-12-29 HTTP trial saw that. This lane confirmed the source line and did not re-issue the request.",
     "The 2026-12-29 HTTP trial recorded status 500 for a cursor above the SQLite integer range. This lane did not remeasure that response.",
     "Current queue_put dedupes a second identical pending job and conflicts on a reused request id with a different body. Both cases left one row."

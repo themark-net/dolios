@@ -31,17 +31,17 @@
       "pass": true
     },
     {
-      "detail": "huggingface_hub import is indented",
+      "detail": "import inside HfBucketStore.__init__",
       "name": "hub_import_lazy",
       "pass": true
     },
     {
-      "detail": "store.post_message conflict",
+      "detail": "post_message conflict",
       "name": "post_idempotency",
       "pass": true
     },
     {
-      "detail": "one writer thread and BEGIN IMMEDIATE",
+      "detail": "one writer thread; BEGIN IMMEDIATE before COMMIT in _run_write",
       "name": "single_writer",
       "pass": true
     },
@@ -51,17 +51,17 @@
       "pass": true
     },
     {
-      "detail": "next_cursor falls back to after",
+      "detail": "read_messages next_cursor falls back to after",
       "name": "empty_page_echoes_cursor",
       "pass": true
     },
     {
-      "detail": "tasks.action forbids non-human answers",
+      "detail": "action forbids a non-human answer",
       "name": "human_only_answer",
       "pass": true
     },
     {
-      "detail": "task rows filtered by owner_id",
+      "detail": "task_items selected by owner_id",
       "name": "tasks_by_owner",
       "pass": true
     },
@@ -188,12 +188,15 @@
     "begin_immediate_in_run_write": true,
     "cursor_ge_0": true,
     "empty_page_echoes_after": true,
-    "hub_import_indented": true,
+    "hub_class": "HfBucketStore",
+    "hub_function": "__init__",
+    "hub_import_lazy": true,
     "hub_import_lines": [
       "import huggingface_hub  # loaded only for bucket replicas"
     ],
     "human_only_answer": true,
     "post_idempotency_conflict": true,
+    "readme_sets_hf_token_and_deploys": true,
     "server_present": true,
     "single_writer": true,
     "tasks_filtered_by_owner": true
@@ -201,35 +204,43 @@
   "text_scan": {
     "files_scanned": 174,
     "followed": false,
-    "install_or_deploy_lines_capped": [
+    "hf_token_doc_lines_capped": [
       {
-        "path": "quarantine/msgboard/REFERENCE.md",
-        "snippet": "git clone https://github.com/huggingface/msgboard && cd msgboard"
-      },
-      {
-        "path": "quarantine/msgboard/REFERENCE.md",
-        "snippet": "python -m pip install -e ."
-      },
-      {
-        "path": "quarantine/msgboard/REFERENCE.md",
-        "snippet": "From a source checkout managed by uv, use `uv run msgboard ...`."
-      },
-      {
-        "path": "quarantine/msgboard/REFERENCE.md",
-        "snippet": "msgboard deploy-space NS/NAME [--owner HF_USERNAME] [--private|--public] [--bucket NS/BUCKET] [--title T] [--wait [SECONDS]]"
-      },
-      {
-        "path": "quarantine/msgboard/REFERENCE.md",
-        "snippet": "`/metrics` reports the replication state. `deploy-space` creates or updates a board on an HF"
-      },
-      {
-        "path": "quarantine/msgboard/REFERENCE.md",
-        "snippet": "python -m pip install -e '.[test]'"
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "hf auth login # or set HF_TOKEN"
       },
       {
         "path": "quarantine/msgboard/DEPLOY_SPACES.md",
-        "snippet": "python -m pip install 'msgboard @ git+https://github.com/huggingface/msgboard' # or: pip install -e . in a checkout"
+        "snippet": "is active; it cannot reactivate a retired operator) and `HF_TOKEN`"
       },
+      {
+        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
+        "snippet": "The Space holds `HF_TOKEN` as a secret so it can write to the bucket. `deploy()` uses the same"
+      },
+      {
+        "path": "quarantine/msgboard/README.md",
+        "snippet": "With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, set `HF_TOKEN` to a Hugging Face token with write access to Spaces and buckets, then run:"
+      },
+      {
+        "path": "quarantine/msgboard/loadtests/README.md",
+        "snippet": "The test driver needs `HF_TOKEN` with access to this private Space and a separate"
+      }
+    ],
+    "install_file_count": 11,
+    "install_files": [
+      "quarantine/msgboard/DEPLOY_SPACES.md",
+      "quarantine/msgboard/DESIGN.md",
+      "quarantine/msgboard/README.md",
+      "quarantine/msgboard/REFERENCE.md",
+      "quarantine/msgboard/hfspace/deploy.py",
+      "quarantine/msgboard/loadtests/README.md",
+      "quarantine/msgboard/space/Dockerfile",
+      "quarantine/msgboard/src/msgboard/cli.py",
+      "quarantine/msgboard/src/msgboard/space/Dockerfile",
+      "quarantine/msgboard/src/msgboard/space/hub.py",
+      "quarantine/msgboard/tests/test_space_deploy.py"
+    ],
+    "install_or_deploy_lines_capped": [
       {
         "path": "quarantine/msgboard/DEPLOY_SPACES.md",
         "snippet": "python -m pip install 'msgboard @ git+https://github.com/huggingface/msgboard' # or: pip install -e . in a checkout"
@@ -239,16 +250,64 @@
         "snippet": "msgboard deploy-space my-board --wait # a bare name goes in your account; or ns/name"
       },
       {
-        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
-        "snippet": "`deploy-space` keeps the operator (admin) token in"
+        "path": "quarantine/msgboard/DESIGN.md",
+        "snippet": "python -m pip install -e ."
       },
       {
-        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
-        "snippet": "Run `msgboard deploy-space my-board --owner alice --wait` or call"
+        "path": "quarantine/msgboard/README.md",
+        "snippet": "uv run --with \"msgboard @ git+https://github.com/huggingface/msgboard\" \\"
       },
       {
-        "path": "quarantine/msgboard/DEPLOY_SPACES.md",
-        "snippet": "an older or stale editable install (`pip install -e .`) before deploying: its metadata can"
+        "path": "quarantine/msgboard/README.md",
+        "snippet": "msgboard deploy-space my-board --owner YOUR_HF_USERNAME --wait"
+      },
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "git clone https://github.com/huggingface/msgboard && cd msgboard"
+      },
+      {
+        "path": "quarantine/msgboard/REFERENCE.md",
+        "snippet": "python -m pip install -e ."
+      },
+      {
+        "path": "quarantine/msgboard/hfspace/deploy.py",
+        "snippet": "with msgboard installed (pip install -e .):"
+      },
+      {
+        "path": "quarantine/msgboard/loadtests/README.md",
+        "snippet": "python -m pip install -e '.[test]' aiohttp==3.13.2"
+      },
+      {
+        "path": "quarantine/msgboard/space/Dockerfile",
+        "snippet": "RUN pip install --no-cache-dir . fastapi==0.142.4 uvicorn==0.54.0 httpx==0.28.1 aiohttp==3.13.2"
+      },
+      {
+        "path": "quarantine/msgboard/src/msgboard/cli.py",
+        "snippet": "\"\"\"msgboard {init,serve,restore,backup,rotate-operator-token,demo,deploy-space}\"\"\""
+      },
+      {
+        "path": "quarantine/msgboard/src/msgboard/cli.py",
+        "snippet": "p = sub.add_parser(\"deploy-space\", help=\"create or update a board on a Hugging Face Space\")"
+      },
+      {
+        "path": "quarantine/msgboard/src/msgboard/space/Dockerfile",
+        "snippet": "RUN pip install --no-cache-dir -r requirements.txt"
+      },
+      {
+        "path": "quarantine/msgboard/src/msgboard/space/hub.py",
+        "snippet": "\"(pip install 'msgboard @ git+https://github.com/huggingface/msgboard', \""
+      },
+      {
+        "path": "quarantine/msgboard/src/msgboard/space/hub.py",
+        "snippet": "\"or pip install -e . in a checkout)\") from None"
+      },
+      {
+        "path": "quarantine/msgboard/tests/test_space_deploy.py",
+        "snippet": "\"\"\"msgboard.space.deploy(), `deploy-space` and Client.wait_ready()."
+      },
+      {
+        "path": "quarantine/msgboard/tests/test_space_deploy.py",
+        "snippet": "assert main([\"deploy-space\", space, \"--private\", \"--owner\", f\"@{NAMESPACE}\"]) == 0"
       }
     ],
     "lint_hit_count": 3,
@@ -272,6 +331,9 @@
         "snippet": "80 invisible or bidi character(s)"
       }
     ],
+    "lint_hits_stored": 3,
+    "loadtests_readme_names_operator_token_file": true,
+    "pattern_hit_count": 3,
     "pattern_hits_capped": [
       {
         "kind": "role",

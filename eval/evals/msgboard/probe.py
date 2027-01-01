@@ -43,6 +43,7 @@ RUNTIME_MODULES = (
 )
 GPU_TOKENS = {"gpu", "cuda", "rocm", "vulkan", "hip"}
 HOME_RE = re.compile(r"/home/(?!agent\b)[A-Za-z_][A-Za-z0-9_-]*")
+HOME_SNIP_RE = re.compile(r"/home/[A-Za-z_][A-Za-z0-9_-]*(?:/[^\s`]*)?")
 INSTALL_RE = re.compile(
     r"\b(?:pip3?\s+install|uv\s+tool\s+install|uv\s+sync|uv\s+run|git\s+clone|"
     r"playwright\s+install|deploy-space)\b",
@@ -173,28 +174,90 @@ def _dep_list(text: str) -> list[str]:
     return re.findall(r'"([^"]+)"', match.group(1))
 
 
+def _function_block(text: str, name: str) -> str:
+    """Source of the first def name, through the next def or class at the same indent."""
+    lines = text.splitlines()
+    start = None
+    indent = 0
+    prefix = (f"def {name}(", f"async def {name}(")
+    for index, line in enumerate(lines):
+        stripped = line.lstrip()
+        if stripped.startswith(prefix):
+            start = index
+            indent = len(line) - len(stripped)
+            break
+    if start is None:
+        return ""
+    block = [lines[start]]
+    for line in lines[start + 1:]:
+        stripped = line.lstrip()
+        if stripped and (len(line) - len(stripped)) <= indent and stripped.startswith(("def ", "async def ", "class ")):
+            break
+        block.append(line)
+    return "\n".join(block)
+
+
+def _imports_hub(node: ast.AST) -> bool:
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Import) and any(alias.name == "huggingface_hub" for alias in sub.names):
+            return True
+        if isinstance(sub, ast.ImportFrom) and (sub.module or "") == "huggingface_hub":
+            return True
+    return False
+
+
+def _hub_import_site(text: str) -> dict:
+    """Class and function that import huggingface_hub. Both are None when absent."""
+    empty = {"class_name": None, "function_name": None}
+    try:
+        parsed = ast.parse(text)
+    except SyntaxError:
+        return empty
+    for node in parsed.body:
+        if isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and _imports_hub(item):
+                    return {"class_name": node.name, "function_name": item.name}
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _imports_hub(node):
+            return {"class_name": None, "function_name": node.name}
+    return empty
+
+
 def source_flags(tree: Path) -> dict:
     server = read_capped(tree / "src" / "msgboard" / "server.py") or ""
     store = read_capped(tree / "src" / "msgboard" / "store.py") or ""
     tasks = read_capped(tree / "src" / "msgboard" / "tasks.py") or ""
     replicate = read_capped(tree / "src" / "msgboard" / "replicate.py") or ""
-    hub_lines = [
-        line for line in replicate.splitlines() if "import huggingface_hub" in line
-    ]
+    readme = read_capped(tree / "README.md") or ""
+    run_write = _function_block(server, "_run_write")
+    begin_at = run_write.find('conn.execute("BEGIN IMMEDIATE")')
+    commit_at = run_write.find('conn.execute("COMMIT")')
+    hub = _hub_import_site(replicate)
+    hub_lines = [line.strip() for line in replicate.splitlines() if "import huggingface_hub" in line]
     return {
         "server_present": bool(server),
         "single_writer": 'ThreadPoolExecutor(1, thread_name_prefix="msgboard-writer")' in server,
-        "begin_immediate_in_run_write": "BEGIN IMMEDIATE" in server and "def _run_write" in server,
-        "cursor_ge_0": "after: int = Query(0, ge=0)" in server,
+        "begin_immediate_in_run_write": begin_at >= 0 and commit_at > begin_at,
+        "cursor_ge_0": "after: int = Query(0, ge=0)" in _function_block(server, "read_messages"),
         "post_idempotency_conflict": (
             'conflict("idempotency_conflict", "this Idempotency-Key was already used with different content")'
-            in store
+            in _function_block(store, "post_message")
         ),
-        "empty_page_echoes_after": "cursor = messages[-1][\"seq\"] if messages else after" in store,
-        "human_only_answer": 'forbidden("only the human owner can answer a task")' in tasks,
-        "tasks_filtered_by_owner": "WHERE owner_id = ?" in tasks,
-        "hub_import_lines": [line.strip() for line in hub_lines],
-        "hub_import_indented": bool(hub_lines) and all(line[:1] in (" ", "\t") for line in hub_lines),
+        "empty_page_echoes_after": (
+            'cursor = messages[-1]["seq"] if messages else after'
+            in _function_block(store, "read_messages")
+        ),
+        "human_only_answer": (
+            'forbidden("only the human owner can answer a task")' in _function_block(tasks, "action")
+        ),
+        "tasks_filtered_by_owner": "FROM task_items WHERE owner_id = ?" in tasks,
+        "hub_import_lines": hub_lines,
+        "hub_class": hub["class_name"],
+        "hub_function": hub["function_name"],
+        "hub_import_lazy": hub["class_name"] == "HfBucketStore" and hub["function_name"] == "__init__",
+        "readme_sets_hf_token_and_deploys": (
+            "HF_TOKEN" in readme and "write access" in readme and "deploy-space" in readme
+        ),
     }
 
 
@@ -210,10 +273,20 @@ def _control_counts(text: str) -> dict:
     return counts
 
 
+def _snippet(text: str, start: int) -> str:
+    line = text[:start].rsplit("\n", 1)[-1] + text[start:].split("\n", 1)[0]
+    line = HOME_SNIP_RE.sub("[home-path]", " ".join(line.strip().split()))
+    return line[:180]
+
+
 def scan_text(tree: Path) -> dict:
     lint_hits = []
+    lint_total = 0
     all_hits = []
-    install_hits = []
+    pattern_total = 0
+    install_per_file: dict[str, list[str]] = {}
+    hf_token_lines = []
+    loadtests_operator_file = False
     skipped = []
     files = 0
     for path in tree.rglob("*"):
@@ -233,27 +306,53 @@ def scan_text(tree: Path) -> dict:
             continue
         files += 1
         dropped = _control_counts(text)
-        for kind, snippet in find_instruction_like(text, lint=True):
+        lint_rows = find_instruction_like(text, lint=True)
+        lint_total += len(lint_rows)
+        for kind, snippet in lint_rows:
             if len(lint_hits) < 12:
                 row = {"path": rel, "kind": kind, "snippet": snippet[:80]}
                 if kind == "invisible":
                     row["codepoints"] = dropped
                 lint_hits.append(row)
-        for kind, snippet in find_instruction_like(text, lint=False):
+        pattern_rows = find_instruction_like(text, lint=False)
+        pattern_total += len(pattern_rows)
+        for kind, snippet in pattern_rows:
             if len(all_hits) < 12:
                 all_hits.append({"path": rel, "kind": kind, "snippet": snippet[:80]})
         for match in INSTALL_RE.finditer(text):
-            if len(install_hits) >= 12:
+            bucket = install_per_file.setdefault(rel, [])
+            snippet = _snippet(text, match.start())
+            if len(bucket) < 2 and snippet not in bucket:
+                bucket.append(snippet)
+        if path.suffix.lower() == ".md" and "HF_TOKEN" in text:
+            for line in text.splitlines():
+                if "HF_TOKEN" not in line or len(hf_token_lines) >= 6:
+                    continue
+                snippet = HOME_SNIP_RE.sub("[home-path]", " ".join(line.strip().split()))[:180]
+                if snippet and snippet not in [row["snippet"] for row in hf_token_lines]:
+                    hf_token_lines.append({"path": rel, "snippet": snippet})
+        if rel.endswith("loadtests/README.md") and "/home/" in text and "operator" in text and "token" in text:
+            # Record the fact only. Do not copy the home path into public output.
+            loadtests_operator_file = True
+    install_hits = []
+    for rel in sorted(install_per_file):
+        for snippet in install_per_file[rel]:
+            if len(install_hits) >= 24:
                 break
-            line = text[: match.start()].rsplit("\n", 1)[-1] + text[match.start():].split("\n", 1)[0]
-            install_hits.append({"path": rel, "snippet": " ".join(line.strip().split())[:160]})
+            install_hits.append({"path": rel, "snippet": snippet})
     return {
         "files_scanned": files,
         "skipped_large": skipped,
         "lint_hits": lint_hits,
-        "lint_hit_count": len(lint_hits),
+        "lint_hit_count": lint_total,
+        "lint_hits_stored": len(lint_hits),
+        "pattern_hit_count": pattern_total,
         "pattern_hits_capped": all_hits,
+        "install_file_count": len(install_per_file),
+        "install_files": sorted(install_per_file),
         "install_or_deploy_lines_capped": install_hits,
+        "hf_token_doc_lines_capped": hf_token_lines,
+        "loadtests_readme_names_operator_token_file": loadtests_operator_file,
         "followed": False,
     }
 
@@ -409,17 +508,21 @@ def build_checks(facts: dict) -> list[dict]:
         check("tree_under_50mb", walked.get("under_50mb") is True, f"{walked.get('bytes')} bytes"),
         check("no_weight_files", walked.get("weight_files") == [], "weight suffixes"),
         check("no_gpu_dependencies", pkg.get("gpu_dependencies") == [], "direct dependencies"),
-        check("hub_import_lazy", flags.get("hub_import_indented") is True, "huggingface_hub import is indented"),
-        check("post_idempotency", flags.get("post_idempotency_conflict") is True, "store.post_message conflict"),
+        check("hub_import_lazy", flags.get("hub_import_lazy") is True, "import inside HfBucketStore.__init__"),
+        check("post_idempotency", flags.get("post_idempotency_conflict") is True, "post_message conflict"),
         check(
             "single_writer",
             flags.get("single_writer") is True and flags.get("begin_immediate_in_run_write") is True,
-            "one writer thread and BEGIN IMMEDIATE",
+            "one writer thread; BEGIN IMMEDIATE before COMMIT in _run_write",
         ),
         check("cursor_ge_0", flags.get("cursor_ge_0") is True, "read_messages after Query ge=0"),
-        check("empty_page_echoes_cursor", flags.get("empty_page_echoes_after") is True, "next_cursor falls back to after"),
-        check("human_only_answer", flags.get("human_only_answer") is True, "tasks.action forbids non-human answers"),
-        check("tasks_by_owner", flags.get("tasks_filtered_by_owner") is True, "task rows filtered by owner_id"),
+        check(
+            "empty_page_echoes_cursor",
+            flags.get("empty_page_echoes_after") is True,
+            "read_messages next_cursor falls back to after",
+        ),
+        check("human_only_answer", flags.get("human_only_answer") is True, "action forbids a non-human answer"),
+        check("tasks_by_owner", flags.get("tasks_filtered_by_owner") is True, "task_items selected by owner_id"),
         check(
             "queue_body_dedupe",
             queue.get("body_first_added") is True
