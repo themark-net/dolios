@@ -1,0 +1,280 @@
+{
+  "eval_mode": "card-only",
+  "slug": "repowise",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "repowise_executed": false,
+  "download_bytes": 0,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no git url",
+    "cli": {
+      "argv0": "scripts/lane_prefetch.py",
+      "exit": 3,
+      "stdout": "prefetch=skip reason=card has no git url",
+      "stderr": "",
+      "invoked": true
+    },
+    "quarantine_env_set": false,
+    "default_slug_dir_present_before": false,
+    "worktree_root_refusal": "quarantine root refused (system directory)"
+  },
+  "card": {
+    "integration_stage": "I3",
+    "tier_ceiling": "I3",
+    "intent": "smoke_path",
+    "potential": "medium",
+    "uses": "Context packing probe. Overlaps codebase-memory.",
+    "features": [
+      "token context"
+    ],
+    "non_goals": [
+      "primary code memory"
+    ],
+    "next_gate": "Keep smoke-repowise as a probe.",
+    "catalog_tags": [
+      "#context",
+      "#token-efficiency",
+      "#coding-agent",
+      "#local-first"
+    ],
+    "evidence": [
+      "make:smoke-repowise",
+      "receipt:eval/integrate/repowise/receipt.json"
+    ],
+    "risk_class_present": false
+  },
+  "pin_checks": {
+    "pins_env": true,
+    "harness_default": true,
+    "runner_default": true,
+    "receipt": true,
+    "tools_md_contains_spec": true,
+    "upstream_pins_env": true,
+    "catalog_github": true,
+    "catalog_github_allowed_shape": true,
+    "github_field_empty": true,
+    "pin_field_empty": true,
+    "pin_field_is_40_hex": false
+  },
+  "pin_checks_passed": 10,
+  "pin_checks_total": 11,
+  "receipt_checks": {
+    "file": true,
+    "run_kind_pipeline": true,
+    "outcome_ok": true,
+    "slug": true,
+    "tool_version_matches_pin": true,
+    "main_sha_40_hex": true,
+    "run_id_matches_formula": true,
+    "required_strings": true,
+    "origin_main_resolves": true,
+    "main_sha_is_ancestor": true,
+    "main_sha_object": "commit"
+  },
+  "receipt_checks_passed": 11,
+  "receipt_checks_total": 11,
+  "receipt_file": {
+    "path": "eval/integrate/repowise/receipt.json",
+    "present": true,
+    "bytes": 382,
+    "sha256": "e7360e5fc67e3097e6bfa3bf55282e50dcd8ff5d9aad7bef66426ff7d0d23556",
+    "lines": 11
+  },
+  "smoke": {
+    "root_delegates_to_harness": true,
+    "harness_names_runner": true,
+    "smoke_target_present": true,
+    "runner_network_tokens": {
+      "pip_install": true,
+      "openai": false,
+      "anthropic": false,
+      "api_key": false,
+      "litellm": false
+    },
+    "pass_regex_in_runner": true,
+    "results_latest_present": false,
+    "requires_docker_exec": true
+  },
+  "fixture": {
+    "files": [
+      {
+        "path": "examples/repowise/fixture/src/lib.py",
+        "present": true,
+        "bytes": 157,
+        "sha256": "e662c3062d83248f349263447f0e19ee8dbc2f48c6038b78ba82a89037236174",
+        "lines": 9
+      },
+      {
+        "path": "examples/repowise/fixture/src/main.py",
+        "present": true,
+        "bytes": 103,
+        "sha256": "2cef5c57ebefec1d84a2b2062b9f948778a22f3d57acbd36e0c26570c0bfc468",
+        "lines": 9
+      }
+    ],
+    "git_dir_present": false,
+    "pass_marker_counts": {
+      "Graph built": 0,
+      "Hotspot": 0,
+      "Score": 0,
+      "healthy": 0,
+      "file_nodes": 0,
+      "\"score\"": 0
+    },
+    "pass_marker_total": 0
+  },
+  "catalog": {
+    "tools_md_row": true,
+    "tools_json_row": false,
+    "dedicated_entry_files": [],
+    "entry_006_files": [],
+    "xpost_entry_006_present": true,
+    "xpost_entry_006_chars": 2550,
+    "catalog_fit_file": false,
+    "excluded": false,
+    "env_registry_mentions": false,
+    "skill_paths": [],
+    "skill_mentions": [
+      "bootstrap/grok-cli/skills/one-shot/SKILL.md"
+    ],
+    "license_line": "| **License posture** | MIT (engine) | AGPL-3.0 (product) — note for commercial embeds |",
+    "license_file_read": false,
+    "compare_present": true
+  },
+  "binary": {
+    "on_path": false,
+    "cage_venv_bin_present": false
+  },
+  "i3_recheck_stored": {
+    "status": "working",
+    "failure_class": "pass",
+    "reason": "ok",
+    "failures": 0,
+    "demoted_by_recheck": false,
+    "checked_week": "2026-W53",
+    "result_rows": [
+      {
+        "status": "working",
+        "failure_class": "pass",
+        "reason": "ok",
+        "exit": 0,
+        "outcome": "pass",
+        "code": "ok",
+        "week": "2026-W53"
+      }
+    ]
+  },
+  "i3_recheck_executed_this_lane": false,
+  "risk": {
+    "track": "none",
+    "classify": "none",
+    "prose_hints": [],
+    "prose_fallback_stops": {},
+    "pipeline_role_hits": []
+  },
+  "instruction_lint": {
+    "card": [],
+    "entry_006": [],
+    "neighbor_before_006": []
+  },
+  "instruction_lines": {
+    "entry_006": [
+      {
+        "needle": "pip install repowise",
+        "text": "ip installs, 30+ contributors. Simple install: `pip install repowise` then point at codebase. - **Extracted Repos / Tools**: https://github.com/repowise-dev/repowis"
+      },
+      {
+        "needle": "Recommend:",
+        "text": "cy gains. S4 solid (3.5k stars + pip adoption). Recommend: Evaluate as complementary layer (test token savings on real gom-jobbar or personal coding tasks"
+      },
+      {
+        "needle": "test token savings",
+        "text": "n). Recommend: Evaluate as complementary layer (test token savings on real gom-jobbar or personal coding tasks); consider integration patterns with LiteLLM + loca"
+      }
+    ],
+    "neighbor_before_006": [
+      {
+        "needle": "Download/test",
+        "text": "es, solves widespread friction). Recommend: (1) Download/test the Tauri binary for operator workflow. (2) Wire its local relay into LiteLLM config or Grok CL"
+      },
+      {
+        "needle": "Wire its local relay",
+        "text": "est the Tauri binary for operator workflow. (2) Wire its local relay into LiteLLM config or Grok CLI base_url for seamless multi-account use. (3) Monitor for MCP/ho"
+      }
+    ],
+    "card": [
+      {
+        "needle": "Keep ",
+        "text": "Keep smoke-repowise as a probe."
+      }
+    ]
+  },
+  "efficiency_claim_phrases_in_entry": [
+    "27x",
+    "36%",
+    "89%",
+    "49%",
+    "3.5k",
+    "50k"
+  ],
+  "efficiency_claims_measured": false,
+  "files": {
+    "pins": {
+      "path": "examples/repowise/pins.env",
+      "present": true,
+      "bytes": 445,
+      "sha256": "1c6f32fa45d6a018741939a7ce40e42d9396add803fae07b4967f0477c45fb9f",
+      "lines": 10
+    },
+    "runner": {
+      "path": "examples/repowise/run-in-cage.sh",
+      "present": true,
+      "bytes": 1580,
+      "sha256": "997c962f3181748ab3306b50be4d131a92c6148543218debd645a109bd3f6837",
+      "lines": 47
+    },
+    "run_on_main": {
+      "path": "eval/integrate/repowise/run-on-main.sh",
+      "present": true,
+      "bytes": 4784,
+      "sha256": "6943bbf8ab48e5927bcd64058cbd0f999251dfac3103388cf0bca083a3b7491b",
+      "lines": 164
+    },
+    "integrate_verdict": {
+      "path": "eval/integrate/repowise/VERDICT.json",
+      "present": true,
+      "bytes": 137,
+      "sha256": "d684b7f952668595c04fb5355ddc7e17b0df1aa020a107303a5583612fc7ca48",
+      "lines": 7
+    },
+    "compare": {
+      "path": "pipelines/smoke/context-tools-compare.md",
+      "present": true,
+      "bytes": 1901,
+      "sha256": "6912d756bcbdcda62944fa6f57af2d8f84ff58ef8dd1751d9f83c689d15f2c67",
+      "lines": 33
+    }
+  },
+  "smoke_contract_legs": {
+    "pin_agreement": true,
+    "receipt_on_main": true,
+    "smoke_wiring": true,
+    "fixture_present_unmarked": true
+  },
+  "smoke_contract_legs_met": 4,
+  "smoke_contract_legs_total": 4,
+  "intake": {
+    "argv0": "scripts/catalog_intake_dedupe.py",
+    "exit": 0,
+    "stdout": "duplicate repowise data/stages/repowise.json",
+    "stderr": ""
+  },
+  "supersede": {
+    "argv0": "scripts/supersede_check.py",
+    "exit": 0,
+    "stdout": "{\"parts\": [], \"coverage\": {\"track\": \"none\", \"catalog\": \"none\", \"evaluate\": \"none\", \"integrate\": \"none\"}, \"suite\": [\"track\", \"catalog\", \"evaluate\", \"integrate\"], \"supersede_candidate\": false}",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "metric": "smoke_contract_legs",
+  "threshold": 4,
+  "value": 4,
+  "smoke_contract_legs": 4,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I3",
+  "intent": "ad_hoc_probe",
+  "eval_mode": "card-only",
+  "read_date": "2027-01-01",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "installed": false,
+  "repowise_executed": false,
+  "download_bytes": 0,
+  "prefetch": {
+    "classify_kind": "skip",
+    "classify_reason": "card has no git url",
+    "cli_exit": 3,
+    "cli_line": "prefetch=skip reason=card has no git url",
+    "quarantine_env_set": false,
+    "default_slug_dir_present_before": false,
+    "worktree_root_refusal": "quarantine root refused (system directory)"
+  },
+  "github_field": false,
+  "pin_field": false,
+  "pin_is_full_40_hex": false,
+  "catalog_github": "https://github.com/repowise-dev/repowise",
+  "catalog_github_allowed_shape": true,
+  "recorded_pip_spec": "repowise==0.30.0",
+  "results_sha256": "43ff1c05e7a64cdc22ed5b167241d176a2148431e18393f66166ad43987a96dd",
+  "results_bytes": 8076,
+  "receipt_sha256": "e7360e5fc67e3097e6bfa3bf55282e50dcd8ff5d9aad7bef66426ff7d0d23556",
+  "receipt_bytes": 382,
+  "receipt_main_sha": "786e989f418128ea5d70ed7e576bd37cada0f995",
+  "receipt_main_sha_object": "commit",
+  "receipt_ancestor_of_origin_main": true,
+  "receipt_run_kind": "pipeline",
+  "receipt_outcome": "ok",
+  "receipt_tool_version": "repowise==0.30.0",
+  "receipt_run_id_matches_formula": true,
+  "fixture_pass_marker_total": 0,
+  "fixture_lib_sha256": "e662c3062d83248f349263447f0e19ee8dbc2f48c6038b78ba82a89037236174",
+  "fixture_main_sha256": "2cef5c57ebefec1d84a2b2062b9f948778a22f3d57acbd36e0c26570c0bfc468",
+  "repowise_on_path": false,
+  "cage_venv_bin_present": false,
+  "tools_md_row": true,
+  "tools_json_row": false,
+  "dedicated_entry_files": [],
+  "entry_006_files": [],
+  "xpost_entry_006": true,
+  "catalog_fit_file": false,
+  "excluded": false,
+  "env_registry_mentions": false,
+  "skill_paths": [],
+  "skill_mentions": [
+    "bootstrap/grok-cli/skills/one-shot/SKILL.md"
+  ],
+  "results_latest_present": false,
+  "license_claim": "AGPL-3.0",
+  "license_file_read": false,
+  "efficiency_claims_measured": false,
+  "i3_recheck_stored_status": "working",
+  "i3_recheck_stored_reason": "ok",
+  "i3_recheck_executed_this_lane": false,
+  "risk_track": "none",
+  "classify_risk": "none",
+  "prose_hints": [],
+  "prose_fallback_stops": {},
+  "pipeline_role_hits": [],
+  "hard_stops": [],
+  "instruction_lint_hits": 0,
+  "value_criteria": {
+    "gap_fill": {
+      "met": true,
+      "note": "The in-repo compare records code-health scores as the difference from codebase-memory-mcp. The card non-goal is primary code memory. The entry's 27x, 36%, 89%, and 49% figures were not measured."
+    },
+    "operator_leverage": {
+      "met": true,
+      "note": "make smoke-repowise delegates to the harness, which runs the in-cage health command. The main-run receipt records exit 0 for repowise==0.30.0. This lane did not re-run that smoke."
+    },
+    "evidence": {
+      "met": true,
+      "note": "The pin, two-file fixture, runner, Make target, and main-run receipt are in the repo. pipelines/smoke/repowise/results.latest.md is absent. The fixture contains none of the runner pass markers."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "This lane downloaded 0 bytes and did not install. Card prose has no live-money, secrets, takeover, release, GPU, or over-25gb hit. The compare note says AGPL-3.0 for the product. No upstream LICENSE was read. That note blocks an embed."
+    }
+  },
+  "value_legs_passed": 4,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "smoke_contract": {
+    "pin_agreement": 1,
+    "receipt_on_main": 1,
+    "smoke_wiring": 1,
+    "fixture_present_unmarked": 1
+  },
+  "intake": {
+    "exit": 0,
+    "line": "duplicate repowise data/stages/repowise.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "exit": 0,
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "parts": [],
+    "supersede_candidate": false,
+    "watchlist_row_added": false
+  },
+  "evidence": [
+    "probe:eval/evals/repowise/results.json",
+    "probe:eval/evals/repowise/probe.py",
+    "receipt:eval/integrate/repowise/receipt.json",
+    "path:eval/integrate/repowise/run-on-main.sh",
+    "path:examples/repowise/run-in-cage.sh",
+    "path:examples/repowise/pins.env",
+    "path:examples/repowise/fixture/src/lib.py",
+    "path:examples/repowise/fixture/src/main.py",
+    "make:smoke-repowise",
+    "path:pipelines/smoke/context-tools-compare.md"
+  ],
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/repowise.json",
+      "detail": "The eval was card-only. No upstream tree was fetched. scripts/lane_prefetch.py classify returned skip, reason card has no git url. The CLI printed prefetch=skip reason=card has no git url and exited 3. The card stores catalog_github and has no github field and no pin field. catalog_github matches the allowed https host shape, and the missing github field short-circuits before a pin check. Nothing was cloned, downloaded, or installed. repowise was not executed."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/x-posts.md Entry 006",
+      "detail": "The entry says Simple install: pip install repowise then point at codebase, and Recommend: Evaluate as complementary layer (test token savings on real gom-jobbar or personal coding tasks). CI find_instruction_like returned no hits on the entry slice. This lane did not install the package and did not run a token-savings test."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "sources/x-posts.md Entry 005",
+      "detail": "The entry before 006 says Recommend: (1) Download/test the Tauri binary for operator workflow. (2) Wire its local relay into LiteLLM config or Grok CLI base_url. That text is about another project. CI find_instruction_like returned no hits. This lane did not download or wire it."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/repowise.json next_gate",
+      "detail": "The card next_gate says Keep smoke-repowise as a probe. CI find_instruction_like returned no hits on the card. This lane did not re-run the smoke and did not change the card."
+    },
+    {
+      "kind": "unmeasured-claim",
+      "where": "sources/x-posts.md Entry 006",
+      "detail": "The entry claims 27x token efficiency, 36% lower cost, 89% fewer file reads, 49% fewer tool calls, 3.5k stars, and 50k pip installs, and says the numbers are reproducible with a harness in the repo. Those phrases were not measured. The in-repo smoke non-goal already excludes that harness. The fixture contains 0 pass markers, so the health regex was not satisfied by static files."
+    },
+    {
+      "kind": "missing-smoke-log",
+      "where": "pipelines/smoke/context-tools-compare.md",
+      "detail": "The compare note says smoke outcomes are recorded in pipelines/smoke/*/results.latest.md. pipelines/smoke/repowise/results.latest.md is absent. The integrate receipt is the record that remains."
+    },
+    {
+      "kind": "catalog-drift",
+      "where": "data/tools.json",
+      "detail": "TOOLS.md has a repowise row with pin repowise==0.30.0. data/tools.json has no repowise row. sources/entries has no repowise file and no 006- file. Entry 006 lives in sources/x-posts.md. The env registry does not mention it. No skill file is named repowise. bootstrap/grok-cli/skills/one-shot/SKILL.md names make smoke-repowise. This lane did not add a tools.json row."
+    },
+    {
+      "kind": "license-unread",
+      "where": "pipelines/smoke/context-tools-compare.md",
+      "detail": "The compare table says AGPL-3.0 for the product and notes commercial embeds. No upstream LICENSE file was read, because no tree was fetched. I4 embed is not proposed."
+    },
+    {
+      "kind": "binary-absent",
+      "where": "scripts/i3_probes.py repowise",
+      "detail": "The weekly recheck row stored status working, reason ok, exit 0, week 2026-W53. That probe only asks for a version command. This lane did not run it. repowise is not on PATH, and the cage venv binary is absent, so a version check was not repeated."
+    }
+  ],
+  "why": "This eval was card-only. No upstream tree was fetched: scripts/lane_prefetch.py classify on data/stages/repowise.json returned skip, reason card has no git url, and the CLI printed prefetch=skip reason=card has no git url and exited 3. DOLIOS_QUARANTINE_DIR was unset. The default quarantine slug directory was absent before the CLI, so discard did not remove a tree. A quarantine root at this worktree is refused as a system directory. The card stores catalog_github https://github.com/repowise-dev/repowise, which matches the allowed host shape, and it has no github field and no pin field. Nothing was cloned, downloaded, or installed. download_bytes is 0. repowise was not executed. It is not on PATH, and the cage venv binary is absent. Stay I3. smoke_contract_legs is 4 of 4. Threshold 4 is pin agreement on repowise==0.30.0, a main-run receipt whose main_sha is an ancestor of origin/main, the Make smoke wiring, and a two-file fixture with no pass markers and no git directory. probe:eval/evals/repowise/results.json is 8076 bytes, sha256 43ff1c05e7a64cdc22ed5b167241d176a2148431e18393f66166ad43987a96dd. receipt:eval/integrate/repowise/receipt.json is run_kind pipeline, outcome ok, tool version repowise==0.30.0, main_sha 786e989f418128ea5d70ed7e576bd37cada0f995, and that commit is an ancestor of origin/main. The run id matches the receipt script formula. Value gate is 4 of 4. Modularity gate passes on the in-repo health surface. Risk track is none, prose fallback stops are empty, and pipeline role hits are empty. Intake is duplicate repowise data/stages/repowise.json. Supersede candidate is false, so no watchlist row was added. The entry efficiency multiples were not measured. Catalog-fit has no file and does not cap. The stored card intent smoke_path is not an apply enum; this verdict uses ad_hoc_probe and does not rewrite the card. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I3. The eval was card-only. smoke_contract_legs is 4 of 4. A later measurement can re-run make smoke-repowise only when a cage is already up, or after the card has a github field and a bare 40-hex pin. Do not treat the entry efficiency multiples as measured. Do not embed. The AGPL note blocks an embed. Catalog-fit does not cap. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
