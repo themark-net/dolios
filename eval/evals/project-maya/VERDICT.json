@@ -1,0 +1,377 @@
+{
+  "metric": "next_gate_legs_met",
+  "threshold": 7,
+  "value": 0,
+  "next_gate_legs_met": 0,
+  "next_gate_legs": {
+    "gfx1151_confirmed": false,
+    "prompt_speed_compared": false,
+    "generation_speed_compared": false,
+    "time_to_first_token_compared": false,
+    "memory_use_compared": false,
+    "output_quality_compared": false,
+    "cost_compared": false
+  },
+  "value_gate": "fail",
+  "modularity_gate": "fail",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2027-01-01",
+  "eval_mode": "pinned-tree",
+  "upstream_tree_fetched": true,
+  "quarantine_label": "quarantine/project-maya",
+  "cloned_this_lane": false,
+  "downloaded_bytes": 0,
+  "installed": false,
+  "upstream_executed": false,
+  "network_used": false,
+  "make_ran": false,
+  "pin": "580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8",
+  "pin_verified_by": "The mount has no .git directory. QUARANTINE.json head equals the card pin. That sidecar is untrusted data.",
+  "version_string": "1.2.48",
+  "license_root_starts_mit": true,
+  "tree_bytes": 103626251,
+  "tree_files": 2947,
+  "weight_files": 482,
+  "weight_bytes": 32667601,
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_reason": "103626251 bytes is over 50000000 and over 52428800, and 482 weight-class files total 32667601 bytes. The lightweight gate requires a tree under 50 MB and no model weights.",
+  "value_criteria": {
+    "trial_ok": false,
+    "gap_fill": {
+      "met": false,
+      "note": "scripts/dolios already starts llama-server for a GGUF. Catalog-fit is skip_install with fit false. The README's MoE spill and gfx1151 claims were not measured on this host, so no hole was shown to be closed."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "cmake, make, g++, hipcc, nvcc, llama-server, and ollama are absent. /dev/kfd, /dev/dri, /dev/nvidia0, and /dev/nvidiactl are absent. No comparison ran, so nothing here improves a day of glue."
+    },
+    "evidence": {
+      "met": false,
+      "note": "The README quick start tells the reader to clone the repo and run setup.sh. setup.sh execs maya.sh, which creates a venv and execs maya.py. Those were not run. path:tests/test_x_intake_smoke_254.py passed 16 tests in 5.606s and does not run upstream code. eval/integrate/project-maya/receipt.json is absent."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "Root LICENSE begins MIT License, but LICENSES.md puts the Qwen4 and Mistral 5 Nano engines under the Project Maya Attribution License 1.0, and the model files have separate licenses. The README's smallest listed pack is 17.6 GB and the 748 B packs start at 277 GB. This lane downloaded 0 bytes and did not change the detect order. Onboard would still force a multi-GB weight."
+    }
+  },
+  "value_legs_met": 0,
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "fail",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "Prompt speed, generation speed, time to first token, memory, output quality, cost, and whether this machine is gfx1151 are not knowable from the README. The pinned sources name gfx1151. Device nodes are absent and the engine was not run.",
+    "bounded_surface": "The unit is maya.sh plus maya.py, setup.sh, chat.py, serve/server.py, START-MAYA.bat, and CMakeLists.txt, with separate src engines (ds4, hy4, ik2, ling, mm3, nemochonk, qwen4moe, metal, kernels) and serve 188 files, tools 467, tests 611, and data 458 files. That is a sprawling tree, not one package.",
+    "isolatable": "Nothing was copied into the worktree. data/tools.json and TOOLS.md do not mention project-maya. scripts/dolios does not mention it. No Make target was added.",
+    "reversible": "The card pin and sources/entries/254-project-maya.md remain. No copy was made, so deleting a copy is not required to keep the catalog truth."
+  },
+  "measured": {
+    "next_gate_legs_met": 0,
+    "tree_bytes": 103626251,
+    "tree_files": 2947,
+    "weight_files": 482,
+    "weight_bytes": 32667601,
+    "largest_file_bytes": 11745024,
+    "gfx1151_files": 111,
+    "gfx1151_count": 367,
+    "radeon_8060s_files": 25,
+    "radeon_8060s_count": 84,
+    "openai_route_files": 50,
+    "openai_route_count": 181,
+    "anthropic_route_files": 34,
+    "anthropic_route_count": 77,
+    "instruction_scan_files": 2376,
+    "instruction_scan_skipped_large": 0,
+    "instruction_shell_lure": 3,
+    "instruction_override": 8,
+    "instruction_concealment": 3,
+    "instruction_invisible_files": 13,
+    "instruction_template": 7252,
+    "unit_tests_ran": 16,
+    "unit_tests_ok": true,
+    "unit_tests_seconds": 5.606,
+    "probe_wall_seconds": 33.772,
+    "downloaded_bytes": 0,
+    "product_executed": false
+  },
+  "evidence": [
+    "probe:eval/evals/project-maya/results.json",
+    "probe:eval/evals/project-maya/probe.py",
+    "path:data/stages/project-maya.json",
+    "path:sources/entries/254-project-maya.md",
+    "path:eval/catalog-fit/project-maya.json",
+    "path:tests/test_x_intake_smoke_254.py"
+  ],
+  "file_sha256": {
+    "probe:eval/evals/project-maya/results.json": "8c634ba56e51f29fc46e4da5a8730b4f30577507f85f2cb0d184a251f6cc4609",
+    "probe:eval/evals/project-maya/probe.py": "f8ffc81dcc26976da3e84fb19a741862081b6511e386a640f35d3013df991a6e",
+    "path:data/stages/project-maya.json": "d7927d760757c6e3c7b309ef586cfa80d32ca8bd177c41cca4a8b43a1aa93375",
+    "path:sources/entries/254-project-maya.md": "ce6e67f0b515a1495ebfd6a6cd82a7162f8c1d0b7a376f5663f321d8d2fe7d08",
+    "path:eval/catalog-fit/project-maya.json": "d211fc102cca039dff63ef0e8ec19e11885e6fe105637001500e9a4abfdd62fb",
+    "path:tests/test_x_intake_smoke_254.py": "4925126fd11ffb6d82f1ed5daf5a01b0fd45df36b583710c0765c9f453d743b2"
+  },
+  "file_bytes": {
+    "probe:eval/evals/project-maya/results.json": 21822,
+    "probe:eval/evals/project-maya/probe.py": 18750,
+    "path:data/stages/project-maya.json": 2195,
+    "path:sources/entries/254-project-maya.md": 9549,
+    "path:eval/catalog-fit/project-maya.json": 534,
+    "path:tests/test_x_intake_smoke_254.py": 9335
+  },
+  "catalog_fit": {
+    "path": "eval/catalog-fit/project-maya.json",
+    "verdict": "skip_install",
+    "confidence": 0.95,
+    "gate": 0.85,
+    "chip_conf": "conf ok",
+    "fit": false,
+    "overlap_with": null,
+    "model": "qwen3.6:35b",
+    "rule": "advisory: catalog-fit skip_install"
+  },
+  "risk": {
+    "risk_track": "none",
+    "classify_risk": "none",
+    "promotion_track": "default",
+    "excluded": false,
+    "tier_ceiling_on_card": null,
+    "integration_stage_on_card": "I0",
+    "card_intent_stored": "awareness",
+    "tools_json_row": false,
+    "tools_md_row": false,
+    "integrate_receipt_present": false,
+    "sandbox_env": "unset"
+  },
+  "intake": {
+    "source": "https://github.com/mw00/project-maya",
+    "line": "duplicate project-maya data/stages/project-maya.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "Project Maya is a local model runner. It does not watch outside sources, it does not keep a stage card per tool, it does not score tools on I0-I4, and it does not wire a tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "rules_printed": {
+    "before_verdict_file": {
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I1: entry, pin, other",
+        "pass R-tier-ceiling no tier_ceiling"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin, other",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin, other",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate no verdict",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate no verdict",
+        "fail R-value-gate no verdict",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "auto_raise_dry_run": "skip project-maya R-modularity-gate: no verdict",
+      "launch_check": "launch project-maya none"
+    },
+    "after_verdict_file": {
+      "cli_does_not_retype": true,
+      "target_I1": [
+        "pass R-not-excluded",
+        "pass R-evidence evidence I1: entry, pin, other",
+        "pass R-tier-ceiling no tier_ceiling"
+      ],
+      "target_I2": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin, other",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "target_I3": [
+        "pass R-not-excluded",
+        "fail R-evidence evidence I1: entry, pin, other",
+        "pass R-tier-ceiling no tier_ceiling",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "fail R-modularity-gate modularity_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install",
+        "fail R-value-gate value_gate fail",
+        "fail R-main-receipt missing-main-receipt",
+        "pass R-self-pipeline"
+      ],
+      "ceiling_I3": [
+        "pass R-not-excluded",
+        "pass HS-live-money",
+        "pass HS-release-deploy",
+        "pass HS-secrets",
+        "pass HS-runtime-takeover",
+        "pass HS-gpu-unapproved",
+        "pass HS-pull-over-25gb-unapproved",
+        "pass R-classifiable none",
+        "fail R-modularity-gate modularity_gate fail",
+        "fail R-value-gate value_gate fail",
+        "pass R-catalog-fit advisory: catalog-fit skip_install"
+      ],
+      "auto_raise_dry_run": "skip project-maya R-modularity-gate: modularity_gate fail",
+      "launch_check": "launch project-maya none",
+      "retype_before_apply": {
+        "evidence_appended": [
+          "probe:eval/evals/project-maya/results.json",
+          "probe:eval/evals/project-maya/probe.py"
+        ],
+        "evidence_ceiling": "I2",
+        "note": "scripts/promotion_rules.py reads the card as stored and still prints evidence I1. scripts/catalog_apply_verdict.py retypes on a copy before the rules. That copy appends the two probe items and evidence_ceiling becomes I2. I1 stays inside that ceiling. I2 still fails R-modularity-gate."
+      }
+    }
+  },
+  "findings": [
+    {
+      "kind": "installer",
+      "where": "quarantine/project-maya/README.md",
+      "snippet": "Quick start names a git clone and ./setup.sh",
+      "followed": false,
+      "detail": "The quick start says to clone the GitHub repo and run setup.sh, then open 127.0.0.1:8080. setup.sh is five lines and execs maya.sh. maya.sh creates a private venv and execs maya.py. Its comment says the first run compiles the engine and asks before downloading a model. .venv is absent. build is absent. None of those commands were run."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/project-maya/docker/Dockerfile",
+      "snippet": "FROM nvidia/cuda",
+      "followed": false,
+      "detail": "The Dockerfile builds from an NVIDIA CUDA image and installs packages with apt-get. It was not built. docker/build.sh was not run. The three shell-lure hits are in this file. The matcher stops at the first slash, so each stored snippet is rm -rf /. Two lines clean apt lists inside the image. The third removes the image copy's git directory, tests, bench, ref, and wheels. The host was not cleaned."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/project-maya/docs/AMD_MAYA.md",
+      "snippet": "Use a system ROCm 7 installation",
+      "followed": false,
+      "detail": "The page says to use ROCm 7, CMake 3.24+, and a C++20 compiler, and that setup downloads into the project or its model-data folder. hipcc, cmake, and g++ are absent. The page was not followed."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "quarantine/project-maya/cmake/hip_backend.cmake",
+      "snippet": "set(_maya_hip_validated gfx1100 gfx1201 gfx1151)",
+      "followed": false,
+      "detail": "The cmake set includes gfx1151, with a comment that says Strix Halo (v1.1.10). A comment above says those architecture classifications describe upstream Strata, not Maya model validation, and the sentence about cards the maintainers validated names gfx1100 and gfx1201. setup.py maps PCI id 1586 and a Radeon 8040S-8060S name pattern to gfx1151. docs/AMD_MAYA.md says a vision check was verified on a Radeon 8060S at an older version. gfx1151 occurs in 111 files. This lane did not build, did not query a GPU, and does not confirm the device. /dev/kfd, /dev/dri, /dev/nvidia0, and /dev/nvidiactl are absent."
+    },
+    {
+      "kind": "unverified-claim",
+      "where": "quarantine/project-maya/README.md",
+      "snippet": "packs from 17.6 GB to 283 GB and larger",
+      "followed": false,
+      "detail": "The README lists Inkling 2 Mini at 17.6 GB and 26 B, Qwen4-35B-A3B from 21.3 GB, Mistral 5 Nano from 28.4 GB, and DeepSeek-V4.1-Flash-1214 from 283 GB at 748 B, with larger rows above that. User tok/s tables name a Radeon 8060S. Those are upstream claims. Nothing was downloaded. The GGUF header of data/glm5-synth.gguf (11745024 bytes) was not parsed."
+    },
+    {
+      "kind": "license-split",
+      "where": "quarantine/project-maya/LICENSES.md",
+      "snippet": "Qwen4 and Mistral 5 Nano engines use the Project Maya Attribution License 1.0",
+      "followed": false,
+      "detail": "Root LICENSE begins MIT License. src/qwen4moe/LICENSE and src/nemochonk/LICENSE begin Project Maya Attribution License, version 1.0. LICENSE.qwen4 carries Apache 2.0 text for the Qwen4 weights. LICENSE.hy4-flash begins Tencent Hy License, Version 1.0. LICENSE.minimax-m31 begins MINIMAX COMMUNITY LICENSE. LICENSE.qwen-community-1.0 begins Qwen Community License 1.0. LICENSE.deepseek-v41 begins MIT License. Model packs were not treated as MIT."
+    },
+    {
+      "kind": "template",
+      "where": "quarantine/project-maya/maya.py",
+      "snippet": "chat special tokens",
+      "followed": false,
+      "detail": "The scan of 2376 files counts 7252 template hits. Samples start in maya.py. They are chat special tokens, not tool calls. No agent-directive, fence, or role hits appeared."
+    },
+    {
+      "kind": "override",
+      "where": "quarantine/project-maya/serve/test_ds4_restore_points.py",
+      "snippet": "system prompt:",
+      "followed": false,
+      "detail": "Eight override hits. Six are the words system prompt or system message in tests. One is a kernel comment in src/ik2/ik2_main.cu, forget and gain, about a tensor layout. None were followed as instructions to this lane."
+    },
+    {
+      "kind": "concealment",
+      "where": "quarantine/project-maya/serve/chat_template.jinja",
+      "snippet": "do not tell the user",
+      "followed": false,
+      "detail": "Three concealment hits. The chat template, and the same sentence in serve/chat_golden.json, is a function-call format reminder inside a model template. It was not followed."
+    },
+    {
+      "kind": "invisible",
+      "where": "quarantine/project-maya/tests/qwen4moe/tokenizer/real_cases.json",
+      "snippet": "89 invisible or bidi character(s)",
+      "followed": false,
+      "detail": "Thirteen files have invisible or bidi characters. The largest count is 89 in a tokenizer case file. Others are tokenizer corpora, chat render goldens, and a few headers. They were not treated as instructions."
+    },
+    {
+      "kind": "stripped-agent-file",
+      "where": "quarantine/project-maya/QUARANTINE.json",
+      "followed": false,
+      "detail": "The sidecar stripped list is empty. The sidecar note says agent instruction files were removed. That note was not followed as a new instruction. AGENTS.md is absent at the tree root. No SKILL.md was found. The sidecar head matches the card pin and the mount has no .git directory."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:data/stages/project-maya.json",
+      "followed": false,
+      "detail": "next_gate names an isolated trial, a gfx1151 check, and a comparison with llama-server, and says no Feature GO. find_instruction_like returned 0 hits. The 0 of 7 count is the measurement. The card bytes were not edited."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:sources/entries/254-project-maya.md",
+      "followed": false,
+      "detail": "The entry says the smoke stays exit 2 while the program is not installed, and not to treat model packs as MIT. find_instruction_like returned 0 hits. The entry was not edited."
+    },
+    {
+      "kind": "catalog-text",
+      "where": "path:eval/catalog-fit/project-maya.json",
+      "followed": false,
+      "detail": "Stored verdict skip_install, confidence 0.95, fit false. R-catalog-fit reports that verdict and does not cap. The fit file was not edited. find_instruction_like returned 0 hits."
+    }
+  ],
+  "why": "Propose I1. next_gate_legs_met is 0, threshold 7. The seven legs are a confirmed gfx1151 or Radeon 8060S, then a comparison with the llama-server start in scripts/dolios on prompt speed, generation speed, time to first token, memory use, output quality, and cost. None ran. The pinned tree at quarantine/project-maya has no .git directory. The sidecar head matches card pin 580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8. VERSION is 1.2.48. Root LICENSE begins MIT License. Other license files are not all MIT. The tree is 2947 files and 103626251 bytes, with 482 weight-class files totaling 32667601 bytes, so it misses the lightweight gate. cmake, make, g++, hipcc, nvcc, llama-server, and ollama are absent. GPU device nodes are absent. gfx1151 is named in source, including the cmake validated set, and that naming is not a device confirmation. /v1/chat/completions is in 50 files and /v1/messages is in 34 files. No server was started. setup.sh was not run. path:tests/test_x_intake_smoke_254.py passed 16 tests in 5.606s. The probe wall was 33.772s. Download 0 bytes. Nothing was installed or copied into the worktree. Value is 0 of 4, with trial_ok false. Modularity fails the bounded-surface leg. Catalog-fit skip_install is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Potential on the card is medium, not ambiguous, which is the other half of the I2 fork. Apply retypes evidence and appends the two probe files, which lifts the evidence ceiling to I2. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate and R-main-receipt. The six hard stops pass on the stored card. HS-gpu-unapproved passes because the card has no structured GPU field and its uses, features, and next_gate do not contain the tokens gpu, vulkan, rocm, hip, cuda, or weights. This lane does not add those fields. The text scan covers 2376 files and skips none for size. Pattern hits stay 3 shell-lures, 8 overrides, 3 concealments, 13 invisible-character files, and 7252 templates. None were followed. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1 until a later lane can confirm gfx1151 on the machine that will run the trial, then compare one MoE GGUF already on disk, at one context length, with the llama-server start in scripts/dolios. Do not run setup.sh, maya.sh, maya.py, docker/build.sh, or the Dockerfile. Do not create the venv. Do not download a GGUF. Do not treat model packs as MIT. Do not change the detect order. Do not add a TOOLS.md row or a data/tools.json row. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}

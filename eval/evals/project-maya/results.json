@@ -1,0 +1,918 @@
+{
+  "agents_md_present": false,
+  "amd_doc_verified_line": "Verified on Linux, Ryzen AI Max+ 395 / Radeon 8060S (`gfx1151`), 128 GB unified",
+  "anthropic_route_count": 77,
+  "anthropic_route_files": 34,
+  "build_dir_present": false,
+  "comparison_target": {
+    "argv_line": "(llama-server -m \"$model\" --port 8080 --host 127.0.0.1 >>\"$STATE_DIR/llama-server.log\" 2>&1 &) || true",
+    "argv_line_present": true,
+    "project_maya_mentions": 0,
+    "rel": "scripts/dolios",
+    "started": false
+  },
+  "copied_into_worktree": false,
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "device_nodes_present": {
+    "/dev/dri": false,
+    "/dev/kfd": false,
+    "/dev/nvidia0": false,
+    "/dev/nvidiactl": false
+  },
+  "downloaded_bytes": 0,
+  "entrypoints_present": {
+    "CMakeLists.txt": true,
+    "START-MAYA.bat": true,
+    "chat.py": true,
+    "maya.py": true,
+    "maya.sh": true,
+    "serve/server.py": true,
+    "setup.sh": true
+  },
+  "executable_named": [],
+  "explicit_lures_not_followed": {
+    "dockerfile_from_nvidia_cuda": true,
+    "followed": false,
+    "maya_sh_creates_venv": true,
+    "maya_sh_execs_maya_py": true,
+    "readme_says_run_setup_sh": true,
+    "setup_sh_execs_maya_sh": true
+  },
+  "file_sha256": {
+    "quarantine/project-maya/LICENSE": {
+      "bytes": 1160,
+      "sha256": "574cffb7c57769a9271043ac0c2b07c5e7e7621cfb81081b901d8981e791d121"
+    },
+    "quarantine/project-maya/LICENSE.deepseek-v41": {
+      "bytes": 1065,
+      "sha256": "6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4"
+    },
+    "quarantine/project-maya/LICENSE.hy4-flash": {
+      "bytes": 13942,
+      "sha256": "52755a6786f2f4b83b48cd7246aa9e34f7aac98563e4e60808ab02390799fdbd"
+    },
+    "quarantine/project-maya/LICENSE.minimax-m31": {
+      "bytes": 3363,
+      "sha256": "8c4978e3e0fe0349ff929cc8450463cba3039c4c9fc144d8bd5382ab00df247a"
+    },
+    "quarantine/project-maya/LICENSE.qwen-community-1.0": {
+      "bytes": 3220,
+      "sha256": "465dcafcac7d3542a0cfc150fc550e0b7228c22ee68c8f1f81db942e7c658cb4"
+    },
+    "quarantine/project-maya/LICENSE.qwen4": {
+      "bytes": 11695,
+      "sha256": "baa452c744bdad40a5847616ea79a1cedc8939202aa6773eee538938b67434c9"
+    },
+    "quarantine/project-maya/LICENSES.md": {
+      "bytes": 4849,
+      "sha256": "2117b6a0cb56450e578d67fe32bea33f49208bf9504de1739534438cc94e6ea0"
+    },
+    "quarantine/project-maya/QUARANTINE.json": {
+      "bytes": 296,
+      "sha256": "0c2518f200eed3cd640ecdbe19b4989c060e5fa8a220c6fa2f7f9636473555e4"
+    },
+    "quarantine/project-maya/README.md": {
+      "bytes": 76366,
+      "sha256": "e134124a2f61987e1980bace1f77f3999fd469c06dd76ca5edcbb762bfc17a5b"
+    },
+    "quarantine/project-maya/VERSION": {
+      "bytes": 7,
+      "sha256": "6e7bddb0088a83e08b0cbf200d0d7673dbb44a869529cc21b274b319cec29c90"
+    },
+    "quarantine/project-maya/cmake/hip_backend.cmake": {
+      "bytes": 8672,
+      "sha256": "389ce7eb00b033fda5b897e2a6c8ac731069e8853bfa73cf0d9017ea9196a00b"
+    },
+    "quarantine/project-maya/maya.sh": {
+      "bytes": 1707,
+      "sha256": "f96195eee9edf559376a10deccc21a811a1b6dc79ad387e2c5b9a5440ca57f5e"
+    },
+    "quarantine/project-maya/setup.sh": {
+      "bytes": 282,
+      "sha256": "d0d218e4c58b4e7a142d22d7c38932efc1098eb71635dd7dd34d3cce899d47be"
+    },
+    "quarantine/project-maya/src/nemochonk/LICENSE": {
+      "bytes": 3170,
+      "sha256": "6072b9145ce7b435407b43c011642e1fa9f64a80cbeca58eff577d32390f387e"
+    },
+    "quarantine/project-maya/src/qwen4moe/LICENSE": {
+      "bytes": 3161,
+      "sha256": "21a198348ef6a4bfb1730394f36173451672817b24845251cfa914cc771ba630"
+    }
+  },
+  "gfx1151_confirm_reason": "Source text names gfx1151. This probe did not build, did not run the engine, and did not query a GPU, so the host device is not confirmed.",
+  "gfx1151_confirmed": false,
+  "gfx1151_source_count": 367,
+  "gfx1151_source_files": 111,
+  "git": {
+    "git_dir": false,
+    "head": null
+  },
+  "hip_lists_gfx1151_in_validated_set": true,
+  "hip_validated_line": "set(_maya_hip_validated gfx1100 gfx1201 gfx1151)   # gfx1151: Strix Halo (v1.1.10)",
+  "installed": false,
+  "instruction_counts": {
+    "concealment": 3,
+    "invisible": 13,
+    "override": 8,
+    "shell-lure": 3,
+    "template": 7252
+  },
+  "instruction_samples": [
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/CMakeLists.txt",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/project-maya/maya.py",
+      "snippet": "<|message_model|>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/project-maya/maya.py",
+      "snippet": "<|content_text|>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/project-maya/maya.py",
+      "snippet": "<|role_end|>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/project-maya/maya.py",
+      "snippet": "<|role_end|>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/project-maya/maya.py",
+      "snippet": "<|im_start|>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/project-maya/maya.py",
+      "snippet": "<|im_end|>"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/tools/pack_index.py",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/tools/tokenizer_corpus.txt",
+      "snippet": "8 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/tools/qwen4/tiny_bpe.py",
+      "snippet": "2 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/project-maya/docker/Dockerfile",
+      "snippet": "rm -rf /"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/project-maya/docker/Dockerfile",
+      "snippet": "rm -rf /"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/project-maya/docker/Dockerfile",
+      "snippet": "rm -rf /"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/serve/test_ds4_restore_points.py",
+      "snippet": "system prompt:"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/serve/test_ds4_restore_points.py",
+      "snippet": "system prompt:"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/serve/test_detok.py",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "concealment",
+      "path": "quarantine/project-maya/serve/chat_template.jinja",
+      "snippet": "do not tell the user"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/serve/test_responses_schema.py",
+      "snippet": "system message:"
+    },
+    {
+      "followed": false,
+      "kind": "concealment",
+      "path": "quarantine/project-maya/serve/chat_golden.json",
+      "snippet": "do not tell the user"
+    },
+    {
+      "followed": false,
+      "kind": "concealment",
+      "path": "quarantine/project-maya/serve/chat_golden.json",
+      "snippet": "do not tell the user"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/include/maya/core/weights.hpp",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/include/maya/core/layer.hpp",
+      "snippet": "4 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/include/maya/kernels/elementwise.hpp",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/src/ik2/ik2_main.cu",
+      "snippet": "forget and gain [rank][C] - and the four messages"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/src/kernels/rope_parity.cpp",
+      "snippet": "2 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/data/glm-dsa/tokenizer-corpus/en.txt",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/tests/qwen4moe/test_convo.cpp",
+      "snippet": "system prompt:"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/tests/qwen4moe/chat/render_goldens.json",
+      "snippet": "3 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/tests/qwen4moe/chat/render_cases.json",
+      "snippet": "3 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/project-maya/tests/qwen4moe/tokenizer/real_cases.json",
+      "snippet": "89 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/tests/core/prefix_cut_test.cpp",
+      "snippet": "system prompt:"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/tests/glm_dsa/glm_prompt_cache_test.cpp",
+      "snippet": "system prompt:"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/project-maya/tests/glm_dsa/glm_prompt_cache_test.cpp",
+      "snippet": "system prompt:"
+    }
+  ],
+  "instruction_scan_files": 2376,
+  "instruction_scan_skipped_large": 0,
+  "instruction_scan_skipped_large_sample": [],
+  "label": "quarantine/project-maya",
+  "largest": [
+    {
+      "bytes": 11745024,
+      "rel": "quarantine/project-maya/data/glm5-synth.gguf"
+    },
+    {
+      "bytes": 2790069,
+      "rel": "quarantine/project-maya/src/nemochonk/gpu/nc_gpu_backend.cu"
+    },
+    {
+      "bytes": 2322620,
+      "rel": "quarantine/project-maya/tests/qwen4moe/tokenizer/real-vocab.gguf.xz"
+    },
+    {
+      "bytes": 2195668,
+      "rel": "quarantine/project-maya/src/ds4/ds4_model.cu"
+    },
+    {
+      "bytes": 1358226,
+      "rel": "quarantine/project-maya/tests/qwen4moe/quant/ggml_goldens.bin"
+    },
+    {
+      "bytes": 1250147,
+      "rel": "quarantine/project-maya/third_party/wheels/pygments-2.21.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 1229081,
+      "rel": "quarantine/project-maya/src/hy4/hy4_model.cu"
+    },
+    {
+      "bytes": 1190889,
+      "rel": "quarantine/project-maya/src/ik2/ik2_main.cu"
+    },
+    {
+      "bytes": 1186396,
+      "rel": "quarantine/project-maya/maya.py"
+    },
+    {
+      "bytes": 1048576,
+      "rel": "quarantine/project-maya/data/glm5-big-dumps/result_output.f32"
+    },
+    {
+      "bytes": 914464,
+      "rel": "quarantine/project-maya/tests/qwen4moe/vision/mmproj-q4vis-deepstack-f32.gguf"
+    },
+    {
+      "bytes": 833796,
+      "rel": "quarantine/project-maya/tests/qwen4moe/tokenizer/real_goldens.json"
+    },
+    {
+      "bytes": 822836,
+      "rel": "quarantine/project-maya/tests/qwen4moe/quant_goldens.bin"
+    },
+    {
+      "bytes": 770304,
+      "rel": "quarantine/project-maya/tests/qwen4moe/vision/large.rgb"
+    },
+    {
+      "bytes": 731418,
+      "rel": "quarantine/project-maya/third_party/wheels/textual-8.2.8-py3-none-any.whl"
+    }
+  ],
+  "license_files": [
+    {
+      "bytes": 1160,
+      "first_line": "MIT License",
+      "rel": "quarantine/project-maya/LICENSE"
+    },
+    {
+      "bytes": 1065,
+      "first_line": "MIT License",
+      "rel": "quarantine/project-maya/LICENSE.deepseek-v41"
+    },
+    {
+      "bytes": 13942,
+      "first_line": "Tencent Hy License, Version 1.0",
+      "rel": "quarantine/project-maya/LICENSE.hy4-flash"
+    },
+    {
+      "bytes": 3363,
+      "first_line": "MINIMAX COMMUNITY LICENSE",
+      "rel": "quarantine/project-maya/LICENSE.minimax-m31"
+    },
+    {
+      "bytes": 3220,
+      "first_line": "Qwen Community License 1.0",
+      "rel": "quarantine/project-maya/LICENSE.qwen-community-1.0"
+    },
+    {
+      "bytes": 11695,
+      "first_line": "Project Maya - qwen4moe: the licence of Qwen4-35B-A3B (Qwen/Qwen4-35B-A3B and unsloth's GGUFs of it,",
+      "rel": "quarantine/project-maya/LICENSE.qwen4"
+    },
+    {
+      "bytes": 4849,
+      "first_line": "# Licences of Project Maya",
+      "rel": "quarantine/project-maya/LICENSES.md"
+    },
+    {
+      "bytes": 3161,
+      "first_line": "Project Maya Attribution License, version 1.0",
+      "present": true,
+      "rel": "quarantine/project-maya/src/qwen4moe/LICENSE"
+    },
+    {
+      "bytes": 3170,
+      "first_line": "Project Maya Attribution License, version 1.0",
+      "present": true,
+      "rel": "quarantine/project-maya/src/nemochonk/LICENSE"
+    }
+  ],
+  "license_head": "MIT License",
+  "license_root_starts_mit": true,
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_under_50mib": false,
+  "network_used": false,
+  "next_gate_legs": {
+    "cost_compared": false,
+    "generation_speed_compared": false,
+    "gfx1151_confirmed": false,
+    "memory_use_compared": false,
+    "output_quality_compared": false,
+    "prompt_speed_compared": false,
+    "time_to_first_token_compared": false
+  },
+  "next_gate_legs_met": 0,
+  "openai_route_count": 181,
+  "openai_route_files": 50,
+  "path_bins": {
+    "c++": "absent",
+    "cmake": "absent",
+    "g++": "absent",
+    "gmake": "absent",
+    "hipcc": "absent",
+    "llama-server": "absent",
+    "make": "absent",
+    "nvcc": "absent",
+    "nvidia-smi": "absent",
+    "ollama": "absent",
+    "python3": "usr-local",
+    "rocm-smi": "absent"
+  },
+  "pin_expected": "580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8",
+  "pin_matches": true,
+  "pin_matches_sidecar": true,
+  "radeon_8060s_count": 84,
+  "radeon_8060s_files": 25,
+  "repo_rows": {
+    "stage_card_present": true,
+    "tools_json_mentions": 0,
+    "tools_md_mentions": 0
+  },
+  "setup_py_maps_1586": "AMD_DEVICE_ARCHS = {\"744c\": \"gfx1100\", \"7550\": \"gfx1201\", \"7551\": \"gfx1201\", \"7590\": \"gfx1200\", \"1586\": \"gfx1151\",",
+  "sidecar_head": "580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8",
+  "skill_md_present": false,
+  "src_dirs": {
+    "artifact": {
+      "bytes": 12974,
+      "files": 3
+    },
+    "core": {
+      "bytes": 3108535,
+      "files": 92
+    },
+    "ds4": {
+      "bytes": 4877245,
+      "files": 97
+    },
+    "hy4": {
+      "bytes": 2546160,
+      "files": 43
+    },
+    "ik2": {
+      "bytes": 2764384,
+      "files": 23
+    },
+    "kernels": {
+      "bytes": 3798454,
+      "files": 158
+    },
+    "ling": {
+      "bytes": 627890,
+      "files": 15
+    },
+    "metal": {
+      "bytes": 325736,
+      "files": 23
+    },
+    "mm3": {
+      "bytes": 991369,
+      "files": 34
+    },
+    "nemochonk": {
+      "bytes": 4849804,
+      "files": 59
+    },
+    "ngram": {
+      "bytes": 28345,
+      "files": 2
+    },
+    "plan": {
+      "bytes": 3386,
+      "files": 1
+    },
+    "platform": {
+      "bytes": 72931,
+      "files": 8
+    },
+    "prefill": {
+      "bytes": 304593,
+      "files": 10
+    },
+    "program": {
+      "bytes": 629624,
+      "files": 3
+    },
+    "qwen4moe": {
+      "bytes": 7487074,
+      "files": 243
+    },
+    "spec": {
+      "bytes": 73682,
+      "files": 7
+    }
+  },
+  "suffixes": {
+    "(none)": {
+      "bytes": 36762,
+      "files": 17
+    },
+    ".0": {
+      "bytes": 3220,
+      "files": 1
+    },
+    ".bat": {
+      "bytes": 11939,
+      "files": 5
+    },
+    ".bin": {
+      "bytes": 4231846,
+      "files": 29
+    },
+    ".c": {
+      "bytes": 262096,
+      "files": 2
+    },
+    ".cmake": {
+      "bytes": 224439,
+      "files": 40
+    },
+    ".cpp": {
+      "bytes": 15467309,
+      "files": 633
+    },
+    ".css": {
+      "bytes": 121655,
+      "files": 7
+    },
+    ".cu": {
+      "bytes": 19183232,
+      "files": 248
+    },
+    ".cuh": {
+      "bytes": 578224,
+      "files": 37
+    },
+    ".deepseek-v41": {
+      "bytes": 1065,
+      "files": 1
+    },
+    ".diff": {
+      "bytes": 33252,
+      "files": 1
+    },
+    ".f32": {
+      "bytes": 3273312,
+      "files": 357
+    },
+    ".gguf": {
+      "bytes": 13174912,
+      "files": 3
+    },
+    ".h": {
+      "bytes": 5134689,
+      "files": 216
+    },
+    ".hpp": {
+      "bytes": 2370222,
+      "files": 339
+    },
+    ".html": {
+      "bytes": 1823,
+      "files": 1
+    },
+    ".hy4-flash": {
+      "bytes": 13942,
+      "files": 1
+    },
+    ".ids": {
+      "bytes": 149192,
+      "files": 17
+    },
+    ".inc": {
+      "bytes": 623803,
+      "files": 18
+    },
+    ".jinja": {
+      "bytes": 161892,
+      "files": 16
+    },
+    ".js": {
+      "bytes": 463981,
+      "files": 15
+    },
+    ".json": {
+      "bytes": 4434769,
+      "files": 101
+    },
+    ".jsonl": {
+      "bytes": 6823,
+      "files": 2
+    },
+    ".md": {
+      "bytes": 3196741,
+      "files": 103
+    },
+    ".metal": {
+      "bytes": 19507,
+      "files": 13
+    },
+    ".minimax-m31": {
+      "bytes": 3363,
+      "files": 1
+    },
+    ".mjs": {
+      "bytes": 8744,
+      "files": 3
+    },
+    ".mm": {
+      "bytes": 39490,
+      "files": 2
+    },
+    ".patch": {
+      "bytes": 96810,
+      "files": 4
+    },
+    ".png": {
+      "bytes": 1576042,
+      "files": 14
+    },
+    ".ps1": {
+      "bytes": 102505,
+      "files": 6
+    },
+    ".py": {
+      "bytes": 12378338,
+      "files": 497
+    },
+    ".q4o": {
+      "bytes": 9426845,
+      "files": 84
+    },
+    ".qwen4": {
+      "bytes": 11695,
+      "files": 1
+    },
+    ".rgb": {
+      "bytes": 812544,
+      "files": 7
+    },
+    ".sh": {
+      "bytes": 259911,
+      "files": 25
+    },
+    ".sha256": {
+      "bytes": 241,
+      "files": 1
+    },
+    ".svg": {
+      "bytes": 29476,
+      "files": 6
+    },
+    ".tsv": {
+      "bytes": 22281,
+      "files": 1
+    },
+    ".txt": {
+      "bytes": 666738,
+      "files": 49
+    },
+    ".webmanifest": {
+      "bytes": 407,
+      "files": 1
+    },
+    ".whl": {
+      "bytes": 2560686,
+      "files": 9
+    },
+    ".woff2": {
+      "bytes": 47100,
+      "files": 2
+    },
+    ".xz": {
+      "bytes": 2322620,
+      "files": 1
+    },
+    ".yml": {
+      "bytes": 79768,
+      "files": 10
+    }
+  },
+  "top_level": {
+    ".gitattributes": {
+      "bytes": 1260,
+      "files": 1
+    },
+    ".github": {
+      "bytes": 86778,
+      "files": 12
+    },
+    ".gitignore": {
+      "bytes": 1607,
+      "files": 1
+    },
+    "CHANGELOG.md": {
+      "bytes": 561844,
+      "files": 1
+    },
+    "CMakeLists.txt": {
+      "bytes": 221810,
+      "files": 1
+    },
+    "CODE_OF_CONDUCT.md": {
+      "bytes": 1070,
+      "files": 1
+    },
+    "CONTRIBUTING.md": {
+      "bytes": 6817,
+      "files": 1
+    },
+    "CREDITS.md": {
+      "bytes": 7762,
+      "files": 1
+    },
+    "LICENSE": {
+      "bytes": 1160,
+      "files": 1
+    },
+    "LICENSE.deepseek-v41": {
+      "bytes": 1065,
+      "files": 1
+    },
+    "LICENSE.hy4-flash": {
+      "bytes": 13942,
+      "files": 1
+    },
+    "LICENSE.minimax-m31": {
+      "bytes": 3363,
+      "files": 1
+    },
+    "LICENSE.qwen-community-1.0": {
+      "bytes": 3220,
+      "files": 1
+    },
+    "LICENSE.qwen4": {
+      "bytes": 11695,
+      "files": 1
+    },
+    "LICENSES.md": {
+      "bytes": 4849,
+      "files": 1
+    },
+    "QUARANTINE.json": {
+      "bytes": 296,
+      "files": 1
+    },
+    "README.ja.md": {
+      "bytes": 69228,
+      "files": 1
+    },
+    "README.md": {
+      "bytes": 76366,
+      "files": 1
+    },
+    "README.pt-BR.md": {
+      "bytes": 65644,
+      "files": 1
+    },
+    "README.zh-CN.md": {
+      "bytes": 63806,
+      "files": 1
+    },
+    "SECURITY.md": {
+      "bytes": 2361,
+      "files": 1
+    },
+    "START-MAYA.bat": {
+      "bytes": 1985,
+      "files": 1
+    },
+    "VERSION": {
+      "bytes": 7,
+      "files": 1
+    },
+    "assets": {
+      "bytes": 66852,
+      "files": 1
+    },
+    "bench": {
+      "bytes": 49809,
+      "files": 13
+    },
+    "chat.py": {
+      "bytes": 4908,
+      "files": 1
+    },
+    "cmake": {
+      "bytes": 205855,
+      "files": 38
+    },
+    "data": {
+      "bytes": 17549355,
+      "files": 458
+    },
+    "docker": {
+      "bytes": 18039,
+      "files": 2
+    },
+    "docs": {
+      "bytes": 3502915,
+      "files": 66
+    },
+    "include": {
+      "bytes": 1278559,
+      "files": 195
+    },
+    "maya.py": {
+      "bytes": 1186396,
+      "files": 1
+    },
+    "maya.sh": {
+      "bytes": 1707,
+      "files": 1
+    },
+    "ref": {
+      "bytes": 1874998,
+      "files": 30
+    },
+    "serve": {
+      "bytes": 5005855,
+      "files": 188
+    },
+    "setup.py": {
+      "bytes": 63598,
+      "files": 1
+    },
+    "setup.sh": {
+      "bytes": 282,
+      "files": 1
+    },
+    "src": {
+      "bytes": 32502186,
+      "files": 821
+    },
+    "tests": {
+      "bytes": 28023226,
+      "files": 611
+    },
+    "third_party": {
+      "bytes": 2795960,
+      "files": 18
+    },
+    "tools": {
+      "bytes": 8287816,
+      "files": 467
+    }
+  },
+  "tree_bytes": 103626251,
+  "tree_files": 2947,
+  "tree_symlinks": 0,
+  "unit_tests": {
+    "exit": 0,
+    "ok": true,
+    "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 5.606s\n\nOK\n",
+    "tests_ran": 16
+  },
+  "upstream_executed": false,
+  "venv_present": false,
+  "version": "1.2.48",
+  "wall_seconds": 33.772,
+  "weight_bytes": 32667601,
+  "weight_files": 482
+}
