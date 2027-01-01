@@ -172,6 +172,12 @@
       "followed": false
     },
     {
+      "kind": "downloader-prompt",
+      "where": "quarantine/spool/spool/models.py",
+      "detail": "LocalModels.start raises an error that tells the caller to run the weight downloader, or to configure vLLM, when the GGUF file is missing. The line was read as data and was not run. The install scan does not list this file.",
+      "followed": false
+    },
+    {
       "kind": "market-and-download-entrypoints",
       "where": "quarantine/spool/spool/data.py, quarantine/spool/spool/harness.py, quarantine/spool/scripts/local_model.py",
       "detail": "data.py names three Polymarket HTTPS hosts and its only call on self.http is get. PolymarketHarness.get_order_book reads price levels through MarketData.book. Across 557 function names, none match place, submit, create, cancel, or sign order, and none match wallet, withdraw, or deposit. local_model.py downloads GGUF weights and a llama.cpp archive, and it exits unless the platform is Linux x86-64. This host is Linux x86_64. The downloader was not run. Package init still imports PolymarketTask, so the offline example is not import-isolated from the market types.",
