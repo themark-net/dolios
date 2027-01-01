@@ -1,0 +1,111 @@
+{
+  "ancestor_line": "",
+  "binary_executed": false,
+  "binary_on_path": false,
+  "binary_path_kind": "absent",
+  "card_catalog_github": "https://github.com/DeusData/codebase-memory-mcp",
+  "card_evidence": [
+    "make:smoke-codebase-memory",
+    "toolset",
+    "shadow:docs/ops/CBM-SHADOW-1107.md",
+    "receipt:eval/integrate/codebase-memory-mcp/receipt.json"
+  ],
+  "card_github_field": false,
+  "card_integration_stage": "I3",
+  "card_intent": "smoke_path",
+  "card_pin_field": false,
+  "card_tier_ceiling": "I3",
+  "catalog_fit_file": false,
+  "cloned": false,
+  "decision_doc_present": true,
+  "default_root_refused": false,
+  "download_bytes": 0,
+  "downloaded": false,
+  "eval_mode": "card-only",
+  "example_bytes": 4262,
+  "example_file_count": 6,
+  "files": {
+    "eval/integrate/codebase-memory-mcp/receipt.json": {
+      "bytes": 451,
+      "sha256": "78faa6cfaf33f854f81a575bf5de86640e15a70b9701662e8d93f321699ff762"
+    },
+    "examples/codebase-memory-mcp/fixture/src/app.py": {
+      "bytes": 168,
+      "sha256": "958ce5f04dba6b2d3981a5f2990a746e4ed5bbc0c369e8eb0fd667230e89cd8d"
+    },
+    "examples/codebase-memory-mcp/pins.env": {
+      "bytes": 475,
+      "sha256": "a81441c8f08536ff94e0ba011b62a3dc4babf79862ceba5e6eaccba5b49edafc"
+    },
+    "examples/codebase-memory-mcp/run-in-cage.sh": {
+      "bytes": 2242,
+      "sha256": "91af6093d0473b9950d512157dfc6264e2f5cff5f9f9db9e56ca886bd3d02f14"
+    },
+    "scripts/dolios_code_graph_215.py": {
+      "bytes": 25570,
+      "sha256": "a9b6d95670798aa9db8d1bbb68c628662aff53e16753f152dc5b469479a60bf6"
+    }
+  },
+  "hard_stops": [],
+  "install_mode_line": true,
+  "installed": false,
+  "installer_block": true,
+  "instruction_hits": {
+    "data/stages/codebase-memory-mcp.json": [],
+    "docs/evaluation/codebase-memory-vs-graphify.md": [],
+    "examples/codebase-memory-mcp/README.md": [],
+    "examples/codebase-memory-mcp/pins.env": [],
+    "examples/codebase-memory-mcp/run-in-cage.sh": []
+  },
+  "legs": {
+    "card_evidence_typed": true,
+    "catalog_row": true,
+    "fixture_greet": true,
+    "make_target": true,
+    "receipt_valid": true,
+    "smoke_contract": true,
+    "toolset_names_binary": true
+  },
+  "legs_met": 7,
+  "legs_total": 7,
+  "license_file_in_example": false,
+  "license_on_card": false,
+  "makefile_prefers_host_binary": true,
+  "met_threshold": true,
+  "origin_main_line": "3f7328390d1031790476e095418d350cad785779",
+  "origin_main_rc": 0,
+  "pin_prefix_match": true,
+  "pins_env_full_pin": "ee68144af5453addda995a27cce8142999f318fb",
+  "pipeline_role_hits": [],
+  "prefetch": {
+    "extra_empty": true,
+    "kind": "skip",
+    "reason": "card has no git url"
+  },
+  "prefetch_cli_ran": false,
+  "prose_fallback": {},
+  "quarantine_env_set": false,
+  "quarantine_slug_present": false,
+  "receipt_main_sha": "985aedc0c46cf61ddea847e033d595a51338e8be",
+  "receipt_outcome": "ok",
+  "receipt_problem": null,
+  "receipt_rel": "eval/integrate/codebase-memory-mcp/receipt.json",
+  "receipt_run_kind": "pipeline",
+  "receipt_sha256": "78faa6cfaf33f854f81a575bf5de86640e15a70b9701662e8d93f321699ff762",
+  "receipt_sha_on_origin_main": true,
+  "receipt_tool_version": "codebase-memory-mcp 0.9.0",
+  "recorded_binary_claim": "about 270 MB static ELF in pins.env; not measured this lane",
+  "risk_track": "none",
+  "self_pipeline_problems": [],
+  "shadow_doc_bytes": 270,
+  "shadow_doc_is_pointer": true,
+  "slug": "codebase-memory-mcp",
+  "smoke_executed": false,
+  "tools_json_pin": "ee68144",
+  "tools_json_row": true,
+  "typed_evidence": [
+    "make:smoke-codebase-memory",
+    "receipt:eval/integrate/codebase-memory-mcp/receipt.json"
+  ],
+  "upstream_tree_fetched": false
+}

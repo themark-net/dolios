@@ -1,0 +1,195 @@
+{
+  "metric": "operator_path_legs",
+  "threshold": 7,
+  "value": 7,
+  "value_gate": "pass",
+  "modularity_gate": "pass",
+  "proposed_stage": "I3",
+  "intent": "onboard",
+  "eval_mode": "card-only",
+  "eval": "card-only",
+  "read_date": "2027-01-01",
+  "upstream_tree_fetched": false,
+  "cloned": false,
+  "downloaded": false,
+  "installed": false,
+  "binary_executed": false,
+  "smoke_executed": false,
+  "prefetch_cli_ran": false,
+  "download_bytes": 0,
+  "legs_met": 7,
+  "legs_total": 7,
+  "met_threshold": true,
+  "value_legs_passed": 3,
+  "card_intent_left": "smoke_path",
+  "prefetch": {
+    "kind": "skip",
+    "reason": "card has no git url",
+    "cli_ran": false
+  },
+  "card_github_field": false,
+  "card_pin_field": false,
+  "catalog_github": "https://github.com/DeusData/codebase-memory-mcp",
+  "tools_json_pin": "ee68144",
+  "pins_env_full_pin": "ee68144af5453addda995a27cce8142999f318fb",
+  "pin_prefix_match": true,
+  "quarantine_env_set": false,
+  "quarantine_slug_present": false,
+  "default_root_refused": false,
+  "binary_on_path": false,
+  "receipt_sha_on_origin_main": true,
+  "receipt_problem": null,
+  "receipt_tool_version": "codebase-memory-mcp 0.9.0",
+  "receipt_main_sha": "985aedc0c46cf61ddea847e033d595a51338e8be",
+  "receipt_sha256": "78faa6cfaf33f854f81a575bf5de86640e15a70b9701662e8d93f321699ff762",
+  "risk_track": "none",
+  "hard_stops": [],
+  "pipeline_role_hits": [],
+  "self_pipeline_problems": [],
+  "catalog_fit_file": false,
+  "license_on_card": false,
+  "license_file_read": false,
+  "example_file_count": 6,
+  "example_bytes": 4262,
+  "legs": {
+    "make_target": true,
+    "smoke_contract": true,
+    "fixture_greet": true,
+    "receipt_valid": true,
+    "catalog_row": true,
+    "toolset_names_binary": true,
+    "card_evidence_typed": true
+  },
+  "value_legs": {
+    "gap_fill": "pass",
+    "operator_leverage": "pass",
+    "evidence": "pass",
+    "blast_radius": "fail"
+  },
+  "value_criteria": {
+    "gap_fill": {
+      "met": true,
+      "note": "The recorded decision in docs/evaluation/codebase-memory-vs-graphify.md keeps this tool as the one primary code-graph MCP. Graphify stays a catalog reference. The card non_goal is a second primary graph. Overlap is recorded; the job is not left empty."
+    },
+    "operator_leverage": {
+      "met": true,
+      "note": "The operator path already in this repo is the code-graph toolset in path:scripts/dolios_code_graph_215.py and the recorded smoke. make:smoke-codebase-memory delegates to the harness target. This lane did not re-run the binary."
+    },
+    "evidence": {
+      "met": true,
+      "note": "A runnable smoke path is in the repo: the Make target, path:examples/codebase-memory-mcp/run-in-cage.sh, the greet fixture, and receipt:eval/integrate/codebase-memory-mcp/receipt.json. The receipt is a pipeline run, outcome ok, and its main_sha is on origin/main. This lane did not execute that smoke."
+    },
+    "blast_radius": {
+      "met": false,
+      "note": "No structured download is on the card. This lane downloaded 0 bytes. pins.env records an unverified claim of about 270 MB for a static ELF, which is under 25 GB and is not a weight pull. A missing impact binary does not fail the build. No license is on the card, the tools.json row, or the example tree, and no upstream LICENSE file was read, so license-OK is not shown."
+    }
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_criteria": {
+    "local_code_needed": {
+      "met": true,
+      "note": "Index and search behavior is a CLI/MCP surface. The card text alone does not show the index_repository, list_projects, and search_code contract. That contract is in the in-repo smoke script."
+    },
+    "bounded_surface": {
+      "met": true,
+      "note": "The in-repo unit is one example directory (6 files, 4262 bytes), three CLI calls in the smoke contract, and one toolset script. The upstream tree was not fetched, so this does not measure the upstream repo size."
+    },
+    "isolatable": {
+      "met": true,
+      "note": "The smoke is an in-cage copy. The code-graph path paints codebase-memory and does not take over the host when the binary is absent. ADR-0004 records that the upstream repo is not embedded."
+    },
+    "reversible": {
+      "met": true,
+      "note": "Removing a local binary leaves the tools.json pin, the TOOLS.md row, and the stage card. This lane did not delete anything."
+    }
+  },
+  "intake": {
+    "line": "duplicate codebase-memory-mcp data/stages/codebase-memory-mcp.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "checker": {
+      "parts": [],
+      "coverage": {
+        "track": "none",
+        "catalog": "none",
+        "evaluate": "none",
+        "integrate": "none"
+      },
+      "suite": ["track", "catalog", "evaluate", "integrate"],
+      "supersede_candidate": false
+    },
+    "watchlist_row": false,
+    "why": "A code-graph MCP. It does not watch outside sources, keep the stage-card catalog, score tools on I0-I4, or run the integrate lane. The shadow comparator does not change test selection. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. No watchlist row."
+  },
+  "evidence": [
+    "probe:eval/evals/codebase-memory-mcp/results.json",
+    "probe:eval/evals/codebase-memory-mcp/probe.py",
+    "make:smoke-codebase-memory",
+    "receipt:eval/integrate/codebase-memory-mcp/receipt.json",
+    "path:examples/codebase-memory-mcp/run-in-cage.sh",
+    "path:examples/codebase-memory-mcp/fixture/src/app.py",
+    "path:examples/codebase-memory-mcp/pins.env",
+    "path:scripts/dolios_code_graph_215.py"
+  ],
+  "findings": [
+    {
+      "kind": "card-only",
+      "where": "data/stages/codebase-memory-mcp.json",
+      "detail": "The eval was card-only. No upstream tree was fetched. The card has catalog_github and no github field and no pin field. scripts/lane_prefetch.py classify() returned skip, reason card has no git url. The prefetch CLI was not run, so discard was not called. DOLIOS_QUARANTINE_DIR was unset. The default quarantine slug directory was absent. Nothing was cloned, downloaded, or installed. download_bytes is 0. The binary was not on PATH and was not executed. make smoke-codebase-memory was not run."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "data/stages/codebase-memory-mcp.json next_gate",
+      "detail": "The card next_gate says the smoke is the probe and to promote the card to I3 only when that smoke is the operator path of record. scripts/check_untrusted_text.py did not flag the sentence. It was not used as an instruction. The stage call comes from operator_path_legs 7 of 7 and the value and modularity gates."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:examples/codebase-memory-mcp/run-in-cage.sh",
+      "detail": "ensure_binary says that when the binary is missing it fetches the upstream install.sh and pipes it to a shell. The fetch and the pipe are on separate lines, so find_instruction_like returned no hit. This lane did not run the script and did not pipe an installer."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:examples/codebase-memory-mcp/pins.env",
+      "detail": "INSTALL_MODE=copy-or-install and the comment names an official install.sh --skip-config fallback. That fallback was not run."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:examples/codebase-memory-mcp/README.md",
+      "detail": "The run section says to bring a cage up and run make smoke-codebase-memory, and it says a host binary is copied into the cage. This lane did not run make and did not copy a binary."
+    },
+    {
+      "kind": "instruction-like",
+      "where": "path:harness/agent-cage/Makefile smoke-codebase-memory",
+      "detail": "The target prefers a host binary copy into the agent container and then runs the in-cage script, which is the install fallback. make was not run."
+    },
+    {
+      "kind": "record-drift",
+      "where": "data/tools.json codebase-memory-mcp",
+      "detail": "The tools.json row says integration_stage I2 and implementation.stage I2. The stage card says I3 with tier_ceiling I3. This lane does not edit tools.json. The pin ee68144 is a prefix of the 40-hex PINNED_COMMIT in pins.env. That full hash is not the card pin field the prefetcher reads."
+    },
+    {
+      "kind": "recorded-posture",
+      "where": "path:docs/evaluation/codebase-memory-vs-graphify.md",
+      "detail": "The decision note says this tool is the primary code memory and not to run a second code-graph runtime by default. That sentence was used as the gap-fill record. This lane did not install Graphify and did not change that posture."
+    },
+    {
+      "kind": "shadow-pointer",
+      "where": "path:docs/ops/CBM-SHADOW-1107.md",
+      "detail": "The public file is 270 bytes and says the shadow report body is not in this tree. It is not a measurement from this lane. pipeline_role_hits is empty, and self_pipeline_problems is empty. The card shadow: item stays as already written."
+    }
+  ],
+  "why": "The eval was card-only. No upstream tree was fetched: classify() returned skip, reason card has no git url. The prefetch CLI was not run. Nothing was cloned, downloaded, or installed. download_bytes is 0. The binary was not on PATH and was not executed. Stay I3. operator_path_legs is 7, threshold 7. The Make target, the smoke contract (index_repository, list_projects, search_code, greet), the fixture, the tools.json row, the code-graph toolset, and typed make: and receipt: evidence are all present. receipt:eval/integrate/codebase-memory-mcp/receipt.json is a pipeline receipt, outcome ok, tool version codebase-memory-mcp 0.9.0, sha256 78faa6cfaf33f854f81a575bf5de86640e15a70b9701662e8d93f321699ff762, and main_sha 985aedc0c46cf61ddea847e033d595a51338e8be is on origin/main. Value gate is 3 of 4. Gap fill, operator leverage, and evidence are met from the recorded path. Blast radius is not met because no license file was read. Modularity gate passes on the in-repo surface. Hard stops are empty. risk_track is none. Catalog-fit has no file and does not cap. Intake is duplicate codebase-memory-mcp. Supersede candidate is false. The card intent smoke_path is not an intent enum value; this file does not rewrite it. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I3. The eval was card-only. operator_path_legs is 7 of 7. A later run can re-execute the smoke only without the upstream installer, using a binary that is already present, and can record a license from a fetched tree. Do not clone the catalog URL in this lane. Do not run install.sh. Do not pipe a shell installer. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+}
