@@ -1,0 +1,867 @@
+{
+  "agent_instruction_files_present": [],
+  "assets_bytes": 931068,
+  "checks": [
+    {
+      "detail": {
+        "head": "9e08461fee4a88f48292170f832b155ad542dc96"
+      },
+      "name": "pin_match",
+      "pass": true
+    },
+    {
+      "detail": {},
+      "name": "license_mit",
+      "pass": true
+    },
+    {
+      "detail": {
+        "init": "0.9.0",
+        "pyproject": "0.9.0"
+      },
+      "name": "version_0_9_0",
+      "pass": true
+    },
+    {
+      "detail": {
+        "count": 0
+      },
+      "name": "no_weight_files_at_least_1mb",
+      "pass": true
+    },
+    {
+      "detail": {
+        "present": []
+      },
+      "name": "no_agent_instruction_files",
+      "pass": true
+    },
+    {
+      "detail": {
+        "created": false
+      },
+      "name": "native_user_cache_not_created",
+      "pass": true
+    },
+    {
+      "detail": {
+        "package_init_executed": false,
+        "slice_error": null
+      },
+      "name": "package_init_not_executed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "chunks": {
+          "128": [
+            128
+          ],
+          "192": [
+            128,
+            64
+          ],
+          "96": [
+            64,
+            32
+          ]
+        },
+        "dim7_rejected": true,
+        "method": "function AST, module not imported",
+        "sizes": {
+          "bits2": 34,
+          "bits3": 50,
+          "bits4": 66,
+          "bits4_qjl": 84,
+          "dim96_bits4": 52
+        }
+      },
+      "name": "wht_record_bytes_and_chunks",
+      "pass": true
+    },
+    {
+      "detail": {
+        "method": "class AST, numpy mask methods not called",
+        "summary": {
+          "alive_spans": 1,
+          "superseded_spans": 1,
+          "tombstoned_tokens": 16,
+          "total_spans": 2
+        }
+      },
+      "name": "span_supersede_summary",
+      "pass": true
+    },
+    {
+      "detail": {
+        "sha256": "fecf187e04c98a4a89241269818477916a8af5f7b2ccd1bf09f614b0362012f0",
+        "tamper_rejected": true
+      },
+      "name": "fingerprint_stable_and_tamper_rejected",
+      "pass": true
+    },
+    {
+      "detail": {
+        "bad_format_version_rejected": true,
+        "empty_rejected": true
+      },
+      "name": "handoff_rejects_empty_and_bad_version",
+      "pass": true
+    },
+    {
+      "detail": {
+        "runs": [
+          {
+            "offset": 0,
+            "size": 150
+          },
+          {
+            "offset": 200,
+            "size": 10
+          }
+        ]
+      },
+      "name": "coalesce_adjacent_spans",
+      "pass": true
+    },
+    {
+      "detail": {
+        "cipher_unavailable": true,
+        "key_len": 32,
+        "keys_differ": true,
+        "normalized_len": 32,
+        "short_key_rejected": true
+      },
+      "name": "l4_key_length_and_cipher_fail_closed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "active_remains": true,
+        "kept_while_pinned": true,
+        "removed_after_release": 1,
+        "removed_while_pinned": 0
+      },
+      "name": "generation_pin_blocks_reclaim",
+      "pass": true
+    },
+    {
+      "detail": {
+        "bad_mode_rejected": true,
+        "bolt_on": "1",
+        "prefill_mode_ok": true,
+        "pythonpath_mentions_sitehook": true,
+        "spawned": false
+      },
+      "name": "wrap_env_sets_bolt_on_without_spawn",
+      "pass": true
+    },
+    {
+      "detail": {
+        "loaded": []
+      },
+      "name": "mlx_torch_vllm_not_imported",
+      "pass": true
+    }
+  ],
+  "checks_passed": 16,
+  "checks_total": 16,
+  "cli_subcommands": [
+    "run",
+    "chat",
+    "serve",
+    "wrap",
+    "tf",
+    "verify-handoff",
+    "info"
+  ],
+  "executed_upstream_import": true,
+  "file_count": 185,
+  "git_dir_present": false,
+  "gpu_used": false,
+  "hkv_serve_defaults": {
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "init_version": "0.9.0",
+  "installer_invoked": false,
+  "instruction_scan": {
+    "files_scanned": 180,
+    "hits": [
+      {
+        "count": 11,
+        "excerpts": [
+          {
+            "line": 29,
+            "text": "run: python -m pip install --upgrade pip build twine numpy"
+          },
+          {
+            "line": 60,
+            "text": "python -m pip install --no-deps dist/horizonkv-*.whl"
+          },
+          {
+            "line": 75,
+            "text": "python -m pip install --upgrade pip"
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/.github/workflows/ci.yml"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 24,
+            "text": "python -m pip install --upgrade pip build twine numpy"
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/.github/workflows/release.yml"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 16,
+            "text": "python -m pip install -e \".[dev]\""
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/CONTRIBUTING.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 14,
+            "text": "git clone https://github.com/ashhart/HKV.git"
+          }
+        ],
+        "kind": "git-clone",
+        "where": "quarantine/horizonkv/CONTRIBUTING.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 34,
+            "text": "example `gfx1151` or `gfx1201`). Pip-only `rocm-sdk` wheels omit `<thrust/complex.h>`"
+          }
+        ],
+        "kind": "gfx1151",
+        "where": "quarantine/horizonkv/CONTRIBUTING.md"
+      },
+      {
+        "count": 4,
+        "excerpts": [
+          {
+            "line": 131,
+            "text": "pip install horizonkv"
+          },
+          {
+            "line": 132,
+            "text": "pip install git+https://github.com/ashhart/HKV.git"
+          },
+          {
+            "line": 135,
+            "text": "pip install -c constraints-apple-silicon.txt -e \".[dev,crypto]\""
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/README.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 742,
+            "text": "- **`@pato6013`**: AMD Strix Halo (`gfx1151` iGPU) ROCm hardware validation for HIP FlashDecode (`D=64/128/256`) and HF MLA E2E plus `rocm-sdk` pip-wheel build diagnostics (`#27`, "
+          }
+        ],
+        "kind": "gfx1151",
+        "where": "quarantine/horizonkv/README.md"
+      },
+      {
+        "count": 2,
+        "excerpts": [
+          {
+            "line": 101,
+            "text": "4. All 8 findings from the third functional audit fixed: short-prefix tiled 4D causal mask offset detection, strict allocated-capacity RAM budgeting (`ram_archive_capacity_bytes()`"
+          },
+          {
+            "line": 101,
+            "text": "4. All 8 findings from the third functional audit fixed: short-prefix tiled 4D causal mask offset detection, strict allocated-capacity RAM budgeting (`ram_archive_capacity_bytes()`"
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/README.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 40,
+            "text": "- `encrypt_l4=False` stays the default for backward compatibility and zero extra dependencies. Install `cryptography` (`pip install 'horizonkv[crypto]'`) for manifest key-check/hot"
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/SECURITY.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 22,
+            "text": "- Pass a 32-byte key (from an OS keychain, KMS, or environment variable via `hkv --encryption-key-env HKV_L4_KEY` or `horizonkv.crypto.key_from_env()`) to `save_session()` and `loa"
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/SECURITY.md"
+      },
+      {
+        "count": 5,
+        "excerpts": [
+          {
+            "line": 35,
+            "text": "python -m pip install -e ."
+          },
+          {
+            "line": 43,
+            "text": "python -m pip install torch --index-url https://download.pytorch.org/whl/cu128"
+          },
+          {
+            "line": 49,
+            "text": "python -m pip install -e \".[dev]\"      # pytest + cryptography"
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/WINDOWS.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 33,
+            "text": "git clone https://github.com/ashhart/HKV.git"
+          }
+        ],
+        "kind": "git-clone",
+        "where": "quarantine/horizonkv/WINDOWS.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 87,
+            "text": "(fixed via PR #16): `sitecustomize.py` now validates `HKV_L4_KEY_ENV` before"
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/WINDOWS.md"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 2,
+            "text": "# Verified installable via `pip install -e . -c constraints-apple-silicon.txt` (pip >= 23.0;"
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/constraints-apple-silicon.txt"
+      },
+      {
+        "count": 2,
+        "excerpts": [
+          {
+            "line": 874,
+            "text": "torch_status = \"not installed (optional: pip install -e '.[cuda]')\""
+          },
+          {
+            "line": 876,
+            "text": "crypto_status = \"not installed (optional: pip install 'horizonkv[crypto]')\""
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/horizonkv/cli.py"
+      },
+      {
+        "count": 2,
+        "excerpts": [
+          {
+            "line": 60,
+            "text": "\"\"\"Build subprocess environment with `PYTHONPATH` prepended by sitehook + `HKV_BOLT_ON=1`.\"\"\""
+          },
+          {
+            "line": 72,
+            "text": "env[\"HKV_BOLT_ON\"] = \"1\""
+          }
+        ],
+        "kind": "bolt-on-env",
+        "where": "quarantine/horizonkv/horizonkv/cli.py"
+      },
+      {
+        "count": 2,
+        "excerpts": [
+          {
+            "line": 41,
+            "text": "\"\"\"Return the absolute path to `horizonkv/sitehook` containing `sitecustomize.py`.\"\"\""
+          },
+          {
+            "line": 963,
+            "text": "f\"  Sitehook     : {get_sitehook_dir() / 'sitecustomize.py'}\","
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/horizonkv/cli.py"
+      },
+      {
+        "count": 2,
+        "excerpts": [
+          {
+            "line": 67,
+            "text": "\"(hardware AES-NI / ARMv8 AES-256-GCM). Install via: pip install 'horizonkv[crypto]' \""
+          },
+          {
+            "line": 68,
+            "text": "\"or: pip install cryptography\""
+          }
+        ],
+        "kind": "pip-install",
+        "where": "quarantine/horizonkv/horizonkv/crypto.py"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 1,
+            "text": "\"\"\"Site hook package for zero-code HorizonKV bolt-on (`HKV_BOLT_ON=1`).\"\"\""
+          }
+        ],
+        "kind": "bolt-on-env",
+        "where": "quarantine/horizonkv/horizonkv/sitehook/__init__.py"
+      },
+      {
+        "count": 4,
+        "excerpts": [
+          {
+            "line": 1,
+            "text": "\"\"\"Zero-code HorizonKV bolt-on hook activated when `HKV_BOLT_ON=1` is set in the environment."
+          },
+          {
+            "line": 4,
+            "text": "`HKV_BOLT_ON=1` is set, Python loads this `sitecustomize` automatically at interpreter startup"
+          },
+          {
+            "line": 16,
+            "text": "HKV_BOLT_ON          Set to `1` / `true` / `yes` to enable (inactive otherwise)."
+          }
+        ],
+        "kind": "bolt-on-env",
+        "where": "quarantine/horizonkv/horizonkv/sitehook/sitecustomize.py"
+      },
+      {
+        "count": 7,
+        "excerpts": [
+          {
+            "line": 4,
+            "text": "`HKV_BOLT_ON=1` is set, Python loads this `sitecustomize` automatically at interpreter startup"
+          },
+          {
+            "line": 43,
+            "text": "def _chain_original_sitecustomize() -> None:"
+          },
+          {
+            "line": 44,
+            "text": "\"\"\"Execute any downstream sitecustomize.py (e.g. Homebrew's on macOS) before our hook.\"\"\""
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/horizonkv/sitehook/sitecustomize.py"
+      },
+      {
+        "count": 1,
+        "excerpts": [
+          {
+            "line": 74,
+            "text": "(both): on Linux without mlx, `sitecustomize._wrap_load_fn` imports"
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/reports/cuda_t4_trial_20261227.md"
+      },
+      {
+        "count": 7,
+        "excerpts": [
+          {
+            "line": 100,
+            "text": "\"env:HKV_BOLT_ON\","
+          },
+          {
+            "line": 104,
+            "text": "\"prediction\": \"The environment variable **`HKV_BOLT_ON`** activates the bolt-on hook (checked via `_env_flag(\\\"HKV_BOLT_ON\\\")` in `sitecustomize.py`). Both `qwen4_moe` and `qwen4_m"
+          },
+          {
+            "line": 104,
+            "text": "\"prediction\": \"The environment variable **`HKV_BOLT_ON`** activates the bolt-on hook (checked via `_env_flag(\\\"HKV_BOLT_ON\\\")` in `sitecustomize.py`). Both `qwen4_moe` and `qwen4_m"
+          }
+        ],
+        "kind": "bolt-on-env",
+        "where": "quarantine/horizonkv/reports/phase9_coding_agent_qwen4_64k_receipt.json"
+      },
+      {
+        "count": 2,
+        "excerpts": [
+          {
+            "line": 104,
+            "text": "\"prediction\": \"The environment variable **`HKV_BOLT_ON`** activates the bolt-on hook (checked via `_env_flag(\\\"HKV_BOLT_ON\\\")` in `sitecustomize.py`). Both `qwen4_moe` and `qwen4_m"
+          },
+          {
+            "line": 480,
+            "text": "\"prediction\": \"The provided codebase does not contain a file named `horizonkv/sitehook/sitecustomize.py`, nor any references to `MODEL_REMAPPING`, `qwen4_moe`, or `qwen4_moe_text`."
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/reports/phase9_coding_agent_qwen4_64k_receipt.json"
+      },
+      {
+        "count": 4,
+        "excerpts": [
+          {
+            "line": 127,
+            "text": "gold_answer=\"The hook is activated by HKV_BOLT_ON and remaps both keys to qwen4_exp.\","
+          },
+          {
+            "line": 129,
+            "text": "(\"horizonkv/sitehook/sitecustomize.py\", 'if not _env_flag(\"HKV_BOLT_ON\"):'),"
+          },
+          {
+            "line": 134,
+            "text": "(\"env:HKV_BOLT_ON\", r\"\\bHKV_BOLT_ON\\b\"),"
+          }
+        ],
+        "kind": "bolt-on-env",
+        "where": "quarantine/horizonkv/scripts/45_eval_coding_agent.py"
+      },
+      {
+        "count": 7,
+        "excerpts": [
+          {
+            "line": 121,
+            "text": "source_files=(\"horizonkv/sitehook/sitecustomize.py\",),"
+          },
+          {
+            "line": 123,
+            "text": "\"In `horizonkv/sitehook/sitecustomize.py`, what environment variable activates the \""
+          },
+          {
+            "line": 129,
+            "text": "(\"horizonkv/sitehook/sitecustomize.py\", 'if not _env_flag(\"HKV_BOLT_ON\"):'),"
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/scripts/45_eval_coding_agent.py"
+      },
+      {
+        "count": 5,
+        "excerpts": [
+          {
+            "line": 568,
+            "text": "from horizonkv.sitehook.sitecustomize import _parse_attach_kwargs"
+          },
+          {
+            "line": 913,
+            "text": "from horizonkv.sitehook import sitecustomize"
+          },
+          {
+            "line": 931,
+            "text": "# sitecustomize fails closed when encryption is requested (even with HKV_QUIET=1!) and scrubs key env"
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/tests/test_crypto.py"
+      },
+      {
+        "count": 2,
+        "excerpts": [
+          {
+            "line": 13,
+            "text": "3. `hkv wrap` environment setup (`PYTHONPATH` + `HKV_BOLT_ON=1`), `hkv tf` command builder,"
+          },
+          {
+            "line": 439,
+            "text": "assert env[\"HKV_BOLT_ON\"] == \"1\""
+          }
+        ],
+        "kind": "bolt-on-env",
+        "where": "quarantine/horizonkv/tests/test_horizonkv_universal.py"
+      },
+      {
+        "count": 16,
+        "excerpts": [
+          {
+            "line": 14,
+            "text": "`hkv info` CLI smoke test, and `sitecustomize` zero-code bolt-on subprocess verification."
+          },
+          {
+            "line": 423,
+            "text": "# Test 3: CLI (`hkv wrap`, `hkv tf`, `hkv info`) & sitecustomize hook"
+          },
+          {
+            "line": 428,
+            "text": "\"\"\"Test `hkv wrap` env setup, `hkv tf` command builder, `hkv info`, and sitecustomize hook.\"\"\""
+          }
+        ],
+        "kind": "sitecustomize",
+        "where": "quarantine/horizonkv/tests/test_horizonkv_universal.py"
+      }
+    ],
+    "skipped_large": 0
+  },
+  "largest_files": [
+    {
+      "bytes": 391872,
+      "path": "quarantine/horizonkv/horizonkv/torch_mla.py",
+      "symlink": false
+    },
+    {
+      "bytes": 383206,
+      "path": "quarantine/horizonkv/assets/horizonkv_v030_banner.png",
+      "symlink": false
+    },
+    {
+      "bytes": 358626,
+      "path": "quarantine/horizonkv/assets/horizonkv_v040_banner.png",
+      "symlink": false
+    },
+    {
+      "bytes": 315142,
+      "path": "quarantine/horizonkv/reports/head_profiles_qwen3_30b_moe.json",
+      "symlink": false
+    },
+    {
+      "bytes": 281059,
+      "path": "quarantine/horizonkv/reports/phase12_v051_qwen4_long_gen_io_receipt.json",
+      "symlink": false
+    },
+    {
+      "bytes": 210604,
+      "path": "quarantine/horizonkv/palimpsest/mlx_x0/qwen4_hkv.py",
+      "symlink": false
+    },
+    {
+      "bytes": 210078,
+      "path": "quarantine/horizonkv/reports/head_profiles_llama31_8b.json",
+      "symlink": false
+    },
+    {
+      "bytes": 210062,
+      "path": "quarantine/horizonkv/reports/head_profiles_llama3_1m.json",
+      "symlink": false
+    },
+    {
+      "bytes": 189236,
+      "path": "quarantine/horizonkv/assets/horizonkv_banner.jpg",
+      "symlink": false
+    },
+    {
+      "bytes": 187134,
+      "path": "quarantine/horizonkv/horizonkv/vllm_connector.py",
+      "symlink": false
+    },
+    {
+      "bytes": 166937,
+      "path": "quarantine/horizonkv/tests/test_vllm_connector.py",
+      "symlink": false
+    },
+    {
+      "bytes": 166790,
+      "path": "quarantine/horizonkv/horizonkv/mla.py",
+      "symlink": false
+    }
+  ],
+  "license_is_mit": true,
+  "lightweight_limit_bytes": 50000000,
+  "lightweight_under_50mb": true,
+  "native_user_cache_created": false,
+  "native_user_cache_existed_before": false,
+  "native_user_cache_exists_after": false,
+  "network_used": false,
+  "ok": true,
+  "package_init_executed": false,
+  "pin_expected": "9e08461fee4a88f48292170f832b155ad542dc96",
+  "pin_match": true,
+  "python": "3.12.16",
+  "quarantine_head": "9e08461fee4a88f48292170f832b155ad542dc96",
+  "quarantine_stripped": [],
+  "receipts": {
+    "gfx1151_files": [],
+    "gfx1201_files": [
+      "quarantine/horizonkv/reports/phase12_v050_hf_torch_mla_rocm_e2e_receipt.json",
+      "quarantine/horizonkv/reports/phase9_torch_mla_610k_60l_rocm_receipt.json",
+      "quarantine/horizonkv/reports/phase9_torch_mla_610k_rocm_receipt.json"
+    ],
+    "gpu_name_tally": {
+      "AMD Radeon RX 9070 XT": 3
+    },
+    "receipt_files": 44
+  },
+  "slug": "horizonkv",
+  "stdlib_slice": {
+    "checks": [
+      {
+        "detail": {
+          "chunks": {
+            "128": [
+              128
+            ],
+            "192": [
+              128,
+              64
+            ],
+            "96": [
+              64,
+              32
+            ]
+          },
+          "dim7_rejected": true,
+          "method": "function AST, module not imported",
+          "sizes": {
+            "bits2": 34,
+            "bits3": 50,
+            "bits4": 66,
+            "bits4_qjl": 84,
+            "dim96_bits4": 52
+          }
+        },
+        "name": "wht_record_bytes_and_chunks",
+        "pass": true
+      },
+      {
+        "detail": {
+          "method": "class AST, numpy mask methods not called",
+          "summary": {
+            "alive_spans": 1,
+            "superseded_spans": 1,
+            "tombstoned_tokens": 16,
+            "total_spans": 2
+          }
+        },
+        "name": "span_supersede_summary",
+        "pass": true
+      },
+      {
+        "detail": {
+          "sha256": "fecf187e04c98a4a89241269818477916a8af5f7b2ccd1bf09f614b0362012f0",
+          "tamper_rejected": true
+        },
+        "name": "fingerprint_stable_and_tamper_rejected",
+        "pass": true
+      },
+      {
+        "detail": {
+          "bad_format_version_rejected": true,
+          "empty_rejected": true
+        },
+        "name": "handoff_rejects_empty_and_bad_version",
+        "pass": true
+      },
+      {
+        "detail": {
+          "runs": [
+            {
+              "offset": 0,
+              "size": 150
+            },
+            {
+              "offset": 200,
+              "size": 10
+            }
+          ]
+        },
+        "name": "coalesce_adjacent_spans",
+        "pass": true
+      },
+      {
+        "detail": {
+          "cipher_unavailable": true,
+          "key_len": 32,
+          "keys_differ": true,
+          "normalized_len": 32,
+          "short_key_rejected": true
+        },
+        "name": "l4_key_length_and_cipher_fail_closed",
+        "pass": true
+      },
+      {
+        "detail": {
+          "active_remains": true,
+          "kept_while_pinned": true,
+          "removed_after_release": 1,
+          "removed_while_pinned": 0
+        },
+        "name": "generation_pin_blocks_reclaim",
+        "pass": true
+      },
+      {
+        "detail": {
+          "bad_mode_rejected": true,
+          "bolt_on": "1",
+          "prefill_mode_ok": true,
+          "pythonpath_mentions_sitehook": true,
+          "spawned": false
+        },
+        "name": "wrap_env_sets_bolt_on_without_spawn",
+        "pass": true
+      }
+    ],
+    "dependencies_present": {
+      "cryptography": false,
+      "mlx": false,
+      "numpy": false,
+      "torch": false,
+      "vllm": false
+    },
+    "forbidden_modules_loaded": [],
+    "loaded_modules": [
+      "horizonkv",
+      "horizonkv._gen_gc",
+      "horizonkv.cli",
+      "horizonkv.crypto",
+      "horizonkv.direct_io",
+      "horizonkv.handoff"
+    ],
+    "not_run": [
+      "wht quantize and dequantize roundtrip (module import requires numpy)",
+      "fold_kv_log_mass attention equality (module import requires numpy)",
+      "LUT12 pack and unpack (module import requires numpy)",
+      "AES-GCM encrypt and decrypt (cryptography is not installed)",
+      "native zig compile",
+      "mlx attach, torch MLA, and vLLM connector"
+    ]
+  },
+  "suffix_counts": {
+    "(none)": 2,
+    ".cu": 1,
+    ".h": 1,
+    ".jpg": 1,
+    ".json": 45,
+    ".md": 7,
+    ".png": 2,
+    ".py": 118,
+    ".toml": 1,
+    ".txt": 1,
+    ".yml": 2,
+    ".zig": 4
+  },
+  "symlink_count": 0,
+  "tree": "quarantine/horizonkv",
+  "tree_bytes": 7461227,
+  "tree_copied": false,
+  "tree_sha256": "f260c7a7be4bf0e98605f24e9b0bca9680d38619ae81ae5728263812ebf1e303",
+  "tree_sha256_method": "sorted relative path, NUL, file bytes, NUL",
+  "version": "0.9.0",
+  "versions_match": true,
+  "weight_files_at_least_1mb": [],
+  "zig_on_path": false
+}

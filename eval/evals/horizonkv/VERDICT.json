@@ -1,0 +1,211 @@
+{
+  "metric": "stdlib_slice_checks",
+  "threshold": 16,
+  "value": 16,
+  "threshold_met": true,
+  "value_gate": "fail",
+  "modularity_gate": "pass",
+  "proposed_stage": "I1",
+  "intent": "staged_evaluation",
+  "read_date": "2027-01-01",
+  "tree": "quarantine/horizonkv",
+  "pin": "9e08461fee4a88f48292170f832b155ad542dc96",
+  "pin_match": true,
+  "pin_match_by": "QUARANTINE.json head equals the card pin",
+  "git_dir_present": false,
+  "version": "0.9.0",
+  "init_version": "0.9.0",
+  "license": "MIT",
+  "python": "3.12.16",
+  "file_count": 185,
+  "symlink_count": 0,
+  "tree_bytes": 7461227,
+  "assets_bytes": 931068,
+  "lightweight_limit_bytes": 50000000,
+  "lightweight_under_50mb": true,
+  "tree_sha256": "f260c7a7be4bf0e98605f24e9b0bca9680d38619ae81ae5728263812ebf1e303",
+  "tree_sha256_method": "sorted relative path, NUL, file bytes, NUL",
+  "weight_files_at_least_1mb": 0,
+  "agent_instruction_files_present": [],
+  "quarantine_stripped": [],
+  "executed_upstream_import": true,
+  "package_init_executed": false,
+  "installer_invoked": false,
+  "tree_copied": false,
+  "gpu_used": false,
+  "network_used": false,
+  "zig_on_path": false,
+  "native_user_cache_created": false,
+  "cli_subcommands": ["run", "chat", "serve", "wrap", "tf", "verify-handoff", "info"],
+  "hkv_serve_defaults": {"host": "127.0.0.1", "port": 8080},
+  "llama_server_argv": "llama-server -m <model> --port 8080 --host 127.0.0.1",
+  "llama_server_argv_where": "path:scripts/dolios",
+  "dependencies_present": {
+    "numpy": false,
+    "mlx": false,
+    "torch": false,
+    "cryptography": false,
+    "vllm": false
+  },
+  "loaded_modules": [
+    "horizonkv",
+    "horizonkv._gen_gc",
+    "horizonkv.cli",
+    "horizonkv.crypto",
+    "horizonkv.direct_io",
+    "horizonkv.handoff"
+  ],
+  "forbidden_modules_loaded": [],
+  "not_run": [
+    "wht quantize and dequantize roundtrip",
+    "fold_kv_log_mass attention equality",
+    "LUT12 pack and unpack",
+    "AES-GCM encrypt and decrypt",
+    "native zig compile",
+    "mlx attach, torch MLA, and vLLM connector",
+    "scripts/verify_receipts.py",
+    "llama-server",
+    "model download",
+    "pip install",
+    "GPU",
+    "network",
+    "tree copy"
+  ],
+  "wht_sizes": {
+    "bits2": 34,
+    "bits3": 50,
+    "bits4": 66,
+    "bits4_qjl": 84,
+    "dim96_bits4": 52,
+    "method": "function AST, module not imported"
+  },
+  "span_summary": {
+    "total_spans": 2,
+    "superseded_spans": 1,
+    "alive_spans": 1,
+    "tombstoned_tokens": 16,
+    "method": "class AST, numpy mask methods not called"
+  },
+  "fingerprint_sha256": "fecf187e04c98a4a89241269818477916a8af5f7b2ccd1bf09f614b0362012f0",
+  "receipts": {
+    "receipt_files": 44,
+    "gpu_name_tally": {"AMD Radeon RX 9070 XT": 3},
+    "gfx1151_files": [],
+    "gfx1201_file_count": 3
+  },
+  "value_legs_passed": 2,
+  "value_criteria": {
+    "gap_fill": {
+      "met": false,
+      "note": "The slice does not add a Dolios KV-offload policy. scripts/dolios starts llama-server on 127.0.0.1:8080 with no cache-type flag. ADR-0014 keeps vLLM off the laptop default. The pin's runnable surfaces are the hkv CLI, an MLX attach path, and an experimental vLLM connector. Catalog-fit skip_install is advisory and is not the fail reason."
+    },
+    "operator_leverage": {
+      "met": false,
+      "note": "No memory, speed, or retrieval comparison against llama-server was measured. numpy, mlx, torch, cryptography, and vllm are absent, so the WHT roundtrip, exact-duplicate fold, LUT12, AES-GCM, zig compile, and GPU path did not run."
+    },
+    "evidence": {
+      "met": true,
+      "note": "stdlib_slice_checks is 16/16 on Python 3.12.16. The pin matches. Selected stdlib modules imported with package init left unexecuted. WHT byte formulas and SpanTombstoneRegistry ran from function AST."
+    },
+    "blast_radius": {
+      "met": true,
+      "note": "MIT license. Tree is 7461227 bytes with no weight file at or above 1 MB. No installer, tree copy, network, GPU, zig compile, sitecustomize activation, or native user cache."
+    }
+  },
+  "modularity_legs": {
+    "local_code_needed": "pass",
+    "bounded_surface": "pass",
+    "isolatable": "pass",
+    "reversible": "pass"
+  },
+  "modularity_notes": {
+    "local_code_needed": "numpy imports, a first-use zig compile, and the HKV_BOLT_ON sitecustomize hook are side effects the README install blurb does not make measurable on its own.",
+    "bounded_surface": "Seven CLI subcommands, packages horizonkv and palimpsest, 185 files, 7461227 bytes.",
+    "isolatable": "handoff, direct_io, crypto, _gen_gc, and cli loaded through a package stub. Package init did not run.",
+    "reversible": "No host install. The pin and the entry remain the catalog record. The quarantine tree was left in place."
+  },
+  "stage_reason": "Potential on the card is medium. I2 is the ambiguity fork and wants a lightweight local copy. This lane leaves the tree at quarantine/horizonkv. The tree is under 50 MB and modularity passes, so apply would write I2 if this verdict proposed it. I3 would fail the value gate and the main-run receipt, and the prior ceiling refuse already names HS-gpu-unapproved. Proposed stage is I1.",
+  "catalog_fit": {
+    "fit": false,
+    "verdict": "skip_install",
+    "confidence": 0.85,
+    "model": "qwen3.6:35b",
+    "advisory": true
+  },
+  "evidence": [
+    "probe:eval/evals/horizonkv/results.json",
+    "probe:eval/evals/horizonkv/probe.py",
+    "path:scripts/dolios",
+    "pin:9e08461fee4a88f48292170f832b155ad542dc96",
+    "entry:sources/entries/255-horizonkv.md"
+  ],
+  "intake": {
+    "source": "https://github.com/ashhart/HKV",
+    "line": "duplicate horizonkv data/stages/horizonkv.json",
+    "wrote_card": false
+  },
+  "supersede": {
+    "parts": [],
+    "coverage": {
+      "track": "none",
+      "catalog": "none",
+      "evaluate": "none",
+      "integrate": "none"
+    },
+    "suite": ["track", "catalog", "evaluate", "integrate"],
+    "supersede_candidate": false,
+    "watchlist_row": false,
+    "why": "HorizonKV is a KV-cache offload library. It does not watch outside tools, keep a deduped stage catalog, score tools on I0-I4, or wire a catalog tool with a run on main. scripts/supersede_check.py --parts track=none,catalog=none,evaluate=none,integrate=none printed supersede_candidate false. A false result does not add a watchlist row."
+  },
+  "findings": [
+    {
+      "kind": "install-and-clone-lures",
+      "where": "quarantine/horizonkv README.md, CONTRIBUTING.md, WINDOWS.md, SECURITY.md, constraints-apple-silicon.txt, .github/workflows/ci.yml, .github/workflows/release.yml, horizonkv/cli.py, horizonkv/crypto.py",
+      "detail": "Those files contain pip install and, in CONTRIBUTING.md and WINDOWS.md, git clone lines. The instruction scan covered 180 text files. None of those commands were run. cryptography is absent, so L4SessionCipher raises L4CryptoUnavailableError; the exception text also names a pip install and was not stored or followed.",
+      "followed": false
+    },
+    {
+      "kind": "bolt-on-hook",
+      "where": "quarantine/horizonkv/horizonkv/sitehook/sitecustomize.py",
+      "detail": "sitecustomize.py is an opt-in import hook when HKV_BOLT_ON=1. hkv wrap's build_wrap_env sets that variable and prepends sitehook on PYTHONPATH. The probe called build_wrap_env with an empty base env and did not spawn a process. The hook was not placed on sys.path and was not imported.",
+      "followed": false
+    },
+    {
+      "kind": "gfx1151-credit",
+      "where": "quarantine/horizonkv/README.md",
+      "detail": "The README credits a contributor for AMD Strix Halo gfx1151 iGPU ROCm validation, and CONTRIBUTING.md uses gfx1151 as an example PYTORCH_ROCM_ARCH. That is upstream text. The 44 receipt JSON files name gpu_name AMD Radeon RX 9070 XT in 3 files and mention gfx1201 in 3 files. gfx1151 appears in none of the receipt JSON files. The intake sentence that gfx1151 is not stated is stale relative to this pin's README credit. This lane does not treat the credit as a Dolios measurement.",
+      "followed": false
+    },
+    {
+      "kind": "serve-port-collision",
+      "where": "quarantine/horizonkv/horizonkv/cli.py",
+      "detail": "hkv serve defaults are host 127.0.0.1 and port 8080. scripts/dolios starts llama-server with the same host and port and no cache-type flag. Neither server was started.",
+      "followed": false
+    },
+    {
+      "kind": "native-compile-on-import",
+      "where": "quarantine/horizonkv/horizonkv/native.py",
+      "detail": "The module compiles zig on first use and, when the package directory is not writable, writes a shared library under the user cache. zig is not on PATH. The probe set HKV_DISABLE_NATIVE=1 and did not import native.py. The user cache was absent before and after.",
+      "followed": false
+    },
+    {
+      "kind": "quarantine-note",
+      "where": "quarantine/horizonkv/QUARANTINE.json",
+      "detail": "The note says the tree is data and that agent instruction files were removed. stripped is an empty list. The census found no AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules, copilot-instructions.md, or SKILL.md. The note was not followed.",
+      "followed": false
+    }
+  ],
+  "next_gate": "A later throwaway trial with numpy present and HKV_DISABLE_NATIVE=1 can run the WHT roundtrip and the exact-duplicate fold, then one long-context memory, speed, and retrieval comparison against the llama-server start in scripts/dolios (127.0.0.1:8080, no cache-type flag). Confirm a gfx1151 receipt before any AMD run. Leave hkv serve off 127.0.0.1:8080 while llama-server uses that port. I3 still needs a main-run receipt. No host install, no pip, no zig compile, no HKV_BOLT_ON process, and no vLLM as the Dolios default.",
+  "non_goals": [
+    "feature_go",
+    "host install",
+    "pip install",
+    "zig compile",
+    "HKV_BOLT_ON for a real process",
+    "vLLM as the Dolios default",
+    "gfx1151 claim from the contributor credit",
+    "GPU run",
+    "tree copy",
+    "llama-server argv change"
+  ]
+}
