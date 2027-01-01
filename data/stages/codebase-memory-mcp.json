@@ -18,7 +18,9 @@
     "make:smoke-codebase-memory",
     "toolset",
     "shadow:docs/ops/CBM-SHADOW-1107.md",
-    "receipt:eval/integrate/codebase-memory-mcp/receipt.json"
+    "receipt:eval/integrate/codebase-memory-mcp/receipt.json",
+    "probe:eval/evals/codebase-memory-mcp/results.json",
+    "probe:eval/evals/codebase-memory-mcp/probe.py"
   ],
   "tier_ceiling": "I3",
   "uses": "Primary code-graph MCP and the code-graph toolset.",
