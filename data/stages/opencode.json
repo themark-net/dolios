@@ -21,7 +21,9 @@
   ],
   "evidence": [
     "github:https://github.com/anomalyco/opencode",
-    "license:MIT"
+    "license:MIT",
+    "probe:eval/evals/opencode/results.json",
+    "probe:eval/evals/opencode/probe.py"
   ],
   "handoff_by": "llm"
 }
