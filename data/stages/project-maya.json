@@ -1,6 +1,6 @@
 {
   "name": "project-maya",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/254-project-maya.md",
   "github": "https://github.com/mw00/project-maya",
@@ -32,7 +32,27 @@
     "entry:sources/entries/254-project-maya.md",
     "pin:580ba5b5aeb9c1d21c952ab5e4ce896f2374d0a8",
     "post:https://x.com/yume_arasaki/status/2138304120792773046",
-    "repo:https://github.com/mw00/project-maya"
+    "repo:https://github.com/mw00/project-maya",
+    "probe:eval/evals/project-maya/results.json",
+    "probe:eval/evals/project-maya/probe.py"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2027-01-01",
+      "verdict": "VERDICT.json"
+    }
+  ]
 }
