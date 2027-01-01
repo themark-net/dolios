@@ -1,6 +1,6 @@
 {
   "name": "horizonkv",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/255-horizonkv.md",
   "github": "https://github.com/ashhart/HKV",
@@ -32,7 +32,9 @@
     "pin:9e08461fee4a88f48292170f832b155ad542dc96",
     "post:https://x.com/yume_arasaki/status/2138151730571555128",
     "context:https://x.com/yume_arasaki/status/2138122917049217482",
-    "repo:https://github.com/ashhart/HKV"
+    "repo:https://github.com/ashhart/HKV",
+    "probe:eval/evals/horizonkv/results.json",
+    "probe:eval/evals/horizonkv/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
@@ -68,6 +70,22 @@
       "rules": "data/promotion-rules.json@v1",
       "by": "rules",
       "date": "2026-12-30"
+    },
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2026-12-31",
+      "verdict": "VERDICT.json"
     }
   ]
 }
