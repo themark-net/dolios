@@ -38,7 +38,8 @@
     "repo:https://github.com/huggingface/msgboard",
     "probe:eval/evals/msgboard/results.json",
     "report:eval/evals/msgboard/VERDICT.json",
-    "report:docs/evals/msgboard-trial.md"
+    "report:docs/evals/msgboard-trial.md",
+    "probe:eval/evals/msgboard/probe.py"
   ],
   "handoff_by": "llm",
   "promotion_history": [
