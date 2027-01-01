@@ -16,7 +16,9 @@
   "posture": [],
   "evidence": [
     "make:smoke-repowise",
-    "receipt:eval/integrate/repowise/receipt.json"
+    "receipt:eval/integrate/repowise/receipt.json",
+    "probe:eval/evals/repowise/results.json",
+    "probe:eval/evals/repowise/probe.py"
   ],
   "tier_ceiling": "I3",
   "uses": "Context packing probe. Overlaps codebase-memory.",
