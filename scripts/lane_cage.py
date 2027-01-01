@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
+import fcntl
 import hashlib
 import json
 import os
@@ -68,7 +69,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quarantine_clone as _qc  # noqa: E402  root_refusal / SLUG_RE shared with the prefetch
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parent
 DEFAULT_IMAGE = "localhost/dolios-test:3.12"
+TEST_IMAGE_CONTAINERFILE = REPO_ROOT / "ci" / "test-image" / "Containerfile"
+IMAGE_BUILD_TIMEOUT = 600
 DEFAULT_ALLOW = "x.ai,grok.com"
 PROXY_PORT = 3128
 
@@ -1476,12 +1480,74 @@ def base_run(podman: str, image: str, wt: Path, cage: Path, network: str,
     return argv
 
 
+def _image_exists(podman: str, image: str) -> bool:
+    r = subprocess.run([podman, "image", "exists", image], capture_output=True)
+    return r.returncode == 0
+
+
+def _image_build_lock_path() -> Path:
+    override = os.environ.get("DOLIOS_LANE_IMAGE_BUILD_LOCK")
+    if override:
+        return Path(override)
+    base = os.environ.get("XDG_RUNTIME_DIR")
+    if base:
+        lock_dir = _ensure_private_cage_dir(Path(base) / "dolios-lane-cages")
+    else:
+        tmp = os.stat("/tmp")
+        if not stat.S_ISDIR(tmp.st_mode) or (tmp.st_mode & stat.S_ISVTX) == 0:
+            raise CageError("lane cage build lock refused: /tmp is not a sticky directory")
+        lock_dir = _ensure_private_cage_dir(Path("/tmp") / f"dolios-lane-cages-{os.getuid()}")
+    return lock_dir / "test-image-build.lock"
+
+
+def _rebuild_default_image(podman: str, image: str, containerfile: Path) -> None:
+    lock_path = _image_build_lock_path()
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(os.fspath(lock_path), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        if _image_exists(podman, image):
+            return
+        print(f"lane-cage: image {image} missing; rebuilding from {containerfile}", file=sys.stderr)
+        try:
+            r = subprocess.run(
+                [podman, "build", "--file", str(containerfile), "--tag", image, str(containerfile.parent)],
+                capture_output=True,
+                text=True,
+                timeout=IMAGE_BUILD_TIMEOUT,
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            raise CageError(
+                f"lane cage unavailable: image {image} missing; auto-rebuild failed ({exc})"
+            ) from exc
+        if r.returncode != 0:
+            lines = [ln.strip() for ln in (r.stderr or r.stdout or "").splitlines() if ln.strip()]
+            tail = lines[-1][:200] if lines else "no output"
+            raise CageError(
+                f"lane cage unavailable: image {image} missing; auto-rebuild failed (rc={r.returncode}: {tail})"
+            )
+        if not _image_exists(podman, image):
+            raise CageError(
+                f"lane cage unavailable: image {image} missing after auto-rebuild"
+            )
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
 def preflight(podman: str, image: str) -> None:
     if shutil.which(podman) is None:
         raise CageError(f"lane cage unavailable: {podman} not found (no unconfined fallback)")
-    r = subprocess.run([podman, "image", "exists", image], capture_output=True)
-    if r.returncode != 0:
-        raise CageError(f"lane cage unavailable: image {image} missing (make test-image)")
+    if _image_exists(podman, image):
+        return
+    auto_build = os.environ.get("DOLIOS_LANE_AUTO_BUILD", "1").strip().lower() not in ("0", "false", "no", "off")
+    containerfile = Path(os.environ.get("DOLIOS_LANE_CONTAINERFILE") or TEST_IMAGE_CONTAINERFILE)
+    if auto_build and image == DEFAULT_IMAGE and containerfile.is_file():
+        _rebuild_default_image(podman, image, containerfile)
+        return
+    raise CageError(f"lane cage unavailable: image {image} missing (make test-image)")
 
 
 def lane_prompt_with_shell_rules(prompt: Path, cage: Path) -> Path:

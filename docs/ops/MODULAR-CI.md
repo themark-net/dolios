@@ -150,3 +150,13 @@ make test-in-container TEST_MODULES=tests.test_tinyasr_trial
 ```
 
 Verified on 2026-12-31: gcc 14.2.0 is available, and the tinyasr tests passed without skips on main and on the existing Quipu, Loyal 6GB, and msgboard evaluation branches. Those three lanes had parked with `run_tests failed` because of this test and had reached the automatic retry cap. They receive one scoped retry through `scripts/catalog_park_retry.py`; the hourly loop launches them under its normal daily and concurrency limits. If a lane parks again, inspect its test receipt before retrying. The previous container image is retained locally under the tag `localhost/dolios-test:3.12-before-gcc` for rollback.
+
+## Test image: missing-tag auto-rebuild and untag guardrail (2026-12-31)
+
+On 2026-12-31, after rebuilding `localhost/dolios-test:3.12` (`841bce8e6586`) with a temporary candidate tag on the same image ID, running single-argument `podman untag <tag>` removed **all** tags from that image ID, leaving `localhost/dolios-test:3.12` missing and parking nine eval lanes with `lane cage unavailable`.
+
+Operational guardrail: never use single-argument `podman untag <image>` to drop one tag from a multi-tagged image. Pass two arguments (`podman untag <image> <tag>`) or use `podman rmi <tag>`, which removes only that tag while preserving the image and its other tags.
+
+Code recovery: `scripts/lane_cage.py:preflight` now auto-rebuilds the default `localhost/dolios-test:3.12` image from `ci/test-image/Containerfile` when `podman image exists` fails. Concurrent lanes serialize on an exclusive lock (`test-image-build.lock`) and re-check `image exists` inside the lock so at most one build runs. If the rebuild fails, preflight still raises `CageError("lane cage unavailable: ...")` with no unconfined fallback. Set `DOLIOS_LANE_AUTO_BUILD=0` to disable automatic rebuilds.
+
+Handoff: `841bce8e6586` was verified against all `ci/test-image/Containerfile` tools (`gcc 14.2.0` + C compile, `git`, `rg`, `bwrap`, `ps`/`pgrep`, `jq`, `pasta`, `PyYAML 6.0.3`), re-tagged as `localhost/dolios-test:3.12`, and the nine parked eval lanes were reopened for the next hourly catalog loop tick.

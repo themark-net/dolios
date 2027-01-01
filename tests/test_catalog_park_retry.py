@@ -97,12 +97,13 @@ class ParkRetryTest(unittest.TestCase):
             park(state, "red", "run_tests failed", 3, now)
             self.assertEqual(run(repo, state, now, green="0"), ["hold eval red main-not-green"])
             self.assertTrue((state / "red.parked").exists())
+            today = time.strftime("%m%d", time.gmtime(now))
+            prior = "0102" if today == "0101" else "0101"
             wt = state / "wt" / "red"
-            git(repo, "worktree", "add", "-q", "-b", "bot/eval-red-0101", str(wt), "HEAD")
+            git(repo, "worktree", "add", "-q", "-b", f"bot/eval-red-{prior}", str(wt), "HEAD")
             (wt / "junk").write_text("x", encoding="utf-8")
             self.assertEqual(run(repo, state, now), ["hold eval red dirty-worktree"])
             (wt / "junk").unlink()
-            today = time.strftime("%m%d", time.gmtime(now))
             git(repo, "branch", f"bot/eval-red-{today}")
             self.assertEqual(run(repo, state, now), ["retry eval red 1"])
             self.assertFalse(wt.exists())
