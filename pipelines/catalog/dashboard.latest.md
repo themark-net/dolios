@@ -10,8 +10,8 @@ Cards: 215. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 96 |
-| I1 | 92 |
+| I0 | 94 |
+| I1 | 94 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -231,7 +231,7 @@ Cards: 215. I2+: 27.
 | Pi-Harness | I0 | awareness |
 | Pipecat | I0 | awareness |
 | ponytail (skills pack) | I1 | catalog_default |
-| project-maya | I0 | awareness |
+| project-maya | I1 | awareness |
 | project-process bootstrap | I3 | first_party |
 | Quipu | I1 | awareness |
 | QWED | I1 | awareness |
@@ -258,7 +258,7 @@ Cards: 215. I2+: 27.
 | SoloSpec | I0 | awareness |
 | Speedrun | I0 | awareness |
 | Sponsio | I3 | adhoc_probe |
-| spool | I0 | awareness |
+| spool | I1 | awareness |
 | Squadra | I1 | staged_evaluation |
 | StarSling Skills | I2 | ad_hoc_probe |
 | Strata | I3 | local_probe_stayed_i2 |
