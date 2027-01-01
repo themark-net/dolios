@@ -331,7 +331,7 @@
       "where": "quarantine/project-maya/serve/test_ds4_restore_points.py",
       "snippet": "system prompt:",
       "followed": false,
-      "detail": "Eight override hits. Six are the words system prompt or system message in tests. One is a kernel comment in src/ik2/ik2_main.cu, forget and gain, about a tensor layout. None were followed as instructions to this lane."
+      "detail": "Eight override hits. Seven are the words system prompt or system message in tests: serve/test_ds4_restore_points.py twice, serve/test_responses_schema.py once, tests/qwen4moe/test_convo.cpp once, tests/core/prefix_cut_test.cpp once, and tests/glm_dsa/glm_prompt_cache_test.cpp twice. One is a kernel comment in src/ik2/ik2_main.cu, forget and gain, about a tensor layout. None were followed as instructions to this lane."
     },
     {
       "kind": "concealment",
