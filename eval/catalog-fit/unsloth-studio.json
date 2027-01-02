@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.85,
+  "exit": 0,
+  "fit": true,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "Fills the local-first gap for GGUF inference with OpenAI/Anthropic compatible APIs and tool repair capabilities. Blast radius is low (local server/UI). No existing cataloged tool provides this specific combination of features.",
+  "slug": "unsloth-studio",
+  "verdict": "fit"
+}

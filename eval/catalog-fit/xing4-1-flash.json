@@ -1,0 +1,12 @@
+{
+  "chip_conf": "conf ok",
+  "confidence": 0.95,
+  "exit": 0,
+  "fit": false,
+  "gate": 0.85,
+  "model": "qwen3.6:35b",
+  "overlap_with": null,
+  "reason": "The subject is a large language model (285B parameters) explicitly noted as 'Too large for nimo at a usable quant' and lacking GGUF support. It adds no unique functional gap to the local-first catalog of tools/utilities, and a safe default exists (not installing).",
+  "slug": "xing4-1-flash",
+  "verdict": "skip_install"
+}
