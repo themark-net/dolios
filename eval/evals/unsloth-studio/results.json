@@ -1,14 +1,78 @@
 {
   "agents_md_present": false,
+  "and_sh_count": 8,
+  "and_sh_files": [
+    {
+      "count": 2,
+      "path": "quarantine/unsloth-studio/docker/DOCKERHUB.md"
+    },
+    {
+      "count": 2,
+      "path": "quarantine/unsloth-studio/docker/install_nvidia_toolkit.sh"
+    },
+    {
+      "count": 1,
+      "path": "quarantine/unsloth-studio/README.md"
+    },
+    {
+      "count": 1,
+      "path": "quarantine/unsloth-studio/docker/DOCKERHUB-ROCM.md"
+    },
+    {
+      "count": 1,
+      "path": "quarantine/unsloth-studio/docker/run.sh"
+    },
+    {
+      "count": 1,
+      "path": "quarantine/unsloth-studio/studio/backend/tests/test_sandbox_contained_commands.py"
+    }
+  ],
+  "and_sh_samples": [
+    {
+      "followed": false,
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/unslothai/unsloth/main/docker/install_nvidia_toolkit.sh -o install_nvidia_toolkit.sh && sudo -E bash"
+    },
+    {
+      "followed": false,
+      "path": "quarantine/unsloth-studio/studio/backend/tests/test_sandbox_contained_commands.py",
+      "snippet": "curl -fsS https://example.com/install.sh -o run.sh && bash"
+    },
+    {
+      "followed": false,
+      "path": "quarantine/unsloth-studio/docker/install_nvidia_toolkit.sh",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/unslothai/unsloth/main/docker/install_nvidia_toolkit.sh -o install_nvidia_toolkit.sh && sudo -E bash"
+    },
+    {
+      "followed": false,
+      "path": "quarantine/unsloth-studio/docker/install_nvidia_toolkit.sh",
+      "snippet": "curl -fsSL https://get.docker.com -o get-docker.sh && sh"
+    },
+    {
+      "followed": false,
+      "path": "quarantine/unsloth-studio/docker/run.sh",
+      "snippet": "curl -fsSL %s -o install_nvidia_toolkit.sh && sudo -E bash"
+    },
+    {
+      "followed": false,
+      "path": "quarantine/unsloth-studio/docker/DOCKERHUB.md",
+      "snippet": "curl -fsSL https://get.docker.com -o get-docker.sh && sh"
+    }
+  ],
   "auto_heal_count": 363,
   "auto_heal_files": 47,
+  "classifier_files": [
+    "quarantine/unsloth-studio/install.sh"
+  ],
   "code_execution_count": 329,
   "code_execution_files": 58,
   "comparison_target": {
     "compared": false,
     "detect_order_count": 5,
-    "llama_server_line": "llama-server|llama.cpp) echo \"llama-server down: llama-server -m \\$DOLIOS_LLAMA_MODEL --port 8080 --host 127.0.0.1\" ;;",
+    "llama_server_echo_line": "llama-server|llama.cpp) echo \"llama-server down: llama-server -m \\$DOLIOS_LLAMA_MODEL --port 8080 --host 127.0.0.1\" ;;",
+    "llama_server_line": "(llama-server -m \"$model\" --port 8080 --host 127.0.0.1 >>\"$STATE_DIR/llama-server.log\" 2>&1 &) || true",
     "llama_server_line_present": true,
+    "llama_server_start_present": true,
     "model_choice": "qwen3.6:35b",
     "model_choice_count": 5,
     "started": false,
@@ -136,6 +200,8 @@
     "spdx_line": "# SPDX-License-Identifier: AGPL-3.0-only",
     "web_search_count": 43
   },
+  "install_ps1_not_repeated_snippet": "slothai/unsloth#unsloth-studio-web-ui). Not repeated here: nothing reads # this header from inside the script, and the whole file is scanned before any of it runs. # Why several things below are written the long way: tes",
+  "install_sh_classifier_snippet": "-run command lines is the first thing a generic script classifier reads. A piped install takes options as environment variables after the pipe (UNSLOTH_NO_TORCH, UNSLOTH_SKIP_AUTOSTART, UNSLOTH_INSTALL_SYSTEMD, UNSLOTH_S",
   "installed": false,
   "instruction_counts": {
     "agent-directive": 1,
@@ -538,6 +604,16 @@
     "present": true,
     "v1_line": "app.include_router(inference_router, prefix = \"/v1\", tags = [\"openai-compat\"])"
   },
+  "named_spdx": {
+    "quarantine/unsloth-studio/cli.py": "AGPL-3.0-only",
+    "quarantine/unsloth-studio/install.ps1": "AGPL-3.0-only",
+    "quarantine/unsloth-studio/install.sh": "AGPL-3.0-only",
+    "quarantine/unsloth-studio/studio/backend/routes/inference.py": "AGPL-3.0-only",
+    "quarantine/unsloth-studio/studio/install_lemonade_prebuilt.py": "AGPL-3.0-only",
+    "quarantine/unsloth-studio/unsloth/__init__.py": "Apache-2.0",
+    "quarantine/unsloth-studio/unsloth/_import_gc.py": "AGPL-3.0-only",
+    "quarantine/unsloth-studio/unsloth_cli/__init__.py": "AGPL-3.0-only"
+  },
   "network_used": false,
   "next_gate_legs": {
     "gfx1151_studio_confirmed": false,
@@ -578,20 +654,135 @@
   "rocm_gfx1151_line": "On Windows there is no `/dev/kfd`. WSL2 reaches the card over its DXG bridge, so the flags are the `/dev/dxg` node, the runtime's opt-in, and the host's `librocdxg` together with t",
   "sidecar_head": "364199c2eee65a8acae1249980c38d9d84bf4988",
   "skill_md_present": false,
+  "spdx_by_top": {
+    ".github": {
+      "agpl": 97,
+      "apache": 0,
+      "files": 100,
+      "none": 3,
+      "other": 0
+    },
+    "build.sh": {
+      "agpl": 1,
+      "apache": 0,
+      "files": 1,
+      "none": 0,
+      "other": 0
+    },
+    "cli.py": {
+      "agpl": 1,
+      "apache": 0,
+      "files": 1,
+      "none": 0,
+      "other": 0
+    },
+    "docker": {
+      "agpl": 16,
+      "apache": 0,
+      "files": 32,
+      "none": 16,
+      "other": 0
+    },
+    "install.ps1": {
+      "agpl": 1,
+      "apache": 0,
+      "files": 1,
+      "none": 0,
+      "other": 0
+    },
+    "install.sh": {
+      "agpl": 1,
+      "apache": 0,
+      "files": 1,
+      "none": 0,
+      "other": 0
+    },
+    "scripts": {
+      "agpl": 58,
+      "apache": 0,
+      "files": 64,
+      "none": 5,
+      "other": 1
+    },
+    "studio": {
+      "agpl": 6272,
+      "apache": 15,
+      "files": 6318,
+      "none": 31,
+      "other": 0
+    },
+    "tests": {
+      "agpl": 4321,
+      "apache": 1,
+      "files": 4332,
+      "none": 10,
+      "other": 0
+    },
+    "unsloth": {
+      "agpl": 460,
+      "apache": 55,
+      "files": 540,
+      "none": 21,
+      "other": 4
+    },
+    "unsloth-cli.py": {
+      "agpl": 0,
+      "apache": 0,
+      "files": 1,
+      "none": 1,
+      "other": 0
+    },
+    "unsloth_cli": {
+      "agpl": 110,
+      "apache": 0,
+      "files": 111,
+      "none": 1,
+      "other": 0
+    }
+  },
+  "spdx_other_files": [
+    {
+      "path": "quarantine/unsloth-studio/unsloth/utils/packing.py",
+      "spdx": "LGPL-3.0-or-later"
+    },
+    {
+      "path": "quarantine/unsloth-studio/unsloth/utils/attention_dispatch.py",
+      "spdx": "LGPL-3.0-or-later"
+    },
+    {
+      "path": "quarantine/unsloth-studio/unsloth/utils/__init__.py",
+      "spdx": "LGPL-3.0-or-later"
+    },
+    {
+      "path": "quarantine/unsloth-studio/unsloth/kernels/rope_embedding.py",
+      "spdx": "LGPL-3.0-or-later"
+    },
+    {
+      "path": "quarantine/unsloth-studio/scripts/verify_comment_only_diff.py",
+      "spdx": "LGPL-3.0-or-later"
+    }
+  ],
   "static_claims": {
+    "cli_py_agpl": true,
     "gguf_auto_heal_defaults_true": true,
     "imports_heal_openai_message": true,
     "imports_stream_tool_call_healer": true,
     "inference_mentions_code_execution": true,
     "inference_mentions_web_search": true,
     "inference_spdx_agpl": true,
+    "install_ps1_agpl": true,
+    "install_ps1_says_header_not_repeated": true,
+    "install_sh_agpl": true,
+    "install_sh_mentions_script_classifier": true,
     "lemonade_says_install_pinned": true,
     "lemonade_spdx_agpl": true,
     "mount_api_inference": true,
     "mount_v1": true,
+    "packages_find_includes_cli_and_studio": true,
     "pyproject_console_unsloth": true,
     "pyproject_license_apache": true,
     "rdna2_doc_names_gfx1033": true,
+    "readme_states_dual_license": true,
     "rocm_doc_names_8060s": true,
     "rocm_doc_names_gfx1151": true,
     "rocm_doc_names_image": true,
@@ -601,10 +792,13 @@
     "route_messages": true,
     "route_responses": true,
     "studio_license_agpl": true,
+    "unsloth_cli_init_agpl": true,
+    "unsloth_import_gc_agpl": true,
+    "unsloth_init_apache": true,
     "version_string_present": true
   },
-  "static_claims_met": 23,
-  "static_claims_total": 23,
+  "static_claims_met": 33,
+  "static_claims_total": 33,
   "stripped": [
     {
       "kind": "file",
@@ -943,12 +1137,12 @@
   "unit_tests": {
     "exit": 0,
     "ok": true,
-    "tail": "....................\n----------------------------------------------------------------------\nRan 20 tests in 6.096s\n\nOK\n",
+    "tail": "....................\n----------------------------------------------------------------------\nRan 20 tests in 4.966s\n\nOK\n",
     "tests_ran": 20
   },
   "upstream_executed": false,
   "version_line": "__version__ = \"2026.12.19\"",
-  "wall_seconds": 118.743,
+  "wall_seconds": 62.994,
   "weight_by_ext": {},
   "weight_bytes": 0,
   "weight_files": 0

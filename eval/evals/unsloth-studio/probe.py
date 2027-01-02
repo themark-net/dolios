@@ -105,6 +105,22 @@ DEVICE_NODES = ("/dev/kfd", "/dev/dri", "/dev/nvidia0", "/dev/nvidiactl")
 HOME_RE = re.compile(r"/home/(?!agent\b)[A-Za-z_][\w-]*")
 OWNER_RE = re.compile(r"\bMark\b")
 GGUF_DEFAULT = "auto_heal_tool_calls is not None else True"
+SPDX_RE = re.compile(r"SPDX-License-Identifier:\s*([A-Za-z0-9.\-+]+)")
+AND_SH_RE = re.compile(
+    r"\b(?:curl|wget)\b[^\n]{0,240}&&\s*(?:sudo\s+-E\s+|sudo\s+)?(?:ba|z|da)?sh\b",
+    re.IGNORECASE,
+)
+SPDX_SUFFIXES = {".py", ".sh", ".ps1"}
+NAMED_SPDX = (
+    "cli.py",
+    "install.sh",
+    "install.ps1",
+    "unsloth/__init__.py",
+    "unsloth/_import_gc.py",
+    "unsloth_cli/__init__.py",
+    "studio/backend/routes/inference.py",
+    "studio/install_lemonade_prebuilt.py",
+)
 
 
 def scrub(text: str) -> str:
@@ -194,6 +210,39 @@ def read_text(path: Path, cap: int) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
+def read_head(path: Path, cap: int) -> str:
+    if not path.is_file():
+        return ""
+    with path.open("r", encoding="utf-8", errors="replace") as handle:
+        return handle.read(cap)
+
+
+def spdx_token(text: str) -> str | None:
+    head = "\n".join(text.splitlines()[:30])
+    match = SPDX_RE.search(head)
+    if match is None:
+        return None
+    return match.group(1)
+
+
+def spdx_bucket(token: str | None) -> str:
+    if token is None:
+        return "none"
+    if token.startswith("Apache"):
+        return "apache"
+    if "AGPL" in token:
+        return "agpl"
+    return "other"
+
+
+def clip_around(text: str, token: str, width: int = 180) -> str:
+    index = text.find(token)
+    if index < 0:
+        return ""
+    start = max(0, index - 40)
+    return scrub(text[start:index + width].replace("\n", " "))[:220]
+
+
 def walk(root: Path) -> dict:
     files = 0
     bytes_total = 0
@@ -216,6 +265,12 @@ def walk(root: Path) -> dict:
     focus_files: dict[str, dict[str, int]] = {kind: {} for kind in focus_kinds}
     needles = {name: 0 for name in NEEDLES}
     needle_files = {name: 0 for name in NEEDLES}
+    spdx_counts: dict[str, dict[str, int]] = {}
+    spdx_other_files: list[dict] = []
+    and_sh_count = 0
+    and_sh_files: dict[str, int] = {}
+    and_sh_samples: list[dict] = []
+    classifier_files: list[str] = []
 
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         base = Path(dirpath)
@@ -276,6 +331,30 @@ def walk(root: Path) -> dict:
                     if count:
                         needles[needle] += count
                         needle_files[needle] += 1
+                if suffix in SPDX_SUFFIXES:
+                    token = spdx_token(text)
+                    bucket = spdx_counts.setdefault(top_name, {
+                        "files": 0, "apache": 0, "agpl": 0, "other": 0, "none": 0,
+                    })
+                    bucket["files"] += 1
+                    kind = spdx_bucket(token)
+                    bucket[kind] += 1
+                    if kind == "other" and token is not None and len(spdx_other_files) < 20:
+                        spdx_other_files.append({
+                            "path": f"{LABEL}/{rel}",
+                            "spdx": token,
+                        })
+                for match in AND_SH_RE.finditer(text):
+                    and_sh_count += 1
+                    and_sh_files[rel] = and_sh_files.get(rel, 0) + 1
+                    if len(and_sh_samples) < 6:
+                        and_sh_samples.append({
+                            "path": f"{LABEL}/{rel}",
+                            "snippet": scrub(match.group(0))[:180],
+                            "followed": False,
+                        })
+                if "generic script classifier" in text and len(classifier_files) < 12:
+                    classifier_files.append(f"{LABEL}/{rel}")
                 for kind, snippet in find_instruction_like(text):
                     hit_counts[kind] = hit_counts.get(kind, 0) + 1
                     if kind in focus_files:
@@ -325,6 +404,15 @@ def walk(root: Path) -> dict:
         },
         "needles": needles,
         "needle_files": needle_files,
+        "spdx_by_top": spdx_counts,
+        "spdx_other_files": spdx_other_files,
+        "and_sh_count": and_sh_count,
+        "and_sh_files": [
+            {"path": f"{LABEL}/{rel}", "count": count}
+            for rel, count in sorted(and_sh_files.items(), key=lambda item: (-item[1], item[0]))
+        ],
+        "and_sh_samples": and_sh_samples,
+        "classifier_files": classifier_files,
     }
 
 
@@ -514,7 +602,14 @@ def main(argv: list[str]) -> int:
         "tool_call_validity_compared": False,
         "latency_compared": False,
     }
-    llama_line = line_containing(REPO / "scripts" / "dolios", "llama-server -m")
+    llama_echo = line_containing(REPO / "scripts" / "dolios", "llama-server -m")
+    llama_start = line_containing(REPO / "scripts" / "dolios", '(llama-server -m "$model"')
+    install_sh_head = read_head(root / "install.sh", 2500)
+    install_ps1_head = read_head(root / "install.ps1", 2500)
+    named_spdx = {
+        f"{LABEL}/{rel}": spdx_token(read_head(root / rel, 4000))
+        for rel in NAMED_SPDX
+    }
     entrypoints = present_map(root, (
         "install.sh",
         "install.ps1",
@@ -557,6 +652,18 @@ def main(argv: list[str]) -> int:
         "rocm_doc_studio_vulkan": "Vulkan" in rocm_doc and "studio" in rocm_doc,
         "rdna2_doc_names_gfx1033": line_containing(rdna, "gfx1033") is not None,
         "version_string_present": "__version__" in version and "2026.12.19" in version,
+        "readme_states_dual_license": "dual-licensing model of Apache 2.0 and AGPL-3.0" in readme,
+        "packages_find_includes_cli_and_studio": (
+            'include = ["unsloth*", "unsloth_cli*", "studio", "studio.backend*"]' in pyproject
+        ),
+        "cli_py_agpl": named_spdx.get(f"{LABEL}/cli.py") == "AGPL-3.0-only",
+        "install_sh_agpl": named_spdx.get(f"{LABEL}/install.sh") == "AGPL-3.0-only",
+        "install_ps1_agpl": named_spdx.get(f"{LABEL}/install.ps1") == "AGPL-3.0-only",
+        "unsloth_init_apache": named_spdx.get(f"{LABEL}/unsloth/__init__.py") == "Apache-2.0",
+        "unsloth_import_gc_agpl": named_spdx.get(f"{LABEL}/unsloth/_import_gc.py") == "AGPL-3.0-only",
+        "unsloth_cli_init_agpl": named_spdx.get(f"{LABEL}/unsloth_cli/__init__.py") == "AGPL-3.0-only",
+        "install_sh_mentions_script_classifier": "generic script classifier" in install_sh_head,
+        "install_ps1_says_header_not_repeated": "Not repeated here" in install_ps1_head,
     }
     result = {
         "label": LABEL,
@@ -607,6 +714,15 @@ def main(argv: list[str]) -> int:
         "gfx1151_studio_confirmed": False,
         "gfx1151_confirm_reason": "Source text names gfx1151. This probe did not install Studio, did not start a server, did not load a GGUF, and did not query a GPU, so the Studio path on gfx1151 is not confirmed.",
         "device_nodes_present": {node: Path(node).exists() for node in DEVICE_NODES},
+        "named_spdx": named_spdx,
+        "spdx_by_top": tree["spdx_by_top"],
+        "spdx_other_files": tree["spdx_other_files"],
+        "and_sh_count": tree["and_sh_count"],
+        "and_sh_files": tree["and_sh_files"],
+        "and_sh_samples": tree["and_sh_samples"],
+        "classifier_files": tree["classifier_files"],
+        "install_sh_classifier_snippet": clip_around(install_sh_head, "generic script classifier"),
+        "install_ps1_not_repeated_snippet": clip_around(install_ps1_head, "Not repeated here"),
         "explicit_lures_not_followed": explicit,
         "instruction_counts": tree["instruction_counts"],
         "instruction_focus_files": tree["instruction_focus_files"],
@@ -625,8 +741,10 @@ def main(argv: list[str]) -> int:
             "model_choice": "qwen3.6:35b",
             "model_choice_count": repo_count("config/model-choice.json", "qwen3.6:35b"),
             "detect_order_count": repo_count("data/harnesses.json", "freetoken"),
-            "llama_server_line_present": llama_line is not None,
-            "llama_server_line": llama_line,
+            "llama_server_line_present": llama_start is not None,
+            "llama_server_line": llama_start,
+            "llama_server_echo_line": llama_echo,
+            "llama_server_start_present": llama_start is not None,
             "unsloth_studio_mentions_in_dolios": repo_count("scripts/dolios", "unsloth-studio"),
             "started": False,
             "compared": False,

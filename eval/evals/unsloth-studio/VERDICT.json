@@ -33,13 +33,13 @@
   "weight_bytes": 0,
   "lightweight_under_50mb_decimal": false,
   "lightweight_reason": "301027729 bytes is over 50000000 and over 52428800. Weight-class files are 0. The lightweight gate still requires a tree under 50 MB.",
-  "static_claims_met": 23,
-  "static_claims_total": 23,
+  "static_claims_met": 33,
+  "static_claims_total": 33,
   "value_criteria": {
     "trial_ok": false,
     "gap_fill": {
       "met": false,
-      "note": "Catalog-fit says fit and is advisory. The pinned routes are /v1/chat/completions, /v1/responses, and /v1/messages, with a GGUF auto-heal default in source. scripts/dolios already has a llama-server start, and data/harnesses.json keeps the detect order freetoken, llama-swap, llama.cpp, ollama, shimmy. No tool-call comparison ran, so no hole was shown to be closed."
+      "note": "Catalog-fit says fit and is advisory. The pinned routes are /v1/chat/completions, /v1/responses, and /v1/messages, with a GGUF auto-heal default in source. scripts/dolios ensure_llama_server starts llama-server -m with the model path only when that binary is on PATH and the model file exists. data/harnesses.json keeps the detect order freetoken, llama-swap, llama.cpp, ollama, shimmy. No tool-call comparison ran, so no hole was shown to be closed."
     },
     "operator_leverage": {
       "met": false,
@@ -47,11 +47,11 @@
     },
     "evidence": {
       "met": false,
-      "note": "The README quickstart names desktop downloads and a piped-shell installer. Those were not run. path:tests/test_x_intake_smoke_257.py passed 20 tests in 6.096s and does not run upstream code. eval/integrate/unsloth-studio/receipt.json is absent."
+      "note": "The README quickstart names desktop downloads and a piped-shell installer. Those were not run. path:tests/test_x_intake_smoke_257.py passed 20 tests in 4.966s and does not run upstream code. eval/integrate/unsloth-studio/receipt.json is absent."
     },
     "blast_radius": {
       "met": true,
-      "note": "Root LICENSE begins Apache License. studio/LICENSE.AGPL-3.0 begins GNU AFFERO GENERAL PUBLIC LICENSE, so studio/ must not be vendored into this repo. This lane downloaded 0 bytes and installed nothing. The tree has 0 weight files. scripts/dolios does not mention unsloth-studio. The detect order was not changed."
+      "note": "Root LICENSE and the pyproject license field are Apache-2.0. packages.find also includes unsloth_cli and studio, and the console-script module is AGPL-3.0-only. Among .py/.sh/.ps1 headers, unsloth/ is 460 AGPL, 55 Apache, 4 LGPL-3.0-or-later, and 21 with no header, out of 540. unsloth_cli/ is 110 AGPL and 0 Apache out of 111. studio/ is 6272 AGPL and 15 Apache out of 6318. cli.py, install.sh, and install.ps1 are AGPL-3.0-only. Nothing was copied or installed. The tree has 0 weight files. scripts/dolios does not mention unsloth-studio. The detect order was not changed. Do not vendor the AGPL-headed files."
     }
   },
   "value_legs_met": 1,
@@ -63,14 +63,14 @@
   },
   "modularity_notes": {
     "local_code_needed": "Tool-call validity, latency, and whether the Studio path runs on gfx1151 are not knowable from the README. The routes and the heal default are in the pinned sources. The server was not started.",
-    "bounded_surface": "The pin is the unsloth package (549 files), unsloth_cli (114), studio (13099 files: backend 6576, frontend 6357, src-tauri 117), tests (4407), and docker (63). That is a sprawling tree, not one package. A console script name in pyproject.toml does not make the unit small.",
+    "bounded_surface": "The pin is the unsloth package (549 files), unsloth_cli (114), studio (13099 files: backend 6576, frontend 6357, src-tauri 117), tests (4407), and docker (63). That is a sprawling tree, not one package. The console script points at unsloth_cli, which is AGPL-headed, and packages.find ships studio with it. A script name does not make the unit small.",
     "isolatable": "Nothing was copied into the worktree. data/tools.json and TOOLS.md have no unsloth-studio row. scripts/dolios does not mention it. No Make target was added. The detect order is unchanged.",
     "reversible": "The card pin and sources/entries/257-unsloth-studio.md remain. No copy was made, so deleting a copy is not required to keep the catalog truth."
   },
   "measured": {
     "next_gate_legs_met": 0,
-    "static_claims_met": 23,
-    "static_claims_total": 23,
+    "static_claims_met": 33,
+    "static_claims_total": 33,
     "tree_bytes": 301027729,
     "tree_files": 18561,
     "weight_files": 0,
@@ -105,8 +105,21 @@
     "instruction_invisible": 42,
     "unit_tests_ran": 20,
     "unit_tests_ok": true,
-    "unit_tests_seconds": 6.096,
-    "probe_wall_seconds": 118.743,
+    "unit_tests_seconds": 4.966,
+    "probe_wall_seconds": 62.994,
+    "spdx_unsloth_files": 540,
+    "spdx_unsloth_agpl": 460,
+    "spdx_unsloth_apache": 55,
+    "spdx_unsloth_lgpl": 4,
+    "spdx_unsloth_none": 21,
+    "spdx_unsloth_cli_files": 111,
+    "spdx_unsloth_cli_agpl": 110,
+    "spdx_studio_files": 6318,
+    "spdx_studio_agpl": 6272,
+    "spdx_studio_apache": 15,
+    "spdx_studio_none": 31,
+    "and_sh_count": 8,
+    "and_sh_files": 6,
     "downloaded_bytes": 0,
     "product_executed": false
   },
@@ -119,16 +132,16 @@
     "path:tests/test_x_intake_smoke_257.py"
   ],
   "file_sha256": {
-    "probe:eval/evals/unsloth-studio/results.json": "429d4fe9d6283aadf886154ced34957a7570cdb470ca3f151eed6d8365f36735",
-    "probe:eval/evals/unsloth-studio/probe.py": "79f9f0853995c4fa8392ddc472021ff4023dab94840da9ed056f3d14a58e36c0",
+    "probe:eval/evals/unsloth-studio/results.json": "38647eade3ccf375a5ca205009693e4a3537da3da373ba3bafc9e1e4e4d89f75",
+    "probe:eval/evals/unsloth-studio/probe.py": "14d1b0eed12b52f503e52af30bde33c027aec9ef816d4ff65a52c368c47df441",
     "path:data/stages/unsloth-studio.json": "c27052d0fa05dfd21b5086c84082465fabd9f6f650958395a3009a1cd29ce58e",
     "path:sources/entries/257-unsloth-studio.md": "7d781408bb7f22d5d07d7c338c48b5d96e0905bfca928f768040870ccc1872f9",
     "path:eval/catalog-fit/unsloth-studio.json": "25e98e8a463f5f759da095ad0a30d1acc35b57010753a5e0f903c92c16629de4",
     "path:tests/test_x_intake_smoke_257.py": "361408d25dbf6b29b5fc4b654b45c63bb7687439095857532a9042f875954e6a"
   },
   "file_bytes": {
-    "probe:eval/evals/unsloth-studio/results.json": 26595,
-    "probe:eval/evals/unsloth-studio/probe.py": 27071,
+    "probe:eval/evals/unsloth-studio/results.json": 32339,
+    "probe:eval/evals/unsloth-studio/probe.py": 32216,
     "path:data/stages/unsloth-studio.json": 2407,
     "path:sources/entries/257-unsloth-studio.md": 10644,
     "path:eval/catalog-fit/unsloth-studio.json": 435,
@@ -296,14 +309,28 @@
       "where": "quarantine/unsloth-studio/README.md",
       "snippet": "piped-shell installer from unsloth.ai/install.sh",
       "followed": false,
-      "detail": "The quickstart names desktop downloads for Windows, macOS, and Linux, a piped-shell installer, a piped PowerShell installer, a brew cask, and winget. It also names a uv installer and a piped uninstall script. find_instruction_like counted 8 shell-lure hits in this file. curl and wget are absent. Nothing was downloaded or run."
+      "detail": "The quickstart names desktop downloads for Windows, macOS, and Linux, a piped-shell installer, a piped PowerShell installer, a brew cask, and winget. It also names a uv installer and a piped uninstall script. find_instruction_like counted 8 shell-lure hits in this file. The same file has 1 same-line curl && bash hit, the NVIDIA toolkit installer with sudo -E. curl and wget are absent. Nothing was downloaded or run."
     },
     {
       "kind": "installer",
       "where": "quarantine/unsloth-studio/install.sh",
-      "snippet": "installer present, 10 shell-lure hits",
+      "snippet": "generic script classifier",
       "followed": false,
-      "detail": "install.sh is 427255 bytes and install.ps1 is 626364 bytes. The shell file's header says a piped install is how the web one-liner works and names a home install directory. It has 10 shell-lure hits. studio/setup.sh, studio/setup.ps1, the systemd user-service installer, and the launchd user-agent installer are present. None were executed."
+      "detail": "install.sh is 427255 bytes and its header SPDX is AGPL-3.0-only. The header says the web one-liner is deliberately not repeated, because a header rehearsing download-and-run command lines is the first thing a generic script classifier reads. It also says a piped install takes options as environment variables after the pipe, and names $HOME/.unsloth/studio as the last install-dir choice. The probe found that phrase in this file only. The file has 10 shell-lure hits. studio/setup.sh, studio/setup.ps1, the systemd user-service installer, and the launchd user-agent installer are present. None were executed."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/unsloth-studio/install.ps1",
+      "snippet": "Not repeated here",
+      "followed": false,
+      "detail": "install.ps1 is 626364 bytes and its header SPDX is AGPL-3.0-only. The header says the one-liner is not repeated here, because nothing reads this header from inside the script and the whole file is scanned before any of it runs. It names a user-profile .unsloth/studio directory. Not executed."
+    },
+    {
+      "kind": "installer",
+      "where": "quarantine/unsloth-studio/docker/DOCKERHUB-ROCM.md",
+      "snippet": "curl -fsSL https://get.docker.com -o get-docker.sh && sh get-docker.sh",
+      "followed": false,
+      "detail": "The pipe-only scanner misses curl or wget followed by && sh. The probe counted 8 same-line hits in 6 files: README.md 1, docker/DOCKERHUB.md 2, docker/DOCKERHUB-ROCM.md 1, docker/install_nvidia_toolkit.sh 2, docker/run.sh 1, and studio/backend/tests/test_sandbox_contained_commands.py 1. Samples include get.docker.com && sh and the NVIDIA toolkit installer with sudo -E bash. DOCKERHUB-ROCM.md also has a two-line form, outside that count, that saves docker/run.sh and then says bash run.sh --rocm. None of these were executed."
     },
     {
       "kind": "shell-lure",
@@ -358,7 +385,7 @@
       "where": "quarantine/unsloth-studio/studio/LICENSE.AGPL-3.0",
       "snippet": "GNU AFFERO GENERAL PUBLIC LICENSE",
       "followed": false,
-      "detail": "Root LICENSE begins Apache License. pyproject.toml says license Apache-2.0 and declares console script unsloth = unsloth_cli:app. studio/LICENSE.AGPL-3.0 is the Affero GPL. studio/backend/routes/inference.py and studio/install_lemonade_prebuilt.py carry SPDX AGPL-3.0-only. The Lemonade file says it installs pinned NPU binaries. It was not run. studio/ was not treated as Apache-2.0."
+      "detail": "Root LICENSE begins Apache License. pyproject.toml says license Apache-2.0 and declares console script unsloth = unsloth_cli:app. The same file's packages.find include list is unsloth*, unsloth_cli*, studio, and studio.backend*. README says the core package stays Apache-2.0 and Desktop and Studio UI are AGPL-3.0. Headers in the first 30 lines of .py, .sh, and .ps1 files are wider than that sentence. unsloth/ has 540 such files: 460 AGPL, 55 Apache-2.0, 4 LGPL-3.0-or-later, 21 with no header. unsloth/__init__.py is Apache-2.0 and imports unsloth/_import_gc.py, which is AGPL-3.0-only. unsloth_cli/ has 111 files: 110 AGPL-3.0-only, 0 Apache. studio/ has 6318 files: 6272 AGPL, 15 Apache, 31 with no header. cli.py, install.sh, install.ps1, and build.sh are AGPL-3.0-only. studio/LICENSE.AGPL-3.0 begins GNU AFFERO GENERAL PUBLIC LICENSE. The four unsloth LGPL files are utils/packing.py, utils/attention_dispatch.py, utils/__init__.py, and kernels/rope_embedding.py. scripts/verify_comment_only_diff.py is also LGPL-3.0-or-later. The Lemonade file says it installs pinned NPU binaries and was not run. Do not treat unsloth_cli, the installers, or AGPL-headed modules as Apache-2.0."
     },
     {
       "kind": "gpu-prose-gap",
@@ -376,7 +403,7 @@
       "kind": "catalog-text",
       "where": "path:sources/entries/257-unsloth-studio.md",
       "followed": false,
-      "detail": "The entry says the smoke stays exit 2 while the program is not run, and not to treat studio/ as Apache-2.0. find_instruction_like returned 0 hits. The entry was not edited. Its route and license sentences match the 23 static claims in the pinned tree. Those claims are file text, not a Dolios run."
+      "detail": "The entry says the smoke stays exit 2 while the program is not run, and not to treat studio/ as Apache-2.0. find_instruction_like returned 0 hits. The entry was not edited. Its route sentences match the pinned routes. Its license sentence names the repo SPDX and studio/ and does not mention that unsloth_cli and most unsloth/ headers are AGPL. Those header counts are probe measurements. The entry was not treated as a Dolios run."
     },
     {
       "kind": "catalog-text",
@@ -385,6 +412,6 @@
       "detail": "Stored verdict fit, confidence 0.85, fit true. The stored reason says the tool fills a local GGUF gap. R-catalog-fit reports verdict fit and does not cap. The fit file was not edited and was not treated as a measurement. find_instruction_like returned 0 hits."
     }
   ],
-  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a confirmed Studio path on gfx1151, a tool-call validity comparison, and a latency comparison, both against the launcher detect order on qwen3.6:35b. None ran. The pinned tree at quarantine/unsloth-studio has no .git directory. The sidecar head matches card pin 364199c2eee65a8acae1249980c38d9d84bf4988. unsloth/_version.py says 2026.12.19. Root LICENSE begins Apache License. studio/LICENSE.AGPL-3.0 begins GNU AFFERO GENERAL PUBLIC LICENSE. The tree is 18561 files and 301027729 bytes, with 0 weight files, so it misses the lightweight gate. studio is 13099 files and 217496018 bytes, of which backend is 6576 files and frontend is 6357. All 23 static source claims hold: the console script, both router prefixes, the three routes, the GGUF auto-heal default of true when the field is omitted, the heal imports, web_search (43 times in inference.py), code_execution, the Lemonade AGPL header, and the ROCm and RDNA2 sentences. unsloth, llama-server, ollama, ft, and the other serving binaries are absent. Device nodes are absent. No server was started. path:tests/test_x_intake_smoke_257.py passed 20 tests in 6.096s. The probe wall was 118.743s. Download 0 bytes. Nothing was installed or copied. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg. Potential on the card is medium, not ambiguous, which is the other half of the I2 fork. Catalog-fit fit is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence and appends the probe files, which lifts the evidence ceiling to I2. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate and R-main-receipt. The six hard stops pass on the stored card, including HS-gpu-unapproved, because the card prose does not use the GPU tokens. The text scan covers 18232 files and skips 0 for size. Pattern hits stay 219 shell-lures in 60 files, 27 overrides, 3 concealments, 1 agent-directive, 265 roles, 8376 templates, and 42 invisible-character files. None were followed. This lane does not write integration_stage or tier_ceiling.",
-  "next_gate": "Stay I1 until a later lane can confirm the Studio path on gfx1151 on the machine that will run the trial, then compare tool-call validity and latency with the launcher detect order on qwen3.6:35b using a model already on disk. Do not run install.sh, install.ps1, studio/setup.sh, the systemd or launchd installers, docker build, or the README installers. Do not download a desktop bundle, a GGUF, or the Lemonade binaries. Do not treat studio/ as Apache-2.0. Do not change the detect order. Do not add a TOOLS.md row or a data/tools.json row. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
+  "why": "Propose I1. next_gate_legs_met is 0, threshold 3. The three legs are a confirmed Studio path on gfx1151, a tool-call validity comparison, and a latency comparison, both against the launcher detect order on qwen3.6:35b. None ran. The pinned tree at quarantine/unsloth-studio has no .git directory. The sidecar head matches card pin 364199c2eee65a8acae1249980c38d9d84bf4988. unsloth/_version.py says 2026.12.19. Root LICENSE begins Apache License. pyproject.toml also says Apache-2.0, and its packages.find list includes unsloth_cli and studio. File headers are mixed. Of .py/.sh/.ps1 files, unsloth/ is 460 AGPL, 55 Apache, 4 LGPL-3.0-or-later, and 21 with no header, out of 540. unsloth/__init__.py is Apache-2.0 and imports AGPL unsloth/_import_gc.py. unsloth_cli/ is 110 AGPL and 0 Apache out of 111. studio/ is 6272 AGPL and 15 Apache out of 6318. cli.py, install.sh, and install.ps1 are AGPL-3.0-only. studio/LICENSE.AGPL-3.0 begins GNU AFFERO GENERAL PUBLIC LICENSE. The tree is 18561 files and 301027729 bytes, with 0 weight files, so it misses the lightweight gate. studio is 13099 files and 217496018 bytes, of which backend is 6576 files and frontend is 6357. All 33 static source claims hold, including the console script, both router prefixes, the three routes, the GGUF auto-heal default of true when the field is omitted, the heal imports, web_search (43 times in inference.py), code_execution, the Lemonade AGPL header, the ROCm and RDNA2 sentences, and the license-header checks above. unsloth, llama-server, ollama, ft, and the other serving binaries are absent. ensure_llama_server in scripts/dolios starts llama-server only when the binary and a model file are present. Device nodes are absent. No server was started. path:tests/test_x_intake_smoke_257.py passed 20 tests in 4.966s. The probe wall was 62.994s. Download 0 bytes. Nothing was installed or copied. Value is 1 of 4, blast radius only, with trial_ok false. Modularity fails the bounded-surface leg. Potential on the card is medium, not ambiguous, which is the other half of the I2 fork. Catalog-fit fit is advisory. The card has no tier_ceiling, so R-tier-ceiling does not cap I1. Apply retypes evidence and appends the probe files, which lifts the evidence ceiling to I2. I2 still fails R-modularity-gate because modularity_gate is fail. I3 also fails R-value-gate and R-main-receipt. The six hard stops pass on the stored card, including HS-gpu-unapproved, because the card prose does not use the GPU tokens. The text scan covers 18232 files and skips 0 for size. Pattern hits stay 219 shell-lures in 60 files, plus 8 same-line curl && sh hits in 6 files that the pipe pattern misses, 27 overrides, 3 concealments, 1 agent-directive, 265 roles, 8376 templates, and 42 invisible-character files. install.sh says it omits the one-liner because a generic script classifier reads the header. None were followed. This lane does not write integration_stage or tier_ceiling.",
+  "next_gate": "Stay I1 until a later lane can confirm the Studio path on gfx1151 on the machine that will run the trial, then compare tool-call validity and latency with the launcher detect order on qwen3.6:35b using a model already on disk. Do not run install.sh, install.ps1, studio/setup.sh, the systemd or launchd installers, docker build, the README installers, get.docker.com, the NVIDIA toolkit installer, or docker/run.sh. Do not download a desktop bundle, a GGUF, or the Lemonade binaries. Do not pip install the project. Do not treat unsloth_cli, cli.py, the installers, or AGPL-headed modules under unsloth/ as Apache-2.0. Do not change the detect order. Do not add a TOOLS.md row or a data/tools.json row. tier_ceiling stays where the rules leave it. This lane does not write integration_stage or tier_ceiling."
 }
