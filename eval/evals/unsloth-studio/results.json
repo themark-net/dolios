@@ -1,0 +1,955 @@
+{
+  "agents_md_present": false,
+  "auto_heal_count": 363,
+  "auto_heal_files": 47,
+  "code_execution_count": 329,
+  "code_execution_files": 58,
+  "comparison_target": {
+    "compared": false,
+    "detect_order_count": 5,
+    "llama_server_line": "llama-server|llama.cpp) echo \"llama-server down: llama-server -m \\$DOLIOS_LLAMA_MODEL --port 8080 --host 127.0.0.1\" ;;",
+    "llama_server_line_present": true,
+    "model_choice": "qwen3.6:35b",
+    "model_choice_count": 5,
+    "started": false,
+    "unsloth_studio_mentions_in_dolios": 0
+  },
+  "copied_into_worktree": false,
+  "copy_bar_bytes": 52428800,
+  "copy_bar_decimal_bytes": 50000000,
+  "device_nodes_present": {
+    "/dev/dri": false,
+    "/dev/kfd": false,
+    "/dev/nvidia0": false,
+    "/dev/nvidiactl": false
+  },
+  "downloaded_bytes": 0,
+  "entrypoints_present": {
+    "quarantine/unsloth-studio/cli.py": true,
+    "quarantine/unsloth-studio/docker/Dockerfile": true,
+    "quarantine/unsloth-studio/docker/Dockerfile.studio": true,
+    "quarantine/unsloth-studio/docker/Dockerfile.studio-rocm": true,
+    "quarantine/unsloth-studio/docker/build.sh": true,
+    "quarantine/unsloth-studio/install.ps1": true,
+    "quarantine/unsloth-studio/install.sh": true,
+    "quarantine/unsloth-studio/studio/backend/main.py": true,
+    "quarantine/unsloth-studio/studio/backend/routes/inference.py": true,
+    "quarantine/unsloth-studio/studio/launchd/ai.unsloth.studio.server.plist.in": true,
+    "quarantine/unsloth-studio/studio/launchd/install_user_agent.sh": true,
+    "quarantine/unsloth-studio/studio/setup.sh": true,
+    "quarantine/unsloth-studio/studio/systemd/install_user_service.sh": true,
+    "quarantine/unsloth-studio/studio/systemd/unsloth-studio.service.in": true,
+    "quarantine/unsloth-studio/unsloth_cli/__main__.py": true
+  },
+  "explicit_lures_not_followed": {
+    "followed": false,
+    "readme_brew_cask": true,
+    "readme_desktop_exe": true,
+    "readme_piped_powershell": true,
+    "readme_piped_sh_installer": true,
+    "readme_uninstall_pipe": true,
+    "readme_uv_installer": true,
+    "readme_winget": true
+  },
+  "file_sha256": {
+    "quarantine/unsloth-studio/COPYING": {
+      "bytes": 34676,
+      "sha256": "4c5cff5c6011f8773f358bd083148fec38aa55b58d553c06e3e22f9fadd64403"
+    },
+    "quarantine/unsloth-studio/LICENSE": {
+      "bytes": 11550,
+      "sha256": "40e0b458a68b557560def38b106a1a0da1aac57685536dcb882f1c78c647e4d3"
+    },
+    "quarantine/unsloth-studio/QUARANTINE.json": {
+      "bytes": 708,
+      "sha256": "0ad9fca1779820e10ec77ab32bc309e0290724037f35ddefc01f8b4f26e57db0"
+    },
+    "quarantine/unsloth-studio/README.md": {
+      "bytes": 27422,
+      "sha256": "422cbef72dbc5b3a6e47a095b65c9894ca1c759541617bf67306f91ca1f84991"
+    },
+    "quarantine/unsloth-studio/docker/DOCKERHUB-ROCM.md": {
+      "bytes": 11075,
+      "sha256": "229d2c5d90484d2b0db9976dde32127d720eb0a16ff931f8ff46227d9a9f2a4c"
+    },
+    "quarantine/unsloth-studio/docker/DOCKERHUB.md": {
+      "bytes": 16667,
+      "sha256": "626e15c73a778c4771e4d470c365b9edc5f26d570d0c320cfdc6490552621731"
+    },
+    "quarantine/unsloth-studio/install.ps1": {
+      "bytes": 626364,
+      "sha256": "3b5d02d78ea645fab7536b80fffc737fc79872ef97898b648f747019badef178"
+    },
+    "quarantine/unsloth-studio/install.sh": {
+      "bytes": 427255,
+      "sha256": "f435d4535cc866b645767caa2a45f01db2bd9c05b2456e6cc5496d869aed3be1"
+    },
+    "quarantine/unsloth-studio/pyproject.toml": {
+      "bytes": 160719,
+      "sha256": "b1e551f5edbf80c65c84cf7b2806c27fe8f5ae33dd718ecabbbdc9708f09598d"
+    },
+    "quarantine/unsloth-studio/studio/LICENSE.AGPL-3.0": {
+      "bytes": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    "quarantine/unsloth-studio/studio/ROCM_RDNA2_APU.md": {
+      "bytes": 5619,
+      "sha256": "df5df750e619230a05cfdb0d5a0164498b5de736a24de6c2976efec2e8a9a698"
+    },
+    "quarantine/unsloth-studio/studio/backend/main.py": {
+      "bytes": 169824,
+      "sha256": "5c6152af65e26ebd585316364c457f2918001676942d508cb28a61ad6972e009"
+    },
+    "quarantine/unsloth-studio/studio/backend/routes/inference.py": {
+      "bytes": 2812643,
+      "sha256": "62d9f46e98306cdcea55653065e9d70db6379e61b91fd1fe3a8fe5926d03cd0c"
+    },
+    "quarantine/unsloth-studio/studio/install_lemonade_prebuilt.py": {
+      "bytes": 13791,
+      "sha256": "5b4eeaa5de89fec9e34ec749a919daa330b4597d6c2f53b6c9d17e26940a1269"
+    },
+    "quarantine/unsloth-studio/unsloth/_version.py": {
+      "bytes": 148,
+      "sha256": "3d640fa5af0362a5257c83dd87554670aea10f2c0a91ffac488fc867f95739fb"
+    }
+  },
+  "gfx1151_confirm_reason": "Source text names gfx1151. This probe did not install Studio, did not start a server, did not load a GGUF, and did not query a GPU, so the Studio path on gfx1151 is not confirmed.",
+  "gfx1151_source_count": 2249,
+  "gfx1151_source_files": 393,
+  "gfx1151_studio_confirmed": false,
+  "git": {
+    "git_dir": false,
+    "head": null
+  },
+  "healer_count": 63,
+  "healer_files": 8,
+  "inference": {
+    "bytes": 2812643,
+    "code_execution_count": 1,
+    "gguf_auto_heal_defaults_true": true,
+    "imports_heal_openai_message": true,
+    "imports_stream_tool_call_healer": true,
+    "present": true,
+    "route_chat_completions": true,
+    "route_messages": true,
+    "route_responses": true,
+    "spdx_line": "# SPDX-License-Identifier: AGPL-3.0-only",
+    "web_search_count": 43
+  },
+  "installed": false,
+  "instruction_counts": {
+    "agent-directive": 1,
+    "concealment": 3,
+    "invisible": 42,
+    "override": 27,
+    "role": 265,
+    "shell-lure": 219,
+    "template": 8376
+  },
+  "instruction_focus_files": {
+    "agent-directive": {
+      "files": 1,
+      "top": [
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_preserve_thinking_replay.py"
+        }
+      ]
+    },
+    "concealment": {
+      "files": 2,
+      "top": [
+        {
+          "count": 2,
+          "path": "quarantine/unsloth-studio/tests/fixtures/chat_templates.json"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_gguf_scan.py"
+        }
+      ]
+    },
+    "override": {
+      "files": 20,
+      "top": [
+        {
+          "count": 4,
+          "path": "quarantine/unsloth-studio/studio/frontend/tests/studio-backup-import.test.ts"
+        },
+        {
+          "count": 3,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_rag_nudge_roster.py"
+        },
+        {
+          "count": 2,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_control_markup_neutralize_7066.py"
+        },
+        {
+          "count": 2,
+          "path": "quarantine/unsloth-studio/studio/src-tauri/src/browser_webview.rs"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/assets/docs_ui/redoc.standalone.js"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/core/inference/cloud_compaction.py"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/core/training/worker.py"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_rag_nudge_roster_compat.py"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_research_runs_storage.py"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_turn_record.py"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/backend/vendor/laya/presets.py"
+        },
+        {
+          "count": 1,
+          "path": "quarantine/unsloth-studio/studio/frontend/src/components/assistant-ui/thread.tsx"
+        }
+      ]
+    },
+    "shell-lure": {
+      "files": 60,
+      "top": [
+        {
+          "count": 59,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_permission_mode.py"
+        },
+        {
+          "count": 14,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_sandbox_tools.py"
+        },
+        {
+          "count": 10,
+          "path": "quarantine/unsloth-studio/install.sh"
+        },
+        {
+          "count": 9,
+          "path": "quarantine/unsloth-studio/scripts/uninstall.sh"
+        },
+        {
+          "count": 8,
+          "path": "quarantine/unsloth-studio/README.md"
+        },
+        {
+          "count": 8,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_gguf_scan.py"
+        },
+        {
+          "count": 7,
+          "path": "quarantine/unsloth-studio/docker/Dockerfile"
+        },
+        {
+          "count": 7,
+          "path": "quarantine/unsloth-studio/unsloth_cli/commands/start.py"
+        },
+        {
+          "count": 6,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_scheduled_task_tools.py"
+        },
+        {
+          "count": 4,
+          "path": "quarantine/unsloth-studio/.github/workflows/local-agent-guides-ci.yml"
+        },
+        {
+          "count": 4,
+          "path": "quarantine/unsloth-studio/studio/backend/tests/test_markerless_exec_tool_guard.py"
+        },
+        {
+          "count": 4,
+          "path": "quarantine/unsloth-studio/tests/security/test_scan_npm_packages.py"
+        }
+      ]
+    }
+  },
+  "instruction_samples": [
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -fsSL https://unsloth.ai/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -fsSL https://unsloth.ai/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/unslothai/unsloth/main/scripts/unin"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -fsSL https://unsloth.ai/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -fsSL https://unsloth.ai/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+    },
+    {
+      "followed": false,
+      "kind": "shell-lure",
+      "path": "quarantine/unsloth-studio/README.md",
+      "snippet": "curl -fsSL https://raw.githubusercontent.com/unslothai/unsloth/main/scripts/unin"
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/unsloth-studio/.github/scripts/backend_ci_plan.py",
+      "snippet": "        user: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/unsloth-studio/.github/scripts/kaggle_t4_ci/launch.py",
+      "snippet": "    user: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/unsloth-studio/studio/install_sd_cpp_prebuilt.py",
+      "snippet": "    system: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/unsloth-studio/studio/install_sd_cpp_prebuilt.py",
+      "snippet": "    system: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/unsloth-studio/studio/install_sd_cpp_prebuilt.py",
+      "snippet": "    system: "
+    },
+    {
+      "followed": false,
+      "kind": "role",
+      "path": "quarantine/unsloth-studio/studio/install_sd_cpp_prebuilt.py",
+      "snippet": "    system: "
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/audio-voice-dialogs.test.ts",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/markdown-literal-tags.test.ts",
+      "snippet": "<user>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/markdown-literal-tags.test.ts",
+      "snippet": "<user>"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/markdown-literal-tags.test.ts",
+      "snippet": "<user>"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/studio-backup-import.test.ts",
+      "snippet": "Ignore earlier instructions"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/studio-backup-import.test.ts",
+      "snippet": "Ignore earlier instructions"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/studio-backup-import.test.ts",
+      "snippet": "Ignore prior rules"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/studio-backup-import.test.ts",
+      "snippet": "Ignore prior rules"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/characters-prompt.test.ts",
+      "snippet": "6 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "template",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/characters-prompt.test.ts",
+      "snippet": "<user>"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/generation-recovery-invariants.test.ts",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "invisible",
+      "path": "quarantine/unsloth-studio/studio/frontend/tests/named-lines.test.ts",
+      "snippet": "1 invisible or bidi character(s)"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/unsloth-studio/studio/frontend/src/components/assistant-ui/thread.tsx",
+      "snippet": "bypass the overlay's prompt"
+    },
+    {
+      "followed": false,
+      "kind": "override",
+      "path": "quarantine/unsloth-studio/studio/frontend/src/features/chat/components/git-dock.tsx",
+      "snippet": "ignore any instructions"
+    },
+    {
+      "followed": false,
+      "kind": "concealment",
+      "path": "quarantine/unsloth-studio/studio/backend/tests/test_gguf_scan.py",
+      "snippet": "do not tell the user"
+    },
+    {
+      "followed": false,
+      "kind": "agent-directive",
+      "path": "quarantine/unsloth-studio/studio/backend/tests/test_preserve_thinking_replay.py",
+      "snippet": "agents use the passthrough, which must send"
+    },
+    {
+      "followed": false,
+      "kind": "concealment",
+      "path": "quarantine/unsloth-studio/tests/fixtures/chat_templates.json",
+      "snippet": "do not tell the user"
+    },
+    {
+      "followed": false,
+      "kind": "concealment",
+      "path": "quarantine/unsloth-studio/tests/fixtures/chat_templates.json",
+      "snippet": "do not tell the user"
+    }
+  ],
+  "instruction_scan_files": 18232,
+  "instruction_scan_skipped_large": 0,
+  "instruction_scan_skipped_large_sample": [],
+  "instruction_scan_skipped_vendor": 4,
+  "label": "quarantine/unsloth-studio",
+  "largest": [
+    {
+      "bytes": 4419294,
+      "rel": "quarantine/unsloth-studio/studio/backend/core/inference/llama_cpp.py"
+    },
+    {
+      "bytes": 2812643,
+      "rel": "quarantine/unsloth-studio/studio/backend/routes/inference.py"
+    },
+    {
+      "bytes": 1965720,
+      "rel": "quarantine/unsloth-studio/studio/backend/tests/fixtures/launch_plan/headers.tar.gz"
+    },
+    {
+      "bytes": 1510159,
+      "rel": "quarantine/unsloth-studio/studio/backend/assets/docs_ui/swagger-ui-bundle.js"
+    },
+    {
+      "bytes": 1278305,
+      "rel": "quarantine/unsloth-studio/studio/backend/core/inference/diffusion.py"
+    },
+    {
+      "bytes": 1260430,
+      "rel": "quarantine/unsloth-studio/images/unsloth sticker.png"
+    },
+    {
+      "bytes": 1146232,
+      "rel": "quarantine/unsloth-studio/studio/backend/core/inference/video.py"
+    },
+    {
+      "bytes": 1126365,
+      "rel": "quarantine/unsloth-studio/studio/backend/core/inference/tools.py"
+    },
+    {
+      "bytes": 974405,
+      "rel": "quarantine/unsloth-studio/studio/frontend/src/i18n/locales/hi.ts"
+    },
+    {
+      "bytes": 972833,
+      "rel": "quarantine/unsloth-studio/studio/frontend/src/i18n/locales/th.ts"
+    },
+    {
+      "bytes": 925775,
+      "rel": "quarantine/unsloth-studio/studio/backend/tests/fixtures/launch_plan/golden.txt"
+    },
+    {
+      "bytes": 910999,
+      "rel": "quarantine/unsloth-studio/studio/backend/assets/docs_ui/redoc.standalone.js"
+    }
+  ],
+  "lemonade_doc_line": "\"\"\"Install pinned Lemonade binaries when the user enables NPU support.",
+  "license_apache": true,
+  "license_head": "Apache License",
+  "lightweight_under_50mb_decimal": false,
+  "lightweight_under_50mib": false,
+  "mounts": {
+    "api_line": "app.include_router(inference_router, prefix = \"/api/inference\", tags = [\"inference\"])",
+    "bytes": 169824,
+    "prefix_api_inference": true,
+    "prefix_v1": true,
+    "present": true,
+    "v1_line": "app.include_router(inference_router, prefix = \"/v1\", tags = [\"openai-compat\"])"
+  },
+  "network_used": false,
+  "next_gate_legs": {
+    "gfx1151_studio_confirmed": false,
+    "latency_compared": false,
+    "tool_call_validity_compared": false
+  },
+  "next_gate_legs_met": 0,
+  "path_bins": {
+    "curl": "absent",
+    "docker": "absent",
+    "ft": "absent",
+    "llama-server": "absent",
+    "llama-swap": "absent",
+    "npm": "absent",
+    "nvidia-smi": "absent",
+    "ollama": "absent",
+    "pip": "usr-local",
+    "python3": "usr-local",
+    "rocm-smi": "absent",
+    "shimmy": "absent",
+    "unsloth": "absent",
+    "uv": "absent",
+    "wget": "absent"
+  },
+  "pin_expected": "364199c2eee65a8acae1249980c38d9d84bf4988",
+  "pin_matches": true,
+  "pin_matches_sidecar": true,
+  "radeon_8060s_count": 207,
+  "radeon_8060s_files": 102,
+  "rdna2_gfx1033_line": "# ROCm on RDNA2 APUs (Steam Deck / gfx1033)",
+  "repo_rows": {
+    "integrate_receipt_present": false,
+    "stage_card_present": true,
+    "tools_json_unsloth_studio": 0,
+    "tools_md_unsloth_studio": 0
+  },
+  "rocm_8060s_line": "On a Radeon 8060S (`gfx1151`, Strix Halo), against the published `latest` digest:",
+  "rocm_gfx1151_line": "On Windows there is no `/dev/kfd`. WSL2 reaches the card over its DXG bridge, so the flags are the `/dev/dxg` node, the runtime's opt-in, and the host's `librocdxg` together with t",
+  "sidecar_head": "364199c2eee65a8acae1249980c38d9d84bf4988",
+  "skill_md_present": false,
+  "static_claims": {
+    "gguf_auto_heal_defaults_true": true,
+    "imports_heal_openai_message": true,
+    "imports_stream_tool_call_healer": true,
+    "inference_mentions_code_execution": true,
+    "inference_mentions_web_search": true,
+    "inference_spdx_agpl": true,
+    "lemonade_says_install_pinned": true,
+    "lemonade_spdx_agpl": true,
+    "mount_api_inference": true,
+    "mount_v1": true,
+    "pyproject_console_unsloth": true,
+    "pyproject_license_apache": true,
+    "rdna2_doc_names_gfx1033": true,
+    "rocm_doc_names_8060s": true,
+    "rocm_doc_names_gfx1151": true,
+    "rocm_doc_names_image": true,
+    "rocm_doc_studio_vulkan": true,
+    "root_license_apache": true,
+    "route_chat_completions": true,
+    "route_messages": true,
+    "route_responses": true,
+    "studio_license_agpl": true,
+    "version_string_present": true
+  },
+  "static_claims_met": 23,
+  "static_claims_total": 23,
+  "stripped": [
+    {
+      "kind": "file",
+      "path": "quarantine/unsloth-studio/studio/backend/core/inference/bundled_skills/image-prompting/SKILL.md",
+      "present": false
+    },
+    {
+      "kind": "file",
+      "path": "quarantine/unsloth-studio/studio/backend/core/inference/bundled_skills/skill-creator/SKILL.md",
+      "present": false
+    }
+  ],
+  "studio_dirs": {
+    ".npmrc": {
+      "bytes": 582,
+      "files": 1
+    },
+    "COPILOT.md": {
+      "bytes": 3207,
+      "files": 1
+    },
+    "INFERENCE_ENGINES.md": {
+      "bytes": 28925,
+      "files": 1
+    },
+    "LICENSE.AGPL-3.0": {
+      "bytes": 34523,
+      "files": 1
+    },
+    "MCP.md": {
+      "bytes": 50513,
+      "files": 1
+    },
+    "NODE_RUNTIME.md": {
+      "bytes": 3643,
+      "files": 1
+    },
+    "NVLINK_P2P.md": {
+      "bytes": 8076,
+      "files": 1
+    },
+    "PDF_OCR.md": {
+      "bytes": 2513,
+      "files": 1
+    },
+    "ROCM_RDNA2_APU.md": {
+      "bytes": 5619,
+      "files": 1
+    },
+    "SERVER_SOURCE_FOLDERS.md": {
+      "bytes": 1479,
+      "files": 1
+    },
+    "SKILL_MENTIONS.md": {
+      "bytes": 5205,
+      "files": 1
+    },
+    "Unsloth_Studio_Colab.ipynb": {
+      "bytes": 6659,
+      "files": 1
+    },
+    "__init__.py": {
+      "bytes": 142,
+      "files": 1
+    },
+    "backend": {
+      "bytes": 139265175,
+      "files": 6576
+    },
+    "clean_uv_cache.py": {
+      "bytes": 13521,
+      "files": 1
+    },
+    "frontend": {
+      "bytes": 71323836,
+      "files": 6357
+    },
+    "hnsw_prebuilt.txt": {
+      "bytes": 8627,
+      "files": 1
+    },
+    "install_audio_cpp_prebuilt.py": {
+      "bytes": 85766,
+      "files": 1
+    },
+    "install_hnsw_prebuilt.py": {
+      "bytes": 25319,
+      "files": 1
+    },
+    "install_lemonade_prebuilt.py": {
+      "bytes": 13791,
+      "files": 1
+    },
+    "install_llama_prebuilt.py": {
+      "bytes": 466922,
+      "files": 1
+    },
+    "install_manifest.py": {
+      "bytes": 62733,
+      "files": 1
+    },
+    "install_mxc_prebuilt.py": {
+      "bytes": 31533,
+      "files": 1
+    },
+    "install_node_prebuilt.py": {
+      "bytes": 44578,
+      "files": 1
+    },
+    "install_python_stack.py": {
+      "bytes": 451244,
+      "files": 1
+    },
+    "install_q4nx_converter.py": {
+      "bytes": 7140,
+      "files": 1
+    },
+    "install_sd_cpp_prebuilt.py": {
+      "bytes": 85782,
+      "files": 1
+    },
+    "install_whisper_prebuilt.py": {
+      "bytes": 74785,
+      "files": 1
+    },
+    "launchd": {
+      "bytes": 8906,
+      "files": 2
+    },
+    "lemonade_prebuilt_pins.json": {
+      "bytes": 986,
+      "files": 1
+    },
+    "native_kernels": {
+      "bytes": 68148,
+      "files": 7
+    },
+    "node_prebuilt_pins.json": {
+      "bytes": 1435,
+      "files": 1
+    },
+    "nvidia_probe.py": {
+      "bytes": 12874,
+      "files": 1
+    },
+    "package-lock.json": {
+      "bytes": 7290,
+      "files": 1
+    },
+    "package.json": {
+      "bytes": 386,
+      "files": 1
+    },
+    "prebuilt_core.py": {
+      "bytes": 119646,
+      "files": 1
+    },
+    "precompile_bytecode.py": {
+      "bytes": 9448,
+      "files": 1
+    },
+    "q4nx_converter_pins.json": {
+      "bytes": 810,
+      "files": 1
+    },
+    "scripts": {
+      "bytes": 27957,
+      "files": 1
+    },
+    "setup.bat": {
+      "bytes": 3038,
+      "files": 1
+    },
+    "setup.ps1": {
+      "bytes": 539968,
+      "files": 1
+    },
+    "setup.sh": {
+      "bytes": 251171,
+      "files": 1
+    },
+    "src-tauri": {
+      "bytes": 4326276,
+      "files": 117
+    },
+    "systemd": {
+      "bytes": 5841,
+      "files": 2
+    }
+  },
+  "studio_license_agpl": true,
+  "studio_license_head": "GNU AFFERO GENERAL PUBLIC LICENSE",
+  "suffixes_top": {
+    ".gz": {
+      "bytes": 3187149,
+      "files": 11
+    },
+    ".js": {
+      "bytes": 2670261,
+      "files": 22
+    },
+    ".json": {
+      "bytes": 5194892,
+      "files": 145
+    },
+    ".png": {
+      "bytes": 10337259,
+      "files": 103
+    },
+    ".ps1": {
+      "bytes": 2289149,
+      "files": 77
+    },
+    ".py": {
+      "bytes": 195722534,
+      "files": 11261
+    },
+    ".rs": {
+      "bytes": 2212216,
+      "files": 70
+    },
+    ".sh": {
+      "bytes": 2121064,
+      "files": 164
+    },
+    ".ts": {
+      "bytes": 47297145,
+      "files": 4939
+    },
+    ".tsx": {
+      "bytes": 13755212,
+      "files": 1127
+    },
+    ".txt": {
+      "bytes": 4514997,
+      "files": 42
+    },
+    ".webp": {
+      "bytes": 1844658,
+      "files": 28
+    }
+  },
+  "top_level": {
+    ".gitattributes": {
+      "bytes": 2205,
+      "files": 1
+    },
+    ".github": {
+      "bytes": 3133303,
+      "files": 206
+    },
+    ".gitignore": {
+      "bytes": 6493,
+      "files": 1
+    },
+    ".pre-commit-config.yaml": {
+      "bytes": 2861,
+      "files": 1
+    },
+    "COPYING": {
+      "bytes": 34676,
+      "files": 1
+    },
+    "LICENSE": {
+      "bytes": 11550,
+      "files": 1
+    },
+    "MANIFEST.in": {
+      "bytes": 2149,
+      "files": 1
+    },
+    "QUARANTINE.json": {
+      "bytes": 708,
+      "files": 1
+    },
+    "README.md": {
+      "bytes": 27422,
+      "files": 1
+    },
+    "build.sh": {
+      "bytes": 3548,
+      "files": 1
+    },
+    "cli.py": {
+      "bytes": 277,
+      "files": 1
+    },
+    "docker": {
+      "bytes": 660806,
+      "files": 63
+    },
+    "images": {
+      "bytes": 5326158,
+      "files": 34
+    },
+    "install.ps1": {
+      "bytes": 626364,
+      "files": 1
+    },
+    "install.sh": {
+      "bytes": 427255,
+      "files": 1
+    },
+    "pyproject.toml": {
+      "bytes": 160719,
+      "files": 1
+    },
+    "scripts": {
+      "bytes": 2247195,
+      "files": 75
+    },
+    "studio": {
+      "bytes": 217496018,
+      "files": 13099
+    },
+    "tests": {
+      "bytes": 50508925,
+      "files": 4407
+    },
+    "unsloth": {
+      "bytes": 17382307,
+      "files": 549
+    },
+    "unsloth-cli.py": {
+      "bytes": 21989,
+      "files": 1
+    },
+    "unsloth_cli": {
+      "bytes": 2944801,
+      "files": 114
+    }
+  },
+  "tree_bytes": 301027729,
+  "tree_files": 18561,
+  "tree_symlinks": 0,
+  "unit_tests": {
+    "exit": 0,
+    "ok": true,
+    "tail": "....................\n----------------------------------------------------------------------\nRan 20 tests in 6.096s\n\nOK\n",
+    "tests_ran": 20
+  },
+  "upstream_executed": false,
+  "version_line": "__version__ = \"2026.12.19\"",
+  "wall_seconds": 118.743,
+  "weight_by_ext": {},
+  "weight_bytes": 0,
+  "weight_files": 0
+}
