@@ -10,8 +10,8 @@ Cards: 217. I2+: 27.
 
 | Stage | Count |
 |-------|------:|
-| I0 | 96 |
-| I1 | 94 |
+| I0 | 95 |
+| I1 | 95 |
 | I2 | 3 |
 | I3 | 24 |
 
@@ -279,7 +279,7 @@ Cards: 217. I2+: 27.
 | Uber Vibe second-agent audit loop | I0 | pattern_only |
 | Uber Vibe shorter pointer skills | I0 | pattern_only |
 | Uber Vibe zero-credential identity passthrough | I0 | pattern_only |
-| unsloth-studio | I0 | awareness |
+| unsloth-studio | I1 | awareness |
 | vibecosystem | I0 | awareness |
 | write-guard-mcp | I3 | first_party |
 | xing4-1-flash | I0 | awareness |
