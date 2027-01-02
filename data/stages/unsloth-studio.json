@@ -1,0 +1,39 @@
+{
+  "name": "unsloth-studio",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/257-unsloth-studio.md",
+  "github": "https://github.com/unslothai/unsloth",
+  "pin": "364199c2eee65a8acae1249980c38d9d84bf4988",
+  "license": "Apache-2.0",
+  "uses": "Local inference server and web UI for GGUF models, with OpenAI-compatible and Anthropic-compatible APIs and repair of malformed tool calls. Catalog-only at I0. Repo SPDX Apache-2.0. The studio directory is AGPL-3.0. AMD gfx1151 support is not a Dolios measurement.",
+  "features": [
+    "upstream claim: one server for local GGUF models with OpenAI-compatible /v1/chat/completions and /v1/responses, Anthropic-compatible /v1/messages, repair of malformed tool calls, GGUF load settings, and built-in code execution and web search tools",
+    "code repo unslothai/unsloth, GitHub license.spdx_id Apache-2.0, default branch main, pin 364199c2eee65a8acae1249980c38d9d84bf4988 (not main HEAD on the 2027-01-01 read); primary language Python; about 86.6k stars on that read; pyproject license Apache-2.0; console script unsloth = unsloth_cli:app; studio/LICENSE.AGPL-3.0 is AGPL-3.0",
+    "not installed and not run at I0; the unsloth console script was not executed; AMD gfx1151 / Radeon 8060S support is not a Dolios measurement; this host has no NVIDIA"
+  ],
+  "potential": "medium",
+  "next_gate": "Optional isolated trial under $DOLIOS_TMP. Compare tool-call validity rate and latency with the launcher detect order (FreeToken, llama-swap, llama-server, Ollama, Shimmy) on the local model named in config/model-choice.json (qwen3.6:35b). Confirm gfx1151 support before a timed run. No install in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "paid API key",
+    "host install",
+    "GGUF download",
+    "execution of upstream code",
+    "claim gfx1151 support",
+    "treat the studio directory as Apache-2.0",
+    "replace the detect order"
+  ],
+  "evidence": [
+    "entry:sources/entries/257-unsloth-studio.md",
+    "pin:364199c2eee65a8acae1249980c38d9d84bf4988",
+    "post:https://x.com/yume_arasaki/status/2138500043426709785",
+    "post:https://x.com/yume_arasaki/status/2138485297251779067",
+    "repo:https://github.com/unslothai/unsloth",
+    "docs:https://unsloth.ai/docs/basics/api"
+  ],
+  "handoff_by": "llm"
+}

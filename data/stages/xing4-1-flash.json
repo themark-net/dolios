@@ -1,0 +1,39 @@
+{
+  "name": "xing4-1-flash",
+  "integration_stage": "I0",
+  "intent": "awareness",
+  "entry": "sources/entries/258-xing4-1-flash.md",
+  "huggingface": "https://huggingface.co/XingChen-AGI/Xing4.1-Flash",
+  "pin": "52e468606a97542f6811c282a0d0f72f2fb18c17",
+  "license": "apache-2.0",
+  "uses": "MoE language model from China Telecom Artificial Intelligence Technology Co., Ltd. and XingChen-AGI. Catalog-only at I0. Apache-2.0. Too large for nimo at a usable quant. No llama.cpp GGUF at the pinned revision.",
+  "features": [
+    "intake text: model card says 285B total parameters and 17B activated per token, 8 experts per token, native 1M context, released 2026-12-30, custom transformers code",
+    "model repo XingChen-AGI/Xing4.1-Flash, cardData.license apache-2.0, not gated, revision 52e468606a97542f6811c282a0d0f72f2fb18c17 (created 2026-12-30T07:27:12Z, lastModified 2027-01-01T15:59:06Z); config num_experts_per_tok 8, n_routed_experts 256, n_shared_experts 1, max_position_embeddings 1048576; siblings include configuration_xing4_1_flash.py and modeling_xing4_1_flash.py",
+    "HF safetensors.total at this revision is 286106822656 parameters; usedStorage is 572308123784 bytes; siblings include no GGUF file",
+    "not downloaded and not run at I0; an open oMLX pull request is a Mac port, not a nimo path"
+  ],
+  "potential": "low",
+  "next_gate": "Stay catalog-only. The pinned revision is too large for nimo at a usable quant and has no llama.cpp GGUF. Revisit when a llama.cpp-supported GGUF fits the local carve-out. No download in this intake. No Feature GO.",
+  "non_goals": [
+    "feature_go",
+    "catalog_hold_70_75",
+    "install outside $DOLIOS_TMP",
+    "account sign-up",
+    "HF token",
+    "paid API key",
+    "model download",
+    "inference",
+    "llama.cpp build in this intake",
+    "treat a Mac port as a nimo path",
+    "change the detect order"
+  ],
+  "evidence": [
+    "entry:sources/entries/258-xing4-1-flash.md",
+    "pin:52e468606a97542f6811c282a0d0f72f2fb18c17",
+    "post:https://x.com/alex_verem/status/2139059354418692436",
+    "model-repo:https://huggingface.co/XingChen-AGI/Xing4.1-Flash",
+    "pr:https://github.com/jundot/omlx/pull/7335"
+  ],
+  "handoff_by": "llm"
+}

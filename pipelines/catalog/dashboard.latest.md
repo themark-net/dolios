@@ -2,15 +2,15 @@
 
 Stage cards are the source of truth.
 
-Coverage: 215 tools registered.
+Coverage: 217 tools registered.
 
-Cards: 215. I2+: 27.
+Cards: 217. I2+: 27.
 
 ## Stage counts
 
 | Stage | Count |
 |-------|------:|
-| I0 | 94 |
+| I0 | 96 |
 | I1 | 94 |
 | I2 | 3 |
 | I3 | 24 |
@@ -23,7 +23,7 @@ Cards: 215. I2+: 27.
 | ad_hoc_probe | 5 |
 | adhoc_probe | 4 |
 | advisory_skill_scan | 1 |
-| awareness | 107 |
+| awareness | 109 |
 | awareness_fit_gate_failed | 1 |
 | catalog_default | 24 |
 | curated_paths_pack | 1 |
@@ -60,7 +60,7 @@ Cards: 215. I2+: 27.
 | non_goals | 0 |
 | next_gate | 2 |
 | evidence | 3 |
-| tier_ceiling | 70 |
+| tier_ceiling | 72 |
 
 ## Tools
 
@@ -279,5 +279,7 @@ Cards: 215. I2+: 27.
 | Uber Vibe second-agent audit loop | I0 | pattern_only |
 | Uber Vibe shorter pointer skills | I0 | pattern_only |
 | Uber Vibe zero-credential identity passthrough | I0 | pattern_only |
+| unsloth-studio | I0 | awareness |
 | vibecosystem | I0 | awareness |
 | write-guard-mcp | I3 | first_party |
+| xing4-1-flash | I0 | awareness |
