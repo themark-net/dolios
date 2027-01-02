@@ -1,6 +1,6 @@
 {
   "name": "unsloth-studio",
-  "integration_stage": "I0",
+  "integration_stage": "I1",
   "intent": "awareness",
   "entry": "sources/entries/257-unsloth-studio.md",
   "github": "https://github.com/unslothai/unsloth",
@@ -33,7 +33,27 @@
     "post:https://x.com/yume_arasaki/status/2138500043426709785",
     "post:https://x.com/yume_arasaki/status/2138485297251779067",
     "repo:https://github.com/unslothai/unsloth",
-    "docs:https://unsloth.ai/docs/basics/api"
+    "docs:https://unsloth.ai/docs/basics/api",
+    "probe:eval/evals/unsloth-studio/results.json",
+    "probe:eval/evals/unsloth-studio/probe.py"
   ],
-  "handoff_by": "llm"
+  "handoff_by": "llm",
+  "promotion_history": [
+    {
+      "kind": "stage",
+      "from": "I0",
+      "to": "I1",
+      "result": "promote",
+      "passed": [
+        "R-not-excluded",
+        "R-evidence",
+        "R-tier-ceiling"
+      ],
+      "failed": [],
+      "rules": "data/promotion-rules.json@v1",
+      "by": "rules",
+      "date": "2027-01-01",
+      "verdict": "VERDICT.json"
+    }
+  ]
 }
